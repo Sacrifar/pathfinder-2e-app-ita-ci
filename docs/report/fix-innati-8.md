@@ -57,6 +57,7 @@ Fatti i sei punti del brief e i due seguiti chiesti dal coordinatore. `check:del
 - `npx eslint` sui file toccati e su `src/utils`: 0 errori, 7 avvisi in righe non toccate.
 - Dopo Kanchil e l'unione della base: 187 file (chi legge errata, stirpi, iniziativa, spunte, più `qaFixtures`, `strikeDamageCaratterizzazione`, `importCycles`), 7118 verdi, 31 saltati; `eslint` sui tre file: 0 errori, 1 avviso in una riga non toccata. `tsc -b` dopo Kanchil non rilanciato (lo fa la CI).
 - Dopo la seconda unione e la correzione dell'audit: `ruleFields.audit.test.ts` (`--config vitest.audit.config.ts`) 25/25; 188 file pertinenti (compresi i due già rossi sulla base e `zerk*`), 7120 verdi, 31 saltati.
+- Dopo l'unione di `10d37c822` (#726, che toglie `activeCompositions` e `activeMutagen` da `Character`): CI rossa sulle fixture `I8a`–`I8d`; rigenerate (`QA_FIXTURES_WRITE=1`), una riga `activeCompositions` in meno ciascuna; `qaFixtures`, `strikeDamageCaratterizzazione` (istantanea invariata), `initiativeStatistic`, `zerk*`, `situationalNoChange`, `activeEffects`, `importCycles`: 3548 verdi, 31 saltati.
 - test:guardie: **non lanciato** (lo sostituisce la CI).
 - check:delegato: **non lanciato** (lo sostituisce la CI).
 
