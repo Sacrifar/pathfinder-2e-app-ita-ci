@@ -1,0 +1,22 @@
+{
+ "Expert Disassembly": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Magical Scrounger": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reverse Engineering": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scrounger Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: Creare senza strumenti e formule memorizzate senza codice"
+ }
+}

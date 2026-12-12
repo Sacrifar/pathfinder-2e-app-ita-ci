@@ -1,0 +1,62 @@
+/**
+ * Aure che il testo dà come continue, senza un'azione per accenderle (decisione dell'utente: «se le aure sono azioni del giocatore da dover fare
+ * durante un turno devono partire spente»): partono accese, si possono sospendere e lo «spento» è salvato come `off:<atomo della riga>`.
+ * Non si salva niente di «acceso»: si ricava dalla scheda a ogni lettura (sotto il livello della fonte non c'è, risalendo torna).
+ *  - Aura del Campione (Player Core 2: «You can suppress or resume the aura as a single action [...] it ends if you fall unconscious»);
+ *  - Stendardo del Comandante (Battlecry!: «As long as your banner is visible and in your possession, it provides an aura»; anche la Dedizione);
+ *  - Benedizione eterna (Player Core: «You're continuously surrounded by a bless spell»; congedata, torna da sola dopo 1 minuto).
+ */
+import type { Character } from '../types/character';
+import { hasClassFeatureOf } from './classFeatureOf';
+import { getAncestryById, getFeatById } from '../data/pf2e-loader';
+import { getActiveFeats } from './featSlotUsage';
+import { getConditionSlug } from './conditionModifiers';
+
+interface DefaultOnAura {
+    /** The atom of the row of the panel: its `off:` switches the whole aura off */
+    atom: string;
+    /** Other roll options of the same aura in the data (the RollOption of `value: true`) */
+    also: string[];
+    className?: string;
+    /** Loader slugs of the feats that have the aura (or an effect of it) */
+    feats: (slug: string, auraSlugs: string[]) => boolean;
+    endsUnconscious?: boolean;
+    /** Ancestry whose characters all have it */
+    ancestry?: string;
+}
+
+/** The roll option the Sarangay feats read (Warding Jewel, Deflecting Jewel) */
+export const HEAD_GEM_ATOM = 'has-sarangay-head-gem';
+
+const AURAS: DefaultOnAura[] = [
+    // Not an aura, same rule: every sarangay has the Head Gem privilege («a gem that houses your soul»; Warding Jewel: «While you possess your head gem»),
+    // with or without the item in the inventory (the app does not run the privilege's GrantItem). Suspended when the gem is removed or destroyed.
+    { atom: HEAD_GEM_ATOM, also: [], ancestry: 'Sarangay', feats: () => false },
+    { atom: 'self:effect:champions-aura', also: ['champions-aura'], className: 'Champion', feats: (_slug, auras) => auras.includes('champions-aura'), endsUnconscious: true },
+    { atom: 'commanders-banner', also: [], className: 'Commander', feats: slug => slug === 'commander-dedication' },
+    { atom: 'self:effect:eternal-blessing', also: ['eternal-blessing-active'], feats: slug => slug === 'eternal-blessing' },
+];
+
+function aurasOnSheet(character: Character): DefaultOnAura[] {
+    const level = character.level || 1;
+    const feats = getActiveFeats(character).filter(f => (f.level ?? 0) <= level).map(f => getFeatById(f.featId));
+    const unconscious = (character.conditions ?? []).some(c => getConditionSlug(c.id) === 'unconscious');
+    return AURAS.filter(aura => {
+        if (aura.endsUnconscious && unconscious) return false;
+        if (aura.ancestry && character.ancestryId && getAncestryById(character.ancestryId)?.name === aura.ancestry) return true;
+        // Dual Class: the class may be the second class
+        if (aura.className && hasClassFeatureOf(character, aura.className)) return true;
+        return feats.some(f => !!f && aura.feats(f.id, (f.rules ?? []).filter(r => r.key === 'Aura').map(r => String((r as { slug?: unknown }).slug ?? ''))));
+    });
+}
+
+/** The roll options of the continuous auras of the sheet that the player has not suspended (`off:<atom of the row>`). */
+export function getAuraDefaultOnToggles(character: Character, offPrefix: string): string[] {
+    const stored = new Set(character.activeToggles ?? []);
+    return aurasOnSheet(character).filter(a => !stored.has(offPrefix + a.atom)).flatMap(a => [a.atom, ...a.also]);
+}
+
+/** The atom is the switch of a continuous aura of the sheet (its «off» is saved explicitly). */
+export function hasAuraDefaultOn(character: Character, atom: string): boolean {
+    return aurasOnSheet(character).some(a => a.atom === atom);
+}

@@ -1,0 +1,32 @@
+{
+ "Adamantine Fists": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Ore Fists": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Stone Brawler Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Stonestrike Stance) non letto; flag featCount letto da buildRuleFlags"
+ },
+ "Stonebane": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Stoney Deflection": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Stoney Skin": {
+  "status": "A",
+  "priority": "M",
+  "note": "Resistance fisica pari al numero di talenti (flag featCount in activeRules, recalcDefenses)"
+ }
+}
