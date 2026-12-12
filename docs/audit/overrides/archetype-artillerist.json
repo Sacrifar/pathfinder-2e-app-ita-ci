@@ -1,0 +1,37 @@
+{
+ "Master Siege Engineer": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem/ItemAlteration non lette"
+ },
+ "Artillerist Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessuna regola ne riferimento: competenze con cannoni/assistenza artiglieria assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Named Artillery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shorthanded": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cannon Corner Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Field Artillery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Live Ammunition": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
