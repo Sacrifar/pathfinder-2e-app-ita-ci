@@ -19,6 +19,7 @@ import { getEffectiveToggles } from './situationalToggles';
 import { revitalizingFinisherNotes } from './strikeOutcomeNotes';
 import { getProgressionValue } from '../data/classAbilityProgressions';
 import { rollTwiceNote } from './rollTwice';
+import { grantTimedTempHp } from './tempHpFromEffect';
 
 function isSwashbuckler(character: Character): boolean {
     return hasClassFeatureOf(character, 'Swashbuckler');
@@ -211,5 +212,10 @@ export function getVivaciousBravadoTempHp(character: Character): number {
 /** Temporary HP of Revitalizing Finisher: half your level. */
 export function getRevitalizingFinisherTempHp(character: Character): number {
     return Math.max(0, Math.floor(character.level / 2));
+}
+
+/** The temporary HP of Revitalizing Finisher last for the encounter (the duration of its Foundry effect) */
+export function applyRevitalizingFinisher(character: Character): Character {
+    return grantTimedTempHp(character, getRevitalizingFinisherTempHp(character), 'revitalizing-finisher', 'encounter');
 }
 export const hasSwashbucklerFeat = hasFeat;

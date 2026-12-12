@@ -8,7 +8,7 @@ import { getSpellById } from '../data/pf2e-loader';
 import { getDyingMax, restoreHitPoints } from './conditionModifiers';
 import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { classFeatSlotOf } from './classFeatureOf';
-import { grantTimedTempHp } from './tempHpFromEffect';
+import { grantTimedTempHp, ONE_MINUTE_ROUNDS } from './tempHpFromEffect';
 import {
     FATAL_METHODS,
     GRIM_FASCINATIONS,
@@ -431,7 +431,7 @@ const addHealing = (character: Character, amount: number): Character => {
 
 /** Vampiric Spell: temporary HP from the damage the most damaged creature took, for 1 minute. */
 export function applyVampiricSpell(character: Character, highestInitialDamage: number): Character {
-    return grantTimedTempHp(character, getVampiricSpellTempHp(highestInitialDamage), 'vampiric-spell', 'rest');
+    return grantTimedTempHp(character, getVampiricSpellTempHp(highestInitialDamage), 'vampiric-spell', 'encounter', ONE_MINUTE_ROUNDS);
 }
 
 /** Void Siphon (reaction, living only): resistance = level to the triggering void damage, then temporary HP = level for 1 round. */

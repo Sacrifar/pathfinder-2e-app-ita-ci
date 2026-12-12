@@ -18,7 +18,7 @@ import { hasBarbarianFeat } from './barbarianFeatEffects';
 import { getConditionSlug } from './conditionModifiers';
 import { getAbilityModifier } from './pf2e-math';
 import { setSituationToggle } from './situationalToggles';
-import { grantTimedTempHp } from './tempHpFromEffect';
+import { grantTimedTempHp, ONE_MINUTE_ROUNDS } from './tempHpFromEffect';
 import type { OptionalRollModifier } from './situationalEffects';
 
 export const BLOODRAGER_ARCHETYPE_SLUG = 'bloodrager';
@@ -235,7 +235,7 @@ export function getHarvestBloodTempHp(character: Character): number {
  */
 export function applyHarvestBlood(character: Character): Character {
     const drained = changeDrained(character, -1);
-    const withHp = grantTimedTempHp(drained, getHarvestBloodTempHp(drained), 'harvest-blood', 'rest');
+    const withHp = grantTimedTempHp(drained, getHarvestBloodTempHp(drained), 'harvest-blood', 'encounter', ONE_MINUTE_ROUNDS);
     return setSituationToggle(withHp, HARVEST_BLOOD_ATOM, true);
 }
 

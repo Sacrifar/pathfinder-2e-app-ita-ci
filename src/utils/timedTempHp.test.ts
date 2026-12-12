@@ -1,6 +1,7 @@
 /**
  * Temporary HP of feats and class abilities that are not library effects: they go when the duration their text states is over.
- * «until the start of your next turn» / «for 1 round» at the next turn; a duration in minutes with the long rest.
+ * «until the start of your next turn» / «for 1 round» at the next turn; «for 1 minute» after 10 rounds or with the encounter; an
+ * «encounter» duration with the encounter. The long rest ends them all.
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, migrateCharacter, type Character } from '../types/character';
@@ -10,7 +11,8 @@ import { endTimedEffectsOnRest } from './compositionDuration';
 import { applyImmortalTechniques } from './monkImmortalTechniques';
 import { applyVampiricSpell, applyVoidSiphon } from './necromancerThralls';
 import { grantTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
-import { applyCombatResetEffects, applyTurnStartEffects } from './turnEffects';
+import { applyRevitalizingFinisher } from './swashbucklerStrike';
+import { applyCombatResetEffects, applyEncounterEndEffects, applyTurnStartEffects } from './turnEffects';
 
 const hero = (temporary = 0): Character => {
     const base = createEmptyCharacter();
@@ -33,6 +35,7 @@ const MINUTES: Array<[string, (c: Character) => Character]> = [
     ['Vampiric Spell («for 1 minute»)', c => applyVampiricSpell(c, 30)],
     ['Harvest Blood (1 minute)', applyHarvestBlood],
 ];
+const turns = (c: Character, n: number): Character => (n ? turns(applyTurnStartEffects(c), n - 1) : c);
 
 describe('PF temporanei di talenti e capacità: finiscono con la loro durata', () => {
     it.each(UNTIL_NEXT_TURN)('%s: se ne vanno all\'inizio del turno successivo', (_name, apply) => {
@@ -44,11 +47,34 @@ describe('PF temporanei di talenti e capacità: finiscono con la loro durata', (
         expect(endTimedEffectsOnRest(after).hitPoints.temporary).toBe(0);
     });
 
-    it.each(MINUTES)('%s: restano tra i turni e finiscono col riposo lungo', (_name, apply) => {
+    it.each(MINUTES)('%s: 10 round, o fino alla fine dello scontro', (_name, apply) => {
         const after = apply(hero());
         expect(after.hitPoints.temporary).toBeGreaterThan(0);
-        expect(applyTurnStartEffects(after).hitPoints.temporary).toBe(after.hitPoints.temporary);
+        expect(turns(after, 9).hitPoints.temporary).toBe(after.hitPoints.temporary);
+        expect(turns(after, 10).hitPoints.temporary).toBe(0);
+        expect(applyCombatResetEffects(after).hitPoints.temporary).toBe(0);
+        expect(applyEncounterEndEffects(after).hitPoints.temporary).toBe(0);
         expect(endTimedEffectsOnRest(after).hitPoints.temporary).toBe(0);
+    });
+
+    it('Revitalizing Finisher (effetto «encounter»): resta per tutto lo scontro e finisce con esso', () => {
+        const after = applyRevitalizingFinisher(hero());
+        expect(after.hitPoints.temporary).toBe(6);
+        expect(turns(after, 12).hitPoints.temporary).toBe(6);
+        expect(applyCombatResetEffects(after).hitPoints.temporary).toBe(0);
+        expect(endTimedEffectsOnRest(after).hitPoints.temporary).toBe(0);
+    });
+
+    it('riusata la capacità con la riserva ancora piena, il minuto riparte', () => {
+        const again = applyHarvestBlood(turns(applyHarvestBlood(hero()), 5));
+        expect(turns(again, 9).hitPoints.temporary).toBe(3);
+        expect(turns(again, 10).hitPoints.temporary).toBe(0);
+    });
+
+    it('il conto dei round resta dopo aver salvato e ricaricato la scheda', () => {
+        const stored = migrateCharacter(JSON.parse(JSON.stringify(turns(applyVampiricSpell(hero(), 30), 4))));
+        expect(turns(stored, 5).hitPoints.temporary).toBe(15);
+        expect(turns(stored, 6).hitPoints.temporary).toBe(0);
     });
 
     it('la scadenza resta dopo aver salvato e ricaricato la scheda', () => {

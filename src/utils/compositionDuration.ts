@@ -82,11 +82,17 @@ export const isLingeringCard = (effect: Pick<ActiveEffect, 'effectId'>): boolean
 /** The longest written duration in hours a night's rest (8 hours, then the daily preparations) is sure to outlast */
 const REST_HOURS = 8;
 
+/** The stances' effects on allies: no duration in their data, but a stance ends with the encounter */
+const STANCE_ALLY_EFFECTS: readonly string[] = [
+    'Sea Glass Guardians', 'Shattershields', 'Ghosts in the Storm', 'Kindle Inner Flames', 'Orchard\'s Endurance', 'Thermal Nimbus',
+    'Devrin\'s Cunning Stance', 'Push Back the Dead!',
+];
+
 /**
  * Effects a rest ends although their data has no duration that says so (none, or days that are really «until your next daily
  * preparations»), by the text of what grants them: a triggered reaction or the next check, a shield raised or a grapple, something
- * persistent, a stance (it ends with the encounter), 10 minutes, «until the start of your next turn», «until your next daily
- * preparation». restEndsEffects.test.ts holds the other half: what stays.
+ * persistent, a stance, 10 minutes, «until the start of your next turn», «until your next daily preparation».
+ * restEndsEffects.test.ts holds the other half: what stays.
  */
 export const ENDS_WITH_REST: readonly string[] = [
     // The triggering attack, check or roll, or the next one
@@ -96,8 +102,7 @@ export const ENDS_WITH_REST: readonly string[] = [
     // A raised shield, a grapple, persistent damage
     'Reflexive Shield', 'Forge Warden', 'Catch Pole', 'Static Snare', 'Charged Javelin (Attacker)',
     // Stances, exploration and position
-    'Sea Glass Guardians', 'Shattershields', 'Ghosts in the Storm', 'Kindle Inner Flames', 'Orchard\'s Endurance', 'Thermal Nimbus',
-    'Devrin\'s Cunning Stance', 'Push Back the Dead!', 'Cover', 'Scout', 'Follow The Expert',
+    ...STANCE_ALLY_EFFECTS, 'Cover', 'Scout', 'Follow The Expert',
     // Minutes, or a turn
     'Heroes\' Call', 'Immortal Bastion',
     // Until the next daily preparations
@@ -113,6 +118,27 @@ export function endsWithRest(def: EffectDef): boolean {
     return ['round', 'rounds', 'minute', 'minutes', 'turn-start', 'encounter', 'sustained'].includes(unit);
 }
 
+/** Over with the encounter: its duration says so, or it is a stance's effect on allies */
+function endsWithEncounter(effectId: string): boolean {
+    const def = getEffectById(effectId);
+    return !!def && (/ encounter$/.test(def.duration ?? '') || STANCE_ALLY_EFFECTS.includes(def.name));
+}
+
+/**
+ * The encounter is over: the offers to the allies and the effects switched on by hand that end with it go (the received ones follow
+ * the ally's offer). Same object when there is none.
+ */
+export function endEncounterEffects(character: Character): Character {
+    const offered = (character.manualAllyOffers ?? []).filter(o => {
+        const source = getAllyBuffEntry(o.key)?.source;
+        return source?.type === 'library' && endsWithEncounter(source.effectId);
+    });
+    const withdrawn = offered.reduce((current, o) => removeManualAllyOffer(current, o.key), character);
+    const effects = withdrawn.activeEffects ?? [];
+    const kept = effects.filter(e => e.fromAlly || !endsWithEncounter(e.effectId));
+    return kept.length === effects.length ? withdrawn : { ...withdrawn, activeEffects: dropOrphanedParts(effects, kept) };
+}
+
 /**
  * A long rest: whatever counts in rounds is long over, the offers to the allies and the effects switched on by hand (the received
  * ones follow the ally's offer), and whatever else cannot outlast the night (`endsWithRest`). The others stay.
@@ -124,7 +150,7 @@ export function endTimedEffectsOnRest(character: Character): Character {
         return (o.rounds ?? entry?.rounds) !== undefined || (entry?.source.type === 'library' && endsByName(entry.source.effectId));
     });
     // Temporary HP that last until the start of your next turn are long gone, even if their aura is still on
-    const rested = expireTimedTempHp(character, { rest: true });
+    const rested = expireTimedTempHp(character, 'rest');
     const withdrawn = timed.reduce((current, o) => removeManualAllyOffer(current, o.key), rested);
     const effects = withdrawn.activeEffects ?? [];
     const kept = effects.filter(e => e.fromAlly || (e.roundsRemaining === undefined && !endsByName(e.effectId)));

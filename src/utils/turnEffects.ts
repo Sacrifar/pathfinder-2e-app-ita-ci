@@ -23,6 +23,7 @@ import { renewAllyTempHp } from './allyEffects';
 import { hasRevitalizingRage, stopRaging } from './barbarianRage';
 import { clearRageTempHpLock, tickRageTempHpLock } from './rageTempHp';
 import { expireTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
+import { endEncounterEffects } from './compositionDuration';
 import { getRottingRageDamage } from './barbarianFeatEffects';
 
 /** Damage that hits temporary Hit Points first, then Hit Points (never below 0). */
@@ -303,7 +304,7 @@ export function applyTurnStartEffects(character: Character): Character {
         endUntilTurnStartToggles,
         // Before the renewals below: the temporary HP of an effect that has just ended no longer count, nor do those kept «until
         // the start of your next turn» (an aura that has left, a feat or class ability)
-        (c: Character) => expireTimedTempHp(c),
+        (c: Character) => expireTimedTempHp(c, 'turn-start'),
     ].reduce((c, tick) => tick(c), afterEverReady);
     // Aura del Legno ricevuta da un alleato: i PF temporanei si rinnovano all'inizio del proprio turno (mai sommati)
     const afterAlly = renewAllyTempHp(afterRounds);
@@ -315,13 +316,13 @@ export function applyTurnStartEffects(character: Character): Character {
 /**
  * Combat reset: Guardian Ever Ready comes back for the next combat, the wait for the Rage's temporary HP is over (rounds are
  * counted only in initiative), the Unleashed Psyche and its recovery are over, and what has a single round left ends (offers to
- * allies, buffs, library effects, Rage, forms, summons). Same object when nothing applies.
+ * allies, buffs, library effects, Rage, forms, summons) and what lasted for the encounter. Same object when nothing applies.
  */
 export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
-    const ended = endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character))))));
+    const ended = endEncounterEffects(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character)))))));
     // Temporary HP waiting for a turn start that will not come
-    return endCompanionSupport(restUnleashPsyche(endUntilTurnStartToggles(expireTimedTempHp(ended))));
+    return endCompanionSupport(restUnleashPsyche(endUntilTurnStartToggles(expireTimedTempHp(ended, 'encounter-end'))));
 }
 
 /** The encounter is over: the Rage ends with it, then the combat reset (which also drops the wait that ending would start). */

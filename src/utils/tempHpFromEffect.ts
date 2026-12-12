@@ -21,25 +21,33 @@ const emptied = (character: Character): Character => ({ ...withoutOwner(characte
 
 const isOn = (character: Character, instanceId: string) => !!character.activeEffects?.some(e => e.id === instanceId);
 
-/** When a share marked `until` goes: at the start of your next turn, or only with the long rest (a duration in minutes) */
+/** When a share marked `until` goes: at the start of your next turn, or with the encounter */
 export type TempHpExpiry = NonNullable<NonNullable<Character['tempHpFromEffect']>['until']>;
 
-/** The whole pool is now this effect's */
-export function claimTempHp(character: Character, effect: Pick<ActiveEffect, 'id' | 'effectId'>, until?: TempHpExpiry): Character {
+/** «1 minute»: 10 rounds, like the Rage */
+export const ONE_MINUTE_ROUNDS = 10;
+
+/** The whole pool is now this effect's; `rounds` also counts it down at the start of your turns */
+export function claimTempHp(character: Character, effect: Pick<ActiveEffect, 'id' | 'effectId'>, until?: TempHpExpiry, rounds?: number): Character {
     return {
         ...character,
-        tempHpFromEffect: { instanceId: effect.id, effectId: effect.effectId, left: character.hitPoints.temporary, ...(until ? { until } : {}) },
+        tempHpFromEffect: {
+            instanceId: effect.id, effectId: effect.effectId, left: character.hitPoints.temporary,
+            ...(until ? { until } : {}), ...(rounds ? { rounds } : {}),
+        },
     };
 }
 
 /**
  * Temporary HP of a feat or class ability with a duration. They do not stack: nothing changes (same object) unless they are more than
- * the pool already there.
+ * the pool already there, or the same source is used again while its own HP are all still there (its time starts over).
  */
-export function grantTimedTempHp(character: Character, amount: number, source: string, until: TempHpExpiry): Character {
-    if (amount <= (character.hitPoints?.temporary ?? 0)) return character;
+export function grantTimedTempHp(character: Character, amount: number, source: string, until: TempHpExpiry, rounds?: number): Character {
     const id = `source:${source}`;
-    return claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: amount } }, { id, effectId: id }, until);
+    const pool = character.hitPoints?.temporary ?? 0;
+    const again = amount > 0 && amount === pool && character.tempHpFromEffect?.instanceId === id;
+    if (amount <= pool && !again) return character;
+    return claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: amount } }, { id, effectId: id }, until, rounds);
 }
 
 /** The share this effect owns, if any, lasts until the start of your next turn whatever happens to the card */
@@ -63,12 +71,20 @@ export function reconcileEffectTempHp(character: Character): Character {
 }
 
 /**
- * The turn (or the whole combat) that a 'turn-start' share was waiting for has come: what is left goes when its card is gone. A card
- * still on renews them right after. `rest` (a long rest): hours have passed, every marked share goes whatever the card says.
+ * Time passes for a marked share:
+ * - 'turn-start' (the start of your turn): a 'turn-start' share goes when its card is gone (a card still on renews them right after),
+ *   and a share counted in rounds loses one;
+ * - 'encounter-end': the same for a 'turn-start' share, whose next turn will not come, and every 'encounter' share goes;
+ * - 'rest' (a long rest): hours have passed, every marked share goes whatever the card says.
+ * Same object when nothing changes.
  */
-export function expireTimedTempHp(character: Character, options: { rest?: boolean } = {}): Character {
+export function expireTimedTempHp(character: Character, at: 'turn-start' | 'encounter-end' | 'rest'): Character {
     const owner = reconcileEffectTempHp(character);
     const share = owner.tempHpFromEffect;
-    if (!share?.until || (!options.rest && (share.until !== 'turn-start' || isOn(owner, share.instanceId)))) return owner;
-    return emptied(owner);
+    if (!share?.until) return owner;
+    if (at === 'rest') return emptied(owner);
+    if (share.until === 'turn-start') return isOn(owner, share.instanceId) ? owner : emptied(owner);
+    if (at === 'encounter-end') return emptied(owner);
+    if (share.rounds === undefined) return owner;
+    return share.rounds <= 1 ? emptied(owner) : { ...owner, tempHpFromEffect: { ...share, rounds: share.rounds - 1 } };
 }

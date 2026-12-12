@@ -22,6 +22,7 @@ import { getManifoldEdge } from './rangerFeatEffects';
 import { getEffectiveFeats } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
 import { getThaumaturgeImplements, getThaumaturgeTierLevels, getAdeptImplementSlots, getParagonImplement, hasParagonBenefit, getThirdAdeptImplement, INTENSE_IMPLEMENT_LEVEL } from './thaumaturgeImplement';
+import { isToggleOn } from './situationalToggles';
 import { graveSpellSupplementRules } from './graveSpellEffects';
 import { hasBlessedSwiftness } from './championBlessingSystem';
 import { getReactionBonusDamage, getReactionResistance, getChampionReactionType } from './championReactionSystem';
@@ -452,7 +453,9 @@ export function getClassFeatureSupplementRules(slug: string, character: Characte
             const rules: Array<Record<string, unknown>> = [];
             if (implement.has('amulet')) rules.push({ key: 'FlatModifier', selector: ['ac', 'saving-throw'], slug: 'intensify-amulet', type: 'status', value: 2, predicate: toggled('amulet') });
             if (implement.has('weapon')) rules.push({ key: 'FlatModifier', selector: 'attack', slug: 'intensify-weapon', type: 'status', value: 2, predicate: toggled('weapon') });
-            if (implement.has('lantern')) {
+            // «the status bonuses from the lantern's initiate benefit increase to +2»: with its aura off there is nothing to raise. The aura
+            // is checked here and not in the predicate, where its atom would repeat the +2 under the aura's own row of the panel
+            if (implement.has('lantern') && isToggleOn(character, 'self:effect:lantern-aura')) {
                 rules.push({ key: 'FlatModifier', selector: 'perception', slug: 'intensify-lantern-perception', type: 'status', value: 2, predicate: toggled('lantern') });
                 rules.push({ key: 'FlatModifier', selector: 'skill-check', slug: 'intensify-lantern-recall-knowledge', type: 'status', value: 2, predicate: [...toggled('lantern'), 'action:recall-knowledge'] });
             }

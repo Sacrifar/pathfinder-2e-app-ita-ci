@@ -1787,7 +1787,7 @@ export const it: Record<string, string> = {
     'situational.situation.self:effect:personal-antithesis': "Antitesi Personale sul bersaglio (Sfruttare la Vulnerabilità)",
     'situational.situation.self:effect:intensify-amulet': "Vulnerabilità intensificata, amuleto: contro il bersaglio, fino al tuo turno successivo",
     'situational.situation.self:effect:intensify-censer': "Vulnerabilità intensificata, incensiere: il bersaglio è nel tuo fumo, fino al tuo turno successivo",
-    'situational.situation.self:effect:intensify-lantern': "Vulnerabilità intensificata, lanterna: contro il bersaglio, fino al tuo turno successivo",
+    'situational.situation.self:effect:intensify-lantern': "Vulnerabilità intensificata, lanterna (con la sua aura accesa): contro il bersaglio, fino al tuo turno successivo",
     'situational.situation.self:effect:intensify-weapon': "Vulnerabilità intensificata, arma: contro il bersaglio, fino al tuo turno successivo",
     'situational.situation.self:effect:regalia-aura': "Nell'aura ispiratrice della tua Regalia",
     'situational.situation.self:effect:tome-adept': "Tomo: Ricordare Conoscenza riuscito (+1 al prossimo attacco)",

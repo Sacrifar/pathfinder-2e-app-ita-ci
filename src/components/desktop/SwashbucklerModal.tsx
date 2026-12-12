@@ -29,7 +29,7 @@ import { getFeatDisplayName } from '../../utils/featDisplayName';
 import { STYLISH_TRICKS_LEVELS, getStylishTricksSkills, setStylishTricksIncrease } from '../../utils/swashbucklerStylishTricks';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { skills as skillData } from '../../data/skills';
-import { getRevitalizingFinisherTempHp, getVivaciousBravadoTempHp, hasSwashbucklerFeat } from '../../utils/swashbucklerStrike';
+import { applyRevitalizingFinisher, getRevitalizingFinisherTempHp, getVivaciousBravadoTempHp, hasSwashbucklerFeat } from '../../utils/swashbucklerStrike';
 import { grantTimedTempHp } from '../../utils/tempHpFromEffect';
 
 interface SwashbucklerModalProps {
@@ -367,7 +367,7 @@ export const SwashbucklerModal: React.FC<SwashbucklerModalProps> = ({
                                         </button>
                                     )}
                                     {hasSwashbucklerFeat(character, 'revitalizing-finisher') && (
-                                        <button className="btn-primary" onClick={() => onCharacterUpdate(grantTimedTempHp(character, getRevitalizingFinisherTempHp(character), 'revitalizing-finisher', 'rest'))}>
+                                        <button className="btn-primary" onClick={() => onCharacterUpdate(applyRevitalizingFinisher(character))}>
                                             {language === 'it'
                                                 ? `Finalizzatore Rivitalizzante: +${getRevitalizingFinisherTempHp(character)} PF temp.`
                                                 : `Revitalizing Finisher: +${getRevitalizingFinisherTempHp(character)} temp HP`}

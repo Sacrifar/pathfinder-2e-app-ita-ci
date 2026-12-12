@@ -1384,8 +1384,9 @@ export interface Character {
     // one full turn: 1 once a turn has started, gone at its end); cleared by hand, by a long rest and when the initiative is reset
     rageTempHpLock?: { roundsRemaining: number };
     /** Where the temporary HP came from and how many of them are left: they end with that effect card, or (`until`, a source that
-     *  needs no card) at the start of your next turn / with the long rest (utils/tempHpFromEffect.ts) */
-    tempHpFromEffect?: { instanceId: string; effectId: string; left: number; until?: 'turn-start' | 'rest' };
+     *  needs no card) at the start of your next turn / with the encounter, `rounds` turns at most; the long rest ends them all
+     *  (utils/tempHpFromEffect.ts) */
+    tempHpFromEffect?: { instanceId: string; effectId: string; left: number; until?: 'turn-start' | 'encounter'; rounds?: number };
     /** Steal Death: uses of the reaction within the current minute; rider and apocalypse mount have fast healing 4 + this (stealDeath.ts) */
     stealDeathUses?: number;
     barbarianBreathUsed?: boolean; // Dragon's Rage Breath spent (once per 10 minutes; the player clears it)

@@ -11,6 +11,7 @@ import { getWeapons } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { setSituationToggle, isToggleOn } from './situationalToggles';
 import { collectSituationalEffects, groupsForPanel } from './situationalEffects';
+import { getBuffBonus } from './conditionModifiers';
 import { getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import { applyCombatResetEffects, applyTurnStartEffects, tickTurnEffects } from './turnEffects';
 
@@ -48,10 +49,15 @@ describe('Intensificare la Vulnerabilità: le spunte', () => {
         }
     });
 
-    it('lanterna: +2 di status a Percezione', () => {
+    // «the status bonuses from the lantern's initiate benefit increase to +2»: senza l'aura non c'è un bonus da far salire
+    it('lanterna: con l\'aura accesa il +1 di status a Percezione sale a +2; spenta, niente', () => {
+        const perception = (c: Character) => getBuffBonus(c.buffs, 'perception');
         const c = held(9, ['lantern']);
-        expect(buffs(c, 'perception')).toBe(0);
-        expect(buffs(on(c, 'lantern'), 'perception')).toBe(2);
+        expect(perception(c)).toBe(0);
+        expect(perception(on(c, 'lantern'))).toBe(0);
+        const lit = toggle(c, 'self:effect:lantern-aura');
+        expect(perception(lit)).toBe(1);
+        expect(perception(on(lit, 'lantern'))).toBe(2);
     });
 
     it('incensiere: un pulsante da 1d6 persistenti da veleno sui Colpi, raddoppiato sul critico', () => {
@@ -61,9 +67,20 @@ describe('Intensificare la Vulnerabilità: le spunte', () => {
     });
 
     it('la riga del pannello c\'è per gli implementi posseduti con un numero da cambiare, e solo per loro', () => {
-        for (const id of ['amulet', 'censer', 'lantern', 'weapon']) expect(row(held(9, [id]), id), id).toBeDefined();
+        for (const id of ['amulet', 'censer', 'weapon']) expect(row(held(9, [id]), id), id).toBeDefined();
+        expect(row(toggle(held(9, ['lantern']), 'self:effect:lantern-aura'), 'lantern')).toBeDefined();
         for (const id of ['amulet', 'censer', 'lantern']) expect(row(held(9, ['weapon']), id), id).toBeUndefined();
         for (const id of ['bell', 'mirror', 'tome', 'wand']) expect(row(held(9, [id]), id), id).toBeUndefined();
+    });
+
+    it('lanterna: la sua riga c\'è solo ad aura accesa, col +2; quella dell\'aura non ne guadagna una seconda', () => {
+        const values = (c: Character, toggleAtom: string) => groupsForPanel(collectSituationalEffects(c).groups)
+            .filter(g => g.toggle === toggleAtom).map(g => g.effects.map(e => (e as { value?: number }).value));
+        const dark = held(9, ['lantern']);
+        expect(values(dark, 'self:effect:intensify-lantern')).toEqual([]);
+        const lit = toggle(dark, 'self:effect:lantern-aura');
+        expect(values(lit, 'self:effect:intensify-lantern')).toEqual([[2, 2]]);
+        expect(values(lit, 'self:effect:lantern-aura')).toEqual([[1, 1]]);
     });
 
     it('sotto il 9° livello, o senza quell\'implemento, niente; risalendo torna', () => {

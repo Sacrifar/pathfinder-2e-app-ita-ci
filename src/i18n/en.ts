@@ -1782,7 +1782,7 @@ export const en: Record<string, string> = {
     'situational.situation.self:effect:personal-antithesis': "Personal Antithesis on the target (Exploit Vulnerability)",
     'situational.situation.self:effect:intensify-amulet': "Intensified Vulnerability, amulet: against the target, until your next turn",
     'situational.situation.self:effect:intensify-censer': "Intensified Vulnerability, censer: the target is in your smoke, until your next turn",
-    'situational.situation.self:effect:intensify-lantern': "Intensified Vulnerability, lantern: against the target, until your next turn",
+    'situational.situation.self:effect:intensify-lantern': "Intensified Vulnerability, lantern (with its aura on): against the target, until your next turn",
     'situational.situation.self:effect:intensify-weapon': "Intensified Vulnerability, weapon: against the target, until your next turn",
     'situational.situation.self:effect:regalia-aura': "In your regalia's inspiring aura",
     'situational.situation.self:effect:tome-adept': "Tome: Recall Knowledge succeeded (+1 to your next attack)",
