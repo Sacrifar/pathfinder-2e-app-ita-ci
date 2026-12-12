@@ -18,7 +18,7 @@ import { computeFamiliarEffects, type FamiliarSense } from './familiarEffects';
 import { familiarChoiceLabel, familiarImmunityLabel, familiarResistanceLabel, familiarSkillLabel } from '../components/desktop/pets/familiarLabels';
 import { getFixedFamiliarAbilities } from './runesmithFamiliar';
 import { calculateConstructStats, getConstructRune } from './inventorConstruct';
-import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructResistanceText, constructSkillName } from './inventorConstructLabels';
+import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructResistanceText, constructRuneSituationText, constructSkillName } from './inventorConstructLabels';
 import { CONSTRUCT_MODIFICATION_LIST } from '../data/inventorConstructMods';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { languageLabel } from '../data/languages';
@@ -32,6 +32,7 @@ import { petStrikeExtras } from './petStrikeOptions';
 import { petDamageText, petSeparateText, petTickText } from './petStrikeText';
 import { petAttackBonuses } from './petAttackBonuses';
 import { localizeTrait } from './traitLabel';
+import { localizeDefenseType } from './defenseTypeLabel';
 import { localizeSpellDamage } from './spellText';
 import { convertFeetInItalianText, formatDistance } from './formatDistance';
 import { localizedCreatureName, localizeMonsterForDisplay } from './summonLocalization';
@@ -214,6 +215,8 @@ function companionCard(ctx: Context, pet: Pet): PrintCompanion | null {
         stats: petStatRows(ctx, stats),
         lines: [
             ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => localizeTrait(trait, language, t)).join(', ')),
+            ...line('weaknesses', t('print.weaknesses'), (stats.weaknesses ?? [])
+                .map(weakness => `${localizeDefenseType(weakness.type, t, language)} ${weakness.value}`).join(', ')),
             ...line('speed', t('pets.speed'), speedText(ctx, stats.speed)),
             ...attributesLine(ctx, stats.attributes),
             ...line('skills', t('pets.skills'), (stats.skills ?? [])
@@ -304,14 +307,26 @@ function familiarCard(ctx: Context, pet: Pet): PrintCompanion | null {
 function constructCard(ctx: Context): PrintCompanion | null {
     const { t, language, character } = ctx;
     // the sheet does not print a temporary state: the numbers are the normal ones, and each state is a line beside them
-    const normal = { ...character.inventorConstruct, turretMode: false, wallMode: false, antimagicActive: false };
+    const normal = { ...character.inventorConstruct, turretMode: false, wallMode: false, antimagicActive: false, runicSituational: false };
     const stats = calculateConstructStats({ ...character, inventorConstruct: normal });
     if (!stats) return null;
     const it = language === 'it';
     // the numbers of the two states of the printed lines, from the same calculation
     const wall = stats.wall && calculateConstructStats({ ...character, inventorConstruct: { ...normal, wallMode: true } });
-    const vsSpells = stats.antimagic && calculateConstructStats({ ...character, inventorConstruct: { ...normal, antimagicActive: true } });
+    // against spells an antimagic rune counts too: spells are magical effects
+    const vsSpells = stats.antimagic && calculateConstructStats({ ...character, inventorConstruct: { ...normal, antimagicActive: true, runicSituational: stats.runeSituation?.kind === 'magic' } });
     const held = getConstructRune(stats.runic?.rune);
+    const situation = stats.runeSituation && calculateConstructStats({ ...character, inventorConstruct: { ...normal, runicSituational: true } });
+    const situationText = () => {
+        const { runeSituation, saves, skills } = situation!;
+        const skillValue = (name: string) => `${constructSkillName(name, ctx.language)} ${signed(skills.find(sk => sk.name === name)!.bonus)}`;
+        const numbers = runeSituation!.kind === 'escape' ? skillValue('Acrobatics')
+            : runeSituation!.kind === 'diplomacy' ? skillValue('Diplomacy')
+            : runeSituation!.kind === 'magic' ? `${t('pets.fortitude')} ${signed(saves.fortitude)}, ${t('pets.reflex')} ${signed(saves.reflex)}, ${t('pets.will')} ${signed(saves.will)}`
+            : '';
+        const box = constructRuneSituationText(runeSituation!, (it && held!.rune.nameIt) || held!.rune.name, t);
+        return numbers ? `${box}; ${numbers}` : box;
+    };
     return {
         key: 'construct',
         kind: 'construct',
@@ -333,6 +348,7 @@ function constructCard(ctx: Context): PrintCompanion | null {
                 .replace('{reflex}', signed(vsSpells.saves.reflex)).replace('{will}', signed(vsSpells.saves.will))) : []),
             ...(wall ? line('wall', '', t('invConstruct.wallPrint').replace('{ac}', String(wall.ac))) : []),
             ...(held ? line('rune', t('invConstruct.rune'), (it && held.rune.nameIt) || held.rune.name) : []),
+            ...(situation ? line('rune-situation', '', situationText()) : []),
             ...line('command', '', t('invConstruct.command')),
         ],
         strikes: stats.attacks.map(attack => ({

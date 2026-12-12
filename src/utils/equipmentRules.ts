@@ -8,7 +8,8 @@ import type { AbilityName, Character } from '../types';
 import { getArmor, getGear, getWeapons } from '../data/pf2e-loader';
 import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules, isItemActive, type FoundryRuleElement } from './activeRules';
 import { ruleEquipment } from './grantedItemsActive';
-import { isArmorSuppressedByForm } from './armorSuppressionCore';
+import { getWornArmorRunes, isArmorSuppressedByForm } from './armorSuppressionCore';
+import { ASSISTING_BULK_BONUS } from '../data/armorRuneEffects';
 import { getSpellheartRules } from './spellheartPassives';
 
 /** Rules with `key` of the worn/invested gear whose predicate passes. */
@@ -76,6 +77,11 @@ export function getWornArmorBulkReduction(character: Character): number {
 /** Bulk limit changes from worn gear (Lifting Belt: encumbered after +1, maximum +1) and feats (Hefty Hauler +2). */
 export function getBulkLimitAddends(character: Character): { encumberedAfter: number; max: number } {
     const out = { encumberedAfter: 0, max: 0 };
+    // Assisting armor rune: a bonus of the worn armor's rune, not a rule of the data
+    if (getWornArmorRunes(character).includes('assisting')) {
+        out.encumberedAfter += ASSISTING_BULK_BONUS;
+        out.max += ASSISTING_BULK_BONUS;
+    }
     for (const rule of activeItemRules(character, 'ActiveEffectLike')) {
         if (rule.mode !== 'add') continue;
         const v = evaluateRuleNumber(rule.value, character) ?? 0;

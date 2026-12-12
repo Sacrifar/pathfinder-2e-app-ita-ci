@@ -50,7 +50,9 @@ import { APPLIED_CLASS_FEATURES, getChosenClassFeatures, getClassChoiceFacts, ge
 import { getThaumaturgeImplements } from './thaumaturgeImplement';
 import { getOracleCurseboundApplied } from './oracleCurseEffects';
 import { effectRollOptions, instantiateEffect } from './effectInstances';
-import { getSuppressedAcBonusTypes } from './armorSuppressionCore';
+import { getSuppressedAcBonusTypes, getWornArmorRunes } from './armorSuppressionCore';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { armorRuneRules } from '../data/armorRuneEffects';
 import { getEffectById, effectBaseName } from '../data/effectLibrary';
 import { deriveAuraSelfRules } from './auraSelfEffects';
 import { resolveActorTraits, type ActorTraitsRuleInput } from './actorTraits';
@@ -588,6 +590,11 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
     if (character.equippedArmor) {
         const wornArmor = getArmor().find(a => a.id === character.equippedArmor);
         if (wornArmor?.rules?.length && !getSuppressedAcBonusTypes(character).has('item')) pushSlotItem(wornArmor, 'armor');
+        // Its property runes: their numbers are rules like the armor's own (armorRuneEffects.ts), named after the rune
+        for (const runeId of getWornArmorRunes(character)) {
+            const rune = ARMOR_PROPERTY_RUNES[runeId];
+            if (rune) push(armorRuneRules(runeId), { kind: 'item', id: `${character.equippedArmor}#rune:${runeId}`, name: rune.name, slug: foundrySlug(rune.name), slot: 'armor' });
+        }
     }
     if (character.equippedShield) {
         const shield = getShields().find(s => s.id === character.equippedShield);

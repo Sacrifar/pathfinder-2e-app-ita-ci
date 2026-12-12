@@ -267,6 +267,12 @@ function componentiDelleUltimePr(): Voce[] {
             { advancedWeaponry: { attack: 'slam', modification: 'Entangling Form' } }, '[data-construct-choice="advanced-mod"]'),
         costrutto('Ingranaggi e runa', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Resistant Coating', 'Runic Keystone'],
             { miracleSkills: ['Arcana'], runicRune: 'weapon:flaming' }, '[data-construct-choice="rune-damage"]'),
+        costrutto('runa con CD', ['Runic Keystone'], { runicRune: 'armor:rockBraced' }, '[data-construct-rune-dc]'),
+        ...['slick', 'antimagic', 'selfSealing'].map(id => costrutto(`runa a situazione: ${id}`, ['Runic Keystone', 'Resistant Coating'],
+            { runicRune: `armor:${id}`, runicSituational: true }, '[data-construct-choice="rune-situation"]')),
+        costrutto('runa a situazione: convincente', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Runic Keystone'],
+            { miracleSkills: ['Diplomacy'], runicRune: 'armor:convincing', runicSituational: true }, '[data-construct-choice="rune-situation"]'),
+        costrutto('runa di energia', ['Runic Keystone'], { runicRune: 'armor:energyResistant', runicEnergy: 'cold' }, '[data-construct-choice="rune-energy"]'),
     ];
     const barbaro = (livello: number, talenti: Character['feats'] = []) => personaggioDiProva({
         level: livello, classId: classes.find(c => c.name === 'Barbarian')!.id, classSpecializationId: 'instinct_fury', feats: talenti,

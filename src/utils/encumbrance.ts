@@ -7,6 +7,7 @@ import type { Character, EquippedItem } from '../types';
 import { getArmor, getGear } from '../data/pf2e-loader';
 import { getEffectiveEquippedArmor } from './inventorArmor';
 import { getEquippedArmorEntry } from './equippedDefense';
+import { isFortified } from '../data/armorRuneEffects';
 import { bulkToLight, sumBulk, totalBulkValue } from './bulk';
 import { getBulkLimitAddends, getHeavyArmorBulkReduction, getWornArmorBulkReduction } from './equipmentRules';
 import { isInContainer } from './equipmentInstance';
@@ -48,6 +49,9 @@ export function getBulkReader(character: Character): { unit: (item: EquippedItem
     const armorBulk = (item: EquippedItem, category: string, worn: boolean): number => {
         const alteredNow = worn ? altered : undefined;
         let bulk = alteredNow ? alteredNow.bulk : item.bulk || 0;
+        // Fortification rune: the armor's Bulk +1, worn or carried (a Bulk typed by the player stays as typed)
+        const runes = (item.runes as { propertyRunes?: string[] } | undefined)?.propertyRunes;
+        if (isFortified(runes) && (item.customization as { bulkOverride?: number } | undefined)?.bulkOverride === undefined) bulk += 1;
         if (!worn) bulk = carriedArmorBulk(bulk);
         if (worn && wornArmorReduction > 0 && bulk >= 2) return Math.max(1, bulk - wornArmorReduction);
         const heavy = (alteredNow?.category ?? category) === 'heavy';

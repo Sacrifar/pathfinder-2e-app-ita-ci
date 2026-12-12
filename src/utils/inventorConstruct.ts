@@ -15,6 +15,9 @@ import { getClassFeatureByName, getInventorModificationOptions, modSlug } from '
 import { CONSTRUCT_MODIFICATION_LIST } from '../data/inventorConstructMods';
 import { PROPERTY_RUNES } from '../data/weaponRunes';
 import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { ARMOR_RUNE_EFFECTS, ENERGY_RUNES, RUNE_ENERGY_TYPES, SOARING_FLY_BONUS, type RuneSituation } from '../data/armorRuneEffects';
+
+export { RUNE_ENERGY_TYPES, type RuneSituation };
 
 /** The entry must be effective: active (Free Archetype) and taken at a level <= the character's (a future-level entry stays in `feats` but gives nothing). */
 const hasEffectiveFeat = characterHasEffectiveFeatId;
@@ -45,6 +48,10 @@ export interface InventorConstructState {
     runicRune?: string;
     /** Runic Keystone: the damage dice of a weapon rune are on (as the rune switch of the character's weapons) */
     runicDamage?: boolean;
+    /** Runic Keystone: the situation of the armor rune's bonus holds (see ConstructStats.runeSituation) */
+    runicSituational?: boolean;
+    /** Runic Keystone: the energy type of an Energy-Resistant or Energy-Absorbing rune */
+    runicEnergy?: string;
     currentHp?: number;
     /** Times the construct became broken (0 HP) in the current 10-minute period; more than two destroys it */
     brokenCount?: number;
@@ -103,8 +110,12 @@ export interface ConstructStats {
     senses: string[];
     /** Construct modifications that apply now (names), in the order of the list */
     modifications: string[];
-    /** Resistant Coating, and the energy resistances of an armor rune in the Runic Keystone */
+    /** Resistant Coating, and the resistances of an armor rune in the Runic Keystone */
     resistances: Array<{ type: string; value: number; except?: 'adamantine' }>;
+    /** Armor rune bonus that holds only in a situation; `active`: the numbers are those of that situation. `dc`: Fortitude DC against forced movement */
+    runeSituation?: { kind: RuneSituation; value: number; active: boolean; dc?: number };
+    /** Energy-Resistant and Energy-Absorbing runes: the type chosen */
+    runeEnergy?: { type?: string };
     /** Antimagic Construction; `active`: AC and saves are those against spells */
     antimagic?: { active: boolean };
     /** Wall Configuration; `active`: the construct is a wall (AC with off-guard and -2 status) */
@@ -169,19 +180,17 @@ function unarmedModifications(ranged: boolean): string[] {
     });
 }
 
-/** Runic Keystone: the property rune held, when it is one the app knows */
+/** Runic Keystone: the property rune held, when it is one the app knows. It holds one: a rune that takes two places does not fit */
 export function getConstructRune(value: string | undefined) {
     const [kind, id] = (value || '').split(':');
     if (kind === 'weapon' && PROPERTY_RUNES[id]) return { kind: 'weapon' as const, rune: PROPERTY_RUNES[id], damage: PROPERTY_RUNES[id].damage };
-    if (kind === 'armor' && ARMOR_PROPERTY_RUNES[id]) return { kind: 'armor' as const, rune: ARMOR_PROPERTY_RUNES[id], damage: undefined };
+    const armor = kind === 'armor' ? ARMOR_PROPERTY_RUNES[id] : undefined;
+    if (armor && !(armor.slots && armor.slots > 1)) return { kind: 'armor' as const, rune: armor, damage: undefined };
     return undefined;
 }
 
 /** Weapon modifications whose nonlethal trait is a choice, with the roll option of their rule */
 const NONLETHAL_CHOICE: Record<string, string> = { 'Modular Head': 'nonlethal-modular-head', 'Pacification Tools': 'nonlethal-pacification-tools' };
-
-/** Armor runes with an item bonus on a number of the construct (their rune data has only the text) */
-const SHADOW_BONUS: Record<string, number> = { shadow: 1, greaterShadow: 2, majorShadow: 3 };
 
 export function calculateConstructStats(character: Character): ConstructStats | undefined {
     if (!hasConstructCompanion(character)) return undefined;
@@ -236,8 +245,15 @@ export function calculateConstructStats(character: Character): ConstructStats | 
     // Runic Keystone: «An armor property rune affects your innovation itself if it would affect the wearer of the armor»
     const held = mods.has('Runic Keystone') ? getConstructRune(state.runicRune) : undefined;
     const armorRune = held?.kind === 'armor' ? held.rune : undefined;
-    const stealthItem = (armorRune && SHADOW_BONUS[armorRune.id]) || 0;
-    const skills = skillRows.map(s => ({ name: s.name, rank: s.rank, bonus: s.ability + (s.rank === 'untrained' ? 0 : prof(s.rank)) + (s.name === 'Stealth' ? stealthItem : 0) }));
+    let effect = armorRune ? ARMOR_RUNE_EFFECTS[armorRune.id] : undefined;
+    // a bonus to a skill the construct does not have offers nothing
+    if (effect?.skill === 'Diplomacy' && !skillRows.some(s => s.name === 'Diplomacy')) effect = undefined;
+    const situationActive = !!effect?.situation && !!state.runicSituational;
+    const runeBonus = (target: string) => effect?.skill === target && (!effect.situation || situationActive) ? effect.value : 0;
+    const magicBonus = situationActive && effect?.situation === 'magic' ? effect.value : 0;
+    const skills = skillRows.map(s => ({ name: s.name, rank: s.rank, bonus: s.ability + (s.rank === 'untrained' ? 0 : prof(s.rank)) + runeBonus(s.name) }));
+    const energyValue = armorRune ? ENERGY_RUNES[armorRune.id] : undefined;
+    const energyType = energyValue && RUNE_ENERGY_TYPES.includes(state.runicEnergy || '') ? state.runicEnergy : undefined;
 
     // Damage: one die at prototype, two at advanced, three at paragon; +2 (incredible) / +4 (paragon) damage; magical from incredible
     const dice = atLeast(stage, 'paragon') ? 3 : atLeast(stage, 'advanced') ? 2 : 1;
@@ -310,11 +326,11 @@ export function calculateConstructStats(character: Character): ConstructStats | 
         // as a wall: off-guard (-2 circumstance) and a further -2 status
         ac: 10 + modifiers.dex + prof(armorRank) + vsSpells - (wallActive ? 4 : 0),
         saves: {
-            fortitude: modifiers.con + prof(saveRank) + vsSpells,
-            reflex: modifiers.dex + prof(saveRank) + vsSpells,
-            will: modifiers.wis + prof(saveRank) + vsSpells,
+            fortitude: modifiers.con + prof(saveRank) + vsSpells + magicBonus,
+            reflex: modifiers.dex + prof(saveRank) + vsSpells + magicBonus,
+            will: modifiers.wis + prof(saveRank) + vsSpells + magicBonus,
         },
-        perception: modifiers.wis + prof(perceptionRank),
+        perception: modifiers.wis + prof(perceptionRank) + runeBonus('Perception'),
         skills,
         speeds: {
             land,
@@ -322,14 +338,21 @@ export function calculateConstructStats(character: Character): ConstructStats | 
             // half the land Speed, rounded down to 5 feet
             ...(mods.has('Climbing Limbs') ? { climb: Math.floor(land / 10) * 5 } : {}),
             // a soaring rune adds 10 feet to a fly Speed the construct already has
-            ...(mods.has('Flight Chassis') ? { fly: 25 + (armorRune?.id === 'soaring' ? 10 : 0) } : {}),
+            ...(mods.has('Flight Chassis') ? { fly: 25 + (armorRune?.id === 'soaring' ? SOARING_FLY_BONUS : 0) } : {}),
         },
         senses,
         modifications: [...mods],
         resistances: [
             ...(mods.has('Resistant Coating') ? [{ type: 'all', value: 5, except: 'adamantine' as const }] : []),
             ...((armorRune && 'resistances' in armorRune && armorRune.resistances) || []),
+            ...(energyValue && energyType ? [{ type: energyType, value: energyValue }] : []),
+            ...(situationActive && effect?.situation === 'sealed' ? [{ type: 'environmental', value: effect.value }] : []),
         ],
+        runeSituation: effect?.situation ? {
+            kind: effect.situation, value: effect.value, active: situationActive,
+            ...(effect.situation === 'forcedMove' ? { dc: 10 + modifiers.con + prof(saveRank) + effect.value } : {}),
+        } : undefined,
+        runeEnergy: energyValue ? { type: energyType } : undefined,
         antimagic,
         wall: mods.has('Wall Configuration') ? { active: wallActive } : undefined,
         advancedWeaponry,

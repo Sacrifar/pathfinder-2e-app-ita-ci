@@ -15,7 +15,11 @@ export interface RollAtomContext {
     entityName?: (kind: RollAtomEntity, slug: string) => string | undefined;
     /** The name the row shows next to the conditions: a condition that only repeats it is left out (formatRollAtoms) */
     shownName?: string;
+    /** Selectors of the row: on defences `item:magical` is the effect to defend against, not an item of the character */
+    selectors?: string[];
 }
+
+const DEFENSE_SELECTORS = new Set(['ac', 'saving-throw', 'all-saves', 'fortitude', 'reflex', 'will', 'fortitude-dc', 'reflex-dc', 'will-dc']);
 
 /**
  * Kinds of game entity an atom can name. 'trait' always answers (prettified when unknown);
@@ -86,7 +90,9 @@ const terrainName = (slug: string, ctx: RollAtomContext): string | undefined => 
 export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
     const negated = rawAtom.startsWith('not:');
     const atom = negated ? rawAtom.slice(4) : rawAtom;
-    const known = ctx.t(`situational.situation.${atom}`);
+    const onDefense = atom === 'item:magical' && !!ctx.selectors?.length && ctx.selectors.every(s => DEFENSE_SELECTORS.has(s));
+    const knownKey = onDefense ? 'situational.atom.magicalEffects' : `situational.situation.${atom}`;
+    const known = ctx.t(knownKey);
     let text: string;
     // A switch of a weapon (Chimera Flail's Pouncing Whirl, Fire Poi lit...): the same name as its row in the situational panel, never a second one
     const weaponSwitch = weaponSwitchActivationName(atom, ctx.language);
@@ -111,7 +117,7 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
         const template = ctx.t(key);
         text = (template && template !== key ? template : within[1] === 'target' ? 'Target within {distance}' : 'Origin within {distance}')
             .replace('{distance}', formatDistance(Number(within[2]), ctx.language));
-    } else if (known && known !== `situational.situation.${atom}`) {
+    } else if (known && known !== knownKey) {
         text = known;
     } else if (conditionsCount && ctx.t(countKey) && ctx.t(countKey) !== countKey) {
         text = ctx.t(countKey).replace('{n}', conditionsCount[1]);

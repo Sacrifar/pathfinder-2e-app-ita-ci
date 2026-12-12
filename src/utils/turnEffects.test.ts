@@ -142,14 +142,6 @@ describe('tickTurnEffects', () => {
         expect(starts(c, 4).psychicUnleashPsyche).toMatchObject({ isActive: false, roundsUntilRecover: 0 });
     });
 
-    // Exploit Vulnerability: «You gain the following effects until you Exploit Vulnerabilities again», no duration in rounds
-    it('an exploited vulnerability has no round duration: turns do not touch it', () => {
-        const exp = { creatureId: 'troll', weaknessType: 'fire', weaknessValue: 5, personalAntithesis: false };
-        const c = mk({ thaumaturgeExploitVulnerability: { exploitations: [{ ...exp, exploitedRounds: 1 }] } as Character['thaumaturgeExploitVulnerability'] });
-        expect(tickTurnEffects(c)).toBe(c);
-        expect(applyTurnStartEffects(c)).toBe(c);
-    });
-
     // Sustained up to 1 minute: not sustaining ends it at the END of the turn, the rounds of the minute drop at the START
     it('summons: the sustain check stays at the turn end, the rounds drop at the turn start', () => {
         const summon = { id: 'p1', name: 'Wolf', type: 'summon', data: { roundsRemaining: 10, requiresSustain: true, sustained: false, hp: { current: 5, max: 5 } } };

@@ -17,6 +17,7 @@ import {
     type PetCheck,
 } from '../../data/pets';
 import { localizeTrait } from '../../utils/traitLabel';
+import { localizeDefenseType } from '../../utils/defenseTypeLabel';
 import { getLoreNameIt } from '../../data/translations';
 import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
 import { getPetPreyView, type PetPreyView } from '../../utils/rangerFeatEffects';
@@ -392,6 +393,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             {t('ui.traits')}: {stats.addedTraits.map(trait => localizeTrait(trait, language, t)).join(', ')}
                         </div>
                     )}
+                    {stats.weaknesses?.map(weakness => (
+                        <div className="pet-stat-line pet-stat-wide" key={weakness.type}>
+                            {t('defense.weakness')} {localizeDefenseType(weakness.type, t, language)} {weakness.value}
+                        </div>
+                    ))}
                     {showAC && (
                         <div className="pet-stat-line">
                             {t('pets.ac')}: {stats.armorClass}

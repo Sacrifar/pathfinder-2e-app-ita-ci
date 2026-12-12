@@ -265,10 +265,12 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
             return c.value ? `${name} ${c.value}` : name;
         });
 
-    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[] }) => {
+    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[]; conditional?: boolean }) => {
         const exc = r.exceptions?.length ? ` (${r.exceptions.join(', ')})` : '';
         const double = doubleVsText(r, t, language);
-        return `${localizeDefenseType(r.type, t, language)} ${r.value}${exc}${double ? ` ${double}` : ''}`;
+        // Only in a situation (rage, stance, a sealed armor): on paper it must not read as always there
+        const situational = r.conditional ? ` (${t('defense.situational')})` : '';
+        return `${localizeDefenseType(r.type, t, language)} ${r.value}${exc}${double ? ` ${double}` : ''}${situational}`;
     };
 
     const senseSource = character.senseDetails?.length

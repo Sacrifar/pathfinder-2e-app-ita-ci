@@ -225,6 +225,84 @@ describe('Inventor construct companion', () => {
             expect(build(15, keystone, { runicRune: 'armor:soaring' }).speeds.fly).toBeUndefined();
         });
 
+        describe('Runic Keystone, rune d\'armatura con bonus sui numeri del costrutto', () => {
+            const miracle = [wonder, mod('Marvelous Gears', 7), mod('Miracle Gears', 15), mod('Runic Keystone', 15)];
+            /** The construct with that armor rune, and without any */
+            const pair = (id: string, extra: Partial<NonNullable<Character['inventorConstruct']>> = {}, mods = miracle) => {
+                const picks = { miracleSkills: ['Diplomacy', 'Deception'] };
+                return {
+                    base: build(15, mods, picks),
+                    off: build(15, mods, { ...picks, runicRune: `armor:${id}`, ...extra }),
+                    on: build(15, mods, { ...picks, runicRune: `armor:${id}`, runicSituational: true, ...extra }),
+                };
+            };
+
+            it.each([['shadow', 'Stealth', 1], ['greaterShadow', 'Stealth', 2], ['majorShadow', 'Stealth', 3], ['sinisterKnight', 'Deception', 1]] as const)(
+                '%s: bonus di oggetto sempre a %s', (id, name, value) => {
+                    const { base, off } = pair(id);
+                    expect(skill(off, name)!.bonus).toBe(skill(base, name)!.bonus + value);
+                    expect(off.runeSituation).toBeUndefined();
+                });
+
+            it.each([['sunweave', 1], ['sunweaveGreater', 2], ['sunweaveMajor', 3]] as const)('%s: bonus di oggetto sempre alla Percezione', (id, value) => {
+                const { base, off } = pair(id);
+                expect(off.perception).toBe(base.perception + value);
+            });
+
+            it.each([
+                ['slick', 'Acrobatics', 'escape', 1], ['greaterSlick', 'Acrobatics', 'escape', 2], ['majorSlick', 'Acrobatics', 'escape', 3],
+                ['convincing', 'Diplomacy', 'diplomacy', 1], ['convincingGreater', 'Diplomacy', 'diplomacy', 2], ['convincingMajor', 'Diplomacy', 'diplomacy', 3],
+            ] as const)('%s: bonus a %s solo con la spunta', (id, name, kind, value) => {
+                const { base, off, on } = pair(id);
+                expect(off.runeSituation).toEqual({ kind, value, active: false });
+                expect(skill(off, name)!.bonus).toBe(skill(base, name)!.bonus);
+                expect(on.runeSituation).toEqual({ kind, value, active: true });
+                expect(skill(on, name)!.bonus).toBe(skill(base, name)!.bonus + value);
+                expect(on.saves).toEqual(base.saves);
+            });
+
+            it('convincing senza Diplomazia: niente spunta', () => {
+                expect(build(15, [mod('Runic Keystone', 15)], { runicRune: 'armor:convincing', runicSituational: true }).runeSituation).toBeUndefined();
+            });
+
+            it('antimagic: +1 di stato ai tiri salvezza, non alla CA; si somma ai +2 della Costruzione Antimagica', () => {
+                const { base, off, on } = pair('antimagic');
+                expect(off.saves).toEqual(base.saves);
+                expect(on.saves).toEqual({ fortitude: base.saves.fortitude + 1, reflex: base.saves.reflex + 1, will: base.saves.will + 1 });
+                expect(on.ac).toBe(base.ac);
+                const both = build(15, [mod('Antimagic Construction', 7), mod('Runic Keystone', 15)], { runicRune: 'armor:antimagic', runicSituational: true, antimagicActive: true });
+                expect(both.saves.will).toBe(base.saves.will + 3);
+                expect(both.ac).toBe(base.ac + 2);
+            });
+
+            it('rockBraced: CD su Tempra contro lo spostamento forzato, con il bonus di oggetto', () => {
+                const { base, off, on } = pair('rockBraced');
+                const dc = 10 + base.saves.fortitude + 4;
+                expect(off.runeSituation).toEqual({ kind: 'forcedMove', value: 4, active: false, dc });
+                expect(on.runeSituation).toEqual({ kind: 'forcedMove', value: 4, active: true, dc });
+                expect(on.saves).toEqual(base.saves);
+            });
+
+            it('forgefathersSeal occupa due posti: non sta nella Chiave di Volta, che tiene una runa', () => {
+                const s = build(15, [mod('Runic Keystone', 15)], { runicRune: 'armor:forgefathersSeal' });
+                expect(s.runic).toEqual({ rune: undefined, active: false });
+                expect(s.resistances).toEqual([]);
+            });
+
+            it('selfSealing: resistenza 10 ai danni ambientali solo mentre è sigillata', () => {
+                const { off, on } = pair('selfSealing');
+                expect(off.resistances).toEqual([]);
+                expect(on.resistances).toEqual([{ type: 'environmental', value: 10 }]);
+            });
+
+            it.each([['energyResistant', 5], ['energyResistantGreater', 10], ['energyAbsorbing', 5], ['energyAbsorbingGreater', 10]] as const)(
+                '%s: resistenza %s al tipo scelto', (id, value) => {
+                    expect(pair(id).off).toMatchObject({ runeEnergy: { type: undefined }, resistances: [] });
+                    expect(pair(id, { runicEnergy: 'cold' }).off).toMatchObject({ runeEnergy: { type: 'cold' }, resistances: [{ type: 'cold', value }] });
+                    expect(pair(id, { runicEnergy: 'mental' }).off.resistances).toEqual([]);
+                });
+        });
+
         it('Advanced Weaponry: il tratto non letale di Pacification Tools e Modular Head è a scelta', () => {
             const adv = [mod('Advanced Weaponry', 7)];
             for (const modification of ['Pacification Tools', 'Modular Head']) {

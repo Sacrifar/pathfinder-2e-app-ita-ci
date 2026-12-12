@@ -2,10 +2,23 @@
   "_commento": "Termini vietati e caratteri sospetti nei testi italiani (it.ts e src/data/i18n/**/*.it.json). Documentazione: docs/GLOSSARIO-IT.md. Ogni voce ha un id stabile (usato dalla whitelist), una regex, il motivo e, se esiste, il bug del registro. Le eccezioni note stanno in glossario-whitelist.json.",
   "terms": [
     {
+      "id": "daemon-non-daimon",
+      "pattern": "\\b(?:lacri|leu[ck]o|mela|vene|caco)?daimon(?:ion|i)?\\b",
+      "flags": "i",
+      "correct": "daemon",
+      "motivo": "La creatura daemon ha in italiano il nome del tratto, «Daemon» (restano «daimonico/a» nei nomi approvati: Patto Daimonico, Energie daimoniche)."
+    },
+    {
       "id": "velocita-col-verbo",
       "pattern": "\\b(?:volare|nuotare|scalare|scavare)\\s+\\d[\\d,]*\\s*(?:m|metri|ft)\\b|\\b[Vv]elocità\\s+(?:di\\s+)?(?:[Vv]olare|[Nn]uotare|[Ss]calare|[Ss]cavare)\\b",
       "correct": "volo / nuoto / scalata / scavo (Velocità di volo, «nuoto 9 m»)",
       "motivo": "I tipi di Velocità sono nomi, come sui compagni: «volo 12 m», «Velocità di nuoto» (glossario, Tipi di Velocità); i verbi restano per le azioni (Volare, Nuotare, Scalare, Scavare)."
+    },
+    {
+      "id": "velocita-tipi-maiuscola",
+      "pattern": "\\bvelocità (?:di (?:volo|nuoto|scalata|scavo|terra)|terrestre|sul terreno|a terra)",
+      "correct": "Velocità di volo / nuoto / scalata / scavo, Velocità terrestre",
+      "motivo": "Speed, la statistica del gioco, ha la maiuscola anche nel testo corrente: «Velocità di volo», «Velocità sul terreno» (glossario, Tipi di Velocità); restano minuscole la velocità di viaggio e la parola comune."
     },
     {
       "id": "empio-non-profano",

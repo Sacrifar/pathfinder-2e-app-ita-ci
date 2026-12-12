@@ -330,6 +330,26 @@ describe('tiro dei danni dei compagni nella scheda', () => {
             expect((await press(damageRows()[0], 0)).formula).toContain('+1d6');
         });
 
+        it('rune d\'armatura nella Chiave di Volta: la spunta della situazione e il tipo di energia scrivono la scelta', async () => {
+            const keystone = [{ name: 'Runic Keystone', level: 15 }];
+            const at15 = (inventorConstruct: Character['inventorConstruct']) => recalculateCharacter({ ...inventor(inventorConstruct, keystone), level: 15 });
+            const updates: Character[] = [];
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15({ runicRune: 'armor:slick' })} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            const box = document.querySelector('input[data-construct-choice="rune-situation"]') as HTMLInputElement;
+            expect(box.parentElement!.textContent).toContain('Scivolosità: per Fuggire e Infilarsi (bonus di oggetto +1 ad Acrobazia)');
+            await act(async () => { box.click(); });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ runicRune: 'armor:slick', runicSituational: true });
+            await unmount();
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15({ runicRune: 'armor:energyResistant', runicEnergy: 'cold' })} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            expect(document.querySelector('.inventor-construct')!.textContent).toContain('Resistenza 5: Freddo');
+            const energy = document.querySelector('select[data-construct-choice="rune-energy"]') as HTMLSelectElement;
+            await act(async () => {
+                energy.value = 'fire';
+                energy.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ runicEnergy: 'fire' });
+        });
+
         it('senza il Lanciatore la forma a torretta non compare', async () => {
             const character = recalculateCharacter({ ...inventor({ turretMode: true }, []), level: 7 });
             await mount(<InventorModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} initialTab="innovation" />);

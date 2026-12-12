@@ -24,7 +24,14 @@ export const CONSTRUCT_COMPANION_NAME = { name: 'Construct companion', nameIt: '
 export function constructResistanceText(resistance: { type: string; value: number }, t: (key: string) => string): string {
     const value = String(resistance.value);
     if (resistance.type === 'all') return t('invConstruct.resistance').replace('{value}', value);
+    if (resistance.type === 'environmental') return t('invConstruct.resistanceEnvironmental').replace('{value}', value);
     return t('invConstruct.resistanceType').replace('{value}', value).replace('{type}', runeDamageTypeLabel(t, resistance.type));
+}
+
+/** The box of an armor rune bonus that holds only in a situation */
+export function constructRuneSituationText(situation: { kind: string; value: number; dc?: number }, rune: string, t: (key: string) => string): string {
+    return t(`invConstruct.runeSituation.${situation.kind}`)
+        .replace('{rune}', rune).replace('{value}', String(situation.value)).replace('{dc}', String(situation.dc ?? ''));
 }
 
 /** A skill of the construct in the sheet language: the core ones, and the character's Lore skills (name or `x-lore` id) */

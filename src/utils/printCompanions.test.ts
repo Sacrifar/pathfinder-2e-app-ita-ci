@@ -113,6 +113,33 @@ describe('stampa dei compagni: compagni animali', () => {
         expect(en.abilities[3].text).toContain('horn Strike');
     });
 
+    // Auspicious Mount (Player Core 2): «If the mount has the celestial trait […] weakness 5 to unholy. If it has the fiend trait […] weakness 5 to holy»
+    it('la debolezza della cavalcatura auspicale si stampa come sulla carta; senza debolezze la riga non c\'è', () => {
+        const mount = (auspiceTrait: string): Character => {
+            const pet = createAnimalCompanion('Lampo', 'horse', 16) as Pet;
+            return {
+                ...createEmptyCharacter(), level: 16,
+                feats: ['incredible-mount', 'auspicious-mount'].map(featId => ({ featId, level: 16, source: 'class' as const })),
+                pets: [{ ...pet, data: { ...pet.data, specializations: ['auspice'], auspiceTrait } } as Pet],
+            };
+        };
+        const weakness = (character: Character, language: 'it' | 'en') => getPrintCompanions(character, language)[0].lines.find(l => l.id === 'weaknesses');
+        expect(weakness(mount('celestial'), 'it')).toMatchObject({ label: 'Debolezze', text: 'Empio 5' });
+        expect(weakness(mount('celestial'), 'en')).toMatchObject({ label: 'Weaknesses', text: 'Unholy 5' });
+        expect(weakness(mount('fiend'), 'it')?.text).toBe('Sacro 5');
+        expect(weakness(mount('monitor'), 'it')).toBeUndefined();
+    });
+
+    it('AR4: anche il destriero del Campione (carta di classe) stampa la debolezza della sua carta', () => {
+        // la fixture ha la specializzazione auspicio senza il «Tratto dei servitori»: finché non è scelto, nessuna debolezza
+        const fixture = loadFixture('AR4-campione-destriero-auspicale-L18.json');
+        expect(line(getPrintCompanions(fixture, 'it')[0], 'weaknesses')).toBeUndefined();
+        const champion: Character = { ...fixture, championCompanion: { ...fixture.championCompanion!, auspiceTrait: 'celestial' } };
+        const [steed] = classCompanionPets(champion).filter(isAnimalCompanionPet);
+        expect(calculateCompanionStats(steed, champion)!.weaknesses).toEqual([{ type: 'unholy', value: 5 }]);
+        expect(line(getPrintCompanions(champion, 'it')[0], 'weaknesses')).toBe('Empio 5');
+    });
+
     it('livello sotto la soglia del talento: il compagno torna giovane (un dado, nessuna manovra); risalendo torna com\'era', () => {
         const low = recalculateCharacter({ ...druid, level: 3 });
         const young = getPrintCompanions(low, 'it')[1];
@@ -385,6 +412,27 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
         expect(text('resistances')).toBe("Resistenza 5 a tutti i danni (tranne l'adamantio)");
         expect(construct.abilities.map(a => a.name)).toEqual(['Costruzione Antimagica', 'Arti da Scalata', 'Rivestimento Resistente', 'Chiave di Volta Runica', 'Configurazione a Muro']);
         expect(construct.abilities[1].text).toContain('scalata');
+    });
+
+    it('costrutto con una runa d\'armatura a situazione: la spunta accesa non cambia i numeri, il bonus ha la sua riga', () => {
+        const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
+        const print = (runicRune: string, runicSituational: boolean) => getPrintCompanions(recalculateCharacter({
+            ...inventor, level: 15,
+            inventorConstruct: { runicRune, runicSituational },
+            inventorModifications: [{ name: 'Antimagic Construction', level: 7 }, { name: 'Runic Keystone', level: 15 }],
+        }), 'it').find(c => c.kind === 'construct')!;
+        const stat = (card: ReturnType<typeof print>, id: string) => Number(card.stats.find(s => s.id === id)!.text);
+        const magic = print('armor:antimagic', true);
+        expect(magic.stats).toEqual(print('armor:antimagic', false).stats);
+        const will = stat(magic, 'will');
+        expect(line(magic, 'rune-situation')).toContain('Antimagia: contro gli effetti magici (bonus di stato +1 ai tiri salvezza)');
+        expect(line(magic, 'rune-situation')).toContain(`Volontà +${will + 1}`);
+        // spells are magical effects: against them both bonuses apply
+        expect(line(magic, 'antimagic')).toContain(`Volontà +${will + 3}`);
+        const slick = print('armor:greaterSlick', true);
+        const acrobatics = Number(line(slick, 'skills')!.match(/Acrobazia \+(\d+)/)![1]);
+        expect(line(slick, 'rune-situation')).toContain(`Acrobazia +${acrobatics + 2}`);
+        expect(line(slick, 'antimagic')).toContain(`Volontà +${will + 2}`);
     });
 
     it('costrutto dell\'Inventore (DCP1): numeri di calculateConstructStats, Colpi con il nome italiano', () => {

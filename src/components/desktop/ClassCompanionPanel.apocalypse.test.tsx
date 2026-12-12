@@ -106,6 +106,27 @@ describe('finestre di classe: comandi della cavalcatura apocalittica', () => {
         expect(unicorn.querySelector('.pet-card')!.textContent).toContain('Tratti: Bestia, Fata, Sacro');
     });
 
+    it('destriero auspicale: la debolezza nella finestra e sulla carta, in italiano e in inglese', () => {
+        const base = fixture('AR4-campione-destriero-auspicale-L18');
+        const rows = [
+            { auspiceTrait: 'celestial', it: ['Debolezza', 'Empio 5'], en: ['Weakness', 'Unholy 5'] },
+            { auspiceTrait: 'fiend', it: ['Debolezza', 'Sacro 5'], en: ['Weakness', 'Holy 5'] },
+        ] as const;
+        for (const row of rows) {
+            const chosen = { ...base, championCompanion: { ...base.championCompanion!, auspiceTrait: row.auspiceTrait } };
+            for (const language of ['it', 'en'] as const) {
+                const [label, value] = row[language];
+                const window = mount(chosen, (c, update) => <ClassCompanionPanel character={c} onCharacterUpdate={update} source="champion" />, language);
+                expect(window.querySelector('.companion-stats')!.textContent).toContain(`${label}${value}`);
+                const card = mount(chosen, (c, update) => <PetsPanel character={c} onCharacterUpdate={update} />, language);
+                expect(card.querySelector('.pet-card')!.textContent).toContain(`${label} ${value}`);
+            }
+        }
+        const monitor = { ...base, championCompanion: { ...base.championCompanion!, auspiceTrait: 'monitor' as const } };
+        const card = mount(monitor, (c, update) => <PetsPanel character={c} onCharacterUpdate={update} />);
+        expect(card.querySelector('.pet-card')!.textContent).not.toContain('Debolezza ');
+    });
+
     it('Rovina Immortale: il promemoria della cavalcatura nella finestra e sulla carta', () => {
         const window = mount(fixture('AR5-ranger-rovina-immortale-L20'), WINDOWS[0].view);
         const badge = [...window.querySelectorAll<HTMLElement>('.ability-badge')].find(b => b.textContent === 'Rovina Immortale')!;

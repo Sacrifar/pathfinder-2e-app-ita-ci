@@ -2,6 +2,7 @@ import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { getContentNameIt, conditionNameTranslations, heritageTranslations, ancestryTranslations, ancestryFeatureTranslations } from '../data/translations';
 import { getEffectByName, effectNameIt } from '../data/effectLibrary';
 import { getActiveLanguage } from './defaultLanguage';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
 
 /** Italian name of the rule source shown on an optional modifier (class feature, feat, action or item such as a weapon); English name otherwise. */
 export function localizeSourceName(name: string, language: string): string {
@@ -19,7 +20,12 @@ export function localizeSourceName(name: string, language: string): string {
 function lookupSourceNameIt(name: string): string | undefined {
     // Backgrounds and ancestries come last: a name alone that is also a feat or an item keeps that name (use localizeSourceByKind when the kind is known)
     return getClassFeatureNameIt(name) || getContentNameIt('feat', name) || getContentNameIt('action', name) || getContentNameIt('equipment', name) || libraryEffectNameIt(name) || heritageTranslations[name]?.nameIt || conditionNameTranslations[name.toLowerCase().replace(/\s+/g, '-')]
-        || getContentNameIt('background', name) || ancestryTranslations[name]?.nameIt || undefined;
+        || getContentNameIt('background', name) || ancestryTranslations[name]?.nameIt || armorRuneNameIt(name);
+}
+
+/** Italian name of an armor property rune: the source of the rules an etched rune gives (armorRuneEffects.ts) */
+export function armorRuneNameIt(name: string): string | undefined {
+    return Object.values(ARMOR_PROPERTY_RUNES).find(r => r.name === name)?.nameIt;
 }
 
 /**

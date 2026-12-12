@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter, migrateCharacter, type Character, type Pet } from '../types/character';
-import { createAnimalCompanion } from '../data/pets';
+import { animalCompanionTemplates, createAnimalCompanion } from '../data/pets';
 import { emptyCustomPets, resetCustomPetsCache, setCustomPets } from './customPets';
 import type { CustomAnimalCompanion, CustomOtherCompanion } from '../types/customPets';
 import { resetCustomPackCache } from './customPack';
@@ -331,6 +331,41 @@ describe('tratti sulla carta: cavalcatura auspicale e unicorno', () => {
 
     it('l\'unicorno ha sempre bestia, fata e sacro', () => {
         expect(stats('unicorn', withFeats(4, [['unicorn-rider-dedication', 2]])).addedTraits).toEqual(['beast', 'fey', 'holy']);
+    });
+
+    // Player Core: «A riding drake has the dragon trait instead of the animal trait», «The shark has the aquatic trait», «An arboreal
+    // sapling has the plant trait instead of the animal trait». Every other type is a plain animal: no row
+    it('censimento: hanno tratti propri solo draghetto, squalo, virgulto e unicorno', () => {
+        const own = Object.fromEntries(animalCompanionTemplates
+            .map(t => [t.id, stats(t.id, withFeats(4, [['unicorn-rider-dedication', 2]])).addedTraits] as const)
+            .filter(([, traits]) => traits));
+        expect(own).toEqual({ 'riding-drake': ['dragon'], shark: ['aquatic'], 'arboreal-sapling': ['plant'], unicorn: ['beast', 'fey', 'holy'] });
+    });
+
+    // Peerless Mascot (Commander 16): «It gains the beast trait»
+    it('la Mascotte Impareggiabile ha il tratto bestia', () => {
+        const commander = withFeats(16, [['peerless-mascot-companion', 16]]);
+        expect(stats('wolf', commander, { specializations: ['peerless-mascot'] }).addedTraits).toEqual(['beast']);
+        expect(stats('wolf', withFeats(15, [['peerless-mascot-companion', 16]]), { specializations: ['peerless-mascot'] }).addedTraits).toBeUndefined();
+    });
+
+    // Auspicious Mount: «If the mount has the celestial trait […] the mount gains weakness 5 to unholy. If it has the fiend trait […]
+    // weakness 5 to holy»
+    const weaknesses = (auspiceTrait?: string, master = auspicious()) => stats('horse', master, { specializations: ['auspice'], auspiceTrait }).weaknesses;
+
+    it('la debolezza 5 della cavalcatura auspicale: empio se celestiale, sacro se immondo, niente se monitor', () => {
+        expect(weaknesses('celestial')).toEqual([{ type: 'unholy', value: 5 }]);
+        expect(weaknesses('fiend')).toEqual([{ type: 'holy', value: 5 }]);
+        expect(weaknesses('monitor')).toBeUndefined();
+    });
+
+    it('niente debolezza senza la scelta, sotto il 16°, senza l\'auspicio e per i tratti che vengono da altro', () => {
+        expect(weaknesses()).toBeUndefined();
+        expect(weaknesses('celestial', auspicious(15))).toBeUndefined();
+        expect(stats('horse', auspicious(), { specializations: ['bully'], auspiceTrait: 'celestial' }).weaknesses).toBeUndefined();
+        expect(stats('unicorn', withFeats(4, [['unicorn-rider-dedication', 2]])).weaknesses).toBeUndefined();
+        const ruined = withFeats(20, [['apocalypse-rider-dedication', 12], ['immortal-ruin', 20]]);
+        expect(stats('horse', ruined).weaknesses).toBeUndefined();
     });
 });
 

@@ -5,8 +5,8 @@
 import React from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { Character } from '../../types/character';
-import { getConstructRune, type ConstructStats, type ConstructAttackKey, type InventorConstructState } from '../../utils/inventorConstruct';
-import { CONSTRUCT_ATTACK_IT } from '../../utils/inventorConstructLabels';
+import { getConstructRune, RUNE_ENERGY_TYPES, type ConstructStats, type ConstructAttackKey, type InventorConstructState } from '../../utils/inventorConstruct';
+import { CONSTRUCT_ATTACK_IT, constructRuneSituationText, constructSkillName } from '../../utils/inventorConstructLabels';
 import { CONSTRUCT_MODIFICATION_LIST } from '../../data/inventorConstructMods';
 import { getClassFeatureNameIt } from '../../data/classFeatureNamesIt';
 import { PROPERTY_RUNES } from '../../data/weaponRunes';
@@ -14,7 +14,6 @@ import { ARMOR_PROPERTY_RUNES } from '../../data/armorRunes';
 import { selectableEquipmentEntries } from '../../utils/equipmentSelection';
 import { languageLabel } from '../../data/languages';
 import { runeDamageTypeLabel } from '../../utils/runeLabels';
-import { constructSkillName } from '../../utils/inventorConstructLabels';
 
 interface Props {
     character: Character;
@@ -36,7 +35,7 @@ export const InventorConstructOptions: React.FC<Props> = ({ character, stats, on
     const chosenMods = CONSTRUCT_MODIFICATION_LIST.filter(m => stats.modifications.includes(m.name));
     const runeGroups = [
         { prefix: 'weapon', label: t('invConstruct.runeWeapon'), runes: selectableEquipmentEntries(Object.values(PROPERTY_RUNES)) },
-        { prefix: 'armor', label: t('invConstruct.runeArmor'), runes: selectableEquipmentEntries(Object.values(ARMOR_PROPERTY_RUNES)) },
+        { prefix: 'armor', label: t('invConstruct.runeArmor'), runes: selectableEquipmentEntries(Object.values(ARMOR_PROPERTY_RUNES)).filter(rune => !!getConstructRune(`armor:${rune.id}`)) },
     ];
 
     return (
@@ -115,7 +114,7 @@ export const InventorConstructOptions: React.FC<Props> = ({ character, stats, on
                     <label>
                         <span className="inventor-mod-slot-label">{t('invConstruct.rune')}</span>
                         <select data-construct-choice="rune" value={stats.runic.rune ?? ''}
-                            onChange={e => onChange({ runicRune: e.target.value || undefined, runicDamage: false })}>
+                            onChange={e => onChange({ runicRune: e.target.value || undefined, runicDamage: false, runicSituational: false, runicEnergy: undefined })}>
                             <option value="">—</option>
                             {runeGroups.map(group => (
                                 <optgroup key={group.prefix} label={group.label}>
@@ -129,6 +128,27 @@ export const InventorConstructOptions: React.FC<Props> = ({ character, stats, on
                             <input type="checkbox" data-construct-choice="rune-damage" checked={stats.runic.active}
                                 onChange={e => onChange({ runicDamage: e.target.checked })} />
                             <span className="inventor-mod-slot-label">{t('invConstruct.runeDamage').replace('{dice}', held.damage.dice).replace('{type}', runeDamageTypeLabel(t, held.damage.type))}</span>
+                        </label>
+                    )}
+                    {/* the DC against forced movement is a number of its own: a box would change nothing on screen */}
+                    {held && stats.runeSituation?.kind === 'forcedMove' && (
+                        <span className="inventor-mod-slot-label" data-construct-rune-dc>{constructRuneSituationText(stats.runeSituation, (it && held.rune.nameIt) || held.rune.name, t)}</span>
+                    )}
+                    {held && stats.runeSituation && stats.runeSituation.kind !== 'forcedMove' && (
+                        <label>
+                            <input type="checkbox" data-construct-choice="rune-situation" checked={stats.runeSituation.active}
+                                onChange={e => onChange({ runicSituational: e.target.checked })} />
+                            <span className="inventor-mod-slot-label">{constructRuneSituationText(stats.runeSituation, (it && held.rune.nameIt) || held.rune.name, t)}</span>
+                        </label>
+                    )}
+                    {stats.runeEnergy && (
+                        <label>
+                            <span className="inventor-mod-slot-label">{t('invConstruct.runeEnergy')}</span>
+                            <select data-construct-choice="rune-energy" value={stats.runeEnergy.type ?? ''}
+                                onChange={e => onChange({ runicEnergy: e.target.value || undefined })}>
+                                <option value="">—</option>
+                                {RUNE_ENERGY_TYPES.map(type => <option key={type} value={type}>{runeDamageTypeLabel(t, type)}</option>)}
+                            </select>
                         </label>
                     )}
                     {held && <span className="inventor-mod-slot-note">{(it && held.rune.descriptionIt) || held.rune.description}</span>}

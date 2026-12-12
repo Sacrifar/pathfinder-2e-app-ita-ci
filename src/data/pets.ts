@@ -507,6 +507,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
         name: 'Arboreal Sapling',
         nameIt: 'Virgulto Arboreo',
         uncommon: true,
+        cardTraits: ['plant'],  // Player Core: the plant trait instead of animal
         size: 'small',
         speed: { land: 25 },
         startingHP: 8,
@@ -668,6 +669,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
         name: 'Riding Drake',
         nameIt: 'Draghetto da Sella',
         uncommon: true,
+        cardTraits: ['dragon'],  // Player Core: the dragon trait instead of animal
         size: 'large',
         speed: { land: 45 },
         startingHP: 8,
@@ -796,6 +798,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
         id: 'shark',
         name: 'Shark',
         nameIt: 'Squalo',
+        cardTraits: ['aquatic'],
         size: 'small',
         speed: { land: 0, swim: 40 },
         startingHP: 6,
@@ -1244,7 +1247,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-racer', name: 'Racer', nameIt: 'Corridore', type: 'passive',
             description: 'It gains a +10-foot status bonus to its Speed, swim Speed or fly Speed (your choice). Fortitude legendary, Constitution +1.',
-            descriptionIt: 'Ottiene un bonus di stato di +3 m alla Velocità, alla velocità di nuoto o di volo (a tua scelta). Tempra leggendario, Costituzione +1.'
+            descriptionIt: 'Ottiene un bonus di stato di +3 m alla Velocità, alla Velocità di nuoto o di volo (a tua scelta). Tempra leggendario, Costituzione +1.'
         }
     },
     tracker: {
@@ -1273,7 +1276,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-peerless-mascot', name: 'Peerless Mascot', nameIt: 'Mascotte Impareggiabile', type: 'passive',
             description: 'It gains a 30-foot aura that grants the same benefits as your banner, acting as a second banner; with your banner affixed to it, a single 60-foot aura (100 feet with Glorious Banner). It gains the beast trait and can speak one language you also speak. Intelligence +2, Wisdom +1, Warfare Lore expert, +20 max HP (25 at 18th level, 30 at 20th), climb and swim Speeds equal to its land Speed (all equal to its highest Speed if one was greater).',
-            descriptionIt: 'Ottiene un\'aura di 9 m che conferisce gli stessi benefici del tuo stendardo, come un secondo stendardo; con il tuo stendardo fissato su di esso, un\'unica aura di 18 m (30 m con Stendardo Glorioso). Ottiene il tratto bestia e può parlare una lingua che parli anche tu. Intelligenza +2, Saggezza +1, Conoscenza (Guerra) esperto, +20 PF massimi (25 al 18° livello, 30 al 20°), velocità di scalata e di nuoto pari alla velocità sul terreno (tutte pari alla velocità più alta se una era superiore).'
+            descriptionIt: 'Ottiene un\'aura di 9 m che conferisce gli stessi benefici del tuo stendardo, come un secondo stendardo; con il tuo stendardo fissato su di esso, un\'unica aura di 18 m (30 m con Stendardo Glorioso). Ottiene il tratto bestia e può parlare una lingua che parli anche tu. Intelligenza +2, Saggezza +1, Conoscenza (Guerra) esperto, +20 PF massimi (25 al 18° livello, 30 al 20°), Velocità di scalata e di nuoto pari alla Velocità sul terreno (tutte pari alla Velocità più alta se una era superiore).'
         }
     },
     // Rivethun Involutionist, Specialized Spirit Companion (14): no attribute change of its own
@@ -1293,7 +1296,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-auspice', name: 'Auspice', nameIt: 'Auspicio', type: 'passive',
             description: 'It gains the celestial, fiend or monitor trait matching your deity\'s servitors (and holy if celestial, unholy if fiend) and can speak their language. Intelligence +2, Wisdom +1, Religion expert, +20 max HP (25 at 18th level, 30 at 20th; 5 more and weakness 5 to unholy if celestial, to holy if fiend), wings with a fly Speed equal to its land Speed.',
-            descriptionIt: 'Ottiene il tratto celestiale, immondo o monitor dei servitori della tua divinità (e sacro se celestiale, empio se immondo) e può parlare la loro lingua. Intelligenza +2, Saggezza +1, Religione esperto, +20 PF massimi (25 al 18° livello, 30 al 20°; 5 in più e debolezza 5 all\'empio se celestiale, al sacro se immondo), ali con velocità di volo pari alla velocità sul terreno.'
+            descriptionIt: 'Ottiene il tratto celestiale, immondo o monitor dei servitori della tua divinità (e sacro se celestiale, empio se immondo) e può parlare la loro lingua. Intelligenza +2, Saggezza +1, Religione esperto, +20 PF massimi (25 al 18° livello, 30 al 20°; 5 in più e debolezza 5 all\'empio se celestiale, al sacro se immondo), ali con Velocità di volo pari alla Velocità sul terreno.'
         }
     },
 };
