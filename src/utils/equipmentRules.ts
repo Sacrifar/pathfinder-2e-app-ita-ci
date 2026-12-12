@@ -35,9 +35,10 @@ function activeItemRules(character: Character, key: string): FoundryRuleElement[
     return out;
 }
 
-/** Lowest `DexterityModifierCap` of the worn gear (Bands of Force, Assassin's Bracers), if any. */
+/** Lowest `DexterityModifierCap` of the worn gear (Bands of Force, Assassin's Bracers) and of the effects that are on (Drakeheart Mutagen), if any. */
 export function getItemDexCap(character: Character): number | undefined {
-    const caps = activeItemRules(character, 'DexterityModifierCap')
+    const effects = getActiveRules(character, ['DexterityModifierCap']).filter(r => r.source.kind === 'effect').map(r => r.rule);
+    const caps = [...activeItemRules(character, 'DexterityModifierCap'), ...effects]
         .map(rule => evaluateRuleNumber(rule.value, character))
         .filter((v): v is number => typeof v === 'number');
     return caps.length > 0 ? Math.min(...caps) : undefined;
@@ -91,9 +92,10 @@ export function getBulkLimitAddends(character: Character): { encumberedAfter: nu
     // Feats (Hefty Hauler: +2 to both); found by slug or Foundry id, only up to the character level
     const facts = buildSheetFacts(character);
     for (const { rule, source } of getActiveRules(character, ['ActiveEffectLike'])) {
-        if (source.kind === 'item' || rule.mode !== 'add') continue;
+        if (source.kind === 'item' || (rule.mode !== 'add' && rule.mode !== 'subtract')) continue;
         if (rule.predicate !== undefined && evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
-        const v = evaluateRuleNumber(rule.value, character) ?? 0;
+        // `subtract`: the drawback of an effect (Cognitive Mutagen: -2 before encumbered, -4 maximum)
+        const v = (rule.mode === 'subtract' ? -1 : 1) * (evaluateRuleNumber(rule.value, character) ?? 0);
         if (rule.path === 'inventory.bulk.encumberedAfterAddend') out.encumberedAfter += v;
         else if (rule.path === 'inventory.bulk.maxAddend') out.max += v;
     }

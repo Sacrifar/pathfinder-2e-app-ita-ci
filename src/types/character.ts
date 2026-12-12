@@ -655,6 +655,8 @@ export interface Buff {
     condition?: string;
     /** selector 'resistance': damage type resisted (e.g. 'physical'); the buff's `bonus` is the resistance value */
     resistanceType?: string;
+    /** An item bonus to AC that does not add up with the worn armor's own one (Drakeheart Mutagen): getAC counts the higher of the two */
+    competesWithArmor?: boolean;
     /** Custom Pack weapon filter (attack/damage selectors): counts only for Strikes whose weapon has at least one of these traits */
     weaponTraits?: string[];
     /** Foundry `slug` of the FlatModifier that gave this buff (its own, else the item's): an AdjustModifier with the same slug changes the number (adjustModifierRules.ts) */

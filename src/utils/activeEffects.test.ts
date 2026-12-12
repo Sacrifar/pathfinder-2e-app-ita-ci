@@ -44,7 +44,8 @@ describe('effect library', () => {
         const lib = getEffectLibrary();
         expect(lib.length).toBeGreaterThanOrEqual(60);
         // 500: la libreria è cresciuta di 24 voci con gli effetti di fortuna e sfortuna (379 -> 403) e di 47 con gli effetti sull'arma scelta
-        expect(lib.length).toBeLessThanOrEqual(500);
+        // 600: i 16 gradi di Cognitivo, Argento Vivo, Bestiale e Cuore di Drake hanno portato la libreria a 504 voci
+        expect(lib.length).toBeLessThanOrEqual(600);
         expect(new Set(lib.map(e => e.id)).size).toBe(lib.length);
     });
 

@@ -72,6 +72,28 @@ describe('Alchimista: durata nella linguetta Mutageni', () => {
     });
 });
 
+describe('Alchimista: niente righe doppie o numeri inventati nella linguetta Mutageni', () => {
+    const openMutagens = async (): Promise<HTMLElement> => {
+        const mutagenist: Character = recalculateCharacter({
+            ...alchemist(), classSpecializationId: 'tvdb1jkjl2bRZjSp',
+            feats: [{ featId: 'revivifying-mutagen', level: 2, source: 'class', slotType: 'class' }],
+        });
+        await act(async () => { root.render(<AlchemistModal isOpen onClose={() => undefined} character={mutagenist} onCharacterUpdate={() => undefined} />); });
+        const tab = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.alchemist-tab')).find(b => b.textContent?.includes((itDict as Record<string, string>)['alchemist.mutagens']))!;
+        await act(async () => { tab.click(); });
+        return tab;
+    };
+
+    // Il pulsante sulla carta e sotto l'interruttore fa già quello che diceva la riga (mutagenActions.ts)
+    it('niente riga informativa su Rivitalizzante, niente bonus di oggetto né conteggio sulla linguetta', async () => {
+        const tab = await openMutagens();
+        const body = document.body.querySelector('.mutagens-tab')!;
+        expect(body.querySelector('.mutagen-feat')).toBeNull();
+        expect(body.textContent).not.toContain((itDict as Record<string, string>)['alchemist.itemBonus']);
+        expect(tab.querySelector('.badge')).toBeNull();
+    });
+});
+
 describe('Alchimista: «+» degli oggetti giornalieri', () => {
     const base = alchemist();
     const max = getAdvancedAlchemyRemainingSlots(base);

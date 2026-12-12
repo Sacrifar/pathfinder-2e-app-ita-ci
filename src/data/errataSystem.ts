@@ -576,6 +576,36 @@ const untrainedProficiencyPerSkill: EffectRuleFix = rule => {
 };
 
 /**
+ * Cognitive Mutagen (Greater and Major): «You become trained in one Intelligence-based skill [Arcana, Crafting, Lore, Occultism, Society], chosen at creation»
+ * (Major: «one skill»). Foundry writes no rule: a pick on the effect and, for the picked skill while untrained, the trained proficiency bonus (level + 2,
+ * +2 without level: `trainedProficiency`, recalcEffects.ts). Added next to the bonus of the Benefit. Lore skills are the player's own: not offered.
+ */
+function cognitiveTrainedSkill(skills: readonly string[]): EffectRuleFix {
+    return rule => (rule.key === 'FlatModifier' && rule.type === 'item' && !rule.predicate
+        ? [
+            rule,
+            { key: 'ChoiceSet', flag: 'mutagen-skill', rollOption: 'mutagen-skill', choices: skills.map(value => ({ value })) },
+            ...skills.map(skill => ({
+                key: 'FlatModifier', type: 'proficiency', selector: skill, value: '@actor.level+2', trainedProficiency: true,
+                slug: `mutagen-trained-${skill}`, predicate: [`mutagen-skill:${skill}`, { not: `skill:${skill}:rank:1` }],
+            })),
+        ]
+        : rule);
+}
+const INT_SKILLS = ['arcana', 'crafting', 'occultism', 'society'];
+const ALL_SKILLS = ['acrobatics', 'arcana', 'athletics', 'crafting', 'deception', 'diplomacy', 'intimidation', 'medicine', 'nature', 'occultism', 'performance', 'religion', 'society', 'stealth', 'survival', 'thievery'];
+
+/** Cognitive Mutagen (Major): Foundry writes `encumberedAfterAddend` twice (2 and 4); «the maximum Bulk you can carry is reduced by 4» is `maxAddend` */
+const cognitiveMajorRules: EffectRuleFix = rule => (rule.key === 'ActiveEffectLike' && rule.path === 'inventory.bulk.encumberedAfterAddend' && rule.value === 4
+    ? { ...rule, path: 'inventory.bulk.maxAddend' } : cognitiveTrainedSkill(ALL_SKILLS)(rule));
+
+/**
+ * Drakeheart Mutagen: its item bonus to AC does not add up with the one of the worn armor (two item bonuses: only the higher counts), and
+ * the sheet keeps the armor's own bonus outside the other item bonuses. The mark makes getAC (sheetStats.ts) compare the two.
+ */
+const drakeheartArmor: EffectRuleFix = rule => (rule.key === 'FlatModifier' && rule.selector === 'ac' ? { ...rule, competesWithArmor: true } : rule);
+
+/**
  * Serene Mutagen: the bonus "improves to +2 (+3) when you attempt Will saves against mental effects". Foundry writes it as an
  * AdjustModifier (upgrade) on the bonus; the effect library applies FlatModifiers only, so it becomes a second, higher item bonus to
  * Will held by the same predicate (like the Sanguine Mutagen save bonus): item bonuses do not stack, the higher one counts.
@@ -1068,6 +1098,14 @@ const EFFECT_RULE_FIXES: Record<string, EffectRuleFix> = {
     'Theatrical Mutagen (Moderate)': untrainedProficiencyPerSkill,
     'Serene Mutagen (Lesser)': sereneMentalUpgrade,
     'Serene Mutagen (Moderate)': sereneMentalUpgrade,
+    'Cognitive Mutagen (Greater)': cognitiveTrainedSkill(INT_SKILLS),
+    'Cognitive Mutagen (Major)': cognitiveMajorRules,
+    // Specializzazione di artigli e fauci: Foundry la scrive su `{item|id}-damage`, che la scheda non legge. La calcola getWeaponDamageParts (pf2e-math.ts)
+    'Bestial Mutagen (Major)': rule => (rule.selector === '{item|id}-damage' ? [] : rule),
+    'Drakeheart Mutagen (Lesser)': drakeheartArmor,
+    'Drakeheart Mutagen (Moderate)': drakeheartArmor,
+    'Drakeheart Mutagen (Greater)': drakeheartArmor,
+    'Drakeheart Mutagen (Major)': drakeheartArmor,
     'Soothing Tonic': soothingTonicVariants,
     // Musical Accompaniment (Remaster): the -4 to Stealth is a circumstance penalty; Foundry writes it as status
     'Musical Accompaniment': rule => (rule.key === 'FlatModifier' && rule.selector === 'stealth' && rule.type === 'status' && rule.value === -4 ? { ...rule, type: 'circumstance' } : rule),

@@ -14,6 +14,11 @@ import { getActiveFeats } from './featSlotUsage';
 import { REMINDER_ONLY_CONDITIONS, conditionSlugOfUuid } from './reminderConditions';
 import { withoutSuppressedDrawbacks } from './mutagenRules';
 
+/** The Bulk limit changes an effect makes (Cognitive Mutagen's drawback), read by `getBulkLimitAddends` (equipmentRules.ts) */
+export function isBulkLimitRule(rule: { key?: unknown; path?: unknown }): boolean {
+    return rule.key === 'ActiveEffectLike' && (rule.path === 'inventory.bulk.encumberedAfterAddend' || rule.path === 'inventory.bulk.maxAddend');
+}
+
 /**
  * A roll option the effect sets just by being on (`core-cannon`: Core Cannon's cannon form, which the feat's Strike waits for): no toggle, no predicate,
  * no reference to the item's own data. The others (toggleable, with `{item|...}`) stay out as before.
@@ -27,9 +32,9 @@ export function isPlainRollOption(rule: EffectRule): boolean {
 
 /**
  * Rule keys of an effect that the sheet applies; every other rule of a library entry is ignored (entries are chosen so none matters).
- * `TempHP` is read once, when the effect is switched on (effectActivation.ts), not by the recalculation.
+ * `TempHP` is read once, when the effect is switched on (effectActivation.ts), not by the recalculation; so is `LoseHitPoints`.
  */
-export const EFFECT_RULE_KEYS: ReadonlySet<string> = new Set(['Resistance', 'Weakness', 'Immunity', 'FastHealing', 'FlatModifier', 'BaseSpeed', 'Sense', 'TempHP']);
+export const EFFECT_RULE_KEYS: ReadonlySet<string> = new Set(['Resistance', 'Weakness', 'Immunity', 'FastHealing', 'FlatModifier', 'BaseSpeed', 'Sense', 'TempHP', 'LoseHitPoints', 'DexterityModifierCap']);
 
 /**
  * Extra rule keys applied only for the hand-written catalog entries of the allies' buffs that declare `extraRuleKeys` (`EffectDef.allyExtraRules`):
@@ -293,6 +298,8 @@ export function effectRulesOf(def: EffectDef, itemLevel: number, choices: Record
         .filter(rule => EFFECT_RULE_KEYS.has(String(rule.key)) || rule.key === 'AdjustDegreeOfSuccess' || rule.key === 'RollTwice' || isAcBonusSuppression(rule) || isPlainRollOption(rule) || isConditionGrant(rule)
             // A size the effect gives (Enlarge: Large / Huge): read by getCharacterSize and getCharacterReach (size and reach), like the size rules of a feat
             || rule.key === 'CreatureSize'
+            // The Bulk limits an effect changes (Cognitive Mutagen): read by getBulkLimitAddends
+            || isBulkLimitRule(rule)
             || (!!def.allyExtraRules && ALLY_EXTRA_RULE_KEYS.has(String(rule.key)))
             || !!LIBRARY_EXTRA_RULE_KEYS[def.name]?.has(String(rule.key)))
         .map(rule => ({

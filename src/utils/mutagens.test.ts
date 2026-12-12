@@ -26,6 +26,16 @@ import { calculateSavingThrow } from './pf2e-math';
 import { getPerceptionMod } from './sheetStats';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getInitiativeCheck } from './initiativeSkill';
+import { calculateSkills } from './sheetStats';
+import { getArmorPenalties } from './armorPenalties';
+import { getBulkLimitAddends } from './equipmentRules';
+import { getGrantedUnarmedStrikes } from './grantedUnarmedStrikes';
+import { getWeaponDamageParts } from './pf2e-math';
+import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
+import { calculateWeaponSpecializationBonus } from './weaponSpecialization';
+import { getAC } from './sheetStats';
+import { applyMutagenAction, mutagenControls } from './mutagenActions';
+import { effectChoiceOptions, effectChoiceTitle } from './effectChoiceLabels';
 
 const MUTAGENIST = 'tvdb1jkjl2bRZjSp';
 const BOMBER = '7JbiaZ8bxODM5mzS';
@@ -164,13 +174,19 @@ describe('Mutageno Perfetto (20°): niente svantaggio', () => {
         'Energy Mutagen': ['Weakness:acid', 'Weakness:cold', 'Weakness:electricity', 'Weakness:fire'],
         'Sanguine Mutagen': [],
         'War Blood Mutagen': [],
+        'Cognitive Mutagen': ['ActiveEffectLike:inventory.bulk.encumberedAfterAddend', 'ActiveEffectLike:inventory.bulk.maxAddend', 'FlatModifier:acrobatics,athletics,strike-attack-roll'],
+        'Quicksilver Mutagen': ['FlatModifier:fortitude', 'LoseHitPoints:'],
+        'Bestial Mutagen': ['FlatModifier:reflex,acrobatics,stealth'],
+        'Drakeheart Mutagen': ['FlatModifier:reflex,will', 'FlatModifier:skill-check'],
     };
 
     it('ogni mutageno della libreria perde esattamente le regole del suo svantaggio', () => {
         const mutagens = getEffectLibrary().filter(isMutagenEffect);
         expect(mutagens.length).toBeGreaterThanOrEqual(20);
         const sheet = build(20, perfect());
-        const sig = (r: EffectInstance['rules'][number]) => `${r.key}:${r.key === 'Weakness' ? String(r.type) : [r.selector].flat().join(',')}`;
+        // Il Maggiore del Cuore di Drake scrive i due TS in ordine inverso
+        const sig = (r: EffectInstance['rules'][number]) => `${r.key}:${r.key === 'Weakness' ? String(r.type) : r.key === 'ActiveEffectLike' ? String(r.path) : [r.selector].flat().join(',')}`
+            .replace('will,reflex', 'reflex,will');
         for (const def of mutagens) {
             const family = def.name.replace(/\s*\([^()]*\)$/, '');
             expect(DRAWBACK[family], `famiglia non censita: ${def.name}`).toBeDefined();
@@ -181,6 +197,227 @@ describe('Mutageno Perfetto (20°): niente svantaggio', () => {
             const removed = all.filter(s => !kept.includes(s)).sort();
             expect(removed, def.name).toEqual([...DRAWBACK[family]].sort());
         }
+    });
+});
+
+const skillMod = (c: Character, id: string) => calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null)).find(s => s.id === id)!.modifier;
+
+describe('Mutageno Cognitivo', () => {
+    const grades: Array<[string, number]> = [['Lesser', 1], ['Moderate', 2], ['Greater', 3], ['Major', 4]];
+
+    it('ogni grado: bonus di oggetto alle abilità mentali, -2 ad Atletica, Acrobazia e tiri per colpire, Ingombro -2 / -4', () => {
+        for (const [grade, bonus] of grades) {
+            const base = build(17);
+            const def = effect(`Cognitive Mutagen (${grade})`);
+            // Superiore e Maggiore chiedono un'abilità: qui una che il mutageno non tocca
+            const on = recalculateCharacter(activateLibraryEffect(base, createActiveEffect(def, 'cog', def.choices.length ? { choices: { 'mutagen-skill': 'occultism' } } : {})));
+            expect(skillMod(on, 'arcana') - skillMod(base, 'arcana'), grade).toBeGreaterThanOrEqual(bonus);
+            expect(skillMod(on, 'society') - skillMod(base, 'society'), grade).toBeGreaterThanOrEqual(bonus);
+            expect(skillMod(on, 'athletics') - skillMod(base, 'athletics'), grade).toBe(-2);
+            expect(skillMod(on, 'acrobatics') - skillMod(base, 'acrobatics'), grade).toBe(-2);
+            expect(effectBuffs(on), grade).toContain('strike-attack:-2');
+            expect(getBulkLimitAddends(on), grade).toEqual({ encumberedAfter: -2, max: -4 });
+            expect(getBulkLimitAddends(base), grade).toEqual({ encumberedAfter: 0, max: 0 });
+            // Ricordare Conoscenza: il bonus (anche alle altre abilità) e il fallimento critico che diventa fallimento si spuntano sul tiro
+            const optional = listOptionalRollModifiers(on).filter(m => m.source === `Cognitive Mutagen (${grade})`);
+            expect(optional.some(m => m.conditions.includes('action:recall-knowledge') && m.bonus === bonus), grade).toBe(true);
+        }
+    });
+
+    it('Mutageno Perfetto: restano i bonus, spariscono le penalità e quella all\'Ingombro', () => {
+        const base = build(20, [feat('perfect-mutagen', 20)]);
+        const on = drink(base, 'Cognitive Mutagen (Lesser)', 'cog');
+        expect(skillMod(on, 'athletics')).toBe(skillMod(base, 'athletics'));
+        expect(getBulkLimitAddends(on)).toEqual({ encumberedAfter: 0, max: 0 });
+        expect(skillMod(on, 'arcana')).toBeGreaterThan(skillMod(base, 'arcana'));
+    });
+
+    it('Superiore e Maggiore: addestrato in un\'abilità scelta (competenza = livello + 2, niente se lo sei già)', () => {
+        const def = effect('Cognitive Mutagen (Greater)');
+        expect(def.choices.map(c => c.options.map(o => o.value))).toEqual([['arcana', 'crafting', 'occultism', 'society']]);
+        expect(effect('Cognitive Mutagen (Major)').choices[0].options.length).toBe(16);
+        expect(effect('Cognitive Mutagen (Moderate)').choices).toEqual([]);
+        const base = build(17);
+        const pick = (c: Character, grade: string, skill: string) => recalculateCharacter(activateLibraryEffect(c, createActiveEffect(effect(`Cognitive Mutagen (${grade})`), 'cog', { choices: { 'mutagen-skill': skill } })));
+        // Diplomazia non è addestrata: competenza 17 + 2, nessun bonus di oggetto (non è tra le abilità del mutageno)
+        expect(skillMod(pick(base, 'Major', 'diplomacy'), 'diplomacy') - skillMod(base, 'diplomacy')).toBe(19);
+        // Senza livello alla competenza: addestrato vale +2
+        const flat = recalculateCharacter({ ...base, variantRules: { ...base.variantRules, proficiencyWithoutLevel: true } });
+        expect(skillMod(pick(flat, 'Major', 'diplomacy'), 'diplomacy') - skillMod(flat, 'diplomacy')).toBe(2);
+        // Già addestrato (l'Alchimista lo è in Artigianato): la scelta non aggiunge nulla al bonus di oggetto
+        expect(skillMod(pick(base, 'Major', 'crafting'), 'crafting')).toBe(skillMod(pick(base, 'Major', 'diplomacy'), 'crafting'));
+    });
+
+    it('la scelta dell\'abilità ha il titolo e i nomi italiani', () => {
+        const [choice] = effect('Cognitive Mutagen (Greater)').choices;
+        const it = (key: string): string => (itDict as Record<string, string>)[key] ?? key;
+        expect(effectChoiceTitle(choice, it)).toBe('Abilità in cui diventi addestrato');
+        expect(effectChoiceOptions(choice, it, 'it').map(o => o.label)).toEqual(['Arcano', 'Artigianato', 'Occultismo', 'Società']);
+    });
+});
+
+describe('Carte dei mutageni in italiano: nessuno slug', () => {
+    it('ogni mutageno della libreria ha righe con nomi leggibili', () => {
+        const itT = (key: string): string => (itDict as Record<string, string>)[key] ?? key;
+        for (const def of getEffectLibrary().filter(isMutagenEffect)) {
+            const on = drink(build(17), def.name, 'm');
+            const out = describeActiveEffect(on, card(on, 'm')!, itT, 'it');
+            expect(out.filter(l => /\b[a-z]+-[a-z]+(?:-[a-z]+)?\b/.test(l)), def.name).toEqual([]);
+        }
+    });
+});
+
+describe('Mutageno di Argento Vivo', () => {
+    const grades: Array<[string, number, number]> = [['Lesser', 1, 5], ['Moderate', 2, 10], ['Greater', 3, 15], ['Major', 4, 20]];
+    const bonuses = (c: Character) => (c.buffs ?? []).filter(b => b.source?.startsWith('effect:'));
+
+    it('ogni grado: bonus di oggetto (anche ai tiri per colpire basati su Destrezza), Velocità, -2 a Tempra, danni pari al doppio del livello', () => {
+        for (const [grade, bonus, speed] of grades) {
+            const base = build(17);
+            const on = gulp(base, `Quicksilver Mutagen (${grade})`, 'q');
+            for (const selector of ['skill-acrobatics', 'skill-stealth', 'skill-thievery', 'reflex', 'dex-attack']) {
+                expect(bonuses(on).find(b => b.selector === selector)?.bonus, `${grade} ${selector}`).toBe(bonus);
+            }
+            expect(bonuses(on).find(b => b.selector === 'fortitude')?.bonus, grade).toBe(-2);
+            expect(on.speed.land - base.speed.land, grade).toBe(speed);
+            expect(on.hitPoints.current, grade).toBe(base.hitPoints.current - 34);
+        }
+    });
+
+    it('i danni si pagano una volta: prima i PF temporanei, e il ricalcolo non li ripete', () => {
+        const base = build(10);
+        const wounded = { ...base, hitPoints: { ...base.hitPoints, current: 50, temporary: 4 }, mutagenTempHpLock: { roundsRemaining: 5 } };
+        const on = gulp(wounded, 'Quicksilver Mutagen (Lesser)', 'q');
+        expect([on.hitPoints.current, on.hitPoints.temporary]).toEqual([34, 0]);
+        expect(recalculateCharacter(on).hitPoints.current).toBe(34);
+        expect(lines(on, 'q')).toContain(t('effects.loseHitPoints').replace('{value}', '20'));
+    });
+
+    it('interruttore del modale e carta: un mutageno solo, in qualunque ordine', () => {
+        const base = build(10);
+        const paid = base.hitPoints.current - 20;
+        const card = gulp(recalculateCharacter(setPhysicalMutagen(base, 'quicksilver', true)), 'Quicksilver Mutagen (Moderate)', 'q');
+        expect(card.hitPoints.current).toBe(paid);
+        const toggle = recalculateCharacter(setPhysicalMutagen(gulp(base, 'Quicksilver Mutagen (Moderate)', 'q'), 'quicksilver', true));
+        expect(toggle.hitPoints.current).toBe(paid);
+        const reflex = (c: Character) => calculateSavingThrow(c, 'reflex');
+        expect(reflex(toggle)).toBe(reflex(gulp(base, 'Quicksilver Mutagen (Moderate)', 'q')));
+    });
+
+    it('Mutageno Perfetto: niente danni né -2 a Tempra', () => {
+        const base = build(20, [feat('perfect-mutagen', 20)]);
+        const on = gulp(base, 'Quicksilver Mutagen (Lesser)', 'q');
+        expect(on.hitPoints.current).toBe(base.hitPoints.current);
+        expect(bonuses(on).some(b => b.bonus < 0)).toBe(false);
+        expect(lines(on, 'q').some(l => l === t('effects.loseHitPoints').replace('{value}', '40'))).toBe(false);
+    });
+
+    it('Fisico Mutante: la carta ricorda il Passo di 3 m', () => {
+        const note = t('alchemist.mutantPhysique.quicksilver');
+        expect(lines(gulp(build(8, [feat('mutant-physique', 8)]), 'Quicksilver Mutagen (Lesser)', 'q'), 'q')).toContain(note);
+        expect(lines(gulp(build(8), 'Quicksilver Mutagen (Lesser)', 'q'), 'q')).not.toContain(note);
+    });
+});
+
+describe('Mutageno Bestiale', () => {
+    const strikes = (c: Character) => getGrantedUnarmedStrikes(c).filter(w => w.id.startsWith('bestial-mutagen-'));
+    const dice = (c: Character) => strikes(c).map(w => w.damage);
+    const buffs = (c: Character) => (c.buffs ?? []).filter(b => b.source?.startsWith('effect:'));
+
+    it('ogni grado: la sola carta dà artigli e fauci, bonus di oggetto e -2', () => {
+        const grades: Array<[string, number, string[]]> = [['Lesser', 1, ['1d4', '1d6']], ['Moderate', 2, ['2d6', '2d8']], ['Greater', 3, ['3d8', '3d10']], ['Major', 4, ['4d8', '4d10']]];
+        for (const [grade, bonus, expected] of grades) {
+            const on = gulp(build(17), `Bestial Mutagen (${grade})`, 'b');
+            expect(dice(on), grade).toEqual(expected);
+            for (const selector of ['skill-athletics', 'unarmed-attack']) expect(buffs(on).find(x => x.selector === selector)?.bonus, `${grade} ${selector}`).toBe(bonus);
+            for (const selector of ['reflex', 'skill-acrobatics', 'skill-stealth']) expect(buffs(on).find(x => x.selector === selector)?.bonus, `${grade} ${selector}`).toBe(-2);
+        }
+        expect(strikes(build(17))).toEqual([]);
+    });
+
+    it('interruttore del modale e carta: un solo artiglio e un solo paio di fauci, col grado della carta', () => {
+        const on = gulp(toggle(build(17), 'bestial'), 'Bestial Mutagen (Lesser)', 'b');
+        expect(dice(on)).toEqual(['1d4', '1d6']);
+    });
+
+    it('Fisico Mutante con la carta: dado di un passo più grande, letale d10, Intimidire', () => {
+        const base = build(8, [feat('mutant-physique', 8)]);
+        const on = gulp(base, 'Bestial Mutagen (Moderate)', 'b');
+        expect(dice(on)).toEqual(['2d8', '2d10']);
+        expect(strikes(on).every(w => w.traits.includes('deadly-d10'))).toBe(true);
+        expect(skillMod(on, 'intimidation') - skillMod(base, 'intimidation')).toBe(2);
+    });
+
+    it('grado maggiore: specializzazione con artigli e fauci, superiore se l’hai già', () => {
+        const specialization = (c: Character) => strikes(c).map(w => getWeaponDamageParts(c, w)!.specialization);
+        const rank = (c: Character) => getWeaponProficiencyRankForWeapon(c, strikes(c)[0]);
+        const base = (c: Character) => calculateWeaponSpecializationBonus(c.level, rank(c), { spec: 1, greater: null });
+        const late = gulp(build(17), 'Bestial Mutagen (Major)', 'b');
+        expect(rank(late)).toBeGreaterThanOrEqual(4);
+        expect(specialization(late)).toEqual([base(late) * 2, base(late) * 2]);
+        const early = gulp(build(12), 'Bestial Mutagen (Major)', 'b');
+        expect(rank(early)).toBeGreaterThanOrEqual(4);
+        expect(specialization(early)).toEqual([base(early), base(early)]);
+        const lesser = gulp(build(12), 'Bestial Mutagen (Greater)', 'b');
+        expect(specialization(lesser)).toEqual([0, 0]);
+    });
+});
+
+describe('Mutageno Cuore di Drake', () => {
+    const ac = (c: Character) => getAC(c, calculateConditionPenalties([]));
+    // La Destrezza si scrive dopo: il ricalcolo rifà le caratteristiche dagli aumenti, getAC legge quella scritta
+    const nimble = (c: Character): Character => ({ ...c, abilityScores: { ...c.abilityScores, dex: 18 } });
+
+    it('ogni grado: bonus di oggetto alla CA e alla Percezione, Destrezza alla CA al massimo +2, -1 a Riflessi e Volontà', () => {
+        const grades: Array<[string, number, number]> = [['Lesser', 4, 1], ['Moderate', 5, 2], ['Greater', 6, 3], ['Major', 7, 4]];
+        for (const [grade, armor, perception] of grades) {
+            const base = build(17);
+            const on = gulp(base, `Drakeheart Mutagen (${grade})`, 'd');
+            expect(ac(nimble(on)) - ac(nimble(base)), `${grade} CA`).toBe(armor - 2);
+            expect((on.buffs ?? []).find(b => b.selector === 'perception' && b.source?.startsWith('effect:'))?.bonus, grade).toBe(perception);
+            for (const save of ['reflex', 'will'] as const) expect(calculateSavingThrow(on, save) - calculateSavingThrow(base, save), `${grade} ${save}`).toBe(-1);
+        }
+    });
+
+    it('con un’armatura indosso il bonus di oggetto non si somma: conta il più alto', () => {
+        const base = build(17);
+        const on = gulp(base, 'Drakeheart Mutagen (Lesser)', 'd');
+        const worn = (c: Character, acBonus: number) => nimble({ ...c, armorClass: { ...c.armorClass, acBonus, dexCap: 2 } });
+        expect(ac(worn(on, 1)) - ac(worn(base, 1))).toBe(3);
+        expect(ac(worn(on, 6)) - ac(worn(base, 6))).toBe(0);
+    });
+
+    it('Mutageno Perfetto: niente -1, il limite di Destrezza resta', () => {
+        const base = build(20, [feat('perfect-mutagen', 20)]);
+        const on = gulp(base, 'Drakeheart Mutagen (Major)', 'd');
+        expect(ac(nimble(on)) - ac(nimble(base))).toBe(5);
+        for (const save of ['reflex', 'will'] as const) expect(calculateSavingThrow(on, save)).toBe(calculateSavingThrow(base, save));
+    });
+
+    it('il -1 alle prove per Rievocare Conoscenze è una spunta sul tiro, che il Mutageno Perfetto toglie', () => {
+        const penalty = (c: Character) => listOptionalRollModifiers(c).filter(m => m.source === 'Drakeheart Mutagen (Lesser)' && m.conditions.includes('action:recall-knowledge'));
+        expect(penalty(gulp(build(5), 'Drakeheart Mutagen (Lesser)', 'd')).map(m => m.bonus)).toEqual([-1]);
+        expect(penalty(gulp(build(20, [feat('perfect-mutagen', 20)]), 'Drakeheart Mutagen (Lesser)', 'd'))).toEqual([]);
+    });
+
+    it('con la Posizione della Montagna (+4 di oggetto) i due bonus di oggetto non si sommano', () => {
+        const base = build(17, [feat('mountain-stance', 1)]);
+        const on = gulp(base, 'Drakeheart Mutagen (Major)', 'd');
+        const stance = (c: Character): Character => ({ ...c, activeToggles: [...(c.activeToggles ?? []), 'stance:mountain-stance'] });
+        expect(ac(stance(base)) - ac(base)).toBe(4);
+        expect(ac(stance(on)) - ac(stance(base))).toBe(3);
+    });
+
+    it('la carta dice il limite di Destrezza', () => {
+        const on = gulp(build(5), 'Drakeheart Mutagen (Lesser)', 'd');
+        expect(lines(on, 'd')).toContain(t('effects.dexCap').replace('{value}', '2'));
+    });
+
+    it('Ultima Ondata: il pulsante sulla carta chiude il mutageno', () => {
+        const on = gulp(build(5), 'Drakeheart Mutagen (Lesser)', 'd');
+        expect(mutagenControls(on, 'd').map(c => c.action)).toContain('final-surge');
+        expect(card(applyMutagenAction(on, 'd', 'final-surge'), 'd')).toBeUndefined();
+        expect(mutagenControls(gulp(build(5), 'Bestial Mutagen (Lesser)', 'b'), 'b').map(c => c.action)).not.toContain('final-surge');
     });
 });
 

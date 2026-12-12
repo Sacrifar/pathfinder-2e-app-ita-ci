@@ -432,6 +432,10 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('la loro naturale finezza, i vishkanya; richiede finezza e astuzia; inganno magistrale, finezza fisica')).toEqual([]);
     });
 
+    it('le glosse volute da una decisione restano: «(Dragon Claws)» (utente 2026-12-08) e «yo-yo (bandalore)»', () => {
+        expect(findViolations(sample('sostituisce il vecchio Artigli di Drago (Dragon Claws); uno yo-yo (bandalore)'), TERMS)).toEqual([]);
+    });
+
     it('l\'inglese di un termine di gioco tra parentesi è vietato («robusto (tough)»); i nomi propri e l\'italiano tra parentesi restano', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {

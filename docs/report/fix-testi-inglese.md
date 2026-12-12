@@ -104,6 +104,15 @@ glosse fatte di nomi («(Take Flight)»): per quelle serve rileggere i testi.
 - Regola `tratto-colpo-di-ritorno-vigorosa`, vista rossa prima del fix. Non vede «contraccolpo» usato per backswing, perché è anche il nome di kickback.
 - Glossario: riga sui due tratti. Test: 78 file, 852 verdi; `testoIt` e `testoItLib` 76 verdi, 3 saltati; eslint pulito.
 
+## Glosse volute rimesse (rosso della CI in `r1Regole.test.ts`)
+
+- «sostituisce il vecchio Artigli di Drago **(Dragon Claws)**»: decisione dell'utente del 2026-12-08, tolta per errore. Rimessa, con la coppia in
+  `GLOSSE_VOLUTE` (`testoIt.eccezioni.ts`) e un caso nella guardia. La regola non la vede (il termine non è nel suo elenco), quindi la whitelist non
+  serve.
+- «uno yo-yo **(bandalore)**»: forma dichiarata voluta in `nomiOggettiInDescrizione.test.ts`, rimessa anche questa.
+- Controllate tutte le parentesi sparite rispetto a `lavoro/migliorie-6` contro glossario, test e audit: non ho trovato altre glosse decise
+  dall'utente.
+
 ## Decisioni richieste
 
 Il criterio del 2026-11-27 (`testoIt.eccezioni.ts`: certe glosse sono volute) e il compito di oggi si sovrappongono. Scelte consigliate, applicate:

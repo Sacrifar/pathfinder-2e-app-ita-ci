@@ -2,6 +2,7 @@ import type { EffectChoice, EffectChoiceOption } from '../data/effectLibrary';
 import { formatDistance } from './formatDistance';
 import { localizeTrait, traitNameIt } from './traitLabel';
 import { getContentNameIt } from '../data/translations';
+import { skills } from '../data/skills';
 import type { ContentCategory } from '../data/i18n';
 
 type T = (key: string) => string;
@@ -65,6 +66,11 @@ function valueText(c: EffectChoice, value: string, t: T, language: string): stri
     for (const key of [`effects.choiceValue.${value}`, `damage.${value}`, `saves.${value}`]) {
         const v = t(key);
         if (v !== key) return v;
+    }
+    // L'abilità in cui il Mutageno Cognitivo ti addestra (errataSystem): i nomi delle abilità della scheda
+    if (c.flag === 'mutagen-skill') {
+        const skill = skills.find(s => s.id === value);
+        if (skill) return language === 'it' ? skill.nameIt || skill.name : skill.name;
     }
     // Valore che è un tratto (Giuramento del Difensore, Aura di Fede): etichetta dei tratti; in inglese il nome con l'iniziale maiuscola
     if (c.flag === 'trait' || (language === 'it' && traitNameIt(value))) return localizeTrait(value, language, t, true);

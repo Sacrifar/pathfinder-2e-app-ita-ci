@@ -18,7 +18,7 @@ import { adjustEffectValue, listEffectAdjustments } from './featAdjustModifiers'
 import { formatSelectors } from './selectorLabel';
 import { rollTwiceNote } from './rollTwice';
 import { degreeRollSelector } from './situationalEffects';
-import { isMeleeExtraDamageRule, isSingleRollRule } from './recalcEffects';
+import { isMeleeExtraDamageRule, isSingleRollRule, trainedProficiencyValue } from './recalcEffects';
 import { weaponPickLabel } from './weaponChoiceEffects';
 import { effectShieldHardness } from './effectShieldHardness';
 import { effectLevelOnSheet, substituteFormula } from './effectInstances';
@@ -52,7 +52,9 @@ function selectorLabel(raw: string, t: Translate, language: string): string {
         if (inline && inline !== missing) return inline;
         return mapped.replace(/(^|-)([a-z])/g, (_, sep: string, c: string) => (sep ? ' ' : '') + c.toUpperCase());
     }
-    return mapped;
+    // The roll selectors of the situational panel ('strike-attack', 'lore-skill-check', 'dex-attack'...), never the Foundry slug
+    const rollKey = `situational.selector.${mapped}`;
+    return t(rollKey) !== rollKey ? t(rollKey) : mapped;
 }
 
 const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
@@ -106,7 +108,7 @@ export function describeActiveEffect(character: Character, effect: ActiveEffect,
             case 'FlatModifier': {
                 // The number the sheet really applies: the AdjustModifier of the character's feats / items that point at this modifier's slug come first
                 // (Parry +1 -> +2 with Defensive Armaments and its «yes»; Scout +1 -> +2), as processEffectBonuses does
-                const value = adjustEffectValue(rawValue ?? 0, rule, adjustments);
+                const value = trainedProficiencyValue(rule, character) ?? adjustEffectValue(rawValue ?? 0, rule, adjustments);
                 if (!value) break;
                 if (isMeleeExtraDamageRule(rule)) {
                     lines.push(`${t('effects.meleeExtraDamage').replace('{value}', String(value)).replace('{type}', t(`damage.${String(rule.damageType)}`).toLowerCase())}${suffix}`);
@@ -139,6 +141,16 @@ export function describeActiveEffect(character: Character, effect: ActiveEffect,
                     // The sheet sets temporary HP once, when the effect is switched on: an aura that gives them every turn says how to renew them
                     if (effect.fromAlly && getAllyBuffEntry(effect.fromAlly.key)?.renewTempHpEachTurn) lines.push(t('effects.allyTempHpRenew'));
                 }
+                break;
+            }
+            case 'DexterityModifierCap': {
+                // Drakeheart Mutagen: without the line the card says +4 AC while the sheet moves less
+                if (value !== undefined) lines.push(t('effects.dexCap').replace('{value}', String(value)));
+                break;
+            }
+            case 'LoseHitPoints': {
+                // Paid once, at the drink (mutagenDrink.ts): the card says how much cannot be recovered
+                if (value && value > 0) lines.push(t('effects.loseHitPoints').replace('{value}', String(value)));
                 break;
             }
             case 'RollTwice': {

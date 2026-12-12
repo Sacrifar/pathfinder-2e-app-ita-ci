@@ -175,7 +175,8 @@ describe('effect suggestions', () => {
         // fix-innati-4: +3 talenti (le due trance e il Vortice della Maledizione, che è ricevuto: ha la fonte ma non si suggerisce)
         // fix-innati-5: +5 talenti (le tre Invocazioni, Uno con gli Spiriti, Trance di Celerità; gli esiti di Expel Maelstrom vengono da un'azione)
         // fix-innati-8: +2 oggetti, gli stadi 1 e 2 di Zerk (fonte: la droga)
-        expect(byKind).toEqual({ spell: 173, item: 172, feat: 113 }); // +1 oggetto, +2 talenti: le sole note (Phantasmal Doorknob, Emblazon Antimagic, Shining Arms); +2 incantesimi, +2 oggetti, +3 talenti: gli effetti sull'arma scelta prima lasciati fuori;80 + 1: erano 81 prima di SF-L8 (Juvenile Flight, versione pre-remaster, non e' piu' mappato); +1 Core Cannon (sf2-colpi-lacune)
+        // fix-mutageni-seguiti: +16 oggetti, i quattro gradi di Cognitivo, Argento Vivo, Bestiale e Cuore di Drake (fonte: l'elisir)
+        expect(byKind).toEqual({ spell: 173, item: 188, feat: 113 }); // +1 oggetto, +2 talenti: le sole note (Phantasmal Doorknob, Emblazon Antimagic, Shining Arms); +2 incantesimi, +2 oggetti, +3 talenti: gli effetti sull'arma scelta prima lasciati fuori;80 + 1: erano 81 prima di SF-L8 (Juvenile Flight, versione pre-remaster, non e' piu' mappato); +1 Core Cannon (sf2-colpi-lacune)
     });
 
     it('Arcane Propulsion: non si propone a chi ha gia il Potenziamento di Greater Augmentation (vola sempre); senza si propone', () => {

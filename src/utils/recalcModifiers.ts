@@ -147,6 +147,8 @@ const EQUIPMENT_SELECTORS: Record<string, string> = {
     'melee-attack-roll': 'melee-attack',
     'melee-damage': 'melee-damage',
     'attack-damage': 'damage',
+    // Dexterity-based attack rolls only (Quicksilver Mutagen): pf2e-math and strikeData ask `dex-attack` for a Strike that uses Dexterity
+    'dex-attack': 'dex-attack',
     // Unarmed Strikes only (the weapon card asks `unarmed-attack` for an unarmed weapon: weaponOptionalModifiers.ts)
     'unarmed-attack': 'unarmed-attack',
     'unarmed-attack-roll': 'unarmed-attack',

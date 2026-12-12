@@ -59,29 +59,33 @@ export function setMutagenTier(character: Character, tier: MutagenTier | null): 
     return { ...character, activeToggles: tier ? [...rest, TIER_TOGGLE_PREFIX + tier] : rest };
 }
 
+/** Damage taken by drinking (Quicksilver): temporary HP go first. The same sheet when there are no Hit Points to track */
+export function takeMutagenDamage(character: Character, amount: number): Character {
+    if (!character.hitPoints || amount <= 0) return character;
+    const temporary = character.hitPoints.temporary || 0;
+    const fromTemp = Math.min(temporary, amount);
+    const current = Math.max(0, character.hitPoints.current - (amount - fromTemp));
+    return { ...character, hitPoints: { ...character.hitPoints, current, temporary: temporary - fromTemp } };
+}
+
 /**
  * Turn a mutagen on/off. Turning it on from off also applies the one-time effects of the activation:
  *  - Juggernaut: temporary HP of the quality (they do not stack: the higher value is kept);
  *  - Quicksilver: damage equal to twice your level (the HP lost this way cannot be recovered while it lasts: manual).
+ * Neither when the same mutagen is already on as a library card: it is one drink.
  */
 export function setPhysicalMutagen(character: Character, mutagen: PhysicalMutagen, on: boolean): Character {
     const id = PHYSICAL_MUTAGEN_TOGGLES[mutagen];
     const wasOn = !!character.activeToggles?.includes(id);
     const rest = (character.activeToggles || []).filter(t => t !== id);
     let next: Character = { ...character, activeToggles: on ? [...rest, id] : rest };
-    if (on && !wasOn && next.hitPoints) {
+    if (on && !wasOn && next.hitPoints && !hasMutagenCard(next, mutagen)) {
         if (mutagen === 'juggernaut') {
             const temporary = Math.max(next.hitPoints.temporary || 0, getMutagenTier(next).tempHp);
             next = { ...next, hitPoints: { ...next.hitPoints, temporary } };
         } else if (mutagen === 'quicksilver' && !isMutagenPerfect(next)) {
             // The HP loss is the drawback: none with Perfect Mutagen
-            const loss = 2 * (next.level || 1);
-            let current = next.hitPoints.current;
-            let temporary = next.hitPoints.temporary || 0;
-            const fromTemp = Math.min(temporary, loss);
-            temporary -= fromTemp;
-            current = Math.max(0, current - (loss - fromTemp));
-            next = { ...next, hitPoints: { ...next.hitPoints, current, temporary } };
+            next = takeMutagenDamage(next, 2 * (next.level || 1));
         }
     }
     return next;
@@ -101,14 +105,26 @@ export function getMutantPhysiqueIntimidationBonus(character: Character): number
     return isBestialPhysiqueActive(character) ? getMutagenTier(character).bonus : 0;
 }
 
-/** Claw and jaws of the Bestial Mutagen (empty when it is off); Mutant Physique steps the dice up and adds deadly d10. */
+/** The best quality among the Bestial Mutagen cards of the effect library; undefined without one */
+function bestialCardTier(character: Character): TierData | undefined {
+    const names = (character.activeEffects ?? []).map(e => getEffectById(e.effectId)?.name ?? '').filter(n => n.startsWith(LIBRARY_NAMES.bestial));
+    return [...MUTAGEN_TIERS].reverse().find(t => names.some(n => n.toLowerCase().includes(`(${t.tier})`)));
+}
+
+/**
+ * Claw and jaws of the Bestial Mutagen (empty when neither the modal toggle nor a card is on: one drink, so one pair, with the card's
+ * quality); Mutant Physique steps the dice up and adds deadly d10.
+ */
 export function getBestialPhysiqueStrikes(character: Character): LoadedWeapon[] {
-    if (!isPhysicalMutagenActive(character, 'bestial')) return [];
-    const tier = getMutagenTier(character);
+    const card = bestialCardTier(character);
+    if (!card && !isPhysicalMutagenActive(character, 'bestial')) return [];
+    const tier = card ?? getMutagenTier(character);
     const physique = hasMutantPhysiqueAvailable(character);
     const make = (id: string, name: string, nameIt: string, [dice, die]: [number, number], damageType: string, traits: string[]): LoadedWeapon => ({
         id, name, nameIt, category: 'unarmed', group: 'brawling', damage: `${dice}d${physique ? STEP_UP[die] ?? die : die}`, damageType,
         traits: physique ? [...traits, 'deadly-d10'] : traits, rarity: 'common', hands: 0, bulk: 0, priceGp: 0, range: null, reload: '', level: 0, description: '',
+        // Major: «You gain weapon specialization with the claw and jaws, or greater weapon specialization if you already have» it
+        ...(tier.tier === 'major' ? { grantsWeaponSpecialization: true } : {}),
     } as LoadedWeapon);
     return [
         make('bestial-mutagen-claw', 'Claw (Bestial Mutagen)', 'Artiglio (Mutageno Bestiale)', tier.claw, 'slashing', ['agile', 'unarmed']),

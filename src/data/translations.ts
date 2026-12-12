@@ -958,7 +958,7 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?: 
     'Demolition Charge': { nameIt: 'Carica Esplosiva', descriptionIt: 'Le tue bombe hanno un effetto a grappolo maggiore. Quando lanci una bomba alchemica con il tratto schizzo e il tratto grappolo, incrementi i danni del grappolo.' },
     'Improvise Admixture': { nameIt: 'Miscela Improvvisata', descriptionIt: 'Puoi improvvisare componenti alchemici usando materiali grezzi. Quando usi Alchimia Rapida, puoi creare un oggetto alchemico comune il cui livello è fino a 2 livelli inferiore al tuo livello invece che del tuo livello.' },
     'Pernicious Poison': { nameIt: 'Veleno Pernicioso', descriptionIt: 'I tuoi veleni sono particolarmente ostici. Quando una creatura fallisce il suo tiro salvezza contro un tuo veleno infuso, è ammalata (ammalata 2 su un fallimento critico).' },
-    'Revivifying Mutagen': { nameIt: 'Mutageno Rivitalizzante', descriptionIt: 'Il tuo mutageno rivitalizza chi lo beve. Quando una creatura beve uno dei tuoi mutageni infusi, quella creatura può fare un tiro salvezza contro l\'effetto di un altro mutageno che la sta affliggendo.' },
+    'Revivifying Mutagen': { nameIt: 'Mutageno Rivitalizzante', descriptionIt: 'Requisiti: sei sotto gli effetti di un mutageno. Metabolizzi un mutageno per curarti: recuperi 1d6 Punti Ferita ogni 2 livelli che hai, ma la durata del mutageno termina immediatamente.' },
     'Smoke Bomb': { nameIt: 'Bomba di Fumo', descriptionIt: 'Le tue bombe creano una cortina di fumo. Quando lanci una bomba che crea una nuvola di fumo, puoi scegliere di far sì che la nuvola si blocchi e non si disperda.' },
 
     // Level 4 Feats

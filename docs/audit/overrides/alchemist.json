@@ -392,7 +392,7 @@
  "Regurgitate Mutagen": {
   "status": "A",
   "priority": "L",
-  "note": "pulsante sul mutageno acceso: tira l'acido (1d6 ogni 2 livelli) con la CD di classe per i Riflessi e lo chiude (test); resta un helper vecchio ad azione gratuita in alchemistMutagens, senza chiamanti nella scheda"
+  "note": "pulsante sul mutageno acceso: tira l'acido (1d6 ogni 2 livelli) con la CD di classe per i Riflessi e lo chiude (test)"
  },
  "Tenacious Toxins": {
   "status": "B",
@@ -457,7 +457,7 @@
  "Mutant Physique": {
   "status": "P",
   "priority": "M",
-  "note": "tre toggle manuali nel modale (Mutageno Bestiale, Juggernaut, Argento Vivo) con scelta della qualita' (inferiore/moderato/superiore/maggiore, limitata dal livello): bonus di oggetto e malus -2 di ciascun mutageno come buff ricalcolati (Atletica e attacchi senz'armi, Riflessi/Acrobazia/Furtivita', Tempra, Volonta'/Percezione/iniziativa, Velocita'); con la feat: Intimidire, artiglio/fauci con dado maggiorato e deadly d10, resistenza fisica meta' livello, Passo/spazi stretti come testo (test; dati pf2e + Player Core 2). Non tracciati: PF temporanei e miglioramento gradi Tempra del Juggernaut, perdita PF e bonus agli attacchi Des dell'Argento Vivo, durata"
+  "note": "tre toggle manuali nel modale (Mutageno Bestiale, Juggernaut, Argento Vivo) con scelta della qualita' (inferiore/moderato/superiore/maggiore, limitata dal livello): bonus di oggetto e malus -2 di ciascun mutageno come buff ricalcolati (Atletica e attacchi senz'armi, Riflessi/Acrobazia/Furtivita', Tempra, Volonta'/Percezione/iniziativa, Velocita'); con la feat: Intimidire, artiglio/fauci con dado maggiorato e deadly d10, resistenza fisica meta' livello, Passo/spazi stretti come testo (test; dati pf2e + Player Core 2). I tre mutageni sono anche carte della libreria (artigli/fauci dalla carta, una bevuta sola col toggle); PF temporanei e gradi Tempra del Juggernaut, perdita PF e bonus agli attacchi Des dell'Argento Vivo sono applicati. Non tracciati: durata dei toggle del modale, recupero dei PF persi o temporanei"
  },
  "Perpetual Breadth": {
   "status": "B",

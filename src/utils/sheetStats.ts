@@ -22,6 +22,7 @@ import type { ConditionPenalties } from './conditionModifiers';
 import { modifierPool, type BeforeCircumstanceAndStatus } from './modifierPool';
 import {
     calculateACWithABP,
+    getArmorBaseAcBonus,
     getAcDexCap,
     getACItemBonus,
     ProficiencyRank,
@@ -31,7 +32,7 @@ import {
 } from './pf2e-math';
 import { hasEclecticSkill } from './bardSkills';
 import { isEffectProficiencyBuff } from './recalcEffects';
-import { getSuppressedAcBonusTypes } from './acSuppression';
+import { getSuppressedAcBonusTypes, isArmorSuppressedByForm } from './acSuppression';
 import { calculateClassDC, normalizeKeyAbilityOptions } from './classProficiency';
 import { computeAbpSkillPotency } from './characterChoices';
 import { getLoreNameIt } from '../data/translations';
@@ -231,7 +232,18 @@ export function getAC(character: Character, conditionPenalties: ConditionPenalti
     const acBuffs = suppressed.size > 0 ? (allBuffs || []).filter(b => !(b.selector === 'ac' && suppressed.has(b.type) && b.bonus > 0)) : allBuffs;
     // Familiar / pet: shield, stance, buff and condition entries of the two types drop out together (see modifierPool.ts)
     const pool = modifierPool(acBuffs, penalty, options);
-    return baseAC + combineItemBonus(armorItemBonus, pool.buffs, 'ac', undefined, pool.penalty) + (noItem ? 0 : stance.item)
+    // Drakeheart Mutagen: its item bonus and the armor's own one (bonus plus potency, or the other item buffs) don't add up. baseAC already
+    // counts the armor's and combineItemBonus the highest of potency and buffs: only what the mutagen gives beyond the two is added
+    const itemAc = (buffs: typeof pool.buffs) => (buffs ?? []).filter(b => b.selector === 'ac' && b.type === 'item' && b.bonus > 0);
+    const competes = (b: object) => !!(b as { competesWithArmor?: boolean }).competesWithArmor;
+    const drake = Math.max(0, ...itemAc(pool.buffs).filter(competes).map(b => b.bonus));
+    const otherBuffs = drake > 0 ? (pool.buffs ?? []).filter(b => !competes(b)) : pool.buffs;
+    // The Mountain Stance and Animal Skin item bonuses, added apart below, count among the ones the mutagen does not add up with
+    const drakeGain = drake > 0
+        ? Math.max(0, drake - (isArmorSuppressedByForm(character) ? 0 : getArmorBaseAcBonus(character)) - Math.max(armorItemBonus, 0, ...itemAc(otherBuffs).map(b => b.bonus))
+            - stance.item - (animalSkin?.bonus ?? 0))
+        : 0;
+    return baseAC + drakeGain + combineItemBonus(armorItemBonus, otherBuffs, 'ac', undefined, pool.penalty) + (noItem ? 0 : stance.item)
         + (options?.beforeCircumstanceAndStatus ? 0 : stance.status) - stanceDexLoss + (noItem ? 0 : (animalSkin?.bonus ?? 0)) - animalSkinDexLoss;
 }
 

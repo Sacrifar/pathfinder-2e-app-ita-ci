@@ -11,7 +11,7 @@ import type { ActiveEffect, Character } from '../types/character';
 import { getEffectById, type EffectDef, type EffectRule } from '../data/effectLibrary';
 import { getAlchemistResearchField } from './alchemistResearchField';
 import { classViewOf } from './classFeatureOf';
-import { isMutagenPerfect } from './alchemistMutagens';
+import { hasMutantPhysiqueAvailable, isMutagenPerfect } from './alchemistMutagens';
 import { hasBlazingMutagen, hasExtendElixir } from './alchemistSimpleFeats';
 import type { OptionalRollModifier } from './situationalEffects';
 import { PHYSICAL_MUTAGEN_TOGGLES, hasMutagenCard, type PhysicalMutagen } from './alchemistPhysicalMutagens';
@@ -22,6 +22,8 @@ function isDrawbackRule(rule: EffectRule): boolean {
     if (rule.key === 'Weakness') return true;
     if (rule.key === 'FlatModifier') return typeof rule.value === 'number' ? rule.value < 0 : typeof rule.value === 'string' && rule.value.trim().startsWith('-');
     if (rule.key === 'AdjustDegreeOfSuccess') return Object.values((rule.adjustment ?? {}) as Record<string, unknown>).includes('one-degree-worse');
+    if (rule.key === 'ActiveEffectLike') return rule.mode === 'subtract';
+    if (rule.key === 'LoseHitPoints') return true;
     return rule.key === 'RollOption' && String(rule.option).includes('penalty');
 }
 
@@ -115,6 +117,8 @@ export function mutagenNoteKeys(character: Character, effect: Pick<ActiveEffect,
     const keys: string[] = [];
     if (!effect.fromAlly && isMutagenPerfect(character)) keys.push('effects.mutagenPerfect');
     if (mutagenDurationFactor(character, effect) === 2) keys.push('effects.mutagenExtended');
+    // Mutant Physique + Quicksilver: a Step of 10 feet and squeezing, no number on the sheet (the other two mutagens are applied by their rules and Strikes)
+    if (def.name.startsWith('Quicksilver Mutagen') && hasMutantPhysiqueAvailable(character)) keys.push('alchemist.mutantPhysique.quicksilver');
     const count = activeMutagenCount(character);
     // Greater Field Discovery del mutagenista (13°): due mutageni insieme, con benefici e svantaggi di entrambi
     if (isMutagenist(character, 13)) {

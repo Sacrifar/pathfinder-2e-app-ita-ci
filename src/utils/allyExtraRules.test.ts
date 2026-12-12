@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getEffectLibrary, type EffectDef, type EffectRule } from '../data/effectLibrary';
-import { effectRulesOf, EFFECT_RULE_KEYS, instantiateEffect, isAcBonusSuppression, isConditionGrant, isPlainRollOption } from './effectInstances';
+import { effectRulesOf, EFFECT_RULE_KEYS, instantiateEffect, isAcBonusSuppression, isBulkLimitRule, isConditionGrant, isPlainRollOption } from './effectInstances';
 import { isValidAllyRules } from './allyOffers';
 import { loadContentTranslations } from '../data/i18n';
 
@@ -24,7 +24,9 @@ const legacyKeep = (rule: EffectRule): boolean =>
     || isConditionGrant(rule)
     // Lotto H4 (L14), Enlarge: le due regole `CreatureSize` (Grande, Enorme) passano: la taglia e la portata di un effetto sono lette da getCharacterSize / getCharacterReach
     // («You grow to size Large … Your reach increases by 5 feet»); voluto, in `effectRulesOf` (effectInstances.ts)
-    || rule.key === 'CreatureSize';
+    || rule.key === 'CreatureSize'
+    // Mutageno Cognitivo: lo svantaggio all'Ingombro (le due `ActiveEffectLike` sui limiti) passa, ed è letto solo da getBulkLimitAddends; nessun'altra voce le ha
+    || isBulkLimitRule(rule);
 
 describe('effectRulesOf: regole che passano dalla pipeline', () => {
     it('senza il flag MultipleAttackPenalty e DamageDice sono scartate (come prima)', () => {

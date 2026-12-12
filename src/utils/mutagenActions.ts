@@ -4,6 +4,7 @@
  * di Campo lo fa hooks/useMutagenAction.ts.
  */
 import type { Character } from '../types/character';
+import { getEffectById } from '../data/effectLibrary';
 import { eternalElixirState, persistentMutagenState, setEternalElixir, setPersistentMutagen } from './mutagenDuration';
 import { mutagenistTempHp } from './mutagenDrink';
 import { isMutagenist, isMutagenOn, physicalMutagenOfKey } from './mutagenRules';
@@ -16,7 +17,7 @@ import { removeLibraryEffect } from './compositionDuration';
 import { clearMutagenTempHpLock, MUTAGEN_MINUTE_ROUNDS, setMutagenBlazing, withoutMutagenDose, withoutMutagenVial } from './mutagenTimers';
 import { hasBlazingMutagen } from './alchemistSimpleFeats';
 
-export type MutagenAction = 'persistent' | 'eternal' | 'blazing' |'temphp-unlock' | 'vial' | 'vial-end' | 'discovery' | 'revivify' | 'regurgitate';
+export type MutagenAction = 'persistent' | 'eternal' | 'blazing' |'temphp-unlock' | 'vial' | 'vial-end' | 'discovery' | 'revivify' | 'regurgitate' | 'final-surge';
 
 export interface MutagenControl {
     action: MutagenAction;
@@ -76,6 +77,8 @@ export function mutagenControls(character: Character, key: string): MutagenContr
     if (character.mutagenTempHpLock && mutagenistTempHp(character) > 0) {
         controls.push({ action: 'temphp-unlock', kind: 'button', labelKey: 'effects.mutagenTempHpLock', params: { n: character.mutagenTempHpLock.roundsRemaining } });
     }
+    // Cuore di Drake: l'azione che la carta concede («You Stride twice. The drakeheart mutagen's duration ends.»)
+    if (effect && getEffectById(effect.effectId)?.name.startsWith('Drakeheart Mutagen')) controls.push({ action: 'final-surge', kind: 'button', labelKey: 'effects.mutagenFinalSurge' });
     const physical = physicalMutagenOfKey(key);
     // Lo stesso mutageno è acceso anche come carta: i pulsanti che lo chiudono stanno sulla carta
     if (physical && hasMutagenCard(character, physical)) return controls;
@@ -105,6 +108,7 @@ export function applyMutagenAction(character: Character, key: string, action: Mu
         // Fiala di campo: 1 minuto come nel JSON di Foundry; il Player Core 2 stampato dice «until the beginning of your next turn»
         case 'vial': return { ...spendVersatileVials(character), mutagenVials: { ...character.mutagenVials, [key]: MUTAGEN_MINUTE_ROUNDS } };
         case 'vial-end': return withoutMutagenVial(character, key);
+        case 'final-surge':
         case 'discovery':
         case 'revivify':
         case 'regurgitate': return endMutagen(character, key);

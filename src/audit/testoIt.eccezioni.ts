@@ -76,6 +76,7 @@ const GLOSSE_VOLUTE: Array<[italiano: string, inglese: string, motivo: string]> 
     ['muoversi', 'Stride', RICONOSCE('l\'azione')],
     ['Muoversi', 'Stride', RICONOSCE('l\'azione')],
     ['plasmare gli incantesimi', 'spellshaping', RICONOSCE('il termine di gioco')],
+    ['Artigli di Drago', 'Dragon Claws', 'distingue il vecchio incantesimo dal talento «Artigli del Drago» (decisione dell\'utente 2026-12-08)'],
 ];
 
 /** Gravità fissata da una decisione, che vale anche sulle righe già scritte. */

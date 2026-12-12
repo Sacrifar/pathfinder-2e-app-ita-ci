@@ -13,6 +13,7 @@
 import type { ActiveEffect, Character } from '../types';
 import { getEffectById } from '../data/effectLibrary';
 import { getConditions } from '../data/pf2e-loader';
+import { isPhysicalMutagenActive, takeMutagenDamage } from './alchemistPhysicalMutagens';
 import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules } from './activeRules';
 import { getConditionSlug } from './conditionModifiers';
 import { LIBRARY_EXTRA_RULE_KEYS } from './effectInstances';
@@ -32,6 +33,20 @@ export function effectTempHp(character: Character, effect: ActiveEffect): number
         if (value !== undefined && value > best) best = Math.trunc(value);
     }
     return best;
+}
+
+/**
+ * The Hit Points the drink takes (`LoseHitPoints`: Quicksilver Mutagen, «damage equal to twice your level»), paid once like the temporary ones.
+ * None when the same mutagen is already on from the Alchemist modal, which has taken them (`setPhysicalMutagen`); Perfect Mutagen suppresses the rule.
+ */
+function effectHpLoss(character: Character, effect: ActiveEffect): number {
+    const name = getEffectById(effect.effectId)?.name ?? '';
+    if (name.startsWith('Quicksilver Mutagen') && isPhysicalMutagenActive(character, 'quicksilver')) return 0;
+    let loss = 0;
+    for (const { rule, source, selections } of getActiveRules(character, ['LoseHitPoints'])) {
+        if (source.kind === 'effect' && source.id === effect.id) loss += Math.trunc(evaluateRuleNumber(rule.value, character, selections) ?? 0);
+    }
+    return loss;
 }
 
 /**
@@ -77,7 +92,8 @@ export function activateEffect(current: Character, effect: ActiveEffect): Charac
     // A card this one replaces has just left the list (by the caller, or here for a stage): its temporary HP go before the new amount is compared
     const character = reconcileEffectTempHp({ ...current, activeEffects: others });
     const switchedOn: Character = { ...withoutOwnToggles(character, effect), activeEffects: [...others, effect] };
-    const next = withLastingConditions(switchedOn, effect);
+    const conditioned = withLastingConditions(switchedOn, effect);
+    const next = takeMutagenDamage(conditioned, effectHpLoss(conditioned, effect));
     const tempHp = effectTempHp(next, effect);
     const pool = next.hitPoints?.temporary ?? 0;
     if (tempHp > pool) return claimTempHp({ ...next, hitPoints: { ...next.hitPoints, temporary: tempHp } }, effect);
