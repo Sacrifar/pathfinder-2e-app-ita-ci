@@ -265,7 +265,7 @@ export const DRUID_FEAT_REMINDERS: DruidFeatReminder[] = [
         textIt: 'Aggiungi Illusory Disguise, Illusory Object e Illusory Scene alla tua lista primordiale (aggiungili a mano al tuo repertorio).' },
     { featIds: ['uplifting-winds'], name: 'Uplifting Winds', nameIt: 'Venti Ascensionali',
         text: 'While flying, when you Cast a Spell with the air or electricity trait: +10 status bonus to your fly Speed and you may Fly up to half your Speed.',
-        textIt: 'Mentre voli, quando lanci un incantesimo con tratto aria o elettricità: +10 stato alla velocità di volo e puoi Volare fino a metà velocità.' },
+        textIt: 'Mentre voli, quando lanci un incantesimo con tratto aria o elettricità: +10 stato alla Velocità di volo e puoi Volare fino a metà Velocità.' },
     { featIds: ['pristine-weapon'], name: 'Pristine Weapon', nameIt: 'Arma Incontaminata',
         text: 'Your verdant weapon counts as cold iron and silver; a critical hit on a creature weak to cold iron or silver adds 1d6 bleed damage.',
         textIt: 'La tua Arma Verdeante conta come ferro freddo e argento; un colpo critico contro una creatura con debolezza a ferro freddo o argento aggiunge 1d6 sanguinamento.' },

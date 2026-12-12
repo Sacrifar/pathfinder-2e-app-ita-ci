@@ -43,7 +43,8 @@ if git ls-remote --exit-code -q "$REMOTE" "refs/heads/${BRANCH}" >/dev/null 2>&1
 fi
 
 COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "CI di ${NAME} (${SHA:0:9})")"
-git push -q "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
+# --force: i rami ci/** sono usa e getta; un invio precedente arrivato dopo il fetch non deve bloccare questo
+git push -q --force "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
 echo "Pubblicato ${REF} (${SHA:0:9}) su ${BRANCH}: la CI parte da sola."
 
 # ATTENDI=1: resta in attesa della fine del run e chiude con il suo esito (0 verde, 1 rosso).
@@ -57,10 +58,10 @@ if [ "${ATTENDI:-0}" = "1" ]; then
         sleep 5
     done
     [ -n "$RUN" ] || { echo "Nessun run comparso per ${BRANCH} dopo 5 minuti"; exit 2; }
-    # Controllo ogni minuto, con un tetto di 70 minuti (il job ne ha 40): un run fermo in coda, annullato o
+    # Controllo ogni minuto, con un tetto di 100 minuti (il job ne ha 75): un run fermo in coda, annullato o
     # fallito all'avvio senza passi rossi chiude comunque il comando, con un esito diverso da «success».
     STATE=""
-    for _ in $(seq 1 70); do
+    for _ in $(seq 1 100); do
         STATE="$(gh run view "$RUN" -R "$REPO" --json status,conclusion --jq '"\(.status) \(.conclusion)"' 2>/dev/null || echo "errore-gh")"
         case "$STATE" in completed*) break ;; esac
         sleep 60
@@ -73,7 +74,7 @@ if [ "${ATTENDI:-0}" = "1" ]; then
             gh run view "$RUN" -R "$REPO" --json jobs --jq '.jobs[] | "Job \(.name): \(.conclusion)", (.steps[] | select(.conclusion == "failure") | "Passo rosso: \(.name)")' 2>/dev/null || true
             gh run view "$RUN" -R "$REPO" --log-failed 2>/dev/null | tail -40 || true
             exit 1 ;;
-        *) echo "Esito: NESSUNO dopo 70 minuti (stato: ${STATE}) ${URL}"; exit 3 ;;
+        *) echo "Esito: NESSUNO dopo 100 minuti (stato: ${STATE}) ${URL}"; exit 3 ;;
     esac
 fi
 echo "Esito: gh run list -R Sacrifar/pathfinder-2e-app-ita-ci -b ${BRANCH}"

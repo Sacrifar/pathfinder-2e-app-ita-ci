@@ -70,6 +70,15 @@ export function endBattleFormAndWildShape(character: Character): Character {
 }
 
 /**
+ * A long rest (8 hours) outlasts every timed form: a battle form with rounds left (its temporary HP go with it) and a Wild Shape
+ * with a duration. Forms with no expiry («until you shift back», unlimited Untamed Form) stay. Same object when none is timed.
+ */
+export function endTimedFormsOnRest(character: Character): Character {
+    const out = character.battleForm?.roundsRemaining !== undefined ? deactivateBattleForm(character) : character;
+    return isWildShaped(out) && (out.druidWildShape?.durationRemaining ?? 0) > 0 ? { ...out, ...deactivateWildShape(out) } : out;
+}
+
+/**
  * True Shapeshift (the activity True Shapeshifter gives, 2 actions): «Requirements You're under the effects of untamed form;
  * Effect You change into any other shape on your untamed form list.» Both states on, from Untamed Form.
  */

@@ -18,6 +18,7 @@ import { petAttackBonuses } from '../../utils/petAttackBonuses';
 import { planPetDamageRoll, type PetDamageMode } from '../../utils/petDamageRoll';
 import { petStrikeExtras, sumPetTicks, type PetStrikeSource, type PetStrikeTick } from '../../utils/petStrikeOptions';
 import { beginPetStrike, endPetStrike, setPetTick, spendPetTicks, usePetTicks } from '../../utils/petStrikeTicks';
+import { petSeparateText, petTickText } from '../../utils/petStrikeText';
 import { renderRollLabel, type RollLabelPart } from '../../utils/rollLabel';
 import { localizeSpellDamage } from '../../utils/spellText';
 import '../../styles/pet-attack-rolls.css';
@@ -36,7 +37,7 @@ export interface PetAttackRollsProps {
     /** The creature's level, the character's (Player Core: «Your animal companion's level is equal to yours»): the DC of its critical cards */
     level?: number;
     /** The companion whose abilities give ticks on the roll: `key` keeps them per companion (its pet id), shared by all its Strikes */
-    companion?: { key: string; abilities: PetStrikeSource['abilities']; notes?: readonly string[] };
+    companion?: { key: string; abilities: PetStrikeSource['abilities']; notes?: readonly string[]; stage?: string };
 }
 
 const signed = (value: number) => (value >= 0 ? `+${value}` : `${value}`);
@@ -55,7 +56,7 @@ export function PetAttackRolls({ pet, attack, flurry, preyPrecision, level, comp
     const whoParts: RollLabelPart[] = [...(attacker ? [pair(attacker), { s: ' - ' }] : []), pair(attack), { s: ': ' }];
 
     // The abilities ticked on the roll (off by default) and what they add
-    const extras = companion ? petStrikeExtras({ abilities: companion.abilities, notes: companion.notes, level: level ?? 1 }, attack) : undefined;
+    const extras = companion ? petStrikeExtras({ abilities: companion.abilities, notes: companion.notes, level: level ?? 1, stage: companion.stage }, attack) : undefined;
     const on = usePetTicks(companion?.key);
     const active = (extras?.ticks ?? []).filter(tick => on.has(tick.id));
     const sum = sumPetTicks(active);
@@ -153,16 +154,8 @@ export function PetAttackRolls({ pet, attack, flurry, preyPrecision, level, comp
     const preyHits: Array<[string, number]> = [];
     [preyPrecision?.first, preyPrecision?.second, preyPrecision?.third].forEach((dice, index) => { if (dice) preyHits.push([dice, index + 1]); });
 
-    // A tick's text: its name, the case and what it adds («Carica del Cinghiale (+2 al tiro per colpire)»)
-    const tickText = (tick: PetStrikeTick) => {
-        const effect = [
-            tick.attackBonus ? `+${tick.attackBonus} ${t('pets.tick.toAttack')}` : '',
-            tick.dice ? `+${tick.dice}${tick.diceType && tick.diceType !== attack.damageType ? ` ${localizeSpellDamage(tick.diceType, language)}` : ''}` : '',
-            tick.flat ? signed(tick.flat) : '',
-            tick.typed ? `+${tick.typed.value} ${localizeSpellDamage(tick.typed.damageType, language)}` : '',
-        ].filter(Boolean).join(' ');
-        return `${language === 'it' ? tick.name.it : tick.name.en}${tick.qualifier ? `, ${t(tick.qualifier)}` : ''} (${effect})`;
-    };
+    // A tick's text: its name, the case and what it adds («Carica del Cinghiale (+2 al tiro per colpire)»); the printed sheet writes the same
+    const tickText = (tick: PetStrikeTick) => petTickText(tick, attack.damageType, language, t);
     const toggle = (tick: PetStrikeTick, value: boolean) => {
         if (!companion) return;
         const alternatives = tick.exclusiveGroup ? (extras?.ticks ?? []).filter(other => other.exclusiveGroup === tick.exclusiveGroup && other.id !== tick.id).map(other => other.id) : [];
@@ -172,7 +165,7 @@ export function PetAttackRolls({ pet, attack, flurry, preyPrecision, level, comp
     const separateButton = (separate: NonNullable<typeof extras>['separate'][number]) => {
         const labelParts: RollLabelPart[] = [...(attacker ? [pair(attacker), { s: ' - ' }] : []), separate.name, { s: ': ' }, { k: 'weapons.damage' },
             { s: ' (' }, typePart(separate.damageType), { s: ')' }];
-        const title = `${language === 'it' ? separate.name.it : separate.name.en}: ${separate.dice} ${localizeSpellDamage(separate.damageType, language)}`;
+        const title = petSeparateText(separate, language);
         return (
             <div key={separate.id} className="pet-damage-rolls-separate" role="group" aria-label={title}>
                 <span className="pet-damage-rolls-label" aria-hidden="true">{language === 'it' ? separate.name.it : separate.name.en}</span>

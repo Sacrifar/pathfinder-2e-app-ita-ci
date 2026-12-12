@@ -74,6 +74,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         nameIt: 'Benedire',
         category: 'spell',
         source: { type: 'library', effectId: 'Gqy7K6FnbLtwGpud' },
+        includesSelf: true,
         range: '15-foot emanation',
         rangeIt: 'emanazione di 4,5 m',
         rounds: 10,
@@ -616,6 +617,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         nameIt: 'Stendardo del Cavaliere',
         category: 'ability',
         source: { type: 'library', effectId: 'xDT10fUWp8UStSZR' },
+        includesSelf: true,
         range: 'within 30 feet',
         rangeIt: 'entro 9 m',
     },
@@ -659,6 +661,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         nameIt: 'Benedizione della Sfida',
         category: 'spell',
         source: { type: 'library', effectId: 'FD9Ce5pqcZYstcMI' },
+        includesSelf: true,
         range: 'within 30 feet (3 actions: you and all willing allies)',
         rangeIt: 'entro 9 m (3 azioni: te e tutti gli alleati consenzienti)',
         rounds: 1,
@@ -793,6 +796,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Benediction: «You and your allies gain a +1 status bonus to AC while within the emanation. Once per round on subsequent turns, you can Sustain the spell to increase the emanation's radius by 10 feet.»
         // Il raggio (15 ft, +10 ft per ogni Sostenere) e' solo testo; durata 1 minuto = 10 round.
         key: 'spell:benediction',
+        includesSelf: true,
         ownedBy: { spell: 'Benediction' },
         name: 'Benediction',
         nameIt: 'Benedizione',
@@ -890,7 +894,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Ectoplasmic Aura (Necromante, 18° livello): «For the next 10 minutes, you and all allies in a 30-foot emanation from you gain a +1 circumstance bonus to AC [...]» (il tiro salvezza su Tempra dei nemici non riguarda gli alleati).
         key: 'ability:necromancer:ectoplasmic-aura',
-        ownedBy: { featSlug: 'ectoplasmic-aura', featRawId: 'uBBQtYDIsVxnUJsZ' },
+        includesSelf: true,
+        ownedBy:{ featSlug: 'ectoplasmic-aura', featRawId: 'uBBQtYDIsVxnUJsZ' },
         name: 'Ectoplasmic Aura',
         nameIt: 'Aura Ectoplasmatica',
         description: 'For the next 10 minutes, you and all allies in a 30-foot emanation from you gain a +1 circumstance bonus to AC.',

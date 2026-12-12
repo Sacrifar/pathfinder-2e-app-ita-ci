@@ -1447,14 +1447,23 @@ export function fixKnownStaffList(name: string, html: string): string {
 }
 
 /**
- * Library effects whose duration in the data contradicts the text of the spell or feat that grants them (the counter and the
- * «Duration» line read it): Serrate «until the start of your next turn»; Flamboyant Cruelty «until the end of your turn»;
- * Staggering Fire «until the end of its turn».
+ * Library effects whose duration in the data contradicts the text of what grants them (the counter and the «Duration» line
+ * read it): Serrate «until the start of your next turn»; Flamboyant Cruelty, Chatterer of Follies, Prayer-Touched Weapon and
+ * the High-Speed Regeneration speed «until the end of your turn»; Staggering Fire «until the end of its turn»; Guiding Words
+ * and Hand Chords «before the end of … next turn»; Sulfur Bomb «until the end of its next turn»; Entreat Spirit «Duration
+ * 1 minute».
  */
 const EFFECT_DURATION_FIXES: Record<string, { value: number; unit: string; expiry: string }> = {
     'Serrate': { value: 1, unit: 'rounds', expiry: 'turn-start' },
     'Flamboyant Cruelty': { value: 0, unit: 'rounds', expiry: 'turn-end' },
     'Staggering Fire': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Chatterer of Follies': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Prayer-Touched Weapon': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'High-Speed Regeneration Speed Boost': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Guiding Words': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Hand Chords': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Sulfur Bomb': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Entreat Spirit': { value: 1, unit: 'minutes', expiry: 'turn-start' },
 };
 
 export function fixKnownEffectDuration<D>(name: string, duration: D): D {

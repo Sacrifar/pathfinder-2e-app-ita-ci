@@ -323,7 +323,10 @@ export function getRageBlocker(character: Pick<Character, 'conditions'>): 'barba
     return hasAnyCondition(character, 'Fatigued') ? 'barbarian.rageFatigued' : null;
 }
 
-/** Rounds without Rage temporary HP after a Rage: 1 minute; with Revitalizing Rage, the end of this turn and a full one */
+/**
+ * Rounds without Rage temporary HP after a Rage: 1 minute. Revitalizing Rage wants one full turn out of Rage instead: 2 means «waiting
+ * for a turn to start», 1 «a turn has started, its end closes the wait» (turnEffects.ts)
+ */
 const RAGE_TEMP_HP_LOCK_ROUNDS = 10;
 const REVITALIZING_LOCK_ROUNDS = 2;
 

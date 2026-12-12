@@ -7,7 +7,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
 import type { Character, EidolonData, Pet } from '../../types/character';
 import { planMultipliedRoll } from '../../utils/diceFormula';
-import { BREATH_DAMAGE_TYPES, getPetAreaDamage, type PetAreaDamage } from '../../utils/petAreaDamage';
+import { areaSaveKey, BREATH_DAMAGE_TYPES, getPetAreaDamage, type PetAreaDamage } from '../../utils/petAreaDamage';
 import type { PetCombatStats } from '../../utils/petStats';
 import { renderRollLabel, type RollLabelPart } from '../../utils/rollLabel';
 import { localizeSpellDamage } from '../../utils/spellText';
@@ -55,8 +55,6 @@ export function PetAreaDamageRolls({ character, pet, stats, attacker, onBreathCh
         return area.basic ? `${name} (${area.formula})` : `${name} (½)`;
     };
 
-    const saveKey = (area: PetAreaDamage): string => (area.save === 'will' ? 'pets.area.basicWill' : area.basic ? 'pets.area.basicReflex' : 'pets.area.reflex');
-
     return (
         <div className="pet-area-damage">
             <h4 className="pet-area-damage-title">{t('pets.area.title')}</h4>
@@ -65,7 +63,7 @@ export function PetAreaDamageRolls({ character, pet, stats, attacker, onBreathCh
                     <div className="pet-area-damage-name">{area.name[lang]}</div>
                     <div>
                         <DamageFormula text={area.formula} language={language} /> <DamageTypeIcon type={area.damageType} language={language} />
-                        {' • '}{t(saveKey(area))}{area.dc !== undefined ? `, ${t('ui.dcShort')} ${area.dc}` : ''}
+                        {' • '}{t(areaSaveKey(area))}{area.dc !== undefined ? `, ${t('ui.dcShort')} ${area.dc}` : ''}
                     </div>
                     <div>{area.detail[lang]}</div>
                     {area.breath && onBreathChange && (

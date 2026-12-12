@@ -62,16 +62,8 @@ import { generateInstanceId, itemKey } from '../../utils/equipmentInstance';
 import { getRecomposedItemName } from '../../utils/inventoryData';
 import { calculateConstructStats, getConstructCondition, type InventorConstructState } from '../../utils/inventorConstruct';
 
-/** Italian text of the construct's senses (inventorConstruct.ts keeps them in English) */
-const CONSTRUCT_SENSE_IT: Record<string, string> = {
-    'precise vision': 'vista precisa', 'imprecise hearing': 'udito impreciso', 'vague touch': 'tatto vago',
-    'low-light vision': 'visione crepuscolare', darkvision: 'scurovisione', 'imprecise tremorsense 30 ft': 'percezione tellurica imprecisa 9 m',
-};
-
-/** The construct's stage («prototype»…) as in the names of the companion feats («Compagno Prototipo», «Compagno Costrutto Avanzato») */
-const CONSTRUCT_STAGE_IT: Record<string, string> = { prototype: 'prototipo', advanced: 'avanzato', incredible: 'incredibile', paragon: 'paragon' };
-const CONSTRUCT_ATTACK_IT: Record<string, string> = { Slam: 'Schianto', Blade: 'Lama', Spike: 'Spunzone', Launcher: 'Lanciatore' };
-const CONSTRUCT_COMPANION_NAME = { name: 'Construct companion', nameIt: 'Compagno costrutto' };
+// The construct's names in Italian (senses, stage, attacks): shared with the printed sheet
+import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT } from '../../utils/inventorConstructLabels';
 
 const skillName = (name: string, language: string): string =>
     (language === 'it' && skillDefs.find(skill => skill.name === name)?.nameIt) || name;

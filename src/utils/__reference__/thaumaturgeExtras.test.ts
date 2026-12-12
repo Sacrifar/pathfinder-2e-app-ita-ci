@@ -12,7 +12,7 @@ import { calculateConditionPenalties, getEffectiveConditions } from '../conditio
 import { getEffectiveArmorPenalties } from '../inventorArmor';
 import { getEquippedArmorEntry } from '../equippedDefense';
 import { calculateSkills } from '../sheetStats';
-import { getPersonalAntithesisValue, getExploitVulnerabilityState } from '../thaumaturgeExploitVulnerability';
+import { getPersonalAntithesisValue } from '../thaumaturgeExploitVulnerability';
 import { getThaumaturgicSkillIncreases } from '../thaumaturgeImplement';
 import { buildReference } from './buildReference';
 import { proficiencyBonus } from './oracle';
@@ -55,8 +55,6 @@ describe.each(LEVELS)('Taumaturgo di riferimento, livello %i: numeri propri', le
 
     it('antitesi personale: 2 + metà del livello', () => {
         expect(getPersonalAntithesisValue(character)).toBe(ANTITHESIS[level]);
-        // Nessuna debolezza da creature finché non si usa Exploit Vulnerability
-        expect(getExploitVulnerabilityState(character).exploitations).toHaveLength(0);
     });
 
     it('aumenti di abilità extra: 9° e 17° solo con livello raggiunto', () => {

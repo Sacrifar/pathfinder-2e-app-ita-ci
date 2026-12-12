@@ -108,6 +108,13 @@ describe('danni d\'area dei compagni', () => {
         expect(areas(mount('wolf', 6, {}, [feat('war-rider-stance', 6)]))).toEqual([]);
     });
 
+    it('Posizione del Cavaliere da Guerra con un draghetto megafauna: 2d4 da selvaggio, 1d4 da indomabile (il supporto raddoppia solo ad agile e selvaggio)', () => {
+        const feats = [feat('war-rider-stance', 6), feat('mature-megafauna-companion', 6), feat('incredible-megafauna-companion', 8)];
+        const aura = (stage: string) => areas(mount('riding-drake', 8, { megafauna: true, stage }, feats)).find(a => a.id === 'war-rider-stance')!;
+        expect(aura('savage').formula).toBe('2d4');
+        expect(aura('indomitable').formula).toBe('1d4');
+    });
+
     it('Carica Calpestante: un tiro per ogni Colpo in mischia della cavalcatura con un attacco di zampa', () => {
         const character = mount('horse', 10, {}, [feat('trampling-charge', 10)]);
         const pet = character.pets![0];

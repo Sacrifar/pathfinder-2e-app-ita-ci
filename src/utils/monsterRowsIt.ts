@@ -391,7 +391,7 @@ export const SPELL_ONLY_IT: Readonly<Record<string, string>> = {
     demons: 'demoni', monkey: 'scimmia', 'swarm creatures': 'creature sciame', nature: 'natura', asteroids: 'asteroidi', evil: 'malvagio',
     'air or water': 'aria o acqua', 'fire elemental': 'elementale del fuoco',
     plants: 'piante', 'plants and fungi': 'piante e funghi', 'within cursed domain': 'nel Dominio Maledetto',
-    // QA n249 (lotto note): chi o cosa, con le stesse scelte dei nomi già in uso (Caccia Selvaggia, Dimensione del Tempo, Primo Mondo, daimoni)
+    // QA n249 (lotto note): chi o cosa, con le stesse scelte dei nomi già in uso (Caccia Selvaggia, Dimensione del Tempo, Primo Mondo, daemon)
     'against evil': 'contro creature malvagie', 'aquatic animals': 'animali acquatici', 'augur velstrac': 'velstrac augure', 'bee swarms': "sciami d'api", 'canine form': 'forma canina',
     'cave bear or woolly rhinoceros': 'orso delle caverne o rinoceronte lanoso', chaotic: 'caotico', lawful: 'legale', good: 'buono',
     'good or evil': 'buono o malvagio', 'cherry tree': 'ciliegio', 'cherry trees': 'ciliegi',
@@ -403,7 +403,7 @@ export const SPELL_ONLY_IT: Readonly<Record<string, string>> = {
     'within amneros': 'in Amneros', 'within tanglebriar': 'a Tanglebriar', wood: 'legno',
     'plant creatures': 'creature vegetali', 'root vegetables': 'ortaggi a radice', 'with jin-hae': 'con Jin-Hae',
     'tumbleweeds and scrubland brush': 'erbe rotolanti e sterpaglia', 'astral or material plane': 'il Piano Astrale o il Piano Materiale',
-    'biting ants': 'formiche mordaci', daemons: 'daimoni', 'remove frightened': 'per rimuovere Spaventato', 'water elementals': "elementali dell'acqua",
+    'biting ants': 'formiche mordaci', daemons: 'daemon', 'remove frightened': 'per rimuovere Spaventato', 'water elementals': "elementali dell'acqua",
     weeds: 'erbacce', zombie: 'zombie', 'shadows and greater shadows': 'ombre e ombre superiori', shadows: 'ombre', dinosaurs: 'dinosauri',
     mochi: 'mochi', suzu: 'suzu', tonta: 'Tonta', water: 'acqua', earth: 'terra', acid: 'acido', gems: 'gemme', 'forest terrain': 'terreno forestale',
     auditory: 'uditivo', 'willing targets': 'bersagli consenzienti', 'dimension of time and universe': "la Dimensione del Tempo e l'Universo",

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { activeSession, watchSession, type ActiveSession, type Member } from '../services/gmSession';
-import { applyEncounterEndEffects, applyTurnStartEffects, claimTurnMark, clearTurnMarks, isEncounterEndTransition, endedTurnKey, startedTurnKey, tickTurnEffects, turnMark, turnMarkKeys, type TurnSnapshot } from '../utils/turnEffects';
+import { applyEncounterEndEffects, applyTurnStartEffects, claimTurnMark, clearTurnMarks, endPassingTurnEffects, hasTurnPassed, isEncounterEndTransition,endedTurnKey, startedTurnKey, tickTurnEffects, turnMark, turnMarkKeys, type TurnSnapshot } from '../utils/turnEffects';
 import type { Character } from '../types/character';
 import { sessionMemberSlot } from '../utils/sessionMemberStorage';
 
@@ -46,8 +46,14 @@ export function useTurnEffects(character: Character | null, onCharacterUpdate: (
             const key = prev ? endedTurnKey(prev, next, active.uid) : null;
             const sKey = prev ? startedTurnKey(prev, next, active.uid) : null;
             const encounterEnded = prev ? isEncounterEndTransition(prev, next) : false;
+            const passed = prev ? hasTurnPassed(prev, next) : false;
             prev = next;
             let current = characterRef.current;
+            // Another creature's turn is over (whoever's): what lasted until its end falls, before the owner's own counts below
+            if (passed && current && current.id === characterId && sessionCharacterId(active) === characterId) {
+                const dropped = endPassingTurnEffects(current);
+                if (dropped !== current) { current = dropped; updateRef.current(dropped); }
+            }
             if (sKey && current && current.id === characterId && sessionCharacterId(active) === characterId) {
                 try {
                     if (claimTurnMark(localStorage, turnMarkKeys(characterId).start, turnMark(active.code, sKey))) {

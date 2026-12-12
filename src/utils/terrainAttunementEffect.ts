@@ -7,6 +7,7 @@
 import type { ActiveEffect, Character } from '../types';
 import { TERRAIN_IDS, getTerrainEffectDef, type TerrainId } from './geomancerAttunement';
 import { activateEffect, deactivateEffect } from './effectActivation';
+import { timedLibraryEffect } from './compositionDuration';
 import { createActiveEffect } from './effectInstances';
 
 export interface ActiveTerrainEffect {
@@ -46,5 +47,6 @@ export function clearTerrainEffects(character: Character): Character {
 export function activateTerrainAttunementEffect(character: Character, terrain: TerrainId, rank: number, instanceId: string): Character {
     const def = getTerrainEffectDef(terrain);
     if (!def) return character;
-    return activateEffect(clearTerrainEffects(character), createActiveEffect(def, instanceId, { rank }));
+    const cleared = clearTerrainEffects(character);
+    return activateEffect(cleared, timedLibraryEffect(cleared, createActiveEffect(def, instanceId, { rank })));
 }

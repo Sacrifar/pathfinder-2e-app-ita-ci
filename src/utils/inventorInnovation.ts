@@ -68,7 +68,7 @@ export const INVENTOR_INNOVATIONS: Record<InventorInnovation, InventorInnovation
         name: 'Armor Innovation',
         nameIt: 'Innovazione Armatura',
         description: 'Your innovation is a cutting-edge suit of medium armor with a variety of attached gizmos and devices. Choose initial armor modifications that grant resistances, speed bonuses, or skill bonuses when under Overdrive.',
-        descriptionIt: 'La tua innovazione è un\'armatura media all\'avanguardia con vari congegni e dispositivi allegati. Scegli modifiche iniziali dell\'armatura che conferiscono resistenze, bonus alla velocità o bonus alle abilità quando sei sotto Sovraccarico.',
+        descriptionIt: 'La tua innovazione è un\'armatura media all\'avanguardia con vari congegni e dispositivi allegati. Scegli modifiche iniziali dell\'armatura che conferiscono resistenze, bonus alla Velocità o bonus alle abilità quando sei sotto Sovraccarico.',
         modifications: [
             'Harmonic Oscillator',      // Resistance to force/sonic
             'Metallic Reactance',       // Resistance to acid/electricity

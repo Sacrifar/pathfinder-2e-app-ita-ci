@@ -12,6 +12,7 @@
 import { getAnimalCompanionById } from '../data/pets';
 import type { AnimalCompanionData, Character, Pet, PetAbility } from '../types/character';
 import { classCompanionPets } from './classCompanionPets';
+import { isNimbleOrSavage } from './companionStage';
 import { calculateCompanionStats } from './companionStats';
 import { isCompanionSupporting } from './companionSupportState';
 import type { AnimalCompanionPet, PetCombatStats } from './petStats';
@@ -25,7 +26,7 @@ export interface SupportCompanion {
     petId: string;
     /** The companion type's id; undefined for a custom type (its benefit is free text: no numbers) */
     typeId?: string;
-    /** Nimble, savage or indomitable: the dice of the benefit double */
+    /** Nimble or savage: the dice of the benefit double (an indomitable megafauna companion keeps the base dice) */
     advanced: boolean;
     /** «Goring Tusks (Boar)»: the benefit's name and the companion's */
     label: Text;
@@ -85,7 +86,7 @@ function describe(pet: Pet, stats: PetCombatStats, benefit: PetAbility): Support
     return {
         petId: pet.id,
         ...(template && !template.custom ? { typeId: template.id } : {}),
-        advanced: stats.stage === 'nimble' || stats.stage === 'savage' || stats.stage === 'indomitable',
+        advanced: isNimbleOrSavage(stats.stage),
         label: { en: supportLabel(benefit.name, who.en), it: supportLabel(benefit.nameIt || benefit.name, who.it) },
         description: { en: benefit.description, it: benefit.descriptionIt || benefit.description },
     };

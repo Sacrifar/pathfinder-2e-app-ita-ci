@@ -334,13 +334,13 @@ describe('temporary Hit Points of an effect (set once, on activation)', () => {
         expect(tempOf(activateEffect(low, activate(effect("Heroes' Call"), 10)))).toBe(20);
     });
 
-    it('recalculation does not regenerate spent temporary HP, and removing the effect leaves them as they are', () => {
+    it('recalculation does not regenerate spent temporary HP, and removing the effect takes away what is left of them', () => {
         const on = recalculateCharacter(activateEffect(build(10), activate(effect("Heroes' Call"), 10)));
         const damaged = recalculateCharacter({ ...on, hitPoints: { ...on.hitPoints, temporary: 4 } });
         expect(tempOf(damaged)).toBe(4);
         const removed = recalculateCharacter(deactivateEffect(damaged, damaged.activeEffects![0].id));
         expect(removed.activeEffects).toHaveLength(0);
-        expect(tempOf(removed)).toBe(4);
+        expect(tempOf(removed)).toBe(0);
     });
 
     it('an effect with temporary HP and a modifier applies both (Juggernaut Mutagen: +1 Fortitude, 5 temp HP, -2 Will)', () => {
@@ -688,7 +688,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         const lines = (lang: 'it' | 'en') => describeActiveEffect(build(10, [eff]), eff, k => (lang === 'it' ? it_ : en_)[k] ?? k, lang);
         const joined = (lang: 'it' | 'en') => lines(lang).join(' | ');
         expect(joined('it')).not.toContain('all-speeds');
-        expect(joined('it')).toContain('tutte le velocità');
+        expect(joined('it')).toContain('tutte le Velocità');
         expect(joined('it')).toContain('-3 m');
         expect(joined('en')).not.toContain('all-speeds');
         expect(joined('en')).toContain('all speeds');

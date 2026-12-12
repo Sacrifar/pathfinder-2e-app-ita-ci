@@ -13,7 +13,7 @@ export function clearRageTempHpLock(character: Character): Character {
     return character.rageTempHpLock ? { ...character, rageTempHpLock: undefined } : character;
 }
 
-/** One round of that wait: at the start of the owner's turn for the minute, at its end for Revitalizing Rage's full turn */
+/** One round of the 1 minute wait, at the start of the owner's turn (Revitalizing Rage's full turn is in turnEffects.ts) */
 export function tickRageTempHpLock(character: Character): Character {
     const lock = character.rageTempHpLock;
     if (!lock) return character;

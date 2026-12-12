@@ -17,6 +17,11 @@ import type { AnimalCompanionPet, PetCombatStats } from './petStats';
 
 // Auspicious Mount: the servitor trait, plus holy for a celestial and unholy for a fiend
 const AUSPICE_TRAITS = { celestial: ['celestial', 'holy'], fiend: ['fiend', 'unholy'], monitor: ['monitor'] };
+// Auspicious Mount: a celestial mount is weak to unholy, a fiend one to holy (a monitor one to neither)
+const AUSPICE_WEAKNESSES: Partial<Record<keyof typeof AUSPICE_TRAITS, { type: string; value: number }[]>> = {
+    celestial: [{ type: 'unholy', value: 5 }],
+    fiend: [{ type: 'holy', value: 5 }],
+};
 
 /**
  * Calculate animal companion statistics from its template, stage and the master's level
@@ -60,12 +65,20 @@ export function calculateCompanionStats(
         maneuveringInFlight: companionData.maneuveringInFlight,
     };
     const { maxHP, ...combat } = computeAnimalCompanionCombat(template, companionLevel, stage, companionData.baseSize, options);
-    const auspice = specializations.includes('auspice') && companionData.auspiceTrait ? AUSPICE_TRAITS[companionData.auspiceTrait] : [];
-    const traits = [...new Set([...(template.cardTraits ?? []), ...auspice, ...(apocalypse.immortalRuin ? IMMORTAL_RUIN_TRAITS : [])])];
+    const auspiceTrait = specializations.includes('auspice') ? companionData.auspiceTrait : undefined;
+    const traits = [...new Set([
+        ...(template.cardTraits ?? []),
+        ...(auspiceTrait ? AUSPICE_TRAITS[auspiceTrait] : []),
+        // Peerless Mascot: «It gains the beast trait»
+        ...(specializations.includes('peerless-mascot') ? ['beast'] : []),
+        ...(apocalypse.immortalRuin ? IMMORTAL_RUIN_TRAITS : []),
+    ])];
+    const weaknesses = auspiceTrait ? AUSPICE_WEAKNESSES[auspiceTrait] : undefined;
 
     return {
         ...combat,
         ...(traits.length ? { addedTraits: traits } : {}),
+        ...(weaknesses ? { weaknesses } : {}),
         attributes: getAnimalCompanionAttributes(template, stage, options),
         abilities: [
             ...getAnimalCompanionAbilities(template, stage, specializations, companionData.trainedAnimal, apocalypse),

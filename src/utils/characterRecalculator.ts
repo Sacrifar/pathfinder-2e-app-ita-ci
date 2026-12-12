@@ -90,6 +90,7 @@ import { activeEquipment, applyGrantedArmorAlterations, syncGrantedItems } from 
 import './grantedConditions'; // registers the conditions granted by GrantItem rules in getEffectiveConditions (lotto F3)
 import { getRedundantFeats, isInactiveArchetypeFeat } from './featSlotUsage';
 import { reconcileRageTempHp } from './rageTempHp';
+import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { hasActiveRageState, isKnockedOut, stopRaging } from './barbarianRage';
 
 // Recalculation steps live in per-step modules, re-exported so importers are unchanged
@@ -256,6 +257,7 @@ function recalculateCharacterInner(character: Character): Character {
     updated = applyPsychicMindKeyAbility(updated); // Spellcasting may be created/overwritten by the steps above
     updated = pruneHarvestBloodToggle(updated); // Harvest Blood: spento se il repertorio Bloodrager non c'e' piu' (cambio istinto)
     updated = pruneBloodragerDrained(updated); // Drained dei lanci Bloodrager: tolto se il repertorio non c'e' piu'
+    updated = reconcileEffectTempHp(updated); // PF temporanei di un effetto: finiscono con lui (in qualunque modo sia uscito dalla scheda)
     updated = reconcileRageTempHp(updated); // Furia: quanti PF temporanei restano suoi (danni subiti, o un'altra fonte che li ha superati)
 
     return updated;

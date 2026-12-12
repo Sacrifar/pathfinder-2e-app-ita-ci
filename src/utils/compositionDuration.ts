@@ -1,7 +1,8 @@
 /**
- * Durata degli effetti accesi dalla libreria («+Bonus → Effetti»): `activeEffects.roundsRemaining`, quando si legge dai dati
- * (`libraryEffectCounter`); cala all'inizio del turno, e a fine turno se `expiry: 'turn-end'` (turnEffects.ts). Solo
- * l'accensione a mano passa di qui: i doni del GM, le offerte accettate e le barre delle posture restano senza contatore.
+ * Durata degli effetti di libreria: `activeEffects.roundsRemaining`, quando si legge dai dati (`libraryEffectCounter`); cala
+ * all'inizio del turno, e a fine turno se `expiry: 'turn-end'` (turnEffects.ts). Lo mettono l'accensione a mano («+Bonus →
+ * Effetti»), i doni del GM, l'Ascesa Ciclonica e la Sintonia del terreno (`timedLibraryEffect`); le offerte accettate dagli
+ * alleati hanno i round dell'offerta (allyEffects.ts).
  * La carta di una composizione offerta agli alleati (`ownCardId`, allyOffers.ts) è un'unica cosa con l'offerta: round e fine insieme.
  * Composizione Persistente (trucchetto di composizione da 1 round: 3 round, 4 con un successo critico): il giocatore alza i round
  * sulla carta dell'effetto; il tiro di Intrattenere non lo fa l'app.
@@ -14,6 +15,7 @@ import { activateEffect, deactivateEffect, dropOrphanedParts } from './effectAct
 import { addManualAllyOffer, maxOfferRounds, maxOfferRoundsFor, ownCardEffect, ownCardId, removeManualAllyOffer } from './allyOffers';
 import { ownedSpellNames } from './effectSuggestions';
 import { mutagenDurationFactor } from './mutagenRules';
+import { endPreviousCompositionCards, endsPreviousComposition, isOtherComposition } from './compositionLimit';
 
 /** Round di un effetto di libreria dato da un incantesimo di composizione con durata in round; `undefined` per tutti gli altri */
 export function compositionEffectRounds(def: EffectDef): number | undefined {
@@ -33,6 +35,13 @@ const ROUNDS_PER_MINUTE = 10;
  * at 7th…): the data only has the base one and the sheet does not know the rank they were cast at, so no counter ends them early.
  */
 export const HEIGHTENED_DURATION_EFFECTS: readonly string[] = ['Angelic Wings', 'Canopy Crawler', 'Dragon Wings', 'Fly', 'Gecko Grip', 'Musical Accompaniment'];
+
+/**
+ * Effects whose duration depends on something no counter reads: Body of Air ends at the end of your next turn unless you Sustain
+ * it (up to 5 minutes); Eye of the Arclords stays open 1, 2 or 5 minutes by the rank in Arcana; Wand of Fey Flames lasts as
+ * long as Revealing Light on the target, which its saving throw decides.
+ */
+const VARIABLE_DURATION_EFFECTS: readonly string[] = ['Body of Air', 'Eye of the Arclords', 'Wand of Fey Flames'];
 
 type EffectCounter = { rounds: number; expiry?: 'turn-end' };
 
@@ -57,7 +66,7 @@ function writtenCounter(def: EffectDef): EffectCounter | undefined {
  * each Sustain do count that round.
  */
 export function libraryEffectCounter(def: EffectDef): EffectCounter | undefined {
-    if (HEIGHTENED_DURATION_EFFECTS.includes(def.name)) return undefined;
+    if (HEIGHTENED_DURATION_EFFECTS.includes(def.name) || VARIABLE_DURATION_EFFECTS.includes(def.name)) return undefined;
     const counter = writtenCounter(def);
     return counter && counter.rounds > 1 && isSustained(def) ? undefined : counter;
 }
@@ -91,28 +100,49 @@ export function removeLibraryEffect(character: Character, instanceId: string): C
     return offer ? removeManualAllyOffer(character, offer.key) : deactivateEffect(character, instanceId);
 }
 
+/** A new composition of the character's own ends the one before: its offer to the allies and its card (compositionLimit.ts) */
+function endForNewComposition(character: Character, next: EffectDef): Character {
+    if (!endsPreviousComposition(character, next)) return character;
+    const ended = (character.manualAllyOffers ?? []).filter(o => {
+        const entry = getAllyBuffEntry(o.key);
+        const card = entry && ownCardEffect(entry);
+        return !!card && isOtherComposition(card, next);
+    });
+    return endPreviousCompositionCards(ended.reduce((current, o) => removeManualAllyOffer(current, o.key), character), next);
+}
+
+/** The card with the counter its duration gives (`libraryEffectCounter`); a `partOf` one takes what is left of the one it depends on */
+export function timedLibraryEffect(character: Character, effect: ActiveEffect): ActiveEffect {
+    const def = getEffectById(effect.effectId);
+    if (!def) return effect;
+    const parent = def.partOf ? character.activeEffects?.find(e => !e.fromAlly && getEffectById(e.effectId)?.name === def.partOf) : undefined;
+    const counter: EffectCounter | undefined = def.partOf
+        ? (parent?.roundsRemaining ? { rounds: parent.roundsRemaining } : undefined)
+        : libraryEffectCounter(def);
+    return counter ? { ...effect, roundsRemaining: counter.rounds, ...(counter.expiry ? { expiry: counter.expiry } : {}) } : effect;
+}
+
 /**
  * Accensione a mano dalla libreria, col contatore quando la durata si legge dai dati; uno `partOf` prende i round rimasti a quello da
  * cui dipende, se è acceso. Una composizione, un effetto `countdown` e uno `partOf`, riaccesi, rinnovano la carta invece di
  * aggiungerne una (gli altri possono stare accesi due volte: due Resist Energy di tipo diverso).
  */
-export function activateLibraryEffect(character: Character, effect: ActiveEffect): Character {
+export function activateLibraryEffect(current: Character, effect: ActiveEffect): Character {
     const def = getEffectById(effect.effectId);
-    if (!def) return activateEffect(character, effect);
+    if (!def) return activateEffect(current, effect);
+    const character = endForNewComposition(current, def);
     const effects = character.activeEffects ?? [];
-    const parent = def.partOf ? effects.find(e => !e.fromAlly && getEffectById(e.effectId)?.name === def.partOf) : undefined;
-    const counter: EffectCounter | undefined = def.partOf
-        ? (parent?.roundsRemaining ? { rounds: parent.roundsRemaining } : undefined)
-        : libraryEffectCounter(def);
-    const timed: ActiveEffect = counter ? { ...effect, roundsRemaining: counter.rounds, ...(counter.expiry ? { expiry: counter.expiry } : {}) } : effect;
+    const timed = timedLibraryEffect(character, effect);
     const composition = compositionEffectRounds(def) !== undefined;
-    if (!composition && !def.countdown && !def.partOf) return activateEffect(character, timed);
-    // Cast again while it is offered to the allies: the offer starts again too, card included
-    const offered = composition ? character.manualAllyOffers?.find(o => {
+    // Cast again while it is offered to the allies: the offer starts again too, card included. A casting that differs from what
+    // the offer fixes (Blessing of Defiance with 2 actions, offered with 3) is not that offer
+    const offered = character.manualAllyOffers?.find(o => {
         const entry = getAllyBuffEntry(o.key);
-        return !!entry && ownCardEffect(entry)?.id === effect.effectId;
-    }) : undefined;
-    if (offered) return addManualAllyOffer(character, { key: offered.key });
+        return !!entry && ownCardEffect(entry)?.id === effect.effectId
+            && Object.entries(entry.fixedChoices ?? {}).every(([flag, value]) => effect.choices?.[flag] === value);
+    });
+    if (offered) return addManualAllyOffer(character, { key: offered.key, ...(effect.choices ? { choices: effect.choices } : {}) });
+    if (!composition && !def.countdown && !def.partOf) return activateEffect(character, timed);
     const others = effects.filter(e => e.effectId !== effect.effectId || e.fromAlly);
     // Una trance rinnovata è una trance nuova: quello che durava quanto la vecchia finisce
     return activateEffect({ ...character, activeEffects: dropOrphanedParts(effects, others) }, timed);
@@ -127,6 +157,10 @@ export function maxActiveEffectRounds(character: Character, effect: ActiveEffect
     if (effect.fromAlly || effect.expiry || effect.roundsRemaining === undefined) return undefined;
     const entry = lingeringEntry(effect.effectId);
     if (!entry) {
+        // The own card of an offer goes up to what the offer can last (a hand-written entry has no duration of its own to read)
+        const offer = offerOfCard(character, effect.id);
+        const offeredEntry = offer && getAllyBuffEntry(offer.key);
+        if (offeredEntry) return maxOfferRoundsFor(character, offeredEntry) ?? 1;
         const def = getEffectById(effect.effectId);
         // Estendere Elisir raddoppia il contatore di un mutageno
         return ((def && libraryEffectCounter(def)?.rounds) || 1) * mutagenDurationFactor(character, effect);

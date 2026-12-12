@@ -260,7 +260,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:ironblood-surge:Resistance:all-damage",

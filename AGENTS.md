@@ -125,7 +125,7 @@ Two separate systems:
 - **Decisioni di design in conflitto** (es. test che si contraddicono): confrontare requisito corrente, decisione documentata e test; se resta ambiguo chiedere (delegato → coordinatore → utente). Mai riscrivere test solo per ottenere verde.
 - **Effetti situazionali**: attivabili (toggle nel pannello situazionale) o modificatori opzionali sul tiro; mai solo testo e mai sempre attivi. Nel pannello situazionale compaiono solo voci che lì si attivano davvero e che non stanno da nessun'altra parte: niente righe informative, rimandi o duplicati di una spunta che vive altrove (decisione utente 2026-11-13).
 - **Traduzioni**: quelle italiane sono non ufficiali; coerenti con [translations.ts](src/data/translations.ts) e [docs/GLOSSARIO-IT.md](docs/GLOSSARIO-IT.md).
-- **Manuali**: i .txt PF2e sono in `C:\Users\sacri\Desktop\Pathfinder_RPG\Pathfinder\Manuali txt`; grep più lettura parziale, mai copiare testo nel repo. Ogni dubbio di regole si verifica lì e sulla description completa del JSON prima di correggere.
+- **Manuali**: i .txt PF2e sono in `C:\Users\sacri\Desktop\Pathfinder_RPG\Pathfinder\Manuali txt`; grep più lettura parziale, mai copiare testo nel repo. Ogni dubbio di regole si verifica lì e sulla description completa del JSON prima di correggere. I .txt possono non avere le errata: se non coincidono col JSON di Foundry decide Archives of Nethys (2e.aonprd.com, che ha le errata; si legge con l'agente web-fetch), mai il solo .txt (decisione utente 2026-12-12).
 
 ### Se coordini
 Leggi **[docs/COORDINATORE.md](docs/COORDINATORE.md)** (autonomia, deleghe, accettazione, QA, PR, gestione di HANDOFF) e poi **[docs/HANDOFF.md](docs/HANDOFF.md)** (stato della fase in corso). I delegati non hanno bisogno di nessuno dei due.

@@ -243,6 +243,12 @@ export function getCompanionStepFromFeats(character: Character, scope?: Companio
     return step;
 }
 
+/**
+ * The benefits that grow «if your companion is nimble or savage» (the support benefit's dice, War Rider Stance's aura).
+ * Indomitable is an advancement of its own (World Guide, megafauna): it gets the type's maneuver, not these bigger numbers
+ */
+export const isNimbleOrSavage = (stage: string | undefined): boolean => stage === 'nimble' || stage === 'savage';
+
 /** Stages an incredible companion can choose from: indomitable or savage for megafauna */
 export function getIncredibleCompanionStages(scope?: CompanionScope): CompanionStage[] {
     return scope?.megafauna ? ['indomitable', 'savage'] : ['nimble', 'savage'];

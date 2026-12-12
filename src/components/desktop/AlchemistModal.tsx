@@ -159,6 +159,7 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
         const keys: Record<string, string> = {
             Instantaneous: 'alchemist.instantaneous', '1 minute': 'alchemist.minute',
             '1 hour': 'alchemist.hour', 'Until next daily preparations': 'alchemist.untilPreparations',
+            'By mutagen': 'alchemist.durationByMutagen',
         };
         if (keys[duration]) return t(keys[duration]);
         const rounds = duration.match(/^(\d+) rounds remaining$/);

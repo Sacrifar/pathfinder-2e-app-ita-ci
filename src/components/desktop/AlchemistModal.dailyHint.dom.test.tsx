@@ -56,6 +56,22 @@ const plusButton = async (c: Character, language: 'en' | 'it'): Promise<HTMLButt
     return Array.from(document.body.querySelectorAll<HTMLButtonElement>('.daily-item-quantity .quantity-btn')).find(b => b.textContent?.trim() === '+')!;
 };
 
+describe('Alchimista: durata nella linguetta Mutageni', () => {
+    const header = async (language: 'en' | 'it'): Promise<string> => {
+        state.language = language;
+        await act(async () => { root.render(<AlchemistModal key={language} isOpen onClose={() => undefined} character={alchemist()} onCharacterUpdate={() => undefined} />); });
+        const tabName = (language === 'it' ? itDict : enDict as Record<string, string>)['alchemist.mutagens'];
+        await act(async () => { Array.from(document.body.querySelectorAll<HTMLButtonElement>('.alchemist-tab')).find(b => b.textContent?.includes(tabName))!.click(); });
+        return document.body.querySelector('.mutagens-stats')!.textContent ?? '';
+    };
+
+    // Player Core 2 / GM Core: each mutagen lasts 1 minute, 10 minutes or 1 hour according to its grade, not always 1 hour
+    it('dice che la durata dipende dal mutageno, in italiano e in inglese', async () => {
+        expect(await header('it')).toContain('1 minuto, 10 minuti o 1 ora, secondo il mutageno');
+        expect(await header('en')).toContain('1 minute, 10 minutes or 1 hour, by mutagen');
+    });
+});
+
 describe('Alchimista: «+» degli oggetti giornalieri', () => {
     const base = alchemist();
     const max = getAdvancedAlchemyRemainingSlots(base);

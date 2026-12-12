@@ -226,7 +226,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:heritage:Svk2CHwvurK1QQhD:Resistance:fire",

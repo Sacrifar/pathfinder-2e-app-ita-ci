@@ -32,6 +32,9 @@ import { fixtureCon, leggiFixture, nomiDelPacchetto, testiUtente } from './testo
 import { resolveCompanion } from '../utils/animalCompanion';
 import { classCompanionPets } from '../utils/classCompanionPets';
 import { it as testiIt } from '../i18n/it';
+import { setPhysicalMutagen } from '../utils/alchemistPhysicalMutagens';
+import { buildPrintPage5 } from '../utils/printCompanions';
+import { makePrintTranslator } from '../utils/printSheet';
 
 /** File dei componenti che l'audit non monta: [file, motivo]. «codice morto» si ricontrolla sui sorgenti a ogni corsa. */
 export const NON_MONTATI: Record<string, string> = {
@@ -298,6 +301,43 @@ function componentiDelleUltimePr(): Voce[] {
 }
 
 /**
+ * I controlli dei mutageni (MutagenControls, PhysicalMutagenControls): le schede di prova non hanno un mutageno acceso. Il riquadro
+ * dell'Alchimista su un mutagenista col Bestiale acceso e i talenti che aggiungono un controllo, poi l'elenco di tutte le etichette
+ * (quelle che stanno solo sulla carta di un effetto comprese).
+ */
+function controlliDeiMutageni(): Voce[] {
+    const mutagenista = () => {
+        const c = personaggioDiProva({
+            level: 16, classId: classes.find(x => x.name === 'Alchemist')!.id, classSpecializationId: 'tvdb1jkjl2bRZjSp',
+            feats: ['Revivifying Mutagen', 'Regurgitate Mutagen', 'Blazing Mutagen'].map(nome => {
+                const f = getFeats().find(x => x.name === nome)!;
+                return { featId: f.rawId || f.id, level: f.level, source: 'class' as const, slotType: 'class' as const };
+            }),
+        });
+        return recalculateCharacter({ ...setPhysicalMutagen(c, 'bestial', true), mutagenTempHpLock: { roundsRemaining: 5 } });
+    };
+    const controlli = [
+        ...['persistentMutagen', 'persistentMutagenUsed', 'eternalElixir', 'mutagenBlazing']
+            .map(chiave => ({ action: chiave, kind: 'check', labelKey: `effects.${chiave}` })),
+        ...['mutagenTempHpLock', 'mutagenVial', 'mutagenVialNone', 'mutagenVialEnd', 'mutagenDiscovery', 'mutagenRevivify', 'mutagenRegurgitate']
+            .map(chiave => ({ action: chiave, kind: 'button', labelKey: `effects.${chiave}`, params: { n: 3, dc: 25 } })),
+    ];
+    return [
+        {
+            file: di('desktop/PhysicalMutagenControls'), nome: 'PhysicalMutagenControls', costruisci: mutagenista,
+            props: (c, a) => ({ character: c, mutagen: 'bestial', first: true, onCharacterUpdate: a }),
+            // come per le tesi del Mago: senza il controllo un riquadro vuoto sarebbe «montato» senza aver letto un testo
+            dopo: () => {
+                for (const azione of ['temphp-unlock', 'blazing', 'vial', 'discovery', 'revivify', 'regurgitate']) {
+                    if (!document.querySelector(`[data-testid="mutagen-${azione}"]`)) throw new Error(`PhysicalMutagenControls: manca mutagen-${azione}`);
+                }
+            },
+        },
+        { file: di('desktop/MutagenControls'), nome: 'MutagenControls', variante: 'tutte le etichette', props: () => ({ controls: controlli, onAction: noop }) },
+    ];
+}
+
+/**
  * Il pannello situazionale con, a turno, tutti i talenti, gli oggetti e gli effetti che possono portarvi una riga: le schede di prova
  * ne hanno poche, e i nomi di riga rimasti in inglese stanno quasi tutti in fonti che nessuna fixture possiede.
  */
@@ -486,6 +526,11 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/StrikeEffectApply'), nome: 'StrikeEffectApply', props: () => ({ conditionIds: ['frightened', 'off-guard'], targets: { monsters: [{ id: 'm1', name: 'Ratto Gigante' }], players: [{ id: 'u1', name: 'Amiri' }], onMonsterCondition: si, onPlayerCondition: si }, initialOpen: true }) },
         { file: di('desktop/SummonCard'), nome: 'SummonCard', props: () => ({ pet: evocazione, onChange: noop, onDismiss: noop }) },
         { file: di('desktop/SummonModifiersPanel'), nome: 'SummonModifiersPanel', scheda: 'Q10o-', props: c => ({ pet: evocazione, character: c, onChange: noop }) },
+        // pagina dei compagni della stampa: eidolon col soffio, draghetto di classe, unicorno e rinoceronte (danni d'area, cura, supporto)
+        ...['DCP16-', 'DCP17-', 'DCP18-'].map((scheda): Voce => ({
+            file: di('print/PrintPage5'), nome: 'PrintPage5', variante: scheda, scheda, nelCampione: true,
+            props: c => ({ data: buildPrintPage5(c, 'it'), subtitle: '', t: makePrintTranslator('it') }),
+        })),
         // lotto 2D: le caselle di ogni abilità del famiglio con una scelta, e l'avviso delle scelte riservate
         ...['fam-skilled', 'fam-resistance', 'fam-fast-movement', 'fam-elemental', 'fam-damage-avoidance'].map((abilita): Voce => ({
             file: di('desktop/pets/FamiliarAbilityChoices'), nome: 'FamiliarAbilityChoices', variante: abilita, scheda: 'Q01-',
@@ -512,6 +557,7 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         ...scenariDelTavolo(),
         ...tesiDelMago(),
         ...componentiDelleUltimePr(),
+        ...controlliDeiMutageni(),
     ];
 
     for (const [pannello, fixtures] of PANNELLI) {

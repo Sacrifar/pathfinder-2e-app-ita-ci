@@ -223,6 +223,21 @@ describe('le spunte nella scheda dei compagni', () => {
         expect((await pressDamage(0, 0)).formula).toBe(`${stats.attacks[0].damage}+1d4`);
     });
 
+    it('rinoceronte della megafauna indomito nel pannello dei compagni: la Carica aggiunge 1d8, non 2d8', async () => {
+        const base = createAnimalCompanion('Corno', 'rhinoceros', 8);
+        const pet = { ...base, data: { ...base.data, megafauna: true } } as Pet;
+        const feats = (['mammoth-lord-dedication', 'mature-megafauna-companion', 'incredible-megafauna-companion'])
+            .map((featId, index) => ({ featId, level: 4 + index * 2, source: 'class' as const }));
+        const character = { ...withPet(pet, 8), feats };
+        const stats = calculateCompanionStats(pet as never, character)!;
+        expect(stats.stage).toBe('indomitable');
+        await mount(<PetsPanel character={character} onCharacterUpdate={() => undefined} />);
+        const horn = stats.attacks.findIndex(attack => attack.name === 'Horn');
+        const row = tickRows().findIndex(r => r.textContent?.includes('Carica del Rinoceronte'));
+        await toggle('Carica del Rinoceronte', row);
+        expect((await pressDamage(horn, 0)).formula).toBe(`${stats.attacks[horn].damage}+1d8`);
+    });
+
     // Fixture DCP3 (Ranger L10, tasso selvaggio): la carta di classe è nella linguetta Compagni e nella finestra del Ranger
     const dcp3 = (id?: string): Character => {
         const loaded = recalculateCharacter(migrateCharacter(JSON.parse(readFileSync('scripts/qa/fixtures/DCP3-ranger-tasso-selvaggio-L10.json', 'utf8')) as Character));
