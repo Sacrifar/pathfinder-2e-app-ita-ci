@@ -96,7 +96,8 @@ describe('guardia: nessuna fonte col nome inglese nei modificatori facoltativi i
         expect(seen, `fonti di tipo ${kind} con un modificatore facoltativo`).toBeGreaterThanOrEqual(atLeast);
     };
 
-    it('background', () => run('background', getBackgrounds(), b => sheet({ backgroundId: b.id }), 19), 120000);
+    // 18 e non 19: il +2 di Evaso dal Tempo con l'Occultismo ora è automatico, senza spunta (initiativeStatistic.ts, fix-innati-7)
+    it('background', () => run('background', getBackgrounds(), b => sheet({ backgroundId: b.id }), 18), 120000);
 
     it('retaggio', () => run('heritage', getHeritages(), h => sheet({ heritageId: h.id, ancestryId: ancestries.find(a => foundrySlug(a.name) === h.ancestrySlug)?.id ?? human() }), 20), 120000);
 

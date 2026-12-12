@@ -63,6 +63,7 @@ import { getBackgrounds, getFeatById, getHeritageById, getShields, getWeapons } 
 import { hasGreatShieldMastery } from './guardianSimpleFeats';
 import { getConditionSlug, getEffectiveConditions } from './conditionModifiers';
 import { getSelectedInitiativeSkill } from './initiativeSkill';
+import { automaticInitiativeStatistic, initiativeSelector, initiativeStatisticOfAtom, initiativeStatisticsOfPredicate } from './initiativeStatistic';
 import { evaluateWeaponPredicate, type PredicateWeapon } from './weaponPredicateFilter';
 import { rollTwiceNote, type RollTwiceKeep } from './rollTwice';
 import { isPersistentWeaponRule, usesWeaponFormula } from './weaponFormula';
@@ -691,9 +692,13 @@ function describe(ar: ActiveRule, character: Character, index: number | string, 
             // `melee-strike-damage` (Dire Growth +2 status): melee Strikes only, offered as a tick on the melee weapon cards
             // `cha-skill-check` / `dex-skill-check` (Brevic Outcast, Fiddle of the Maestro, Voice of Elements): every skill of that key ability (lotto F3)
             effect.bonusSelectors = selectors.flatMap(s => (/-skill-check$/.test(s) ? expandAbilityBasedSelector(s) : null) ?? [s]).map(s => mapFlatModifierSelector(s) ?? (usesWeaponFormula(rule.value) ? weaponFormulaSelector(s) : null) ?? (s === 'strike-damage' && rollAtoms.some(a => a.replace(/^not:/, '').startsWith('item:')) ? 'damage' : s === 'melee-strike-damage' ? 'melee-damage' : null)).filter((s): s is string => !!s);
-            // Initiative with Perception only (Battlefield Surveyor: predicate `perception`; Ambush Awareness writes it `check:statistic:base:perception`):
-            // its own selector, so a Stealth or Lore initiative never gets it
-            if (selectors.includes('initiative') && rollAtoms.some(a => a === 'perception' || a === 'check:statistic:base:perception')) effect.bonusSelectors = (effect.bonusSelectors ?? []).map(s => (s === 'initiative' ? 'initiative-perception' : s));
+            // Initiative with some statistics only (Battlefield Surveyor: predicate `perception`; Operatic Adventurer: an `or` of three skills): their own
+            // selectors, so an initiative rolled with another statistic never gets it. The row then names the skills: they are no «only if» to confirm
+            const statistics = selectors.includes('initiative') ? initiativeStatisticsOfPredicate(rule.predicate) : null;
+            if (statistics) {
+                effect.bonusSelectors = (effect.bonusSelectors ?? []).flatMap(s => (s === 'initiative' ? statistics.map(initiativeSelector) : [s]));
+                if (statistics.some(s => s !== 'perception')) effect.rollAtoms = rollAtoms.filter(a => !initiativeStatisticOfAtom(a));
+            }
             // Precision (Precise Strike, sneak attack…) is a damage category, not a bonus type: Foundry writes it as `damageCategory`
             effect.bonusType = flatModifierBonusType(rule);
             // A typeless modifier with a damage type (Caustic Drool: +1 acid) shows it in the label; numbers are untouched
@@ -953,6 +958,8 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
         if (isRuleOfUnchosenOracleSpell(character, ar.rule.predicate)) return;
         // Strike damage offered per weapon by its own module: no toggle in the panel and no second generic tick
         if (isOfferedPerWeapon(ar) || isPassiveMapRule(ar) || isOwnStrikeTickFeatRule(ar)) return;
+        // Initiative bonus already on by itself with its statistic (recalcModifiers): a tick would only repeat it
+        if (automaticInitiativeStatistic(ar)) return;
         if (!isListedStrikeProperty(ar, character)) return;
         // Megaton Strike's unstable die is already the tick «Megaton Strike, unstable function» of the Inventor module: a row here would be a duplicate of it
         if (ar.rule.key === 'DamageAlteration' && ar.rule.property === 'dice-number' && DICE_ALTERATION_HANDLED_ELSEWHERE.has(String(ar.source.slug))) return;

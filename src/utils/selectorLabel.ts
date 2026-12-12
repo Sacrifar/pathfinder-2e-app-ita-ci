@@ -18,6 +18,9 @@ export function formatSelector(selector: string, ctx: SelectorLabelContext): str
     const key = `situational.selector.${sel === '*' ? 'all' : sel === 'skill-*' ? 'all-skills' : sel}`;
     const known = ctx.t(key);
     if (known && known !== key) return known;
+    // "initiative-<skill>" (initiativeStatistic.ts): initiative rolled with that skill
+    const initiative = sel.match(/^initiative-(.+)$/);
+    if (initiative) return `${ctx.t('situational.selector.initiative')} (${ctx.skillName?.(initiative[1]) ?? prettifySlug(initiative[1])})`;
     // "<group>-weapon-group-damage" (Warrior of Legend, Gunslinger): damage of the weapons of a group
     // (`group-<group>-damage` is the same thing as offered per weapon, see weaponGroupDamageSelector)
     const groupMatch = sel.match(/^([a-z]+)-weapon-group-damage$/) ?? sel.match(/^group-([a-z]+)-damage$/);

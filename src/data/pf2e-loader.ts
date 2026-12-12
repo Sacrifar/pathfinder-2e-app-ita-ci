@@ -12,7 +12,7 @@ import { getCustomLoadedFeats, getCustomLoadedHeritages, getCustomLoadedBackgrou
 import { getCustomLoadedSpells } from './customSpellsLoaded';
 import { getCustomLoadedAncestries } from './customAncestryLoaded';
 import { getCustomLoadedClasses } from './customClassLoaded';
-import { fixKnownTypos, fixKnownFeatDescription, fixKnownRuleTypos, fixKnownFeatPrerequisites, fixKnownFeatRules, fixKnownGearRuleTypes, fixKnownGearCarry, fixKnownWeaponRules, fixKnownHeritageRuleTypes, fixKnownBackgroundRules, fixKnownAncestryFeatureRules } from './errataSystem';
+import { fixKnownTypos, fixKnownFeatDescription, fixKnownRuleTypos, fixKnownFeatPrerequisites, fixKnownFeatRules, fixKnownGearRuleTypes, fixKnownGearCarry, fixKnownWeaponRules, fixKnownHeritageRuleTypes, fixKnownBackgroundRules, fixKnownAncestryFeatureRules, withGearRulesOnlyInText } from './errataSystem';
 import { withSupplementRules, withSupplementPrerequisites } from './featSupplementRules';
 import { agreeItalianArticleBeforeTemplate, checkDcWords, cleanAndParseDescription, cleanInlineCommands, dropRepeatedLeadingWord, dropSaidPersistentType, englishHealing,followsEnglishSaveLabel, isSaveCheckType, labelEnglishActionLinks, labelEnglishFlatChecks,italianPersistentDamage, italianSaveWordsAfter, ITALIAN_SAVE_HEAD, ITALIAN_TRANSLATIONS, normalizeFlatCheckHead, tightenAfterAnnotation, parseCheckAnnotation, parseDamageAnnotation, parseUUIDAnnotation, repeatedCheckNameLength, uuidItemName, journalPageLinkText, resolveJournalPageLinks, replaceFoundryAnnotation, separateAdjacentChecks, dropEffectOnlyParagraphs } from '../utils/pf2eAnnotationParser';
 import { resolveEmbeds } from '../utils/embedResolver';
@@ -1979,7 +1979,7 @@ function transformGear(raw: RawPF2eItem): LoadedGear | null {
         : undefined;
 
     // Parse rules array (if present)
-    const rules = sys.rules ? fixKnownGearCarry(raw.name, fixKnownGearRuleTypes(raw.name, fixKnownRuleTypos([...sys.rules]))) : undefined;
+    const rules = withGearRulesOnlyInText(raw.name, sys.rules ? fixKnownGearCarry(raw.name, fixKnownGearRuleTypes(raw.name, fixKnownRuleTypos([...sys.rules]))) : undefined);
 
     // Parse apex attribute (for items like Belt of Giant Strength)
     const apex = sys.apex?.attribute as AbilityName | undefined;

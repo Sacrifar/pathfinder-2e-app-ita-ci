@@ -28,6 +28,10 @@ import { formatDistance } from '../../utils/formatDistance';
 import { localizeTrait } from '../../utils/traitLabel';
 import { monsterTraitLabels, visibleCreatureTraits } from '../../utils/monsterDisplay';
 import { weaponColumns } from '../../utils/criticalDeck';
+import { weaponDamageLabelParts } from '../../utils/weaponDamageLabel';
+import { renderRollLabel } from '../../utils/rollLabel';
+import { localizeSpellDamage } from '../../utils/spellText';
+import { formatTypedDiceNote } from '../../utils/situationalEffects';
 import { getCompanionSupportModifiers, getSupportCompanions } from '../../utils/companionSupport';
 import { isCompanionSupporting, setCompanionSupport } from '../../utils/companionSupportState';
 import { PersistentStrikeButtons } from '../common/PersistentStrikeButtons';
@@ -142,7 +146,13 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
     const rollAttack = (name: string, bonus: number, strike: BattleFormViewStrike) =>
         rollDice(`1d20${bonus >= 0 ? '+' : ''}${bonus}`, `${name}: ${t('dice.attackRoll')}`,
             { deckAttack: weaponColumns({ damageType: strike.damage.damageType ?? '', unarmed: !strike.weapon || !!strike.weapon.unarmed, isRanged: !!strike.range }) });
-    const rollDamage = (name: string, formula: string) => rollDice(formula, `${name}: ${t('dice.damageRoll')}`);
+    // The label names the damage type as the Strikes of the weapons do (dice window and session log); the dice of another type inside the formula are named apart
+    const rollDamage = (name: string, formula: string, damageType?: string, extras: BattleFormViewExtra[] = []) => {
+        const typed = extras.flatMap(e => (e.damageType && e.damageType !== damageType ? [{ damageType: e.damageType, dice: e.formula }] : []));
+        const note = localizeSpellDamage(formatTypedDiceNote(typed), language);
+        const labelParts = weaponDamageLabelParts({ nameParts: [{ s: name }], damageType, suffix: note ? ` (${note})` : '' });
+        rollDice(formula, renderRollLabel(labelParts, t, language), { labelParts });
+    };
     const rollSkill = (id: string, total: number) => rollDice(`1d20${total >= 0 ? '+' : ''}${total}`, skillName(id));
 
     const renderDuration = () => {
@@ -405,7 +415,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                                             <button type="button" className="btn btn-primary btn-sm" onClick={() => rollAttack(attackName, atk, s)}>{t('battleForm.attack')} {signed(atk)}</button>
                                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollAttack(attackName, atk - (agile ? 4 : 5), s)}>{signed(atk - (agile ? 4 : 5))}</button>
                                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollAttack(attackName, atk - (agile ? 8 : 10), s)}>{signed(atk - (agile ? 8 : 10))}</button>
-                                            {hasDamage && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollDamage(name, rollFormula)}>{t('battleForm.damage')} {rollFormula}</button>}
+                                            {hasDamage && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollDamage(name, rollFormula, s.damage.damageType, [...always, ...s.extras.filter(e => e.kind === 'conditional' && switchedOn.has(e.id))])}>{t('battleForm.damage')} {rollFormula}</button>}
                                         </div>
                                     </li>
                                 );

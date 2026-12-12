@@ -15,6 +15,7 @@ import { isRuneWardActive, RUNE_WARD_SELECTORS, RUNE_WARD_VALUE } from './runeWa
 import { getItemSelections } from './itemRuleChoices';
 import { customItemRuleTraits, customItemRules } from './customItems';
 import { FEATS_WITH_OWN_STRIKE_TICK } from './ownStrikeTickFeats';
+import { automaticInitiativeStatistic, initiativeSelector } from './initiativeStatistic';
 
 /** A rule's `selector` can be a string or an array of strings (one modifier per entry). */
 export function getRuleSelectors(selector: unknown): string[] {
@@ -186,6 +187,9 @@ type FeatFlatRule = { key?: string; selector?: unknown; value?: number | string;
  * Process FlatModifier rules from feats and convert them to buffs
  * This handles feats like Incredible Initiative that grant bonuses to specific selectors
  */
+/** The buff type of a FlatModifier rule; an untyped one (stacks with everything) is `penalty` among the buffs */
+const ruleBonusType = (type: unknown): BonusType => (type === 'status' || type === 'item' || type === 'circumstance' ? type : 'penalty');
+
 export function processFeatFlatModifiers(character: Character, activeFlatRules: ActiveRule[] = getActiveRules(character, ['FlatModifier'])): Character {
     const updated = { ...character };
 
@@ -325,7 +329,7 @@ export function processFeatFlatModifiers(character: Character, activeFlatRules: 
             if (hasCriticalCondition(rule) || isPersistentOrSplashFlatDamage(rule)) continue;
             const value = typeof rule.value === 'number' ? rule.value : evaluateRuleNumber(rule.value, character);
             if (value === undefined) continue;
-            const type: BonusType = rule.type === 'status' ? 'status' : rule.type === 'item' ? 'item' : rule.type === 'circumstance' ? 'circumstance' : 'penalty';
+            const type = ruleBonusType(rule.type);
             for (const rawSelector of getRuleSelectors(selectorRef)) {
                 const selector = mapFeatSelector(rawSelector);
                 if (!selector || (alwaysOnOriginRule && selector === 'speed')) continue;
@@ -337,6 +341,19 @@ export function processFeatFlatModifiers(character: Character, activeFlatRules: 
         }
     } catch (err) {
         console.warn('[recalc] FlatModifier rules of the auras of feats skipped:', err);
+    }
+
+    // Initiative bonuses whose only condition is the statistic rolled (Proximity Alert with Perception, Ant Kholo with Deception): always on, on the
+    // selector of that statistic (initiativeStatistic.ts)
+    for (const active of activeFlatRules) {
+        const statistic = automaticInitiativeStatistic(active);
+        if (!statistic || typeof active.rule.value !== 'number') continue;
+        const { source } = active;
+        const selector = initiativeSelector(statistic);
+        const id = `feat:${source.id}:${selector}`;
+        if (!updated.buffs.some(b => b.id === id)) {
+            updated.buffs.push({ id, name: source.name, bonus: active.rule.value, type: ruleBonusType(active.rule.type), selector, source: `feat:${source.name}`, slug: foundrySlug(source.name) });
+        }
     }
 
     // AdjustModifier of a feat behind its own toggle that is on (Twitchy +1 -> +4 initiative, United Assault: the picked damage bonus):

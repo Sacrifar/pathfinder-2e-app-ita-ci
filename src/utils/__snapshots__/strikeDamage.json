@@ -1336,6 +1336,234 @@
    }
   }
  },
+ "fixture:DCP1-inventore-costrutto-L3.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP10-ranger-precisione-lupo-L5.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP11-druido-alberello-agile-L8.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP12-inventore-lanciatore-L3.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP13-evocatore-elementale-fuoco-distanza-L4.json": {
+  "0:fist": {
+   "card": "1d4+2 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+2",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 2"
+   },
+   "view": {
+    "damage": "1d4 + 2",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP14-ranger-fitta-lupo-L5.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
  "fixture:DCP15-druido-supporti-L8.json": {
   "0:fist": {
    "card": "1d4+4 bludgeoning",
@@ -1522,6 +1750,317 @@
    },
    "view": {
     "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP2-druido-scorpione-L5.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP3-ranger-tasso-selvaggio-L10.json": {
+  "0:fist": {
+   "card": "1d4+6 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     },
+     {
+      "label": "Weapon Specialization",
+      "labelIt": "Specializzazione nelle Armi",
+      "value": "+2",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 6"
+   },
+   "view": {
+    "damage": "1d4 + 6",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP4-evocatore-rabbia-L10.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP5-druido-cinghiale-gatto-L8.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP6-druido-squalo-rinoceronte-L8.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP7-evocatore-bestia-L10.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP8-evocatore-psicopompo-L5.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:DCP9-evocatore-elementale-fuoco-L5.json": {
+  "0:fist": {
+   "card": "1d4+3 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+3",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 3"
+   },
+   "view": {
+    "damage": "1d4 + 3",
     "diceGroupTypes": [
      null
     ],
@@ -3781,6 +4320,51 @@
   }
  },
  "fixture:I6a-goloma-sorveglianza-L8.json": {
+  "0:fist": {
+   "card": "1d4+6 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     },
+     {
+      "label": "Weapon Specialization",
+      "labelIt": "Specializzazione nelle Armi",
+      "value": "+2",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 6"
+   },
+   "view": {
+    "damage": "1d4 + 6",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:I7a-kholo-evaso-L8.json": {
   "0:fist": {
    "card": "1d4+6 bludgeoning",
    "breakdown": {

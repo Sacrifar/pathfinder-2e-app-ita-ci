@@ -219,7 +219,17 @@
     "pp": 0
   },
   "conditions": [],
-  "buffs": [],
+  "buffs": [
+    {
+      "id": "feat:ambush-awareness:initiative-perception",
+      "name": "Ambush Awareness",
+      "bonus": 2,
+      "type": "circumstance",
+      "selector": "initiative-perception",
+      "source": "feat:Ambush Awareness",
+      "slug": "ambush-awareness"
+    }
+  ],
   "activeConditionalDamage": [],
   "activeCompositions": [],
   "resistances": [],

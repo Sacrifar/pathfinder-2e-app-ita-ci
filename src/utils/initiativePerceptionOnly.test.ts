@@ -44,19 +44,21 @@ const gain = (c: Character, skill: string, ticked?: string) => rolled(c, skill, 
 
 afterEach(() => clearArmedModifiers());
 
-describe('talenti con la spunta sul tiro', () => {
-    it.each(['Proximity Alert', 'Elven Instincts', 'Ambush Awareness', 'Eye of Ozem'])('%s: +2 con la Percezione, niente con Furtività (slug e _id)', name => {
+// Prima erano spunte da accendere a ogni tiro: il testo non mette condizioni oltre alla Percezione, quindi ora il +2 si applica da solo (nessuna spunta)
+describe('talenti sempre validi con la Percezione', () => {
+    it.each(['Proximity Alert', 'Elven Instincts', 'Ambush Awareness', 'Eye of Ozem'])('%s: +2 con la Percezione, niente con Furtività, senza spunte (slug e _id)', name => {
         for (const featId of [feat(name).id, feat(name).rawId!]) {
             const c = build({ feats: [entry(featId, 5)] });
-            expect(gain(c, 'perception', name), featId).toBe(2);
-            expect(gain(c, 'stealth', name), featId).toBe(0);
+            expect(listOptionalRollModifiers(c).some(m => m.name === name), featId).toBe(false);
+            expect(gain(c, 'perception'), featId).toBe(2);
+            expect(gain(c, 'stealth'), featId).toBe(0);
         }
     });
 
     it.each(['Elven Instincts', 'Ambush Awareness'])('%s (talento di 5°): sotto il livello non c\'è, risalendo torna', name => {
         const low = build({ level: 4, feats: [entry(feat(name).id, 5)] });
-        expect(listOptionalRollModifiers(low).some(m => m.name === name)).toBe(false);
-        expect(gain(build({ level: 5, feats: low.feats }), 'perception', name)).toBe(2);
+        expect(gain(low, 'perception')).toBe(0);
+        expect(gain(build({ level: 5, feats: low.feats }), 'perception')).toBe(2);
     });
 });
 

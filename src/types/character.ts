@@ -614,6 +614,7 @@ export type BonusSelector =
     | 'will'
     | 'perception'
     | 'initiative'
+    | `initiative-${string}`   // Initiative rolled with that statistic only (`initiative-perception`, `initiative-deception`: initiativeStatistic.ts)
     | 'attack'
     | 'damage'
     | 'strike-damage'      // Weapon/unarmed Strike damage only, never spell or impulse damage (United Assault; Foundry `strike-damage`)

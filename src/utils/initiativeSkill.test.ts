@@ -77,7 +77,8 @@ describe('initiative skills', () => {
         const values = calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, { strength: 3, checkPenalty: -3 }));
         const stealth = values.find(s => s.id === 'stealth')!;
         expect(getInitiativeCheck(c, 3, values).modifier).toBe(stealth.modifier + 2);
-        expect(getInitiativeCheck(c, 3, values).selectors).toEqual(['initiative', 'skill-stealth']);
+        // `initiative-stealth`: the selector of the bonuses that hold only with that statistic (initiativeStatistic.ts), as `initiative-perception` already did
+        expect(getInitiativeCheck(c, 3, values).selectors).toEqual(['initiative', 'initiative-stealth', 'skill-stealth']);
     });
     it('shares typed bonus pools across the chosen skill and initiative', () => {
         const c = base({ initiativeSkill: 'stealth', buffs: [

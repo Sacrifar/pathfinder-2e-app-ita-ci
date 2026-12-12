@@ -1597,6 +1597,9 @@ export const it: Record<string, string> = {
     'senses.holiness': "Percepire la Santità",
     'senses.unholiness': "Percepire l'Empietà",
     'situational.situation.absorb-triggering-spell': 'è contro l’incantesimo che stai assorbendo (reazione)',
+    'situational.situation.zerk:stage-1': 'sto subendo lo Zerk (stadio 1)',
+    'situational.situation.zerk:addicted-first-round': 'ho dipendenza da Zerk, stadio 1, primo round del combattimento',
+    'situational.situation.lookouts-spyglass:seek-significance': 'ho attivato il cannocchiale nell’ultima ora (solo il primo tiro d’iniziativa)',
     'situational.situation.knock-away-ranged-attack': 'è contro l’attacco a distanza fisico che stai deviando (reazione, 1 volta al minuto)',
     'situational.situation.self:effect:monster-warden-ac': "Custode dei Mostri: +2 alla CA contro il prossimo attacco della creatura",
     'situational.situation.curse-marked:cursed': 'Sono maledetto (esclusa la maledizione di classe)',
@@ -6113,6 +6116,7 @@ export const it: Record<string, string> = {
     "initiative.source.tracking": "Segugio Rapido: stavo Seguendo le Tracce della mia preda; il GM consente Sopravvivenza",
     "initiative.source.gm": "Il GM ha approvato questa abilità per questo incontro",
     "initiative.source.soloDancer": "Solo Dancer consente Intrattenere per l'iniziativa",
+    "initiative.source.escapedFromTime": "Evaso dal Tempo consente sempre di tirare Occultismo per l'iniziativa",
     "initiative.source.tome": "Ho scelto il beneficio esemplare del tomo e lo impugno; l'incontro coinvolge creature o infestazioni",
     "dice.freeRoll": "Tiro libero di dadi",
     // Class modal details (unofficial Italian translations).

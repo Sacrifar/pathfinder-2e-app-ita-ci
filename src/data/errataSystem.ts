@@ -1881,6 +1881,29 @@ const GEAR_CARRY_RULES: Record<string, string[]> = {
     'Standard of the Primeval Howl': ['FlatModifier', 'Aura'],
 };
 
+/**
+ * Gear whose bonus is written only in its text (no rule element). Each rule waits for something the sheet cannot know (a confirmation atom), so it is
+ * a tick on the roll and never applies by itself; `sheetCarry: 'carried'`: having it is enough, and a drug already taken is often no longer in use.
+ * Zerk, stage 1: «+2 item bonus to Perception rolls for initiative, and if you have an addiction to zerk, your melee weapon and unarmed attacks deal an
+ * extra 2 damage during the first round of a combat encounter». Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll
+ * Perception for initiative, you gain a +1 item bonus on the roll if you're still carrying the lookout's spyglass on your person».
+ */
+const GEAR_RULES_ONLY_IN_TEXT: Record<string, Array<Record<string, unknown>>> = {
+    'Zerk': [
+        { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 2, predicate: ['perception', 'zerk:stage-1'], sheetCarry: 'carried' },
+        { key: 'FlatModifier', selector: 'melee-damage', value: 2, predicate: ['zerk:addicted-first-round'], sheetCarry: 'carried' },
+    ],
+    "Lookout's Spyglass": [
+        { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 1, predicate: ['perception', 'lookouts-spyglass:seek-significance'], sheetCarry: 'carried' },
+    ],
+};
+
+/** The rules of a piece of gear with those written only in its text added (see GEAR_RULES_ONLY_IN_TEXT); the source JSON is left untouched. */
+export function withGearRulesOnlyInText<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
+    const extra = GEAR_RULES_ONLY_IN_TEXT[name];
+    return extra ? [...(rules ?? []), ...(extra as R[])] : rules;
+}
+
 /** The rules of a piece of gear with those that only ask to carry it marked (see GEAR_CARRY_RULES); the source JSON is left untouched. */
 export function fixKnownGearCarry<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
     const keys = GEAR_CARRY_RULES[name];

@@ -15,7 +15,8 @@ import { activateLibraryEffect } from '../../utils/compositionDuration';
 import { setSituationToggle } from '../../utils/situationalToggles';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { clearArmedModifiers } from '../../utils/optionalRollStore';
-import { getWeapons } from '../../data/pf2e-loader';
+import { getFeats, getWeapons } from '../../data/pf2e-loader';
+import { setStrikeStance } from '../../utils/grantedUnarmedStrikes';
 import { getEquippedStrikeItems, getStrikeLine } from '../../utils/strikeData';
 import { buildQaFixture } from '../../utils/__fixtures__/qaFixtureBuilder';
 import { QA_SPECS_INNATI5 } from '../../utils/__fixtures__/qaFixturesInnati5';
@@ -45,8 +46,16 @@ const invoker = (spiritToggle: boolean): Character => {
     return spiritToggle ? recalculateCharacter(setSituationToggle(on, 'one-with-the-spirits-damage', true)) : on;
 };
 
-const withCustomFire = (c: Character): Character =>
-    recalculateCharacter({ ...c, equipment: c.equipment!.map(e => (e.name === 'Dagger' ? { ...e, customization: { customDamageType: 'fire' } } : e)) } as Character);
+const withCustomType = (c: Character, customDamageType: string): Character =>
+    recalculateCharacter({ ...c, equipment: c.equipment!.map(e => (e.name === 'Dagger' ? { ...e, customization: { customDamageType } } : e)) } as Character);
+const withCustomFire = (c: Character): Character => withCustomType(c, 'fire');
+
+/** Lo stesso personaggio con la Posizione della Gru accesa: i suoi Colpi sono solo quelli della posizione */
+const inCraneStance = (c: Character): Character => {
+    const feat = getFeats().find(f => f.name === 'Crane Stance')!;
+    const withFeat = { ...c, feats: [...c.feats, { featId: feat.rawId || feat.id, level: 4, slotType: 'class' } as Character['feats'][number]] };
+    return recalculateCharacter(setStrikeStance(withFeat, 'stance:crane-stance', true));
+};
 
 /** Il danno scritto sulla scheda dell'arma */
 const dagger = (c: Character): string => {
@@ -127,6 +136,45 @@ describe('Uno con gli Spiriti: tiro dei danni nella finestra dei dadi', () => {
         expect(dagger(custom)).toBe('1d4+11 fire +1 spirit');
         const { roll } = await rollDamage(custom, 'Dagger');
         expect(roll.weaponData?.damageType).toBe('fire');
+    });
+
+    it('arma versatile con il tipo scelto a mano (pugnale tagliente): l\'interruttore acceso tira spirituale, la scelta resta salvata', async () => {
+        expect(getWeapons().find(w => w.name === 'Dagger')!.traits).toContain('versatile-s');
+        const off = withCustomType(invoker(false), 'slashing');
+        expect(dagger(off)).toBe('1d4+11 slashing +1 spirit');
+        const on = withCustomType(invoker(true), 'slashing');
+        expect(dagger(on)).toBe('1d4+12 spirit');
+        const { title, roll } = await rollDamage(on, 'Dagger');
+        expect(title).not.toContain('slashing');
+        expect(roll.weaponData?.damageType).toBe('spirit');
+        expect(numbers(roll)).toEqual({ dice: ['1d4'], modifier: 12, total: 13 });
+        expect(on.equipment!.find(e => e.name === 'Dagger')!.customization).toEqual({ customDamageType: 'slashing' });
+    });
+
+    it.each([
+        ['spento', 'bludgeoning', false],
+        ['acceso', 'spirit', true],
+    ])('Colpo di una posizione (Ala della Gru), interruttore %s: tira %s', async (_name, type, toggle) => {
+        const stance = inCraneStance(invoker(toggle));
+        // in posizione c'è il Colpo della posizione al posto di pugno e armi
+        const names = getEquippedStrikeItems(stance, getWeapons()).map(i => (i as { weaponData: { name: string } }).weaponData.name);
+        expect(names[0]).toBe('Crane Wing');
+        expect(names).not.toContain('Fist');
+        const { title, roll } = await rollDamage(stance, 'Crane Wing');
+        expect(title).toContain(type);
+        expect(roll.weaponData?.damageType).toBe(type);
+        // il +1 spirituale della Trance: a parte se il Colpo è contundente, nel totale se è spirituale
+        expect(roll.typedExtras ?? []).toEqual(toggle ? [] : [{ damageType: 'spirit', value: 1 }]);
+        expect(numbers(roll).dice).toEqual([expect.stringMatching(/d6$/)]);
+    });
+
+    it('Colpo di una posizione: il +1 spirituale passa dalla voce a parte al modificatore', async () => {
+        const off = await rollDamage(inCraneStance(invoker(false)), 'Crane Wing');
+        const offModifier = off.roll.modifier;
+        await act(async () => { root.unmount(); });
+        document.body.innerHTML = '';
+        const on = await rollDamage(inCraneStance(invoker(true)), 'Crane Wing');
+        expect(on.roll.modifier).toBe(offModifier + 1);
     });
 
     it('interruttore acceso, scheda in italiano: il tiro dice «spirituale»', async () => {

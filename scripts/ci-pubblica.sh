@@ -2,6 +2,7 @@
 # Manda un ramo al repo pubblico della CI (Sacrifar/pathfinder-2e-app-ita-ci), dove Actions non consuma minuti.
 #
 #   bash scripts/ci-pubblica.sh <ref> [nome]
+#   ATTENDI=1 bash scripts/ci-pubblica.sh <ref>   (aspetta la fine del run: lanciarlo in background)
 #   es.  bash scripts/ci-pubblica.sh origin/claude/fix-innati-7
 #        bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 lavoro
 #
@@ -38,4 +39,35 @@ fi
 COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "CI di ${NAME} (${SHA:0:9})")"
 git push -q "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
 echo "Pubblicato ${REF} (${SHA:0:9}) su ${BRANCH}: la CI parte da sola."
+
+# ATTENDI=1: resta in attesa della fine del run e chiude con il suo esito (0 verde, 1 rosso).
+# Da lanciare in background: la fine del comando avvisa chi aspetta, col verde come col rosso.
+if [ "${ATTENDI:-0}" = "1" ]; then
+    REPO="Sacrifar/pathfinder-2e-app-ita-ci"
+    RUN=""
+    for _ in $(seq 1 60); do
+        RUN="$(gh run list -R "$REPO" -b "$BRANCH" -c "$COMMIT" -L 1 --json databaseId --jq '.[0].databaseId // empty')"
+        [ -n "$RUN" ] && break
+        sleep 5
+    done
+    [ -n "$RUN" ] || { echo "Nessun run comparso per ${BRANCH} dopo 5 minuti"; exit 2; }
+    # Controllo ogni minuto, con un tetto di 70 minuti (il job ne ha 40): un run fermo in coda, annullato o
+    # fallito all'avvio senza passi rossi chiude comunque il comando, con un esito diverso da «success».
+    STATE=""
+    for _ in $(seq 1 70); do
+        STATE="$(gh run view "$RUN" -R "$REPO" --json status,conclusion --jq '"\(.status) \(.conclusion)"' 2>/dev/null || echo "errore-gh")"
+        case "$STATE" in completed*) break ;; esac
+        sleep 60
+    done
+    URL="$(gh run view "$RUN" -R "$REPO" --json url --jq .url 2>/dev/null || echo "run ${RUN}")"
+    case "$STATE" in
+        "completed success") echo "Esito: VERDE ${URL}"; exit 0 ;;
+        completed*)
+            echo "Esito: ROSSO (${STATE#completed }) ${URL}"
+            gh run view "$RUN" -R "$REPO" --json jobs --jq '.jobs[] | "Job \(.name): \(.conclusion)", (.steps[] | select(.conclusion == "failure") | "Passo rosso: \(.name)")' 2>/dev/null || true
+            gh run view "$RUN" -R "$REPO" --log-failed 2>/dev/null | tail -40 || true
+            exit 1 ;;
+        *) echo "Esito: NESSUNO dopo 70 minuti (stato: ${STATE}) ${URL}"; exit 3 ;;
+    esac
+fi
 echo "Esito: gh run list -R Sacrifar/pathfinder-2e-app-ita-ci -b ${BRANCH}"

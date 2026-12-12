@@ -1596,6 +1596,9 @@ export const en: Record<string, string> = {
     'senses.holiness': "Sense Holiness",
     'senses.unholiness': "Sense Unholiness",
     'situational.situation.absorb-triggering-spell': 'it is against the spell you are absorbing (reaction)',
+    'situational.situation.zerk:stage-1': 'I am under Zerk (stage 1)',
+    'situational.situation.zerk:addicted-first-round': 'I am addicted to Zerk, stage 1, first round of the combat',
+    'situational.situation.lookouts-spyglass:seek-significance': 'I activated the spyglass within the last hour (the first initiative roll only)',
     'situational.situation.knock-away-ranged-attack': 'it is against the physical ranged attack you are knocking away (reaction, once per minute)',
     'situational.situation.self:effect:monster-warden-ac': "Monster Warden: +2 AC against the creature's next attack",
     'situational.situation.curse-marked:cursed': 'I am cursed (class curses excluded)',
@@ -6107,6 +6110,7 @@ export const en: Record<string, string> = {
     "initiative.source.tracking": "Swift Tracker: I was tracking my hunted prey; the GM allows Survival",
     "initiative.source.gm": "The GM has approved this skill for this encounter",
     "initiative.source.soloDancer": "Solo Dancer allows Performance for initiative",
+    "initiative.source.escapedFromTime": "Escaped from Time lets you always roll Occultism for initiative",
     "initiative.source.tome": "I chose the tome's paragon benefit and am holding it; this encounter involves creatures or haunts",
     "dice.freeRoll": "Free dice roll",
     // Class modal details (unofficial Italian translations).

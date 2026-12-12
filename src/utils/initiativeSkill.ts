@@ -11,6 +11,8 @@ import { NO_CONDITION_PENALTY, calculateConditionPenalties, getEffectiveConditio
 import { hasParagonBenefit } from './thaumaturgeImplement';
 import { hasAvengerRacket } from './rogueAvenger';
 import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
+import { getBackgrounds } from '../data/pf2e-loader';
+import { initiativeSelector } from './initiativeStatistic';
 
 export interface InitiativeSkillValue {
     id: string;
@@ -25,6 +27,9 @@ export interface InitiativeSkillOption {
     id: string;
     source: string;
 }
+
+/** Sources that allow their skill with nothing to confirm at the table */
+export const INITIATIVE_SOURCES_WITHOUT_REQUIREMENTS = new Set(['initiative.source.soloDancer', 'initiative.source.escapedFromTime']);
 
 const slug = (value: string) => value.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -83,6 +88,8 @@ export function getInitiativeSkills(character: Character): InitiativeSkillOption
     if (hasInitiativeFeat(character, 'dueling-acumen', 'Y2Tb87cd2P3WAa5j')) addLore('Dueling Lore', 'initiative.source.duelingLore');
     if (hasInitiativeFeat(character, 'swift-tracker', 'c5ns35FLvvxjimuH')) add('survival', 'initiative.source.tracking');
     if (hasInitiativeFeat(character, 'solo-dancer', '0Rr1uS9pmYa5j9f9')) add('performance', 'initiative.source.soloDancer');
+    // Background: «You can always choose to roll Occultism for initiative»
+    if (getBackgrounds().find(b => b.id === character.backgroundId)?.name === 'Escaped from Time') add('occultism', 'initiative.source.escapedFromTime');
     if (canChooseParagonTome(character)) addLore('Esoteric Lore', 'initiative.source.tome');
     if (character.initiativeContext === 'gm') {
         for (const skill of skillDefinitions.filter(s => s.id !== 'lore')) add(skill.id, 'initiative.source.gm');
@@ -106,7 +113,7 @@ export function getInitiativeReadiness(character: Character, skill: string): { c
     const prepared = skill === 'warfare-lore' && hasBattlePlanner(character) && character.initiativeUseBattlePlan === true;
     return {
         prepared,
-        canRoll: !!source && (skill === 'perception' || source === 'initiative.source.soloDancer' || character.initiativeRequirementsMet === true)
+        canRoll: !!source && (skill === 'perception' || INITIATIVE_SOURCES_WITHOUT_REQUIREMENTS.has(source) || character.initiativeRequirementsMet === true)
             && (source !== 'initiative.source.battlePlan' || prepared)
             && (!prepared || Number.isInteger(character.initiativePreparedTotal)),
     };
@@ -166,7 +173,7 @@ export function getInitiativeCheck(character: Character, perception: number, ski
             // any other "skill-*" buff (Heroism) is already inside skill.modifier for every skill
             || (b.selector === 'skill-*' && (b.source !== 'feat:Untrained Improvisation' || skill?.proficiency === 'untrained'));
     });
-    const initiativeBuffs = (character.buffs || []).filter(b => b.selector === 'initiative' && !b.condition
+    const initiativeBuffs = (character.buffs || []).filter(b => (b.selector === 'initiative' || b.selector === initiativeSelector(id)) && !b.condition
         && !(id !== 'perception' && PERCEPTION_ONLY_INITIATIVE.has(b.source ?? ''))
         && !isTwinOf(b, baseBuffs));
     if (id === 'esoteric-lore' && character.initiativeContext !== 'gm' && character.initiativeRequirementsMet && canChooseParagonTome(character)) {
@@ -196,5 +203,5 @@ export function getInitiativeCheck(character: Character, perception: number, ski
         modifier += Math.min(basePenalty, initPenalty) - basePenalty;
     }
     modifier += initiativeBuffs.filter(b => !['status', 'circumstance', 'item'].includes(b.type) && !baseBuffs.includes(b)).reduce((sum, b) => sum + b.bonus, 0);
-    return { skill: id, modifier, selectors: id === 'perception' ? ['initiative', 'initiative-perception', selector] : ['initiative', selector], existingBonuses };
+    return { skill: id, modifier, selectors: ['initiative', initiativeSelector(id), selector], existingBonuses };
 }
