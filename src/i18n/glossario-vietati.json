@@ -839,6 +839,46 @@
       "motivo": "Eldest, i sovrani del Primo Mondo = «Anziani» (decisione utente 2026-12-07)."
     },
     {
+      "id": "tratto-col-verbo",
+      "pattern": "\\b[Tt]ratt[oi](?: (?:arma|d'arma|dell'arma|di arma))?:? (?:[a-zà-ù0-9' ]+(?:, | e | o ))*(?:disarmare|spingere|sgambettare|afferrare|lottare|spazzare|parare)\\b|\\((?:[^()<]*, )?(?:disarmare|spingere|sgambettare|afferrare|lottare|spazzare|parare)(?:, [^()<]*)?\\)",
+      "correct": "il nome del tratto: disarmo, spinta, sgambetto, lotta, spazzata, parata (TRAIT_IT)",
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti i tratti erano scritti col verbo dell'azione («tratto spingere», «tratti disarmare e afferrare»). Le azioni (Disarmare, Spingere…) restano verbi."
+    },
+    {
+      "id": "tratto-colpo-di-ritorno-vigorosa",
+      "pattern": "\\b[Tt]ratt[oi]\\b[^.<]{0,80}?\\b(?:controcolpo|poderos[oa]|impetuos[oa]|vigoros[oi]|forzante|parata all'indietro)\\b|\\b[Tt]ratt[oi](?: arma| d'arma)? (?:potente|backswing|forceful)\\b|\\((?:[^()<]*, )?(?:controcolpo|poderos[oa]|impetuos[oa]|forzante|parata all'indietro)(?:, [^()<]*)?\\)",
+      "correct": "colpo di ritorno (backswing), vigorosa (forceful), come in TRAIT_IT",
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti backswing e forceful avevano più rese (controcolpo, contraccolpo, poderoso, impetuoso, forzante, potente) o restavano inglesi. «Contraccolpo» resta il tratto kickback."
+    },
+    {
+      "id": "percezione-tellurica",
+      "pattern": "\\b(?:senso|percezione) del tremore\\b|\\bsenso del tremito\\b|\\bsensibilità alle vibrazioni\\b|\\b(?:il|tuo|o) percepire le vibrazioni\\b|\\bpercepire le vibrazioni\\s+\\d|\\bsenso tellurico\\b|\\bpercezione delle vibrazioni\\b|\\bpercezione tremorica\\b|\\btremorsens[oi]\\b",
+      "flags": "i",
+      "correct": "Percezione Tellurica",
+      "motivo": "Lotto fix-testi-sensi: tremorsense aveva più rese; il glossario vuole «percezione tellurica». «Senso delle Vibrazioni» è il talento Vibration Sense e resta."
+    },
+    {
+      "id": "senso-vitale",
+      "pattern": "\\bpercezione della vita\\b|\\bpercezione vitale\\b(?!\\s+necromantica)|\\bsenso della vita\\b",
+      "flags": "i",
+      "correct": "Senso Vitale",
+      "motivo": "Lotto fix-testi-sensi: lifesense aveva tre rese; glossario e translations.ts dicono «Senso Vitale». Il talento «Percezione Vitale Necromantica» tiene il suo nome."
+    },
+    {
+      "id": "finezza-tratto",
+      "pattern": "\\ba finezza\\b|\\b(?:agil[ei]|tratt[oi])(?:,| e| o)? finezza\\b|[(,] ?finezza ?[,)]",
+      "flags": "i",
+      "correct": "accurata / accurato (tratto finesse, TRAIT_IT)",
+      "motivo": "Lotto fix-testi-inglese: il tratto finesse era scritto «finezza» («arma a finezza», «tratti agile, finezza»). La parola comune («naturale finezza», «finezza e astuzia») resta libera."
+    },
+    {
+      "id": "glossa-inglese-tra-parentesi",
+      "pattern": "\\((?:[^()]*,\\s*)?(?:backstabber|brawling|breakthrough|bulwark|disarm|envision|fey|finesse|grapple|haunt|healing|holy|incarnate|inhaled|lifesense|lore|manipulate|minion|morph|nonlethal|non-reach|olfactory|overdrive|parry|pick|rage|revolutionary|shove|sling|spiritsense|splash|summon|summoned|surge|sweep|tough|tremorsense|trip|unarmed|unholy|unstable)\\s*\\)",
+      "flags": "i",
+      "correct": "solo il termine italiano, senza l'inglese tra parentesi",
+      "motivo": "Lotto fix-testi-inglese: talenti e oggetti aggiungevano tra parentesi l'inglese di un termine di gioco già tradotto («robusto (tough)», «rissa (brawling)»); in alcuni casi nascondeva una resa sbagliata. Fuori dalla regola le glosse volute di testoIt.eccezioni.ts («Muoversi (Stride)», «Veloce (Quickened)», «Superare in Astuzia (Outwit)»…)."
+    },
+    {
       "id": "visione-al-buio",
       "pattern": "\\bvisione\\s+al\\s+buio\\b",
       "flags": "i",

@@ -151,7 +151,7 @@ function rawStances(): StanceInfo[] {
             name: 'Crane Stance',
             nameIt: 'Posizione della Gru',
             description: 'You adopt the balanced pose of the crane. You gain a +1 circumstance bonus to AC, but the only Strikes you can make are crane wing attacks (1d6 bludgeoning; agile, finesse, nonlethal, unarmed).',
-            descriptionIt: "Adotti la postura bilanciata della gru. Ottieni un bonus di circostanza di +1 alla CA, ma gli unici Colpi che puoi effettuare sono gli attacchi con l'ala della gru (1d6 contundente; agile, finezza, non letale, senz'armi).",
+            descriptionIt: "Adotti la postura bilanciata della gru. Ottieni un bonus di circostanza di +1 alla CA, ma gli unici Colpi che puoi effettuare sono gli attacchi con l'ala della gru (1d6 contundente; agile, accurata, non letale, senz'armi).",
             traits: ['monk', 'stance'],
             damageType: 'bludgeoning',
             damageDice: '1d6',

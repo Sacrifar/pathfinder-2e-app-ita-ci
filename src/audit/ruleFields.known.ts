@@ -216,10 +216,12 @@ export const KNOWN_CASES: Readonly<Record<string, number>> = {
     // campi di sola presentazione: regole di ogni tipo in cui il campo non è letto
     // hideIfDisabled e Aura.radius: +1 ciascuno con Curse Maelstrom State nella libreria (raggio nella nota della carta)
     // inMemoryOnly: +1 con One with the Spirits (la concessione di Occultato)
-    adjustName: 483, hideIfDisabled: 128,img: 191, inMemoryOnly: 58,mergeable: 293, placement: 214, prompt: 1, reevaluateOnUpdate: 58, relabel: 20, track: 5,
+    // relabel: -3 e -3, le AdjustModifier di Scales of the Dragon e di Scaly Hide tolte in errata
+    // hideIfDisabled, placement e AdjustDegreeOfSuccess.type: +2 ciascuno coi gradi alti dei mutageni in libreria (Sereno e Colosso, Superiore e Maggiore)
+    adjustName: 483, hideIfDisabled: 131,img: 199, inMemoryOnly: 58,mergeable: 293, placement: 216,prompt: 1, reevaluateOnUpdate: 58, relabel: 15,track: 5,
     // campi non letti
     'ActiveEffectLike.phase': 42, 'AdjustDegreeOfSuccess.outcome': 1, 'AdjustModifier.requiresEquipped': 20, 'AdjustModifier.requiresInvested': 2,
-    'GrantItem.onDeleteActions': 16,'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 73,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
+    'GrantItem.onDeleteActions': 16,'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 79,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
     'DamageDice.toggleable': 3, 'ItemAlteration.definition': 1, 'ItemAlteration.label': 72, 'ItemAlteration.selector': 1,
     'Resistance.override': 1, 'Resistance.priority': 2,'ChoiceSet.actorFlag': 19,
     'ChoiceSet.allowNoSelection': 2, 'ChoiceSet.allowedDrops': 15, 'ChoiceSet.priority': 11,'ChoiceSet.requiresEquipped': 2, 'CraftingAbility.batchSizes': 1,

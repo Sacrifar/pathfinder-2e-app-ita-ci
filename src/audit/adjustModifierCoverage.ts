@@ -22,9 +22,8 @@ export const HAND_CODED_ADJUST: Record<string, string> = {
     "Guard's Fury": 'barbarianRage.getRageDamageBonus + situational row (situationalToggleCoverage.audit.test.ts)',
     'Elemental Evolution': 'barbarianRage, rage damage type (barbarianFeatEffects.test.ts)',
     'Animal Skin': 'sheetStats.getAnimalSkinAc (barbarianFeatEffects.test.ts)',
-    'Scales of the Dragon': 'recalcDefenses (recalcDefenses.test.ts)',
-    'Scales of Steel': 'recalcModifiers / sheetStats (reviewFixes.test.ts)',
-    'Scaly Hide': 'sorcerer/dragonblood (sorcererCrossblood.test.ts, sorcererBloodMagicEffects.test.ts)',
+    // Scales of the Dragon e Scaly Hide: AdjustModifier tolte in errata, il cumulo lo calcola acItemBonus.ts
+    'Scales of Steel': 'acItemBonus (acItemStacking.test.ts)',
     'Triple Shot': 'fighterStrikeModifiers (fighterStrikeModifiers.test.ts)',
     'Fearsome Brute': 'fighterStrikeModifiers (fighterStrikeModifiers.test.ts)',
     'Gruesome Strike': 'championFeatEffects (championFeatEffects.test.ts)',

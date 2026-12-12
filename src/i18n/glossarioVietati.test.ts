@@ -408,6 +408,60 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('Ottieni scurovisione; puoi vedere al buio; visione crepuscolare')).toEqual([]);
     });
 
+    it('un tratto si chiama col suo nome, non col verbo dell\'azione («tratto spinta», mai «tratto spingere»)', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, vigorosa, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-col-verbo']);
+        }
+        expect(rules('il tratto spinta per questo tentativo di Spingere; un tratto di catena, che aiuta a disarmare; può usare Afferrare')).toEqual([]);
+    });
+
+    it('backswing è «colpo di ritorno» e forceful «vigorosa»; contraccolpo (kickback) e le parole comuni restano', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['il tratto controcolpo o poderoso', 'i tratti contraccolpo, impetuoso, portata', 'ottiene il tratto potente', 'ha il tratto parata all\'indietro', 'i tratti agile e forzante', 'i tratti backswing e forceful', 'i tratti agile, accurato, vigoroso', 'falcione (impetuosa, portata 4,5 m)', 'Fauci (poderoso)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-colpo-di-ritorno-vigorosa']);
+        }
+        expect(rules('il tratto contraccolpo; i tratti colpo di ritorno e vigorosa; colpi poderosi; la Mano Potente; un bracciale di quarzo vigoroso')).toEqual([]);
+    });
+
+    it('tremorsense è «percezione tellurica»; il talento «Senso delle Vibrazioni» resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['hai senso del tremore', 'percezione del tremore come senso impreciso', 'un senso tellurico impreciso', 'Percezione delle Vibrazioni (terra)', 'percezione tremorica imprecisa', 'il tremorsenso diventa preciso', 'il senso del tremito', 'la sensibilità alle vibrazioni', 'il tuo percepire le vibrazioni diventa preciso', 'Percepire le Vibrazioni 18 m']) {
+            expect(rules(vecchio), vecchio).toEqual(['percezione-tellurica']);
+        }
+        expect(rules('percezione tellurica (imprecisa); Senso delle Vibrazioni; puoi percepire le vibrazioni del terreno')).toEqual([]);
+    });
+
+    it('lifesense è «senso vitale»; il talento «Percezione Vitale Necromantica» resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['ottieni percezione della vita imprecisa', 'Percezione vitale', 'per ingannare il senso della vita']) {
+            expect(rules(vecchio), vecchio).toEqual(['senso-vitale']);
+        }
+        expect(rules('senso vitale (impreciso); Percezione Vitale Necromantica; la percezione degli spiriti')).toEqual([]);
+    });
+
+    it('il tratto finesse è «accurata», mai «finezza»; la parola comune resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un\'arma agile o a finezza', 'con armi agili o finezza', 'tratti agile e finezza', 'il tratto finezza', 'hanno i tratti agile, disarmo, finezza, non letale', 'artiglio (agile, finezza)']) {
+            expect(rules(vecchio), vecchio).toEqual(['finezza-tratto']);
+        }
+        expect(rules('la loro naturale finezza, i vishkanya; richiede finezza e astuzia; inganno magistrale, finezza fisica')).toEqual([]);
+    });
+
+    it('le glosse volute da una decisione restano: «(Dragon Claws)» (utente 2026-12-08) e «yo-yo (bandalore)»', () => {
+        expect(findViolations(sample('sostituisce il vecchio Artigli di Drago (Dragon Claws); uno yo-yo (bandalore)'), TERMS)).toEqual([]);
+    });
+
+    it('l\'inglese di un termine di gioco tra parentesi è vietato («robusto (tough)»); i nomi propri e l\'italiano tra parentesi restano', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {
+            expect(rules(vecchio), vecchio).toEqual(['glossa-inglese-tra-parentesi']);
+        }
+        expect(rules('Conoscenza (Katapesh); Conoscenza (Mercantile); Piastre (Moderate); Ladro (Arbiter); la Caduta della Terra (Earthfall); Manette (Discrete); Martelli (For); (concentrazione, trasformazione)')).toEqual([]);
+        // glosse volute (src/audit/testoIt.eccezioni.ts, decisione del coordinatore 2026-11-27): restano ammesse
+        expect(rules('Ti muovi (Stride), poi sei Veloce (Quickened) e usi il Vantaggio Superare in Astuzia (Outwit)')).toEqual([]);
+    });
+
     it('Thievery = «Furto»: «Latrocinio» è vietato (revisione della PR #472, 2026-12-04)', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         expect(rules('tenta una prova di Latrocinio')).toEqual(['latrocinio']);

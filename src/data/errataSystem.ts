@@ -576,6 +576,31 @@ const untrainedProficiencyPerSkill: EffectRuleFix = rule => {
 };
 
 /**
+ * Cognitive Mutagen (Greater and Major): «You become trained in one Intelligence-based skill [Arcana, Crafting, Lore, Occultism, Society], chosen at creation»
+ * (Major: «one skill»). Foundry writes no rule: a pick on the effect and, for the picked skill while untrained, the trained proficiency bonus (level + 2,
+ * +2 without level: `trainedProficiency`, recalcEffects.ts). Added next to the bonus of the Benefit. «Lore» is `mutagen-lore`: the player's Lore
+ * skills are their own, so the sheet shows a row of its own while the card is on (calculateSkills).
+ */
+function cognitiveTrainedSkill(skills: readonly string[]): EffectRuleFix {
+    return rule => (rule.key === 'FlatModifier' && rule.type === 'item' && !rule.predicate
+        ? [
+            rule,
+            { key: 'ChoiceSet', flag: 'mutagen-skill', rollOption: 'mutagen-skill', choices: skills.map(value => ({ value })) },
+            ...skills.map(skill => ({
+                key: 'FlatModifier', type: 'proficiency', selector: skill, value: '@actor.level+2', trainedProficiency: true,
+                slug: `mutagen-trained-${skill}`, predicate: [`mutagen-skill:${skill}`, { not: `skill:${skill}:rank:1` }],
+            })),
+        ]
+        : rule);
+}
+const INT_SKILLS = ['arcana', 'crafting', 'occultism', 'society', 'mutagen-lore'];
+const ALL_SKILLS = ['acrobatics', 'arcana', 'athletics', 'crafting', 'deception', 'diplomacy', 'intimidation', 'medicine', 'nature', 'occultism', 'performance', 'religion', 'society', 'stealth', 'survival', 'thievery', 'mutagen-lore'];
+
+/** Cognitive Mutagen (Major): Foundry writes `encumberedAfterAddend` twice (2 and 4); «the maximum Bulk you can carry is reduced by 4» is `maxAddend` */
+const cognitiveMajorRules: EffectRuleFix = rule => (rule.key === 'ActiveEffectLike' && rule.path === 'inventory.bulk.encumberedAfterAddend' && rule.value === 4
+    ? { ...rule, path: 'inventory.bulk.maxAddend' } : cognitiveTrainedSkill(ALL_SKILLS)(rule));
+
+/**
  * Serene Mutagen: the bonus "improves to +2 (+3) when you attempt Will saves against mental effects". Foundry writes it as an
  * AdjustModifier (upgrade) on the bonus; the effect library applies FlatModifiers only, so it becomes a second, higher item bonus to
  * Will held by the same predicate (like the Sanguine Mutagen save bonus): item bonuses do not stack, the higher one counts.
@@ -1066,8 +1091,15 @@ const EFFECT_RULE_FIXES: Record<string, EffectRuleFix> = {
     'Follow The Expert': followTheExpert,
     'Theatrical Mutagen (Lesser)': untrainedProficiencyPerSkill,
     'Theatrical Mutagen (Moderate)': untrainedProficiencyPerSkill,
+    'Theatrical Mutagen (Greater)': untrainedProficiencyPerSkill,
+    'Theatrical Mutagen (Major)': untrainedProficiencyPerSkill,
     'Serene Mutagen (Lesser)': sereneMentalUpgrade,
     'Serene Mutagen (Moderate)': sereneMentalUpgrade,
+    'Serene Mutagen (Greater)': sereneMentalUpgrade,
+    'Cognitive Mutagen (Greater)': cognitiveTrainedSkill(INT_SKILLS),
+    'Cognitive Mutagen (Major)': cognitiveMajorRules,
+    // Specializzazione di artigli e fauci: Foundry la scrive su `{item|id}-damage`, che la scheda non legge. La calcola getWeaponDamageParts (pf2e-math.ts)
+    'Bestial Mutagen (Major)': rule => (rule.selector === '{item|id}-damage' ? [] : rule),
     'Soothing Tonic': soothingTonicVariants,
     // Musical Accompaniment (Remaster): the -4 to Stealth is a circumstance penalty; Foundry writes it as status
     'Musical Accompaniment': rule => (rule.key === 'FlatModifier' && rule.selector === 'stealth' && rule.type === 'status' && rule.value === -4 ? { ...rule, type: 'circumstance' } : rule),
@@ -1502,6 +1534,11 @@ export function fixKnownEffectRules<R extends Record<string, unknown>>(name: str
 // key = feat slug, value = Foundry formula (rule `value`) -> corrected formula. Idempotent.
 
 const FEAT_RULE_VALUE_FIXES: Record<string, Record<string, string>> = {
+    // «+1 item bonus to AC … increases to +2 at 5th level»: Foundry writes the FlatModifier's number as an actor flag, which the sheet
+    // does not read (no bonus at all); the flag's own formula, the one of Scales of Steel, goes on the rule
+    'scaly-hide': {
+        '@actor.flags.system.scalyHideBonus': 'ternary(gte(@actor.level,5),2,1)',
+    },
     'operatic-adventurer': {
         'match(when(gte(@actor.level, 1), 3), when(gte(@actor.level, 15), 4))':
             'match(when(gte(@actor.level, 15), 4), when(gte(@actor.level, 1), 3))',
@@ -1542,6 +1579,14 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
         const { preselectCoices, ...rest } = rule as FeatRuleShape & { preselectCoices?: Record<string, string> };
         return rule.key === 'GrantItem' && preselectCoices ? { ...rest, preselectChoices: preselectCoices } as FeatRuleShape : rule;
     },
+    /**
+     * «+2 item bonus to AC … cumulative with armor potency runes, mage armor, and bracers of armor»: Foundry also writes the sum as an
+     * AdjustModifier (+2 on the Bands of Force, explorer's clothing and mage armor bonuses). The app adds the scales to those itself
+     * (acItemBonus.ts): with the rule kept, the Bands counted the scales a second time.
+     */
+    'scales-of-the-dragon': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
+    /** Scaly Hide: the same three AdjustModifier rules, the same double count */
+    'scaly-hide': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
     /** Swamp Gas Form: «You also gain weakness to fire equal to your level». Foundry writes the weakness with the type "type" (a placeholder) */
     'swamp-gas-form': rule => (rule.key === 'Weakness' && rule.type === 'type' ? { ...rule, type: 'fire' } : rule),
     /**

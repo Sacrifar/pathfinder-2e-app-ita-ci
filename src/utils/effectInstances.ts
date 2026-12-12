@@ -12,7 +12,12 @@ import { getEffectById, type EffectChoice, type EffectDef, type EffectRule } fro
 import { getFeatById } from '../data/pf2e-loader';
 import { getActiveFeats } from './featSlotUsage';
 import { REMINDER_ONLY_CONDITIONS, conditionSlugOfUuid } from './reminderConditions';
-import { withoutSuppressedDrawbacks } from './mutagenRules';
+import { withMutantInnervation, withoutSuppressedDrawbacks } from './mutagenRules';
+
+/** The Bulk limit changes an effect makes (Cognitive Mutagen's drawback), read by `getBulkLimitAddends` (equipmentRules.ts) */
+export function isBulkLimitRule(rule: { key?: unknown; path?: unknown }): boolean {
+    return rule.key === 'ActiveEffectLike' && (rule.path === 'inventory.bulk.encumberedAfterAddend' || rule.path === 'inventory.bulk.maxAddend');
+}
 
 /**
  * A roll option the effect sets just by being on (`core-cannon`: Core Cannon's cannon form, which the feat's Strike waits for): no toggle, no predicate,
@@ -27,9 +32,9 @@ export function isPlainRollOption(rule: EffectRule): boolean {
 
 /**
  * Rule keys of an effect that the sheet applies; every other rule of a library entry is ignored (entries are chosen so none matters).
- * `TempHP` is read once, when the effect is switched on (effectActivation.ts), not by the recalculation.
+ * `TempHP` is read once, when the effect is switched on (effectActivation.ts), not by the recalculation; so is `LoseHitPoints`.
  */
-export const EFFECT_RULE_KEYS: ReadonlySet<string> = new Set(['Resistance', 'Weakness', 'Immunity', 'FastHealing', 'FlatModifier', 'BaseSpeed', 'Sense', 'TempHP']);
+export const EFFECT_RULE_KEYS: ReadonlySet<string> = new Set(['Resistance', 'Weakness', 'Immunity', 'FastHealing', 'FlatModifier', 'BaseSpeed', 'Sense', 'TempHP', 'LoseHitPoints', 'DexterityModifierCap']);
 
 /**
  * Extra rule keys applied only for the hand-written catalog entries of the allies' buffs that declare `extraRuleKeys` (`EffectDef.allyExtraRules`):
@@ -44,6 +49,10 @@ export const LIBRARY_EXTRA_RULE_KEYS: Record<string, ReadonlySet<string>> = {
     'Effect: Kishin Rage': new Set(['DamageDice']),
     // An unarmed attack of its own, with the striking runes of the level
     'Invoke Offense': new Set(['Strike', 'ItemAlteration']),
+    // «Whenever you score a hit with a melee weapon, add 1d4/1d6/2d6 damage of the attuned energy type» (the Lesser one is a flat bonus)
+    'Energy Mutagen (Moderate)': new Set(['DamageDice']),
+    'Energy Mutagen (Greater)': new Set(['DamageDice']),
+    'Energy Mutagen (Major)': new Set(['DamageDice']),
     // «Your Strikes gain the benefits of a ghost touch property rune»; the toggle «Strikes deal spirit damage» and the damage type it gives (errataSystem)
     'One with the Spirits': new Set(['AdjustStrike', 'RollOption', 'ItemAlteration']),
 };
@@ -265,7 +274,7 @@ export function instantiateEffect(effect: ActiveEffect, character?: Character): 
     if (!def) return undefined;
     const choices = effect.choices ?? {};
     const { level: itemLevel, active } = effectLevelOnSheet(def, effect, character);
-    const rules = !active ? [] : withoutSuppressedDrawbacks(effectRulesOf(def, itemLevel, choices), def, effect, character);
+    const rules = !active ? [] : withMutantInnervation(withoutSuppressedDrawbacks(effectRulesOf(def, itemLevel, choices), def, effect, character), def, character);
     return { def, rules, selections: { ...choices }, itemLevel };
 }
 
@@ -293,6 +302,8 @@ export function effectRulesOf(def: EffectDef, itemLevel: number, choices: Record
         .filter(rule => EFFECT_RULE_KEYS.has(String(rule.key)) || rule.key === 'AdjustDegreeOfSuccess' || rule.key === 'RollTwice' || isAcBonusSuppression(rule) || isPlainRollOption(rule) || isConditionGrant(rule)
             // A size the effect gives (Enlarge: Large / Huge): read by getCharacterSize and getCharacterReach (size and reach), like the size rules of a feat
             || rule.key === 'CreatureSize'
+            // The Bulk limits an effect changes (Cognitive Mutagen): read by getBulkLimitAddends
+            || isBulkLimitRule(rule)
             || (!!def.allyExtraRules && ALLY_EXTRA_RULE_KEYS.has(String(rule.key)))
             || !!LIBRARY_EXTRA_RULE_KEYS[def.name]?.has(String(rule.key)))
         .map(rule => ({

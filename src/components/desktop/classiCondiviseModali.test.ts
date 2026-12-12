@@ -155,7 +155,7 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
     // Quanti selettori fuori contenitore c'erano il giorno della guardia: il tetto si può solo abbassare.
     // Una regola nuova parte dal contenitore: `:where(.x-modal-content) .classe`.
     const CEILING: Record<string, number> = Object.fromEntries(Object.entries({
-        alchemist: 138, animist: 83, barbarian: 70, 'beast-lord': 22, champion: 56, cleric: 33, commander: 47,
+        alchemist: 136,animist: 83, barbarian: 70, 'beast-lord': 22, champion: 56, cleric: 33, commander: 47,
         'crafting-formula': 22, druid: 52, exemplar: 76, fighter: 32, guardian: 40, gunslinger: 19, inventor: 48,
         investigator: 57, kineticist: 7, 'language-picker': 24, magus: 83, monk: 81, necromancer: 13, oracle: 66,
         psychic: 59, ranger: 32, rest: 23, rogue: 46, runesmith: 23, sorcerer: 47, summoner: 46, swashbuckler: 31,

@@ -23,6 +23,12 @@ export function useMutagenAction(character: Character, onCharacterUpdate: (chara
             const dc = ` ${control.params?.dc}`;
             rollDice(`${control.params?.n}d6 acid`, `${t('effects.mutagenRegurgitateRoll')}${dc}`, { element: 'acid', labelParts: [{ k: 'effects.mutagenRegurgitateRoll' }, { s: dc }] });
         }
+        // Cono del Mutageno Energetico: i dadi della fascia scelta, del tipo a cui è accordato
+        if (control && action.startsWith('cone-')) {
+            const dc = ` ${control.params?.dc}`;
+            const type = String(control.params?.type);
+            rollDice(`${control.params?.n}d6 ${type}`, `${t('effects.mutagenConeRoll')}${dc}`, { element: type, labelParts: [{ k: 'effects.mutagenConeRoll' }, { s: dc }] });
+        }
         // Bere il Mutageno Ardente: 2d4 da fuoco persistenti su di sé
         if (control && action === 'blazing' && checked) {
             rollDice('2d4 persistent fire', t('effects.mutagenBlazingRoll'), { element: 'fire', labelParts: [{ k: 'effects.mutagenBlazingRoll' }] });

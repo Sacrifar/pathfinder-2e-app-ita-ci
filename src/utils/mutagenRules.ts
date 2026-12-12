@@ -11,8 +11,8 @@ import type { ActiveEffect, Character } from '../types/character';
 import { getEffectById, type EffectDef, type EffectRule } from '../data/effectLibrary';
 import { getAlchemistResearchField } from './alchemistResearchField';
 import { classViewOf } from './classFeatureOf';
-import { isMutagenPerfect } from './alchemistMutagens';
-import { hasBlazingMutagen, hasExtendElixir } from './alchemistSimpleFeats';
+import { hasMutantPhysiqueAvailable, isMutagenPerfect } from './alchemistMutagens';
+import { hasBlazingMutagen, hasExtendElixir, hasMutantInnervation } from './alchemistSimpleFeats';
 import type { OptionalRollModifier } from './situationalEffects';
 import { PHYSICAL_MUTAGEN_TOGGLES, hasMutagenCard, type PhysicalMutagen } from './alchemistPhysicalMutagens';
 
@@ -22,6 +22,8 @@ function isDrawbackRule(rule: EffectRule): boolean {
     if (rule.key === 'Weakness') return true;
     if (rule.key === 'FlatModifier') return typeof rule.value === 'number' ? rule.value < 0 : typeof rule.value === 'string' && rule.value.trim().startsWith('-');
     if (rule.key === 'AdjustDegreeOfSuccess') return Object.values((rule.adjustment ?? {}) as Record<string, unknown>).includes('one-degree-worse');
+    if (rule.key === 'ActiveEffectLike') return rule.mode === 'subtract';
+    if (rule.key === 'LoseHitPoints') return true;
     return rule.key === 'RollOption' && String(rule.option).includes('penalty');
 }
 
@@ -34,6 +36,25 @@ export function withoutSuppressedDrawbacks(rules: EffectRule[], def: EffectDef, 
     if (!character || !isMutagenEffect(def)) return rules;
     const suppressed = !!character.mutagenVials?.[effect.id] || (!effect.fromAlly && isMutagenPerfect(character));
     return suppressed ? rules.filter(rule => !isDrawbackRule(rule)) : rules;
+}
+
+const INNERVATION_SKILLS = ['deception', 'diplomacy', 'intimidation', 'medicine', 'nature', 'performance', 'religion', 'survival'];
+
+/** I mutageni di Innervazione Mutante e la riga della carta col beneficio in più */
+const INNERVATION_NOTES: ReadonlyArray<[string, string]> = [
+    ['Cognitive Mutagen', 'effects.innervationCognitive'],
+    ['Serene Mutagen', 'effects.innervationSerene'],
+    ['Silvertongue Mutagen', 'effects.innervationSilvertongue'],
+];
+
+/**
+ * Mutant Innervation (14°), Cognitive Mutagen: «You also gain the mutagen's item bonus to Deception, Diplomacy, Intimidation, Medicine,
+ * Nature, Performance, Religion, and Survival checks.» Il valore è quello del bonus di oggetto del grado bevuto (la regola con Arcano).
+ */
+export function withMutantInnervation(rules: EffectRule[], def: EffectDef, character?: Character): EffectRule[] {
+    if (!character || !def.name.startsWith('Cognitive Mutagen') || !hasMutantInnervation(character)) return rules;
+    const bonus = rules.find(r => r.key === 'FlatModifier' && r.type === 'item' && Array.isArray(r.selector) && r.selector.includes('arcana'));
+    return bonus ? [...rules, { ...bonus, selector: INNERVATION_SKILLS }] : rules;
 }
 
 /** La chiave di un mutageno acceso: l'id della carta, o `physical:<mutageno>` per un interruttore del modale */
@@ -115,6 +136,9 @@ export function mutagenNoteKeys(character: Character, effect: Pick<ActiveEffect,
     const keys: string[] = [];
     if (!effect.fromAlly && isMutagenPerfect(character)) keys.push('effects.mutagenPerfect');
     if (mutagenDurationFactor(character, effect) === 2) keys.push('effects.mutagenExtended');
+    // Mutant Physique + Quicksilver: a Step of 10 feet and squeezing, no number on the sheet (the other two mutagens are applied by their rules and Strikes)
+    if (def.name.startsWith('Quicksilver Mutagen') && hasMutantPhysiqueAvailable(character)) keys.push('alchemist.mutantPhysique.quicksilver');
+    if (hasMutantInnervation(character)) keys.push(...INNERVATION_NOTES.filter(([name]) => def.name.startsWith(name)).map(([, key]) => key));
     const count = activeMutagenCount(character);
     // Greater Field Discovery del mutagenista (13°): due mutageni insieme, con benefici e svantaggi di entrambi
     if (isMutagenist(character, 13)) {

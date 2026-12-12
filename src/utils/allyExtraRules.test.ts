@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getEffectLibrary, type EffectDef, type EffectRule } from '../data/effectLibrary';
-import { effectRulesOf, EFFECT_RULE_KEYS, instantiateEffect, isAcBonusSuppression, isConditionGrant, isPlainRollOption } from './effectInstances';
+import { effectRulesOf, EFFECT_RULE_KEYS, instantiateEffect, isAcBonusSuppression, isBulkLimitRule, isConditionGrant, isPlainRollOption } from './effectInstances';
 import { isValidAllyRules } from './allyOffers';
 import { loadContentTranslations } from '../data/i18n';
 
@@ -24,7 +24,9 @@ const legacyKeep = (rule: EffectRule): boolean =>
     || isConditionGrant(rule)
     // Lotto H4 (L14), Enlarge: le due regole `CreatureSize` (Grande, Enorme) passano: la taglia e la portata di un effetto sono lette da getCharacterSize / getCharacterReach
     // («You grow to size Large … Your reach increases by 5 feet»); voluto, in `effectRulesOf` (effectInstances.ts)
-    || rule.key === 'CreatureSize';
+    || rule.key === 'CreatureSize'
+    // Mutageno Cognitivo: lo svantaggio all'Ingombro (le due `ActiveEffectLike` sui limiti) passa, ed è letto solo da getBulkLimitAddends; nessun'altra voce le ha
+    || isBulkLimitRule(rule);
 
 describe('effectRulesOf: regole che passano dalla pipeline', () => {
     it('senza il flag MultipleAttackPenalty e DamageDice sono scartate (come prima)', () => {
@@ -66,8 +68,9 @@ describe('non regressione: gli effetti di libreria danno gli stessi numeri di pr
             const instance = instantiateEffect({ id: `i-${d.id}`, effectId: d.id, rank: d.level });
             expect(instance, d.name).toBeDefined();
             // Le eccezioni per nome (LIBRARY_EXTRA_RULE_KEYS, effectInstances.ts): i dadi di Kishin Rage (lotto I1: «your horns deal an additional 1d4 electricity
-            // damage»), il Colpo e le rune di Invoke Offense; di One with the Spirits la runa Tocco Spettrale, l'interruttore e il tipo di danno
-            const keepsStrikeDice = /Kishin Rage$/.test(d.name);
+            // damage»), il Colpo e le rune di Invoke Offense; di One with the Spirits la runa Tocco Spettrale, l'interruttore e il tipo di danno; i dadi
+            // del Mutageno Energetico dal Moderato in su («add 1d4 damage of the attuned energy type»)
+            const keepsStrikeDice = /Kishin Rage$|^Energy Mutagen \((Moderate|Greater|Major)\)$/.test(d.name);
             const keepsOwn = (r: EffectRule) => (d.name === 'Invoke Offense' && (r.key === 'Strike' || r.key === 'ItemAlteration')) || (d.name === 'One with the Spirits' && ['AdjustStrike', 'RollOption', 'ItemAlteration'].includes(String(r.key)));
             // The rules on a picked weapon (`{item|flags…}-damage`) never reach the general readers: weaponChoiceEffects.ts reads them per Strike
             const onPickedWeapon = (r: EffectRule) => /\{item\|flags\.[\w.-]+\}-(?:damage|attack|attack-roll)"/.test(JSON.stringify(r.selector ?? ''));

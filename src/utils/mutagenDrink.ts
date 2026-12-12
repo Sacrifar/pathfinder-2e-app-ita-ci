@@ -1,6 +1,6 @@
 /**
- * Cosa succede nel momento in cui si beve un mutageno, da qualunque via: libreria degli effetti, interruttori del modale
- * dell'Alchimista, dono del GM.
+ * Cosa succede nel momento in cui si beve un mutageno, da qualunque via: libreria degli effetti e interruttori del modale
+ * dell'Alchimista. Il GM non può donare un mutageno (nessuna voce è «subìta», sessionGift.ts li ignora).
  *
  * Privilegio Mutagenista (Player Core 2): «When you use a mutagen, you gain a number of temporary Hit Points equal to your
  * Intelligence modifier (minimum 0) plus half your level. These temporary Hit Points last for 1 minute or until the mutagen's

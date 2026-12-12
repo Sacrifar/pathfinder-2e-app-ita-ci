@@ -766,7 +766,7 @@ const ROGUE_RACKETS: ClassSpecialization[] = [
         nameIt: 'Canaglia',
         className: 'Rogue',
         description: 'When you successfully Feint, the target is off-guard against your melee attacks until the end of your next turn (all melee attacks on a critical success). If you Feint with an agile or finesse melee weapon you can Step as a free action. Trained in Deception and Diplomacy; Charisma can be your key attribute.',
-        descriptionIt: 'Quando riesci a Fintare, il bersaglio è Impreparato contro i tuoi attacchi in mischia fino alla fine del tuo prossimo turno (tutti gli attacchi in mischia con un successo critico). Se Finti con un\'arma da mischia agile o a finezza puoi fare un Passo come azione gratuita. Sei addestrato in Inganno e Diplomazia; il Carisma può essere la tua caratteristica chiave.',
+        descriptionIt: 'Quando riesci a Fintare, il bersaglio è Impreparato contro i tuoi attacchi in mischia fino alla fine del tuo prossimo turno (tutti gli attacchi in mischia con un successo critico). Se Finti con un\'arma da mischia agile o accurata puoi fare un Passo come azione gratuita. Sei addestrato in Inganno e Diplomazia; il Carisma può essere la tua caratteristica chiave.',
         source: 'Player Core',
     },
     {
@@ -784,7 +784,7 @@ const ROGUE_RACKETS: ClassSpecialization[] = [
         nameIt: 'Ladro',
         className: 'Rogue',
         description: 'When you make a melee Strike with a finesse weapon or finesse unarmed attack, you can add your Dexterity modifier to damage instead of Strength. Trained in Thievery.',
-        descriptionIt: 'Quando effettui un Colpo in mischia con un\'arma a finezza o un attacco senz\'armi a finezza, puoi aggiungere il tuo modificatore di Destrezza ai danni al posto di quello di Forza. Sei addestrato in Furto.',
+        descriptionIt: 'Quando effettui un Colpo in mischia con un\'arma accurata o un attacco senz\'armi accurato, puoi aggiungere il tuo modificatore di Destrezza ai danni al posto di quello di Forza. Sei addestrato in Furto.',
         source: 'Player Core',
     },
 ];

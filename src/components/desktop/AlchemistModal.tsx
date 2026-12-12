@@ -50,9 +50,6 @@ import {
     getElixirInfo,
 } from '../../utils/alchemistElixirs';
 import {
-    getMutagenInfo,
-} from '../../utils/alchemistMutagens';
-import {
     getPoisonInfo,
 } from '../../utils/alchemistPoisons';
 import {
@@ -129,11 +126,6 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
         return getElixirInfo(character);
     }, [character]);
 
-    // Get mutagen info
-    const mutagenInfo = useMemo(() => {
-        return getMutagenInfo(character);
-    }, [character]);
-
     // Get poison info
     const poisonInfo = useMemo(() => {
         return getPoisonInfo(character);
@@ -159,7 +151,6 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
         const keys: Record<string, string> = {
             Instantaneous: 'alchemist.instantaneous', '1 minute': 'alchemist.minute',
             '1 hour': 'alchemist.hour', 'Until next daily preparations': 'alchemist.untilPreparations',
-            'By mutagen': 'alchemist.durationByMutagen',
         };
         if (keys[duration]) return t(keys[duration]);
         const rounds = duration.match(/^(\d+) rounds remaining$/);
@@ -249,7 +240,6 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                         onClick={() => setActiveTab('mutagens')}
                     >
                         <Icon name="mutagen" /> {t('alchemist.mutagens')}
-                        <span className="badge">({mutagenInfo.availableMutagens.length})</span>
                     </button>
                     <button
                         className={`alchemist-tab ${activeTab === 'poisons' ? 'active' : ''}`}
@@ -699,20 +689,13 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                             <div className="mutagens-header">
                                 <h3><Icon name="mutagen" /> {t('alchemist.mutagens')}</h3>
                                 <div className="mutagens-stats">
-                                    <span>{t('alchemist.itemBonus')} +{mutagenInfo.itemBonus}</span>
-                                    <span>{t('alchemist.duration')} {durationLabel(mutagenInfo.duration)}</span>
+                                    <span>{t('alchemist.duration')} {t('alchemist.durationByMutagen')}</span>
                                 </div>
                             </div>
 
-                            {/* I mutageni con bonus/malus alle caratteristiche (Forza/Intelligenza/...) sono legacy: nel Remaster i mutageni sono oggetti con bonus di oggetto, gestiti dai toggle della Panoramica. */}
+                            {/* I mutageni con bonus/malus alle caratteristiche (Forza/Intelligenza/...) sono legacy: nel Remaster i mutageni sono oggetti con bonus di oggetto. */}
                             <div className="research-field-info">
                                 <p>{t('alchemist.mutagensRemasterNote')}</p>
-                                {mutagenInfo.hasRevivifyingMutagen && (
-                                    <div className="mutagen-feat">
-                                        <span className="feat-badge">{fn('Revivifying Mutagen')}</span>
-                                        <p>{t('alchemist.endMutagenEarly')}</p>
-                                    </div>
-                                )}
                             </div>
                         </div>
                     </div>

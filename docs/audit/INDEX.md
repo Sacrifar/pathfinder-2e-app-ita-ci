@@ -6,7 +6,7 @@ Generato da `node scripts/audit-class.mjs --index`. I report per voce stanno in 
 
 | Classe/archetipo | Voci | Verificate | A | B | C | D | P | Report |
 |---|---|---|---|---|---|---|---|---|
-| alchemist | 131 | 130 | 15 | 74 | 31 | 0 | 11 | [alchemist.md](alchemist.md) |
+| alchemist | 131 | 130 | 22 | 67 | 25 | 0 | 17 | [alchemist.md](alchemist.md) |
 | animist | 69 | 69 | 19 | 22 | 24 | 0 | 4 | [animist.md](animist.md) |
 | archetype-acrobat | 10 | 10 | 2 | 6 | 0 | 0 | 2 | [archetype-acrobat.md](archetype-acrobat.md) |
 | archetype-alchemist | 6 | 6 | 0 | 0 | 1 | 1 | 4 | [archetype-alchemist.md](archetype-alchemist.md) |

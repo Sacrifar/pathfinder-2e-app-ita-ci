@@ -94,7 +94,9 @@ describe('Monk stances through Martial Artist (and Monk)', () => {
         expect(getAC(setStrikeStance(crane, 'stance:crane-stance', true), noPenalties)).toBe(off + 1);
         expect(getStanceAcEffects(crane)).toEqual({ circumstance: 0, item: 0, status: 0, dexCap: undefined });
 
-        const mountain = withStance('Mountain Stance');
+        // La postura si usa senza armatura: la fixture indossa un cuoio (+1), che qui si toglie dalla CA
+        const armored = withStance('Mountain Stance');
+        const mountain = { ...armored, armorClass: { ...armored.armorClass, acBonus: 0 } };
         const dex = Math.floor((mountain.abilityScores.dex - 10) / 2);
         const on = getAC(setStrikeStance(mountain, 'stance:mountain-stance', true), noPenalties);
         expect(on).toBe(getAC(mountain, noPenalties) + 4 - Math.max(0, dex));

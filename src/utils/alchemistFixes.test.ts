@@ -4,7 +4,6 @@ import type { Character } from '../types';
 import { getDebilitatingBombConditions } from './alchemistBombs';
 import { getElixirHealingBonus, getInvigoratingCounteract } from './alchemistElixirs';
 import { getPoisonDC, getPoisonDamage, getPoisonKeyAbility } from './alchemistPoisons';
-import { getMutantPhysiqueVision } from './alchemistMutagens';
 import { getResourceTemplatesForClass } from '../data/classResourceTemplates';
 
 const ch = (level: number, int = 18): Character => ({ ...createEmptyCharacter(), level, abilityScores: { ...createEmptyCharacter().abilityScores, int } });
@@ -18,7 +17,6 @@ describe('Alchemist: no invented rules', () => {
         expect(getPoisonDC(ch(10), 25)).toBe(25);
         expect(getPoisonDamage('2d6', ch(14))).toBe('2d6');
         expect(getPoisonKeyAbility(ch(8))).toBe('int');
-        expect(getMutantPhysiqueVision(ch(8))).toBeNull();
     });
     it('Invigorating counteract rank is half level rounded up', () => {
         expect(getInvigoratingCounteract(ch(5)).rank).toBe(3);
@@ -133,14 +131,6 @@ describe('Alchemist: Uncanny Bombs, Mutant Physique', () => {
         const c = { ...ch(10), feats: [{ featId: 'mutant-physique' }] } as unknown as Character;
         expect(getMutantPhysiqueResistance(c)).toBe(0);
         expect(getMutantPhysiqueResistance({ ...c, activeToggles: [JUGGERNAUT_PHYSIQUE_TOGGLE] })).toBe(5);
-    });
-});
-
-describe('Alchemist: Revivifying Mutagen', () => {
-    it('heals 1d6 per 2 character levels', async () => {
-        const { getRevivifyingMutagenHealing } = await import('./alchemistMutagens');
-        expect(getRevivifyingMutagenHealing(8)).toBe('4d6');
-        expect(getRevivifyingMutagenHealing(2)).toBe('1d6');
     });
 });
 

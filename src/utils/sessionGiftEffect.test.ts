@@ -29,6 +29,17 @@ describe('gift con effetto (effetti subiti applicati dal GM)', () => {
         expect(reloaded.activeEffects).toHaveLength(1);
     });
 
+    it('un mutageno non si può donare: nessuna voce è «subìta», quindi la bevuta passa solo da scheda e modale', () => {
+        const mutagens = getEffectLibrary().filter(d => /\bMutagen\b/.test(d.name));
+        expect(mutagens.length).toBeGreaterThan(30);
+        // Se un giorno un mutageno diventa donabile, sessionGift.ts deve accenderlo con drinkMutagen (PF temporanei del Mutagenista)
+        expect(mutagens.filter(d => d.received).map(d => d.name)).toEqual([]);
+        const gift = effectGift({ effectId: mutagens[0].id });
+        expect(sessionGiftKind(gift)).toBe('ignored');
+        const before = createEmptyCharacter();
+        expect(applyGiftToCharacter(before, gift, 'unused', receivedAt)).toBe(before);
+    });
+
     it('se il giocatore ha tolto l\'effetto, una riconsegna dello stesso regalo non lo rimette', () => {
         const once = applyGiftToCharacter(createEmptyCharacter(), effectGift(), 'unused', receivedAt);
         const removed = { ...once, activeEffects: [] };

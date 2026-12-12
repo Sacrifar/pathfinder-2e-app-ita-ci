@@ -827,7 +827,6 @@
 /* Feat badges for special abilities */
 .bomb-feat,
 .elixir-feat,
-.mutagen-feat,
 .poison-feat {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--desktop-border);
@@ -849,7 +848,6 @@
 
 .bomb-feat p,
 .elixir-feat p,
-.mutagen-feat p,
 .poison-feat p {
     margin: 0;
     font-size: 13px;

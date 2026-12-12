@@ -362,6 +362,8 @@ export interface LoadedWeapon extends LocalizedContentFields {
     ruleExtraDamage?: Array<{ amount: string; damageType: string }>;
     /** Extra WEAPON damage dice the loaded ammunition gives this Strike (Magnetic Shot: 2 / 3 / 4): more dice of the weapon's own die, on top of the striking rune's. Set only on the Strike's copy (loadedAmmo.ts), read by getWeaponDamageParts */
     ammoExtraDice?: number;
+    /** The Strike comes with weapon specialization, greater when the character already has it (major Bestial Mutagen's claw and jaws); read by getWeaponDamageParts */
+    grantsWeaponSpecialization?: boolean;
     /** Attack / damage bonuses and penalties of the active effects on THIS weapon (weaponChoiceEffects.ts): they stack with the sheet's buffs by type. Set only on the Strike's copy (getEquippedStrikeItems) */
     effectBuffs?: Buff[];
     /** An active effect on THIS weapon grants its critical specialization (Celestial Armaments). Set only on the Strike's copy, like `effectBuffs` */

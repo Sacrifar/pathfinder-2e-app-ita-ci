@@ -44,7 +44,8 @@ describe('effect library', () => {
         const lib = getEffectLibrary();
         expect(lib.length).toBeGreaterThanOrEqual(60);
         // 500: la libreria è cresciuta di 24 voci con gli effetti di fortuna e sfortuna (379 -> 403) e di 47 con gli effetti sull'arma scelta
-        expect(lib.length).toBeLessThanOrEqual(500);
+        // 600: i 16 gradi di Cognitivo, Argento Vivo, Bestiale e Cuore di Drake hanno portato la libreria a 504 voci
+        expect(lib.length).toBeLessThanOrEqual(600);
         expect(new Set(lib.map(e => e.id)).size).toBe(lib.length);
     });
 
@@ -705,8 +706,8 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         }
     });
 
-    it('Energetico (Moderato) resta fuori (DamageDice non applicabili dalla libreria); Lingua d\'Argento e gli altri effetti con regola di grado (L-K16-3b-2) ci sono', () => {
-        expect(getEffectByName('Energy Mutagen (Moderate)')).toBeUndefined();
+    it('Energetico (Moderato) porta i suoi dadi; Lingua d\'Argento e gli altri effetti con regola di grado (L-K16-3b-2) ci sono', () => {
+        expect(getEffectByName('Energy Mutagen (Moderate)')!.rules.some(r => r.key === 'DamageDice')).toBe(true);
         for (const name of ['Silvertongue Mutagen (Lesser)', 'Silvertongue Mutagen (Moderate)', 'Silvertongue Mutagen (Greater)', 'Silvertongue Mutagen (Major)', 'Orchestral Brooch', 'Discord Fulu', 'Reckless Abandon (Goblin)', 'Tempt Fate']) {
             const def = getEffectByName(name);
             expect(def, name).toBeDefined();
@@ -721,6 +722,9 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
             'Serene Mutagen (Lesser)': 'Mutageno Sereno (Inferiore)', 'Serene Mutagen (Moderate)': 'Mutageno Sereno (Moderato)',
             'Theatrical Mutagen (Lesser)': 'Mutageno Teatrale (Inferiore)', 'Theatrical Mutagen (Moderate)': 'Mutageno Teatrale (Moderato)',
             'Energy Mutagen (Lesser)': 'Mutageno Energetico (Inferiore)',
+            'Juggernaut Mutagen (Major)': 'Mutageno Juggernaut (Maggiore)','Sanguine Mutagen (Greater)': 'Mutageno Sanguigno (Superiore)',
+            'Serene Mutagen (Major)': 'Mutageno Sereno (Maggiore)', 'Theatrical Mutagen (Greater)': 'Mutageno Teatrale (Superiore)',
+            'Energy Mutagen (Moderate)': 'Mutageno Energetico (Moderato)', 'Energy Mutagen (Major)': 'Mutageno Energetico (Maggiore)',
             'Soothing Tonic': 'Tonico Lenitivo',
             'Silvertongue Mutagen (Lesser)': "Mutageno Lingua d'Argento (Inferiore)", 'Silvertongue Mutagen (Major)': "Mutageno Lingua d'Argento (Maggiore)",
             'Orchestral Brooch': 'Spilla Orchestrale', 'Discord Fulu': 'Fulu della Discordia',
