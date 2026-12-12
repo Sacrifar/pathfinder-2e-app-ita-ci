@@ -1,0 +1,647 @@
+{
+ "Advanced Alchemy": {
+  "status": "P",
+  "priority": "H",
+  "note": "slot 4+Int (+Efficient Alchemy); tab oggetti giornalieri del modale con selettore dal formulario (solo formule note, livello <= personaggio, alchemico consumabile; test) e nomi leggibili; il CraftingPanel applica per l'Alchimista gli stessi controlli di idoneita' e il tetto slot"
+ },
+ "Alchemy": {
+  "status": "P",
+  "priority": "H",
+  "note": "Alchemical Crafting gia' concesso come feat di classe; Quick Alchemy, Advanced Alchemy e Versatile Vials sono UI nel modale; il Formulario vuoto si aggiunge all'inventario con un pulsante esplicito (mai in automatico, test)"
+ },
+ "Bomber": {
+  "status": "C",
+  "priority": "M",
+  "note": "scelta campo via classSpecializationId; benefici (splash solo sul bersaglio, vial a freddo/elettricita'/fuoco) solo testo nel modale; ItemAlteration/RollOption non letti"
+ },
+ "Chirurgeon": {
+  "status": "C",
+  "priority": "M",
+  "note": "scelta campo; Crafting al posto di Medicina e vial curative solo testo; chirurgeonUseCraftingForMedicine e' codice morto (nessun chiamante)"
+ },
+ "Formula Book": {
+  "status": "P",
+  "priority": "M",
+  "note": "formule gestite a mano in CraftingPanel (character.formulas); il modale mostra il numero di formule nel formulario e il tetto di classe (2 + 2 per livello, test); nessun blocco ne' concessione automatica"
+ },
+ "Infused Reagents": {
+  "status": "B",
+  "priority": "L",
+  "note": "non e' una class feature Remaster del Player Core (e' legacy): rimossa la risorsa inventata 'Reagenti Infusi'; sostituita da 'Fiale Versatili' (2+Int)"
+ },
+ "Mutagenist": {
+  "status": "P",
+  "priority": "M",
+  "note": "scelta campo; bevendo un mutageno i PF temporanei (Int minimo 0 + meta' livello) con l'attesa di 1 minuto, e la fiala di campo che toglie lo svantaggio per 1 minuto spendendo una Fiala Versatile (test); i PF scaduti li abbassa il giocatore"
+ },
+ "Quick Alchemy": {
+  "status": "P",
+  "priority": "M",
+  "note": "consumo fiale dal modale (pulsanti Alchimia Rapida); il pulsante 'Crea' spende 1 fiala (2 con Doppia Miscela) e mette l'oggetto in inventario con flag quickAlchemy (test); l'oggetto resta potente fino all'inizio del tuo prossimo turno (Player Core 2): lo scarto e' un pulsante manuale, nessun timer; Quick Vial (fiala solo-bomba, fino a fine turno) non modellata; con Doppia Miscela i due oggetti possono essere diversi (due creazioni da 1 fiala)"
+ },
+ "Research Field": {
+  "status": "P",
+  "priority": "M",
+  "note": "scelta salvata in classSpecializationId e letta da getAlchemistResearchField; GrantItem delle class feature non applicato; le 2 formule comuni di 1° livello del campo si scelgono nel modale (Overview, tetto 2, test); benefici di campo solo testo"
+ },
+ "Toxicologist": {
+  "status": "C",
+  "priority": "M",
+  "note": "scelta campo; attivare veleno a 1 azione, acido/veleno flessibile solo testo; getToxicologistPoisonResistance e' codice morto"
+ },
+ "Versatile Vials": {
+  "status": "P",
+  "priority": "M",
+  "note": "risorsa 'Fiale Versatili' (2+Int, dal pannello Risorse, ricarica al riposo giornaliero); nel modale pulsanti spendi 1/2 fiale (Alchimia Rapida/Doppia Miscela) e recupero 2 (3 dal liv. 9) ogni 10 min (test); la risorsa va aggiunta a mano dal pannello Risorse"
+ },
+ "Field Discovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta della scoperta non gestita; il modale mostra solo il testo per campo (GrantItem non applicato)"
+ },
+ "Field Discovery (Bomber)": {
+  "status": "B",
+  "priority": "M",
+  "note": "splash = Int (min 1) in getBombSplashDamage (solo visualizzazione modale); AdjustModifier non letto nei tiri"
+ },
+ "Field Discovery (Chirurgeon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "+temp HP pari a Int agli elisir curativi solo testo"
+ },
+ "Field Discovery (Mutagenist)": {
+  "status": "A",
+  "priority": "L",
+  "note": "pulsante sul mutageno acceso: ritira il TS su Tempra e lo chiude (test)"
+ },
+ "Field Discovery (Toxicologist)": {
+  "status": "A",
+  "priority": "-",
+  "note": "resistenza veleno = meta' livello applicata in recalculateResistances (test alchemistFixes)"
+ },
+ "Powerful Alchemy": {
+  "status": "C",
+  "priority": "M",
+  "note": "promemoria nel modale dal liv. 5 con il valore numerico della CD di classe (calculateClassDC, Int); la CD dell'oggetto infuso non e' tracciata (nessun modello di oggetto con CD)"
+ },
+ "Alchemical Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: gruppo bombe + semplici + senz'armi esperto a 7; applicato dal calcolo proficienza arma"
+ },
+ "Alchemical Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: maestro a 15 (bombe, semplici, senz'armi)"
+ },
+ "Perpetual Infusions": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Infusions (Bomber)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Infusions (Chirurgeon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Infusions (Mutagenist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Infusions (Toxicologist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Will Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: Volonta' esperto a 7"
+ },
+ "Alchemical Expertise": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD classe esperta a 9 (classProgressions, A); recupero 3 vial non tracciato (nessun contatore vial)"
+ },
+ "Double Brew": {
+  "status": "C",
+  "priority": "L",
+  "note": "batch 2 mostrato nel modale (getQuickAlchemyBatchSize), nessun consumo di vial ne' creazione reale"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: Percezione esperta a 9"
+ },
+ "Advanced Vials": {
+  "status": "B",
+  "priority": "H",
+  "note": "solo testo per campo (GrantItem non applicato)"
+ },
+ "Advanced Vials (Bomber)": {
+  "status": "B",
+  "priority": "L",
+  "note": "vial con materiale speciale: solo testo"
+ },
+ "Advanced Vials (Chirurgeon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Advanced Vials (Mutagenist)": {
+  "status": "A",
+  "priority": "M",
+  "note": "resistenza fisica = meta' livello finche' dura la fiala di campo (test)"
+ },
+ "Chemical Hardiness": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestro a 11 + successo→critico via saveDegreeUpgrades (test alchemistFixes)"
+ },
+ "Perpetual Potency": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Potency (Bomber)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Potency (Chirurgeon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Potency (Mutagenist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Potency (Toxicologist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Alchemist Armor Expertise (Level 13)": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: leggera/media/senza armatura esperto a 13"
+ },
+ "Greater Field Discovery": {
+  "status": "B",
+  "priority": "M",
+  "note": "solo testo per campo (GrantItem non applicato)"
+ },
+ "Greater Field Discovery (Bomber)": {
+  "status": "B",
+  "priority": "M",
+  "note": "splash 10/15 ft solo testo; il modale usa Expanded Splash per il raggio"
+ },
+ "Greater Field Discovery (Chirurgeon)": {
+  "status": "B",
+  "priority": "M",
+  "note": "massimo PF dall'elisir della vita non applicato (FlatModifier/DamageAlteration non letti)"
+ },
+ "Greater Field Discovery (Mutagenist)": {
+  "status": "P",
+  "priority": "L",
+  "note": "due mutageni insieme contano entrambi (libreria e modale, test); senza la scoperta le carte ricordano che il secondo tenta di controbilanciare il primo, con la scoperta il terzo fa perdere i benefici di uno (solo promemoria: si toglie a mano); fiala di campo sul mutageno scelto (un pulsante per mutageno)"
+ },
+ "Greater Field Discovery (Toxicologist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (veleno a ferita che si propaga)"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: armature leggere/medie esperto a 13; sezione Inventor irrilevante"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: weaponSpecialization.ts: Alchemist livello 13, +2/+3/+4 per rango; mostrato in damageBreakdown"
+ },
+ "Alchemical Alacrity": {
+  "status": "B",
+  "priority": "L",
+  "note": "batch 3 non implementato: getQuickAlchemyBatchSize non supera 2"
+ },
+ "Explosion Dodger": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi maestro a 15 + successo→critico via saveDegreeUpgrades (test alchemistFixes)"
+ },
+ "Abundant Vials": {
+  "status": "C",
+  "priority": "M",
+  "note": "promemoria nel modale dal liv. 17 (veloce permanente, solo Alchimia Rapida, una fiala); azione extra e fiala rapida non tracciate"
+ },
+ "Alchemical Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: CD classe maestra a 17"
+ },
+ "Perpetual Perfection": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Perfection (Bomber)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Perfection (Chirurgeon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Perfection (Mutagenist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Perpetual Perfection (Toxicologist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Alchemist Armor Mastery (Level 19)": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: leggera/media/senza armatura maestro a 19"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "verificato a mano: classProgressions: leggera/media/senza armatura maestro a 19"
+ },
+ "Alchemical Assessment": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Identificare alchemico a 1 azione)"
+ },
+ "Alchemical Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "rimosse le abilita' inventate: il modale mostra solo Costrutto (permanente, fuori limite) e il modificatore Int usato per Percezione/Acrobazia/Furtivita' del famiglio (test); creazione del compagno nella scheda non verificata"
+ },
+ "Blowgun Poisoner": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Far Lobber": {
+  "status": "C",
+  "priority": "M",
+  "note": "getBombRangeIncrement: 30 ft mostrato nel modale, corretto, ma non entra nel tiro/gittata dell'arma (AdjustStrike non letto)"
+ },
+ "Quick Bomber": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Soothing Vials": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; rimosso il bonus +2 PF inventato (getElixirHealingBonus = 0); vero effetto (nuovo TS Volonta' +1 item) non implementato"
+ },
+ "Clotting Elixirs": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Demolition Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; azione hazard 'Fire in the Hole' assente"
+ },
+ "Improvise Admixture": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; nessun contatore vial"
+ },
+ "Pernicious Poison": {
+  "status": "C",
+  "priority": "L",
+  "note": "flag nel modale (azione gratuita inventata: il talento infligge danno pari al livello del veleno), danno non calcolato"
+ },
+ "Revivifying Mutagen": {
+  "status": "P",
+  "priority": "M",
+  "note": "pulsante sul mutageno acceso: tira 1d6 ogni 2 livelli e lo chiude (test); i PF li aggiorna il giocatore"
+ },
+ "Smoke Bomb": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Calculated Splash": {
+  "status": "C",
+  "priority": "M",
+  "note": "splash = Int (min 0) al posto del normale in getBombSplashDamage (solo visualizzazione); non entra nei tiri"
+ },
+ "Chemical Purification": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Efficient Alchemy (Alchemist)": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato a mano: ActiveEffectLike su advancedAlchemy.maxSlots letto da getCraftingEntryValue (test craftingSlots: 6+Int); resta il bug base 4+Int di Advanced Alchemy; batch doppio in downtime non calcolato"
+ },
+ "Enduring Alchemy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Fermenting Liquors": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; nessuna azione/cura"
+ },
+ "Healing Bomb": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; nessun lancio/cura calcolato"
+ },
+ "Invigorating Elixir": {
+  "status": "C",
+  "priority": "L",
+  "note": "modale mostra ora la neutralizzazione (rango meta' livello arrotondato per eccesso, mod = CD classe-10); rimossa la regola inventata 'bere due elisir'; scelta condizione e controllo non implementati"
+ },
+ "Longshanks Slam": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Numbing Spice Exhalation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Regurgitate Mutagen": {
+  "status": "A",
+  "priority": "L",
+  "note": "pulsante sul mutageno acceso: tira l'acido (1d6 ogni 2 livelli) con la CD di classe per i Riflessi e lo chiude (test); resta un helper vecchio ad azione gratuita in alchemistMutagens, senza chiamanti nella scheda"
+ },
+ "Tenacious Toxins": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Artokus's Fire": {
+  "status": "A",
+  "priority": "-",
+  "note": "bombOwnDamage: pulsante del persistente del Fuoco dell'Alchimista con il 1d4 in piu', accanto a quello base della bomba; testato (bombOwnDamage, fixQaR3, r3K16)"
+ },
+ "Combine Elixirs": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Combustible Poison": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Debilitating Bomb": {
+  "status": "C",
+  "priority": "M",
+  "note": "elenco effetti corretto (abbagliato, assordato, impreparato, -5 ft Velocita'); CD classe del TS e applicazione non calcolati"
+ },
+ "Directional Bombs": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Fortified Elixirs": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Sticky Poison": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Alter Admixture": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Blazing Mutagen": {
+  "status": "P",
+  "priority": "L",
+  "note": "spunta sul mutageno acceso: 1d4 persistenti da fuoco sui Colpi in mischia e tiro dei 2d4 su di se' (test); il danno su di se' lo applica il giocatore"
+ },
+ "Glitter Crystals": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Improved Invigorating Elixir": {
+  "status": "C",
+  "priority": "L",
+  "note": "ChoiceSet (fisica/mentale) non salvato; solo flag nel modale"
+ },
+ "Mutant Physique": {
+  "status": "P",
+  "priority": "M",
+  "note": "tre toggle manuali nel modale (Mutageno Bestiale, Juggernaut, Argento Vivo) con scelta della qualita' (inferiore/moderato/superiore/maggiore, limitata dal livello): bonus di oggetto e malus -2 di ciascun mutageno come buff ricalcolati (Atletica e attacchi senz'armi, Riflessi/Acrobazia/Furtivita', Tempra, Volonta'/Percezione/iniziativa, Velocita'); con la feat: Intimidire, artiglio/fauci con dado maggiorato e deadly d10, resistenza fisica meta' livello, Passo/spazi stretti come testo (test; dati pf2e + Player Core 2). Non tracciati: PF temporanei e miglioramento gradi Tempra del Juggernaut, perdita PF e bonus agli attacchi Des dell'Argento Vivo, durata"
+ },
+ "Perpetual Breadth": {
+  "status": "B",
+  "priority": "L",
+  "note": "LEGACY: feature del Core Rulebook (liv. 7/11/17, con reagenti infusi), assente dal Player Core 2 Remaster (verificato su Nethys e nel manuale); tab Perpetue e codice relativo (perpetualInfusions.ts, alchemistPerpetual, chiavi i18n) rimossi"
+ },
+ "Pinpoint Poisoner": {
+  "status": "C",
+  "priority": "L",
+  "note": "rimosso l'uso di Dex per la CD (CD veleno = CD classe con Int); vero effetto (-2 al TS iniziale del bersaglio off-guard) non implementato"
+ },
+ "Retaliatory Cleansing": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Sticky Bomb": {
+  "status": "C",
+  "priority": "L",
+  "note": "hasStickyBombAvailable, durata '1 round' inventata; danno persistente = splash non calcolato"
+ },
+ "Advanced Efficient Alchemy": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato a mano: ActiveEffectLike 8/10+Int via getCraftingEntryValue (test craftingSlots)"
+ },
+ "Expanded Splash": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle manuale nel modale bombe (activeToggles 'alchemist:expanded-splash'): raggio 10 ft e +Int (status) allo splash solo quando attivo; test alchemistFixes"
+ },
+ "Greater Debilitating Bomb": {
+  "status": "C",
+  "priority": "L",
+  "note": "elenco esteso con maldestro 1, infiacchito 1, stupefatto 1, -10 ft; applicazione non calcolata"
+ },
+ "Lingering Bomb": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Merciful Elixir": {
+  "status": "C",
+  "priority": "L",
+  "note": "flag nel modale; azione 'reazione' inventata; controincantesimo non calcolato"
+ },
+ "Potent Poisoner": {
+  "status": "C",
+  "priority": "L",
+  "note": "rimosso il +2 circostanza inventato; vero effetto (CD oggetto fino a +4 senza superare la CD classe) non implementato"
+ },
+ "Sour Bomb": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Unstable Concoction": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Balm Bomb": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Extend Elixir": {
+  "status": "P",
+  "priority": "L",
+  "note": "durata e contatore dei mutageni accesi raddoppiati (test); gli altri elisir restano solo nel moltiplicatore del modale"
+ },
+ "Shaped Contaminant": {
+  "status": "B",
+  "priority": "L",
+  "note": "+3 status ai TS contro veleni inalati (FlatModifier saving-throw) non applicato come modificatore situazionale; codice poisons (contatto/ingestione) inventato"
+ },
+ "Supreme Invigorating Elixir": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Uncanny Bombs": {
+  "status": "P",
+  "priority": "L",
+  "note": "getBombRangeIncrement = 60 ft dal liv. 12 con il talento (test); -1 copertura e prova piatta automatica solo regola da tavolo"
+ },
+ "Double Poison": {
+  "status": "C",
+  "priority": "L",
+  "note": "rimosso il raddoppio di dadi e il +2 CD inventati; vero effetto (due veleni a ferita fusi) non implementato"
+ },
+ "Greater Merciful Elixir": {
+  "status": "C",
+  "priority": "L",
+  "note": "flag nel modale; azione libera inventata"
+ },
+ "Mutant Innervation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; helper nel modale con descrizione inventata"
+ },
+ "True Debilitating Bomb": {
+  "status": "C",
+  "priority": "L",
+  "note": "elenco esteso con infiacchito 2, stupefatto 2, -15 ft; applicazione non calcolata"
+ },
+ "Eternal Elixir": {
+  "status": "P",
+  "priority": "L",
+  "note": "spunta sulla carta di un mutageno di livello al massimo meta' del tuo: indefinito, uno solo, resta col riposo (test); gli altri elisir non sono seguiti"
+ },
+ "Exploitive Bomb": {
+  "status": "B",
+  "priority": "M",
+  "note": "ignora resistenza pari al livello: solo testo, non nei tiri"
+ },
+ "Persistent Mutagen": {
+  "status": "A",
+  "priority": "L",
+  "note": "spunta 'una volta al giorno' sulla carta del mutageno della libreria: niente contatore, dura fino alle preparazioni; il riposo lungo lo chiude e ridà l'uso (test); i mutageni fisici del modale non hanno durata"
+ },
+ "Improbable Elixirs": {
+  "status": "C",
+  "priority": "L",
+  "note": "getImprobableElixirEffect casuale nel modale (non la regola: pozioni a scelta pari a Int)"
+ },
+ "Miracle Worker": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Perfect Debilitation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Alchemical Revivification": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Astonishing Explosion": {
+  "status": "C",
+  "priority": "L",
+  "note": "hasAstonishingExplosionAvailable: descrizione INVENTATA (massimizza danno); vero: bersaglio off-guard 1 round, Stunned 1 sul critico"
+ },
+ "Craft Philosopher's Stone": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Efficient Alchemy (Paragon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "Foundry stesso segnala 'non automatizzato' (incompatibile con Remaster)"
+ },
+ "Mega Bomb": {
+  "status": "C",
+  "priority": "L",
+  "note": "hasMegaBombAvailable: descrizione INVENTATA (due bombe); vero: attivita' 2 azioni, esplosione 60 ft con TS"
+ },
+ "Perfect Mutagen": {
+  "status": "A",
+  "priority": "L",
+  "note": "toglie lo svantaggio dai mutageni accesi da te (libreria e interruttori fisici, PF dell'Argentovivo compresi), non da quelli ricevuti da un alleato (test per famiglia); il sanguinamento del Sanguigno e la prova piatta del Sangue di Guerra sono solo testo"
+ },
+ "Plum Deluge": {
+  "status": "C",
+  "priority": "L",
+  "note": "hasPlumDelugeAvailable: descrizione INVENTATA (aumenta dadi bomba); vero: esplosione di veleno da contatto"
+ },
+ "Wish Alchemy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Fire in the Hole": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione dell'hazard di Demolition Charge: solo testo"
+ },
+ "Mutagenic Flashback": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; nessun elenco mutageni consumati"
+ }
+}
