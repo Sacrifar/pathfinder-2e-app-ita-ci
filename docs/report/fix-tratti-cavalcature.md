@@ -77,6 +77,17 @@ A 1440 e 375. Fixture in `scripts/qa/fixtures`.
 10. Bestiario del GM, Goblin Warrior (Beginner Box): la descrizione contiene «che chiamano «gambelunghe»»; Goblin Commando (BB): «In pratica, i commando goblin raramente continuano…». Il percorso nell'app non è stato provato: se le schede non sono raggiungibili, dirlo.
 11. Mascotte Impareggiabile, tratto «Bestia»: nessuna fixture del Comandante con quel talento; coperto solo dal test.
 12. `AR4-campione-destriero-auspicale-L18`, dopo aver scelto il «Tratto dei servitori» celestiale (ricetta 4), stampa della scheda (`/sheet/<id>/print`), pagina dei compagni, carta del destriero: sotto «Tratti» la riga «Debolezze: Empio 5» (EN «Weaknesses: Unholy 5»).
+13. Bestiario del GM, Goblin Rigger: la descrizione contiene «La maggior parte elude le proprie responsabilità per gettarsi nella mischia e ottenere più gloria dai compagni di tribù.», una volta sola «I combattenti in prima linea» non compare. Il percorso nell'app non è stato provato.
+
+## CI rossa sulle frasi condivise (dopo l'unione)
+
+La CI pubblica (run 48991758340) ha trovato 14 frasi inglesi con rese diverse (`creatureDescriptionsShared`). Causa: durante il lavoro non avevo lanciato quel test, e il mio confronto divideva le frasi in modo diverso dal repo.
+
+- L'italiano non spezzava dove spezza l'inglese (dopo `"goblin dogs,"` e `"specialized"`): «cani goblin». Attaccano… e «specializzate» senza virgola. 13 voci, di cui 9 prima non erano confrontate.
+- `n3c-04/goblin-rigger` aveva un errore vero: al posto di «Most shirk their responsibilities…» c'era una frase che l'inglese non ha. Corretto.
+- Le altre rese diverse (immondi: brimorak, succubi, marilith, depravazioni) sono portate a quella del file di ordine più basso con `allinea-creature-lot.mjs --tutti`, come vuole la regola del repo.
+- Esito: `--verifica` 0 conflitti; `creatureDescriptionsShared`, `glossarioVietati`, `formeTestiIt`, `scansioneIt`, `caratteriSospetti`, i test delle maiuscole (10 file, 118) e `creatureDescriptions.orphans` (isolato, 2) verdi.
+- Candidato hook: lezione già scritta in `docs/lezioni/testi-creature.md` e non applicata → dopo una modifica a `creatures-descriptions`, lanciare `creatureDescriptionsShared` (per esempio dentro `test:guardie`).
 
 ## Non verificato
 
@@ -85,7 +96,7 @@ A 1440 e 375. Fixture in `scripts/qa/fixtures`.
 - Megafauna della Tundra Ardente: il manuale non è fra i `.txt`; nessun tratto aggiunto.
 - Eidolon e famigli: fuori dal censimento (non usano `cardTraits`).
 - La maiuscola di «Velocità» sugli usi da statistica diversi dai tipi (volo, nuoto, scalata, scavo, terrestre) è stata controllata a mano: nessuna regola automatica la sorveglia.
-- Le frasi delle descrizioni sono state confrontate solo dove inglese e italiano hanno lo stesso numero di frasi: 743 voci ne hanno un numero diverso e non sono state confrontate (possono nascondere altre rese doppie o frasi mancanti).
+- Le frasi delle descrizioni si confrontano solo dove inglese e italiano hanno lo stesso numero di frasi: per lo script del repo 219 voci non sono allineabili (possono nascondere rese doppie o frasi mancanti).
 
 ## Altri lettori controllati
 
@@ -102,7 +113,7 @@ A 1440 e 375. Fixture in `scripts/qa/fixtures`.
 6. Rune: «Sacro» (Holy), «Empio» (Unholy), solo nei testi del Campione come da brief.
 7. «Velocità»: maiuscola quando è la statistica (anche «piena Velocità» nelle capacità); minuscola per viaggio, esplorazione, oggetti e parola comune.
 8. Zuishin «forze empie» / «ogni potere malvagio»: **non toccato**, l'inglese è diverso («unholy powers» / «any evil powers»). «Tulipano profano» invece è uniformato: il paragone inglese è identico, anche se la frase intorno cambia («Their mouth» / «Its mouth»).
-9. Frasi uniformate sulla resa più frequente, salvo dove contrastava un termine approvato («gemma dell'anima») o la grafia più diffusa nel repo («sé stesse»). Dopo la revisione (B1): lo Sciame di Corvi dice «corvi» e «corvo», come Raven e Trained Raven; «Once formed…» ha una resa sola anche dove l'inglese usa il trattino corto. Nessuna frase inglese confrontata ha più due rese.
+9. Frasi uniformate sulla resa più frequente, salvo dove contrastava un termine approvato («gemma dell'anima») o la grafia più diffusa nel repo («sé stesse»). Dopo la revisione (B1): lo Sciame di Corvi dice «corvi» e «corvo», come Raven e Trained Raven; «Once formed…» ha una resa sola anche dove l'inglese usa il trattino corto. Dove la regola del repo (vince il file di ordine più basso) e la resa più frequente non coincidono, dopo la CI vale la regola del repo.
 
 ## Visto di passaggio
 
@@ -117,7 +128,7 @@ A 1440 e 375. Fixture in `scripts/qa/fixtures`.
 
 ## Candidato strumento
 
-- Script di sola lettura «stessa frase inglese, due rese italiane» sulle descrizioni delle creature (ha trovato le due frasi mancanti in `n6b-03`): utile come guardia, o come controllo da lanciare sui lotti di traduzione.
+- Nessuno nuovo: il confronto delle frasi esiste già nel repo (`allinea-creature-lot.mjs --verifica`), andava usato quello.
 
 ## Advisor
 
