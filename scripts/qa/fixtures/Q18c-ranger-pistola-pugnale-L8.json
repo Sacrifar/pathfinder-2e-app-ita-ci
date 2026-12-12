@@ -1,0 +1,362 @@
+{
+  "id": "qa000150-0000-4000-8000-000000000150",
+  "name": "Ranger Pistola QA L8",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "Yix76sfxrIlltSTJ",
+  "level": 8,
+  "abilityScores": {
+    "str": 16,
+    "dex": 19,
+    "con": 14,
+    "int": 12,
+    "wis": 14,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "dex",
+      "str"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "dex",
+    "free": [
+      "dex",
+      "str",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "dex",
+        "str",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 104,
+    "max": 104,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "master",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "martial",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "hunter's-aim",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "far-shot",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "double-prey",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "gunslinger-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "triangulate",
+      "level": 4,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "animal-companion-ranger",
+      "level": 1,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "hIgqLgH3YcLZBeoT",
+      "instanceId": "qa-0",
+      "name": "Shortbow",
+      "bulk": 1,
+      "quantity": 1
+    },
+    {
+      "id": "62nnVQvGhoVLLl2K",
+      "instanceId": "qa-1",
+      "name": "Crossbow",
+      "bulk": 1,
+      "quantity": 1
+    },
+    {
+      "id": "N3nNqO5Nw2DIFhrv",
+      "instanceId": "qa-2",
+      "name": "Flintlock Pistol",
+      "bulk": 1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    },
+    {
+      "id": "rQWaJhI5Bko5x14Z",
+      "instanceId": "qa-3",
+      "name": "Dagger",
+      "bulk": 0.1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "edge_precision",
+  "archetypeDedications": {
+    "gunslinger": {
+      "dedicationLevel": 2,
+      "featsCount": 1
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "dex",
+  "classDCs": [
+    {
+      "classType": "gunslinger",
+      "proficiency": "trained",
+      "ability": "dex",
+      "dedicated": false
+    }
+  ],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "rangerCompanion": {
+    "companionTypeId": "wolf",
+    "hitPoints": {
+      "current": 70,
+      "max": 70
+    }
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

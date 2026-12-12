@@ -1,0 +1,395 @@
+{
+  "id": "qa000144-0000-4000-8000-000000000144",
+  "name": "Chierico Oggetti QA L12",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "EizrWvUPMS67Pahd",
+  "level": 12,
+  "abilityScores": {
+    "str": 19,
+    "dex": 16,
+    "con": 16,
+    "int": 10,
+    "wis": 20,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "wis",
+      "str"
+    ],
+    "background": [
+      "wis",
+      "str"
+    ],
+    "class": "wis",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 140,
+    "max": 140,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "divine-castigation",
+      "level": 1,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "domain-initiate",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "doctrine:cloistered"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "custom-qa-0",
+      "instanceId": "qa-0",
+      "name": "Amuleto QA Harm",
+      "bulk": 0,
+      "worn": true,
+      "invested": true,
+      "quantity": 1,
+      "custom": {
+        "grantedSpells": [
+          {
+            "spellId": "wdA52JJnsuQWeyqz",
+            "frequency": "once-per-day",
+            "rank": 3,
+            "tradition": "divine"
+          }
+        ],
+        "investable": true,
+        "description": "",
+        "level": 0,
+        "priceGp": 0,
+        "category": "equipment",
+        "rarity": "common",
+        "traits": []
+      }
+    },
+    {
+      "id": "custom-qa-1",
+      "instanceId": "qa-1",
+      "name": "Amuleto QA Heal",
+      "bulk": 0,
+      "worn": true,
+      "invested": true,
+      "quantity": 1,
+      "custom": {
+        "grantedSpells": [
+          {
+            "spellId": "rfZpqmj0AIIdkVIs",
+            "frequency": "once-per-day",
+            "rank": 3,
+            "tradition": "divine"
+          }
+        ],
+        "investable": true,
+        "description": "",
+        "level": 0,
+        "priceGp": 0,
+        "category": "equipment",
+        "rarity": "common",
+        "traits": []
+      }
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "doctrine_cloistered",
+  "spellcasting": {
+    "builtForClassId": "EizrWvUPMS67Pahd",
+    "tradition": "divine",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "expert",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      },
+      "6": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [
+      {
+        "spellId": "wdA52JJnsuQWeyqz",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Amuleto QA Harm",
+        "sourceType": "item",
+        "itemGrantKey": "[\"qa-0\",\"[\\\"wdA52JJnsuQWeyqz\\\",3,\\\"once-per-day\\\",\\\"divine\\\",true]\"]",
+        "itemFrequency": "once-per-day",
+        "tradition": "divine",
+        "heightenedRank": 3
+      },
+      {
+        "spellId": "rfZpqmj0AIIdkVIs",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Amuleto QA Heal",
+        "sourceType": "item",
+        "itemGrantKey": "[\"qa-1\",\"[\\\"rfZpqmj0AIIdkVIs\\\",3,\\\"once-per-day\\\",\\\"divine\\\",true]\"]",
+        "itemFrequency": "once-per-day",
+        "tradition": "divine",
+        "heightenedRank": 3
+      }
+    ],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "restrictedSlots": [
+      {
+        "source": "divine-font",
+        "rank": 6,
+        "max": 5,
+        "used": 0,
+        "allowed": [
+          "heal"
+        ]
+      }
+    ],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "deityId": "deity-sarenrae",
+  "sanctification": "holy",
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
