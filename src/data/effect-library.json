@@ -1,0 +1,1527 @@
+[
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-resist-energy.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-protection.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-bless.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-heroism.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-courageous-anthem.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-rallying-anthem.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-song-of-strength.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-triple-time.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-armor-of-bones.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-adaptive-ablation.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-energy-absorption.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-chromatic-armor.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-energy-aegis.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-prismatic-armor.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-flicker.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-regenerate.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-life-boost.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-lifelink-surge.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-malignant-sustenance.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-fleet-step.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-tailwind.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-agile-feet.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-athletic-rush.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-stoke-the-heart.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-death-ward.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-oaken-resilience.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-embrace-the-pit.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-enduring-might.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-flame-barrier.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-bottle-the-storm.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-downpour.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-unblinking-flame-aura.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-blessing-of-defiance.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-dancing-shield.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-physical-boost.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-soothe.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-magic-hide.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-courage-2.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-courage-3.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-defense-2.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-defense-3.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-strength-2.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-inspire-heroics-strength-3.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-fly.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-wind-jump.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-protect-companion.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cheetahs-elixir-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cheetahs-elixir-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cheetahs-elixir-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cloak-of-the-bat.json",
+    "variant": {
+      "name": "Cloak of the Bat",
+      "idSuffix": "",
+      "sources": [
+        { "kind": "item", "name": "Cloak of the Bat" },
+        { "kind": "item", "name": "Cloak of the Bat (Greater)" }
+      ]
+    }
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-silvertongue-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-silvertongue-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-silvertongue-mutagen-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-silvertongue-mutagen-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-orchestral-brooch.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-discord-fulu.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-reckless-abandon-goblin.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-tempt-fate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-skeptics-elixir-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-skeptics-elixir-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-skeptics-elixir-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stone-body-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stone-body-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stone-body-mutagen-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-darkvision-elixir-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-darkvision-elixir-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-darkvision-elixir-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-shielding-salve.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-gecko-potion.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-potion-of-flying-standard.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-potion-of-flying-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-potion-of-swimming.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-potion-of-swimming-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-fire-and-iceberg.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-fire-and-iceberg-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-fire-and-iceberg-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-boots-of-elvenkind.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-leopards-armor.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-flask-of-fellowship.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-blaze.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-dragonscale-amulet.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-eye-of-the-unseen.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-aura-of-life.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-aura-of-righteousness.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-starlight-armor.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-repair-module.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-arcane-propulsion.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-inspiring-marshal-stance.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-marshals-aura.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-defensive-instincts.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-parry.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-aldori-parry.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-dueling-parry.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-mountain-stronghold.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-ceremony-of-protection.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-hydraulic-deflection.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-guardians-deflection.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-reflexive-shield.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-cavaliers-banner.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-aid.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-aquatic-combat.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-desperate-swing.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-treat-poison.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-2-circumstance-bonus-to-ac.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-call-to-arms.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-euphoric-renewal.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-return-the-favor.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-untwisting-iron-pillar.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-zealous-conviction.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-darkvision.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-darkvision-24-hours.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-adapt-self-darkvision.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-adapt-self-swim.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-benediction.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-endure.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-hidebound.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-phoenix-ward.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-anointed-ground.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-forbidding-ward.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-infectious-enthusiasm.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-musical-accompaniment.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-illusory-disguise.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-gecko-grip.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-false-vitality.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-sand-form.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-mountain-resilience.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ablative-armor-plating-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ablative-armor-plating-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ablative-armor-plating-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ablative-armor-plating-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ablative-armor-plating-true.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-belt-of-the-five-kings-wearer.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-immortal-bastion.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-juggernaut-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-juggernaut-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sanguine-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sanguine-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-serene-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-serene-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-theatrical-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-theatrical-mutagen-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-energy-mutagen-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-soothing-tonic.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-spiderfoot-brew-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-spiderfoot-brew-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-spiderfoot-brew-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sea-touch-elixir-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sea-touch-elixir-moderate.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sea-touch-elixir-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-bracelet-of-dashing.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-obsidian-goggles.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-slippers-of-spider-climbing.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-skinstitch-salve.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-drowsy-sun-eye-drops.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-spun-cloud-white.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-spun-cloud-blue.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-lovers-gloves.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stalwarts-ring.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stole-of-civility.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sun-orchid-poultice.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-cat-nap.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-heroes-call.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-hungry-goblin.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-life-giving-magic.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-maidens-mending.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-victorious-vigor.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-vivacious-bravado.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-terrain-attunement-aquatic.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-terrain-attunement-mountain.json",
+    "rankable": true,
+    "level": 1
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-terrain-attunement-plains.json",
+    "rankable": true,
+    "level": 1
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-terrain-attunement-underground.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-aura-junction-air.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-aura-junction-water.json",
+    "rankable": true,
+    "rankIsLevel": true,
+    "level": 5,
+    "maxRank": 20
+  },
+  { "category": "feat", "path": "feat-effects/effect-cyclonic-ascent.json" },
+  { "category": "feat", "path": "feat-effects/stance-steam-knight.json" },
+  { "category": "feat", "path": "feat-effects/effect-lava-leap.json" },
+  { "category": "feat", "path": "feat-effects/effect-born-to-the-trees.json" },
+  { "category": "feat", "path": "feat-effects/effect-sea-glass-guardians.json" },
+  { "category": "feat", "path": "feat-effects/effect-shattershields.json" },
+  { "category": "feat", "path": "feat-effects/effect-ghosts-in-the-storm.json" },
+  { "category": "feat", "path": "feat-effects/effect-fresh-produce.json", "rankable": true, "rankIsLevel": true, "level": 1, "maxRank": 20 },
+  { "category": "feat", "path": "feat-effects/effect-oceans-balm.json", "rankable": true, "rankIsLevel": true, "level": 1, "maxRank": 20 },
+  { "category": "feat", "path": "feat-effects/effect-spike-skin.json", "rankable": true, "rankIsLevel": true, "level": 8, "maxRank": 20 },
+  { "category": "feat", "path": "feat-effects/effect-kindle-inner-flames.json", "rankable": true, "rankIsLevel": true, "level": 8, "maxRank": 20 },
+  { "category": "feat", "path": "feat-effects/effect-orchards-endurance.json", "rankable": true, "rankIsLevel": true, "level": 14, "maxRank": 20 },
+  { "category": "feat", "path": "feat-effects/effect-thermal-nimbus.json", "rankable": true, "rankIsLevel": true, "level": 4, "maxRank": 20 },
+  {
+    "category": "feat",
+    "path": "spell-effects/spell-effect-vapor-form.json",
+    "rankable": true,
+    "rankIsLevel": true,
+    "level": 14,
+    "maxRank": 20,
+    "variant": {
+      "name": "Body of Air",
+      "idSuffix": "body-of-air",
+      "description": "Your gathered air consumes your body, leaving only a cloud of living vapor. You lose any item bonus to your AC, gain resistance 8 to physical damage (+1 for each level above 14), immunity to precision damage, and a fly Speed of 10 feet. The effect lasts until the end of your next turn, but you can Sustain the form up to 5 minutes. If you activate your kinetic aura, Body of Air ends.",
+      "duration": "5 minutes",
+      "sources": [{ "kind": "feat", "name": "Body of Air" }]
+    }
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-cover.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-avert-gaze.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-scout.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-follow-the-expert.json"
+  },
+  {
+    "category": "other",
+    "path": "other-effects/effect-treat-disease.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-ancestral-form.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-angelic-wings.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-arcane-countermeasure.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-bathe-in-blood.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-battlefield-persistence.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-blood-ward.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-call-the-ten.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-canopy-crawler.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-charged-javelin-attacker.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-cutting-eye.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-darkened-sight.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-discern-secrets.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-domoras-defense.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-dragon-wings.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-dutiful-challenge.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-elemental-motion.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-elemental-sheath.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-embrace-nothingness.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-entreat-spirit.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-face-in-the-crowd.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-frenzied-revelry-critical.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-frenzied-revelry.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-garden-of-death-critical-success.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-garden-of-healing.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-ghostly-shift.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-guided-introspection.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-hidden-mind.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-hyperfocus.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-illusory-shroud.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-imitate-fauna.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-keen-smell.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-lift-natures-caul-bonus.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-magics-vessel-resistance.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-magics-vessel.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-nymphs-token.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-oaken-resilience-arboreals-revenge.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-protective-wards.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-protectors-sphere.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-rapid-retreat.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-reinforce-eidolon.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-repel-metal.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-river-carving-mountains.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-roar-of-the-dragon.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-safeguard-secret.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-sepulchral-mask.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-share-vision.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-speaking-sky.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-spirit-of-the-beast.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-spiritual-renewal.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-stormwind-flight.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-take-its-course-affliction-help.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-tempest-form.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-thermal-stasis.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-touch-of-the-moon.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-trade-death-for-life.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-travelers-transit.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-unbreaking-wave-barrier.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-unusual-anatomy.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-valiant-anthem.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-vision-of-weakness.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-warping-pull.json"
+  },
+  {
+    "category": "spell",
+    "path": "spell-effects/spell-effect-word-of-truth.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-ascended-celestial-nimbus.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-benevolent-spirit-deck.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-corpse-killers-defiance-lower-level.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-corpse-killers-defiance.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-devrins-cunning-stance.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-divine-invulnerability-domain-spell.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-divine-invulnerability.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-eye-of-the-arclords.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-flamboyant-cruelty.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-geobukseon-retaliation.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-high-speed-regeneration-speed-boost.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-living-for-the-applause.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-monarch-wings.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-mythic-allies-circumstance-bonus.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-ongoing-selfishness.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-overclock-senses.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-overwatch-field.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-pale-horse.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-propulsive-leap.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-purifying-breeze.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-push-back-the-dead.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-saoc-astrology.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-shared-sight.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-terrain-attunement-gravelands.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-tributary-circulation.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-undying-conviction.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-unending-subsistence.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-vellumis-excision.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-ascend.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-blizzard-evasion.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-divine-wings.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-energize-wings.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-juvenile-flight.json",
+    "level": 5
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-kishin-rage.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-race-the-skies.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-wings-of-air.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/effect-youre-an-embarrassment.json"
+  },
+  {
+    "category": "feat",
+    "path": "feat-effects/stance-masquerade-of-seasons-stance.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-aeon-stone-black-pearl.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-aeon-stone-resonance-amplifying.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-aeon-stone-resonance-pearly-white-spindle.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ankhrav-carapace.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-architects-pattern-book.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-belt-of-the-five-kings-allies.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-blast-boots-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-boulderhead-bock.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-clockwork-cloak.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cloud-buns-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-cloud-buns.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-dawnfire-beacon-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-defense-of-liberty.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-demon-dust-stage-1.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-demon-dust-stage-2.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-energy-robe-of-electricity.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-energy-robe-of-fire.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-euryale-curse-card.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-force-shield.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-forge-warden.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-forgefathers-seal-stalwart-sacrifice.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ghost-fowl-porridge.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-grindlegrub-steak.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-hand-chords.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-impossible-cake-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-impossible-cake-major.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-impossible-cake.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-iron-wine-weakness.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-irondust-stew.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-jacks-tattered-cape.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-journeybread-power.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-krakens-guard.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-malleable-mixture-greater.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-malleable-mixture-lesser.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-overconfident-facade.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-preserved-moonflower.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-private-workshop-using-for-crafting.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-rainbow-vinegar-weakness.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-rally-the-troops.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-ride-them-down.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-rolling-flight.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-sairazul-blue.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-servers-stew.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-silkspinners-shield-climb.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-skyrider-sword.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-static-muscular-relay.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-storm-chair.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-stormbreaker-fulu.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-succubus-kiss-stage-1.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-succubus-kiss-stage-2.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-taldogis-badge.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-talented-tap-shoes.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-therapeutic-snap-peas.json"
+  },
+  { "category": "item", "path": "equipment-effects/effect-codex-of-destruction-and-renewal.json" },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-throne-card.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-tremorsensors.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-vanguards-shield.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-watery-form.json"
+  },
+  {
+    "category": "item",
+    "path": "equipment-effects/effect-wine-of-the-blood.json"
+  },
+  { "category": "item", "path": "equipment-effects/effect-arboreals-revenge-speed-penalty.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-catch-pole.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-chatterer-of-follies.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-deadweight-snare-failure-critical-failure.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-deadweight-snare-success.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-drake-rifle-cold.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-glittering-snare-critical-failure.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-glittering-snare-failure.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-glittering-snare-success.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-grasping-snare.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-hobbling-snare.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-silkspinners-shield-animated-strike.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-static-snare.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-sulfur-bomb.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-wand-of-fey-flames.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-aura-of-despair.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-chaotic-spell.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-silk-bracelet.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-staggering-fire.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-clinging-ice.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-elemental-betrayal.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-faerie-dust-critical-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-faerie-dust-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-forge-critical-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-incendiary-ashes-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-incendiary-ashes-success.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-pact-broker.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-sting-of-the-sea.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-stumbling-curse.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-take-its-course-affliction-hinder.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-tempest-touch.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-threefold-limb-ice.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-wish-twisted-form-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-wish-twisted-form-success.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-sure-strike.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-true-target.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-bit-of-luck.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-loremasters-etude.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-ill-omen.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-albatross-curse-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-albatross-curse-critical-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-discomfiting-whispers.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-outcasts-curse-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-outcasts-curse-success.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-sages-curse-failure.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-sages-curse-success.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-bless-ally.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-fortunate-blow.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-guide-the-timeline.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-guided-by-the-stars.json" },
+  { "category": "feat", "path": "feat-effects/effect-guiding-words.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-inspired-stratagem.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-roll-the-bones-of-fate-good.json" },
+  { "category": "feat", "path": "feat-effects/effect-tap-the-past.json" },
+  { "category": "feat", "path": "feat-effects/effect-the-truth-as-i-see-it.json" },
+  { "category": "feat", "path": "feat-effects/effect-wish-for-luck.json" },
+  { "category": "feat", "path": "feat-effects/effect-core-cannon.json" },
+  { "category": "item", "path": "equipment-effects/effect-bottled-omen.json" },
+  { "category": "item", "path": "equipment-effects/effect-whispering-staff-ally.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-leaden-steps.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-enlarge.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-draw-the-lightning.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-funeral-flames.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-helpful-reload.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-precious-gleam.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-serrate.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-shillelagh.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-suns-fury.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-weapon-surge.json" },
+  { "category": "item", "path": "equipment-effects/effect-beastmasters-sigil-ranged-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-commandants-scabbard.json" },
+  { "category": "item", "path": "equipment-effects/effect-conduct-energy.json" },
+  { "category": "item", "path": "equipment-effects/effect-energized-cartridge.json" },
+  { "category": "item", "path": "equipment-effects/effect-energizing-rune.json" },
+  { "category": "item", "path": "equipment-effects/effect-flaming-star-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-grim-sandglass-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-grudgestone.json" },
+  { "category": "item", "path": "equipment-effects/effect-jolt-coil-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-mighty-counterweight.json" },
+  { "category": "item", "path": "equipment-effects/effect-oath-of-the-devoted.json" },
+  { "category": "item", "path": "equipment-effects/effect-pickled-demon-tongue-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-polished-demon-horn-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-rime-crystal-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-sanguine-fang-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-slayers-stone.json" },
+  { "category": "item", "path": "equipment-effects/effect-spiny-lodestone-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-thorn-triad-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-trinity-geode-weapon.json" },
+  { "category": "item", "path": "equipment-effects/effect-valorous-coin.json" },
+  { "category": "item", "path": "equipment-effects/effect-war-blood-mutagen-lesser.json" },
+  { "category": "item", "path": "equipment-effects/effect-war-blood-mutagen-moderate.json" },
+  { "category": "item", "path": "equipment-effects/effect-war-blood-mutagen-greater.json" },
+  { "category": "item", "path": "equipment-effects/effect-war-blood-mutagen-major.json" },
+  { "category": "feat", "path": "feat-effects/effect-apparitions-enhancement.json" },
+  { "category": "feat", "path": "feat-effects/effect-blood-and-spirit.json" },
+  { "category": "feat", "path": "feat-effects/effect-celestial-armaments.json" },
+  { "category": "feat", "path": "feat-effects/effect-celestial-armaments-allies.json" },
+  { "category": "feat", "path": "feat-effects/effect-emblazon-armament.json" },
+  { "category": "feat", "path": "feat-effects/effect-heralds-weapon.json" },
+  { "category": "feat", "path": "feat-effects/effect-left-hand-blood.json" },
+  { "category": "feat", "path": "feat-effects/effect-lightning-armillary.json" },
+  { "category": "feat", "path": "feat-effects/effect-prayer-touched-weapon.json" },
+  { "category": "feat", "path": "feat-effects/effect-tail-toxin.json" },
+  { "category": "feat", "path": "feat-effects/effect-weapon-tampered-with-success.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-weapon-tampered-with-critical-success.json", "received": true },
+  { "category": "other", "path": "other-effects/effect-disarm-success.json", "received": true },
+  { "category": "other", "path": "other-effects/effect-2-circumstance-penalty-to-attack-rolls-with-this-weapon.json", "received": true },
+  { "category": "other", "path": "other-effects/effect-2-circumstance-penalty-to-attack-rolls-made-with-this-attack-until-healed.json", "received": true },
+  { "category": "spell", "path": "spell-effects/spell-effect-conductive-weapon.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-extract-poison.json" },
+  { "category": "item", "path": "equipment-effects/effect-commanding-draw.json" },
+  { "category": "item", "path": "equipment-effects/effect-drop-of-convergent-waters.json" },
+  { "category": "feat", "path": "feat-effects/effect-mutate-weapon.json" },
+  { "category": "feat", "path": "feat-effects/effect-starlit-transformation.json" },
+  { "category": "feat", "path": "feat-effects/effect-consume-energy-augment-strike.json" },
+  { "category": "feat", "path": "feat-effects/effect-helpful-tinkering.json", "received": true },
+  { "category": "other", "path": "bestiary-effects/effect-temper-armament.json", "received": true },
+  { "category": "item", "path": "equipment-effects/effect-phantasmal-doorknob-weapon.json" },
+  { "category": "feat", "path": "feat-effects/effect-emblazon-antimagic.json" },
+  { "category": "feat", "path": "feat-effects/effect-emblazon-energy.json", "rankable": true, "level": 8, "maxRank": 20, "rankIsLevel": true, "levelLabelKey": "effects.clericLevel" },
+  { "category": "spell", "path": "spell-effects/spell-effect-shield.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-glass-shield.json" },
+  { "category": "spell", "path": "spell-effects/spell-effect-fire-shield.json" },
+  { "category": "feat", "path": "feat-effects/effect-shining-arms.json" },
+  { "category": "feat", "path": "feat-effects/effect-daydream-trance.json", "variant": { "name": "Daydream Trance", "idSuffix": "", "sources": [{ "kind": "feat", "name": "Sleepwalker Dedication" }] } },
+  { "category": "feat", "path": "feat-effects/effect-enter-spirit-trance.json", "countdown": true, "variant": { "name": "Enter Spirit Trance", "idSuffix": "", "sources": [{ "kind": "feat", "name": "Rivethun Invoker Dedication" }] } },
+  { "category": "feat", "path": "feat-effects/effect-curse-maelstrom-state.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-expel-maelstrom-success.json", "received": true, "countdown": true },
+  { "category": "feat", "path": "feat-effects/effect-expel-maelstrom-failure-or-critical-failure.json", "received": true, "countdown": true },
+  { "category": "feat", "path": "feat-effects/effect-expel-maelstrom-misfortune.json", "received": true },
+  { "category": "feat", "path": "feat-effects/effect-invoke-defense.json", "partOf": "Enter Spirit Trance" },
+  { "category": "feat", "path": "feat-effects/effect-invoke-movement.json", "partOf": "Enter Spirit Trance" },
+  { "category": "feat", "path": "feat-effects/effect-invoke-offense.json", "partOf": "Enter Spirit Trance" },
+  { "category": "feat", "path": "feat-effects/effect-one-with-the-spirits.json", "countdown": true },
+  { "category": "feat", "path": "../custom-items/effects/effect-trance-of-celerity.json", "countdown": true }
+]

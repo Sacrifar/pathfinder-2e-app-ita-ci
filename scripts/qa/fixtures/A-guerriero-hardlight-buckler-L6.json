@@ -1,0 +1,293 @@
+{
+ "id": "e014a319-4ceb-4d13-95e8-b6dbd6e6f3e3",
+ "name": "",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "",
+ "classId": "8zn3cD6GSmoo1LW4",
+ "level": 6,
+ "abilityScores": {
+  "str": 12,
+  "dex": 10,
+  "con": 10,
+  "int": 10,
+  "wis": 10,
+  "cha": 10
+ },
+ "abilityBoosts": {
+  "ancestry": [],
+  "background": [],
+  "class": "str",
+  "free": [],
+  "levelUp": {}
+ },
+ "hitPoints": {
+  "current": 68,
+  "max": 68,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "expert"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "trained",
+  "itemBonus": 0
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "expert"
+  },
+  {
+   "category": "martial",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "expert"
+  },
+  {
+   "category": "advanced",
+   "proficiency": "trained"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "trained"
+  },
+  {
+   "category": "medium",
+   "proficiency": "trained"
+  },
+  {
+   "category": "heavy",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "trained"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "fleet",
+   "level": 1,
+   "source": "heritage",
+   "slotType": "ancestry",
+   "grantedBy": "heritage-grant:qiYOFL32pzWFJcDG"
+  }
+ ],
+ "skillIncreases": {},
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "PXFOaYTT9Bus9uKC",
+   "instanceId": "inst-mwd21xix-1-c320nm",
+   "name": "Hardlight Buckler",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": false,
+   "isContainer": false,
+   "quantity": 1,
+   "hardlight": {
+    "hp": 19
+   }
+  },
+  {
+   "id": "ezVp13Uw8cWW08Da",
+   "instanceId": "inst-mwd243y8-1-wzuxm4",
+   "name": "Wooden Shield",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "customization": {
+    "currentHP": 7
+   },
+   "quantity": 1
+  }
+ ],
+ "equippedArmor": "",
+ "equippedShield": "ezVp13Uw8cWW08Da",
+ "shieldState": {
+  "currentHp": 7,
+  "raised": false
+ },
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 15,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T04:35:31.337Z",
+ "updatedAt": "2026-11-12T04:39:31.086Z",
+ "heritageId": "qiYOFL32pzWFJcDG",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common"
+ ],
+ "unassignedLanguageSlots": 1,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": 0,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "restCooldowns": {},
+ "tactics": {
+  "known": [],
+  "prepared": []
+ },
+ "archetypeDedications": {},
+ "spellbook": {},
+ "dailyFeatUses": {},
+ "championData": {},
+ "guardianTaunt": {
+  "activeTaunts": [],
+  "maxTaunts": 1,
+  "shieldBonusActive": false,
+  "shieldBonusValue": 0,
+  "shieldSalvationUsed": false,
+  "armorBreakActive": false
+ },
+ "equippedShieldInstanceId": "inst-mwd243y8-1-wzuxm4",
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": []
+ }
+}
