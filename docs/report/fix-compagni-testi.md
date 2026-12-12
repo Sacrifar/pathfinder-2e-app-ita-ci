@@ -121,7 +121,7 @@ Due consultazioni. Dopo l'orientamento: ordine dei punti, deduplica dei tratti, 
 
 ## Visto di passaggio
 
-- «ali gossamer» resta in inglese nelle descrizioni dei draghi della gioia (`n4a-02`; «gossamer» compare anche in `n2a-03` e `n5c-02`, da controllare).
+- «ali gossamer» (`n4a-02`, draghi della gioia) e «ali di gossamer» (`n2a-03`, libellule giganti): corretti in «ali diafane» in un commit a parte, su richiesta del coordinatore. In `n5c-02` la frase era già in italiano («filamenti di ragnatela impalpabili»); «Gossamer» in `n4a-02` come nome di una vetta di Chenlun resta.
 
 Lezione nuova: nessuna.
 
