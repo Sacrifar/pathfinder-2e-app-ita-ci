@@ -80,7 +80,8 @@ jobs:
       # Audit degli effetti (src/audit, KNOWN_BUGS): prima girava solo in locale con check:delegato --audit o di notte.
       - name: Audit degli effetti
         if: ${{ !cancelled() }}
-        run: npx vitest run --config vitest.audit.config.ts
+        # 2 processi e non 3 (4 core): con 3 il runner da 16 GB andava in affanno e vitest perdeva i file per «Timeout calling onTaskUpdate» (2026-12-12)
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=2
 
       - name: Build
         if: ${{ !cancelled() }}
