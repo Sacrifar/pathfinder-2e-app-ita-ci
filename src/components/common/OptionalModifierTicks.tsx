@@ -27,7 +27,7 @@ export const OptionalModifierTicks: React.FC<Props> = ({ mods: allMods, compact 
             {mods.map(m => {
                 const isArmed = armed.some(a => a.id === m.id);
                 const shownName = language === 'it' && m.sourceIt ? m.sourceIt : localizeSourceName(m.source, language);
-                const conditions = fmt(m.conditions, m.source, m.conditionsJoin, shownName);
+                const conditions = fmt(m.conditions, m.source, m.conditionsJoin, shownName, m.selectors);
                 return (
                     <React.Fragment key={m.id}>
                         <label className="optional-tick" title={conditions || undefined}>

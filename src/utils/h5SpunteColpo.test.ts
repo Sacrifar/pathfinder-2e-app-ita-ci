@@ -90,14 +90,24 @@ describe('Death from Above: deadly d8 e dadi extra solo sul Colpo dopo il balzo,
     });
 });
 
-describe('Skysunder: «Divine Retribution» (GM Core): un dado di danno extra a segno, non il tratto letale d4', () => {
-    it('il pugnale del clan offre la spunta +1d4 con la condizione del dono; nessun deadly d4', () => {
+// Archives of Nethys, Skysunder: «divine retribution Strikes made with Skysunder gain the deadly d4 trait» (come Foundry); il dado in piu' a segno e' del dono generico
+// «Divine Retribution» (GM Core). Il dono e' un'azione: una riga del pannello situazionale, spesa dal Colpo
+describe('Skysunder: «Divine Retribution»: il tratto letale d4 dell\'oggetto e il dado in piu\' del dono', () => {
+    const skyCase = (toggled: boolean) => {
         const sky = getWeapons().find(w => w.name === 'Skysunder')!;
-        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 5, equipment: [{ id: sky.id, name: 'Skysunder', quantity: 1, bulk: 1, wielded: { hands: 1 } } as never] } as Character);
+        const base = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 5, equipment: [{ id: sky.id, name: 'Skysunder', quantity: 1, bulk: 1, wielded: { hands: 1 } } as never] } as Character);
+        const c = toggled ? recalculateCharacter(setSituationToggle(base, 'divine-retribution', true)) : base;
         const item = getEquippedStrikeItems(c, getWeapons()).find(i => (i as { id?: string }).id === sky.id)!;
         const wd = (item as unknown as { weaponData: Parameters<typeof getWeaponOptionalModifiers>[1] }).weaponData;
-        expect(getWeaponOptionalModifiers(c, wd, undefined, undefined, 'k').find(m => m.source === 'Skysunder')).toMatchObject({ dice: '1d4', conditions: ['divine-retribution'] });
-        expect(getStrikeLine(c, item, { language: 'en', t: k => k }).strikeTraits).not.toContain('deadly-d4');
+        return { traits: getStrikeLine(c, item, { language: 'en', t: k => k }).strikeTraits, tick: getWeaponOptionalModifiers(c, wd, undefined, undefined, 'k').find(m => m.source === 'Skysunder') };
+    };
+    it('riga spenta: niente dado e niente letale; riga accesa: +1d4 armato dal Colpo e tratto letale d4', () => {
+        const off = skyCase(false);
+        expect(off.tick).toBeUndefined();
+        expect(off.traits).not.toContain('deadly-d4');
+        const on = skyCase(true);
+        expect(on.tick).toMatchObject({ dice: '1d4', conditions: [], armOnAttack: true });
+        expect(on.traits).toContain('deadly-d4');
     });
 });
 

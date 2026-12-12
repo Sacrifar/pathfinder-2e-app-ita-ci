@@ -363,7 +363,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                             <div className="situational-hint">{t('situational.unresolvedHint')}</div>
                             {effects.unresolved.map(e => {
                                 const from = sourceName(e.source.kind, e.source.name);
-                                const when = fmtAtoms(e.rollAtoms, e.source.name, e.rollAtomsJoin, from);
+                                const when = fmtAtoms(e.rollAtoms, e.source.name, e.rollAtomsJoin, from, e.selectors);
                                 const text = (
                                     <>
                                         {describeEffect(e)} <em>({from}{when ? `; ${t('situational.onlyIf')}: ${when}` : ''}{e.needsChoice ? `; ${t('situational.needsChoice')}` : ''})</em>
@@ -390,7 +390,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                             <div className="situational-hint">{t('situational.rollHint')}</div>
                             {optional.map(m => {
                                 const shownName = language === 'it' && m.sourceIt ? m.sourceIt : sourceName('feat', m.source);
-                                const conditions = fmtAtoms(m.conditions, m.source, m.conditionsJoin, shownName);
+                                const conditions = fmtAtoms(m.conditions, m.source, m.conditionsJoin, shownName, m.selectors);
                                 const body = (
                                     <>
                                         <span>{m.degreeNote ? (language === 'it' && m.degreeNoteIt ? m.degreeNoteIt : m.degreeNote) : m.dice ? `+${m.dice}` : m.bonus === 0 ? bonusTypeText(m.bonusType) : `${signedModifierValue(m.bonus, m.selectors, language)} ${bonusTypeText(m.bonusType)}`} – {selectorsText(m.selectors)}</span>

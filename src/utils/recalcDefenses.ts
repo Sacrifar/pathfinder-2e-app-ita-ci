@@ -6,6 +6,8 @@
 import { getCustomMaxHpBonus, getCustomTempHp } from './customEffects';
 import { getRagingResistanceEntries } from './barbarianRagingResistance';
 import { getEquippedArmorEntry } from './equippedDefense';
+import { getWornArmorRunes } from './armorSuppressionCore';
+import { ARMOR_RUNE_EFFECTS, ENERGY_RUNES, RUNE_ENERGY_TYPES } from '../data/armorRuneEffects';
 import { getToxicologistPoisonResistance } from './alchemistResearchField';
 import { getMutantPhysiqueResistance } from './alchemistMutagens';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
@@ -411,15 +413,18 @@ export function recalculateResistances(character: Character): Character {
         resistances.push({ id: `derived:buff:${b.id}:${b.resistanceType}`, type: b.resistanceType, value: b.bonus, origin: 'derived', source: defenseSource('feat', b.name) });
     }
 
-    // Property runes of the equipped armor (ARMOR_PROPERTY_RUNES.resistances)
-    const armorItem = getEquippedArmorEntry(character);
-    // Vapor Form / Body of Air: the armor's property runes are lost with its other effects
-    const propertyRunes = isArmorSuppressedByForm(character) ? [] : (armorItem?.runes as { propertyRunes?: string[] } | undefined)?.propertyRunes || [];
-    for (const runeId of propertyRunes) {
+    // Property runes of the equipped armor: the resistances of their data, the one of a chosen energy type and Self-Sealing's
+    const energyTypes = (getEquippedArmorEntry(character)?.runes as { energyTypes?: Record<string, string> } | undefined)?.energyTypes;
+    for (const runeId of getWornArmorRunes(character)) {
         const rune = ARMOR_PROPERTY_RUNES[runeId];
-        for (const r of rune?.resistances || []) {
-            resistances.push({ id: `derived:rune:${runeId}:${r.type}`, type: r.type, value: r.value, origin: 'derived', source: defenseSource('rune', rune.name, rune.nameIt) });
-        }
+        if (!rune) continue;
+        const add = (type: string, value: number, conditional?: boolean) =>
+            resistances.push({ id: `derived:rune:${runeId}:${type}`, type, value, origin: 'derived', source: defenseSource('rune', rune.name, rune.nameIt), ...(conditional ? { conditional } : {}) });
+        for (const r of rune.resistances || []) add(r.type, r.value);
+        const chosen = energyTypes?.[runeId];
+        if (ENERGY_RUNES[runeId] && chosen && RUNE_ENERGY_TYPES.includes(chosen)) add(chosen, ENERGY_RUNES[runeId]);
+        // Only while the armor is sealed (when the environment calls for it): the sheet cannot know, so it is a situational entry
+        if (runeId === 'selfSealing') add('environmental', ARMOR_RUNE_EFFECTS.selfSealing.value, true);
     }
 
     const immunityTypes = new Set<string>();

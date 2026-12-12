@@ -10,6 +10,7 @@
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import type { Character } from '../types/character';
 import { ensureGrantedFeats } from './ensureGrantedFeat';
+import { grantTimedTempHp } from './tempHpFromEffect';
 import { getClassFeatEntries } from './classFeatEntries';
 import { getEffectiveFeats } from './featSlotUsage';
 import { isCommander, getMaxPreparedTactics as getCommanderMaxPreparedTactics } from './commanderTactics';
@@ -531,10 +532,10 @@ export function setSquadmates(character: Character, names: string[]): Character 
     return { ...character, commanderTactics: { preparedTactics: [], ...character.commanderTactics, squadmates: clean } };
 }
 
-/** Pennant of Victory: 40 temporary HP (they do not stack: the higher value stays). */
+/** Pennant of Victory: 40 temporary HP until the start of your next turn (they do not stack: the higher value stays). */
 export const PENNANT_OF_VICTORY_TEMP_HP = 40;
 export function applyPennantOfVictory(character: Character): Character {
-    return { ...character, hitPoints: { ...character.hitPoints, temporary: Math.max(character.hitPoints?.temporary ?? 0, PENNANT_OF_VICTORY_TEMP_HP) } };
+    return grantTimedTempHp(character, PENNANT_OF_VICTORY_TEMP_HP, 'pennant-of-victory', 'turn-start');
 }
 
 /** Plant Banner: temporary HP given to allies in the burst (4, +4 at 4th level and every 4 levels). */

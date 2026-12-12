@@ -1,9 +1,9 @@
 /**
  * Oggetti il cui bonus all'iniziativa sta solo nel testo. Ognuno vale dopo qualcosa che la scheda non sa, quindi è una spunta sul tiro, mai sempre attiva.
- * Zerk, stadio 1: «+2 item bonus to Perception rolls for initiative, and if you have an addiction to zerk, your melee weapon and unarmed attacks deal an
- * extra 2 damage during the first round of a combat encounter». Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll
- * Perception for initiative, you gain a +1 item bonus on the roll if you're still carrying the lookout's spyglass on your person». Ghost Scarf: «+1 item
- * bonus to all Perception checks ... to resolve discovering a haunt or rolling initiative when a haunt triggers» (la sua regola sulla Percezione c'è già).
+ * Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll Perception for initiative, you gain a +1 item bonus on the roll
+ * if you're still carrying the lookout's spyglass on your person» (senza l'oggetto la spunta se ne va). Ghost Scarf: «+1 item bonus to all Perception
+ * checks ... to resolve discovering a haunt or rolling initiative when a haunt triggers» (la sua regola sulla Percezione c'è già). Lo Zerk non è qui: il
+ * suo effetto dura più della dose, è un effetto della libreria (zerkEffects.test.ts).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEmptyCharacter, type Character, type EquippedItem } from '../types';
@@ -43,7 +43,6 @@ const labelled = (atom: string) => [en, itDict].map(dict => (dict as Record<stri
 afterEach(() => clearArmedModifiers());
 
 describe.each([
-    ['Zerk', 2, 'zerk:stage-1'],
     ['Lookout\'s Spyglass', 1, 'lookouts-spyglass:seek-significance'],
 ] as const)('%s: spunta sull\'iniziativa con la Percezione', (name, value, atom) => {
     it(`+${value} di oggetto solo se spuntata, solo con la Percezione, anche se l'oggetto è nello zaino`, () => {
@@ -60,14 +59,6 @@ describe.each([
         const [without, carrying] = [build(), build([item(name)])];
         expect(getInitiativeCheck(carrying, getPerceptionMod(carrying, none), skillsOf(carrying), 'perception').modifier)
             .toBe(getInitiativeCheck(without, getPerceptionMod(without, none), skillsOf(without), 'perception').modifier);
-    });
-});
-
-describe('Zerk, dipendenza', () => {
-    it('+2 ai danni in mischia, spunta a parte (primo round, solo con la dipendenza); testi in EN e IT', () => {
-        const [tick] = ticksOf(build([item('Zerk')]), 'Zerk').filter(m => m.selectors.includes('melee-damage'));
-        expect([tick.bonus, tick.bonusType, tick.conditions]).toEqual([2, 'untyped', ['zerk:addicted-first-round']]);
-        expect(labelled('zerk:addicted-first-round').every(Boolean)).toBe(true);
     });
 });
 

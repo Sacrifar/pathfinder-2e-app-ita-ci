@@ -20,7 +20,6 @@ import { featIdMatches } from '../../utils/featIdMatch';
 import { hasBoostModulation, hasFullAutomation } from '../../utils/inventorSimpleFeats';
 import { getFeatDisplayName } from '../../utils/featDisplayName';
 import { localizeTrait, traitNameIt } from '../../utils/traitLabel';
-import { skills as skillDefs } from '../../data/skills';
 import { getInventorActionDamage } from '../../utils/inventorActionDamage';
 import { LIGHT_MORTAR_MODIFICATIONS, getLightMortarStats, isLightMortarInnovation } from '../../utils/inventorLightMortar';
 import {
@@ -63,10 +62,9 @@ import { getRecomposedItemName } from '../../utils/inventoryData';
 import { calculateConstructStats, getConstructCondition, type InventorConstructState } from '../../utils/inventorConstruct';
 
 // The construct's names in Italian (senses, stage, attacks): shared with the printed sheet
-import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT } from '../../utils/inventorConstructLabels';
-
-const skillName = (name: string, language: string): string =>
-    (language === 'it' && skillDefs.find(skill => skill.name === name)?.nameIt) || name;
+import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructResistanceText, constructSkillName } from '../../utils/inventorConstructLabels';
+import { InventorConstructOptions } from './InventorConstructOptions';
+import { parsePetDamage } from '../../utils/petDamageRoll';
 
 interface InventorModalProps {
     isOpen: boolean;
@@ -554,6 +552,14 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                                 </label>
                                             )}
                                         </div>
+                                        {constructStats.turret && (
+                                            <label className="inventor-mod-slot">
+                                                <input type="checkbox" data-construct-choice="turret" checked={constructStats.turret.active}
+                                                    onChange={e => handleConstructChange({ turretMode: e.target.checked, ...(e.target.checked ? { wallMode: false } : {}) })} />
+                                                <span className="inventor-mod-slot-label">{t('invConstruct.turretMode')}</span>
+                                            </label>
+                                        )}
+                                        <InventorConstructOptions character={character} stats={constructStats} onChange={handleConstructChange} />
                                         <ul>
                                             <li className="inventor-mod-slot-note">{t('invConstruct.command')}</li>
                                             <li>
@@ -579,15 +585,17 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                             {constructCondition !== 'ok' && <li className="inventor-mod-slot-note">{t('invConstruct.repairNote')}</li>}
                                             <li>{t('stats.hpShort')} {constructStats.hp} · {t('stats.acShort')} {constructStats.ac} ·{language === 'it' ? 'Percezione' : 'Perception'} {sgn(constructStats.perception)}</li>
                                             <li>{language === 'it' ? 'Tempra' : 'Fort'} {sgn(constructStats.saves.fortitude)} · {language === 'it' ? 'Riflessi' : 'Ref'} {sgn(constructStats.saves.reflex)} · {language === 'it' ? 'Volontà' : 'Will'} {sgn(constructStats.saves.will)}</li>
-                                            <li>{language === 'it' ? 'Velocità' : 'Speed'} {formatDistance(constructStats.speeds.land, language)}{constructStats.speeds.swim ? `, ${language === 'it' ? 'nuoto' : 'swim'} ${formatDistance(constructStats.speeds.swim, language)}` : ''}</li>
+                                            <li>{language === 'it' ? 'Velocità' : 'Speed'} {formatDistance(constructStats.speeds.land, language)}{(['climb', 'fly', 'swim'] as const).filter(kind => constructStats.speeds[kind]).map(kind => `, ${t(`pets.speed.${kind}`)} ${formatDistance(constructStats.speeds[kind]!, language)}`).join('')}{constructStats.immobilized ? ` (${t('invConstruct.immobilized')})` : ''}</li>
+                                            {constructStats.resistances.map(r => <li key={r.type}>{constructResistanceText(r, t)}</li>)}
+                                            {constructStats.wall?.active && <li className="inventor-mod-slot-note">{t('invConstruct.wallNote')}</li>}
                                             <li>{(['str', 'dex', 'con', 'int', 'wis', 'cha'] as const).map(a => `${t(`stats.${a}`)} ${sgn(constructStats.modifiers[a])}`).join(' ')}</li>
                                             {/* the rules util keeps English names: the card writes traits, skills and senses in the sheet language */}
                                             {constructStats.attacks.map(a => (
-                                                <li key={a.name}>{(language === 'it' && CONSTRUCT_ATTACK_IT[a.name]) || a.name} {sgn(a.attackBonus)} ({a.traits.map(trait => localizeTrait(trait, language, t)).join(', ') || '—'}{a.range ? `, ${formatDistance(a.range, language)}` : ''}) {a.damage} <DamageTypeIcon type={a.damageType} language={language} label={runeDamageTypeLabel(t, a.damageType)} />{a.boost ? <> + {a.boost.dice} <DamageTypeIcon type={a.boost.damageType} language={language} label={runeDamageTypeLabel(t, a.boost.damageType)} /></> : ''}{constructStats.magical ? ` (${localizeTrait('magical', language, t).toLocaleLowerCase(language)})` : ''}
+                                                <li key={a.name}>{(language === 'it' && CONSTRUCT_ATTACK_IT[a.name]) || a.name} {sgn(a.attackBonus)} ({a.traits.map(trait => localizeTrait(trait, language, t)).join(', ') || '—'}{a.range ? `, ${localizeTrait(`range-increment-${a.range}`, language, t, true)}` : ''}) {parsePetDamage(a.damage)?.base ?? a.damage} <DamageTypeIcon type={a.damageType} language={language} label={runeDamageTypeLabel(t, a.damageType)} />{parsePetDamage(a.damage)?.extras.map((x, i) => <React.Fragment key={i}> + {x.dice} <DamageTypeIcon type={x.damageType} language={language} label={runeDamageTypeLabel(t, x.damageType)} /></React.Fragment>)}{a.boost ? <> + {a.boost.dice} <DamageTypeIcon type={a.boost.damageType} language={language} label={runeDamageTypeLabel(t, a.boost.damageType)} /></> : ''}{constructStats.magical ? ` (${localizeTrait('magical', language, t).toLocaleLowerCase(language)})` : ''}
                                                     <PetAttackRolls pet={CONSTRUCT_COMPANION_NAME} attack={{ ...a, nameIt: CONSTRUCT_ATTACK_IT[a.name] }} level={character.level} />
                                                 </li>
                                             ))}
-                                            <li>{constructStats.skills.filter(sk => sk.rank !== 'untrained').map(sk => `${skillName(sk.name, language)} ${sgn(sk.bonus)}`).join(', ')}</li>
+                                            <li>{constructStats.skills.filter(sk => sk.rank !== 'untrained').map(sk => `${constructSkillName(sk.name, language)} ${sgn(sk.bonus)}`).join(', ')}</li>
                                             <li>{constructStats.senses.map(sense => (language === 'it' && CONSTRUCT_SENSE_IT[sense]) || sense).join(', ')}</li>
                                         </ul>
                                     </div>

@@ -251,6 +251,9 @@ describe('voce E: le spunte «solo entro il primo incremento» portano la condiz
         const precise = (w: ReturnType<typeof weaponOf>) => ticksOf(c, w).filter(m => m.source === 'Precise Strike' && m.conditions.includes(RANGE1));
         expect(precise(asThrownWeapon(weaponOf('Dagger'))).length).toBeGreaterThan(0);
         expect(precise(weaponOf('Dagger'))).toHaveLength(0);
+        // nessun requisito di panache, né per Precise Strike né per Flying Blade (AoN, Feats 6130)
+        const without = build('Swashbuckler', 1, [featEntry('Flying Blade')]);
+        expect(ticksOf(without, asThrownWeapon(weaponOf('Dagger'))).filter(m => m.source === 'Precise Strike' && m.conditions.includes(RANGE1)).length).toBeGreaterThan(0);
     });
 });
 

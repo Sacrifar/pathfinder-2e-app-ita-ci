@@ -134,19 +134,16 @@ describe('flatModifierBonusType', () => {
 });
 
 describe('situational panel groups', () => {
-    it('hides Precise Strike rows but keeps the Panache toggle and the other rows', () => {
+    it('keeps the Panache toggle with no Precise Strike row behind it (no panache needed)', () => {
         const c = recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(x => x.name === 'Swashbuckler')!.id, level: 1 } as Character);
         const fx = collectSituationalEffects(c);
         const panache = fx.groups.find(g => g.toggle === 'self:effect:panache')!;
-        expect(panache.effects.some(isPreciseStrikeEffect)).toBe(true);
+        expect(panache.effects.some(isPreciseStrikeEffect)).toBe(false);
         const shown = groupsForPanel(fx.groups);
-        const shownPanache = shown.find(g => g.toggle === 'self:effect:panache')!;
-        expect(shownPanache).toBeDefined();
-        expect(shownPanache.effects.some(isPreciseStrikeEffect)).toBe(false);
-        expect(shownPanache.effects.length).toBe(panache.effects.filter(e => !isPreciseStrikeEffect(e)).length);
-        expect(shown.length).toBe(fx.groups.length);
-        // the source data keeps them: the weapon sheet still reads them
-        expect(fx.groups.flatMap(g => g.effects).some(isPreciseStrikeEffect)).toBe(true);
+        expect(shown.find(g => g.toggle === 'self:effect:panache')).toBeDefined();
+        expect(shown.flatMap(g => g.effects).some(isPreciseStrikeEffect)).toBe(false);
+        // the weapon card already adds it: no tick of its own on the roll either
+        expect(listOptionalRollModifiers(c).filter(m => m.source === 'Precise Strike')).toHaveLength(0);
     });
 });
 

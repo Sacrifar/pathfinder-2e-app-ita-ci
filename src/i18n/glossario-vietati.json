@@ -837,6 +837,14 @@
       "testoDeiCollegamenti": true,
       "correct": "«Anziani» (un Anziano, l'Anziano)",
       "motivo": "Eldest, i sovrani del Primo Mondo = «Anziani» (decisione utente 2026-12-07)."
+    },
+    {
+      "id": "visione-in-penombra",
+      "pattern": "\\bvisione\\s+(?:in|nella)\\s+penombra\\b",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "visione crepuscolare",
+      "motivo": "Lotto fix-stampa-seguiti: Low-light vision = «visione crepuscolare» (docs/GLOSSARIO-IT.md); lo stesso senso si chiamava in due modi (eidolon e mostri «Visione in penombra», famiglio e compagni «Visione crepuscolare»). «In penombra» come luce fioca resta valido."
     }
   ],
   "chars": [

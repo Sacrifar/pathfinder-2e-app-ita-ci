@@ -88,7 +88,7 @@ const spec: ReferenceSpec = {
             perception: 1 + (1 + 4),
             classDC: 10 + 3 + (1 + 2),
             attack: 3 + (1 + 2) + 0, // stocco con Finezza: Des +3 > For +0, addestrato, nessuna potenza
-            damage: '1d6', // For +0 (lo Schermidore non somma la Des ai danni)
+            damage: '1d6+2', // For +0 (lo Schermidore non somma la Des ai danni), Precise Strike +2
             precisionDice: 2,
             precisionFlat: 2,
         },
@@ -101,7 +101,7 @@ const spec: ReferenceSpec = {
             perception: 2 + (5 + 4),
             classDC: 10 + 4 + (5 + 2),
             attack: 4 + (5 + 4) + 1, // esperto dal 5, potenza +1
-            damage: '2d6', // striking, For +0, specializzazione non ancora (dal 7)
+            damage: '2d6+3', // striking, For +0, specializzazione non ancora (dal 7), Precise Strike +3
             precisionDice: 3,
             precisionFlat: 3,
         },
@@ -114,7 +114,7 @@ const spec: ReferenceSpec = {
             perception: 3 + (10 + 4), // maestro solo dall'11
             classDC: 10 + 4 + (10 + 4), // esperto dal 9
             attack: 4 + (10 + 4) + 2,
-            damage: '2d6+2', // striking, For +0, specializzazione esperto +2
+            damage: '2d6+6', // striking, For +0, specializzazione esperto +2, Precise Strike +4
             precisionDice: 4,
             precisionFlat: 4,
         },
@@ -127,7 +127,7 @@ const spec: ReferenceSpec = {
             perception: 4 + (20 + 6), // maestro dall'11
             classDC: 10 + 5 + (20 + 6), // maestro dal 19
             attack: 5 + (20 + 6) + 3, // maestro dal 13, potenza +3
-            damage: '4d6+6', // major striking, For +0, specializzazione maggiore maestro 6
+            damage: '4d6+12', // major striking, For +0, specializzazione maggiore maestro 6, Precise Strike +6
             precisionDice: 6,
             precisionFlat: 6,
         },

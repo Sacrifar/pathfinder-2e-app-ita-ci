@@ -128,18 +128,72 @@ describe('PF temporanei: la stessa carta riaccesa', () => {
     });
 });
 
+/** «…1 temporary Hit Point that lasts until the start of its next turn» (Wood Gate, Aura Junction): l'aura se ne va, i PF no */
 describe('PF temporanei: aura del Legno ricevuta', () => {
     const wood = { key: 'aura:kineticist:wood-aura-junction', kind: 'aura', rank: 3, fromUid: 'u-kin', fromName: 'Kin' } as ReceivedOffer;
+    const accepted = () => recalculateCharacter(acceptAllyOffer(base(), wood));
+    const withdrawn = (c: Character) => recalculateCharacter(reconcileAllyEffects(c, { 'u-kin': [] }, ['u-kin']));
+    const CARD = 'ally:u-kin:aura:kineticist:wood-aura-junction';
 
-    it('rinnovata a inizio turno, se ne va quando l\'aura è ritirata', () => {
-        const spent = typed(recalculateCharacter(acceptAllyOffer(base(), wood)), 0);
-        const renewed = startTurn(spent);
+    it('ritirata, restano fino all\'inizio del tuo turno successivo', () => {
+        const gone = withdrawn(accepted());
+        expect(gone.activeEffects).toHaveLength(0);
+        expect(temp(gone)).toBe(3);
+        const ownTurnOver = endTurn(typed(gone, 2));
+        expect(temp(ownTurnOver)).toBe(2);
+        expect(temp(startTurn(ownTurnOver))).toBe(0);
+    });
+
+    it('rinnovati a inizio turno e poi ritirata: restano anche quelli, fino al turno dopo', () => {
+        const renewed = startTurn(typed(accepted(), 0));
         expect(temp(renewed)).toBe(3);
-        expect(temp(recalculateCharacter(reconcileAllyEffects(renewed, { 'u-kin': [] }, ['u-kin'])))).toBe(0);
+        const gone = withdrawn(renewed);
+        expect(temp(gone)).toBe(3);
+        expect(temp(startTurn(gone))).toBe(0);
+    });
+
+    it('accettata con la riserva spenta e ritirata prima di un turno: restano lo stesso fino al turno', () => {
+        const gone = withdrawn(accepted());
+        expect(temp(recalculateCharacter(migrateCharacter(JSON.parse(JSON.stringify(gone)))))).toBe(3);
+    });
+
+    it('tolta la carta con la X, stessa regola', () => {
+        const gone = off(accepted(), CARD);
+        expect(temp(gone)).toBe(3);
+        expect(temp(startTurn(gone))).toBe(0);
+    });
+
+    it('a fine combattimento e col riposo lungo non restano', () => {
+        const gone = withdrawn(accepted());
+        expect(temp(recalculateCharacter(applyCombatResetEffects(gone)))).toBe(0);
+        expect(temp(recalculateCharacter(endTimedEffectsOnRest(gone)))).toBe(0);
+    });
+
+    it('col riposo lungo se ne vanno anche con l\'aura ancora accesa, che resta', () => {
+        const rested = recalculateCharacter(endTimedEffectsOnRest(accepted()));
+        expect(rested.activeEffects).toHaveLength(1);
+        expect(temp(rested)).toBe(0);
+    });
+
+    it('riaccettata prima del turno, riprende il legame e a inizio turno li rinnova', () => {
+        const back = recalculateCharacter(acceptAllyOffer(withdrawn(accepted()), wood));
+        expect(temp(back)).toBe(3);
+        expect(temp(startTurn(typed(back, 1)))).toBe(3);
+    });
+
+    it('un valore più alto arrivato mentre aspettano resta', () => {
+        const higher = typed(withdrawn(accepted()), 9);
+        expect(temp(startTurn(higher))).toBe(9);
+    });
+
+    it('un effetto più alto acceso mentre aspettano se li prende, e finisce con la sua regola', () => {
+        const hero = on(withdrawn(accepted()), 'Heroes\' Call', 'high');
+        expect(temp(hero)).toBe(16);
+        expect(temp(off(hero, 'high'))).toBe(0);
     });
 
     it('nel turno in cui un effetto più alto scade, l\'aura dà comunque i suoi', () => {
-        const hero = endTurn(on(recalculateCharacter(acceptAllyOffer(base(), wood)), 'Vivacious Bravado'));
+        const hero = endTurn(on(accepted(), 'Vivacious Bravado'));
         expect(temp(startTurn(hero))).toBe(3);
     });
 });

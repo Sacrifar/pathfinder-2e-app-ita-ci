@@ -121,6 +121,23 @@ function deadlyUpgrade(traits: string[], chosen: string | undefined): void {
     addTrait(traits, chosen);
 }
 
+/**
+ * The trait one rule of a weapon modification adds (rules of other kinds, and traits that depend on the player's choice, add nothing).
+ * Also the construct's Advanced Weaponry uses it, on an unarmed attack.
+ */
+export function addAlterationTrait(traits: string[], rule: AlterationRule, bulk: number, toggles: Record<string, boolean>): void {
+    if (rule.key !== 'ItemAlteration' || rule.property !== 'traits' || !predicateHolds(rule.predicate, traits, bulk, toggles)) return;
+    // Complex Simplicity / Deadly Strike take their traits from the player's choices
+    if (typeof rule.value === 'string' && rule.value.includes('{')) return;
+    addTrait(traits, rule.value);
+}
+
+/** The traits a weapon modification adds to an attack that has `traits` (mutates and returns it) */
+export function addModificationTraits(name: string, traits: string[], toggles: Record<string, boolean> = {}): string[] {
+    for (const rule of (getClassFeatureByName(name)?.rules || []) as unknown as AlterationRule[]) addAlterationTrait(traits, rule, 0, toggles);
+    return traits;
+}
+
 /** The weapon as the Strike uses it once the weapon modifications are applied. */
 export function applyWeaponInnovation(character: Character, weapon: LoadedWeapon): LoadedWeapon {
     const choices = character.inventorWeaponChoices || {};
@@ -138,10 +155,7 @@ export function applyWeaponInnovation(character: Character, weapon: LoadedWeapon
                 out.range += rule.value;
                 continue;
             }
-            if (rule.property !== 'traits' || !predicateHolds(rule.predicate, out.traits, Number(weapon.bulk) || 0, choices.toggles || {})) continue;
-            // Complex Simplicity / Deadly Strike take their traits from the player's choices
-            if (typeof rule.value === 'string' && rule.value.includes('{')) continue;
-            addTrait(out.traits, rule.value);
+            addAlterationTrait(out.traits, rule, Number(weapon.bulk) || 0, choices.toggles || {});
         }
         if (name === 'Complex Simplicity') (choices.complexSimplicity || []).forEach(t => addTrait(out.traits, t));
         if (name === 'Deadly Strike') deadlyUpgrade(out.traits, choices.deadlyStrike);

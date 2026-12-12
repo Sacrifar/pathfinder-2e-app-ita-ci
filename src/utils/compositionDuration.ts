@@ -15,6 +15,7 @@ import { activateEffect, deactivateEffect, dropOrphanedParts } from './effectAct
 import { addManualAllyOffer, maxOfferRounds, maxOfferRoundsFor, ownCardEffect, ownCardId, removeManualAllyOffer } from './allyOffers';
 import { ownedSpellNames } from './effectSuggestions';
 import { endPreviousCompositionCards, endsPreviousComposition, isOtherComposition } from './compositionLimit';
+import { expireTimedTempHp } from './tempHpFromEffect';
 
 /** Round di un effetto di libreria dato da un incantesimo di composizione con durata in round; `undefined` per tutti gli altri */
 export function compositionEffectRounds(def: EffectDef): number | undefined {
@@ -78,15 +79,81 @@ function lingeringEntry(effectId: string) {
 
 export const isLingeringCard = (effect: Pick<ActiveEffect, 'effectId'>): boolean => !!lingeringEntry(effect.effectId);
 
+/** The longest written duration in hours a night's rest (8 hours, then the daily preparations) is sure to outlast */
+const REST_HOURS = 8;
+
+/** The stances' effects on allies: no duration in their data, but a stance ends with the encounter */
+const STANCE_ALLY_EFFECTS: readonly string[] = [
+    'Sea Glass Guardians', 'Shattershields', 'Ghosts in the Storm', 'Kindle Inner Flames', 'Orchard\'s Endurance', 'Thermal Nimbus',
+    'Devrin\'s Cunning Stance', 'Push Back the Dead!',
+];
+
+/**
+ * Effects a rest ends although their data has no duration that says so (none, or days that are really «until your next daily
+ * preparations»), by the text of what grants them: a triggered reaction or the next check, a shield raised or a grapple, something
+ * persistent, a stance, 10 minutes, «until the start of your next turn», «until your next daily preparation».
+ * restEndsEffects.test.ts holds the other half: what stays.
+ */
+export const ENDS_WITH_REST: readonly string[] = [
+    // The triggering attack, check or roll, or the next one
+    'Guardian\'s Deflection', 'Defense of Liberty', 'Cutting Eye', 'Rapid Retreat', 'Warping Pull', 'Loremaster\'s Etude',
+    'Guided by the Stars', 'Roll the Bones of Fate (Good)', 'Tap the Past', 'Helpful Reload', 'Flask of Fellowship', 'Extract Poison',
+    'Take its Course (Affliction, Help)', 'Take its Course (Affliction, Hinder)',
+    // A raised shield, a grapple, persistent damage
+    'Reflexive Shield', 'Forge Warden', 'Catch Pole', 'Static Snare', 'Charged Javelin (Attacker)',
+    // Stances, exploration and position
+    ...STANCE_ALLY_EFFECTS, 'Cover', 'Scout', 'Follow The Expert',
+    // Minutes, or a turn
+    'Heroes\' Call', 'Immortal Bastion',
+    // Until the next daily preparations
+    'Stalwart\'s Ring', 'Anointed Ground', 'Hidden Mind', 'Iron Wine Weakness', 'Rainbow Vinegar Weakness', 'Celestial Armaments',
+];
+
+/** True when the effect cannot still be running after a long rest and the daily preparations that follow it */
+export function endsWithRest(def: EffectDef): boolean {
+    if (def.sustained || ENDS_WITH_REST.includes(def.name)) return true;
+    const [, value, unit] = /^(-?\d+) (\S+)$/.exec(def.duration ?? '') ?? [];
+    if (unit === 'hours') return Number(value) <= REST_HOURS;
+    // «-1 encounter» and «-1 sustained»: the encounter is over, and nobody sustains in their sleep
+    return ['round', 'rounds', 'minute', 'minutes', 'turn-start', 'encounter', 'sustained'].includes(unit);
+}
+
+/** Over with the encounter: its duration says so, or it is a stance's effect on allies */
+function endsWithEncounter(effectId: string): boolean {
+    const def = getEffectById(effectId);
+    return !!def && (/ encounter$/.test(def.duration ?? '') || STANCE_ALLY_EFFECTS.includes(def.name));
+}
+
+/**
+ * The encounter is over: the offers to the allies and the effects switched on by hand that end with it go (the received ones follow
+ * the ally's offer). Same object when there is none.
+ */
+export function endEncounterEffects(character: Character): Character {
+    const offered = (character.manualAllyOffers ?? []).filter(o => {
+        const source = getAllyBuffEntry(o.key)?.source;
+        return source?.type === 'library' && endsWithEncounter(source.effectId);
+    });
+    const withdrawn = offered.reduce((current, o) => removeManualAllyOffer(current, o.key), character);
+    const effects = withdrawn.activeEffects ?? [];
+    const kept = effects.filter(e => e.fromAlly || !endsWithEncounter(e.effectId));
+    return kept.length === effects.length ? withdrawn : { ...withdrawn, activeEffects: dropOrphanedParts(effects, kept) };
+}
+
 /**
  * A long rest: whatever counts in rounds is long over, the offers to the allies and the effects switched on by hand (the received
- * ones follow the ally's offer). Effects without a counter stay.
+ * ones follow the ally's offer), and whatever else cannot outlast the night (`endsWithRest`). The others stay.
  */
 export function endTimedEffectsOnRest(character: Character): Character {
-    const timed = (character.manualAllyOffers ?? []).filter(o => (o.rounds ?? getAllyBuffEntry(o.key)?.rounds) !== undefined);
-    const withdrawn = timed.reduce((current, o) => removeManualAllyOffer(current, o.key), character);
+    const endsByName = (effectId: string | undefined) => { const def = effectId ? getEffectById(effectId) : undefined; return !!def && endsWithRest(def); };
+    const timed = (character.manualAllyOffers ?? []).filter(o => {
+        const entry = getAllyBuffEntry(o.key);
+        return (o.rounds ?? entry?.rounds) !== undefined || (entry?.source.type === 'library' && endsByName(entry.source.effectId));
+    });
+    // Temporary HP that last until the start of your next turn are long gone, even if their aura is still on
+    const rested = expireTimedTempHp(character, 'rest');
+    const withdrawn = timed.reduce((current, o) => removeManualAllyOffer(current, o.key), rested);
     const effects = withdrawn.activeEffects ?? [];
-    const kept = effects.filter(e => e.fromAlly || e.roundsRemaining === undefined);
+    const kept = effects.filter(e => e.fromAlly || (e.roundsRemaining === undefined && !endsByName(e.effectId)));
     return kept.length === effects.length ? withdrawn : { ...withdrawn, activeEffects: dropOrphanedParts(effects, kept) };
 }
 

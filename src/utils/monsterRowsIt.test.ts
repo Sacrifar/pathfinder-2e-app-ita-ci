@@ -24,7 +24,7 @@ describe('N4: nomi già tradotti, senza maiuscole e apostrofi', () => {
         expect(monsterSensesTextIt('darkvision; web sense')).toBe('scurovisione; percezione della ragnatela');
         expect(monsterSensesTextIt('darkvision; entropy sense (imprecise) 30 feet')).toBe("scurovisione; percezione dell'entropia (impreciso) 9 m");
         expect(monsterSensesTextIt('darkvision, scent 60 ft (imprecise); (+25 to Sense Motive)')).toBe('scurovisione, fiuto 18 m (impreciso); (+25 a Intuire le Intenzioni)');
-        expect(monsterSensesTextIt('low light vision; hungersense (imprecise) 30 feet')).toBe('visione in penombra; senso della fame (impreciso) 9 m');
+        expect(monsterSensesTextIt('low light vision; hungersense (imprecise) 30 feet')).toBe('visione crepuscolare; senso della fame (impreciso) 9 m');
         // smell magic = «fiuto della magia», come l'intestazione «Fiuto della Magia» (nome approvato dall'utente, revisione di T5)
         expect(monsterSensesTextIt('darkvision; smell magic (imprecise) 60 feet')).toBe('scurovisione; fiuto della magia (impreciso) 18 m');
         expect(monsterSensesTextIt('darkvision; (–2 to hear things)')).toBe('scurovisione; (–2 per udire)');

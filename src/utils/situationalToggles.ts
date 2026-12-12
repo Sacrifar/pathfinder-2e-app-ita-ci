@@ -210,7 +210,9 @@ export function setSituationToggle(character: Character, atom: string, on: boole
     if (!result) {
         // Change Shape (Werecreature): one shape at a time, animal and hybrid exclude each other
         const original = character.activeToggles || [];
-        const current = on && /^change-shape:/.test(atom) ? original.filter(t => t === atom || !/^change-shape:/.test(t)) : original;
+        // Intensify Vulnerability: «from one of the implements you're holding», so one at a time too
+        const oneOf = on ? [/^change-shape:/, /^self:effect:intensify-/].find(group => group.test(atom)) : undefined;
+        const current = oneOf ? original.filter(t => t === atom || !oneOf.test(t)) : original;
         let next = on ? (current.includes(atom) ? current : [...current, atom]) : current.filter(t => t !== atom);
         // Default-on item toggle: turning it off is saved as an explicit `off:<atom>`, turning it on again removes it
         if (hasItemDefaultOn(character, atom) || hasAuraDefaultOn(character, atom)) {

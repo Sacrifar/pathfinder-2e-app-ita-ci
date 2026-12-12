@@ -122,11 +122,12 @@ export function resolveAtomEntityName(kind: RollAtomEntity, slug: string, langua
 }
 
 /** Formatter turning Foundry predicate atoms into localized, readable text. `shownName`: the row's label, when it is not the source's name. */
-export function useRollAtomFormatter(): (atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string) => string {
+export function useRollAtomFormatter(): (atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string, selectors?: string[]) => string {
     const { t, language } = useLanguage();
-    return useCallback((atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string) => formatRollAtoms(atoms, {
+    return useCallback((atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string, selectors?: string[]) => formatRollAtoms(atoms, {
         t,
         language,
+        selectors,
         entityName: (kind, slug) => resolveAtomEntityName(kind, slug, language, t),
         shownName: shownName ?? (sourceName ? localizeSourceName(sourceName, language) : undefined),
     }, sourceName, join), [t, language]);

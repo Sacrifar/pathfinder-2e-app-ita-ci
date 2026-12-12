@@ -43,7 +43,8 @@ if git ls-remote --exit-code -q "$REMOTE" "refs/heads/${BRANCH}" >/dev/null 2>&1
 fi
 
 COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "CI di ${NAME} (${SHA:0:9})")"
-git push -q "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
+# --force: i rami ci/** sono usa e getta; un invio precedente arrivato dopo il fetch non deve bloccare questo
+git push -q --force "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
 echo "Pubblicato ${REF} (${SHA:0:9}) su ${BRANCH}: la CI parte da sola."
 
 # ATTENDI=1: resta in attesa della fine del run e chiude con il suo esito (0 verde, 1 rosso).

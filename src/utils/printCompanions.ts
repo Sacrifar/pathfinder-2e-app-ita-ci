@@ -18,8 +18,11 @@ import { computeFamiliarEffects, type FamiliarSense } from './familiarEffects';
 import { familiarChoiceLabel, familiarImmunityLabel, familiarResistanceLabel, familiarSkillLabel } from '../components/desktop/pets/familiarLabels';
 import { getFixedFamiliarAbilities } from './runesmithFamiliar';
 import { getCustomFamiliarTraits } from './customPets';
-import { calculateConstructStats } from './inventorConstruct';
-import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT } from './inventorConstructLabels';
+import { calculateConstructStats, getConstructRune } from './inventorConstruct';
+import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructResistanceText, constructRuneSituationText, constructSkillName } from './inventorConstructLabels';
+import { CONSTRUCT_MODIFICATION_LIST } from '../data/inventorConstructMods';
+import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { languageLabel } from '../data/languages';
 import { getEidolonAbilityStats } from './eidolonFeats';
 import { getMagusSpellstrikeDC } from './magusSpellstrikeStrike';
 import { areaSaveKey, getPetAreaDamage } from './petAreaDamage';
@@ -306,9 +309,27 @@ function familiarCard(ctx: Context, pet: Pet): PrintCompanion | null {
 
 function constructCard(ctx: Context): PrintCompanion | null {
     const { t, language, character } = ctx;
-    const stats = calculateConstructStats(character);
+    // the sheet does not print a temporary state: the numbers are the normal ones, and each state is a line beside them
+    const normal = { ...character.inventorConstruct, turretMode: false, wallMode: false, antimagicActive: false, runicSituational: false };
+    const stats = calculateConstructStats({ ...character, inventorConstruct: normal });
     if (!stats) return null;
     const it = language === 'it';
+    // the numbers of the two states of the printed lines, from the same calculation
+    const wall = stats.wall && calculateConstructStats({ ...character, inventorConstruct: { ...normal, wallMode: true } });
+    // against spells an antimagic rune counts too: spells are magical effects
+    const vsSpells = stats.antimagic && calculateConstructStats({ ...character, inventorConstruct: { ...normal, antimagicActive: true, runicSituational: stats.runeSituation?.kind === 'magic' } });
+    const held = getConstructRune(stats.runic?.rune);
+    const situation = stats.runeSituation && calculateConstructStats({ ...character, inventorConstruct: { ...normal, runicSituational: true } });
+    const situationText = () => {
+        const { runeSituation, saves, skills } = situation!;
+        const skillValue = (name: string) => `${constructSkillName(name, ctx.language)} ${signed(skills.find(sk => sk.name === name)!.bonus)}`;
+        const numbers = runeSituation!.kind === 'escape' ? skillValue('Acrobatics')
+            : runeSituation!.kind === 'diplomacy' ? skillValue('Diplomacy')
+            : runeSituation!.kind === 'magic' ? `${t('pets.fortitude')} ${signed(saves.fortitude)}, ${t('pets.reflex')} ${signed(saves.reflex)}, ${t('pets.will')} ${signed(saves.will)}`
+            : '';
+        const box = constructRuneSituationText(runeSituation!, (it && held!.rune.nameIt) || held!.rune.name, t);
+        return numbers ? `${box}; ${numbers}` : box;
+    };
     return {
         key: 'construct',
         kind: 'construct',
@@ -319,11 +340,18 @@ function constructCard(ctx: Context): PrintCompanion | null {
             fortitude: stats.saves.fortitude, reflex: stats.saves.reflex, will: stats.saves.will,
         }),
         lines: [
-            ...line('speed', t('pets.speed'), speedText(ctx, { land: stats.speeds.land, swim: stats.speeds.swim })),
+            ...line('speed', t('pets.speed'), speedText(ctx, stats.speeds)),
+            ...line('resistances', t('pets.familiar.resistances'), stats.resistances.map(r => constructResistanceText(r, t)).join(', ')),
             ...line('senses', t('eidolon.senses'), stats.senses.map(sense => (it && CONSTRUCT_SENSE_IT[sense]) || sense).join(', ')),
             ...attributesLine(ctx, stats.modifiers),
             ...line('skills', t('pets.skills'), stats.skills.filter(sk => sk.rank !== 'untrained')
-                .map(sk => `${(it && skillDefinitions.find(d => d.name === sk.name)?.nameIt) || sk.name} ${signed(sk.bonus)}`).join(', ')),
+                .map(sk => `${constructSkillName(sk.name, language)} ${signed(sk.bonus)}`).join(', ')),
+            ...(stats.miracle?.language ? line('language', t('invConstruct.miracleLanguage'), languageLabel(stats.miracle.language, language)) : []),
+            ...(vsSpells ? line('antimagic', '', t('invConstruct.antimagicPrint').replace('{ac}', String(vsSpells.ac)).replace('{fortitude}', signed(vsSpells.saves.fortitude))
+                .replace('{reflex}', signed(vsSpells.saves.reflex)).replace('{will}', signed(vsSpells.saves.will))) : []),
+            ...(wall ? line('wall', '', t('invConstruct.wallPrint').replace('{ac}', String(wall.ac))) : []),
+            ...(held ? line('rune', t('invConstruct.rune'), (it && held.rune.nameIt) || held.rune.name) : []),
+            ...(situation ? line('rune-situation', '', situationText()) : []),
             ...line('command', '', t('invConstruct.command')),
         ],
         strikes: stats.attacks.map(attack => ({
@@ -335,10 +363,16 @@ function constructCard(ctx: Context): PrintCompanion | null {
                 // the Launcher's range is a range increment (Guns & Gears): labelled like the Strikes of the other companions
                 ...(attack.range ? [localizeTrait(`range-increment-${attack.range}`, language, t, true)] : []),
             ],
-            notes: [],
+            notes: stats.turret && attack.name === 'Launcher'
+                ? [t('invConstruct.turretPrint').replace('{damage}', stats.turret.damage)
+                    .replace('{range}', localizeTrait(`range-increment-${stats.turret.range}`, language, t, true))]
+                : [],
         })),
         effects: [],
-        abilities: [],
+        // every construct modification chosen, with its short text (read at the table as written)
+        abilities: CONSTRUCT_MODIFICATION_LIST.filter(m => stats.modifications.includes(m.name)).map((m): PrintCompanionAbility => ({
+            name: (it && getClassFeatureNameIt(m.name)) || m.name, cost: '', text: it ? m.summaryIt : m.summary, full: true,
+        })),
     };
 }
 

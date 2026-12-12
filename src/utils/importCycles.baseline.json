@@ -32,7 +32,6 @@
     "utils/bardComposition.ts",
     "utils/classFeatureStrikes.ts",
     "utils/fighterStrikeModifiers.ts",
-    "utils/initiativeSkill.ts",
     "utils/investigatorVials.ts",
     "utils/optionalRollStore.ts",
     "utils/pf2e-math.ts",

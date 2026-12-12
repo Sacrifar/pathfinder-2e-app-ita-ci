@@ -394,7 +394,9 @@ export function expectedFor(spec: ReferenceSpec, level: number): Expected {
         // L5-8b: Runic Optimization (danno fisso con runa colpitrice): ultimo passo con livello ≤ al livello del PG, colonna = grado della runa
         const optimizationStep = [...(spec.strikingDamage ?? [])].reverse().find(([from]) => level >= from);
         const optimization = optimizationStep && w.striking >= 1 ? optimizationStep[1][w.striking - 1] : 0;
-        out.damage = strikeDamage({ weapon: w, abilityMods: mods, specialization: specBonus + optimization, thiefDexDamage: spec.thiefDexDamage });
+        // Precise Strike (Player Core 2): il danno di precisione fisso entra nel Colpo, senza panache
+        const precisionFlat = spec.precision?.flat ? stepValueAt(spec.precision.flat, level) : 0;
+        out.damage = strikeDamage({ weapon: w, abilityMods: mods, specialization: specBonus + optimization + precisionFlat, thiefDexDamage: spec.thiefDexDamage });
     }
     if (spec.precision) {
         out.precisionDice = stepValueAt(spec.precision.dice, level);

@@ -797,7 +797,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'A conducting weapon can channel energy through it. The weapon gains the resonant weapon trait, except that when you Compendium.pf2e.actionspf2e.Item.Conduct Energy, the weapon deals an additional 1d8 damage of the selected type instead of 1 additional damage per die; if the weapon already had the resonant weapon trait, it deals 1d8 damage plus 1 damage per die instead.',
-        descriptionIt: 'L\'arma ottiene il tratto risonante, ma quando Conduci Energia infligge 1d8 danni aggiuntivi del tipo scelto; con un colpo critico infligge 1d8 danni persistenti dello stesso tipo.',
+        descriptionIt: 'L\'arma ottiene il tratto risonante, ma quando Conduci l\'Energia infligge 1d8 danni aggiuntivi del tipo scelto; con un colpo critico infligge 1d8 danni persistenti dello stesso tipo.',
     },
     deathdrinking: {
         id: 'deathdrinking',
@@ -867,8 +867,8 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             type: 'mental',
             dice: '2d6',
         },
-        description: 'This weapon features stylized etchings of giants. A giant-killing weapon deals an additional 2d6[mental] damage on a successful Strike against a giant. Mental damage dealt by this weapon ignores the target\'s mental resistance. On a critical hit, instead of being Enfeebled 1, the giant must attempt a fortitude|dc:34 save with the following effects.',
-        descriptionIt: 'Contro un gigante infligge 2d6 danni mentali aggiuntivi che ignorano la resistenza mentale; su un colpo critico il gigante effettua un TS su Tempra CD 34 con effetti crescenti di indebolimento e danno.',
+        description: 'This weapon features stylized etchings of giants. A giant-killing weapon deals an additional 2d6[mental] damage on a successful Strike against a giant. Mental damage dealt by this weapon ignores the target\'s mental resistance. On a critical hit, instead of being Enfeebled 1, the giant must attempt a fortitude|dc:34 save with the following effects. Critical Success The giant is Enfeebled 1 until the end of your next turn. Success The giant is Enfeebled 2 until the end of your next turn and takes 1d10 mental damage. Failure The giant is Enfeebled 2 for the next minute and takes 2d10 mental damage. Critical Failure The giant is Enfeebled 4 for the next minute and takes 4d10 mental damage.',
+        descriptionIt: 'Con un Colpo andato a segno contro un gigante infligge 2d6 danni mentali aggiuntivi; i danni mentali dell\'arma ignorano la resistenza mentale del bersaglio. Su un colpo critico, invece di diventare Infiacchito 1, il gigante effettua un TS su Tempra CD 34. Successo critico: Infiacchito 1 fino alla fine del tuo turno successivo. Successo: Infiacchito 2 fino alla fine del tuo turno successivo e 1d10 danni mentali. Fallimento: Infiacchito 2 per 1 minuto e 2d10 danni mentali. Fallimento critico: Infiacchito 4 per 1 minuto e 4d10 danni mentali.',
     },
     ashen: {
         id: 'ashen',
@@ -910,8 +910,8 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         price: 700,
         rarity: 'common',
         traits: ['extradimensional', 'magical'],
-        description: 'When etched, this rune creates an extradimensional space that links to the weapon that wields it. The space can hold up to 1 Bulk but can contain only poisons and magic oils that could be applied to the weapon. Stowing or retrieving an item in the space requires an Interact action, except when using the rune\'s activation.',
-        descriptionIt: 'La runa crea uno spazio extradimensionale (fino a 1 Ingombro) che può contenere solo veleni e oli magici applicabili all\'arma; Attivazione 1 per applicarli all\'arma per 1 minuto.',
+        description: 'When etched, this rune creates an extradimensional space that links to the weapon that wields it. The space can hold up to 1 Bulk but can contain only poisons and magic oils that could be applied to the weapon. Stowing or retrieving an item in the space requires an Interact action, except when using the rune\'s activation. Activate: 1 action (concentrate). Requirements At least one magic oil or poison is stored inside the rune\'s extradimensional space. Effect For 1 minute, you can apply stored oils and poisons to the weapon without needing any hands free. Applying them takes the same number of actions as normal. An oil or poison applied this way pours directly from the extradimensional space onto the weapon, and when it\'s fully applied, its empty vial is ejected.',
+        descriptionIt: 'La runa crea uno spazio extradimensionale collegato all\'arma (fino a 1 Ingombro) che può contenere solo veleni e oli magici applicabili all\'arma. Riporre o recuperare un oggetto nello spazio richiede un\'azione Interagire, tranne quando usi l\'attivazione della runa. Attivazione: 1 azione (concentrazione). Requisiti: nello spazio è custodito almeno un olio magico o un veleno. Per 1 minuto puoi applicare all\'arma gli oli e i veleni custoditi senza avere mani libere; applicarli richiede il normale numero di azioni. Un olio o un veleno applicato in questo modo si versa direttamente dallo spazio extradimensionale sull\'arma e, quando è applicato del tutto, la fiala vuota viene espulsa.',
     },
     nightmare: {
         id: 'nightmare',
@@ -963,7 +963,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'This rune causes a weapon to transform into pure, brilliant energy. The weapon deals an additional 1d4 fire damage on a successful Strike, as well as 1d4 spirit damage to fiends and 1d4 vitality damage to undead. On a critical hit, the target must succeed at a fortitude|dc:41 or be Blinded for 1 round.',
-        descriptionIt: 'Come la runa brillante, ma il TS su Tempra ha CD 41 e la runa può controbilanciare effetti più potenti.',
+        descriptionIt: 'L\'arma infligge 1d4 danni da fuoco aggiuntivi con un Colpo andato a segno, più 1d4 spirituali agli immondi e 1d4 vitali ai non morti. Con un colpo critico il bersaglio deve superare un TS su Tempra CD 41 o è Accecato per 1 round.',
     },
     ancestralEchoing: {
         id: 'ancestralEchoing',
@@ -1021,7 +1021,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "An animated weapon flies autonomously and strikes your foes. Activate—Set Free 2 (concentrate, manipulate) Effect You Release the weapon and it flutters through the air, fighting on its own against the last enemy you attacked, or the nearest enemy to it if your target has been defeated. At the end of your turn each round, the weapon can Fly up to its fly Speed of 40 feet, and then can either Fly again or Strike one creature within its reach. The weapon has a space of 5 feet, but it doesn't block or impede enemies attempting to move though that space, nor does it benefit from or provide flanking. The weapon can't move through an enemy's space. The weapon can't use reactions, and its Fly actions don't trigger reactions. While it's activated, an animated weapon makes Strikes with an attack modifier of 1d20+24 plus its item bonus to attack rolls. It uses the weapon's normal damage but has a +0 Strength modifier. The weapon's abilities that automatically trigger on a hit or critical hit still function, but the weapon can't be activated or benefit from any of your abilities while animated. Each round, when the weapon finishes using its actions, attempt a DC 6 flat. On a failure, the activation ends. The weapon falls to the ground and can't be Set Free again for 10 minutes.",
-        "descriptionIt": "L'arma animata vola autonomamente e colpisce i nemici. Attivazione—Libera: 2 azioni (concentrazione, maneggiare). Lasci andare l'arma, che combatte da sola contro l'ultimo nemico che hai attaccato o quello più vicino se il bersaglio è stato sconfitto. Alla fine di ogni tuo turno può Volare fino alla sua Velocità di volo di 12 metri, poi Volare ancora o Colpire una creatura entro portata. Occupa uno spazio di 1,5 metri senza ostacolare i nemici e non beneficia né fornisce fiancheggiamento; non può attraversare lo spazio di un nemico, usare reazioni e le sue azioni Volare non innescano reazioni. Colpisce con modificatore +24 più il bonus di oggetto ai tiri per colpire, infliggendo i normali danni dell'arma con modificatore di Forza +0. Funzionano le capacità automatiche su colpo o critico, ma l'arma non può essere attivata né beneficiare delle tue capacità. Ogni round, dopo le sue azioni, effettua una prova semplice CD 6: con un fallimento l'attivazione termina, l'arma cade e non può essere liberata per 10 minuti."
+        "descriptionIt": "L'arma animata vola autonomamente e colpisce i nemici. Attivazione—Libera: 2 azioni (concentrazione, maneggiare). Rilasci l'arma, che combatte da sola contro l'ultimo nemico che hai attaccato o quello più vicino se il bersaglio è stato sconfitto. Alla fine di ogni tuo turno può Volare fino alla sua Velocità di volo di 12 metri, poi Volare ancora o Colpire una creatura entro portata. Occupa uno spazio di 1,5 metri senza ostacolare i nemici e non beneficia né fornisce fiancheggiamento; non può attraversare lo spazio di un nemico, usare reazioni e le sue azioni Volare non innescano reazioni. Colpisce con modificatore +24 più il bonus di oggetto ai tiri per colpire, infliggendo i normali danni dell'arma con modificatore di Forza +0. Funzionano le capacità automatiche su colpo o critico, ma l'arma non può essere attivata né beneficiare delle tue capacità. Ogni round, dopo le sue azioni, effettua una prova semplice CD 6: con un fallimento l'attivazione termina, l'arma cade e non può essere liberata per 10 minuti."
     },
     bloodthirsty: {
         "id": "bloodthirsty",
@@ -1123,7 +1123,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition).",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno."
     },
     fangedGreater: {
         "id": "fangedGreater",
@@ -1136,7 +1136,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition). In animal form, you gain low-light vision and a +5-foot item bonus to your Speed. Effect: Fanged Rune Animal Form",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare e bonus di oggetto +1,5 metri alla Velocità."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare e bonus di oggetto +1,5 metri alla Velocità."
     },
     fangedMajor: {
         "id": "fangedMajor",
@@ -1149,7 +1149,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition). In animal form, you gain low-light vision, imprecise scent to a range of 30 feet, and a +10-foot item bonus to your Speed. Effect: Fanged Rune Animal Form",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare, fiuto impreciso entro 9 metri e bonus di oggetto +3 metri alla Velocità."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare, fiuto impreciso entro 9 metri e bonus di oggetto +3 metri alla Velocità."
     },
     flurrying: {
         "id": "flurrying",
@@ -1190,7 +1190,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 23) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 23) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 23) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingGreater: {
         "id": "rootingGreater",
@@ -1205,7 +1205,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 28) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 28) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 28) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingMajor: {
         "id": "rootingMajor",
@@ -1220,7 +1220,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 34) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 34) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 34) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingTrue: {
         "id": "rootingTrue",
@@ -1235,7 +1235,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 41) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 41) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 41) e Maldestro 1 finché dura l'immobilizzazione."
     },
     shifting: {
         "id": "shifting",
@@ -1314,7 +1314,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you a +1 item bonus to Diplomacy checks and to Perception checks to Sense Motive. Additionally, once per day, the filigree symbol can be activated for a healing effect. Activate—Gift of Life 1 (concentrate, healing, vitality) Frequency once per day Effect You regain 3d10 healing vitality Hit Points.",
-        "descriptionIt": "La filigrana conferisce bonus di oggetto +1 alle prove di Diplomazia e alle prove di Percezione per Intuire. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 3d10 PF."
+        "descriptionIt": "La filigrana conferisce bonus di oggetto +1 alle prove di Diplomazia e alle prove di Percezione per Intuire le Intenzioni. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 3d10 PF."
     },
     kolssOath: {
         "id": "kolssOath",
@@ -1328,7 +1328,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you, as the clan dagger's owner, a +1 item bonus to Society checks and to Diplomacy checks to Request. Additionally, once per day, the filigree symbol can be activated to compel an enemy to act. Activate—Vow Unbreakable 1 (auditory, concentrate, linguistic, mental) Frequency once per day Effect You command a creature within 30 feet to Stride away from you, drop Prone, or release one item it's holding. The creature can choose to perform that action as the first action on its next turn; if it doesn't, it takes 4d6 mental damage (basic DC 20 will save).",
-        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +1 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Avanzare allontanandosi da te, gettarsi Prona o lasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 4d6 danni mentali (TS base su Volontà CD 20)."
+        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +1 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Muoversi allontanandosi da te, gettarsi Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 4d6 danni mentali (TS base su Volontà CD 20)."
     },
     truddsStrength: {
         "id": "truddsStrength",
@@ -1356,7 +1356,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you a +2 item bonus to Diplomacy checks and to Perception checks to Sense Motive. Additionally, once per day, the filigree symbol can be activated for a healing effect. Activate—Gift of Life 1 (concentrate, healing, vitality) Frequency once per day Effect You regain 6d10 healing vitality Hit Points.",
-        "descriptionIt": "La filigrana conferisce bonus di oggetto +2 alle prove di Diplomazia e alle prove di Percezione per Intuire. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 6d10 PF."
+        "descriptionIt": "La filigrana conferisce bonus di oggetto +2 alle prove di Diplomazia e alle prove di Percezione per Intuire le Intenzioni. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 6d10 PF."
     },
     kolssOathGreater: {
         "id": "kolssOathGreater",
@@ -1370,7 +1370,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you, as the clan dagger's owner, a +2 item bonus to Society checks and to Diplomacy checks to Request. Additionally, once per day, the filigree symbol can be activated to compel an enemy to act. Activate—Vow Unbreakable 1 (auditory, concentrate, linguistic, mental) Frequency once per day Effect You command a creature within 30 feet to Stride away from you, drop Prone, or release one item it's holding. The creature can choose to perform that action as the first action on its next turn; if it doesn't, it takes 8d6 mental damage (basic DC 28 will save).",
-        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +2 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Avanzare allontanandosi da te, gettarsi Prona o lasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 8d6 danni mentali (TS base su Volontà CD 28)."
+        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +2 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Muoversi allontanandosi da te, gettarsi Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 8d6 danni mentali (TS base su Volontà CD 28)."
     },
     truddsStrengthGreater: {
         "id": "truddsStrengthGreater",

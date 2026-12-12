@@ -1523,5 +1523,7 @@
   { "category": "feat", "path": "feat-effects/effect-invoke-movement.json", "partOf": "Enter Spirit Trance" },
   { "category": "feat", "path": "feat-effects/effect-invoke-offense.json", "partOf": "Enter Spirit Trance" },
   { "category": "feat", "path": "feat-effects/effect-one-with-the-spirits.json", "countdown": true },
-  { "category": "feat", "path": "../custom-items/effects/effect-trance-of-celerity.json", "countdown": true }
+  { "category": "feat", "path": "../custom-items/effects/effect-trance-of-celerity.json", "countdown": true },
+  { "category": "item", "path": "../custom-items/effects/effect-zerk-stage-1.json", "countdown": true, "affliction": "Zerk" },
+  { "category": "item", "path": "../custom-items/effects/effect-zerk-stage-2.json", "affliction": "Zerk" }
 ]

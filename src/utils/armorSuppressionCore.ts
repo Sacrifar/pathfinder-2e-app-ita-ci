@@ -1,5 +1,6 @@
 import type { Character } from '../types';
 import { instantiateEffect } from './effectInstances';
+import { getEquippedArmorEntry } from './equippedDefense';
 
 /**
  * Bonus types to AC that an active effect suppresses: `AdjustModifier` with `suppress: true`, selector `ac` and a predicate
@@ -29,4 +30,10 @@ export function getSuppressedAcBonusTypes(character: Character): Set<string> {
 /** Vapor Form / Body of Air: the worn armor loses all its effects and bonuses (the signature is the suppressed item bonus to AC). */
 export function isArmorSuppressedByForm(character: Character): boolean {
     return getSuppressedAcBonusTypes(character).has('item');
+}
+
+/** Property runes of the worn armor; none while a form suppresses the armor (they are lost with its other effects). */
+export function getWornArmorRunes(character: Character): string[] {
+    const runes = (getEquippedArmorEntry(character)?.runes as { propertyRunes?: string[] } | undefined)?.propertyRunes;
+    return runes?.length && !isArmorSuppressedByForm(character) ? runes : [];
 }

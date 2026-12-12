@@ -153,6 +153,17 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
         const labelParts = weaponDamageLabelParts({ nameParts: [{ s: name }], damageType, suffix: note ? ` (${note})` : '' });
         rollDice(formula, renderRollLabel(labelParts, t, language), { labelParts });
     };
+    // The extra damage rolled on its own (persistent, only on a critical hit): the same label, with the type of the extra (else the Strike's), named once
+    const rollExtra = (name: string, extra: BattleFormViewExtra, strikeType?: string) => {
+        const type = extra.damageType ?? strikeType;
+        const persistent = extra.kind === 'persistent' || extra.category === 'persistent';
+        const labelParts = weaponDamageLabelParts({
+            nameParts: [{ s: name }],
+            damageType: persistent && type ? `persistent ${type}` : type,
+            suffix: extra.category === 'precision' ? ` (${damageLabel('precision')})` : '',
+        });
+        rollDice(extra.formula, renderRollLabel(labelParts, t, language), { labelParts });
+    };
     const rollSkill = (id: string, total: number) => rollDice(`1d20${total >= 0 ? '+' : ''}${total}`, skillName(id));
 
     const renderDuration = () => {
@@ -320,8 +331,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                             {v.strikes.map(s => {
                                 const name = strikeName(s);
                                 const agile = s.traits.includes('agile');
-                                const extraText = (e: BattleFormViewExtra) => `${e.formula} ${[e.damageType ? damageLabel(e.damageType) : '', e.category === 'precision' ? damageLabel('precision') : '', e.kind === 'persistent' || e.category === 'persistent' ? t('battleForm.persistent') : ''].filter(Boolean).join(' ')}`.trim();
-                                // Come extraText, ma con i tipi di danno come icone (solo resa visiva; extraText resta il testo per etichette dei tiri)
+                                // Il danno extra a schermo, con i tipi di danno come icone (le etichette dei tiri le fa rollExtra)
                                 const extraNode = (e: BattleFormViewExtra) => (
                                     <>
                                         {e.formula}
@@ -396,7 +406,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                                                     <>
                                                         <span>{e.kind === 'critical' ? `${t('battleForm.criticalOnly')}: +` : '+'}{extraNode(e)}{e.kind === 'recoil' ? ` ${t('battleForm.recoil')}` : ''}{e.kind === 'persistent' || e.kind === 'recoil' ? ` (${t('battleForm.persistentCrit')})` : ''}</span>
                                                         {/* A flat amount (1 persistent bleed) has nothing to roll */}
-                                                        {e.dice > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollDamage(`${name} (${extraText(e)})`, e.formula)}>{t('battleForm.extraRoll')} {e.formula}</button>}
+                                                        {e.dice > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollExtra(name, e, s.damage.damageType)}>{t('battleForm.extraRoll')} {e.formula}</button>}
                                                     </>
                                                 )}
                                             </div>

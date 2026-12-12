@@ -26,6 +26,8 @@ import { getArmorClassBreakdown } from '../../utils/armorClassBreakdown';
 import { buildArmorOptionsItem } from '../../utils/armorOptionsItem';
 import { getBulkReader } from '../../utils/encumbrance';
 import { RuneCardCheck } from './RuneCardCheck';
+import { ENERGY_RUNES, RUNE_ENERGY_TYPES } from '../../data/armorRuneEffects';
+import { runeDamageTypeLabel } from '../../utils/runeLabels';
 
 interface ArmorOptionsModalProps {
     character: Character;
@@ -60,6 +62,10 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
     const [propertyRunes, setPropertyRunes] = useState<string[]>(
         (equippedArmor.runes as { propertyRunes?: string[] })?.propertyRunes || []
     );
+    // Damage type of each Energy-Resistant / Energy-Absorbing rune
+    const [energyTypes, setEnergyTypes] = useState<Record<string, string>>(
+        (equippedArmor.runes as { energyTypes?: Record<string, string> })?.energyTypes || {}
+    );
 
     const [customName, setCustomName] = useState<string>(
         (equippedArmor.customization as ArmorCustomization)?.customName || ''
@@ -91,10 +97,11 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
 
     // Sync state with props when equippedArmor changes
     useEffect(() => {
-        const newRunes = equippedArmor.runes as { potencyRune?: number; resilientRune?: ResilientRune; propertyRunes?: string[] } | undefined;
+        const newRunes = equippedArmor.runes as { potencyRune?: number; resilientRune?: ResilientRune; propertyRunes?: string[]; energyTypes?: Record<string, string> } | undefined;
         setPotencyRune(newRunes?.potencyRune || 0);
         setResilientRune(newRunes?.resilientRune);
         setPropertyRunes(newRunes?.propertyRunes || []);
+        setEnergyTypes(newRunes?.energyTypes || {});
     }, [equippedArmor.runes]);
 
     useEffect(() => {
@@ -211,7 +218,7 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
     };
 
     const buildUpdatedItem = (): EquippedItem => buildArmorOptionsItem(equippedArmor, armor, {
-        potencyRune, resilientRune, propertyRunes, material, materialGrade, customName,
+        potencyRune, resilientRune, propertyRunes, energyTypes, material, materialGrade, customName,
         bonusAC, checkPenaltyOverride, speedPenaltyOverride, dexCapOverride, bulkOverride,
     });
 
@@ -463,6 +470,21 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
                                         </div>
                                     </div>
                                 )}
+
+                                {propertyRunes.filter(runeId => ENERGY_RUNES[runeId]).map(runeId => (
+                                    <div key={runeId} className="option-row">
+                                        <label htmlFor={`armor-rune-energy-${runeId}`}>{t('armor.runeEnergy').replace('{rune}', getLocalizedName(ARMOR_PROPERTY_RUNES[runeId]))}</label>
+                                        <select
+                                            id={`armor-rune-energy-${runeId}`}
+                                            className="option-input"
+                                            value={energyTypes[runeId] ?? ''}
+                                            onChange={(e) => setEnergyTypes({ ...energyTypes, [runeId]: e.target.value })}
+                                        >
+                                            <option value="">—</option>
+                                            {RUNE_ENERGY_TYPES.map(type => <option key={type} value={type}>{runeDamageTypeLabel(t, type)}</option>)}
+                                        </select>
+                                    </div>
+                                ))}
 
                                 {/* Search */}
                                 <input

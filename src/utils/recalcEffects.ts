@@ -11,6 +11,7 @@ import type { BonusSelector, BonusType, Buff, Character } from '../types';
 import { type ActiveRule, buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules, resolveSelectionRef } from './activeRules';
 import { adjustEffectValue, listEffectAdjustments } from './featAdjustModifiers';
 import { DEFENSE_DC_SELECTORS, expandAbilityBasedSelector, getRuleSelectors, hasCriticalCondition, mapFlatModifierSelector } from './recalcModifiers';
+import { automaticInitiativeStatistic, initiativeSelector } from './initiativeStatistic';
 
 export const EFFECT_BUFF_PREFIX = 'effect:';
 
@@ -77,6 +78,14 @@ export function processEffectBonuses(character: Character): Character {
         for (const activeRule of getActiveRules(character, ['FlatModifier'])) {
             const { rule, source, selections } = activeRule;
             if (source.kind !== 'effect' || isSingleRollModifier(activeRule) || isMeleeExtraDamageRule(rule)) continue;
+            // An initiative bonus whose only condition is the statistic rolled (Zerk, stage 1: Perception): on the selector of that statistic (initiativeStatistic.ts)
+            const statistic = automaticInitiativeStatistic(activeRule);
+            if (statistic && typeof rule.value === 'number') {
+                const type: BonusType = BONUS_TYPES[String(rule.type)] ?? 'penalty';
+                const selector = initiativeSelector(statistic);
+                buffs.push({ id: `${EFFECT_BUFF_PREFIX}${source.id}:${selector}:${type}`, name: source.name, bonus: rule.value, type, selector, source: `${EFFECT_BUFF_PREFIX}${source.name}` });
+                continue;
+            }
             // Only rules that hold on the sheet now: the ones that depend on the target or the roll are optional roll modifiers (situationalEffects.ts)
             if (evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
             if (hasCriticalCondition(rule)) continue;

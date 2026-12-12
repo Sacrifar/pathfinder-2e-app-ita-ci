@@ -12,8 +12,11 @@
 
 import type { ActiveEffect, Character } from '../types';
 import { getEffectById } from '../data/effectLibrary';
+import { getConditions } from '../data/pf2e-loader';
 import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules } from './activeRules';
+import { getConditionSlug } from './conditionModifiers';
 import { LIBRARY_EXTRA_RULE_KEYS } from './effectInstances';
+import { conditionSlugOfUuid, isLastingConditionGrant } from './reminderConditions';
 import { claimTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
 
 /** Temporary HP the effect grants right now (0 when it grants none or its formula/predicate gives nothing); `character` must already list the effect */
@@ -43,11 +46,38 @@ function withoutOwnToggles(character: Character, effect: ActiveEffect): Characte
     return stored.some(t => own.has(t)) ? { ...character, activeToggles: stored.filter(t => !own.has(t)) } : character;
 }
 
-/** The character with the effect switched on (and its temporary HP set when higher than the current ones) */
+/**
+ * The conditions the effect leaves on the sheet (`isLastingConditionGrant`), stored like one set by hand and never below the value already there
+ * (Player Core, «Damage and Conditions»: a drained creature stays drained after the affliction ends)
+ */
+function withLastingConditions(character: Character, effect: ActiveEffect): Character {
+    const before = character.conditions ?? [];
+    let conditions = before;
+    for (const { rule, source } of getActiveRules(character, ['GrantItem'])) {
+        if (source.kind !== 'effect' || source.id !== effect.id || !isLastingConditionGrant(rule)) continue;
+        const slug = conditionSlugOfUuid(String(rule.uuid));
+        const def = getConditions().find(c => c.name.toLowerCase().replace(/\s+/g, '-') === slug);
+        if (!def) continue;
+        const badge = (Array.isArray(rule.alterations) ? rule.alterations : []).find((a: unknown) => (a as { property?: string })?.property === 'badge-value') as { value?: unknown } | undefined;
+        const value = typeof badge?.value === 'number' ? badge.value : 1;
+        const own = conditions.find(c => getConditionSlug(c.id) === slug);
+        if (!own) conditions = [...conditions, { id: def.id, value }];
+        else if ((own.value ?? 1) < value) conditions = conditions.map(c => (c === own ? { ...c, value } : c));
+    }
+    return conditions === before ? character : { ...character, conditions };
+}
+
+/**
+ * The character with the effect switched on (its temporary HP set when higher than the current ones, its lasting conditions stored). A stage of an
+ * affliction replaces the card of the other stages (`EffectDef.affliction`): you are subjected to the effects of the new stage only
+ */
 export function activateEffect(current: Character, effect: ActiveEffect): Character {
-    // A card this one replaces has just left the list: its temporary HP go before the new amount is compared
-    const character = reconcileEffectTempHp(current);
-    const next: Character = { ...withoutOwnToggles(character, effect), activeEffects: [...(character.activeEffects ?? []), effect] };
+    const affliction = getEffectById(effect.effectId)?.affliction;
+    const others = (current.activeEffects ?? []).filter(e => !affliction || getEffectById(e.effectId)?.affliction !== affliction);
+    // A card this one replaces has just left the list (by the caller, or here for a stage): its temporary HP go before the new amount is compared
+    const character = reconcileEffectTempHp({ ...current, activeEffects: others });
+    const switchedOn: Character = { ...withoutOwnToggles(character, effect), activeEffects: [...others, effect] };
+    const next = withLastingConditions(switchedOn, effect);
     const tempHp = effectTempHp(next, effect);
     const pool = next.hitPoints?.temporary ?? 0;
     if (tempHp > pool) return claimTempHp({ ...next, hitPoints: { ...next.hitPoints, temporary: tempHp } }, effect);

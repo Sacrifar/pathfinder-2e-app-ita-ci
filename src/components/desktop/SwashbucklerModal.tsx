@@ -29,7 +29,8 @@ import { getFeatDisplayName } from '../../utils/featDisplayName';
 import { STYLISH_TRICKS_LEVELS, getStylishTricksSkills, setStylishTricksIncrease } from '../../utils/swashbucklerStylishTricks';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { skills as skillData } from '../../data/skills';
-import { gainTempHp, getRevitalizingFinisherTempHp, getVivaciousBravadoTempHp, hasSwashbucklerFeat } from '../../utils/swashbucklerStrike';
+import { applyRevitalizingFinisher, getRevitalizingFinisherTempHp, getVivaciousBravadoTempHp, hasSwashbucklerFeat } from '../../utils/swashbucklerStrike';
+import { grantTimedTempHp } from '../../utils/tempHpFromEffect';
 
 interface SwashbucklerModalProps {
     isOpen: boolean;
@@ -359,14 +360,14 @@ export const SwashbucklerModal: React.FC<SwashbucklerModalProps> = ({
                                 </h3>
                                 <div className="action-buttons">
                                     {hasSwashbucklerFeat(character, 'vivacious-bravado') && (
-                                        <button className="btn-primary" onClick={() => onCharacterUpdate(gainTempHp(character, getVivaciousBravadoTempHp(character)))}>
+                                        <button className="btn-primary" onClick={() => onCharacterUpdate(grantTimedTempHp(character, getVivaciousBravadoTempHp(character), 'vivacious-bravado', 'turn-start'))}>
                                             {language === 'it'
                                                 ? `Bravata Vivace: +${getVivaciousBravadoTempHp(character)} PF temp. (fino al prossimo turno)`
                                                 : `Vivacious Bravado: +${getVivaciousBravadoTempHp(character)} temp HP (until your next turn)`}
                                         </button>
                                     )}
                                     {hasSwashbucklerFeat(character, 'revitalizing-finisher') && (
-                                        <button className="btn-primary" onClick={() => onCharacterUpdate(gainTempHp(character, getRevitalizingFinisherTempHp(character)))}>
+                                        <button className="btn-primary" onClick={() => onCharacterUpdate(applyRevitalizingFinisher(character))}>
                                             {language === 'it'
                                                 ? `Finalizzatore Rivitalizzante: +${getRevitalizingFinisherTempHp(character)} PF temp.`
                                                 : `Revitalizing Finisher: +${getRevitalizingFinisherTempHp(character)} temp HP`}

@@ -54,7 +54,7 @@ import { getInventoryEntryOptions, getInventoryItemName } from '../../utils/inve
 import { getImmanentIkonId } from '../../utils/exemplarImmanence';
 import { EPITHET_ENERGIZED_OPTIONS, getActiveEpithets, getEpithetTranscendenceEffects } from '../../utils/exemplarEpithets';
 import { setIkonDailyChoice } from '../../utils/exemplarIkons';
-import { gainTempHp } from '../../utils/swashbucklerStrike';
+import { grantTimedTempHp } from '../../utils/tempHpFromEffect';
 import { getFeatById } from '../../data/pf2e-loader';
 import { getClassFeatureNameIt } from '../../data/classFeatureNamesIt';
 import { localizeTrait } from '../../utils/traitLabel';
@@ -533,7 +533,7 @@ export const ExemplarModal: React.FC<ExemplarModalProps> = ({
                                             <button
                                                 className="btn-secondary"
                                                 disabled={!character.exemplarIkons?.epithetReady}
-                                                onClick={() => onCharacterUpdate(gainTempHp(character, eff.selfTempHp!))}
+                                                onClick={() => onCharacterUpdate(grantTimedTempHp(character, eff.selfTempHp!, 'exemplar-epithet', 'turn-start'))}
                                             >
                                                 {language === 'it' ? `Applica ${eff.selfTempHp} PF temporanei` : `Apply ${eff.selfTempHp} temp HP`}
                                             </button>

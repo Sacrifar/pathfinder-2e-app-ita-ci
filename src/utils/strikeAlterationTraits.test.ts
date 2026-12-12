@@ -295,9 +295,12 @@ describe('ItemAlteration traits: la spunta compare nel pannello e i lettori a va
         expect(itemAlterationTraitNotRead(rule, 'jistkan-war-crossbow')).toBeNull();
         // il comportamento finale (tratto con la spunta accesa, spunta spesa dal Colpo) e' provato in i1Colpi.test.ts
     });
-    it('Skysunder (lotto H5; vecchia attesa: «per-action», il tratto deadly d4 dei dati): l\'errata sostituisce la regola col dado extra di GM Core, nessuna ItemAlteration di tratto', () => {
+    it('Skysunder: il tratto deadly d4 dei dati resta (AoN) e l\'errata aggiunge la spunta dell\'attivazione col dado in piu\' del dono (GM Core)', () => {
         const rules = [...getGear(), ...getWeapons()].find(x => x.name === 'Skysunder')!.rules as Array<Record<string, unknown>>;
-        expect(rules.some(r => r.key === 'ItemAlteration')).toBe(false);
+        const trait = rules.find(r => r.key === 'ItemAlteration')!;
+        expect(trait).toMatchObject({ property: 'traits', value: 'deadly-d4', predicate: ['divine-retribution'] });
+        expect(itemAlterationTraitNotRead(trait, 'skysunder')).toBeNull();
+        expect(rules.find(r => r.key === 'RollOption')).toMatchObject({ option: 'divine-retribution', toggleable: true });
         expect(rules.find(r => r.key === 'DamageDice')).toMatchObject({ diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] });
     });
 });

@@ -61,6 +61,7 @@ Il difetto si vede anche dalla lunghezza, quindi ho controllato così tutte le 3
 - `bestiaryTexts.orphans`, `summonTexts.orphans`, `monsterRowsItScan` (config isolata, dopo il merge della base): 3 file, 10 test verdi.
 - `eslint` sui 25 file TS toccati: pulito.
 - Unito `origin/lavoro/migliorie-6` (un commit, solo CI) con `git merge`: `1ad0e1120`.
+- Seconda unione, con la #730 (`acf45d8a9`), due conflitti risolti tenendo entrambi i lati: import di `printCompanions.ts`; testo del talento Animale Domestico in `feats.it.json` («Velocità sul terreno» di questo ramo, «visione crepuscolare» della #730). Dopo: stampa, compagni, Campione, glossario e traduzioni 81 file, 1103 test verdi; rune e armature 38 file, 494 verdi; `testoIt` 10 verdi, 3 saltati; `eslint` su `printCompanions.ts` pulito.
 - grep sui riflessivi convertiti seguiti da un verbo («come sé stess…», gerundio, «per»): solo usi riflessivi.
 - `npx vite-node scripts/allinea-creature-lot.mjs -- --verifica`: 0 conflitti.
 - test:guardie: non eseguita (vietata dal brief: la CI la lancia il coordinatore). Neanche `check:delegato`, `tsc -b`, build.

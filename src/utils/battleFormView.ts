@@ -31,6 +31,7 @@ import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getSacredFormWeaponPick, getSacredWeaponStrikes, SACRED_ARMAMENT_SLUG, type SacredWeaponStrike } from './battleFormSacredWeapon';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { evaluateFormulaWithCharacter } from './formulaEvaluator';
+import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { getFistWeapon, getHandwrapsRunes } from './fistStrike';
 import { AQUATIC_OFF_GUARD_SOURCE } from './rangeToggles';
 import { getWeaponAttackBonus, getWeaponDamageParts } from './pf2e-math';
@@ -459,7 +460,7 @@ export function computeBattleFormView(character: Character, selection: BattleFor
         resolved,
         ...(ac ? { ac } : {}),
         ...(resolved.tempHp !== undefined && !ownStatistics
-            ? { tempHp: { granted: resolved.tempHp, current: character.hitPoints?.temporary ?? 0, ...(grants.some(g => g.stackTempHp) ? { stacks: true } : {}) } }
+            ? { tempHp: { granted: resolved.tempHp, current: character.hitPoints?.temporary ?? 0, ...(grants.some(g => g.stackTempHp) && !reconcileEffectTempHp(character).tempHpFromEffect ? { stacks: true } : {}) } }
             : {}),
         ...(grants.some(g => g.breathClassDc) ? {
             dragonBreath: {
