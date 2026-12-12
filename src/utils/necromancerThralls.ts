@@ -8,6 +8,7 @@ import { getSpellById } from '../data/pf2e-loader';
 import { getDyingMax, restoreHitPoints } from './conditionModifiers';
 import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { classFeatSlotOf } from './classFeatureOf';
+import { grantTimedTempHp, ONE_MINUTE_ROUNDS } from './tempHpFromEffect';
 import {
     FATAL_METHODS,
     GRIM_FASCINATIONS,
@@ -428,21 +429,14 @@ const addHealing = (character: Character, amount: number): Character => {
     return { ...character, hitPoints: { ...hp, current }, ...(conditions ? { conditions } : {}) };
 };
 
-/** Temporary HP never stack: keep the higher value. */
-export function grantTemporaryHp(character: Character, amount: number): Character {
-    const hp = character.hitPoints;
-    if (!hp || amount <= 0) return character;
-    return { ...character, hitPoints: { ...hp, temporary: Math.max(hp.temporary || 0, amount) } };
-}
-
-/** Vampiric Spell: temporary HP from the damage the most damaged creature took. */
+/** Vampiric Spell: temporary HP from the damage the most damaged creature took, for 1 minute. */
 export function applyVampiricSpell(character: Character, highestInitialDamage: number): Character {
-    return grantTemporaryHp(character, getVampiricSpellTempHp(highestInitialDamage));
+    return grantTimedTempHp(character, getVampiricSpellTempHp(highestInitialDamage), 'vampiric-spell', 'encounter', ONE_MINUTE_ROUNDS);
 }
 
 /** Void Siphon (reaction, living only): resistance = level to the triggering void damage, then temporary HP = level for 1 round. */
 export function applyVoidSiphon(character: Character): Character {
-    return grantTemporaryHp(character, character.level || 1);
+    return grantTimedTempHp(character, character.level || 1, 'void-siphon', 'turn-start');
 }
 
 /** Reclaim Power (once per 10 minutes): destroys up to 3 thralls, regains level HP each; 3 thralls also lower one condition. */

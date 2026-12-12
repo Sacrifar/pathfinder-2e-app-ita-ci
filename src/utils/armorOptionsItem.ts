@@ -7,6 +7,8 @@ export interface ArmorOptionsForm {
     potencyRune: number;
     resilientRune?: ResilientRune;
     propertyRunes: string[];
+    /** Damage type of each Energy-Resistant / Energy-Absorbing rune */
+    energyTypes?: Record<string, string>;
     material?: SpecialMaterial;
     materialGrade?: MaterialGrade;
     customName?: string;
@@ -27,6 +29,8 @@ export function buildArmorOptionsItem(equippedArmor: EquippedItem, armor: Pick<L
     // A homebrew material that lightens the armor is applied to the armor's own bulk (never compounded on a saved bulk)
     const lightened = getCustomMaterialById(form.material)?.bulkReduction ? applyCustomMaterialBulk(form.material, armor.bulk) : undefined;
     const bulk = form.bulkOverride ?? lightened ?? (saved?.bulkOverride !== undefined ? armor.bulk : equippedArmor.bulk ?? armor.bulk);
+    // Only the types of the runes still etched
+    const energyTypes = Object.fromEntries(Object.entries(form.energyTypes ?? {}).filter(([runeId, type]) => type && form.propertyRunes.includes(runeId)));
     return {
         ...equippedArmor,
         bulk,
@@ -34,6 +38,7 @@ export function buildArmorOptionsItem(equippedArmor: EquippedItem, armor: Pick<L
             potencyRune: form.potencyRune > 0 ? form.potencyRune : undefined,
             resilientRune: form.resilientRune,
             propertyRunes: form.propertyRunes.length > 0 ? form.propertyRunes : undefined,
+            ...(Object.keys(energyTypes).length > 0 ? { energyTypes } : {}),
         },
         customization: {
             ...equippedArmor.customization,

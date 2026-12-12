@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * Zerk, stadio 1: «if you have an addiction to zerk, your melee weapon and unarmed attacks deal an extra 2 damage during the first round of a combat
- * encounter». La catena vera (pannello Armi → finestra dei dadi → spunta → tiro dei danni): +2 al Colpo in mischia, niente al Colpo a distanza.
+ * encounter». La catena vera (effetto acceso → pannello Armi → finestra dei dadi → spunta → tiro dei danni): +2 al Colpo in mischia, niente al Colpo
+ * a distanza. La dose non è nell'inventario: l'effetto dura più di lei.
  */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -10,8 +11,11 @@ import { LanguageProvider } from '../../hooks/useLanguage';
 import { DiceRollerProvider, useDiceRoller } from '../../hooks/useDiceRoller';
 import { createEmptyCharacter, type Character, type EquippedItem } from '../../types';
 import { ancestries } from '../../data';
-import { getGear, getWeapons } from '../../data/pf2e-loader';
+import { getWeapons } from '../../data/pf2e-loader';
 import { getClassIdByName } from '../../data/classMetadata';
+import { getEffectByName } from '../../data/effectLibrary';
+import { activateLibraryEffect } from '../../utils/compositionDuration';
+import { createActiveEffect } from '../../utils/effectInstances';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { clearArmedModifiers } from '../../utils/optionalRollStore';
 import { GlobalDiceDisplay } from '../common/GlobalDiceDisplay';
@@ -35,11 +39,11 @@ const fighter = (): Character => {
         const w = getWeapons().find(x => x.name === name)!;
         return { id: w.id, instanceId: `i-${w.id}`, name, bulk: 0, quantity: 1, wielded: { hands: name === 'Longbow' ? 2 : 1 } } as unknown as EquippedItem;
     };
-    const zerk = getGear().find(g => g.name === 'Zerk')!;
-    return recalculateCharacter({
+    const zerk = getEffectByName('Zerk (Stage 1)')!;
+    return recalculateCharacter(activateLibraryEffect(recalculateCharacter({
         ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 8, ancestryId: ancestries.find(a => a.name === 'Human')!.id,
-        equipment: [weapon('Dagger'), weapon('Longbow'), { id: zerk.id, instanceId: 'i-zerk', name: 'Zerk', bulk: 0, quantity: 1 } as unknown as EquippedItem],
-    } as unknown as Character);
+        equipment: [weapon('Dagger'), weapon('Longbow')],
+    } as unknown as Character), createActiveEffect(zerk, 'zerk-1')));
 };
 
 /** Apre il Colpo dal pannello Armi, spunta (se chiesto) la voce dello Zerk e tira i danni: il modificatore del tiro e se la spunta c'era */

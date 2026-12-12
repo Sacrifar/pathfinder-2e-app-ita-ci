@@ -90,6 +90,8 @@ const ROLL_OPTION_NAME: Record<string, { it: string; en: string }> = {
     'terrain:dreamlands': { it: 'Nelle Terre dei Sogni', en: 'In the Dreamlands' },
     // Azione «Take Cover» (translations.ts: «Mettersi al Riparo») con lo scudo torre alzato: riga del pannello situazionale (lotto I4)
     'take-cover': { it: 'Mettersi al Riparo', en: 'Take Cover' },
+    // Copertura maggiore da prono (errataSystem coverRules): il bonus alla CA vale solo contro gli attacchi a distanza
+    'self:effect:cover-vs-ranged': { it: 'Contro attacchi a distanza', en: 'Against ranged attacks' },
     // Decisa dal coordinatore: l'etichetta Foundry è un testo letterale e l'attivazione non ha una resa nei dati (l'oggetto: «Balestra da Guerra Jistkan», equipment.it.json)
     'bolt-of-war': { it: 'Balestra da Guerra Jistkan – Dardo di Guerra', en: 'Jistkan War Crossbow - Bolt of War' },
     // Iris of the Sky, «Activate—Sear the Sky»: l'oggetto ha il nome dei dati («Iride del Cielo», equipment.it.json); «Ardere il Cielo» (Sear the Sky) approvato dall'utente

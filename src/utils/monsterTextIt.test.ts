@@ -49,7 +49,7 @@ describe('monsterTextIt - creature reali', () => {
         expect(jaws.damage).toBe('1d6+2 piercing plus knockdown');
         expect(monsterDamageTextIt(jaws.damage)).toBe('1d6+2 perforante più Sgambettare');
         expect(wolf.senses).toBe('low light vision, scent 30 ft (imprecise)');
-        expect(monsterSensesTextIt(wolf.senses)).toBe('visione in penombra, fiuto 9 m (impreciso)');
+        expect(monsterSensesTextIt(wolf.senses)).toBe('visione crepuscolare, fiuto 9 m (impreciso)');
     });
 
     it('spingere con distanza e danni persistenti/schizzo', () => {

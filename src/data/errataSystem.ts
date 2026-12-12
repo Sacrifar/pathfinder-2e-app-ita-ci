@@ -503,7 +503,7 @@ export function fixKnownRuleTypos<R extends Record<string, unknown>>(rules: R[] 
     // always. Foundry adds a manual toggle (`golden-greaves`) that makes both bonuses unconditional: dropped, so the bonuses keep only their forced-movement / prone predicates.
     const noGreavesToggle = rules.filter(rule => !(rule.key === 'RollOption' && rule.option === 'golden-greaves'));
     if (noGreavesToggle.length !== rules.length) { rules = noGreavesToggle; changed = true; }
-    const fixed = rules.map(rule => {
+    const fixed = rules.flatMap<R>((rule): R | R[] => {
         // Supramarine Chair and Land-delver's Chair (Howl of the Wild): «You increase your Speed to 20 feet or your swim Speed, whichever is lower». The data put `force`
         // on their land BaseSpeed, which REPLACES the Speed (recalculateSpeed, the shapes of a werecreature): it would lower a faster character, to 0 with no swim Speed.
         // It is an increase: no `force`. Matched by what the rule is
@@ -530,12 +530,17 @@ export function fixKnownRuleTypos<R extends Record<string, unknown>>(rules: R[] 
             changed = true;
             return { ...rule, predicate: (rule.predicate as unknown[]).map(p => ((p as { not?: unknown } | null)?.not === 'feature:animal-instinct' ? { not: { and: ['feature:animal-instinct', 'feature:bestial-rage'] } } : p)) } as unknown as R;
         }
-        // Skysunder (relic dagger, GM Core, «Divine Retribution», minor relic gift): «Activate [two-actions] ... Make a Strike against that foe, dealing an additional damage die on a hit».
-        // Foundry gives the dagger the trait `deadly d4` on that option (a critical-hit die); the book gives ONE extra die of the weapon on a hit: a die of the weapon's own damage, ticked for
-        // the Strike while the gift is activated (the condition `divine-retribution`, the tick of the weapon's own rules). The rule is matched by what it is (lotto H5)
-        if (rule.key === 'ItemAlteration' && rule.property === 'traits' && rule.value === 'deadly-d4' && Array.isArray(rule.predicate) && rule.predicate.length === 1 && rule.predicate[0] === 'divine-retribution') {
+        // Skysunder (relic dagger, «Divine Retribution», minor relic gift). Its own item adds «Strikes made with Skysunder gain the deadly d4 trait» (Archives of Nethys, Equipment 2660: the
+        // ItemAlteration of Foundry, kept); the generic gift (GM Core) is an activation that Strikes «dealing an additional damage die on a hit», which Foundry's item does not have: one die of
+        // the weapon's own damage is added. The activation is a switch of the weapon (`divine-retribution`, spent by the Strike: strikeTraitToggles.ts). Matched by what the rule is (lotto H5)
+        if (rule.key === 'ItemAlteration' && rule.property === 'traits' && rule.value === 'deadly-d4' && Array.isArray(rule.predicate) && rule.predicate.length === 1 && rule.predicate[0] === 'divine-retribution'
+            && !rules.some(r => r.key === 'RollOption' && r.option === 'divine-retribution')) {
             changed = true;
-            return { key: 'DamageDice', diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] } as unknown as R;
+            return [
+                rule,
+                { key: 'RollOption', option: 'divine-retribution', toggleable: true } as unknown as R,
+                { key: 'DamageDice', diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] } as unknown as R,
+            ];
         }
         // Mageslayer (Battlecry!, p. 8982-8990, and its own description): «deals an additional 1d6 spirit damage to any creature ... capable of casting spells from the arcane tradition».
         // Foundry writes `damageType: "mental"` on the die (the `mageslayer` switch): the damage is spirit. Matched by what the rule is.
@@ -599,20 +604,26 @@ const soothingTonicVariants: EffectRuleFix = rule => {
  * `@item.flags.pf2e.rulesSelections.cover.bonus`: neither is something the library can pick or resolve. Rewritten as a plain pick
  * (cover-lesser / cover-standard / cover-greater: prefixed because the picker's `effects.choiceValue.<value>` keys are global; roll option `cover-level`) and one rule per level with the bonus of the book (Player Core: +1 / +2 / +4):
  * lesser cover only helps AC, standard and greater also Reflex against area effects, Stealth to Hide / Sneak / avoid detection and the
- * Avoid Notice initiative. The prone variant of Foundry (greater cover against ranged attacks only) is left out.
+ * Avoid Notice initiative. The prone variant (Take Cover while prone: greater cover against ranged attacks only, Archives of Nethys Actions 2307) is a fourth pick,
+ * `cover-greater-prone`: AC only, and only with the «against ranged attacks» switch of the situational panel (Foundry reads `item:ranged` from the incoming
+ * attack, which the sheet does not know).
  */
 const COVER_BONUS: Array<[string, number]> = [['lesser', 1], ['standard', 2], ['greater', 4]];
+const COVER_PRONE = 'greater-prone';
 const coverRules: EffectRuleFix = rule => {
     if (rule.key === 'RollOption') return [];
     if (rule.key === 'ChoiceSet') {
-        return { key: 'ChoiceSet', flag: 'cover', rollOption: 'cover-level', prompt: rule.prompt, choices: COVER_BONUS.map(([level]) => ({ value: `cover-${level}`, label: `${level} cover` })) };
+        const levels = [...COVER_BONUS.map(([level]) => level), COVER_PRONE];
+        return { key: 'ChoiceSet', flag: 'cover', rollOption: 'cover-level', prompt: rule.prompt, choices: levels.map(level => ({ value: `cover-${level}`, label: `${level} cover` })) };
     }
     if (rule.key !== 'FlatModifier' || typeof rule.selector !== 'string') return rule;
     const selector = rule.selector;
     const extra: unknown[] = Array.isArray(rule.predicate) ? rule.predicate.filter(p => !JSON.stringify(p).includes('cover-level') && !JSON.stringify(p).includes('prone')) : [];
-    return COVER_BONUS
+    const modifier = (level: string, bonus: number, when: string[] = []) => ({ key: 'FlatModifier', selector, type: 'circumstance', value: bonus, slug: `cover-${selector}-${level}`, predicate: [...extra, `cover-level:cover-${level}`, ...when] });
+    const modifiers = COVER_BONUS
         .filter(([level]) => selector === 'ac' || level !== 'lesser')
-        .map(([level, bonus]) => ({ key: 'FlatModifier', selector, type: 'circumstance', value: bonus, slug: `cover-${selector}-${level}`, predicate: [...extra, `cover-level:cover-${level}`] }));
+        .map(([level, bonus]) => modifier(level, bonus));
+    return selector === 'ac' ? [...modifiers, modifier(COVER_PRONE, 4, ['self:effect:cover-vs-ranged'])] : modifiers;
 };
 
 /**
@@ -1638,10 +1649,9 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
             ? { ...rule, predicate: ['enhancement:arcane-locomotion:increase'] } : rule;
     },
     // D3 (lotto K2): a FlatModifier with no type is UNTYPED (it stacks); these feats' own text names the type Foundry left out, so it is written here
-    // (Body Shield «+2 circumstance bonus to AC», Mighty Bulwark = the bulwark trait's circumstance bonus to Reflex, Chemical Trail / Crown of the Saumen Kar /
-    // Monumental Maestro «+N circumstance bonus»)
+    // (Body Shield «+2 circumstance bonus to AC», Chemical Trail / Crown of the Saumen Kar / Monumental Maestro «+N circumstance bonus».
+    // Mighty Bulwark stays untyped: neither the feat nor the bulwark trait names a type, it is a modifier instead of Dexterity)
     'body-shield': withDefaultType('circumstance'),
-    'mighty-bulwark': withDefaultType('circumstance'),
     'chemical-trail': withDefaultType('circumstance'),
     'crown-of-the-saumen-kar': withDefaultType('circumstance'),
     'monumental-maestro': withDefaultType('circumstance'),
@@ -1672,10 +1682,30 @@ function toBeastkinShape<R extends Record<string, unknown>>(rule: R): R {
     return { ...rule, predicate: rule.predicate.map(atom => (atom === 'change-shape:hybrid' ? natural : atom)) };
 }
 
+/**
+ * Kanchil: «+1 circumstance bonus to Deception checks to Lie when specifically attempting to avoid danger or punishment […] and to initiative rolls when
+ * you roll Deception for initiative». Foundry writes one rule with an `or` of the two; split like Ant Kholo, so that the initiative half has no condition
+ * but the statistic (applied by itself, initiativeStatistic.ts) and the Lie half stays a tick of an action. The initiative rule goes last: the ids of the
+ * other rules follow their position.
+ */
+function splitKanchilInitiative<R extends Record<string, unknown>>(rules: R[]): R[] {
+    const isJoined = (atom: unknown): atom is { or: unknown[] } => Array.isArray((atom as { or?: unknown } | null)?.or) && (atom as { or: unknown[] }).or.includes('initiative');
+    const index = rules.findIndex(r => r.key === 'FlatModifier' && r.selector === 'deception' && Array.isArray(r.predicate) && r.predicate.some(isJoined));
+    if (index < 0) return rules;
+    const joined = (rules[index].predicate as unknown[]).find(isJoined)!;
+    // `{ or: [{ and: [...] }, 'initiative'] }`: what is left of it is the Lie half
+    const lie = joined.or.filter(a => a !== 'initiative').flatMap(a => (a as { and?: unknown[] }).and ?? [a]);
+    return [
+        ...rules.map((r, i) => (i === index ? { ...r, predicate: lie } : r)),
+        { ...rules[index], selector: 'initiative', predicate: ['deception'] },
+    ];
+}
+
 /** The rules of a heritage with the missing FlatModifier type written (see HERITAGE_CIRCUMSTANCE_FIXES); the source JSON is left untouched. */
 export function fixKnownHeritageRuleTypes<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
     if (!rules) return rules;
-    const keyed = rules.map(rule => fixPreselectKeys(rule as R & { key?: string }) as R).map(rule => (name === 'Beastkin' ? toBeastkinShape(rule) : rule));
+    const fixed = rules.map(rule => fixPreselectKeys(rule as R & { key?: string }) as R).map(rule => (name === 'Beastkin' ? toBeastkinShape(rule) : rule));
+    const keyed = name === 'Kanchil' ? splitKanchilInitiative(fixed) : fixed;
     if (!HERITAGE_CIRCUMSTANCE_FIXES.has(name)) return keyed;
     return keyed.map(rule => (rule.key === 'FlatModifier' && rule.type === undefined ? { ...rule, type: 'circumstance' } : rule));
 }
@@ -1892,16 +1922,12 @@ const GEAR_CARRY_RULES: Record<string, string[]> = {
 
 /**
  * Gear whose bonus is written only in its text (no rule element). Each rule waits for something the sheet cannot know (a confirmation atom), so it is
- * a tick on the roll and never applies by itself; `sheetCarry: 'carried'`: having it is enough, and a drug already taken is often no longer in use.
- * Zerk, stage 1: «+2 item bonus to Perception rolls for initiative, and if you have an addiction to zerk, your melee weapon and unarmed attacks deal an
- * extra 2 damage during the first round of a combat encounter». Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll
- * Perception for initiative, you gain a +1 item bonus on the roll if you're still carrying the lookout's spyglass on your person».
+ * a tick on the roll and never applies by itself; `sheetCarry: 'carried'`: having it is enough.
+ * Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll Perception for initiative, you gain a +1 item bonus on the
+ * roll if you're still carrying the lookout's spyglass on your person» (so the tick goes when the item does). A drug is not here: what it does outlasts
+ * the dose, so its stages are effects of the library (Zerk: custom-items/effects).
  */
 const GEAR_RULES_ONLY_IN_TEXT: Record<string, Array<Record<string, unknown>>> = {
-    'Zerk': [
-        { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 2, predicate: ['perception', 'zerk:stage-1'], sheetCarry: 'carried' },
-        { key: 'FlatModifier', selector: 'melee-damage', value: 2, predicate: ['zerk:addicted-first-round'], sheetCarry: 'carried' },
-    ],
     "Lookout's Spyglass": [
         { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 1, predicate: ['perception', 'lookouts-spyglass:seek-significance'], sheetCarry: 'carried' },
     ],

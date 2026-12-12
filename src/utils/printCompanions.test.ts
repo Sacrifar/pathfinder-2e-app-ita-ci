@@ -374,6 +374,67 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
         expect(strike(construct, 'Lanciatore').traits).toContain('Incremento di gittata 9 m');
     });
 
+    // La stampa non riporta stati temporanei: il Colpo è quello della forma normale e la torretta è una riga a fianco (come il Soffio Potenziato)
+    it.each([
+        ['it', 'Lanciatore', 'Incremento di gittata 9 m', 'Torretta (1 azione, tratto Manipolare): Immobilizzato, 1d6+1, Incremento di gittata 18 m'],
+        ['en', 'Launcher', 'Range Increment 30 ft', 'Turret (1 action, manipulate trait): Immobilized, 1d6+1, Range Increment 60 ft'],
+    ] as const)('costrutto con Turret Configuration (%s): Colpo della forma normale e riga della torretta, anche con la spunta accesa', (language, name, range, note) => {
+        const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
+        for (const turretMode of [false, true]) {
+            const character = recalculateCharacter({
+                ...inventor, level: 7, inventorConstruct: { ...inventor.inventorConstruct, turretMode },
+                inventorModifications: [{ name: 'Projectile Launcher', level: 1 }, { name: 'Turret Configuration', level: 7 }],
+            });
+            const launcher = strike(getPrintCompanions(character, language).find(c => c.kind === 'construct')!, name);
+            expect(launcher.damage).toMatch(/^1d4\+1 /);
+            expect(launcher.traits).toContain(range);
+            expect(launcher.notes).toEqual([note]);
+        }
+    });
+
+    // Modifiche Breakthrough e Revolutionary sulla carta: numeri normali, stati temporanei in righe a parte, testo di ogni modifica
+    it('costrutto con le modifiche Breakthrough e Revolutionary: velocità, resistenza, righe degli stati e testi', () => {
+        const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
+        const character = recalculateCharacter({
+            ...inventor, level: 15,
+            inventorConstruct: { antimagicActive: true, wallMode: true, runicRune: 'weapon:flaming', runicDamage: true },
+            inventorModifications: [{ name: 'Climbing Limbs', level: 7 }, { name: 'Antimagic Construction', level: 1 }, { name: 'Wall Configuration', level: 15 }, { name: 'Resistant Coating', level: 1 }, { name: 'Runic Keystone', level: 1 }],
+        });
+        const normal = calculateConstructStats({ ...character, inventorConstruct: { runicRune: 'weapon:flaming', runicDamage: true } })!;
+        const construct = getPrintCompanions(character, 'it').find(c => c.kind === 'construct')!;
+        const text = (id: string) => construct.lines.find(l => l.id === id)?.text;
+        expect(construct.stats.find(s => s.id === 'ac')!.text).toBe(String(normal.ac));
+        expect(text('speed')).toBe('7,5 m, scalata 3 m');
+        expect(text('antimagic')).toContain(`Contro gli incantesimi: CA ${normal.ac + 2}`);
+        expect(text('wall')).toContain(`CA ${normal.ac - 4}`);
+        expect(text('rune')).toBe('Infuocata');
+        expect(construct.strikes[0].damage).toContain('+ 1d6 fuoco');
+        expect(text('resistances')).toBe("Resistenza 5 a tutti i danni (tranne l'adamantio)");
+        expect(construct.abilities.map(a => a.name)).toEqual(['Costruzione Antimagica', 'Arti da Scalata', 'Rivestimento Resistente', 'Chiave di Volta Runica', 'Configurazione a Muro']);
+        expect(construct.abilities[1].text).toContain('scalata');
+    });
+
+    it('costrutto con una runa d\'armatura a situazione: la spunta accesa non cambia i numeri, il bonus ha la sua riga', () => {
+        const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
+        const print = (runicRune: string, runicSituational: boolean) => getPrintCompanions(recalculateCharacter({
+            ...inventor, level: 15,
+            inventorConstruct: { runicRune, runicSituational },
+            inventorModifications: [{ name: 'Antimagic Construction', level: 7 }, { name: 'Runic Keystone', level: 15 }],
+        }), 'it').find(c => c.kind === 'construct')!;
+        const stat = (card: ReturnType<typeof print>, id: string) => Number(card.stats.find(s => s.id === id)!.text);
+        const magic = print('armor:antimagic', true);
+        expect(magic.stats).toEqual(print('armor:antimagic', false).stats);
+        const will = stat(magic, 'will');
+        expect(line(magic, 'rune-situation')).toContain('Antimagia: contro gli effetti magici (bonus di stato +1 ai tiri salvezza)');
+        expect(line(magic, 'rune-situation')).toContain(`Volontà +${will + 1}`);
+        // spells are magical effects: against them both bonuses apply
+        expect(line(magic, 'antimagic')).toContain(`Volontà +${will + 3}`);
+        const slick = print('armor:greaterSlick', true);
+        const acrobatics = Number(line(slick, 'skills')!.match(/Acrobazia \+(\d+)/)![1]);
+        expect(line(slick, 'rune-situation')).toContain(`Acrobazia +${acrobatics + 2}`);
+        expect(line(slick, 'antimagic')).toContain(`Volontà +${will + 2}`);
+    });
+
     it('costrutto dell\'Inventore (DCP1): numeri di calculateConstructStats, Colpi con il nome italiano', () => {
         const inventor = loadFixture('DCP1-inventore-costrutto-L3.json');
         const stats = calculateConstructStats(inventor)!;

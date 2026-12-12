@@ -103,8 +103,9 @@ describe('Lotto A2: effetti dell\'armatura con la forma', () => {
         const c = wornAt(runes);
         const plain = wornAt({ potencyRune: 1, resilientRune: 1 });
         const p = (x: Character) => getEffectiveArmorPenalties(x, armorOf());
-        // spenta le rune non cambiano nulla di ciò che l'app calcola (nessuna resistenza): identico all'armatura senza rune di proprietà
-        expect(p(c)).toEqual(p(plain));
+        // spenta, sulle penalità cambia solo la Forza richiesta: +1 per la Fortification (dal testo della runa); con la forma sparisce anche quella
+        expect(p(c)).toEqual({ ...p(plain), strengthRequirement: p(plain).strengthRequirement + 1 });
+        expect(p(formOn(c)).strengthRequirement).toBe(0);
         expect(c.resistances.map(r => r.id).sort()).toEqual(plain.resistances.map(r => r.id).sort());
         // con la forma: penalità a 0, nessuna resistenza di rune, nessuna runa letta dai privilegi del Guardiano
         const cOn = formOn(c);

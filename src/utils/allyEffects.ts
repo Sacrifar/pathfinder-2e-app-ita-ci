@@ -12,7 +12,7 @@ import type { ActiveEffect, Character } from '../types';
 import { getEffectById } from '../data/effectLibrary';
 import { buildAllyRulesEffectDef, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { activateEffect, effectTempHp } from './effectActivation';
-import { claimTempHp } from './tempHpFromEffect';
+import { claimTempHp, keepTempHpUntilTurnStart } from './tempHpFromEffect';
 import { createActiveEffect, MAX_EFFECT_RANK, normalizeEffectChoices } from './effectInstances';
 import { maxOfferRounds, resolveAllyBuff } from './allyOffers';
 import type { AllyBuffEntry, ReceivedOffer } from './allyOffers';
@@ -79,7 +79,8 @@ export function renewAllyTempHp(character: Character, options: { effectId?: stri
             source = effect;
         }
     }
-    return source ? claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: best } }, source) : character;
+    // Every renewing aura says «until the start of its next turn»
+    return source ? claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: best } }, source, 'turn-start') : character;
 }
 
 /** Il pulsante «Rinnova PF temporanei» serve solo se rinnovare cambierebbe qualcosa (i PF attuali sono sotto il valore dell'effetto) */
@@ -121,7 +122,8 @@ export function acceptAllyEntry(character: Character, entry: AllyBuffEntry, offe
         fromAlly: { uid: offer.fromUid, name: offer.fromName, key: offer.key },
     };
     const rounds = safetyRounds(entry, offer.rounds);
-    return activateEffect(character, rounds !== undefined ? { ...effect, roundsRemaining: rounds } : effect);
+    const accepted = activateEffect(character, rounds !== undefined ? { ...effect, roundsRemaining: rounds } : effect);
+    return entry.renewTempHpEachTurn ? keepTempHpUntilTurnStart(accepted, effect.id) : accepted;
 }
 
 /**

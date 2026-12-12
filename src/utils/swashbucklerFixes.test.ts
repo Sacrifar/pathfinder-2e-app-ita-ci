@@ -12,7 +12,8 @@ import { getClassFeatureStrikeDamage, getStrikeMapModifiers } from './classFeatu
 import { listOptionalRollModifiers, collectSituationalEffects } from './situationalEffects';
 import { criticalNaturalOf, getWeaponDegreeStatics, getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import { resolveDegree } from './degreeOfSuccess';
-import { getSwashbucklerStrikeModifiers, getVivaciousBravadoTempHp, getRevitalizingFinisherTempHp, gainTempHp } from './swashbucklerStrike';
+import { getSwashbucklerStrikeModifiers, getVivaciousBravadoTempHp, getRevitalizingFinisherTempHp } from './swashbucklerStrike';
+import { grantTimedTempHp } from './tempHpFromEffect';
 import { getSaveDegreeAdjustments } from './saveDegreeUpgrades';
 import { isRangedWeapon as isRanged } from './pf2e-math';
 import { getPreciseStrikeDamage, getPreciseStrikeFinisherDice, getExemplaryFinisherEffect, getSwashbucklerStyle } from './swashbucklerPanache';
@@ -232,7 +233,7 @@ describe('Dual/Bleeding Finisher and temporary HP feats', () => {
         expect(getVivaciousBravadoTempHp(c)).toBe(8 + Math.floor((c.abilityScores.cha - 10) / 2));
         expect(getRevitalizingFinisherTempHp(build(16))).toBe(8);
         const withTemp = { ...c, hitPoints: { ...c.hitPoints, temporary: 12 } } as Character;
-        expect(gainTempHp(withTemp, 10).hitPoints.temporary).toBe(12);
-        expect(gainTempHp(c, 10).hitPoints.temporary).toBe(10);
+        expect(grantTimedTempHp(withTemp, 10, 'vivacious-bravado', 'turn-start').hitPoints.temporary).toBe(12);
+        expect(grantTimedTempHp(c, 10, 'vivacious-bravado', 'turn-start').hitPoints.temporary).toBe(10);
     });
 });

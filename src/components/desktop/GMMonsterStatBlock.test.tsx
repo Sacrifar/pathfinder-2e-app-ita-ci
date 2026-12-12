@@ -77,7 +77,7 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
     it('lupo: «plus knockdown» e sensi in italiano, in inglese invariati', async () => {
         const it = await statBlockHtml('it', 'wolf');
         expect(it).toContain('1d6+2 perforante più Sgambettare');
-        expect(it).toContain('visione in penombra, fiuto 9 m (impreciso)');
+        expect(it).toContain('visione crepuscolare, fiuto 9 m (impreciso)');
         expect(it).not.toContain('plus knockdown');
         const en = await statBlockHtml('en', 'wolf');
         expect(en).toContain('1d6+2 piercing plus knockdown');

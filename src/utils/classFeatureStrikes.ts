@@ -15,6 +15,7 @@ import { getEffectiveToggles } from './situationalToggles';
 import { weaponToggledFlatDamage } from './weaponOwnRules';
 import { getRageStrikeOtherTypeFlat } from './barbarianRage';
 import { getBloodragerBleed } from './barbarianFeatEffects';
+import { getIntensifiedSmokePoison } from './thaumaturgeExploitVulnerability';
 import { getAnimalStrengthModifiers } from './rangerFeatEffects';
 import { armorBoostApplies, getMegatonStrikeDice, getOffensiveBoostDice, getPersistentBoost, offersOverdriveFire, OVERDRIVE_FIRE_TOGGLE } from './inventorWeapon';
 import type { Character } from '../types';
@@ -317,6 +318,9 @@ export function getClassFeatureStrikeDamage(character: Character, weapon: Strike
         });
     }
     result.optional.push(...getAnimalStrengthModifiers(character, weapon.name));
+    // Thaumaturge, censer intensified: the persistent poison is a button of the Strike (the class rules' persistent dice are skipped below)
+    const smoke = getIntensifiedSmokePoison(character);
+    if (smoke) result.optional.push(smoke);
     const { rules, multipliers, base, flags } = getStrikeContext(character);
     if (rules.length === 0) return result;
 

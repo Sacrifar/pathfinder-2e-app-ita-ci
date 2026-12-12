@@ -10,6 +10,7 @@ import { getFeatById, getSpells } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { getCharacterActions } from './characterActions';
 import { applyDedicationToFiveTempHp } from './hellknightOrderBenefits';
+import { applyTurnStartEffects } from './turnEffects';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatPlanChoices } from './featPlanChoices';
 import { checkPrerequisites } from './prereqValidator';
@@ -234,6 +235,8 @@ describe('Dedizione ai Cinque: l\'incantesimo di dominio', () => {
         const c = godclaw('might');
         const after = applyDedicationToFiveTempHp(c, DOMAINS.might.initialSpellId);
         expect(after.hitPoints.temporary).toBe(12);
+        // «for 1 round»: they go at the start of the next turn
+        expect(applyTurnStartEffects(after).hitPoints.temporary).toBe(0);
         const higher = { ...c, hitPoints: { ...c.hitPoints, temporary: 20 } };
         expect(applyDedicationToFiveTempHp(higher, DOMAINS.might.initialSpellId)).toBe(higher);
         expect(applyDedicationToFiveTempHp(c, spellId('Heal'))).toBe(c);

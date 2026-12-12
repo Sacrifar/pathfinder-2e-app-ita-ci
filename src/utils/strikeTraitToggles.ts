@@ -88,6 +88,8 @@ export const STRIKE_TRAIT_TOGGLES: readonly StrikeTraitToggle[] = [
     { slug: 'chop-down', name: 'Chop Down', traits: [], weaponSlugs: ['carver-cutter', 'carver-cutter-greater', 'carver-cutter-major', 'carver-cutter-true'], singleUse: true, itemToggle: true },
     { slug: 'alkenstar-criminal', name: 'Focused on an Alkenstar Criminal', traits: [], weaponSlugs: ['duchy-defender'], singleUse: true, itemToggle: true },
     { slug: 'retribution-axe', name: 'Retribution Axe', traits: [], weaponSlugs: ['retribution-axe'], singleUse: true, itemToggle: true },
+    // Skysunder, Divine Retribution (a relic gift: 2 actions, «Make a Strike against that foe»): the die and the deadly d4 trait come from the item's own rules while the switch is on
+    { slug: 'divine-retribution', name: 'Skysunder', traits: [], weaponSlugs: ['skysunder'], singleUse: true, itemToggle: true },
     // Chimera Flail, Pouncing Whirl (lion head): one Strike («after using this, the lion head loses...»): the Strike spends it and the «used» switch comes on. Charging Horns lasts three Strikes: no entry
     { slug: 'chimera-flail:pouncing-whirl', name: 'Pouncing Whirl', traits: [], weaponSlugs: ['chimera-flail'], singleUse: true, itemToggle: true, setsOnSpend: ['chimera-flail:pouncing-whirl-used'] },
 ];

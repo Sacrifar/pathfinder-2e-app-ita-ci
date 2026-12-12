@@ -36,7 +36,9 @@ export function initiativeStatisticsOfPredicate(predicate: unknown): string[] | 
  */
 const ALWAYS_WITH_STATISTIC = new Set([
     'feat:proximity-alert', 'feat:elven-instincts', 'feat:ambush-awareness', 'feat:eye-of-ozem', 'feat:harmlessly-cute',
-    'heritage:ant-kholo', 'background:escaped-from-time',
+    'heritage:ant-kholo', 'heritage:kanchil', 'background:escaped-from-time',
+    // Zerk, stage 1: the effect is on because you are at that stage, so «+2 item bonus to Perception rolls for initiative» has no other condition
+    'effect:zerk-stage-1',
 ]);
 
 /** The statistic of an initiative rule applied by itself (see ALWAYS_WITH_STATISTIC), or null for every other rule */

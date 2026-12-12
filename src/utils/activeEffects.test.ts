@@ -6,6 +6,7 @@ import { getEffectByName, getEffectLibrary, getReceivedEffects, effectNameIt, ty
 import { getFeats, getGear } from '../data/pf2e-loader';
 import { getRuleGrantedStrikes } from './grantedUnarmedStrikes';
 import { setSituationToggle, getEffectiveToggles } from './situationalToggles';
+import { rollOptionToggleName } from './rollOptionToggleName';
 import { loadContentTranslations } from '../data/i18n';
 import { en as en_ } from '../i18n/en';
 import { it as it_ } from '../i18n/it';
@@ -20,6 +21,7 @@ import { describeActiveEffect } from './effectDescribe';
 import { stackOptionalBonus } from './optionalRollStore';
 import { createActiveEffect, defaultEffectChoices, defaultEffectRank, effectChoicesComplete, normalizeEffectChoices, visibleEffectChoices } from './effectInstances';
 import { hasWeaponChoice } from './weaponChoiceEffects';
+import { isLastingConditionGrant } from './reminderConditions';
 
 const fighter = classes.find(c => c.name === 'Fighter')!;
 const build = (level: number, effects: ActiveEffect[] = [], extra: Partial<Character> = {}): Character =>
@@ -70,7 +72,9 @@ describe('effect library', () => {
                 const owner = { feats: [{ featId: feat.rawId || feat.id, level: Number(feat.level) || 1, source: 'ancestry', slotType: 'ancestry' }] } as unknown as Partial<Character>;
                 return getRuleGrantedStrikes(build(20, [activate(def, 20)], owner)).length > getRuleGrantedStrikes(build(20, [], owner)).length;
             });
-            if (!defense && !buffs && !speed && !optional && !situational && !tempHp && !gives) inert.push(def.name);
+            // A stage that only leaves a condition on the sheet when it is switched on (Zerk, stage 2: Drained): proved in zerkEffects.test.ts
+            const lasting = def.rules.some(isLastingConditionGrant);
+            if (!defense && !buffs && !speed && !optional && !situational && !tempHp && !gives && !lasting) inert.push(def.name);
         }
         expect(inert).toEqual([]);
     });
@@ -874,7 +878,8 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
     it('Copertura: tre gradi (minore +1, standard +2, maggiore +4) di circostanza alla CA, il resto solo da standard in su', () => {
         const def = effect('Cover');
         expect(def.choices).toHaveLength(1);
-        expect(def.choices[0].options.map(o => o.value)).toEqual(['cover-lesser', 'cover-standard', 'cover-greater']);
+        // la quarta voce è la variante da prono (Take Cover: «greater cover against ranged attacks»), provata qui sotto
+        expect(def.choices[0].options.map(o => o.value)).toEqual(['cover-lesser', 'cover-standard', 'cover-greater', 'cover-greater-prone']);
         const base = build(10);
         for (const [level, bonus] of [['lesser', 1], ['standard', 2], ['greater', 4]] as const) {
             const on = cover(level);
@@ -898,6 +903,20 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
             expect(buff(cover(level), 'reflex')).toBe(0);
             expect(buff(cover(level), 'skill-stealth')).toBe(0);
         }
+    });
+
+    // Take Cover (AoN, Actions 2307): «If you're prone, you gain greater cover against ranged attacks»
+    it('Copertura maggiore da prono: +4 alla CA solo contro attacchi a distanza, con la sua spunta nel pannello', () => {
+        const toggle = 'self:effect:cover-vs-ranged';
+        const base = build(10);
+        const prone = cover('greater-prone');
+        expect(ac(prone)).toBe(ac(base));
+        expect(collectSituationalEffects(prone).groups.some(g => g.toggle === toggle)).toBe(true);
+        expect(ac(recalculateCharacter(setSituationToggle(prone, toggle, true)))).toBe(ac(base) + 4);
+        // né Riflessi né Furtività, e gli altri gradi non chiedono la spunta
+        expect(optFor(prone, 'Cover')).toHaveLength(0);
+        expect(collectSituationalEffects(cover('greater')).groups.some(g => g.toggle === toggle)).toBe(false);
+        expect(rollOptionToggleName(toggle, 'it')).toBe('Contro attacchi a distanza');
     });
 
     it('Copertura + altro bonus di circostanza alla CA: vale il più alto, non la somma', () => {

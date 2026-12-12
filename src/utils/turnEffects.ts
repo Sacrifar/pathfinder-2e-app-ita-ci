@@ -22,7 +22,8 @@ import { endOneRoundAllyOffers, tickManualAllyOffers } from './allyOffers';
 import { renewAllyTempHp } from './allyEffects';
 import { hasRevitalizingRage, stopRaging } from './barbarianRage';
 import { clearRageTempHpLock, tickRageTempHpLock } from './rageTempHp';
-import { reconcileEffectTempHp } from './tempHpFromEffect';
+import { expireTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
+import { endEncounterEffects } from './compositionDuration';
 import { getRottingRageDamage } from './barbarianFeatEffects';
 
 /** Damage that hits temporary Hit Points first, then Hit Points (never below 0). */
@@ -301,8 +302,10 @@ export function applyTurnStartEffects(character: Character): Character {
         tickWildShape, tickBattleForm, tickUnleashPsyche, countSummonRounds,
         // An animal companion's Support lasts «until the start of your next turn» (Player Core, Support)
         endCompanionSupport,
-        // Before the renewals below: the temporary HP of an effect that has just ended no longer count
-        reconcileEffectTempHp,
+        endUntilTurnStartToggles,
+        // Before the renewals below: the temporary HP of an effect that has just ended no longer count, nor do those kept «until
+        // the start of your next turn» (an aura that has left, a feat or class ability)
+        (c: Character) => expireTimedTempHp(c, 'turn-start'),
     ].reduce((c, tick) => tick(c), afterEverReady);
     // Aura del Legno ricevuta da un alleato: i PF temporanei si rinnovano all'inizio del proprio turno (mai sommati)
     const afterAlly = renewAllyTempHp(afterRounds);
@@ -314,11 +317,13 @@ export function applyTurnStartEffects(character: Character): Character {
 /**
  * Combat reset: Guardian Ever Ready comes back for the next combat, the wait for the Rage's temporary HP is over (rounds are
  * counted only in initiative), the Unleashed Psyche and its recovery are over, and what has a single round left ends (offers to
- * allies, buffs, library effects, Rage, forms, summons). Same object when nothing applies.
+ * allies, buffs, library effects, Rage, forms, summons) and what lasted for the encounter. Same object when nothing applies.
  */
 export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
-    return endMutagenTimersWithEncounter(endCompanionSupport(restUnleashPsyche(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character)))))))));
+    const ended = endEncounterEffects(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character)))))));
+    // Temporary HP waiting for a turn start that will not come
+    return endMutagenTimersWithEncounter(endCompanionSupport(restUnleashPsyche(endUntilTurnStartToggles(expireTimedTempHp(ended, 'encounter-end')))));
 }
 
 /** The encounter is over: the Rage ends with it, then the combat reset (which also drops the wait that ending would start). */
@@ -331,6 +336,13 @@ const UNTIL_END_OF_TURN_ITEM_TOGGLES: readonly string[] = ['grow-icicles', 'stok
 
 function tickItemToggles(character: Character): Character {
     return UNTIL_END_OF_TURN_ITEM_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
+}
+
+/** Switches that last «until the beginning of your next turn» (Thaumaturge, Intensify Vulnerability: one for each implement) */
+const UNTIL_START_OF_TURN_TOGGLES: readonly string[] = ['amulet', 'censer', 'lantern', 'weapon'].map(id => `self:effect:intensify-${id}`);
+
+export function endUntilTurnStartToggles(character: Character): Character {
+    return UNTIL_START_OF_TURN_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
 }
 
 /** End-of-turn effects. Returns the same object when nothing ticks, so callers can skip saving. */

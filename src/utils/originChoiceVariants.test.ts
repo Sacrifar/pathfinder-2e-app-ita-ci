@@ -263,7 +263,7 @@ describe('Magical Experiment: stesso difetto, la scelta del senso cancellava la 
             expect(prepareStoredCharacter(JSON.parse(JSON.stringify(loaded)) as Character).backgroundChoices).toEqual(loaded.backgroundChoices);
         });
 
-        it('la sola visione in penombra spuntata diventa «Sensi Potenziati» senza inventare il senso', () => {
+        it('la sola visione crepuscolare spuntata diventa «Sensi Potenziati» senza inventare il senso', () => {
             const loaded = load([rowKey('background:magical-experiment:enhanced-senses', 'Sense', 1)]);
             expect(loaded.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses' });
             expect(senses(loaded)).toContain('low-light');

@@ -30,7 +30,7 @@ const HP_CLASS: Record<string, number> = {
     Fighter: 10, Barbarian: 12, Monk: 10, Rogue: 8, Champion: 10, Ranger: 10, Swashbuckler: 10, Exemplar: 10, Guardian: 12, Wizard: 6, Sorcerer: 6, Witch: 6, Psychic: 6,
     Bard: 8, Cleric: 8, Druid: 8, Alchemist: 8, Inventor: 8, Investigator: 8, Commander: 8, Thaumaturge: 8, Oracle: 8, Gunslinger: 8, Animist: 8, Kineticist: 8, Runesmith: 8, Summoner: 10,
 };
-const HP_ANCESTRY: Record<string, number> = { Kitsune: 8, Leshy: 8, Automaton: 8, Sprite: 6, Human: 8, Dwarf: 10, Elf: 6, Goblin: 6, Ratfolk: 6, Kobold: 6, Hobgoblin: 8, Minotaur: 10, Tengu: 6, Lizardfolk: 8, Nagaji: 10, Dragonet: 8, Orc: 10, Halfling: 6, Goloma: 8, Kholo: 8 };
+const HP_ANCESTRY: Record<string, number> = { Kitsune: 8, Leshy: 8, Automaton: 8, Sprite: 6, Human: 8, Dwarf: 10, Elf: 6, Goblin: 6, Ratfolk: 6, Kobold: 6, Hobgoblin: 8, Minotaur: 10, Tengu: 6, Lizardfolk: 8, Nagaji: 10, Dragonet: 8, Orc: 10, Halfling: 6, Goloma: 8, Kholo: 8, Android: 8 };
 
 const DIR = join(process.cwd(), 'scripts', 'qa', 'fixtures');
 const WRITE = process.env.QA_FIXTURES_WRITE === '1';

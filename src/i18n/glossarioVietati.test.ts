@@ -394,6 +394,13 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('@UUID[Compendium.pf2e.equipment-srd.Item.Dawnsilver Tree]')).toEqual([]);
     });
 
+    it('Low-light vision = «visione crepuscolare»: «visione in penombra» è vietato, la penombra come luce fioca no', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        expect(rules('Visione in penombra')).toEqual(['visione-in-penombra']);
+        expect(rules('Ottieni visione nella penombra')).toEqual(['visione-in-penombra']);
+        expect(rules('Visione crepuscolare; vede nella penombra come se fosse luce intensa; in luce intensa o in penombra')).toEqual([]);
+    });
+
     it('Thievery = «Furto»: «Latrocinio» è vietato (revisione della PR #472, 2026-12-04)', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         expect(rules('tenta una prova di Latrocinio')).toEqual(['latrocinio']);

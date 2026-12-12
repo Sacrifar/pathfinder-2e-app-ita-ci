@@ -8,6 +8,7 @@
 import type { Character } from '../types/character';
 import { getClassFeatureFiles } from './classFeatureFiles';
 import { fixKnownClassFeatureDescription } from './errataSystem';
+import { CONSTRUCT_MODIFICATION_LIST } from './inventorConstructMods';
 
 /** Subset of Foundry rule fields used by the junction helpers. */
 export interface ClassFeatureRule {
@@ -510,6 +511,10 @@ function parseModificationPrerequisites(description: string): string[] | undefin
     return names.length ? names.map(modSlug) : undefined;
 }
 
+/** Construct modifications have no class-feature file: the list is in data/inventorConstructMods.ts */
+const CONSTRUCT_MODIFICATIONS: InventorModificationOption[] = CONSTRUCT_MODIFICATION_LIST
+    .map(({ name, level, requires }): InventorModificationOption => ({ name, level, suit: null, ...(requires ? { requires } : {}) }));
+
 /**
  * Lists the innovation modifications available for an innovation type, up to `maxLevel`
  * (slot level: 1 initial, 7 breakthrough, 15 revolutionary). Sorted by level then name.
@@ -518,6 +523,7 @@ export function getInventorModificationOptions(
     kind: InventorModificationKind,
     maxLevel: number
 ): InventorModificationOption[] {
+    if (kind === 'construct') return CONSTRUCT_MODIFICATIONS.filter(o => o.level <= maxLevel);
     const tag = `${kind}-innovation-modification`;
     const seen = new Set<string>();
     const out: InventorModificationOption[] = [];

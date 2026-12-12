@@ -14,7 +14,7 @@ import type { Character } from '../types/character';
 import { buildSheetFacts, evaluateSheetPredicate, getActiveRules } from './activeRules';
 import { getConditionSlug, registerDerivedConditions } from './conditionModifiers';
 import { getContentNameIt } from '../data/translations';
-import { REMINDER_ONLY_CONDITIONS } from './reminderConditions';
+import { REMINDER_ONLY_CONDITIONS, isLastingConditionGrant } from './reminderConditions';
 import { getEffectLibrary, effectNameIt } from '../data/effectLibrary';
 
 /** Conditions that change no number of the sheet: the rule stays a text reminder of the feat / item description (reminderConditions.ts) */
@@ -47,7 +47,8 @@ export function getItemGrantedConditions(character: Character): ItemGrantedCondi
             const facts = buildSheetFacts(character);
             for (const { rule, source } of rules) {
                 const id = getConditionSlug((rule.uuid as string).replace(/^.*Item\./, '').toLowerCase().replace(/\s+/g, '-'));
-                if (REMINDER_ONLY_CONDITIONS.has(id)) continue;
+                // A lasting grant of an effect is already stored on the sheet when the effect is switched on (effectActivation.ts)
+                if (REMINDER_ONLY_CONDITIONS.has(id) || (source.kind === 'effect' && isLastingConditionGrant(rule))) continue;
                 if (rule.predicate !== undefined && evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
                 // An item with no predicate (Giant Catch Pole: «while wielding it») counts only while it is in use: the Gear toggle `worn` (in hand or on the body)
                 const noPredicate = rule.predicate === undefined || (Array.isArray(rule.predicate) && rule.predicate.length === 0);

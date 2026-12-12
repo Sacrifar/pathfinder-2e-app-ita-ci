@@ -4447,6 +4447,165 @@
    }
   }
  },
+ "fixture:I8a-androide-allerta-L4.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:I8b-elfo-istinti-L5.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:I8c-leshy-sentinella-L4.json": {
+  "0:fist": {
+   "card": "1d4+4 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+4",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 4"
+   },
+   "view": {
+    "damage": "1d4 + 4",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
+ "fixture:I8d-gladiatore-opera-L12.json": {
+  "0:fist": {
+   "card": "1d4+7 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+5",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     },
+     {
+      "label": "Weapon Specialization",
+      "labelIt": "Specializzazione nelle Armi",
+      "value": "+2",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 7"
+   },
+   "view": {
+    "damage": "1d4 + 7",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
  "fixture:IA1-guerriero-bardo-controesibizione-L8.json": {
   "0:fist": {
    "card": "1d4+6 bludgeoning",
@@ -10318,7 +10477,7 @@
  },
  "fixture:Q19a-spadaccino-panache-L16.json": {
   "0:fist": {
-   "card": "1d4+6 bludgeoning",
+   "card": "1d4+6 bludgeoning +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10339,18 +10498,33 @@
       "damageType": "bludgeoning"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4 + 6"
+    "total": "1d4 + 11"
    },
    "view": {
-    "damage": "1d4 + 6",
+    "damage": "1d4 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   },
   "1:ShBashCoreRu1e0": {
@@ -10390,7 +10564,7 @@
    }
   },
   "2:tH5GirEy7YB3ZgCk": {
-   "card": "1d6+6 piercing",
+   "card": "1d6+6 piercing +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10411,18 +10585,33 @@
       "damageType": "piercing"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6 + 6"
+    "total": "1d6 + 11"
    },
    "view": {
-    "damage": "1d6 + 6",
+    "damage": "1d6 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   }
  },
@@ -10502,7 +10691,7 @@
  },
  "fixture:Q19c-spadaccino-finalizzatori-L16.json": {
   "0:fist": {
-   "card": "1d4+6 bludgeoning",
+   "card": "1d4+6 bludgeoning +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10523,22 +10712,37 @@
       "damageType": "bludgeoning"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4 + 6"
+    "total": "1d4 + 11"
    },
    "view": {
-    "damage": "1d4 + 6",
+    "damage": "1d4 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   },
   "1:tH5GirEy7YB3ZgCk": {
-   "card": "1d6+6 piercing",
+   "card": "1d6+6 piercing +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10559,18 +10763,33 @@
       "damageType": "piercing"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6 + 6"
+    "total": "1d6 + 11"
    },
    "view": {
-    "damage": "1d6 + 6",
+    "damage": "1d6 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   }
  },
@@ -10650,7 +10869,7 @@
  },
  "fixture:Q19e-spadaccino-sicuro-L16.json": {
   "0:fist": {
-   "card": "1d4+6 bludgeoning",
+   "card": "1d4+6 bludgeoning +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10671,22 +10890,37 @@
       "damageType": "bludgeoning"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4 + 6"
+    "total": "1d4 + 11"
    },
    "view": {
-    "damage": "1d4 + 6",
+    "damage": "1d4 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   },
   "1:tH5GirEy7YB3ZgCk": {
-   "card": "1d6+6 piercing",
+   "card": "1d6+6 piercing +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10707,24 +10941,39 @@
       "damageType": "piercing"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6 + 6"
+    "total": "1d6 + 11"
    },
    "view": {
-    "damage": "1d6 + 6",
+    "damage": "1d6 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   }
  },
  "fixture:Q19f-spadaccino-finalizzatore-perfetto-L16.json": {
   "0:fist": {
-   "card": "1d4+6 bludgeoning",
+   "card": "1d4+6 bludgeoning +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10745,22 +10994,37 @@
       "damageType": "bludgeoning"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4 + 6"
+    "total": "1d4 + 11"
    },
    "view": {
-    "damage": "1d4 + 6",
+    "damage": "1d4 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   },
   "1:tH5GirEy7YB3ZgCk": {
-   "card": "1d6+6 piercing",
+   "card": "1d6+6 piercing +5 precision",
    "breakdown": {
     "base": [
      {
@@ -10781,18 +11045,33 @@
       "damageType": "piercing"
      }
     ],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+5",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6 + 6"
+    "total": "1d6 + 11"
    },
    "view": {
-    "damage": "1d6 + 6",
+    "damage": "1d6 + 11",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 5
+     }
+    ]
    }
   }
  },
@@ -16927,7 +17206,7 @@
  },
  "fixture:QLV-10-spadaccino-L1.json": {
   "0:fist": {
-   "card": "1d4 bludgeoning",
+   "card": "1d4 bludgeoning +2 precision",
    "breakdown": {
     "base": [
      {
@@ -16940,18 +17219,33 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+2",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4"
+    "total": "1d4 + 2"
    },
    "view": {
-    "damage": "1d4",
+    "damage": "1d4 + 2",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 2
+     }
+    ]
    }
   },
   "1:ShBashCoreRu1e0": {
@@ -16983,7 +17277,7 @@
    }
   },
   "2:tH5GirEy7YB3ZgCk": {
-   "card": "1d6 piercing",
+   "card": "1d6 piercing +2 precision",
    "breakdown": {
     "base": [
      {
@@ -16996,18 +17290,33 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+2",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6"
+    "total": "1d6 + 2"
    },
    "view": {
-    "damage": "1d6",
+    "damage": "1d6 + 2",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 2
+     }
+    ]
    }
   }
  },
@@ -17303,7 +17612,7 @@
  },
  "fixture:QLV-16-spadaccino-L5.json": {
   "0:fist": {
-   "card": "1d4 bludgeoning",
+   "card": "1d4 bludgeoning +3 precision",
    "breakdown": {
     "base": [
      {
@@ -17316,22 +17625,37 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+3",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4"
+    "total": "1d4 + 3"
    },
    "view": {
-    "damage": "1d4",
+    "damage": "1d4 + 3",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 3
+     }
+    ]
    }
   },
   "1:tH5GirEy7YB3ZgCk": {
-   "card": "1d6 piercing",
+   "card": "1d6 piercing +3 precision",
    "breakdown": {
     "base": [
      {
@@ -17344,24 +17668,39 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+3",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6"
+    "total": "1d6 + 3"
    },
    "view": {
-    "damage": "1d6",
+    "damage": "1d6 + 3",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 3
+     }
+    ]
    }
   }
  },
  "fixture:QLV-17-spadaccino-fuori-livello-L5.json": {
   "0:fist": {
-   "card": "1d4 bludgeoning",
+   "card": "1d4 bludgeoning +3 precision",
    "breakdown": {
     "base": [
      {
@@ -17374,22 +17713,37 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+3",
+      "type": "buff",
+      "damageType": "bludgeoning",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d4"
+    "total": "1d4 + 3"
    },
    "view": {
-    "damage": "1d4",
+    "damage": "1d4 + 3",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 3
+     }
+    ]
    }
   },
   "1:tH5GirEy7YB3ZgCk": {
-   "card": "1d6 piercing",
+   "card": "1d6 piercing +3 precision",
    "breakdown": {
     "base": [
      {
@@ -17402,18 +17756,33 @@
     ],
     "runes": [],
     "modifier": [],
-    "buffs": [],
+    "buffs": [
+     {
+      "label": "Precise Strike",
+      "labelIt": "Colpo Preciso",
+      "value": "+3",
+      "type": "buff",
+      "damageType": "piercing",
+      "source": "Precise Strike",
+      "bonusType": "precision"
+     }
+    ],
     "conditional": [],
-    "total": "1d6"
+    "total": "1d6 + 3"
    },
    "view": {
-    "damage": "1d6",
+    "damage": "1d6 + 3",
     "diceGroupTypes": [
      null
     ],
     "extraTypedDice": [],
     "extraTypedDamage": [],
-    "labelTypedDamage": []
+    "labelTypedDamage": [
+     {
+      "damageType": "precision",
+      "value": 3
+     }
+    ]
    }
   }
  },

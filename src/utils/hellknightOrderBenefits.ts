@@ -11,6 +11,7 @@ import type { Character, CharacterFeat } from '../types/character';
 import { HELLKNIGHT_ORDER_BENEFITS } from '../data/hellknightOrders';
 import { getFeatById, getSpellById } from '../data/pf2e-loader';
 import { ensureGrantedFeats, type GrantedFeatSpec } from './ensureGrantedFeat';
+import { grantTimedTempHp } from './tempHpFromEffect';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatChoiceValue } from './featChoiceParsing';
 import { DOMAINS } from './clericDomainSystem';
@@ -96,9 +97,7 @@ export function blessingOfTheFiveRoll(character: Pick<Character, 'level'>, langu
  * Temporary Hit Points don't stack: the higher value stays. Same object when nothing changes.
  */
 export function applyDedicationToFiveTempHp(character: Character, spellId: string): Character {
-    const amount = getDedicationToFiveTempHp(character, spellId);
-    if (amount <= (character.hitPoints?.temporary ?? 0)) return character;
-    return { ...character, hitPoints: { ...character.hitPoints, temporary: amount } };
+    return grantTimedTempHp(character, getDedicationToFiveTempHp(character, spellId), 'dedication-to-the-five', 'turn-start');
 }
 
 /** The temporary Hit Points casting this spell gives (0 when it is not the Dedication to the Five domain spell) */

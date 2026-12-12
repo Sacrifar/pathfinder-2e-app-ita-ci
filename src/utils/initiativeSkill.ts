@@ -7,7 +7,7 @@ import { getLoreNameFromId, getLoreNameIt } from '../data/translations';
 import type { ExistingBonuses } from './optionalRollStore';
 import { computeAbpSkillPotency } from './characterChoices';
 import { getABPBonuses } from './pf2e-math';
-import { NO_CONDITION_PENALTY, calculateConditionPenalties, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
+import { NO_CONDITION_PENALTY, calculateConditionPenalties, getConditionSlug, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
 import { hasParagonBenefit } from './thaumaturgeImplement';
 import { hasAvengerRacket } from './rogueAvenger';
 import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
@@ -178,6 +178,10 @@ export function getInitiativeCheck(character: Character, perception: number, ski
         && !isTwinOf(b, baseBuffs));
     if (id === 'esoteric-lore' && character.initiativeContext !== 'gm' && character.initiativeRequirementsMet && canChooseParagonTome(character)) {
         initiativeBuffs.push({ id: 'initiative:paragon-tome', name: 'Paragon Benefit (Tome)', source: 'initiative:paragon-tome', type: 'circumstance', selector: 'initiative', bonus: 3 });
+    }
+    // Deafened: «You take a –2 status penalty to Perception checks for initiative» (Player Core): always, so it is in the number and not a tick
+    if (id === 'perception' && getEffectiveConditions(character).some(c => getConditionSlug(c.id) === 'deafened')) {
+        initiativeBuffs.push({ id: 'initiative:deafened', name: 'Deafened', source: 'initiative:deafened', type: 'status', selector: 'initiative', bonus: -2 });
     }
     const abpItem = character.variantRules?.automaticBonusProgression
         ? id === 'perception' ? getABPBonuses(character.level).perception : computeAbpSkillPotency(character.level, character.abpSkillChoices)[skill!.id.toLowerCase()] ?? 0

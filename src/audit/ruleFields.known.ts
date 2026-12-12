@@ -116,7 +116,8 @@ export const UNREAD_FIELDS: Readonly<Record<string, string>> = {
     'FlatModifier.tags': 'eccezione: etichette con cui altre regole di Foundry scelgono questo modificatore: `bonus:tag:` è letto da `adjustModifierRules.ts` (Marchiato dalla Maledizione); Baluardo Possente ha lo stesso tipo di bonus e vale il più alto (non provato)',
     // Controllato per gruppi di destinazione (azioni, talenti, oggetti, condizioni, privilegi), non fonte per fonte; non verificati i privilegi uno per uno, il cumulo di due fonti di condizioni, Read the Land → Commune
     'GrantItem.allowDuplicate': bassa(`\`false\` = non concedere se il personaggio ha già l’elemento; ${partly('GrantItem.allowDuplicate')}: lì un talento ripetibile già posseduto arriva di nuovo salvo \`false\`. Le altre destinazioni evitano già i doppioni (N19), controllato per gruppi di destinazione e non fonte per fonte; non verificati i privilegi di classe uno per uno, il cumulo di due fonti di condizioni e Read the Land → Commune`),
-    'GrantItem.onDeleteActions': `eccezione: ${partly('GrantItem.onDeleteActions')}; per talenti, effetti e privilegi il caso non esiste, l’app ricalcola da zero`,
+    // Il caso in più dello Zerk (stadio 2) è letto: `grantee: 'detach'` da `isLastingConditionGrant` (utils/reminderConditions.ts), la condizione viene scritta e resta (zerkEffects.test.ts)
+    'GrantItem.onDeleteActions': `eccezione: ${partly('GrantItem.onDeleteActions')}; negli effetti si legge solo \`grantee: 'detach'\` (Zerk, stadio 2: la condizione resta, reminderConditions.ts); per talenti e privilegi il caso non esiste, l’app ricalcola da zero`,
     'GrantItem.priority': 'eccezione: ordine di applicazione (99): una sola regola (Gildedsoul), l’app usa il suo ordine',
     // La scheda differisce in un caso: Shadowpiercer portato ma non segnato in uso (artefatto mitico, la description dice «carrying or wielding») non dà le condizioni
     'GrantItem.requiresEquipped': bassa('Shadowpiercer in uso dà già prosciugato e indebolito; residuo: chi lo porta senza segnarlo in uso (la description dice «carrying or wielding») non li vede'),
@@ -218,7 +219,7 @@ export const KNOWN_CASES: Readonly<Record<string, number>> = {
     adjustName: 483, hideIfDisabled: 128,img: 191, inMemoryOnly: 58,mergeable: 293, placement: 214, prompt: 1, reevaluateOnUpdate: 58, relabel: 20, track: 5,
     // campi non letti
     'ActiveEffectLike.phase': 42, 'AdjustDegreeOfSuccess.outcome': 1, 'AdjustModifier.requiresEquipped': 20, 'AdjustModifier.requiresInvested': 2,
-    'GrantItem.onDeleteActions': 15, 'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 73,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
+    'GrantItem.onDeleteActions': 16,'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 73,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
     'DamageDice.toggleable': 3, 'ItemAlteration.definition': 1, 'ItemAlteration.label': 72, 'ItemAlteration.selector': 1,
     'Resistance.override': 1, 'Resistance.priority': 2,'ChoiceSet.actorFlag': 19,
     'ChoiceSet.allowNoSelection': 2, 'ChoiceSet.allowedDrops': 15, 'ChoiceSet.priority': 11,'ChoiceSet.requiresEquipped': 2, 'CraftingAbility.batchSizes': 1,

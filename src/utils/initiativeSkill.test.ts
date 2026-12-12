@@ -176,39 +176,41 @@ describe('initiative skills', () => {
     });
 });
 
-describe('Assordato (Deafened): penalità situazionale, mai sempre attiva', () => {
+/**
+ * «You take a –2 status penalty to Perception checks for initiative and checks that involve sound but also rely on other senses» (Player Core, «Deafened»):
+ * sull'iniziativa con la Percezione vale sempre, quindi è automatico; sulle altre prove resta una spunta.
+ */
+describe('Assordato (Deafened): automatico sull\'iniziativa con la Percezione, spunta sul resto', () => {
     afterEach(clearArmedModifiers);
     const deafened = () => getConditions().find(c => c.name === 'Deafened')!.id;
     const deaf = (extra: Character['conditions'] = []) => base({ conditions: [{ id: deafened() }, ...extra] });
     const tick = (c: Character, selector: string) => getOptionalRollModifiers(c, selector).filter(m => m.name === 'Deafened');
     /** Initiative total of a Perception roll: `sheetPerception` already holds the always-on condition penalties */
-    const rollInitiative = (c: Character, sheetPerception: number, armed: boolean) => {
-        const check = getInitiativeCheck(c, sheetPerception, []);
-        if (armed) tick(c, 'initiative-perception').forEach(m => setArmedModifier(m, true));
+    const rollInitiative = (c: Character, sheetPerception: number, skill?: string) => {
+        const check = getInitiativeCheck(c, sheetPerception, skill ? skillValues(c) : [], skill);
         return applyArmedModifiers(check.selectors, check.modifier, check.existingBonuses).modifier;
     };
 
-    it('senza spunta: nessuna penalità all\'iniziativa e alle abilità', () => {
-        expect(rollInitiative(deaf(), 10, false)).toBe(10);
+    it('iniziativa con la Percezione: -2 da solo, senza nessuna spunta', () => {
+        expect(rollInitiative(deaf(), 10)).toBe(8);
+        expect(tick(deaf(), 'initiative-perception')).toEqual([]);
+        // la Percezione del foglio non cambia: la penalità è dell'iniziativa
         expect(calculateConditionPenalties(getEffectiveConditions(deaf())).statusPerception).toBe(0);
     });
-    it('con la spunta d\'iniziativa: iniziativa -2', () => {
-        expect(tick(deaf(), 'initiative-perception')).toHaveLength(1);
-        expect(rollInitiative(deaf(), 10, true)).toBe(8);
-    });
-    it('Assordato + Spaventato 2 con la spunta: iniziativa -2 (stato, non -4)', () => {
-        const c = deaf([{ id: 'frightened', value: 2 }]);
+    it('Assordato + Spaventato 2: iniziativa -2 (stato, non -4)', () => {
         // la Percezione del foglio include già il -2 di Spaventato
-        expect(rollInitiative(c, 8, false)).toBe(8);
-        expect(rollInitiative(c, 8, true)).toBe(8);
+        expect(rollInitiative(deaf([{ id: 'frightened', value: 2 }]), 8)).toBe(8);
     });
-    it('Assordato + Spaventato 1 con la spunta: vale la peggiore (-2), non la somma', () => {
-        expect(rollInitiative(deaf([{ id: 'frightened', value: 1 }]), 9, true)).toBe(8);
+    it('Assordato + Spaventato 1: vale la peggiore (-2), non la somma', () => {
+        expect(rollInitiative(deaf([{ id: 'frightened', value: 1 }]), 9)).toBe(8);
     });
-    it('la spunta d\'iniziativa non vale per un\'iniziativa tirata con un\'altra abilità', () => {
+    it('Assordato + Spaventato 3: vale la peggiore (-3)', () => {
+        expect(rollInitiative(deaf([{ id: 'frightened', value: 3 }]), 7)).toBe(7);
+    });
+    it('un\'iniziativa tirata con un\'altra abilità non lo prende', () => {
         const c = deaf();
-        tick(c, 'initiative-perception').forEach(m => setArmedModifier(m, true));
-        expect(applyArmedModifiers(['initiative', 'skill-stealth'], 10, []).modifier).toBe(10);
+        const stealth = skillValues(c).find(s => s.id === 'stealth')!.modifier;
+        expect(rollInitiative(c, 10, 'stealth')).toBe(stealth);
     });
     it('prove di abilità con tratto uditivo: spunta -2 di stato; non sulle altre prove', () => {
         const c = deaf();
@@ -245,7 +247,7 @@ describe('Assordato (Deafened): penalità situazionale, mai sempre attiva', () =
         // e viceversa: riaccendere «suono + altri sensi» spegne «solo udito»
         setArmedModifier(otherSenses, true);
         expect(getArmedModifiers().map(m => m.id)).toEqual([otherSenses.id]);
-        // l'iniziativa resta fuori da entrambe (ha la propria spunta)
+        // l'iniziativa resta fuori da entrambe (lì il -2 è già nel modificatore)
         expect(applyArmedModifiers(['initiative', 'perception'], 10, [], undefined, undefined, false).modifier).toBe(10);
     });
     it('prova uditiva con Spaventato 1: la penalità di stato della condizione è già nel valore, vale la peggiore (-2), non -3', () => {
@@ -284,14 +286,13 @@ describe('Assordato (Deafened): penalità situazionale, mai sempre attiva', () =
             vi.unstubAllGlobals();
         }
     });
-    it('con Furtività scelta per l\'iniziativa la riga "Iniziativa (Percezione)" non è elencata; con Percezione sì', () => {
-        const stealth = { ...deaf(), initiativeSkill: 'stealth' };
+    it('nessuna riga "Iniziativa (Percezione)" tra le spunte, qualunque statistica sia scelta; una scelta non disponibile ricade su Percezione con il -2', () => {
         const ids = (c: Character) => listOptionalRollModifiers(c).filter(m => m.name === 'Deafened').map(m => m.id);
-        expect(ids(stealth)).toEqual(['condition:deafened:auditory', 'condition:deafened:auditory-degree', 'condition:deafened:sound-other-senses']);
-        expect(ids(deaf())).toEqual(['condition:deafened:initiative', 'condition:deafened:auditory', 'condition:deafened:auditory-degree', 'condition:deafened:sound-other-senses']);
-        expect(ids({ ...deaf(), initiativeSkill: 'perception' })).toContain('condition:deafened:initiative');
-        // una scelta non disponibile ricade su Percezione: la riga resta
-        expect(ids({ ...deaf(), initiativeSkill: 'not-a-skill' })).toContain('condition:deafened:initiative');
+        const expected = ['condition:deafened:auditory', 'condition:deafened:auditory-degree', 'condition:deafened:sound-other-senses'];
+        for (const initiativeSkill of [undefined, 'perception', 'stealth', 'not-a-skill']) {
+            expect(ids({ ...deaf(), initiativeSkill })).toEqual(expected);
+        }
+        expect(rollInitiative({ ...deaf(), initiativeSkill: 'not-a-skill' }, 10)).toBe(8);
     });
     it('senza la condizione non c\'è nessuna spunta', () => {
         expect(tick(base(), 'initiative-perception')).toHaveLength(0);

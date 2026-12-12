@@ -108,6 +108,8 @@ export interface EffectDef {
     countdown?: boolean;
     /** Name of the library effect it lasts as long as (the Invocations: «for the duration of your spirit trance»): same counter, ends with it */
     partOf?: string;
+    /** Stages of one affliction (a drug): only one card at a time, reaching another stage replaces it (effectActivation.ts) */
+    affliction?: string;
 }
 
 interface RawEffect {
@@ -313,6 +315,7 @@ interface LibraryEntry {
     received?: boolean;
     countdown?: boolean;
     partOf?: string;
+    affliction?: string;
     /** The same Foundry item under another identity (see getEffectLibrary) */
     variant?: { name: string; idSuffix: string; description?: string; duration?: string; sources?: EffectSourceRef[] };
 }
@@ -357,6 +360,7 @@ export function getEffectLibrary(): EffectDef[] {
             ...(entry.received ? { received: true } : {}),
             ...(entry.countdown ? { countdown: true } : {}),
             ...(entry.partOf ? { partOf: entry.partOf } : {}),
+            ...(entry.affliction ? { affliction: entry.affliction } : {}),
         });
     }
     cache = out;

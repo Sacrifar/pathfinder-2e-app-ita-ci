@@ -62,7 +62,6 @@ import { collectRollAtoms, rollAtomsJoinOf } from './rollAtomTree';
 import { getBackgrounds, getFeatById, getHeritageById, getShields, getWeapons } from '../data/pf2e-loader';
 import { hasGreatShieldMastery } from './guardianSimpleFeats';
 import { getConditionSlug, getEffectiveConditions } from './conditionModifiers';
-import { getSelectedInitiativeSkill } from './initiativeSkill';
 import { automaticInitiativeStatistic, initiativeSelector, initiativeStatisticOfAtom, initiativeStatisticsOfPredicate } from './initiativeStatistic';
 import { evaluateWeaponPredicate, type PredicateWeapon } from './weaponPredicateFilter';
 import { rollTwiceNote, type RollTwiceKeep } from './rollTwice';
@@ -145,6 +144,8 @@ export interface SituationalEffect {
     rollAtomsJoin?: 'or' | 'and';
     /** The rule's predicate (choices resolved), kept only when it names `item:*` atoms: a weapon card evaluates them against its weapon (weaponPredicateFilter.ts) */
     predicate?: unknown;
+    /** The rule's predicate can only hold through an action (`action:lie`, `action:seek`…): its tick never reaches an initiative roll (requiresAction) */
+    needsAction?: boolean;
     /** The damage type is chosen at the table (Secrets of Steel: the type of Bespell Strikes' extra damage): there is no fixed type to show */
     typeVaries?: boolean;
     /** DamageAlteration property other than the damage type (e.g. "dice-faces": the damage die grows one step) */
@@ -610,6 +611,7 @@ function describe(ar: ActiveRule, character: Character, index: number | string, 
         source: { kind: source.kind, name: source.name, slug: source.slug },
         needsRoll,
         rollAtoms,
+        ...(requiresAction(rule.predicate) ? { needsAction: true } : {}),
     };
     const num = evaluateRuleNumber(rule.value, character, selections, flags ? { flags } : {});
     switch (rule.key) {
@@ -1970,14 +1972,13 @@ function selectorMatches(selector: string, bonusSelector: string): boolean {
 
 /**
  * Deafened (condition data: -2 status to Perception for initiative and to skill checks with the auditory trait; both rules
- * carry a predicate): never always-on, offered as a tick on the initiative roll (rolled with Perception) and on skill
- * checks the player confirms are auditory. They stack by type with the other status penalties in the roll (stackOptionalBonus).
+ * carry a predicate): on an initiative rolled with Perception the penalty always holds and getInitiativeCheck applies it; here only the
+ * ticks the player confirms (skill checks that are auditory, Perception checks that involve sound). They stack by type with the other
+ * status penalties in the roll (stackOptionalBonus).
  */
 export function getDeafenedRollModifiers(character: Character): OptionalRollModifier[] {
     if (!getEffectiveConditions(character).some(c => getConditionSlug(c.id) === 'deafened')) return [];
     const base = { name: 'Deafened', bonus: -2, bonusType: 'status', source: 'Deafened', sourceIt: 'Assordato' };
-    // The initiative tick is for a Perception initiative only: with another skill selected (Stealth...) it never applies, so it is not listed
-    const initiativeWithPerception = getSelectedInitiativeSkill(character) === 'perception';
     const degreeRecord: DegreeAdjustmentRecord = { all: 'to-critical-failure' };
     const degreeTick: OptionalRollModifier = {
         id: 'condition:deafened:auditory-degree', name: 'Deafened', bonus: 0, bonusType: 'untyped', selectors: ['perception'], excludeSelectors: ['initiative'],
@@ -1992,7 +1993,6 @@ export function getDeafenedRollModifiers(character: Character): OptionalRollModi
         conditions: ['deafened:sound-other-senses'], exclusiveWith: ['condition:deafened:auditory-degree'],
     };
     return [
-        ...(initiativeWithPerception ? [{ ...base, id: 'condition:deafened:initiative', selectors: ['initiative-perception'], conditions: [] as string[] }] : []),
         // Skill checks only: an initiative rolled with a skill (selectors `initiative` + `skill-x`) never takes it
         { ...base, id: 'condition:deafened:auditory', selectors: ['skill-*'], excludeSelectors: ['initiative'], conditions: ['item:trait:auditory'] },
         // Perception checks with the auditory trait: any result becomes a critical failure (condition rule `all -> to-critical-failure`, predicate item:trait:auditory).
@@ -2077,7 +2077,9 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
         // ...and it is called as the effect is in the library: by the name alone «Scout» would read another entry's Italian name
         const effectItalian = e.endsEffect ? localizeSourceByKind('effect', e.source.name, 'it') : e.source.name;
         out.push({ id: e.id, name: e.source.name, ...oneRoll, bonus: e.kind === 'damage-dice' ? 0 : (e.value ?? 0), ...(e.weaponFormula ? { weaponFormula: e.weaponFormula, ...(e.weaponRuleSlug ? { weaponRuleSlug: e.weaponRuleSlug } : {}), ...(e.persistent ? { persistent: true } : {}), ...(e.ownerItemId ? { ownerItemId: e.ownerItemId } : {}) } : {}), ...(e.dice && e.kind === 'damage-dice' && e.splash ? { splash: true, splashDice: e.dice, ...(e.type ? { damageType: e.type } : {}) } : e.dice && e.kind === 'damage-dice' && e.persistent ? { persistent: true, persistentDice: e.dice, ...(e.type ? { damageType: e.type } : {}) } : { ...(e.dice ? { dice: e.dice } : {}), ...(e.dice && e.type ? { diceType: e.type } : {}) }), ...(e.critical !== undefined ? { critical: e.critical } : {}), ...(e.kind === 'modifier' && e.type && (e.bonusSelectors.includes('damage') || e.weaponFormula) ? { damageType: e.type } : {}), bonusType: e.bonusType || 'untyped', selectors: e.bonusSelectors, conditions: e.rollAtoms, ...(e.rollAtomsJoin ? { conditionsJoin: e.rollAtomsJoin } : {}), source: e.source.name, ...italianSourceFields(e.source), ...(effectItalian !== e.source.name ? { sourceIt: effectItalian, nameIt: effectItalian } : {}), ...(e.predicate !== undefined ? { weaponPredicate: e.predicate } : {}), ...(isSharedPrecisionDice(e) ? { exclusiveGroup: HUNTERS_EDGE_PRECISION_GROUP } : {}) });
+        if (e.needsAction) keepOffInitiative(out[out.length - 1]);
     }
+    const fromRules = out.length;
     // Conditional buffs (+2 to Will against fear) are optional per roll: never part of the always-on totals (conditionModifiers.ts)
     for (const buff of character.buffs || []) {
         if (!buff.condition || !buff.bonus) continue;
@@ -2132,7 +2134,48 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
     applyAdjustmentsToTicks(character, out);
     addAdjustAlternativeTicks(character, out);
     for (const m of out) decorateAgileHandTick(m);
+    // The hand-written ticks (and the buffs) have no rule predicate: their action is in the conditions
+    for (const m of out.slice(fromRules)) {
+        if (ACTION_WORDED_TICK_SOURCES.has(m.source) || (m.conditions.length > 0 && m.conditions.every(c => ACTION_ATOM.test(c)))) keepOffInitiative(m);
+    }
     return out;
+}
+
+/** Rolling initiative is no action (Lie, Feint, Seek…): a tick that holds only through one never reaches it, whatever the statistic rolled */
+function keepOffInitiative(m: OptionalRollModifier): void {
+    // A modifier OF the initiative is never kept off it: it would do nothing
+    if (m.selectors.some(s => s.startsWith('initiative'))) return;
+    m.excludeSelectors = [...new Set([...(m.excludeSelectors ?? []), 'initiative'])];
+}
+
+// Avoid Notice is the one action that is an initiative roll (with Stealth): Cover, «Stealth checks to Hide, Sneak, or Avoid Notice»
+const ACTION_ATOM = /^(self:)?action:(?!avoid-notice$)/;
+
+/** Hand-written ticks whose action is in words: Escape (Break Free), the Athletics actions of Devise a Stratagem, the reroll of a Feint / Request / Demoralize, Recall Knowledge */
+const ACTION_WORDED_TICK_SOURCES = new Set(['Break Free (Bands of Imprisonment)', 'Athletic Strategist', 'Just One More Thing', 'Master Monster Hunter']);
+
+/**
+ * Does the predicate hold only through an action? Read in three values, with every action atom false and every other atom open. A text that also names
+ * initiative keeps its way in (Whispering Veil «Perception checks for initiative and to Seek»: an `or` with an initiative atom is not false).
+ */
+function requiresAction(predicate: unknown): boolean {
+    const not = (v: boolean | undefined) => (v === undefined ? undefined : !v);
+    const all = (v: (boolean | undefined)[]) => (v.includes(false) ? false : v.every(x => x === true) ? true : undefined);
+    const any = (v: (boolean | undefined)[]) => (v.includes(true) ? true : v.every(x => x === false) ? false : undefined);
+    const read = (p: unknown): boolean | undefined => {
+        if (typeof p === 'string') return ACTION_ATOM.test(p) ? false : undefined;
+        if (Array.isArray(p)) return all(p.map(read));
+        if (!p || typeof p !== 'object') return undefined;
+        const [op, arg] = Object.entries(p)[0] ?? [];
+        const values = () => (Array.isArray(arg) ? arg : [arg]).map(read);
+        if (op === 'and') return all(values());
+        if (op === 'or') return any(values());
+        if (op === 'not') return not(read(arg));
+        if (op === 'nor') return not(any(values()));
+        if (op === 'nand') return not(all(values()));
+        return undefined;
+    };
+    return read(predicate) === false;
 }
 
 /**

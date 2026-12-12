@@ -35,6 +35,8 @@ import { it as testiIt } from '../i18n/it';
 import { setPhysicalMutagen } from '../utils/alchemistPhysicalMutagens';
 import { buildPrintPage5 } from '../utils/printCompanions';
 import { makePrintTranslator } from '../utils/printSheet';
+import { getClassFeatureByName } from '../data/classFeatures';
+import { calculateConstructStats } from '../utils/inventorConstruct';
 
 /** File dei componenti che l'audit non monta: [file, motivo]. «codice morto» si ricontrolla sui sorgenti a ogni corsa. */
 export const NON_MONTATI: Record<string, string> = {
@@ -251,6 +253,28 @@ function tesiDelMago(): Voce[] {
  * dell'eone di un Trovastrada (WayfinderStoneSelect.dom.test.tsx) e il campo numerico del mobile (PF massimi base, MobileCharacterSheet).
  */
 function componentiDelleUltimePr(): Voce[] {
+    // Le scelte delle modifiche Breakthrough e Revolutionary del costrutto: due personaggi, per disegnare ogni controllo e ogni testo
+    const costrutto = (variante: string, modifiche: string[], stato: Character['inventorConstruct'], selettore: string): Voce => ({
+        file: di('desktop/InventorConstructOptions'), nome: 'InventorConstructOptions', variante,
+        costruisci: () => personaggioDiProva({
+            level: 15, classId: classes.find(c => c.name === 'Inventor')!.id, classSpecializationId: getClassFeatureByName('Construct Innovation')!.id,
+            inventorModifications: modifiche.map(name => ({ name, level: 1 })), inventorConstruct: stato, languages: ['Common'],
+        }),
+        props: c => ({ character: c, stats: calculateConstructStats(c)!, onChange: noop }),
+        dopo: () => { if (!document.querySelector(selettore)) throw new Error(`InventorConstructOptions (${variante}): manca ${selettore}`); },
+    });
+    const opzioniCostrutto = (): Voce[] => [
+        costrutto('muro, incantesimi e Armamento Avanzato', ['Projectile Launcher', 'Wall Configuration', 'Antimagic Construction', 'Advanced Weaponry', 'Climbing Limbs', 'Durable Construction', 'Flight Chassis', 'Turret Configuration'],
+            { advancedWeaponry: { attack: 'slam', modification: 'Entangling Form' } }, '[data-construct-choice="advanced-mod"]'),
+        costrutto('Ingranaggi e runa', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Resistant Coating', 'Runic Keystone'],
+            { miracleSkills: ['Arcana'], runicRune: 'weapon:flaming' }, '[data-construct-choice="rune-damage"]'),
+        costrutto('runa con CD', ['Runic Keystone'], { runicRune: 'armor:rockBraced' }, '[data-construct-rune-dc]'),
+        ...['slick', 'antimagic', 'selfSealing'].map(id => costrutto(`runa a situazione: ${id}`, ['Runic Keystone', 'Resistant Coating'],
+            { runicRune: `armor:${id}`, runicSituational: true }, '[data-construct-choice="rune-situation"]')),
+        costrutto('runa a situazione: convincente', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Runic Keystone'],
+            { miracleSkills: ['Diplomacy'], runicRune: 'armor:convincing', runicSituational: true }, '[data-construct-choice="rune-situation"]'),
+        costrutto('runa di energia', ['Runic Keystone'], { runicRune: 'armor:energyResistant', runicEnergy: 'cold' }, '[data-construct-choice="rune-energy"]'),
+    ];
     const barbaro = (livello: number, talenti: Character['feats'] = []) => personaggioDiProva({
         level: livello, classId: classes.find(c => c.name === 'Barbarian')!.id, classSpecializationId: 'instinct_fury', feats: talenti,
     });
@@ -281,6 +305,7 @@ function componentiDelleUltimePr(): Voce[] {
         props: (c, a) => ({ character: c, spellheart: c.equipment.find(i => i.instanceId === 'cuore'), onCharacterUpdate: a }),
     });
     return [
+        ...opzioniCostrutto(),
         furia('attesa con Secondo Respiro', () => dopoLaFuria(8, secondoRespiro)),
         furia('attesa di un turno', () => dopoLaFuria(17)),
         furia('Furia senza PF temporanei', () => recalculateCharacter(startRaging(dopoLaFuria(8)))),

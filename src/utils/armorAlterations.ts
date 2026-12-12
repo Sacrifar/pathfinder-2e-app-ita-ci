@@ -16,6 +16,7 @@ import type { Character } from '../types/character';
 import type { LoadedArmor } from '../data/pf2e-loader';
 import { getArmor, getGear } from '../data/pf2e-loader';
 import { getEquippedArmorEntry } from './equippedDefense';
+import { isFortified } from '../data/armorRuneEffects';
 import { activeEquipment } from './grantedItemsActive';
 import { isItemActive } from './ruleValues';
 
@@ -117,8 +118,10 @@ export function applyWornArmorAlterations(character: Character, armor: LoadedArm
     // Idempotent: an armor that already carries the alterations (the Defense panel and the options modal hold the altered one) is returned as it is, never altered twice
     if (!armor || armor.id !== character.equippedArmor || armor.itemAlterationsApplied) return armor;
     const rules = applicableRules(character, armor);
-    const sealed = !!(getEquippedArmorEntry(character)?.runes as { propertyRunes?: string[] } | undefined)?.propertyRunes?.includes('forgefathersSeal');
-    if (rules.length === 0 && !sealed) return armor;
+    const runes = (getEquippedArmorEntry(character)?.runes as { propertyRunes?: string[] } | undefined)?.propertyRunes;
+    const sealed = !!runes?.includes('forgefathersSeal');
+    const fortified = isFortified(runes);
+    if (rules.length === 0 && !sealed && !fortified) return armor;
     const next: LoadedArmor = { ...armor, traits: [...armor.traits], itemAlterationsApplied: true };
     for (const rule of rules) {
         switch (rule.property) {
@@ -135,6 +138,8 @@ export function applyWornArmorAlterations(character: Character, armor: LoadedArm
             case 'category': if (typeof rule.value === 'string') next.category = rule.value as LoadedArmor['category']; break;
         }
     }
+    // Fortification rune: «the Strength needed to reduce its penalties» +1; an armor with no penalty needs none
+    if (fortified && (next.checkPenalty || next.speedPenalty || next.strength > 0)) next.strength = (next.strength ?? 0) + 1;
     // Forgefather's Seal (artifact rune, GM Core): «You ignore the armor's check penalty and Speed penalty (if any); if the armor is light or medium, increase its item bonus to AC by 1»
     if (sealed) {
         next.checkPenalty = 0;

@@ -159,7 +159,7 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
         'crafting-formula': 22, druid: 52, exemplar: 76, fighter: 32, guardian: 40, gunslinger: 19, inventor: 48,
         investigator: 57, kineticist: 7, 'language-picker': 24, magus: 83, monk: 81, necromancer: 13, oracle: 66,
         psychic: 59, ranger: 32, rest: 23, rogue: 46, runesmith: 23, sorcerer: 47, summoner: 46, swashbuckler: 31,
-        thaumaturge: 89, witch: 115, wizard: 56,
+        thaumaturge: 72, witch: 115, wizard: 56,
     }).map(([name, n]) => [`${name}-modal.css`, n]));
 
     it('nei CSS delle finestre i selettori fuori contenitore non aumentano', () => {

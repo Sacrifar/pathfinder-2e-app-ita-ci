@@ -33,10 +33,10 @@ vi.mock('../../hooks/useDiceRoller', () => ({ useDiceRoller: () => ({ rollDice }
 let container: HTMLDivElement;
 let root: Root;
 
-const inForm = (formName: string, rank: number, effects: string[] = [], spirit = false): Character => {
+const inForm = (formName: string, rank: number, effects: string[] = [], spirit = false, level = 16): Character => {
     const def = getBattleForms().find(f => f.name === formName)!;
     let c = recalculateCharacter({
-        ...createEmptyCharacter(), classId: getClassIdByName('Druid')!, level: 16,
+        ...createEmptyCharacter(), classId: getClassIdByName('Druid')!, level,
         activeEffects: effects.map(name => {
             const effect = getEffectByName(name)!;
             return createActiveEffect(effect, `inst-${effect.id}`, { choices: defaultEffectChoices(effect) });
@@ -89,6 +89,43 @@ describe('linguetta Forma: tipo di danno nell\'etichetta del tiro', () => {
         expect(on.label).not.toContain(own);
         expect(on.parts).toBe(on.label);
         expect(on.formula).toBe(off.formula);
+    });
+
+    // Il tasto del danno persistente (tentacolo di Elemental Embodied) e quello del critico (corno del Triceratopo): il tipo è una parte bilingue come per il
+    // tiro normale, così chi legge il registro nell'altra lingua lo vede nella sua, ed è nominato una volta sola
+    it.each([
+        ['en', 'Element Embodied (Fire)', 10, 'tendril', 'persistent fire'],
+        ['it', 'Element Embodied (Fire)', 10, 'tendril', 'fuoco persistente'],
+        ['en', 'Dinosaur Form (Triceratops)', 5, 'horn', 'persistent bleed'],
+        ['it', 'Dinosaur Form (Triceratops)', 5, 'horn', 'sanguinamento persistente'],
+    ] as const)('%s: %s, il tasto del danno extra nomina il tipo', async (lang, form, rank, slug, type) => {
+        language = lang;
+        const c = inForm(form, rank, [], false, 20);
+        const extra = strikesOf(c).find(s => s.slug === slug)!.extras.find(e => e.kind === 'persistent' || e.kind === 'critical')!;
+        await open(c);
+        rollDice.mockClear();
+        const button = container.querySelector<HTMLButtonElement>(`[data-strike="${slug}"] [data-extra="${extra.kind}"] button`)!;
+        await act(async () => { button.click(); });
+        const [formula, label, options] = rollDice.mock.calls[0] as [string, string, { labelParts?: RollLabelPart[] }];
+        expect(formula).toBe(extra.formula);
+        expect(label.startsWith(`${t('weapons.damageRoll')}: `)).toBe(true);
+        expect(label.endsWith(` (${type})`)).toBe(true);
+        expect(label.split(type.split(' ')[0]).length).toBe(2);
+        expect(renderRollLabel(options.labelParts!, t, language)).toBe(label);
+        // Il registro di sessione letto nell'altra lingua
+        const other = lang === 'en' ? 'it' : 'en';
+        const otherDict = (other === 'it' ? itDict : en) as Record<string, string>;
+        expect(renderRollLabel(options.labelParts!, k => otherDict[k] ?? k, other)).toContain(other === 'it' ? 'persistente' : 'persistent');
+    });
+
+    // La fixture QA O3S1-druido-forma-L12 prende Insect Form: l'etichetta intera è quella della ricetta
+    it.each([['en', 'Damage Roll: Stinger (persistent poison)'], ['it', 'Tiro del danno: Pungiglione (veleno persistente)']] as const)('%s: il pungiglione dello Scorpione', async (lang, expected) => {
+        language = lang;
+        await open(inForm('Insect Form (Scorpion)', 5, [], false, 12));
+        rollDice.mockClear();
+        const button = container.querySelector<HTMLButtonElement>('[data-strike="stinger"] [data-extra="persistent"] button')!;
+        await act(async () => { button.click(); });
+        expect(rollDice.mock.calls[0].slice(0, 2)).toEqual(['2d4', expected]);
     });
 
     it.each([['en', 'spirit'], ['it', 'spirituale']] as const)('%s: i dadi extra di un altro tipo dentro la formula sono nominati a parte', async (lang, extraType) => {

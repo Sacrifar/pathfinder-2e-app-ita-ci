@@ -123,43 +123,6 @@
     margin-bottom: 12px;
 }
 
-.active-exploitations {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.exploitation-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(231, 76, 60, 0.2);
-    padding: 8px 12px;
-    border-radius: 6px;
-    border: 1px solid #e74c3c;
-}
-
-.creature-name {
-    color: #ecf0f1;
-    font-weight: 600;
-    flex: 1;
-}
-
-.weakness-type {
-    color: #f39c12;
-    font-size: 12px;
-}
-
-:where(.thaumaturge-modal-content) .weakness-value {
-    color: var(--color-primary-400);
-    font-weight: bold;
-}
-
-.rounds-remaining {
-    color: #95a5a6;
-    font-size: 12px;
-}
-
 .esoterica-item {
     display: flex;
     align-items: center;
@@ -429,92 +392,6 @@
     margin: 0;
 }
 
-.active-exploitations-section {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 24px;
-    border: 2px solid #e74c3c;
-}
-
-.active-exploitations-section h4 {
-    color: var(--color-primary-400);
-    margin: 0 0 16px 0;
-    font-size: 16px;
-}
-
-.exploitations-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.exploitation-card {
-    background: rgba(231, 76, 60, 0.15);
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid #e74c3c;
-}
-
-.exploitation-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.exploitation-header .creature-name {
-    color: #ecf0f1;
-    font-weight: 600;
-    font-size: 16px;
-}
-
-.exploitation-type {
-    padding: 4px 10px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.exploitation-type.personal {
-    background: #9b59b6;
-    color: #fff;
-}
-
-.exploitation-type.mortal {
-    background: var(--desktop-accent-red);
-    color: #fff;
-}
-
-.exploitation-details {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-}
-
-.detail-item {
-    background: rgba(44, 62, 80, 0.5);
-    padding: 8px 12px;
-    border-radius: 6px;
-    text-align: center;
-}
-
-:where(.thaumaturge-modal-content) .detail-label {
-    display: block;
-    color: #95a5a6;
-    font-size: 11px;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-}
-
-:where(.thaumaturge-modal-content) .detail-value {
-    display: block;
-    color: #ecf0f1;
-    font-size: 14px;
-    font-weight: 600;
-}
-
 /* Vulnerability Feats */
 .vulnerability-feats-section {
     background: var(--color-neutral-800);
@@ -639,10 +516,6 @@
 
     .implement-card-header {
         flex-wrap: wrap;
-    }
-
-    .exploitation-details {
-        grid-template-columns: 1fr;
     }
 
     .reaction-item {
