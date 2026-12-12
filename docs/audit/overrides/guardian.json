@@ -1,0 +1,377 @@
+{
+ "Guardian's Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance fisica 1+meta' livello con armatura media/pesante: 'guardians-armor' in APPLIED_CLASS_FEATURES, applicata da recalculateResistances (predicato armor:category); test in guardianFixes.test.ts. Il display di GuardianModal resta un calcolo parallelo (stesso lookup armatura di situationalToggles)"
+ },
+ "Guardian's Techniques": {
+  "status": "A",
+  "priority": "-",
+  "note": "sezione nella tab Aegis di GuardianModal: Intercept Attack (reazione, testo) + Ever Ready con tracker manuale 'reazione di iniziativa usata' (character.guardianEverReadyUsed, azzerato dal riposo lungo); test in guardianTechniques.test.ts"
+ },
+ "Shield Block": {
+  "status": "P",
+  "priority": "M",
+  "note": "GrantItem del talento generale non gestito per classe; la scheda ha scudo, alzare lo scudo (shieldState.raised, toggle self:effect:raise-a-shield) e PF/durezza scudo con danno inserito a mano (DefensePanel.handleDamageShield), ma nessuna reazione Shield Block che riduca il danno di durezza"
+ },
+ "Taunt": {
+  "status": "C",
+  "priority": "M",
+  "note": "GuardianModal traccia i nemici provocati (guardianTaunt.activeTaunts, max 1 o 3 con Group Taunt, penalita' -1 salvata); l'effetto (-1 circostanza a tiri/CD del nemico, off-guard) e' sul lato nemico: nessun numero calcolato sulla scheda; nessuna scadenza automatica. Vale per feature e azione"
+ },
+ "Tough To Kill": {
+  "status": "A",
+  "priority": "-",
+  "note": "Diehard (dyingMax 5) + flag manuale 'usato oggi' (character.toughToKillUsed) nel riquadro morente di ActiveConditions, azzerato dal riposo lungo (RestModal); nessun clamp automatico del valore; mostrato tra gli attacchi di WeaponsPanel con scudo equipaggiato (voce virtuale senza rimuovi/riponi); test in guardianFixes.test.ts e WeaponsPanelShieldBash.test.tsx"
+ },
+ "Unbreakable Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (1L7geK3aoosye3Xj): armatura media/pesante esperto al 5, coerente col JSON"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/disarmato esperto al 5 in classProgressions, coerente col JSON; la critical specialization della regola e' solo Swashbuckler"
+ },
+ "Reaction Time": {
+  "status": "P",
+  "priority": "L",
+  "note": "Percezione esperta al 7 calcolata (classProgressions); reazione extra a inizio turno/iniziativa (solo reazioni da guardiano) non tracciata"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto al 7 (classProgressions), coerente col JSON"
+ },
+ "Battle Hardened": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades: Tempra maestra (livello 9) -> successo critico, nome della feature nel tooltip del TS; mostrato tra gli attacchi di WeaponsPanel con scudo equipaggiato (voce virtuale senza rimuovi/riponi); test in guardianFixes.test.ts e WeaponsPanelShieldBash.test.tsx"
+ },
+ "Guardian Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta al 9 (classProgressions classDC)"
+ },
+ "Unbreakable Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura media/pesante maestro e leggera/senza armatura esperto all'11 (classProgressions), coerente col JSON"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: Guardian spec 11, +2/+3/+4 per rango; usata in damageBreakdown.ts e fighterWeaponSpecialization.ts (livello 11 dal JSON classe, non il 7 scritto nel testo della feature)"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/disarmato maestro al 13 in classProgressions"
+ },
+ "Unbreakable Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura media/pesante leggendario e leggera/senza armatura maestro al 15 (classProgressions)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "raddoppio della specializzazione al 17 in weaponSpecialization.ts (greater: 17), applicato in damageBreakdown"
+ },
+ "Unyielding Resolve": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades: Volonta' maestra (livello 17) -> successo critico, nome nel tooltip; mostrato tra gli attacchi di WeaponsPanel con scudo equipaggiato (voce virtuale senza rimuovi/riponi); test in guardianFixes.test.ts e WeaponsPanelShieldBash.test.tsx"
+ },
+ "Guardian Mastery": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD maestra al 19 calcolata; tooltip del TS Riflessi con promemoria successo->critico vs effetti con danni in armatura e possibilita' di sommare il bonus oggetto CA dell'armatura (+1 bulwark) al posto di Des: applicazione manuale, nessun calcolo automatico"
+ },
+ "Bodyguard": {
+  "status": "P",
+  "priority": "L",
+  "note": "protetto = alleato scelto per nome nel modal (prima veniva preso il primo nemico provocato: errato); getTauntPenalty(character, target, againstCharge) restituisce -2 contro il protetto. Nessun consumatore sul lato nemico (nessun modello del bersaglio)"
+ },
+ "Larger Than Life (Guardian)": {
+  "status": "B",
+  "priority": "L",
+  "note": "taglia effettiva +1 per manovre con armatura pesante: solo testo, nessuna regola"
+ },
+ "Long-Distance Taunt": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo gittata Provocazione 120 ft (ItemAlteration sulla descrizione), narrativo"
+ },
+ "Punishing Shove": {
+  "status": "A",
+  "priority": "-",
+  "note": "getPunishingShoveDamage: For + rango*(rango-1) (0/2/6/12), doppio sul critico; mostrato nella tab Aegis; test in guardianTechniques.test.ts"
+ },
+ "Shield Warfare": {
+  "status": "A",
+  "priority": "-",
+  "note": "calculateWeaponDamage (pf2e-math) alza di un passo il dado di Shield Bash, Shield Boss e Shield Spikes (d4->d12) con la feat; Shield Bash aggiunto come arma custom (src/data/custom-items/equipment/shield-bash.json, 1d4 contundente, marziale, gruppo scudo; Player Core pag. 278); mostrato tra gli attacchi di WeaponsPanel con scudo equipaggiato (voce virtuale senza rimuovi/riponi); test in guardianFixes.test.ts e WeaponsPanelShieldBash.test.tsx"
+ },
+ "Shoulder Check": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con esiti (off-guard) senza numeri"
+ },
+ "Covering Stance": {
+  "status": "C",
+  "priority": "L",
+  "note": "stanza attivabile in GuardianModal (activeStance -> toggle derivato self:effect:covering-stance in situationalToggles); copertura minore agli alleati non calcolata"
+ },
+ "Hampering Stance": {
+  "status": "C",
+  "priority": "L",
+  "note": "stanza attivabile in GuardianModal (toggle derivato); terreno difficile non calcolato"
+ },
+ "Phalanx Formation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (non fornire copertura ai nemici contro gli alleati)"
+ },
+ "Raise Haft": {
+  "status": "A",
+  "priority": "-",
+  "note": "Toggle 'raise-haft' (checkbox nella tab Aegis di GuardianModal, setSituationToggle + recalculate): getAC porta il bonus di parata a +2 circostanza con max sul bonus scudo (non cumulano); test in guardianFixes.test.ts. Il tratto parry sull'arma non e' modellato"
+ },
+ "Shield Your Eyes": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 circostanza come modificatore opzionale (invariato) e promemoria 'fallimento critico -> fallimento' nel pannello situazionale (AdjustDegreeOfSuccess mostrato come promemoria, correzione al dato Foundry che diceva successo->critico); compare solo con scudo alzato"
+ },
+ "Shielding Taunt": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione composita Alza scudo + Provocazione, solo testo"
+ },
+ "Taunting Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione composita Strike + Provocazione, solo testo"
+ },
+ "Area Armor": {
+  "status": "B",
+  "priority": "L",
+  "note": "aura +1/+2 TS Riflessi per gli alleati adiacenti: riguarda gli alleati, nessun calcolo sulla scheda"
+ },
+ "Armored Courage": {
+  "status": "B",
+  "priority": "L",
+  "note": "PF temporanei pari al livello e frightened -1 una volta all'ora: azione non tracciata"
+ },
+ "Energy Interceptor": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Intercept Attack ai danni da energia: solo testo (Intercept Attack non implementata)"
+ },
+ "Flying Tackle": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle flying-tackle del pannello situazionale + promemoria 'Atletica: successo -> successo critico' (nuovo tipo di effetto 'degree' in situationalEffects, mostrato dal pannello; non cambia il grado da solo)"
+ },
+ "Not So Fast!": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione con esiti, nessun numero; richiede Hampering Stance"
+ },
+ "Proud Nail": {
+  "status": "A",
+  "priority": "-",
+  "note": "DamageDice senza dieSize: readDamageDice usa il dado dell'arma (weaponDie passato da WeaponsPanel); il checkbox del pannello situazionale attiva i dadi extra nel tiro danno (1/2/3 dadi a livello 4/10/18)"
+ },
+ "Shielded Attrition": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo"
+ },
+ "Disarming Intercept": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier item all'Atletica = potenza rune armatura: @actor.wornArmor.system.runes.potency ora nel contesto delle formule (rune di potenza dell'armatura equipaggiata), modificatore calcolato"
+ },
+ "Guarded Advance": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione composita Alza scudo + 2 Passi, solo testo"
+ },
+ "Lock Down": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con effetto di posizione, nessun numero"
+ },
+ "Retaliating Rescue": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier +2 circostanza ai Colpi (strike-attack-roll -> attack) offerto come modificatore opzionale sul tiro con condizione 'retaliating-rescue' da confermare (listOptionalRollModifiers)"
+ },
+ "Ring Their Bell": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con TS Tempra contro CD di classe, nessun calcolo"
+ },
+ "Stomp Ground": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione ad area con TS contro CD di classe, danno 1d6 su crit fail; nessun calcolo"
+ },
+ "Group Taunt": {
+  "status": "C",
+  "priority": "M",
+  "note": "max provocazioni 3 nel tracker (getMaxTaunts); ItemAlteration sulla descrizione non letto; nessun effetto sui numeri"
+ },
+ "Juggernaut Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di movimento+Strike, nessun numero"
+ },
+ "Mighty Bulwark": {
+  "status": "P",
+  "priority": "L",
+  "note": "+4 Riflessi (buff sempre attivo, tipo circostanza di default) con armatura bulwark e Des soppressa dal TS Riflessi (calculateSavingThrow, solo con la feat); test in guardianFixes.test.ts. Il bonus base bulwark +3 (solo danni) e la perdita di Des senza la feat non sono implementati, quindi la 3a regola (sopprimere il base) e' superflua"
+ },
+ "Repositioning Block": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier item all'Atletica da livello scudo: @actor.heldShield.system.level.value ora nel contesto delle formule (scudo equipaggiato), modificatore calcolato"
+ },
+ "Shield from Arrows": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, +4 CA ad alleato: nessun calcolo"
+ },
+ "Shield Wallop": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con condizione stupefied, nessun calcolo"
+ },
+ "Belly Flop": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione; bonus oggetto dell'armatura all'Atletica non calcolato"
+ },
+ "Get Behind Me!": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (estende Intercept Attack)"
+ },
+ "Momentum Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con spinta, nessun numero"
+ },
+ "Shield Salvation": {
+  "status": "P",
+  "priority": "L",
+  "note": "flag shieldSalvationUsed ora azzerato dal riposo lungo (RestModal); resta manuale e non collegato ai PF dello scudo"
+ },
+ "Sure-Footed": {
+  "status": "A",
+  "priority": "-",
+  "note": "getAC (sheetStats.ts) ignora la penalita' clumsy alla CA con armatura media/pesante; test in guardianFixes.test.ts. Non gestito 'armatura rotta' (nessun modello)"
+ },
+ "Tough Cookie": {
+  "status": "B",
+  "priority": "L",
+  "note": "PF temporanei pari a meta' PF massimi una volta al giorno: azione non tracciata"
+ },
+ "Armor Break": {
+  "status": "C",
+  "priority": "M",
+  "note": "toggle armorBreakActive nel modal (descrizione del modal inventata); danno ad area 11d6+ e AdjustModifier bulwark -1 non calcolati"
+ },
+ "Armored Counterattack": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione che prosegue Intercept Attack, solo testo"
+ },
+ "Devastating Shield Wallop": {
+  "status": "B",
+  "priority": "L",
+  "note": "TS Tempra contro CD di classe, nessun calcolo"
+ },
+ "Right Where You Want Them": {
+  "status": "B",
+  "priority": "L",
+  "note": "distanze Spintone/Riposizionamento 10/15 ft: solo regola Note"
+ },
+ "Scattering Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, nessun numero"
+ },
+ "Weakening Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, nessun numero"
+ },
+ "Blanket Defense": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, nessun numero"
+ },
+ "Bloody Denial": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con TS Tempra contro CD di classe, nessun calcolo"
+ },
+ "Keep Up the Good Fight": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione (PF a 1, PF temporanei = livello): non tracciata"
+ },
+ "Clang!": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, nessun numero"
+ },
+ "Clobber": {
+  "status": "A",
+  "priority": "-",
+  "note": "DamageDice senza dieSize: readDamageDice usa il dado dell'arma (weaponDie passato da WeaponsPanel); il checkbox del pannello situazionale attiva i dadi extra nel tiro danno (+1 dado)"
+ },
+ "Never!": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier +4 circostanza ai TS (saving-throw -> all-saves) offerto come modificatore opzionale con condizione 'never' da confermare"
+ },
+ "Demolish Defenses": {
+  "status": "P",
+  "priority": "L",
+  "note": "DamageDice senza dieSize: readDamageDice usa il dado dell'arma (weaponDie passato da WeaponsPanel); il checkbox del pannello situazionale attiva i dadi extra nel tiro danno: +1 dado; il secondo dado contro il provocato si applica con il toggle manuale 'bersaglio provocato' (confermato dal giocatore al tavolo, nessun modello del bersaglio)"
+ },
+ "Perfect Protection": {
+  "status": "A",
+  "priority": "-",
+  "note": "getPerfectProtectionDC: prova semplice CD 14 (12 Fortification, 10 Greater) con armatura media/pesante, mostrata nella tab Aegis; la prova va tirata al tavolo; test in guardianTechniques.test.ts"
+ },
+ "Quick Vengeance": {
+  "status": "B",
+  "priority": "L",
+  "note": "ItemAlteration solo sulla descrizione; azione extra Quickened non tracciata"
+ },
+ "Shield from Spells": {
+  "status": "B",
+  "priority": "L",
+  "note": "ItemAlteration solo testo (estende Shield from Arrows)"
+ },
+ "Great Shield Mastery": {
+  "status": "P",
+  "priority": "L",
+  "note": "getAC usa il bonus 'AC increases to +N' dal testo dello scudo (torre/pavise +4) quando lo scudo e' alzato; Scudo Fortezza: testo senza numero, +4 dalla tabella Treasure Vault (+3/+4); riquadro promemoria nella tab Aegis"
+ },
+ "Unyielding Force": {
+  "status": "A",
+  "priority": "M",
+  "note": "Resistance fisica 6+meta' livello con armatura media/pesante applicata da recalculateResistances (predicato armor:category derivato in situationalToggles); guardianTaunt.getGuardianArmorResistance e' un calcolo parallelo solo per il modal"
+ },
+ "Intercept Attack": {
+  "status": "B",
+  "priority": "M",
+  "note": "reazione core del guardiano: nessuna azione in scheda ne' calcolo (assorbimento danno con resistenze proprie); solo testo"
+ }
+}

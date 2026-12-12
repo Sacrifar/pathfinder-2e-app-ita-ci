@@ -1,0 +1,464 @@
+{
+  "id": "qa000495-0000-4000-8000-000000000495",
+  "name": "QA Druido Squalo Rinoceronte L8",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "7s57JDCaiYYCAdFx",
+  "level": 8,
+  "abilityScores": {
+    "str": 18,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 19,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "wis",
+      "str"
+    ],
+    "background": [
+      "wis",
+      "str"
+    ],
+    "class": "wis",
+    "free": [
+      "wis",
+      "str",
+      "dex",
+      "con"
+    ],
+    "levelUp": {
+      "5": [
+        "wis",
+        "str",
+        "dex",
+        "con"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 88,
+    "max": 88,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "mature-animal-companion-druid",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "incredible-companion-druid",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "animal-companion",
+      "level": 1,
+      "source": "class",
+      "slotType": "class",
+      "grantedBy": "specialization:order_animal"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class:druid:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [
+    {
+      "id": "qa-rino-corno",
+      "name": "Corno",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "rhinoceros",
+        "size": "large",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 80,
+          "max": 80
+        },
+        "armorClass": 21,
+        "attacks": [
+          {
+            "name": "Horn",
+            "nameIt": "Corno",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d8+3",
+            "damageType": "piercing",
+            "traits": []
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-rhinoceros-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-rhinoceros-mount",
+            "kind": "special",
+            "name": "Special: Mount",
+            "nameIt": "Speciale: Cavalcatura",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti).",
+            "type": "passive"
+          },
+          {
+            "id": "ac-rhinoceros-support",
+            "kind": "support",
+            "name": "Support Benefit",
+            "nameIt": "Beneficio di Supporto",
+            "description": "Your rhino swings its heavy head to unbalance your enemy. The first creature within your rhino's reach that you hit and deal damage to before the start of your next turn becomes clumsy 1 until the end of your next turn.",
+            "descriptionIt": "Il tuo rinoceronte agita la testa pesante per sbilanciare il nemico. La prima creatura entro la portata del rinoceronte che colpisci e danneggi prima dell'inizio del tuo turno successivo diventa Maldestra 1 fino alla fine del tuo turno successivo.",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 30
+        }
+      }
+    },
+    {
+      "id": "qa-cocco-rollo",
+      "name": "Rollo",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "crocodile",
+        "size": "small",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 70,
+          "max": 70
+        },
+        "armorClass": 22,
+        "attacks": [
+          {
+            "name": "Jaws",
+            "nameIt": "Fauci",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d8+3",
+            "damageType": "piercing",
+            "traits": []
+          },
+          {
+            "name": "Tail",
+            "nameIt": "Coda",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d6+3",
+            "damageType": "bludgeoning",
+            "traits": [
+              "agile"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-crocodile-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-crocodile-breath",
+            "kind": "special",
+            "name": "Special: Hold Breath",
+            "nameIt": "Speciale: Trattenere il Respiro",
+            "description": "The crocodile can hold its breath for about 2 hours.",
+            "descriptionIt": "Il coccodrillo può trattenere il respiro per circa 2 ore.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-crocodile-support",
+            "kind": "support",
+            "name": "Support Benefit: Clamping Jaws",
+            "nameIt": "Beneficio di Supporto: Fauci Serrate",
+            "description": "Until the start of your next turn, if your Strike damages a creature in the crocodile's reach, the crocodile can latch onto it. While attached, it moves along with the target whenever the target moves, until the end of your next turn. It can latch onto only one creature this way and must release it to make a jaws Strike. If the target is smaller than the crocodile, it takes a -10-foot circumstance penalty to its Speeds and can't Fly while the crocodile is latched on.",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, se il tuo Colpo danneggia una creatura nella portata del coccodrillo, questo può aggrapparsi ad essa. Finché è attaccato, si muove con il bersaglio ogni volta che questo si muove, fino alla fine del tuo prossimo turno. Può aggrapparsi a una sola creatura in questo modo e deve rilasciarla per effettuare un Colpo di fauci. Se il bersaglio è più piccolo del coccodrillo, subisce una penalità di circostanza di -3 m alle Velocità e non può Volare finché il coccodrillo è aggrappato.",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 20,
+          "swim": 25
+        }
+      }
+    }
+  ],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "order_animal",
+  "spellcasting": {
+    "builtForClassId": "7s57JDCaiYYCAdFx",
+    "tradition": "primal",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "expert",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 1,
+      "max": 1
+    },
+    "focusSpells": [
+      "Zmh4ynfnCtwKeAYl"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "druidCompanion": {
+    "companionTypeId": "shark",
+    "hitPoints": {
+      "current": 86,
+      "max": 86
+    },
+    "incredibleChoice": "nimble"
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

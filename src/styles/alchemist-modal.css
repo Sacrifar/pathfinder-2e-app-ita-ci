@@ -1,0 +1,1025 @@
+/* Alchemist Modal Styles */
+
+.alchemist-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.alchemist-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    margin-bottom: 1rem;
+}
+
+.alchemist-tab {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.alchemist-tab:hover {
+    color: var(--desktop-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.alchemist-tab.active {
+    color: var(--desktop-accent-blue);
+    border-bottom-color: var(--desktop-accent-blue);
+}
+
+.alchemist-tab .active-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/*
+ * Mobile: 6 tab con icona e badge a capo su 5 righe (255 px a 375). Una sola riga scorrevole in orizzontale; la regola
+ * generale delle strip *-tabs dei modali di classe (mobile-character-sheet.css) ha specificita' (0,4,1), qui (0,4,2).
+ */
+@media (max-width: 767.98px) {
+    html body:has(.mobile-sheet-host) .modal-overlay .detail-modal .alchemist-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+    }
+
+    html body:has(.mobile-sheet-host) .modal-overlay .detail-modal .alchemist-tabs > .alchemist-tab {
+        flex: 0 0 auto;
+    }
+}
+
+/* Research Field Info */
+.research-field-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.research-field-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.research-field-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.research-field-badge {
+    padding: 0.25rem 0.75rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.research-field-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+}
+
+.research-field-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.field-benefit {
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 3px solid var(--desktop-accent-purple);
+    padding: 0.75rem;
+    border-radius: 0 4px 4px 0;
+}
+
+.field-benefit-title {
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+    font-size: 14px;
+}
+
+.field-benefit-description {
+    color: var(--desktop-text-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Advanced Alchemy Slots */
+.alchemy-slots-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.slots-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.slots-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.slots-count {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.slots-count span {
+    font-weight: 600;
+    color: var(--desktop-accent-blue);
+}
+
+.slots-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+.slots-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--desktop-accent-blue), var(--desktop-accent-purple));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Perpetual Infusions */
+.perpetual-infusions-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.perpetual-infusions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.perpetual-infusions-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.perpetual-infusions-count {
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.perpetual-infusions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.75rem;
+}
+
+.perpetual-infusion-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.perpetual-infusion-item:hover {
+    border-color: var(--desktop-accent-blue);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.perpetual-infusion-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+    font-size: 14px;
+}
+
+.perpetual-infusion-details {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+.perpetual-infusion-field {
+    color: var(--desktop-accent-purple-light);
+    font-weight: 500;
+}
+
+/* Daily Items */
+.daily-items-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.daily-items-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.daily-items-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.daily-items-count {
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.daily-items-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.daily-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.daily-item:hover {
+    border-color: var(--desktop-accent-blue);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.daily-item-info {
+    flex: 1;
+}
+
+.daily-item-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+    font-size: 14px;
+}
+
+.daily-item-meta {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.daily-item-quantity {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 0.25rem;
+}
+
+:where(.alchemist-modal-content) .quantity-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: background 0.2s ease;
+}
+
+:where(.alchemist-modal-content) .quantity-btn:hover {
+    background: var(--desktop-accent-purple);
+}
+
+:where(.alchemist-modal-content) .quantity-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+:where(.alchemist-modal-content) .quantity-value {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.remove-item-btn {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: none;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.remove-item-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+}
+
+/* Empty State */
+:where(.alchemist-modal-content) .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.alchemist-modal-content) .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+:where(.alchemist-modal-content) .empty-state-text {
+    font-size: 16px;
+    margin-bottom: 0.5rem;
+}
+
+:where(.alchemist-modal-content) .empty-state-hint {
+    font-size: 14px;
+}
+
+/* Field Progression */
+.field-progression {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.field-progression-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.75rem;
+}
+
+.field-progression-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+:where(.alchemist-modal-content) .progression-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+}
+
+:where(.alchemist-modal-content) .progression-level {
+    font-weight: 600;
+    color: var(--desktop-accent-blue);
+    min-width: 80px;
+    font-size: 14px;
+}
+
+.progression-description {
+    flex: 1;
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+.progression-locked {
+    opacity: 0.5;
+}
+
+.progression-unlocked {
+    color: var(--desktop-accent-green);
+}
+
+/* Responsive */
+/* B407: sulla scheda mobile (< 768px) il .detail-modal è a tutto schermo e lo scorrimento lo fa già il suo
+   .modal-content (mobile-character-sheet.css); un 60vh qui lasciava ~170 px vuoti e tagliava la card Bomba. */
+@media (max-width: 767.98px) {
+    .alchemist-modal-content {
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .perpetual-infusions-list,
+    .daily-items-list {
+        grid-template-columns: 1fr;
+    }
+
+    .slots-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+}
+
+/* Bombs Tab */
+.bombs-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.bombs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.bombs-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--desktop-text);
+}
+
+.bombs-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.bombs-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+}
+
+.bomb-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.bomb-item:hover {
+    border-color: var(--desktop-accent-red);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.bomb-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.5rem;
+    font-size: 14px;
+}
+
+.bomb-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+}
+
+.bomb-effects {
+    font-size: 12px;
+    color: var(--desktop-accent-orange);
+    font-style: italic;
+}
+
+/* Elixirs Tab */
+.elixirs-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.elixirs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.elixirs-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--desktop-text);
+}
+
+.elixirs-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.elixirs-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.75rem;
+}
+
+.elixir-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.elixir-item:hover {
+    border-color: var(--desktop-accent-green);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.elixir-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.elixir-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.elixir-level {
+    padding: 0.25rem 0.5rem;
+    background: var(--desktop-accent-green-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.elixir-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+}
+
+.elixir-effect,
+.elixir-duration {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.elixir-effect strong,
+.elixir-duration strong {
+    color: var(--desktop-text);
+}
+
+/* Mutagens Tab */
+.mutagens-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.mutagens-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mutagens-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--desktop-text);
+}
+
+.mutagens-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.mutagens-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+}
+
+.mutagen-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.mutagen-item:hover {
+    border-color: var(--desktop-accent-purple);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.mutagen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.mutagen-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.mutagen-level {
+    padding: 0.25rem 0.5rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.mutagen-effects {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.mutagen-boost {
+    color: var(--desktop-accent-green);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.mutagen-drawback {
+    color: var(--desktop-accent-red);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.mutagen-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+/* Poisons Tab */
+.poisons-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.poisons-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.poisons-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--desktop-text);
+}
+
+.poisons-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.poisons-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.75rem;
+}
+
+.poison-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.poison-item:hover {
+    border-color: var(--desktop-accent-green);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.poison-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.poison-name {
+    font-weight: 600;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.poison-level {
+    padding: 0.25rem 0.5rem;
+    background: var(--desktop-accent-green-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.poison-dc {
+    font-size: 13px;
+    color: var(--desktop-accent-orange);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.poison-stages {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.poison-stages div {
+    padding: 0.25rem 0;
+}
+
+.poison-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+/* Feat badges for special abilities */
+.bomb-feat,
+.elixir-feat,
+.mutagen-feat,
+.poison-feat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-top: 1rem;
+}
+
+:where(.alchemist-modal-content) .feat-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.bomb-feat p,
+.elixir-feat p,
+.mutagen-feat p,
+.poison-feat p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Active Mutagen Display */
+.active-mutagen-display {
+    background: rgba(76, 175, 80, 0.1);
+    border: 2px solid rgba(76, 175, 80, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.active-mutagen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.active-mutagen-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4CAF50;
+}
+
+.active-mutagen-effects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.active-mutagen-effect {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+}
+
+.effect-label {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.alchemist-modal-content) .effect-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.revivifying-mutagen-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.mutagen-actions {
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.mutagen-status {
+    padding: 0.25rem 0.75rem;
+    background: var(--desktop-accent-green-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.mutagen-item.active {
+    border-color: #4CAF50;
+    background: rgba(76, 175, 80, 0.05);
+}
+
+/* Alchemical Familiar Section */
+.familiar-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.familiar-title {
+    margin: 0 0 1rem 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.familiar-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.familiar-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+}
+
+.familiar-label {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+.familiar-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.familiar-abilities {
+    margin-bottom: 1rem;
+}
+
+.familiar-abilities-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.5rem;
+}
+
+.familiar-abilities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+:where(.alchemist-modal-content) .familiar-ability {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 3px solid var(--desktop-accent-blue);
+    border-radius: 4px;
+}
+
+:where(.alchemist-modal-content) .familiar-ability .ability-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+:where(.alchemist-modal-content) .familiar-ability .ability-description {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-top: 0.25rem;
+}
+
+.familiar-skills {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+}
+
+.familiar-skills strong {
+    color: var(--desktop-text);
+}

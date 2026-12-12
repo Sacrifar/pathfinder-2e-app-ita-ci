@@ -1,0 +1,415 @@
+{
+  "_doc": "Classificazione K16 delle regole Foundry (system.rules[].key): cosa ne fa l'app. status = handled (applicata) | partial (applicata solo in certe forme: il rilevatore in ruleCoverage.ts elenca le occorrenze non coperte) | ignored (ignorata di proposito: reason) | unhandled (non gestita e non voluta ignorare: e' un buco noto, mai rosso). Un tipo non elencato qui rende rosso l'audit. Regole lette dal codice il 2026-11-16; ruleCoverage.ts ricalcola i conteggi.",
+  "types": {
+    "FlatModifier": {
+      "status": "partial",
+      "where": ["utils/recalcModifiers.ts (mapFlatModifierSelector)", "utils/recalcDefenses.ts (hp)", "utils/recalcMovementSenses.ts (velocita')", "utils/situationalEffects.ts (modificatori opzionali)", "utils/weaponOwnRules.ts ({item|id}-damage)", "utils/defenseDCs.ts (CD difensive per il GM)"],
+      "note": "Applicata sui selettori che l'app conosce (CA, TS, Percezione, abilita', attacco/danno, iniziativa, velocita', PF). Lotto F3 (2026-11-22): `spell-damage` e' una spunta sul tiro dei danni dell'incantesimo (spellFlatDamage.ts: rango del lancio per `@spell.rank`, predicato dell'incantesimo e della scheda, stesso `slug` contato una volta); `healing`/`inline-healing` erano gia' spunte sul tiro di cura (spellHealingBonus.ts); alias letti come spunte sul tiro: `check`/`all` (ogni prova con CD), `lore`/`lore-check`/`sailing`/`midwifery`/`esoteric`/`bardic` (Lore), `cha-skill-check`/`dex-skill-check` (abilita' di quella caratteristica), `melee-attack-roll`, `melee-damage`, `attack-damage`, `unarmed-*` (Colpi senz'armi), `fotitude` (refuso dei dati). Restano ignorate con motivo per occorrenza: cure ricevute (`healing-received`: nessun tiro di Curare le Ferite con bonus), selettori di un attacco o di una sorgente propria (`jaws-damage`, `tiger-claw-damage`, bombe alchemiche, lenti Fulcrum...), tiri di recupero e di contrasto (`counteract-check`, `dying-recovery-check`).",
+      "ignoredOccurrences": {
+        "feats/Godless Healing|selector:healing-received": "bonus ai PF che riceve chi e' curato con Curare le Ferite / Medicina da Battaglia: la scheda non ha il tiro di cura ricevuta con bonus (treatWounds.ts applica solo l'esito), nessuna riga mostrabile (lotto F3)",
+        "feats/Robust Health|selector:healing-received": "bonus ai PF che riceve chi e' curato con Curare le Ferite / Medicina da Battaglia: la scheda non ha il tiro di cura ricevuta con bonus (lotto F3)",
+        "feats/Diverse Mystery|selector:healing-received": "penalita' alla cura ricevuta dell'Oracolo cursebound dopo la rivelazione: la scheda non ha il tiro di cura ricevuta (lotto F3)",
+        "heritages/Born of Vegetation|selector:healing-received": "bonus ai PF ricevuti con Curare le Ferite (solo in forma yaoguai): la scheda non ha il tiro di cura ricevuta (lotto F3)",
+        "heritages/Healer Samsaran|selector:healing-received": "bonus ai PF ricevuti con Curare le Ferite dal proprio segno: la scheda non ha il tiro di cura ricevuta (lotto F3)",
+        "heritages/Hillock Halfling|selector:healing-received": "bonus ai PF ricevuti con Curare le Ferite (mangiando uno spuntino): la scheda non ha il tiro di cura ricevuta; il +livello del riposo e' letto (hp.recoveryAddend) (lotto F3)",
+        "feats/Dokkaebi Fire|selector:ignition-inline-damage": "danno persistente in linea dell'incantesimo Ignition (formula di testo, non un tiro): la parte del danno diretto e' la spunta spell-damage (lotto F3)",
+        "feats/Vicious Vengeance|selector:destructive-vengeance-inline-damage": "danno in linea di un'azione propria (Destructive Vengeance) tirato dal testo dell'azione, non da un tiro della scheda (lotto F3)",
+        "feats/Takedown Expert|selector:club-group-attack-roll": "bonus al tiro per colpire con armi del gruppo mazza contro un bersaglio atterrato/bloccato: il Colpo non conosce lo stato del bersaglio e il gruppo-attacco non e' un selettore della scheda (lotto F3)",
+        "feats/Archer's Aim|selector:bow-group-attack-roll": "bonus al tiro per colpire con armi del gruppo arco dopo Mirare: il selettore di gruppo per l'attacco non esiste nella scheda (esiste solo per i danni) (lotto F3)",
+        "feats/Spectral Dagger|selector:spectral-dagger-damage": "danno del pugnale spettrale, un attacco proprio dell'incantesimo/azione senza Colpo nella scheda (lotto F3)",
+        "feats/Crane Flutter|selector:crane-wing-attack": "bonus all'attacco dell'ala di gru, un Colpo proprio dell'azione dello Stile della Gru che la scheda non elenca (lotto F3)",
+        "feats/Death Roll|selector:jaws-attack": "bonus all'attacco delle fauci, un Colpo proprio dell'azione che la scheda non espone con questo selettore (lotto F3)",
+        "feats/Feeding Frenzy|selector:jaws-attack": "bonus all'attacco delle fauci, un Colpo proprio dell'azione che la scheda non espone con questo selettore (lotto F3)",
+        "heritages/House Drake|selector:jaws-damage": "danno delle fauci del patrimonio House Drake, Colpo naturale senza selettore proprio nella scheda (lotto F3)",
+        "feats/Tiger Slash|selector:tiger-claw-damage": "danno dell'artiglio di tigre, Colpo proprio dello Stile della Tigre; il dado extra dello stesso talento e' gia' una spunta (lotto F3)",
+        "feats/Sticky Bomb|selector:alchemical-bomb-base-type-damage": "danno di base per tipo di bomba alchemica: il tiro delle bombe usa le formule dell'Alchimista (alchemicalCraftingFormulas), non questi selettori (lotto F3)",
+        "feats/Expanded Splash|selector:alchemical-bomb-damage": "danno delle bombe alchemiche: il tiro delle bombe usa le formule dell'Alchimista, non questi selettori (lotto F3)",
+        "feats/Fox Arson|selector:foxfire-damage": "danno del fuoco di volpe, un'azione propria senza Colpo nella scheda (lotto F3)",
+        "feats/Swordlord Exile|selector:aldori-dueling-sword-base-damage": "danno di base della spada Aldori, selettore di un'arma specifica che la scheda non espone per arma (lotto F3)",
+        "feats/Frostbite Runes|selector:horns-damage": "danno delle corna, Colpo proprio di una forma (Rune del Gelo) che la scheda non elenca con questo selettore (lotto F3)",
+        "backgrounds/Curse-Marked|selector:counteract-check": "prova di contrasto: la scheda non ha un tiro di contrasto (il +2 ai TS contro maledizioni e' letto dall'altro selettore) (lotto F3)",
+        "backgrounds/Friend of a Friend|selector:counteract-check": "prova di contrasto: la scheda non ha un tiro di contrasto (il +2 ai TS e' letto dall'altro selettore) (lotto F3)",
+        "equipment/Alchemist Goggles|selector:alchemical-bomb-base-damage": "danno da schizzo extra se la bomba manca (predicato `alchemist-goggles-failure`): il tiro delle bombe usa le formule dell'Alchimista (lotto F3)",
+        "equipment/Alchemist Goggles (Greater)|selector:alchemical-bomb-base-damage": "danno da schizzo extra se la bomba manca: il tiro delle bombe usa le formule dell'Alchimista (lotto F3)",
+        "equipment/Alchemist Goggles (Major)|selector:alchemical-bomb-base-damage": "danno da schizzo extra se la bomba manca: il tiro delle bombe usa le formule dell'Alchimista (lotto F3)",
+        "equipment/Crimson Fulcrum Lens|selector:crimson-fulcrum-lens": "bonus alla statistica d'attacco propria della lente (SpecialStatistic, ignorata): la scheda non ha quella statistica (lotto F3)",
+        "equipment/Emerald Fulcrum Lens|selector:emerald-fulcrum-lens": "bonus alla statistica d'attacco propria della lente (SpecialStatistic, ignorata) (lotto F3)",
+        "equipment/Ochre Fulcrum Lens|selector:ochre-fulcrum-lens": "bonus alla statistica d'attacco propria della lente (SpecialStatistic, ignorata) (lotto F3)",
+        "equipment/Draddeth's Edge|selector:dying-recovery-check": "bonus al tiro di recupero dal morente (prova semplice): la scheda non lo tira, stessa decisione di pd-recovery-check (lotto F3)"
+      }
+    },
+    "ItemAlteration": {
+      "status": "partial",
+      "where": ["utils/inventorWeapon.ts", "utils/inventorArmor.ts", "utils/monkStrikeAlterations.ts", "utils/grantedItems.ts (ac-bonus dell'armatura concessa)", "utils/armorAlterations.ts (armatura portata alterata da un oggetto: Gonna Corazzata)", "utils/itemToggleStats.ts (CA dello scudo, Durezza e Ingombro con l'interruttore dell'oggetto: Scudo di Virgulto, Calderone Ambulante)", "utils/persistentRecovery.ts (alterazioni del recupero dai danni persistenti)"],
+      "note": "Lotto H2 (2026-11-23): l'armatura portata alterata da un oggetto indossato (ac-bonus, check-penalty, dex-cap, strength, traits, category; predicato `armor:base:*`) e ac-bonus/hardness/bulk dell'oggetto stesso dietro il suo interruttore sono letti a ogni lettura, mai salvati. Letta per i privilegi di classe dell'Inventore e del Monaco e per l'ac-bonus dell'armatura concessa dalla stessa fonte (Reinforced Chassis +3/+4/+5). Quelle di talenti/oggetti (incantesimi alterati da talenti metamagici, armi alterate) non sono applicate.",
+      "ignoredForms": {
+        "property:other-tags": "metadato interno di Foundry (tag di automazione): nessun numero della scheda cambia",
+        "property:description": "testo che Foundry aggiunge alla descrizione dell'oggetto alterato (es. Geomante: terreno di sintonia sugli incantesimi); nessun numero cambia, il testo resta nella descrizione del talento"
+      },
+      "ignoredOccurrences": {
+        "feats/Blood Rising|property:traits":"tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Breath of the Dragon (Dragonblood)|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Divine Castigation|property:traits": "tratto santo/sacrilego aggiunto a heal/harm per colpire chi ha il tratto opposto: dipende dal bersaglio, i dadi non cambiano e il tipo spirituale lo dice la description (triage 251)",
+        "feats/Dokkaebi Fire|property:traits": "tratto dell'incantesimo innato o di focalizzazione (o tag ancestral-spell): non cambia nessun numero della scheda; conta solo per il bersaglio, che gestisce il GM (triage 251)",
+        "feats/Dragonet Breath|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Elemental Wrath|property:traits": "tratto dell'incantesimo innato o di focalizzazione (o tag ancestral-spell): non cambia nessun numero della scheda; conta solo per il bersaglio, che gestisce il GM (triage 251)",
+        "feats/Kobold Breath|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Raging Intimidation|property:traits": "tratto rage su Demoralizzare e Scare to Death: permette di usarli in Furia; la scheda non vieta azioni durante la Furia, nessun numero (triage 251)",
+        "feats/Sanctified Soul|property:traits": "tratto sanctified sulle azioni dell'Esemplare che fanno danno spirituale: il tratto santo/sacrilego sui Colpi e' gia' in exemplarSpark.ts (getExemplarStrikeTraits), come l'AdjustStrike ignorata nel lotto D7 (triage 251)",
+        "feats/Twin Stars|property:traits": "tratto twin dell'icona divisa: letto da exemplarSpark.ts (isTwinSplitWeapon aggiunge twin all'arma) (triage 251)",
+        "feats/Bloodrager Dedication|property:traits": "tratto rage sugli incantesimi del repertorio durante la Furia: permette di lanciarli in Furia; la scheda non vieta i lanci, nessun numero (triage 251)",
+        "feats/Familiar's Language|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Hurl at the Horizon|property:traits": "tratto thrown 15 dell'icona: letto da exemplarSpark.ts (effect thrown-trait) (triage 251)",
+        "feats/Oath of the Avenger|property:traits": "lay on hands contro il bersaglio del giuramento: tipo spirituale invece di vitale, scelto al tavolo contro quel bersaglio; i dadi non cambiano (triage 251)",
+        "feats/Spellshifter Dedication|property:name": "rinomina e descrizione dell'azione Shift Spell in Foundry per la variante scelta: nessun numero, il testo della variante e' gia' nella description del talento (triage 251)",
+        "feats/Vengeful Oath|property:traits": "tratto santo di lay on hands contro il bersaglio del giuramento: dipende dal bersaglio, i dadi non cambiano (triage 251)",
+        "feats/Analyze Magic|property:name": "rinomina e descrizione dell'azione Shift Spell in Foundry per la variante scelta: nessun numero, il testo della variante e' gia' nella description del talento (triage 251)",
+        "feats/Draconic Fury|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Draconic Resilience|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Duo Dragon Kick|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Elemental Substitution|property:name": "rinomina e descrizione dell'azione Shift Spell in Foundry per la variante scelta: nessun numero, il testo della variante e' gia' nella description del talento (triage 251)",
+        "feats/Irezoko Tattoo|property:traits": "tratto della classe sul talento Irezoko Tattoo: nessun numero (triage 251)",
+        "feats/Megaton Strike|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Shadowy Disguise|property:traits": "tratto dell'incantesimo innato o di focalizzazione (o tag ancestral-spell): non cambia nessun numero della scheda; conta solo per il bersaglio, che gestisce il GM (triage 251)",
+        "feats/Storming Gaze|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Blessed Sentinel|property:traits": "tratto santo per il solo Colpo dell'azione: conta per la debolezza del bersaglio al santo, che gestisce il GM; l'1d4 spirituale extra e' testo del talento (triage 251)",
+        "feats/Dismantle Spell|property:name": "rinomina e descrizione dell'azione Shift Spell in Foundry per la variante scelta: nessun numero, il testo della variante e' gia' nella description del talento (triage 251)",
+        "feats/Dragon's Rage Breath|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Elemental Explosion|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Essence Overflow|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Flexible Nexus|property:traits": "tratto del tipo di danno scelto per le capacita' del Living Nexus: il tratto non cambia numeri e il tipo lo sceglie il giocatore a ogni uso (triage 251)",
+        "feats/Megavolt|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Mesmerizing Gaze|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Psi Development|property:focus-point-cost": "costo di 1 Punto Focalizzazione dell'amp: lo spende psychicAmps.ts, che toglie 1 punto dalla riserva della scheda a ogni amp (triage 251)",
+        "feats/Strain Mind|property:focus-point-cost": "Strain Mind (amp a 0 Punti Focalizzazione con perdita di PF): letto da psychicAmps.ts (AmpKind strain-mind) (triage 251)",
+        "feats/Witch's Charge|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Xidao Sea Mine Drop|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Guardian Lion Roar|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Mutant Physique|property:damage-dice-faces": "dado un passo piu' grande di artigli e fauci del mutageno bestiale: letto da alchemistPhysicalMutagens.ts (STEP_UP con hasMutantPhysiqueAvailable) (triage 251)",
+        "feats/Mutant Physique|property:traits": "deadly d10 di artigli e fauci del mutageno bestiale: letto da alchemistPhysicalMutagens.ts (tratto deadly-d10 con hasMutantPhysiqueAvailable) (triage 251)",
+        "feats/Breath Like Honey|property:traits": "tratto dell'incantesimo innato o di focalizzazione (o tag ancestral-spell): non cambia nessun numero della scheda; conta solo per il bersaglio, che gestisce il GM (triage 251)",
+        "feats/Invoke the Elements|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Distracting Explosion|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Electrify Armor|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Feast Planner|property:traits": "tratto primal sul rituale Fortifying Brew: nessun numero (triage 251)",
+        "feats/Acknowledge Fan|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Celestial Cacophony|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Compliant Gold|property:traits": "tratto reach dell'icona: letto da exemplarSpark.ts (effect reach-trait) (triage 251)",
+        "feats/Deep Freeze|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "feats/Dragon's Rage Wings|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Familiar's Eyes|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Redirect Spell|property:name": "rinomina e descrizione dell'azione Shift Spell in Foundry per la variante scelta: nessun numero, il testo della variante e' gia' nella description del talento (triage 251)",
+        "feats/Glamour|property:traits": "toglie il tratto sorcerer a Fey Glamour lanciato come incantesimo d'ascendenza: nessun numero (triage 251)",
+        "feats/Water to Water|property:traits": "tratto dell'incantesimo innato o di focalizzazione (o tag ancestral-spell): non cambia nessun numero della scheda; conta solo per il bersaglio, che gestisce il GM (triage 251)",
+        "feats/Impossible Riposte|property:damage-type": "Opportune Riposte che devia un attacco a distanza: il tipo di danno e' quello dell'attacco nemico che l'ha innescata, lo sa solo il tavolo; i dadi non cambiano (triage 251)",
+        "feats/Deadly Grace|property:traits": "deadly d8 delle armi agili/accurate senza deadly e dadi raddoppiati: letto da swashbucklerStrike.ts (swashbuckler:deadly-grace) (triage 251)",
+        "feats/Diverse Mystery|property:traits": "tratto cursebound sull'incantesimo scelto: ricorda solo che il lancio aumenta la maledizione; il contatore della maledizione e' gia' nella scheda dell'Oracolo (oracleCurse.ts) (triage 251)",
+        "feats/Overwhelming Blow|property:traits": "deadly d12 sul critico che sostituisce quello dell'arma: letto da fighterStrikeModifiers.ts (fighter:overwhelming-blow-deadly) (triage 251)",
+        "feats/Siphon Power|property:traits": "tratto dell'azione/attivita' del talento (tradizione, tipo di danno, elemento): non cambia nessun numero della scheda; conta per resistenze, debolezze e immunita' del bersaglio, che gestisce il GM (triage 251)",
+        "feats/Negate Damage|property:traits": "tratto unstable aggiunto quando il giocatore usa la Funzione instabile: la prova semplice e il guasto dell'innovazione sono gia' in inventorUnstable.ts (spunta di malfunzionamento), il tratto non cambia altri numeri (triage 251)",
+        "heritages/Makari Lizardfolk|property:traits": "letta fuori dal motore delle regole: toglie il tratto manipolare al trucchetto innato (InnateSpell.removedTraits in innateSpellSources.ts, applicato alla riga da getInnateSpellList in spellListData.ts); test heritageEffects1ib.test.ts (lotto 1I-b)",
+        "equipment/Shadow Signet|property:defense-passive": "il tiro d'attacco dell'incantesimo si confronta con la CD di Tempra o Riflessi invece della CA: il confronto lo fa il GM, il tiro del giocatore non cambia (triage 251)",
+        "effects/Effect: Curse Maelstrom State|property:badge-max": "tetto del contatore di chi genera il vortice (2 con Unnerving Expansion: allarga l'emanazione): la voce di libreria e' quella ricevuta da chi sta dentro, e la nota della carta dice 3 m / 4,5 m (innati, quarto giro)"
+      }
+    },
+    "RollOption": {
+      "status": "handled",
+      "where": ["utils/activeRules.ts", "utils/featDailyPicks.ts", "utils/situationalToggles.ts", "utils/situationalEffects.ts", "utils/itemRuleChoices.ts", "utils/effectInstances.ts (riconosce un'opzione semplice di un effetto)"],
+      "note": "Opzioni di tiro: interruttori nel pannello situazionale, scelte giornaliere (suboptions) e opzioni derivate dalla scheda; i predicati le leggono."
+    },
+    "ActiveEffectLike": {
+      "status": "partial",
+      "where": ["utils/featSkillEffects.ts", "utils/featProficiencies.ts", "utils/recalcDefenses.ts", "utils/recalcMovementSenses.ts", "utils/generalFeatEffects.ts", "utils/equipmentRules.ts", "utils/craftingSlots.ts", "utils/weaponFamiliarity.ts", "utils/activeRules.ts (flags.system.*)"],
+      "note": "Letta per rango di abilita'/TS/Percezione, competenze di armi e difese, lingue, PF ancestrali, CD di recupero, Ingombro, slot di creazione e flag numerici usati nelle formule; il path `system.abilities.{item|system.apex.attribute}.mod` degli oggetti apice e' letta da equipmentRules.getApexExtraModifier (Heroic: +2 o fino a +5; L-K16-4). Lotto F3: letti anche `system.attributes.reach.base` (strikeReach.ts: Lunge e Compliant Gold con il loro interruttore), `hp.recoveryAddend` (Hillock Halfling: +livello ai PF del riposo, generalFeatEffects.ts + longRest.ts), `ancestry.adopted/countsAs/versatile` (originGrants.getCountedAncestrySlugs: i talenti dell'ascendenza adottata o del patrimonio versatile), `system.saves.{scelta}.rank` (Perfection's Path, recalcDefenses.ts) e `tiebreakPriority` (initiativeTiebreak.ts, anche Pilgrim's Token con il gettone o un simbolo religioso nell'inventario). Gli altri path (fiancheggiamento, terreno difficile...) non sono letti e sono ignorati con motivo per occorrenza.",
+      "ignoredOccurrences": {
+        "feats/Canny Acumen|path:{unresolved}": "il path e' la scelta del giocatore (TS o Percezione): letta da recalcDefenses.ts (lotto F3)",
+        "feats/Elemental Lore|path:{unresolved}": "il path e' la scelta del giocatore (Arcano o Natura): letto da featSkillEffects.ts (path d'abilita' che arriva da una scelta) (lotto F3)",
+        "feats/Gildedsoul|path:{unresolved}": "il path e' la scelta del giocatore (Diplomazia o Societa'): letto da featSkillEffects.ts (lotto F3)",
+        "feats/Rogue Dedication|path:{unresolved}": "il path e' la scelta del giocatore (Furtivita' o Rapina): letto da featSkillEffects.ts (lotto F3)",
+        "feats/Wylderheart Dedication|path:system.initiative.tiebreakPriority": "la priorita' vale solo contro gli immondi (predicato `against-fiends`): dipende dal bersaglio, che la scheda non modella; il badge «Vince i pareggi» sarebbe sbagliato negli altri scontri (lotto F3)",
+        "feats/Always Ready|path:system.attributes.flanking.offGuardable": "regola di fiancheggiamento (chi puo' essere reso fuori guardia): la scheda non modella il fiancheggiamento ne' lo stato dei nemici; resta nella descrizione (lotto F3)",
+        "feats/Sheltering Slab|path:system.attributes.flanking.offGuardable": "regola di fiancheggiamento: la scheda non modella il fiancheggiamento; resta nella descrizione (lotto F3)",
+        "feats/Constant Gaze|path:system.attributes.flanking.offGuardable": "regola di fiancheggiamento: la scheda non modella il fiancheggiamento; resta nella descrizione (lotto F3)",
+        "feats/Vanara Battle Clarity|path:system.attributes.flanking.offGuardable": "regola di fiancheggiamento: la scheda non modella il fiancheggiamento; resta nella descrizione (lotto F3)",
+        "equipment/Gaze of the Mantis|path:system.attributes.flanking.offGuardable": "regola di fiancheggiamento: la scheda non modella il fiancheggiamento; resta nella descrizione (lotto F3)",
+        "feats/Gang Up|path:system.attributes.flanking.canGangUp": "regola di fiancheggiamento (alleati che contano per fiancheggiare): senza posizioni sulla griglia la scheda non puo' decidere chi fiancheggia; resta nella descrizione (lotto F3)",
+        "feats/Pack Tactics|path:system.attributes.flanking.canGangUp": "regola di fiancheggiamento (alleati che contano per fiancheggiare): la scheda non ha posizioni; resta nella descrizione (lotto F3)",
+        "feats/Squad Tactics|path:system.attributes.flanking.canGangUp": "regola di fiancheggiamento: la scheda non ha posizioni; resta nella descrizione (lotto F3)",
+        "feats/Side by Side (Druid)|path:system.attributes.flanking.canGangUp": "regola di fiancheggiamento: la scheda non ha posizioni; resta nella descrizione (lotto F3)",
+        "feats/Side by Side (Ranger)|path:system.attributes.flanking.canGangUp": "regola di fiancheggiamento: la scheda non ha posizioni; resta nella descrizione (lotto F3)",
+        "equipment/Dragon Turtle Armor|path:system.attributes.flanking.flankable": "regola di fiancheggiamento (non si puo' essere fiancheggiati): la scheda non modella chi attacca il personaggio ne' il fiancheggiamento (lotto F3)",
+        "auraEffects/Effect: Regalia|path:system.attributes.flanking.flankable": "regola di fiancheggiamento: la scheda non modella chi attacca il personaggio ne' il fiancheggiamento (lotto F3)",
+        "feats/Become as Spirit|path:system.movement.terrain.difficult.ignored": "ignora il terreno difficile naturale: la scheda non modella il terreno ne' i costi di movimento; resta nella descrizione (lotto F3)"
+      }
+    },
+    "GrantItem": {
+      "status": "partial",
+      "where": ["utils/featChoiceParsing.ts", "utils/featSelection.ts", "utils/originGrants.ts", "utils/featGrantedActions.ts", "utils/grantedItems.ts", "utils/grantedConditions.ts (valore della condizione concessa)"],
+      "note": "Concede talenti, incantesimi (e mostra le azioni concesse dai talenti) e, da L-K16-1, gli oggetti di equipment-srd concessi da talenti/patrimoni/background/ascendenze (entrano in inventario con grantedBy, ricalcolati a ogni recalculateCharacter). Lotto F3 (decisione del coordinatore 2026-11-23): le condizioni che cambiano i numeri sono condizioni DERIVATE di getEffectiveConditions (grantedConditions.ts: Clumsy delle forme ingrandite, condizioni delle maledizioni degli oggetti, Diverse Mystery con la sua spunta), con la fonte sulla scheda, mai sotto il valore messo a mano; contano solo se la scheda decide il predicato (dai fatti della scheda anche `self:caster:tradition:*` e `deity:primary:*`, casterFacts.ts: Robe of the Archmagi, Shadowpiercer). Lotto H4 (L14): Enlarge e' ora un effetto della libreria (taglia Grande/Enorme, portata, +2/+4 di stato al danno in mischia, Maldestro 1 derivato), quindi la sua GrantItem e' coperta. Le GrantItem di condizioni degli effetti NON in libreria (Enlarge Companion, Divine Vessel x2: Strike, PF temporanei, effetto pre-Remaster) restano non coperte (forma «effetto-non-in-libreria»). Restano promemoria testuali, senza numeri da cambiare, Quickened permanente, Invisible, Immobilized e Persistent Damage. Restano scartati gli effetti di campagna e le azioni di avventura; un oggetto che concede parti di sé (Pistol Wand) non e' una concessione del personaggio.",
+      "ignoredOccurrences": {
+        "feats/Master Siege Engineer|pack:conditionitems:promemoria:quickened": "Quickened permanente: l'azione in piu' vale solo per Passo o Interagire (ricarica), la scheda non traccia le azioni: resta nella descrizione (lotto F3)",
+        "feats/Eternal Composition|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata a un'azione specifica: nessun numero da cambiare, resta nella descrizione (lotto F3)",
+        "feats/Autonomic Psychic Action|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Enduring Quickness|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Eternal Boost|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Full Automation|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Just the Facts|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Kinetic Pinnacle|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Panache Paragon|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Peerless Captain|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Perfect Readiness|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Supreme Spellstrike|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Swift Paragon|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/Weapon Supremacy|pack:conditionitems:promemoria:quickened": "Quickened permanente con l'azione in piu' limitata: nessun numero da cambiare (lotto F3)",
+        "feats/You Can't Kill an Idea|pack:conditionitems:promemoria:invisible": "Invisible dell'ideaform: stato narrativo senza numeri sulla scheda (lotto F3)",
+        "effects/Effect: Core Cannon|pack:conditionitems:promemoria:immobilized": "Immobilized mentre si usa il cannone: nessun numero da cambiare, la scheda non modella il movimento (lotto F3)",
+        "feats/Diverse Mystery|pack:conditionitems:promemoria:persistent-damage": "Persistent Damage 1 di fuoco della rivelazione: le condizioni della scheda non portano tipo di danno ne' formula; il Clumsy e l'Enfeebled della stessa regola sono letti (lotto F3)",
+        "feats/Brightsoul|pack:spell-effects": "GrantItem dell'effetto Light: e' solo luce; la penalita' a Furtivita' e il bonus ai TS del talento sono FlatModifier propri, letti a parte (triage 251)",
+        "backgrounds/Always Chosen Last|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Amateur Director|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Art Tutor|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Bully or Baiter?|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Sideshow Scion|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Supportive Sponsor|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Town Troublemaker|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "backgrounds/Wandering Libertine|pack:campaign-effects": "l'effetto di campagna Persona Trait non si aggiunge alla scheda (i suoi tratti sono narrativi); la regola apre la casella «Tratto di persona», che addestra la Conoscenza del testo (backgroundPickedSkills.ts, lotto 2S)",
+        "equipment/Pistol Wand|pack:equipment-srd": "il Reinforced Stock e' parte fissa della Pistol Wand (le permette i Colpi in mischia), non un oggetto separato da mettere in inventario (triage 251)",
+        "effects/Spell Effect: Enlarge Companion|pack:conditionitems:effetto-non-in-libreria": "Enlarge Companion va sul compagno animale: la scheda del compagno non ha condizioni, Maldestro 1 non ha dove applicarsi (triage 251)",
+        "effects/Spell Effect: Divine Vessel|pack:conditionitems:effetto-non-in-libreria": "Divine Vessel e' un effetto pre-Remaster (Core Rulebook, remaster false, sceglie un allineamento) e l'incantesimo non e' nei dati degli incantesimi caricati (triage 251)",
+        "effects/Spell Effect: Divine Vessel (9th level)|pack:conditionitems:effetto-non-in-libreria": "Divine Vessel e' un effetto pre-Remaster (Core Rulebook, remaster false, sceglie un allineamento) e l'incantesimo non e' nei dati degli incantesimi caricati (triage 251)",
+        "effects/Effect: Expel Maelstrom (Failure or Critical Failure)|pack:feat-effects": "la sfortuna del fallimento critico e' la voce di libreria Expel Maelstrom (Misfortune), da accendere accanto (nota sulla carta): l'errata toglie la scelta del grado e la concessione"
+      }
+    },
+    "Note": {
+      "status": "ignored",
+      "reason": "testo che Foundry mostra sulla carta del tiro; lo stesso testo e' nella descrizione del talento/oggetto. La libreria effetti lo scarta esplicitamente (PRESENTATION_RULES in effectLibrary.ts)"
+    },
+    "ChoiceSet": {
+      "status": "handled",
+      "where": ["utils/featChoiceParsing.ts", "utils/featChoiceOptions.ts", "utils/itemRuleChoices.ts", "utils/heritageFeatChoices.ts", "utils/originGrants.ts", "utils/activeRules.ts"],
+      "note": "Le scelte sono offerte (talenti, patrimoni, background, oggetti, effetti) e salvate; le opzioni vuote note sono elencate in docs/EFFECTS-AUDIT.md 4.6."
+    },
+    "Resistance": { "status": "handled", "where": ["utils/recalcDefenses.ts (recalculateResistances)", "components/desktop/DefensePanel.tsx"], "note": "Anche le forme condizionali (rabbia, posizioni) come voci 'situazionali'." },
+    "Weakness": { "status": "handled", "where": ["utils/recalcDefenses.ts", "components/desktop/DefensePanel.tsx"] },
+    "Immunity": { "status": "handled", "where": ["utils/recalcDefenses.ts", "components/desktop/DefensePanel.tsx"] },
+    "FastHealing": { "status": "handled", "where": ["utils/recalcDefenses.ts", "components/desktop/DefensePanel.tsx"] },
+    "DamageDice": {
+      "status": "partial",
+      "where": ["utils/situationalEffects.ts (readDamageDice)", "utils/weaponOwnRules.ts", "utils/weaponOptionalModifiers.ts", "utils/classFeatureStrikes.ts"],
+      "note": "Dadi extra letti per i selettori damage/strike-damage/weapon-damage/melee-strike-damage/unarmed-damage, per gruppo di armi e per il danno proprio dell'arma. Lotto F1: il danno proprio dell'arma riconosce anche `{item|_id}-damage` (le armi magiche) e la munizione caricata (`{item|id}-ranged-damage`, loadedAmmo.ts); i dadi senza predicato (Godsbreath Bow, Mammoth Bow, Lionfish Spear, Hyldarf's Fang, Bottled Sunlight) sono danno extra fisso del Colpo (weaponAlwaysOnDamage). Non letti: danno degli incantesimi, danni di armi naturali, override dei dadi, dadi 'solo critico' (hasCritical), danno persistente/ad area (splash) dei talenti. Ignorate con motivo per occorrenza: i talenti e le armi con codice dedicato (elenco in ignoredOccurrences).",
+      "ignoredOccurrences": {
+        "equipment/Chimera Flail|override": "il tipo base cambia con la testa scelta: applyWeaponOwnDamageType (weaponOwnRules.ts) lo legge dalla scelta salvata sull'oggetto (lotto F1)",
+        "feats/Cutthroat Grapple|persistent": "azione del talento: strikeActionTicks.ts offre il persistente come promemoria sul Colpo (lotto F1)",
+        "feats/Persistent Boost|persistent": "persistente dell'Inventore: classFeatureStrikes.ts (getPersistentBoost), ora un pulsante «Danno persistente» del Colpo (lotto F1)",
+        "feats/Agile Shield Grip|override": "dado d4 dello scudo: agileShieldGrip.ts (lotto F1)",
+        "feats/Aerial Piledriver|selector:strike-damage": "azione del talento: strikeActionTicks.ts offre i dadi dell'arma come spunta sul Colpo (lotto F1)",
+        "feats/Stasian Smash|selector:sterling-dynamo-damage": "azione del talento: strikeActionTicks.ts, solo sul Colpo del dinamo (lotto F1)",
+        "feats/Goring Charge|selector:horns-damage": "azione del talento: strikeActionTicks.ts, solo sul Colpo delle corna (lotto F1)",
+        "feats/Tiger Slash|selector:tiger-claw-damage": "dadi del talento del Monaco: monkStrikeAlterations.ts (lotto F1)",
+        "feats/Blazing Talon Surge|persistent": "persistente della postura del Monaco: monkStrikeAlterations.ts (lotto F1)",
+        "feats/Culvert's Collapse|persistent": "persistente della postura del Monaco: monkStrikeAlterations.ts (lotto F1)",
+        "feats/Bleeding Finisher|persistent": "persistente del Finalizzatore: swashbucklerStrike.ts (lotto F1)",
+        "feats/Magical Trickster|selector:spell-damage": "attacco furtivo sugli incantesimi: rogueSneakAttack.ts (id rogue:magical-trickster:spell-damage) (lotto F1)",
+        "feats/Dazing Blow|override": "tipo contundente del Colpo con la spunta armata: `setsDamageType` della spunta in fighterStrikeModifiers.ts, letto dal tiro (GlobalDiceDisplay) (lotto F1)",
+        "feats/Inhale, Exhale!|selector:dragonet-breath-inline-damage": "dado extra del soffio con Inhale, Exhale!: letto da dragonetBreath.ts (INHALE_EXHALE_TOGGLE, DragonetBreathCard) (triage 251)",
+        "feats/Animal Strength|selector:jaws-damage": "1d6 sanguinamento persistente sul critico delle fauci: letto da rangerFeatEffects.ts (ranger:animal-strength:bleed) (triage 251)",
+        "feats/Animal Strength|selector:claw-damage": "1d6 sanguinamento persistente sul critico degli artigli: letto da rangerFeatEffects.ts (ranger:animal-strength:bleed) (triage 251)",
+        "feats/Parallel Breakthrough|selector:spell-damage": "dadi degli amp dei trucchetti psi: l'amp numerico di telekinetic-projectile, telekinetic-rend, frostbite, imaginary-weapon e phase-bolt e' in psychicAmpData.ts (getStandardAmp per slug), letto da PsychicAmpPanel (triage 251)",
+        "feats/Syu Tak-nwa's Deadly Hair|override": "dado d6 dei capelli viventi: letto da grantedUnarmedStrikes.ts (applyDeadlyHair) (triage 251)"
+      }
+    },
+    "BaseSpeed": { "status": "handled", "where": ["utils/recalcMovementSenses.ts"], "note": "Tutte le velocita' (terra, nuoto, scalare, volo, scavare); le regole di rabbia/forma/interruttore vanno in 'conditionalSpeeds'." },
+    "AdjustDegreeOfSuccess": {
+      "status": "partial",
+      "where": ["utils/degreeOfSuccess.ts", "utils/saveRollDegree.ts", "utils/checkRollDegree.ts", "utils/situationalEffects.ts (kind 'degree': spunta sui tiri salvezza, sulle abilita' e sulla Percezione, promemoria per le altre prove)", "utils/saveDegreeUpgrades.ts (privilegi di classe)", "components/common/RollOutcome.tsx"],
+      "note": "Tiri salvezza (L-K16-3a), prove di abilita'/Lore/Percezione (3b-1), regole senza predicato di effetti accesi e oggetti in uso (3b-2, applicate da sole), attacchi con la CA digitata (3b-3), condizioni sul tiro natural/delta/outcome (3b-4: `DegreeAdjustmentRule.when`, Ageless Patience), Assordato (spunta sulle prove di Percezione uditive) e selettore `all`/`check` = ogni prova con CD (3b-5, spunta su salvezze, Percezione e abilita'; gli attacchi hanno i loro selettori). Il rilevatore conta come NON coperte: `d20-condition` (condizione sul tiro non leggibile: oggi nessuna; `check:statistic:<abilita'>` di Rope Runner non e' una condizione sul d20, expandStatisticRule la spezza per abilita'), `reminder-only` (selettori senza esito con CD: attacchi di incantesimo/impulso e tiri di recupero) e `no-predicate`/`always-true-predicate` di fonti che non sono effetti o oggetti (talenti: scartate in silenzio).",
+      "ignoredForms": {
+        "reminder-only:pd-recovery-check": "tiro di recupero (Salvaguardia dei Punti Danni/ stabilizzazione): ha una CD nota dall'app ma la finestra dadi non mostra un esito contro una CD digitata; 2 regole, restano nel testo della condizione",
+        "reminder-only:dying-recovery-check": "tiro di recupero da Morente: la CD (10 + valore di Morente) e' nota, ma la finestra dadi non mostra l'esito su questa prova; resta nel testo della condizione"
+      }
+    },
+    "Strike": { "status": "handled", "where": ["utils/grantedUnarmedStrikes.ts (getRuleGrantedStrikes)"], "note": "Attacchi senz'armi concessi da lignaggi/talenti/oggetti, con predicati." },
+    "AdjustModifier": {
+      "status": "partial",
+      "where": ["utils/adjustModifierRules.ts (buff per slug, tick opzionali, penalita' delle condizioni)", "utils/featAdjustModifiers.ts (effetti della libreria, talenti dietro un interruttore)", "utils/recalcMovementSenses.ts (velocita', tutti i modi)", "utils/recalcModifiers.ts (privilegi di classe)", "utils/classFeatureStrikes.ts", "audit/adjustModifierCoverage.ts (forme e talenti scritti a mano)"],
+      "note": "Lotto E3. Letta per talenti, patrimoni, background, ascendenze e oggetti quando la scheda ha il modificatore che ritocca (stesso slug e selettore): predicato deciso dalla scheda = cambia il numero del buff o del tick; predicato sul tiro = tick opzionale con la differenza; penalty:slug:<condizione> = penalita' della condizione come se il valore fosse piu' basso. Lotto F3: le penalita' di armatura sono lette (inventorArmor.applyArmorPenaltyFeats: Unburdened Iron, Hellknight Mobility, Armored Stealth); il resto e' ignorato con motivo per occorrenza. Restano fuori le forme elencate dal rilevatore: AdjustModifier proprie di un effetto della libreria (Serene Mutagen), regole su modificatori che la scheda non genera.",
+      "ignoredOccurrences": {
+        "feats/Assurance|suppress:{item|flags.system.rulesSelections.assurance}": "toglie i bonus non di competenza quando si usa Assurance (risultato fisso): la finestra dadi non ha il risultato fisso, Assurance e' ignorata (SubstituteRoll) e qui non c'e' nulla da sopprimere (lotto F3)",
+        "effects/Effect: Daydream Trance|effect:override:daydream-trance-mental": "il +3 contro i mentali con Occultismo leggendario e' letto dall'errata (EFFECT_RULE_FIXES sdoppia la regola in +2 e +3 secondo il grado); test tranceEffects.test.ts (innati, quarto giro)",
+        "effects/Effect: Drop of Convergent Waters|effect:suppress:aquatic-combat": "toglie la penalita' del combattimento acquatico al Colpo scelto: sulla scheda quella penalita' e' una spunta facoltativa, e la nota del Colpo dice che non si prende (errata dropOfConvergentWaters)",
+        "effects/Effect: Starlit Transformation|effect:suppress:str": "i dardi di luce stellare non aggiungono la Forza: la spunta «Dardo di luce stellare» la toglie con un malus pari alla Forza del Colpo (errata starlitTransformation, weaponChoiceEffects.ts)",
+        "feats/Underwater Marauder|suppress:melee-attack-roll:aquatic-combat":"toglie la penalita' del combattimento acquatico al tiro in mischia: la scheda non applica quella penalita' (la applica il GM secondo il terreno), nulla da sopprimere (lotto F3)",
+        "effects/Effect: Aquatic Combat|effect:suppress:inline-damage|attack-damage|spell-damage": "sopprime il danno da fuoco/elettricita' sott'acqua: il tipo di danno del tiro lo decide il giocatore, la scheda non conosce l'ambiente (lotto F3)",
+        "feats/Expert Backstabber|no-target:backstabber:strike-damage": "alza il danno extra di Backstabber (+2 a +3) contro un bersaglio fuori guardia: il bonus dipende dal bersaglio che la scheda non modella; resta nella descrizione (lotto F3)",
+        "feats/Rising Blood Magic|no-target:blood-rage-spell:attack-spell-damage": "Blood Magic del Furiasangue: il danno extra degli incantesimi ha codice dedicato (bloodragerSpellFeatures.ts) e non un modificatore con questo slug (lotto F3)",
+        "feats/Surging Blood Magic|no-target:blood-rage-spell:attack-spell-damage": "Blood Magic del Furiasangue: danno extra degli incantesimi con codice dedicato (bloodragerSpellFeatures.ts) (lotto F3)",
+        "feats/Exultant Blood Magic|no-target:blood-rage-spell:attack-spell-damage": "Blood Magic del Furiasangue: danno extra degli incantesimi con codice dedicato (bloodragerSpellFeatures.ts) (lotto F3)",
+        "feats/Scout's Speed|no-target:scouts-speed:travel-speed": "Velocita' di viaggio: la scheda non ha una velocita' di viaggio da ritoccare (lotto F3)",
+        "feats/Heal Mount|no-target:base:spell-healing": "bonus alla cura di Heal Mount: la guarigione dell'incantesimo e' una spunta separata, nessun modificatore con questo slug da ritoccare (lotto F3)",
+        "feats/Deepening Devotion|no-target:channel-draconic-essence-bonus:saving-throw": "bonus del Channel Draconic Essence ai TS: il bonus e' di un effetto proprio dell'azione, non un modificatore della scheda da ritoccare (lotto F3)",
+        "feats/Just One More Thing|no-target:pursue-a-lead:skill-check": "bonus di Pursue a Lead alle prove: la scheda non ha il modificatore da ritoccare, il bonus e' una spunta dell'effetto (lotto F3)",
+        "feats/Armor Break|no-target:bulwark:ac": "riduce il bonus del tratto Bulwark: la scheda non calcola il bonus del Bulwark come modificatore separato (lotto F3)",
+        "feats/Flesh Wound|suppress:ranged-strike-damage": "toglie un modificatore al danno a distanza che la scheda non genera (lotto F3)",
+        "backgrounds/Curse-Marked|no-slug:downgrade:counteract-check|saving-throw|skill-check": "letta per tag (`bonus:tag:curse-marked`, adjustModifierRules.ts): con la spunta «Sono maledetto» le spunte sul tiro da +2 ai TS e alle abilita' diventano -2; il contrasto non e' tirato dalla scheda; test heritageEffects1ib.test.ts (lotto 1I-b)",
+        "equipment/Aeon Stone (Smoothing)|suppress:skill-check": "toglie le penalita' di abilita' mentre la pietra e' in orbita: la scheda non genera quelle penalita' di competenza (lotto F3)",
+        "equipment/Bands of Force|suppress:athletics": "sostituisce il bonus di Atletica con quello delle fasce: l'AdjustModifier toglie il bonus oggetto in conflitto, il bonus piu' alto per tipo vale gia' (lotto F3)",
+        "equipment/Bands of Force (Greater)|suppress:athletics": "come Bands of Force: il bonus oggetto piu' alto per tipo vale gia' (lotto F3)",
+        "equipment/Bands of Force (Major)|suppress:athletics": "come Bands of Force: il bonus oggetto piu' alto per tipo vale gia' (lotto F3)",
+        "equipment/Power Suit|no-slug:downgrade:ac": "limita un bonus alla CA dell'armatura potenziata: l'armatura ha gia' i suoi numeri nel dato, nessun modificatore da limitare (lotto F3)",
+        "equipment/Subterfuge Suit|no-slug:downgrade:ac": "limita un bonus alla CA dell'armatura: l'armatura ha gia' i suoi numeri nel dato (lotto F3)",
+        "equipment/Ghoul Hide|no-target:resilient:saving-throw": "bonus di resistenza alla runa: le rune sono nell'oggetto e il bonus ai TS della runa e' gia' quello dell'armatura (lotto F3)",
+        "equipment/Slithermaw's Bane|no-target:resilient:saving-throw": "bonus di resistenza alla runa: le rune sono nell'oggetto (lotto F3)",
+        "equipment/Slithermaw's Bane (Heroic)|no-target:resilient:saving-throw": "bonus di resistenza alla runa: le rune sono nell'oggetto (lotto F3)",
+        "equipment/Dragon Turtle Armor|suppress:swim-speed:armor-speed-penalty": "toglie la penalita' di Velocita' dell'armatura al nuoto: la penalita' di armatura e' per la sola velocita' terrestre nella scheda (lotto F3)",
+        "equipment/Dragon Turtle Armor|suppress:athletics:armor-check-penalty": "toglie la penalita' di prova dell'armatura ad Atletica: la penalita' ha l'eccezione flessibile e Atletica la mostra, ma questa soppressione dell'oggetto non e' letta (lotto F3)",
+        "equipment/Robe of the Archmagi|suppress:saving-throw:resilient": "toglie il bonus di resistenza dei TS quando si indossa la veste: il bonus oggetto piu' alto per tipo vale gia' (lotto F3)",
+        "equipment/Robe of the Archmagi|suppress:ac:explorers-clothing": "toglie il bonus dei Vestiti da Esploratore: la scheda mostra la CA dell'armatura indossata, non somma i due (lotto F3)",
+        "equipment/Robe of the Archmagi (Greater)|suppress:saving-throw:resilient": "come la Robe of the Archmagi (lotto F3)",
+        "equipment/Robe of the Archmagi (Greater)|suppress:ac:explorers-clothing": "come la Robe of the Archmagi (lotto F3)",
+        "effects/Effect: Desperate Swing|effect:suppress:multiple-attack-penalty": "toglie la penalita' di attacco multiplo per il Colpo: l'effetto e' un'azione propria del Colpo e la penalita' e' scelta dal giocatore sulla carta (lotto F3)",
+        "effects/Effect: Serene Mutagen (Lesser)|effect:upgrade:serene-mutagen-bonus": "alza il bonus del mutageno: le AdjustModifier proprie di un effetto della libreria non passano dalle istanze degli effetti; il numero si sceglie nell'effetto (lotto F3)",
+        "effects/Effect: Serene Mutagen (Moderate)|effect:upgrade:serene-mutagen-bonus": "come il mutageno Lesser (lotto F3)",
+        "effects/Spell Effect: Sure Strike|effect:suppress:attack-roll": "sopprime la penalita' di attacco che la fortuna (tira due volte) annulla: la fortuna e' una spunta sul tiro (lotto E2) e non c'e' un modificatore da sopprimere (lotto F3)",
+        "effects/Spell Effect: True Target|effect:suppress:attack-roll": "come Sure Strike (lotto F3)",
+        "auraEffects/Effect: Area Armor|effect:upgrade:area-armor": "alza il bonus di Area Armor: l'aura e' letta dalle offerte del catalogo, il valore e' quello dell'offerta (lotto F3)",
+        "auraEffects/Effect: Commander's Banner|effect:upgrade:commanders-banner-fear": "alza il bonus del Commander's Banner contro la paura: l'offerta agli alleati porta il valore (lotto F3)",
+        "auraEffects/Effect: Regalia|effect:add:all": "aggiunge un bonus a tutti i modificatori dell'aura: l'offerta del catalogo porta il valore (lotto F3)",
+        "auraEffects/Effect: Banner of the Restful|effect:upgrade:perception-dc": "alza la CD di Percezione contro Nascondersi: la scheda non mostra quella CD (la vede il GM) (lotto F3)"
+      },
+      "ignoredForms": {
+        "suppress:survival:no-compass": "Sopprime la penalita' della Sopravvivenza per orientarsi senza bussola (Foundry la aggiunge da se' al tiro): la scheda non genera quella penalita' (la applica il GM secondo gli strumenti a disposizione), quindi non c'e' nulla da sopprimere (lotto E3, 2026-11-22)",
+        "suppress:athletics:no-crowbar": "Sopprime la penalita' di Atletica per forzare senza piede di porco: la scheda non la genera (la decide il GM), nulla da sopprimere (lotto E3, 2026-11-22)",
+        "suppress:strike-attack-roll:kickback": "Sopprime la penalita' del tratto Kickback sul tiro per colpire: la scheda non applica la penalita' del Kickback (resta il tratto sull'arma), nulla da sopprimere (lotto E3, 2026-11-22)",
+        "no-target:kickback:ranged-strike-damage": "Large Bore Modifications alza il bonus del Kickback: la scheda non calcola il Kickback (solo il tratto sull'arma), nulla da alzare (lotto E3, 2026-11-22)",
+        "suppress:strike-attack-roll:improvised": "Weapon Improviser Dedication toglie il -2 delle armi improvvisate: la scheda applica quel -2 solo al Colpo di un oggetto che e' gia' un'arma improvvisata (la Torcia, `getWeaponAttackBonus`) e lo toglie leggendo QUESTA regola (`improvisedPenalty.ts`); per un'arma segnata a mano nelle opzioni non c'e' nessuna penalita' da sopprimere; il dado minimo 1d6 e' un'altra regola (lotto E3, 2026-11-22; V02-c)",
+        "no-slug:upgrade:inline-dc": "CD in linea del testo di una trappola, un veleno o un oggetto infuso (Snare Expert, Snarecrafter Dedication, Powerful Snares, Lethargy Poisoner, Intensify Investiture): la CD la legge il giocatore nel testo dell'oggetto e nessun tiro del personaggio la usa; la CD di classe e' gia' sulla scheda (lotto E3, 2026-11-22)"
+      }
+    },
+    "Sense": { "status": "handled", "where": ["utils/recalcMovementSenses.ts", "utils/ancestryBackgroundEffects.ts"], "note": "Con acutezza e portata (character.senseDetails)." },
+    "Aura": {
+      "status": "partial",
+      "where": ["utils/auraSelfEffects.ts", "utils/activeRules.ts", "data/allyBuffCatalog.ts", "utils/allyOffers.ts"],
+      "note": "Su chi la emana: auraSelfEffects (spunta situazionale); sugli alleati: offerte del catalogo (talenti, giunzioni, oggetti in uso). L'area e i bersagli non sono modellati.",
+      "ignoredOccurrences": {
+        "effects/Effect: Curse Maelstrom State|aura:senza-offerta-alleati": "penalita' a ogni creatura attorno, non un bonus da offrire: chi la subisce accende la voce ricevuta della libreria, che porta il -1 e il raggio nella nota (innati, quarto giro)"
+      },
+      "ignoredForms": {
+        "aura:promemoria-cd-percezione": "Stendardo del Riposo: l'AdjustModifier alza la CD di Percezione contro Nascondersi e la scheda non mostra quella CD (la vede il GM); l'offerta agli alleati e' un effetto solo-promemoria (noteKeys sulla carta ricevuta). Da riaprire se un consumatore reale della CD di Percezione entra nella scheda (lotto C2, 2026-11-22)",
+        "aura:non-modellata:undying-conviction": "Undying Conviction: vale solo per i non morti sotto il tuo controllo; la scheda del giocatore non e' un non morto e i non morti evocati non hanno un pannello di regole (lotto C2, 2026-11-22)",
+        "aura:nemici-senza-promemoria": "effetto sui nemici (penalita' ai loro tiri): nessun tiro del personaggio lo usa e il pannello situazionale ospita solo voci che il personaggio attiva; resta testo della descrizione (decisione di design, lotto C1b)"
+      }
+    },
+    "TokenLight": { "status": "ignored", "reason": "luce del token nel VTT: l'app non ha una mappa" },
+    "BattleForm": { "status": "handled", "where": ["data/battleForms.ts", "data/battleFormMinRank.ts"], "note": "Forme di battaglia in una scheda dedicata (decisione utente 2026-11-16: mai sovrascrivono le statistiche del PG)." },
+    "MartialProficiency": { "status": "handled", "where": ["utils/weaponFamiliarity.ts", "utils/armorItemProficiency.ts (kind defense: la competenza con le singole armature)"] },
+    "DamageAlteration": {
+      "status": "partial",
+      "where": ["utils/situationalEffects.ts (damage-type, dice-faces, dice-number)", "utils/weaponOwnRules.ts", "utils/impulseDieStep.ts"],
+      "note": "Applicate le alterazioni del tipo di danno e delle facce/numero dei dadi; altre proprieta' non sono lette. Lotto R3 (2026-11-24): sette fonti dei `-inline-damage` ignorate con motivo per occorrenza (ignoredOccurrences).",
+      "ignoredOccurrences": {
+        "feats/Versatile Mutation|not-read:inline-alteration": "il tipo di danno degli aculei dell'ostilli lo sceglie il giocatore a ogni Spit Ambient Magic (contundente, tagliente o l'energia presa al livello 8): e' un'azione del compagno e la description non ha un tiro in linea da alterare (lotto R3)",
+        "feats/Pass Vengeful Judgment|not-read:inline-alteration": "il tipo del 20d10 spirituale (`@Damage[20d10[spirit]]` della description) puo' essere quello di un incantesimo di dominio attuale, a scelta del giocatore a ogni uso («you can choose to match this damage type»): il tipo si sceglie al tavolo e la description lo dice (lotto R3)",
+        "feats/Explosion of Power|not-read:inline-alteration": "la description non ha un tiro in linea (il danno e' «1d6 per rango dell'incantesimo» scritto a parole) e il tipo per tradizione della stirpe (forza, spirituale, mentale, fuoco) e' elencato nel testo: nessun tiro da alterare, il giocatore legge il tipo dalla sua tradizione (lotto R3)",
+        "feats/Kobold Breath|not-read:inline-alteration": "il tipo del soffio e' quello del benefattore draconico (tabella Draconic Benefactors del manuale), che la scheda non modella: la description dice che forma, tipo e tiro salvezza coincidono con quelli del benefattore, e il giocatore sceglie il tipo al tavolo (lotto R3)",
+        "feats/Essence Overflow|not-read:inline-alteration": "il tipo del danno e' quello del soffio del benefattore draconico («the damage's type matches the breath of your draconic benefactor»): benefattore non modellato dalla scheda, tipo letto dal giocatore sulla tabella del manuale (lotto R3)",
+        "feats/Energized Spark|not-read:inline-alteration": "letta da codice dedicato: il tipo energetico scelto con ogni copia del talento (aria, freddo, elettricita'...) e' `exemplarSpark.ts` (getEnergizedSparkTraits, getActiveEnergizedType, scelta al tavolo nel pannello dell'Esemplare); l'alterazione del danno spirituale delle abilita' dell'Esemplare e' quella (lotto R3)"
+      }
+    },
+    "AdjustStrike": {
+      "status": "partial",
+      "where": ["utils/monkStrikeAlterations.ts", "utils/grantedStrikeAlterations.ts (strikeRuleProperties)", "utils/strikePropertyRules.ts", "utils/situationalEffects.ts (conferme manuali)"],
+      "note": "Lette: Monaco (materiali), gittata a mano (audit rangeRules), tratti sempre attivi di Celestial/Fiendish/Quietus Strikes (strikeTraitToggles.ts) e, dal lotto D1, ogni AdjustStrike che AGGIUNGE un tratto, un materiale o una runa di proprieta' (strikeRuleProperties: regola del proprio oggetto, definition su arma/disarmato, Colpo concesso, predicato deciso dalla scheda; quelle che aspettano il bersaglio o un'azione sono conferme manuali del pannello situazionale e, confermate, danno il badge al Colpo). Dal lotto D8 si leggono anche: Signature Weapon (arma designata: l'instanceId di UN oggetto dell'inventario, designatedItems.ts), Pristine Weapon (l'arma verdeggiante di Verdant Weapon, tag verdant-weapon), Shield Augmentation (tratti scelti sulla voce e scudo designato sulla stessa voce: solo il Colpo di Scudo di quello scudo), le munizioni Awakened Shot e Ghost Ammunition (munizione caricata scelta sulla carta del Colpo a distanza, loadedAmmo.ts) e Aura of Faith (offerta agli alleati del catalogo, allyStrikeTraits.ts). Ignorate con motivo per occorrenza (ignoredOccurrences, lotto D7) Megaton Strike e Sanctified Soul (lette altrove da codice dedicato). Resta non coperta 1 occorrenza: Elemental Spark (il tratto dell'elemento vale quando si infligge il tipo di danno versatile scelto al momento del tiro; la scheda non conosce quel tipo).",
+      "ignoredOccurrences": {
+        "feats/Megaton Strike|not-read:read-elsewhere:traits": "il tratto `unstable` e' gia' la spunta «Megaton Strike, unstable function» dell'Inventore; leggerlo come AdjustStrike darebbe il tratto a ogni Colpo (lotto D1)",
+        "feats/Sanctified Soul|not-read:read-elsewhere:traits": "talento dell'Esemplare: tratto holy/unholy sui Colpi con Spirit Striking gia' applicato da exemplarSpark.ts (getExemplarStrikeTraits) (lotto D1)",
+        "feats/Elemental Spark|not-read:item-choice:traits": "tratto dell'elemento sullo sprite's spark solo quando si infligge il tipo versatile scelto al momento del tiro: la scheda non ha la scelta del tipo versatile e il tratto non cambia numeri (triage 251)",
+        "effects/Spell Effect: Conductive Weapon|not-read:item-choice:property-runes": "la runa Scossa e' applicata come i suoi dadi (errata conductiveWeapon: 1d6 elettricita' nel Colpo dell'arma scelta, 1d12 contro il metallo, nota del critico): la regola grezza non serve piu'"
+      }
+    },
+    "CriticalSpecialization": {
+      "status": "partial",
+      "where": ["utils/grantedCritSpec.ts (talenti, patrimoni, background, ascendenze: predicato su arma, livello e rank)", "utils/monkStrikeAlterations.ts (hasAutoCriticalSpecialization)", "components/desktop/WeaponOptionsModal.tsx (spunta manuale)"],
+      "note": "Le regole semplici di talenti/patrimoni/background/ascendenze (Weapon Familiarity, Archer Dedication, Garuda's Squall...) sono lette da grantedCritSpec.ts contro l'arma del Colpo. Dal lotto D3 si leggono anche la scelta salvata (Samsaran, Surki, Student of Archery, Signature Weapon, Gird Champion), lo Strike concesso e i suoi tag (Iruxi, Bestial Manifestation, Hunter's Fangs, Oni), le regole d'oggetto (Sun Sling, Screaming Pinion) e il gruppo alternativo (Spike Launcher); Drake Rifle e Lavasoul sono danno proprio dell'arma. Dal lotto D8 anche l'arma designata: Signature Weapon (instanceId, non piu' lo slug del nome), Aristocratic Arms (due armi designate dalla lista della casata, in cui si e' almeno esperti: aristocraticArms.ts) e la spada esercitata del Tengu (scelta giornaliera di un oggetto, featDailyPicks.ts). Ignorata con motivo per occorrenza (ignoredOccurrences, lotto D7) Improvised Critical (decide il GM). Resta alla spunta manuale 1 occorrenza: Secrets of Steel (il tag bespell-strikes: Bespell Strikes non e' un effetto della scheda, non c'e' ne' interruttore ne' scelta dell'arma da leggere).",
+      "ignoredOccurrences": {
+        "feats/Improvised Critical|crit-spec:solo-spunta-manuale": "il GM sceglie l'effetto per l'arma improvvisata: nessun dato su cui decidere; resta la spunta manuale (lotto D3)",
+        "feats/Secrets of Steel|crit-spec:solo-spunta-manuale": "la specializzazione critica vale solo per l'arma sotto Colpi Incantati (tag `bespell-strikes`), che il giocatore dichiara armando la spunta del Colpo (bespellStrikes.ts, lotto R5): la scheda non sa quale arma sia, resta l'opzione «Specializzazione critica» nella personalizzazione dell'arma (sempre attiva finché non la si toglie: da togliere a fine turno), richiamata dal promemoria della spunta di Secrets of Steel"
+      }
+    },
+    "ActorTraits": {
+      "status": "partial",
+      "where": ["utils/actorTraits.ts + utils/activeRules.ts (applyActorTraitRules: fatti self:trait:*)", "utils/championFeatEffects.ts (getChampionActorTraits)"],
+      "note": "Tratti `add`/`remove` di talenti, patrimoni, effetti e oggetti attivi entrano nei fatti dei predicati self:trait:*. Santificazione holy/unholy di Campione e Chierico (dalla divinita') nei fatti; la ChoiceSet dell'oggetto (Faith Tattoo) e' un roll option per le sue regole. Restano fuori: celestiale/immondo del Campione (solo elenco nella sua scheda), altri privilegi di classe e privilegi d'ascendenza non difensivi; non c'e' elenco dei tratti a schermo."
+    },
+    "TokenEffectIcon": { "status": "ignored", "reason": "icona sul token nel VTT" },
+    "TempHP": {
+      "status": "partial",
+      "where": ["utils/effectActivation.ts (effetti della libreria)", "utils/barbarianRage.ts", "utils/psychicSimpleFeats.ts (Radici Profonde)"],
+      "note": "Applicati i PF temporanei degli effetti della libreria all'attivazione; quelli di talenti/oggetti hanno codice dedicato solo per Furia e Radici Profonde.",
+      "ignoredOccurrences": {
+        "feats/Vessel's Form|temphp:fuori-libreria-effetti": "40 PF temporanei mentre si e' in forma di recipiente (interruttore `vessels-form` del Vaso Vivente): la forma non ha un effetto della libreria che li applichi; il giocatore li scrive nei PF temporanei (lotto F3, proposta nel report)",
+        "equipment/Belt of Long Life|temphp:fuori-libreria-effetti": "15 PF temporanei all'attivazione dell'oggetto: l'attivazione non e' modellata, il giocatore li scrive nei PF temporanei (lotto F3, proposta nel report)",
+        "auraEffects/Effect: Aura Junction (Wood)|temphp:fuori-libreria-effetti": "PF temporanei dell'aura della giunzione del Cineticista (privilegio con codice dedicato), non dell'effetto della libreria (lotto F3)"
+      }
+    },
+    "EphemeralEffect": {
+      "status": "partial",
+      "where": ["utils/strikeActionTicks.ts (fuori guardia sul bersaglio: spunta per lo slug del talento; i campi della regola non si leggono)"],
+      "note": "Effetti applicati solo per un tiro (lotto E2). Fuori guardia sul bersaglio (10): spunta +2 al tiro per colpire del Colpo (strikeActionTicks.ts) o promemoria sul danno (Dread Striker), coperte per nome del talento nel rilevatore. Restano 16 forme che atterrano su un altro e non sul tiro del personaggio (chi attacca il personaggio, copertura del bersaglio): promemoria testuali nella descrizione, ignorate con motivo.",
+      "ignoredOccurrences": {
+        "feats/Dread Striker|ephemeral:bersaglio-fuori-guardia:spell-attack-roll": "il bersaglio e' fuori guardia solo se spaventato: la scheda non conosce le condizioni del bersaglio; il promemoria sta sul danno del Colpo (lotto F3)"
+      },
+      "ignoredForms": {
+        "ephemeral:origine": "L'effetto (`affects: origin`) atterra su chi attacca o mette alla prova il personaggio: penalita' al suo danno (Cringe), note sul suo tiro (Elegant Buckler, Flashy Dodge, Perfect Protection, Bismuth Armor, Destined Victory), grado di successo contro il personaggio (Shield Your Eyes), Spirits' Interference, Defy Chains. Vale per il tiro dell'avversario (GM), non per un tiro del personaggio: promemoria testuale nella descrizione.",
+        "ephemeral:bersaglio-copertura": "Ignora o riduce la copertura del bersaglio (Hunter's Aim, Uncanny Bombs, Alchemist Goggles): la copertura e' un bonus alla CA del bersaglio, non e' sul tiro del personaggio e la scheda non modella la CA del bersaglio. Promemoria testuale nella descrizione."
+      }
+    },
+    "CreatureSize": { "status": "handled", "where": ["utils/recalcMovementSenses.ts (getCharacterSize)", "utils/strikeReach.ts (portata dei Colpi)"],"note": "Le forme situazionali (Dire Form...) sono ignorate come regola, mostrate nel pannello situazionale." },
+    "CraftingAbility": { "status": "handled", "where": ["utils/craftingSlots.ts"] },
+    "DexterityModifierCap": { "status": "handled", "where": ["utils/equipmentRules.ts"] },
+    "SubstituteRoll": {
+      "status": "partial",
+      "where": ["utils/initiativeSubstitution.ts"],
+      "note": "Letta solo per l'iniziativa (risultato fisso al posto del d20: Fortuna). Le sostituzioni su salvezze, prove di abilita' e Assurance non sono lette: servirebbe un risultato fisso al posto del d20 (con soppressione dei bonus non di competenza) nella finestra dadi di salvezze e abilita', oggi non modellato (lotto F3: decisione da prendere, vedi report).",
+      "ignoredOccurrences": {
+        "feats/Assurance|selector:{item|flags.system.rulesSelections.assurance}": "risultato fisso 10 al posto del d20 su un'abilita' scelta, senza bonus non di competenza: la finestra dadi delle abilita' non ha il risultato fisso (lotto F3)",
+        "feats/Assured Knowledge|selector:skill-check": "risultato fisso 10 su Ricordare Conoscenza: la finestra dadi non ha il risultato fisso (lotto F3)",
+        "feats/Eldritch Calm|selector:saving-throw": "risultato fisso 20 sulla salvezza: la finestra dadi dei TS non ha il risultato fisso (lotto F3)",
+        "equipment/Fortune's Coin|selector:?": "risultato fisso 12 su attacco o prova con l'interruttore della moneta: la finestra dadi non ha il risultato fisso (lotto F3)",
+        "equipment/Fortune's Coin (Platinum)|selector:?": "risultato fisso 12 su attacco o prova con l'interruttore della moneta: la finestra dadi non ha il risultato fisso (lotto F3)"
+      }
+    },
+    "RollTwice": {
+      "status": "partial",
+      "where": ["utils/situationalEffects.ts (kind 'roll-twice', rollTwiceSelectors)", "utils/rollTwice.ts", "components/common/GlobalDiceDisplay.tsx"],
+      "note": "Fortuna/sfortuna (lotto E2): spunta sul tiro (salvezze, abilita', Percezione, Colpi, attacchi di incantesimo e impulso) che lancia 2d20 e tiene il migliore/peggiore; fortuna e sfortuna si annullano, due dello stesso segno non si sommano. Effetti accesi senza condizioni si applicano da soli. Restano fuori l'iniziativa (Laurel of the Empath) e i tiri di recupero.",
+      "ignoredOccurrences": {
+        "equipment/Laurel of the Empath|selector:initiative": "fortuna sull'iniziativa: il tiro d'iniziativa (useInitiativeRoll) non ha la spunta «tira due volte»; il Laurel resta nella descrizione (lotto F3)"
+      },
+      "ignoredForms": {
+        "selector:pd-recovery-check": "Il tiro di recupero (prova semplice contro la CD di morente) non e' letto dalla scheda: stessa decisione dei gradi di successo (`pd-recovery-check` ignorato nel lotto L-K16-3). Orchard's Endurance resta nella descrizione dell'effetto."
+      }
+    },
+    "SpecialStatistic": { "status": "ignored", "reason": "Lotto F3: 5 occorrenze, tutte non modellabili: le tre Fulcrum Lens (attacco proprio della lente: la scheda tira gia' l'attacco con incantesimo / il Colpo dell'oggetto), Kinetic Activation e Scroll Thaumaturgy (`itemCasting`: usare la CD / l'attacco di classe per attivare oggetti o pergamene; la scheda non ha un modello dell'attivazione degli oggetti con la statistica di classe, vale il testo del talento)." },
+    "MultipleAttackPenalty": { "status": "handled", "where": ["utils/strikeMap.ts (Grazia Agile)", "utils/situationalEffects.ts (kind 'map')", "utils/classFeatureStrikes.ts (spunte sulla penalità per attacchi multipli del Colpo)"] },
+    "SpecialResource": { "status": "ignored", "reason": "tutte e 4 le occorrenze sono le Fiale Versatili dell'Investigatore, gestite dal codice dedicato (investigatorVials.ts)" },
+    "TokenMark": { "status": "ignored", "reason": "marchio sul token nel VTT" },
+    "LoseHitPoints": { "status": "ignored", "reason": "presente solo in una condizione, modellata a mano in conditionModifiers.ts" }
+  },
+  "sources": {
+    "_doc": "read = i talenti/oggetti sono letti da getActiveRules (se attivi); dedicated = codice dedicato (non valutato per forma); not-read = le regole di questa categoria non sono lette da nessun lettore generico; partial-defensive (privilegi di stirpe) = lette solo le regole di `isPartiallyReadRule` in ruleCoverage.ts: Resistance, Weakness, Immunity, FastHealing (activeRules.ts, ANCESTRY_FEATURE_RULE_KEYS), Strike (solo per i privilegi concessi al personaggio, cosa che qui non si controlla) e ItemAlteration `other-tags` della stessa voce di una Strike (ancestryStrikeFeaturesOf); le altre contano come non lette.",
+    "feats": "read",
+    "heritages": "read",
+    "ancestries": "read",
+    "backgrounds": "read",
+    "equipment": "read",
+    "effects": "read",
+    "ancestryfeatures": "partial-defensive",
+    "classfeature": "dedicated",
+    "classes": "dedicated",
+    "conditions": "dedicated",
+    "battleForms": "dedicated",
+    "familiar-abilities": "dedicated",
+    "actions": "not-read",
+    "spells": "not-read"
+  }
+}
