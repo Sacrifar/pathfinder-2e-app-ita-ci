@@ -1,0 +1,45 @@
+/* ActionNotice (components/common): outcome of a key action, 3 s, bottom centre of the sheet (top while a dialog is open). Fixed and
+   pointer-events: none, so it never blocks a tap on the control under it; below the storage-error notice (100001). */
+/* Room under the last block of the full-screen details on mobile (mobile-character-sheet.css, fix QA giro H, part E): the size of the notice at the bottom. */
+:root {
+    --action-notice-clearance: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.action-notice {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 100000;
+    max-width: calc(100vw - 2rem);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--desktop-border);
+    border-radius: 0.5rem;
+    background: var(--desktop-bg-secondary);
+    color: var(--desktop-text);
+    box-shadow: 0 4px 16px #0006;
+    font-size: 0.875rem;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* A dialog is open: its action buttons are at the bottom (Cancel / Clear / Select), so the notice goes to the top, over the title, narrow enough to leave the corner close button free */
+body:has(.modal-overlay, .hp-modal-overlay) .action-notice:not(:empty) {
+    top: calc(0.25rem + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100vw - 10rem); /* 5rem a side: the rest dialog's close button is inset from the edge */
+}
+
+/* No notice: hidden only visually. `display: none` would take the live region out of the accessibility tree, and a screen
+   reader announces text added to a region that was already there. */
+.action-notice:empty {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    box-shadow: none;
+    opacity: 0;
+}
