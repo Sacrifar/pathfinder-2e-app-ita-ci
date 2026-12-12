@@ -1,0 +1,932 @@
+.gm-session { max-width: 1000px; margin: auto; padding: 24px; box-sizing: border-box; }
+.gm-session *, .gm-session *::before, .gm-session *::after { box-sizing: border-box; }
+.gm-session label { display: inline-flex; gap: 8px; align-items: center; margin: 8px; }
+.gm-session button, .gm-session input, .gm-session select { padding: 8px; margin: 4px; }
+.gm-session li { padding: 8px; }
+.gm-session [aria-current="step"] { border: 2px solid #d49a37; font-weight: bold; }
+.gm-remove-entry-btn { background: #991b1b; color: white; border: none; border-radius: 4px; cursor: pointer; padding: 2px 8px; margin-left: 8px; font-weight: bold; font-size: 0.8125rem; }
+.gm-remove-entry-btn:hover { background: #dc2626; }
+.gm-session-hint { color: #9ca3af; font-style: italic; margin: 8px 0; font-size: 0.9rem; }
+
+/* Modern GM Typography */
+.gm-session h1, .gm-session h2, .gm-session h3, .gm-session h4,
+.gm-page h1, .gm-page h2, .gm-page h3, .gm-page h4,
+.gm-combat-workspace h1, .gm-combat-workspace h2, .gm-combat-workspace h3, .gm-combat-workspace h4 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    letter-spacing: 0.2px;
+}
+
+.gm-tab-header { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 8px; }
+.gm-tab-btn { background: none; border: none; color: #9ca3af; font-size: 1.05rem; padding: 10px 20px; cursor: pointer; border-radius: 8px; transition: all 0.2s; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.gm-tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+.gm-tab-btn.active { background: rgba(212, 154, 55, 0.2); color: #d49a37; border-bottom: 2px solid #d49a37; }
+.gm-session-card { background: rgba(20, 24, 33, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); }
+.gm-code-badge { font-family: monospace; font-size: 1.3rem; letter-spacing: 2px; background: rgba(212, 154, 55, 0.2); color: #d49a37; padding: 4px 10px; border-radius: 6px; font-weight: bold; border: 1px solid rgba(212, 154, 55, 0.4); }
+.gm-no-characters-alert { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 16px; margin: 16px 0; color: #fbbf24; }
+.gm-player-connected-card { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.2)); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+.gm-player-connected-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.gm-btn-sheet { font-size: 1.1rem; padding: 10px 24px; font-weight: bold; text-decoration: none; display: inline-block; border-radius: 6px; }
+.gm-form-group { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.gm-form-label { font-weight: 600; color: #d1d5db; display: flex; flex-direction: column; gap: 6px; }
+.gm-code-input { font-family: monospace; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 2px; padding: 8px 12px; border-radius: 6px; width: 220px; max-width: 100%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.3); color: #fff; }
+.gm-btn-large { font-size: 1.05rem; padding: 10px 22px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+.gm-section-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 24px 0; }
+.gm-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.gm-card-desc { color: #9ca3af; margin-bottom: 20px; line-height: 1.5; font-size: 0.95rem; }
+.gm-actions-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+/* select dei personaggi in /join (personaggio della sessione eliminato): a 375 un nome lungo lo allargava oltre la riga (QA n234 DIF-1) */
+.gm-actions-row > select { max-width: 100%; min-width: 0; }
+
+/* Combatant list & rows */
+.gm-combatant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+}
+.gm-combatant-row {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    transition: all 0.2s;
+}
+.gm-combatant-row:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+.gm-combatant-row.gm-combatant-current {
+    background: linear-gradient(90deg, rgba(212, 154, 55, 0.25), rgba(212, 154, 55, 0.08));
+    border: 2px solid #d49a37;
+    box-shadow: 0 0 20px rgba(212, 154, 55, 0.35), inset 0 0 12px rgba(212, 154, 55, 0.1);
+}
+.gm-round-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(212, 154, 55, 0.12);
+    border: 1px solid rgba(212, 154, 55, 0.35);
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+.gm-round-title {
+    font-size: 0.85rem;
+    color: #e5e7eb;
+    font-weight: 600;
+}
+.gm-round-number {
+    font-size: 1.05rem;
+    color: #f6c968;
+    font-weight: 800;
+}
+.gm-round-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+}
+.gm-round-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 4px;
+}
+.gm-round-btn-reset {
+    font-size: 0.85rem;
+    padding: 0 4px;
+    color: #9ca3af;
+    cursor: pointer;
+}
+.gm-combatant-pass-btn {
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    border-radius: 6px;
+    background: #d49a37;
+    color: #000;
+    border: none;
+    box-shadow: 0 2px 8px rgba(212, 154, 55, 0.4);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.gm-combatant-pass-btn:hover {
+    background: #f6c968;
+    transform: translateY(-1px);
+}
+.gm-combatant-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+.gm-combatant-badge.current {
+    background: #d49a37;
+    color: #000;
+}
+.gm-initiative-score-pill {
+    background: rgba(212, 154, 55, 0.2);
+    color: #d49a37;
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(212, 154, 55, 0.4);
+    min-width: 34px;
+    text-align: center;
+}
+
+/* Roll Filter Tabs */
+.gm-roll-filter-tabs {
+    display: flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.gm-filter-pill {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 0.8125rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.gm-filter-pill:hover {
+    color: #fff;
+}
+.gm-filter-pill.active {
+    background: rgba(212, 154, 55, 0.25);
+    color: #d49a37;
+}
+
+/* Rolls Feed (F6 L16-5: compact entries in a box of fixed maximum height with its own scrollbar; newest first, so a new roll is always at the top) */
+.gm-rolls-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: min(240px, 30vh);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+}
+.gm-roll-card {
+    flex: 0 0 auto;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.875rem;
+}
+.gm-roll-card.secret {
+    background: rgba(245, 158, 11, 0.04);
+    border-left: 3px solid #f59e0b;
+}
+.gm-roll-card.public {
+    border-left: 3px solid #3b82f6;
+}
+.gm-roll-badge {
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+}
+.gm-roll-public {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+.gm-roll-secret {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.gm-roll-crit-pill {
+    font-size: 0.8125rem;
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.gm-roll-fail-pill {
+    font-size: 0.8125rem;
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+/* Defense pills for connected players */
+.gm-defense-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.gm-defense-pill strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ===== Layout ordering (GM panel) ===== */
+.gm-card-compact { padding: 16px 20px; margin-bottom: 16px; }
+.gm-panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+.gm-select-row { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; margin: 0; cursor: pointer; }
+.gm-select-row input[type="checkbox"] { width: 22px; height: 22px; margin: 0; cursor: pointer; }
+.gm-group-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.gm-group-toolbar > button { margin: 0; min-height: 40px; }
+/* Pulsante disabilitato leggibile (>= 4,5:1): l'opacita' abbassava il contrasto a 3,9:1; lo stato si vede dal colore piu' spento e dal cursore */
+.gm-group-toolbar > button:disabled { opacity: 1; color: #9ca3af; cursor: not-allowed; }
+.gm-group-plan { margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.8125rem; color: #9ca3af; width: 100%; }
+.gm-group-plan li { padding: 2px 0; }
+.gm-group-init-btn { min-height: 40px; padding: 6px 12px; font-size: 0.85rem; }
+.gm-group-skill { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #9ca3af; }
+.gm-group-skill select { margin: 0; min-height: 40px; min-width: 40px; max-width: 100%; }
+.gm-stealth-info { margin: 4px 0 0 34px; padding: 4px 8px; font-size: 0.8125rem; line-height: 1.35; color: #9ca3af; background: rgba(96, 165, 250, 0.08); border-left: 2px solid rgba(96, 165, 250, 0.5); border-radius: 4px; min-width: 0; overflow-wrap: anywhere; }
+.gm-stealth-info p { margin: 0; }
+.gm-stealth-info .undetected { color: #86efac; }
+.gm-stealth-info .detected { color: #fca5a5; }
+.gm-stealth-info .unknown { color: #fcd34d; }
+@media (max-width: 480px) { .gm-stealth-info { margin-left: 0; } }
+.gm-panel-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-panel-controls > button, .gm-panel-head button, .gm-combatant-actions > button { margin: 0; }
+.gm-session-header-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.gm-session-header-info button { margin: 0; }
+.gm-code-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-code-actions button { margin: 0; }
+.gm-gm-banner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 16px; padding: 12px 16px; background: rgba(212, 154, 55, 0.1); border: 1px solid rgba(212, 154, 55, 0.3); border-radius: 8px; }
+.gm-gm-banner-text { color: #d49a37; font-weight: 600; min-width: 0; flex: 1 1 240px; }
+.gm-gm-banner .btn { margin: 0; }
+.gm-member-list, .gm-monster-list { display: flex; flex-direction: column; gap: 8px; }
+.gm-member-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1 1 260px; }
+.gm-defense-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; min-width: 0; }
+.gm-defense-row.offline { opacity: 0.65; }
+/* Nota dei bonus condizionali alle CD (mai nei numeri): riga muta a tutta larghezza sotto le pillole */
+.gm-defense-note { flex-basis: 100%; min-width: 0; font-size: 0.75rem; color: #9ca3af; overflow-wrap: anywhere; }
+.gm-combatant-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 200px; }
+.gm-combatant-main strong { overflow-wrap: anywhere; }
+.gm-combatant-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.gm-confirm-box { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 4px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); }
+.gm-confirm-box button { margin: 0; }
+.gm-roll-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
+.gm-roll-card code { overflow-wrap: anywhere; white-space: normal; }
+/* F6 L1: tracker rows (rename, previous turn). Colours: tokens where one exists, else the palette of this file */
+.gm-panel-controls .gm-prev-turn-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 0.85rem; }
+.gm-combatant-actions .gm-rename-btn { padding: 3px 8px; font-size: 0.8125rem; }
+.gm-combatant-main .gm-rename-input { width: 160px; max-width: 100%; padding: 2px 6px; font-size: 0.9rem; border-radius: 4px; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-accent-gold); }
+.gm-combatant-main .gm-combatant-name { color: var(--desktop-text); font-size: 0.95rem; }
+.gm-combatant-current .gm-combatant-main .gm-combatant-name { color: #f6c968; }
+.gm-session-tracker-panel { min-width: 0; }
+.gm-combatant-row { min-width: 0; }
+/* F6 L2: GM-only hit points, AC and comment under a monster row; "down" is a word as well as a colour */
+.gm-stats-row { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 12px; padding-top: 6px; border-top: 1px solid var(--desktop-border); }
+.gm-stats-row input { padding: 3px 6px; font-size: 0.85rem; border-radius: 4px; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-border); min-width: 0; }
+.gm-stats-row input[aria-invalid="true"] { border-color: var(--desktop-accent-red); }
+.gm-hp-display { display: inline-flex; align-items: baseline; gap: 4px; align-self: center; font-size: 0.95rem; color: var(--desktop-text); white-space: nowrap; }
+.gm-hp-display small { color: var(--desktop-text-secondary); }
+.gm-hp-display.gm-hp-down { color: var(--desktop-accent-red); }
+.gm-stats-none { color: var(--desktop-text-muted); font-style: italic; }
+/* Short form for a narrow tracker row (shown by the `gm-tracker` container query below) */
+.gm-stats-none-short { display: none; }
+.gm-stats-field { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.75rem; color: var(--desktop-text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
+.gm-stats-field input { text-transform: none; letter-spacing: normal; }
+.gm-stats-field input[type="number"] { width: 64px; }
+.gm-stats-row .gm-hp-expression { flex-direction: row; align-items: center; gap: 4px; text-transform: none; }
+.gm-hp-expression input { width: 84px; }
+.gm-stats-row .gm-stats-apply { margin: 0; padding: 3px 10px; font-size: 0.8125rem; }
+.gm-stats-invalid { align-self: center; font-size: 0.8125rem; color: var(--desktop-accent-red); }
+.gm-stats-note { flex: 1 1 180px; }
+.gm-stats-note input { width: 100%; }
+.gm-combatant-row.gm-combatant-downed { border-color: var(--desktop-accent-red); }
+.gm-combatant-downed .gm-combatant-main .gm-combatant-name { text-decoration: line-through; text-decoration-thickness: 1px; }
+/* F6 L4: conditions of a combatant (public chips; the GM also has the add button and a remove button per chip) */
+.gm-conditions-row { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.gm-condition-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.gm-condition-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; max-width: 100%; padding: 1px 4px 1px 8px; border-radius: 999px; border: 1px solid var(--desktop-border); background: var(--desktop-bg-tertiary); color: var(--desktop-text); font-size: 0.8125rem; }
+.gm-condition-chip-label { font-weight: 600; overflow-wrap: anywhere; }
+.gm-condition-implies { font-size: 0.75rem; color: var(--desktop-text-secondary); }
+.gm-condition-remove { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; color: var(--desktop-text-secondary); cursor: pointer; }
+.gm-condition-remove:hover, .gm-condition-remove:focus-visible { color: var(--desktop-accent-red); }
+.gm-conditions-row .gm-condition-add { padding: 2px 10px; font-size: 0.8125rem; }
+/* F6 L3: health band of a monster. The text keeps the theme colour (readable in light and dark); the colour is a border and a glyph, never the only cue. */
+.gm-health-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--gm-health, var(--desktop-border)); background: var(--desktop-bg-tertiary, transparent); color: var(--desktop-text, inherit); white-space: nowrap; }
+.gm-health-badge > [aria-hidden] { color: var(--gm-health); }
+.gm-health-unhurt { --gm-health: #2e9e5b; }
+.gm-health-wounded { --gm-health: #c99a1a; }
+.gm-health-badly { --gm-health: #e0701f; }
+.gm-health-critical { --gm-health: #e04848; }
+.gm-health-downed { --gm-health: #e04848; text-decoration: line-through; text-decoration-thickness: 1px; }
+.mobile-initiative-name .gm-health-badge { margin-left: 6px; }
+.gm-health-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 0.8125rem; color: var(--desktop-text-secondary); cursor: pointer; }
+.gm-health-switch { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.9rem; color: var(--desktop-text); cursor: pointer; }
+.gm-stats-cloud-off { flex: 1 1 100%; margin: 0; font-size: 0.8125rem; color: var(--desktop-text-secondary); border-left: 3px solid var(--desktop-accent-red); padding-left: 8px; }
+.gm-downed-badge { font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--desktop-accent-red); color: var(--desktop-accent-red); text-transform: uppercase; }
+
+@media (max-width: 640px) {
+    .gm-session { padding: 12px; }
+    .gm-session h1 { font-size: 1.4rem; margin: 0; }
+    .gm-session-card, .gm-player-connected-card { padding: 14px; border-radius: 10px; }
+    .gm-card-compact { padding: 12px; }
+    .gm-header-flex > .btn { flex: 0 0 auto; }
+    .gm-tab-header { gap: 4px; }
+    .gm-tab-btn { flex: 1 1 0; justify-content: center; padding: 10px 8px; font-size: 0.95rem; }
+
+    /* Touch targets >= 44px */
+    .gm-session button, .gm-session .btn, .gm-session select,
+    .gm-session input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+    .gm-session .gm-round-btn { width: 44px; height: 44px; font-size: 1.1rem; }
+    .gm-session .gm-remove-entry-btn { min-width: 44px; margin-left: 0; }
+    .gm-session .gm-filter-pill { min-height: 44px; padding: 4px 10px; }
+    .gm-session .gm-combatant-badge { min-height: 0; }
+    .gm-session input[type="checkbox"] { width: 22px; height: 22px; margin: 0; }
+    .gm-session label:has(input[type="checkbox"]) { min-height: 44px; margin: 0; gap: 10px; }
+    .gm-initiative-score-pill { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Stack panel regions */
+    .gm-panel-head, .gm-header-flex { align-items: stretch; }
+    .gm-panel-head > *, .gm-panel-controls { max-width: 100%; }
+    .gm-panel-controls { width: 100%; }
+    .gm-panel-controls > .btn, .gm-panel-controls > button { flex: 1 1 auto; }
+    .gm-roll-filter-tabs { width: 100%; }
+    .gm-roll-filter-tabs .gm-filter-pill { flex: 1 1 0; }
+    .gm-round-banner { flex-wrap: wrap; }
+    .gm-combatant-row { align-items: stretch; flex-direction: column; }
+    .gm-combatant-main { flex: 0 0 auto; }
+    .gm-stats-row { align-items: stretch; }
+    .gm-condition-remove { min-width: 36px; min-height: 36px; }
+    .gm-conditions-row .gm-condition-add { min-height: 44px; }
+    .gm-hp-display { flex: 1 1 100%; }
+    .gm-stats-row .gm-hp-expression { flex: 1 1 100%; }
+    .gm-hp-expression input { flex: 1 1 auto; width: auto; }
+    .gm-stats-field input[type="number"] { width: 72px; }
+    .gm-stats-note { flex: 1 1 100%; }
+    .gm-combatant-actions { justify-content: flex-start; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    .gm-session .gm-combatant-actions button, .gm-session .gm-round-btn-reset, .gm-session .gm-round-btn { min-width: 44px; min-height: 44px; }
+    .gm-session .gm-combatant-actions .gm-remove-entry-btn { flex: 0 0 auto; }
+    .gm-combatant-actions > button { flex: 0 1 auto; min-width: 0; white-space: normal; }
+    .gm-session .gm-combatant-actions .gm-rename-btn { white-space: nowrap; flex: 0 0 auto; }
+    .gm-session .gm-combatant-actions .gm-remove-entry-btn { margin-left: auto; }
+    .gm-session-header-info, .gm-code-actions { width: 100%; }
+    .gm-actions-row > .btn, .gm-actions-row > button { flex: 1 1 100%; text-align: center; justify-content: center; }
+    .gm-btn-sheet { text-align: center; }
+    .gm-code-input { width: 100%; }
+    .gm-gm-banner .btn { width: 100%; text-align: center; }
+    /* L03: `.btn` e' su una riga sola e «Sei un giocatore? Partecipa…» allargava la pagina (550 px su 375) */
+    .gm-session .gm-player-link { white-space: normal; max-width: 100%; text-align: center; }
+    .gm-rolls-feed { max-height: min(220px, 28vh); }
+}
+
+/* Difficolta' dell'incontro (F6 L10, GMEncounterDifficulty): barra a cinque fasce, la fascia e' sempre scritta in lettere (il colore non basta) */
+.gm-encounter { display: grid; gap: 8px; min-width: 0; margin: 0 0 14px; padding: 12px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; }
+.gm-encounter-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.gm-encounter-title { margin: 0; font-size: 0.85rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-encounter-party { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+.gm-encounter-field { display: grid; gap: 2px; margin: 0; font-size: 0.8125rem; color: #d1d5db; }
+.gm-encounter-field input { width: 5rem; margin: 0; padding: 4px 6px; border-radius: 4px; }
+.gm-encounter-auto, .gm-encounter-hint { font-size: 0.75rem; color: #9ca3af; }
+.gm-encounter-hint, .gm-encounter-message, .gm-encounter-result, .gm-encounter-warning { margin: 0; }
+.gm-encounter-message { font-size: 0.85rem; color: #d1d5db; }
+.gm-encounter-result { font-size: 1.1rem; font-weight: 700; color: var(--threat-color, #e5e7eb); }
+.gm-encounter-result[data-threat="trivial"], .gm-encounter-step[data-threat="trivial"] { --threat-rgb: 96, 165, 250; --threat-color: #93c5fd; }
+.gm-encounter-result[data-threat="low"], .gm-encounter-step[data-threat="low"] { --threat-rgb: 52, 211, 153; --threat-color: #6ee7b7; }
+.gm-encounter-result[data-threat="moderate"], .gm-encounter-step[data-threat="moderate"] { --threat-rgb: 251, 191, 36; --threat-color: #fcd34d; }
+.gm-encounter-result[data-threat="severe"], .gm-encounter-step[data-threat="severe"] { --threat-rgb: 249, 115, 22; --threat-color: #fdba74; }
+.gm-encounter-result[data-threat="extreme"], .gm-encounter-step[data-threat="extreme"] { --threat-rgb: 239, 68, 68; --threat-color: #fca5a5; }
+.gm-encounter-field input[aria-invalid="true"], .gm-encounter-field select[aria-invalid="true"] { border: 2px solid #f87171; }
+.gm-encounter-invalid { max-width: 14rem; margin: 0; font-size: 0.8125rem; color: #fca5a5; overflow-wrap: anywhere; }
+.gm-encounter-hazards { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.gm-encounter-subtitle { margin: 0; font-size: 0.8125rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-encounter-hazard-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gm-encounter-hazard { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; background: rgba(255, 255, 255, 0.04); border-radius: 6px; }
+.gm-encounter-hazard-name { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: #e5e7eb; }
+.gm-encounter-hazard-meta { font-size: 0.8125rem; color: #d1d5db; }
+.gm-encounter-hazard-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.gm-encounter-hazard-form select { margin: 0; padding: 4px 6px; border-radius: 4px; }
+.gm-encounter-hazard-namefield { flex: 1 1 10rem; }
+.gm-encounter-hazard-namefield input { width: 100%; }
+.gm-encounter-scale { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gm-encounter-step { display: grid; gap: 1px; justify-items: center; min-width: 0; padding: 6px 4px; text-align: center; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #9ca3af; }
+.gm-encounter-step[data-state="reached"] { background: rgba(var(--threat-rgb), 0.18); border-color: rgba(var(--threat-rgb), 0.5); color: #e5e7eb; }
+.gm-encounter-step[data-state="current"] { background: rgba(var(--threat-rgb), 0.35); border: 2px solid var(--threat-color); color: #fff; font-weight: 700; }
+.gm-encounter-step-name { max-width: 100%; overflow-wrap: anywhere; font-size: 0.8125rem; }
+.gm-encounter-step-budget { font-size: 0.75rem; opacity: 0.85; }
+.gm-encounter-issues { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gm-encounter-warning { padding: 6px 10px; font-size: 0.82rem; color: #fcd34d; background: rgba(251, 191, 36, 0.1); border-left: 3px solid #fbbf24; border-radius: 4px; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+    /* Cinque gradini in una riga non lasciano posto ai nomi interi: vanno a capo come blocchi, non come lettere */
+    .gm-encounter-scale { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gm-encounter-step-name { font-size: 0.75rem; }
+}
+/* F6 L15: encounter notes (GM only) and the switches of the tracker columns. Tokens of the sheet palette; layout works from 375 px */
+.gm-notes { display: grid; gap: 6px; }
+.gm-notes .gm-panel-head { margin-bottom: 0; }
+.gm-notes-title { margin: 0; font-size: 1.05rem; color: var(--desktop-text); }
+.gm-notes-hint { margin: 0; font-size: 0.8125rem; color: var(--desktop-text-secondary); }
+.gm-notes-unavailable { border-left: 3px solid var(--desktop-accent-red); padding-left: 8px; }
+.gm-notes-status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.8125rem; color: var(--desktop-text-secondary); }
+.gm-notes-status-error { color: var(--desktop-accent-red); }
+.gm-notes-status .gm-notes-retry { margin: 0; padding: 3px 10px; font-size: 0.8125rem; }
+.gm-notes-field { box-sizing: border-box; width: 100%; min-height: 6rem; padding: 6px 8px; font: inherit; font-size: 0.9rem; border-radius: 4px; resize: vertical; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-border); }
+.gm-notes-field:disabled { opacity: 0.6; }
+.gm-columns-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 8px; padding: 0; border: 0; min-width: 0; }
+.gm-columns-toggles legend { float: left; margin: 0 8px 0 0; padding: 0; font-size: 0.8125rem; color: var(--desktop-text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
+.gm-columns-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; min-height: 28px; font-size: 0.85rem; color: var(--desktop-text); cursor: pointer; }
+@media (max-width: 767.98px) {
+    /* QA ondata 3 giro 2 (DIF-A1): il campo «Rinomina» del tracciato era alto 23 px */
+    .gm-combatant-main .gm-rename-input { min-height: 44px; padding: 8px 10px; }
+    .gm-columns-toggle { min-height: 40px; }
+    .gm-notes-status .gm-notes-retry { min-height: 40px; }
+}
+
+/* F6 L16-4: striscia «Giocatori · Note · Difficolta'» sopra il tracker. Chiusa = una riga da 36 px con i riassunti; aperta = pannello
+   che si sovrappone al tracker (mai sotto), si chiude con Esc o con un clic fuori. */
+.gm-strip { position: relative; margin: 0 0 8px; }
+.gm-strip-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.gm-strip .gm-strip-btn { flex: 1 1 150px; min-width: 0; min-height: 36px; margin: 0; padding: 4px 10px; display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; text-align: left; }
+.gm-strip-btn.open { border-color: #d49a37; background: rgba(212, 154, 55, 0.15); color: #f6c968; }
+.gm-strip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.gm-strip-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d1d5db; }
+.gm-strip-chevron { margin-left: auto; flex: 0 0 auto; font-size: 0.75rem; }
+.gm-strip-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; box-sizing: border-box; max-height: min(70vh, 560px); overflow-y: auto; padding: 12px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.45); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+.gm-strip-panel[hidden] { display: none; }
+.gm-strip-panel .gm-session-card, .gm-strip-panel .gm-encounter { margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.gm-strip-panel .gm-encounter { padding-bottom: 4px; }
+.gm-strip-panel-title { margin: 0; font-size: 1.05rem; color: #e5e7eb; font-weight: 700; }
+.gm-inline-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8125rem; color: #cbd5e1; cursor: pointer; }
+.gm-members-empty { margin: 4px 0; font-size: 0.9rem; font-style: italic; color: #9ca3af; }
+.gm-member-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; }
+.gm-member-dot { font-size: 1.1rem; color: #6b7280; }
+.gm-member-dot.online { color: #10b981; }
+.gm-member-name { font-size: 0.95rem; color: #fff; }
+.gm-member-character { font-weight: 600; color: #d49a37; }
+.gm-member-row .gm-member-btn { margin: 0; min-height: 40px; min-width: 40px; }
+.gm-member-remove-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
+.gm-member-remove-text { flex: 1 1 200px; font-size: 0.85rem; color: #fca5a5; }
+
+/* Menu «⋯» dell'iniziativa: strumenti di gruppo, interruttore salute, «Svuota iniziativa» */
+.gm-tracker-head { margin-bottom: 4px; }
+.gm-tracker-title { margin: 0; font-size: 1.05rem; color: #e5e7eb; font-weight: 700; }
+/* Da 768 px il tracker parte dal banner del round: il titolo resta per gli screen reader e il «⋯» sta nell'angolo in alto a destra della scheda */
+@media (min-width: 768px) {
+    .gm-tab-header { margin-bottom: 10px; padding-bottom: 6px; }
+    .gm-tab-header .gm-tab-btn { padding: 6px 16px; }
+    .gm-tracker-card { position: relative; padding: 10px 12px; }
+    /* L16-6: «+ Creatura» and «⋯» live inside the sticky turn bar (SessionPanel `barActions`); the head keeps only the title for screen readers */
+    .gm-tracker-card > .gm-tracker-head { margin: 0; }
+    .gm-tracker-card .gm-tracker-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+/* L16-6: the «⋯» button sits in the turn bar and its panel is anchored to the bar (as wide as the card), not to the button */
+.gm-tools { position: static; margin-left: auto; }
+.gm-tools .gm-tools-btn { margin: 0; min-height: 36px; min-width: 44px; padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.gm-tools-btn.open { border-color: #d49a37; background: rgba(212, 154, 55, 0.15); }
+.gm-tools .gm-tools-btn { position: relative; }
+/* UX-06: the selected-count badge floats over the corner of «⋯»: it never widens the button (and never re-wraps the bar) */
+.gm-tools-count { position: absolute; top: -7px; right: -7px; min-width: 1.25rem; padding: 0 5px; border-radius: 999px; background: #d49a37; color: #111520; font-size: 0.8125rem; font-weight: 700; text-align: center; }
+.gm-tools-panel { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; box-sizing: border-box; width: min(520px, 100%); max-height: min(70vh, 520px); overflow-y: auto; display: grid; gap: 10px; padding: 12px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.45); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+.gm-tools-panel .gm-health-switch { margin: 0; }
+.gm-tools-danger { padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gm-tools-panel .gm-clear-init-btn { margin: 0; min-height: 36px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+.gm-confirm-text { font-size: 0.8125rem; color: #fca5a5; }
+.gm-tools-panel .gm-confirm-btn { margin: 0; min-height: 32px; padding: 2px 10px; font-size: 0.8125rem; font-weight: 700; }
+/* Sotto 768 px il menu si apre a tutta larghezza della scheda (il «⋯» sta a destra e il pannello uscirebbe dallo schermo) */
+@media (max-width: 767.98px) {
+    .gm-tools-panel { left: 0; right: 0; width: auto; }
+}
+@media (max-width: 767.98px) {
+    /* Tre colonne come sul desktop: l'etichetta va a capo invece di ellissi, l'icona si toglie per far posto al testo */
+    .gm-strip-bar { flex-wrap: nowrap; gap: 4px; }
+    .gm-strip .gm-strip-btn { flex: 1 1 0; flex-wrap: wrap; align-content: center; gap: 0 4px; min-height: 52px; padding: 4px 6px; }
+    .gm-strip-icon { display: none; }
+    .gm-strip-label, .gm-strip-summary { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+    .gm-strip-chevron { position: absolute; top: 2px; right: 4px; }
+    .gm-strip .gm-strip-btn { position: relative; padding-right: 14px; }
+    .gm-strip-panel, .gm-tools-panel { max-height: 65vh; }
+    .gm-tools .gm-tools-btn { min-height: 44px; }
+}
+
+/* Less air above the tracker (tabs, strip, card): the first combatant starts as high as possible */
+@media (min-width: 768px) {
+    .gm-tab-header { margin-bottom: 6px; padding-bottom: 3px; }
+    .gm-tab-header .gm-tab-btn { padding: 4px 14px; }
+    .gm-strip { margin-bottom: 6px; }
+    .gm-tracker-card { padding: 6px 12px 8px; }
+}
+
+/* ===== F6 L16-5: compact combatant row, sticky turn bar, contained rolls log =====
+   Everything below sits under .gm-session-tracker-panel (0,2,0) so it wins over the generic `.gm-session button/input/label` margins. */
+.gm-session-tracker-panel .gm-hp-popover[hidden], .gm-session-tracker-panel .gm-combatant-more[hidden], .gm-session-tracker-panel .gm-rolls-body[hidden] { display: none; }
+.gm-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Sticky bar: round, previous/next turn. It sticks to the top of the scrolling column, so «Passa al successivo» is always in view. */
+.gm-session-tracker-panel .gm-tracker-bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 4px; padding: 3px 8px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.25); border-radius: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); }
+/* «+ Creatura» and «⋯» (SessionPanel `barActions`) close the bar on the right; their panels are anchored to the bar */
+.gm-session-tracker-panel .gm-tracker-bar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; margin-left: auto; }
+.gm-session-tracker-panel .gm-round-banner { padding: 1px 8px; gap: 6px; flex: 0 0 auto; }
+.gm-session-tracker-panel .gm-round-btn { width: 24px; height: 24px; margin: 0; }
+.gm-session-tracker-panel .gm-round-count { margin-left: 2px; font-size: 0.8125rem; color: #9ca3af; }
+/* UX-06/UX-11: the turn buttons keep their own full-width row (after the round and the «+ Creatura» / «⋯» buttons), so selecting a combatant or
+   changing a label never moves them under the next click, and «Passa al successivo» is not truncated */
+.gm-session-tracker-panel .gm-turn-controls { display: flex; flex: 1 1 100%; order: 5; align-items: center; gap: 6px; min-width: 0; }
+.gm-session-tracker-panel .gm-turn-controls .gm-prev-turn-btn { flex: 0 0 auto; margin: 0; padding: 3px 10px; font-size: 0.8125rem; white-space: nowrap; }
+.gm-session-tracker-panel .gm-next-turn-btn { flex: 1 1 auto; min-width: 0; margin: 0; padding: 3px 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.gm-next-turn-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; font-size: 0.8125rem; font-weight: 500; }
+.gm-session-tracker-panel .gm-reset-order-btn { margin: 0; padding: 4px 8px; font-size: 0.8125rem; color: #9ca3af; }
+.gm-session-hint-box { padding: 10px; background: rgba(255, 255, 255, 0.02); border-radius: 6px; }
+.gm-session-tracker-panel .gm-columns-toggles { gap: 0 12px; margin: 6px 0 0; }
+.gm-session-tracker-panel .gm-columns-toggle { min-height: 24px; font-size: 0.8125rem; }
+
+/* Combatant row: one line of 56-64 px (order, name, HP bar, AC, conditions, initiative, turn, chevron); the chevron opens the rest below */
+.gm-session-tracker-panel .gm-combatant-list { gap: 4px; margin: 4px 0; }
+.gm-session-tracker-panel .gm-combatant-row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: 4px; padding: 6px 10px; }
+.gm-session-tracker-panel .gm-combatant-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; min-height: 44px; }
+.gm-session-tracker-panel .gm-combatant-main { flex: 1 1 110px; gap: 8px; }
+.gm-combatant-id { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+.gm-combatant-kind { display: inline-flex; align-items: center; font-size: 0.8125rem; padding: 1px 5px; border-radius: 4px; }
+.gm-combatant-kind.monster { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.gm-combatant-kind.player { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+/* PNG: a colour of its own (green: monsters are red, PCs blue, the current turn gold) plus the visible «PNG» text, so it also reads without telling colours apart.
+   The GM's row has a button (switch, aria-pressed); everyone else gets the plain tag. Same palette in both. */
+/* The edge is an inset shadow, not a border: a 4 px border moved the content of PNG rows 3.2 px away from the other rows (QA n250) */
+.gm-combatant-row.gm-combatant-npc:not(.gm-combatant-current) { box-shadow: inset 4px 0 0 #34d399; }
+.gm-combatant-npc .gm-combatant-name { color: #6ee7b7; }
+.gm-npc-tag, .gm-npc-toggle { display: inline-flex; align-items: center; margin: 0; padding: 1px 6px; font: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.3; letter-spacing: 0.02em; border-radius: 4px; border: 1px solid rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.22); color: #a7f3d0; white-space: nowrap; }
+/* Switched off, the button stays visible but quiet (outline, muted); on, it takes the tag look */
+.gm-npc-toggle { cursor: pointer; min-height: 24px; }
+.gm-npc-toggle:not(.on) { background: transparent; border-style: dashed; border-color: rgba(255, 255, 255, 0.25); color: #9ca3af; }
+.gm-npc-toggle:focus-visible { outline: 2px solid #34d399; outline-offset: 1px; }
+.gm-add-creature .gm-add-creature-quick-npc { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; }
+.gm-add-creature .gm-add-creature-quick-npc input { margin: 0; }
+.gm-session-tracker-panel .gm-combatant-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; gap: 4px; }
+.gm-session-tracker-panel .gm-initiative-score-pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; font-size: 1rem; line-height: 1.3; }
+.gm-score-edit-icon { font-size: 0.75rem; opacity: 0.6; }
+/* The editable initiative pill is a button: keyboard-reachable, with the pointer cursor and without the browser button margin */
+.gm-session-tracker-panel .gm-initiative-score-edit { margin: 0; font-family: inherit; cursor: pointer; }
+.gm-move-btns { display: inline-flex; gap: 2px; }
+.gm-session-tracker-panel .gm-move-btns button { margin: 0; padding: 2px 6px; min-width: 28px; min-height: 28px; cursor: pointer; color: #e5e7eb; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; }
+.gm-session-tracker-panel .gm-move-btns button:disabled { opacity: 0.35; cursor: not-allowed; }
+.gm-session-tracker-panel .gm-set-turn-btn { margin: 0; padding: 3px 8px; font-size: 0.8125rem; white-space: nowrap; }
+.gm-session-tracker-panel .gm-combatant-pass-btn { margin: 0; padding: 4px 10px; white-space: nowrap; }
+.gm-session-tracker-panel .gm-row-toggle { margin: 0; min-width: 32px; min-height: 32px; padding: 2px 6px; }
+.gm-score-edit { display: inline-flex; align-items: center; gap: 4px; }
+.gm-session-tracker-panel .gm-score-input { width: 56px; margin: 0; padding: 2px 4px; font-size: 0.9rem; text-align: center; border-radius: 4px; background: #111827; color: #fff; border: 1px solid #d49a37; }
+.gm-session-tracker-panel .gm-score-save, .gm-session-tracker-panel .gm-score-cancel { margin: 0; min-width: 28px; min-height: 28px; padding: 2px 6px; border: 0; border-radius: 4px; color: #fff; cursor: pointer; font-size: 0.8125rem; }
+.gm-score-save { background: #10b981; }
+.gm-score-cancel { background: rgba(255, 255, 255, 0.1); }
+
+/* HP bar (clickable) with the −/+ field as a popover under it, and the AC next to it */
+.gm-session-tracker-panel .gm-stats-inline { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.gm-hp-cell { position: relative; display: inline-flex; flex-direction: column; }
+.gm-session-tracker-panel .gm-hp-bar { margin: 0; min-width: 104px; min-height: 36px; padding: 2px 8px 4px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: left; font-size: 0.875rem; color: var(--desktop-text); background: var(--desktop-bg-tertiary); border: 1px solid var(--desktop-border); border-radius: 6px; cursor: pointer; }
+.gm-session-tracker-panel .gm-hp-bar:hover, .gm-session-tracker-panel .gm-hp-bar[aria-expanded="true"] { border-color: #d49a37; }
+.gm-hp-bar-text { white-space: nowrap; }
+.gm-hp-bar-text small { color: var(--desktop-text-secondary); }
+.gm-hp-track { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.gm-hp-fill { display: block; height: 100%; border-radius: 3px; background: var(--gm-health, #6b7280); }
+.gm-hp-bar.gm-hp-down { color: var(--desktop-accent-red); border-color: var(--desktop-accent-red); }
+.gm-session-tracker-panel .gm-hp-popover { position: absolute; top: calc(100% + 4px); left: 0; z-index: 25; padding: 8px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.6); border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.gm-session-tracker-panel .gm-hp-popover .gm-hp-expression { display: flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; text-transform: none; }
+.gm-session-tracker-panel .gm-hp-popover input { width: 84px; margin: 0; padding: 3px 6px; font-size: 0.875rem; border-radius: 4px; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-border); }
+.gm-session-tracker-panel .gm-hp-popover input[aria-invalid="true"] { border-color: var(--desktop-accent-red); }
+.gm-session-tracker-panel .gm-hp-sign { margin: 0; min-width: 32px; min-height: 30px; padding: 2px 8px; font-size: 1rem; font-weight: 700; }
+.gm-session-tracker-panel .gm-hp-popover .gm-stats-apply { margin: 0; padding: 3px 10px; font-size: 0.8125rem; }
+.gm-session-tracker-panel .gm-ac-field { flex-direction: row; align-items: center; gap: 4px; margin: 0; font-size: 0.8125rem; }
+.gm-session-tracker-panel .gm-ac-field input { width: 52px; margin: 0; padding: 3px 4px; font-size: 0.875rem; text-align: center; border-radius: 4px; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-border); min-width: 0; }
+.gm-session-tracker-panel .gm-stats-inline .gm-stats-invalid { flex: 1 1 100%; }
+/* QA #299: the «hit points on this device only» notice sat on one 1100+ px line (its width set the width of the stats block): capped, it wraps */
+.gm-session-tracker-panel .gm-stats-inline .gm-stats-cloud-off { flex: 1 1 100%; max-width: 52ch; white-space: normal; }
+.gm-session-tracker-panel .gm-stats-inline { max-width: 100%; }
+/* QA #299 (since QA n256 the name takes up to two lines at every width, see below). Its block keeps a minimum width, so the «Condizione» button and the
+   other items wrap to a second line of the row instead of squeezing the name to a few letters.
+   QA #302 (1): the HP popover is anchored to the right end of the row, not to the HP bar: on a long row it left the column and was clipped.
+   QA #302 (4): a 190 px minimum made every row two lines high; the minimum is 150 px where there is room (see QA #304 below). */
+@media (min-width: 768px) {
+    .gm-session-tracker-panel .gm-combatant-line { position: relative; }
+    .gm-session-tracker-panel .gm-hp-cell { position: static; }
+    .gm-session-tracker-panel .gm-hp-popover { left: auto; right: 0; }
+    .gm-session-tracker-panel .gm-combatant-main { flex: 1 1 150px; min-width: min(150px, 100%); }
+    /* QA #304: at 1440 the usable row (`.gm-combatant-line`) is 712 px, not the 766 of the column. Name 150 + HP/AC 189-235 + «Condizione» 107
+       + buttons 254 + gaps does not fit (730-776 px): below 800 px of tracker the name gives way down to 130 px (ellipsis), «Dai il turno» keeps
+       only its icon (the label stays in the DOM, hidden only to the eye, so it is still the accessible name) and the gaps shrink: 679 px at most, so a row without conditions is one line. */
+    /* position + z-index: the container makes the list its own stacking context, so the list itself must stay above what follows it
+       (the HP popover of the last row hangs below the list); it stays under the sticky turn bar (z-index 10). */
+    .gm-session-tracker-panel .gm-combatant-list { container: gm-tracker / inline-size; position: relative; z-index: 1; }
+    @container gm-tracker (max-width: 800px) {
+        .gm-session-tracker-panel .gm-combatant-line { gap: 4px 6px; }
+        .gm-session-tracker-panel .gm-combatant-main { flex-basis: 130px; min-width: min(130px, 100%); }
+        .gm-session-tracker-panel .gm-set-turn-btn { min-width: 32px; justify-content: center; }
+        .gm-session-tracker-panel .gm-set-turn-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        /* QA n258 (13): up to 800 px «+ Condizione» keeps only its icon (title and aria-label carry the words): with the word, closing the
+           sidebar at 1440 (tracker 734 px) left the name less room than with the sidebar open. */
+        .gm-session-tracker-panel .gm-conditions-row .gm-condition-add { min-width: 32px; }
+        .gm-session-tracker-panel .gm-condition-add-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    }
+    /* QA #306: below 710 px of tracker the gaps are 4 px and
+       «PF non impostati» becomes «—» after «PF» (the full words stay in the DOM and in the title and aria-label of the HP bar). */
+    @container gm-tracker (max-width: 709px) {
+        .gm-session-tracker-panel .gm-combatant-line { gap: 4px; }
+        .gm-session-tracker-panel .gm-combatant-line .gm-stats-none-full { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .gm-session-tracker-panel .gm-combatant-line .gm-stats-none-short { display: inline; }
+    }
+    /* QA #306/#307: the order arrows are the only way to reorder, so they stay visible down to 624 px of tracker (1280 and 1366 laptops;
+       620 until QA n258: at 800 with the sidebar closed, 622 px, they cut the name in half). Below that (768-800 px windows, narrow two columns) a row with a chevron shows them only when open, as on the phone, and its chevron says so
+       (TRACKER_ARROWS_MIN_WIDTH in SessionPanel.tsx is the same threshold). */
+    @container gm-tracker (max-width: 623.98px) {
+        .gm-session-tracker-panel .gm-combatant-line .gm-stats-inline { column-gap: 5px; }
+        .gm-session-tracker-panel .gm-combatant-row:not(.gm-combatant-expanded) .gm-combatant-line:has(.gm-row-toggle) .gm-move-btns { display: none; }
+    }
+    .gm-session-tracker-panel .gm-combatant-id { flex: 1 1 auto; min-width: 0; }
+    .gm-session-tracker-panel .gm-combatant-main .gm-combatant-name { flex: 0 1 auto; max-width: 100%; min-width: 0; }
+}
+
+/* QA n255/n256, every width: only the base name of a combatant is cut (two lines, then the ellipsis; one line when the initiative skill
+   or the tie-break sits under it, so a desktop row stays about 58 px high). The copy number of a monster («… 2») is beside the name,
+   outside the cut, always visible. The full name is in the `title` and, for touch, in the open row. */
+.gm-combatant-name-line { display: flex; align-items: flex-end; min-width: 0; }
+.gm-combatant-name:has(> small) .gm-combatant-name-base { -webkit-line-clamp: 1; }
+.gm-combatant-expanded .gm-combatant-name .gm-combatant-name-base { -webkit-line-clamp: unset; }
+.gm-combatant-name-base { flex: 0 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.15; }
+.gm-combatant-name-copy { flex: none; white-space: pre; line-height: 1.15; }
+.gm-combatant-name > small { display: block; font-weight: 400; line-height: 1.15; }
+/* from 768 px one line with the ellipsis (QA #302/#304: rows about 58 px high, the kind icon and «PNG» under a long name); the open row shows it all */
+@media (min-width: 768px) {
+    .gm-combatant-row:not(.gm-combatant-expanded) .gm-combatant-name .gm-combatant-name-base { display: block; white-space: nowrap; text-overflow: ellipsis; }
+}
+/* QA n257: in the players' table (every name, numbered or not) and in the open row the name is whole and wraps between words, never cut */
+.gm-combatant-list--player .gm-combatant-name .gm-combatant-name-line .gm-combatant-name-base,
+.gm-combatant-expanded .gm-combatant-name .gm-combatant-name-line .gm-combatant-name-base { display: block; white-space: normal; overflow: visible; -webkit-line-clamp: unset; }
+/* QA n257: the open row gives the name the whole first line (the other items go below), so words and «(…)» are not broken */
+.gm-session-tracker-panel .gm-combatant-row.gm-combatant-expanded .gm-combatant-main { flex: 1 1 100%; }
+/* QA n257: a very narrow tracker from 768 px (sidebar open at 800): name and buttons on the first line, HP, AC and conditions below,
+   instead of a name squeezed to «Arci…» and rows of 112-188 px. The phone has its own rules (gm-mobile.css).
+   QA n259 (6): 500 px was too low, with the sidebar open at 1280 the tracker is about 505 px (name «Arci… 1»);
+   at 1440 (QA n258: 142 px of name) one line leaves the name room enough. */
+@media (min-width: 768px) {
+    @container gm-tracker (max-width: 559.98px) {
+        .gm-session-tracker-panel .gm-combatant-row:not(.gm-combatant-expanded) .gm-combatant-main { flex: 1 1 calc(100% - 150px); }
+        .gm-session-tracker-panel .gm-combatant-line > :not(.gm-combatant-main):not(.gm-combatant-actions) { order: 1; }
+    }
+}
+
+/* Conditions in the line: small pills with ×, «+ Condizione» next to them */
+.gm-session-tracker-panel .gm-conditions-row { flex: 0 1 auto; margin: 0; gap: 4px; }
+.gm-session-tracker-panel .gm-conditions-row .gm-condition-add { margin: 0; padding: 2px 8px; white-space: nowrap; }
+/* UX-05: the add button keeps its visible word «Condizione» (a bare red «+» icon did not say what it was) above 800 px of tracker;
+   below that, and on the phone, there is no room for it (see QA #306) */
+@media (min-width: 768px) {
+    .gm-session-tracker-panel .gm-conditions-row .gm-condition-add { min-height: 28px; justify-content: center; }
+}
+.gm-session-tracker-panel .gm-condition-chip { padding: 0 2px 0 8px; }
+.gm-session-tracker-panel .gm-condition-remove { margin: 0; }
+
+/* F6 L17-6b: recharge chips of a monster row («Breath 2», «Breath ✓»); a click opens its stat block. The tick (✓) and the number keep the meaning without colour. */
+.gm-recharge-chips { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.gm-recharge-chip { max-width: 100%; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--desktop-border); background: var(--desktop-bg-tertiary); color: var(--desktop-text); font: inherit; font-size: 0.8125rem; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+.gm-recharge-chip:hover, .gm-recharge-chip:focus-visible { border-color: var(--desktop-accent-blue); }
+.gm-recharge-chip-ready { border-color: var(--desktop-accent-green); }
+.gm-recharge-notice { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-weight: 600; color: var(--desktop-text); border: 1px solid var(--desktop-accent-green); }
+@media (max-width: 767.98px) {
+    .gm-recharge-chip { min-height: 32px; }
+}
+
+/* The chevron's content: temporary and maximum HP, comment, health visibility, rename, remove */
+.gm-session-tracker-panel .gm-combatant-more { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; padding-top: 6px; border-top: 1px solid var(--desktop-border); min-width: 0; }
+.gm-session-tracker-panel .gm-stats-detail { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 12px; flex: 1 1 320px; min-width: 0; }
+.gm-session-tracker-panel .gm-stats-detail input { padding: 3px 6px; font-size: 0.875rem; border-radius: 4px; background: var(--desktop-bg-tertiary); color: var(--desktop-text); border: 1px solid var(--desktop-border); min-width: 0; }
+.gm-session-tracker-panel .gm-stats-detail .gm-stats-field { margin: 0; font-size: 0.75rem; }
+.gm-session-tracker-panel .gm-stats-detail .gm-stats-note { flex: 1 1 180px; }
+.gm-session-tracker-panel .gm-combatant-more .gm-health-toggle { margin: 0; align-self: center; }
+.gm-combatant-more-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.gm-session-tracker-panel .gm-combatant-more-actions button { margin: 0; }
+.gm-session-tracker-panel .gm-combatant-more-actions .gm-remove-entry-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; }
+.gm-combatant-stealth { flex: 1 1 100%; min-width: 0; }
+
+/* Rolls log: header as an accordion, entries of one or two lines, the list scrolls inside its own box */
+.gm-session-tracker-panel .gm-rolls-section { margin-top: 12px; }
+.gm-session-tracker-panel .gm-rolls-head { margin-bottom: 6px; }
+.gm-session-tracker-panel .gm-rolls-toggle { margin: 0; min-height: 32px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: 600; color: #e5e7eb; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.gm-session-tracker-panel .gm-rolls-toggle:hover, .gm-session-tracker-panel .gm-rolls-toggle:focus-visible { border-color: rgba(212, 154, 55, 0.5); }
+.gm-rolls-count { font-size: 0.8125rem; font-weight: 400; color: #9ca3af; }
+.gm-session-tracker-panel .gm-clear-rolls-btn { margin: 0; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+.gm-confirm-text { font-size: 0.8125rem; color: #fca5a5; }
+.gm-session-tracker-panel .gm-confirm-btn { margin: 0; padding: 2px 8px; font-size: 0.8125rem; font-weight: 700; }
+.gm-roll-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+.gm-roll-who { color: #fff; font-size: 0.875rem; overflow-wrap: anywhere; }
+.gm-roll-what { min-width: 0; color: #9ca3af; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.gm-roll-total { margin-left: auto; font-size: 1.05rem; font-weight: 800; }
+.gm-roll-total.secret { color: #f59e0b; }
+.gm-roll-total.public { color: #60a5fa; }
+.gm-roll-card .gm-roll-formula { justify-self: start; max-width: 100%; padding: 1px 6px; font-size: 0.8125rem; line-height: 1.3; color: #9ca3af; background: rgba(0, 0, 0, 0.3); border-radius: 4px; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gm-roll-choice { margin-top: 2px; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.gm-roll-in-table { font-size: 0.8125rem; color: #10b981; }
+.gm-session-tracker-panel .gm-roll-choice-btn { margin: 0; padding: 2px 8px; font-size: 0.8125rem; }
+.gm-roll-choice .gm-roll-choice-note { flex-basis: 100%; min-width: 0; margin: 0; font-size: 0.75rem; line-height: 1.3; color: #9ca3af; }
+.gm-session-tracker-panel .gm-roll-keep-secret { color: #f59e0b; }
+.gm-session-tracker-panel .gm-rolls-more { flex: 0 0 auto; margin: 0; padding: 4px 10px; font-size: 0.8125rem; color: #d49a37; }
+
+/* Narrow screens: the line wraps. The HP box floats under its bar as on desktop (QA #308: in the flow, opening one moved the rows under the finger);
+   its width keeps «Imposta PF» whole, and hpPopoverPlacement.ts puts it above the bar, or shifts it left, where it would leave the screen */
+@media (max-width: 767.98px) {
+    .gm-session-tracker-panel .gm-combatant-line { gap: 4px 8px; }
+    .gm-session-tracker-panel .gm-combatant-main { flex: 1 1 100%; }
+    .gm-session-tracker-panel .gm-stats-inline { flex: 1 1 auto; }
+    .gm-session-tracker-panel .gm-hp-cell { flex: 1 1 auto; }
+    /* The list is its own layer: the open box covers the rows below and goes under the sticky turn bar when the page scrolls */
+    .gm-session-tracker-panel .gm-combatant-list { position: relative; z-index: 1; }
+    .gm-session-tracker-panel .gm-hp-popover { box-sizing: border-box; width: min(248px, calc(100vw - 44px)); white-space: normal; }
+    .gm-session-tracker-panel .gm-hp-popover .gm-hp-expression { flex-wrap: wrap; }
+    .gm-session-tracker-panel .gm-hp-popover input { flex: 1 1 80px; width: auto; min-height: 40px; }
+    .gm-session-tracker-panel .gm-combatant-actions { flex-wrap: wrap; margin-left: 0; }
+    /* previous turn is an icon here (the name stays in aria-label and title), so «Passa al successivo» fits on the same line */
+    .gm-session-tracker-panel .gm-turn-controls { flex: 1 1 100%; }
+    .gm-session-tracker-panel .gm-next-turn-btn { min-height: 44px; white-space: normal; }
+    .gm-session-tracker-panel .gm-turn-controls .gm-prev-turn-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+    .gm-session-tracker-panel .gm-prev-turn-label, .gm-session-tracker-panel .gm-next-turn-name { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gm-session-tracker-panel .gm-combatant-more-actions { margin-left: 0; }
+}
+
+/* ===== F6 L16-6: «+ Creatura» (popover del Bestiario) e pulsanti a icona dei giocatori =====
+   Il popover sta nella testata del tracker, accanto al «⋯»: da 768 px e' agganciato al suo pulsante (come il menu «⋯»), sotto 768 px
+   diventa un foglio largo quanto la scheda. Regole a (0,2,0) per battere i margini generici di `.gm-session button/input/label`. */
+.gm-tracker-bar-actions .gm-add-creature { position: static; }
+.gm-add-creature .gm-add-creature-btn { margin: 0; min-height: 36px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.gm-add-creature .gm-add-creature-btn.open { border-color: #d49a37; background: rgba(212, 154, 55, 0.15); }
+/* Anchored to the sticky turn bar (which spans the card), not to the button: the panel never leaves the card, whatever the column width. */
+.gm-add-creature-panel { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; box-sizing: border-box; width: min(540px, 100%); max-height: min(75vh, 620px); overflow-y: auto; display: grid; gap: 8px; padding: 12px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.45); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+.gm-add-creature-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gm-add-creature .gm-add-creature-title { margin: 0; font-size: 1rem; color: #e5e7eb; font-weight: 700; }
+.gm-add-creature .gm-add-creature-close { margin: 0; min-width: 36px; min-height: 36px; padding: 4px; }
+.gm-add-creature .gm-add-creature-search { margin: 0; width: 100%; padding: 6px 8px; border-radius: 4px; }
+.gm-add-creature .gm-add-creature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gm-add-creature .gm-add-creature-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 0; padding: 6px 8px; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; border-radius: 6px; }
+.gm-add-creature .gm-add-creature-row.selected { border-color: #d49a37; background: rgba(212, 154, 55, 0.08); }
+.gm-add-creature .gm-add-creature-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; flex: 1 1 150px; }
+.gm-add-creature .gm-add-creature-name strong { overflow-wrap: anywhere; color: #fff; }
+.gm-add-creature .gm-add-creature-row.selected .gm-add-creature-name strong { color: #d49a37; }
+.gm-add-creature .gm-add-creature-level { font-size: 0.8125rem; color: #9ca3af; }
+.gm-add-creature .gm-add-creature-view { margin: 0; min-width: 32px; min-height: 32px; padding: 2px 6px; color: #60a5fa; }
+.gm-add-creature .gm-add-creature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gm-add-creature .gm-add-creature-actions .btn { margin: 0; min-height: 32px; padding: 4px 10px; font-size: 0.8125rem; }
+.gm-add-creature .gm-copies-field { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.875rem; }
+.gm-add-creature .gm-copies-input { width: 56px; margin: 0; padding: 4px 6px; }
+.gm-add-creature .gm-add-creature-quick { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gm-add-creature .gm-add-creature-subtitle { margin: 0; font-size: 0.8125rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-add-creature .gm-add-creature-quick-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-add-creature .gm-add-creature-quick-fields > * { margin: 0; }
+.gm-add-creature .gm-quick-name { flex: 1 1 140px; min-width: 0; padding: 6px 8px; border-radius: 4px; }
+.gm-add-creature .gm-add-creature-quick-init { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
+.gm-add-creature .gm-add-creature-quick-init input { width: 70px; margin: 0; padding: 4px 6px; }
+.gm-add-creature .gm-add-creature-quick-fields .btn { min-height: 32px; padding: 4px 12px; font-size: 0.8125rem; }
+.gm-add-creature .gm-add-creature-status { margin: 0; min-height: 1.2em; font-size: 0.8125rem; color: #6ee7b7; }
+.gm-add-creature .gm-session-hint { margin: 0; }
+/* Sotto 768 px il foglio si apre a tutta larghezza della barra; «+ Creatura» perde l'etichetta (resta in aria-label e title) per stare
+   accanto a «Round» sulla stessa riga e non allungare la barra sticky; il «Passa al successivo» va sotto, a tutta larghezza */
+@media (max-width: 767.98px) {
+    .gm-add-creature-panel { left: 0; right: 0; width: auto; max-height: 70vh; }
+    .gm-add-creature .gm-add-creature-btn > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gm-add-creature .gm-add-creature-btn { min-width: 44px; justify-content: center; padding: 4px 10px; }
+    .gm-session-tracker-panel .gm-tracker-bar > .gm-round-banner { order: 0; }
+    .gm-session-tracker-panel .gm-tracker-bar > .gm-tracker-bar-actions { order: 1; }
+    .gm-session-tracker-panel .gm-tracker-bar > .gm-turn-controls { order: 2; }
+    .gm-session-tracker-panel .gm-tracker-bar > .gm-reset-order-btn { order: 3; }
+    .gm-add-creature .gm-add-creature-btn { min-height: 44px; }
+    .gm-add-creature .gm-add-creature-close, .gm-add-creature .gm-add-creature-view { min-width: 44px; min-height: 44px; }
+    .gm-add-creature .gm-add-creature-actions .btn, .gm-add-creature .gm-add-creature-quick-fields .btn { min-height: 44px; }
+    .gm-add-creature .gm-copies-input, .gm-add-creature .gm-add-creature-quick-init input, .gm-add-creature .gm-add-creature-search, .gm-add-creature .gm-quick-name { min-height: 44px; }
+}
+
+/* ===== L-E5b-2: «Applica effetto…» (popover degli effetti subiti), stesso aggancio di «+ Creatura» ===== */
+.gm-tracker-bar-actions .gm-effect-apply { position: static; }
+.gm-effect-apply .gm-effect-apply-btn { margin: 0; min-height: 36px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.gm-effect-apply .gm-effect-apply-btn.open { border-color: #d49a37; background: rgba(212, 154, 55, 0.15); }
+.gm-effect-apply-panel { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; box-sizing: border-box; width: min(540px, 100%); max-height: min(75vh, 620px); overflow-y: auto; display: grid; gap: 8px; padding: 12px; background: #141821; border: 1px solid rgba(212, 154, 55, 0.45); border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+.gm-effect-apply-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gm-effect-apply .gm-effect-apply-title { margin: 0; font-size: 1rem; color: #e5e7eb; font-weight: 700; }
+.gm-effect-apply .gm-effect-apply-close { margin: 0; min-width: 36px; min-height: 36px; padding: 4px; }
+.gm-effect-apply .gm-effect-apply-search { margin: 0; width: 100%; padding: 6px 8px; border-radius: 4px; }
+.gm-effect-apply .gm-effect-apply-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 12rem; overflow-y: auto; }
+.gm-effect-apply .gm-effect-apply-row { width: 100%; margin: 0; padding: 6px 8px; text-align: left; font: inherit; font-size: 0.875rem; color: #f3f4f6; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.gm-effect-apply .gm-effect-apply-row:hover, .gm-effect-apply .gm-effect-apply-row:focus-visible { background: rgba(255, 255, 255, 0.1); }
+.gm-effect-apply .gm-effect-apply-row.selected { border-color: #d49a37; background: rgba(212, 154, 55, 0.08); color: #d49a37; }
+.gm-effect-apply .gm-effect-apply-detail { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gm-effect-apply .gm-effect-apply-selected { color: #fff; overflow-wrap: anywhere; }
+.gm-effect-apply .gm-effect-apply-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 0.8125rem; color: #d1d5db; }
+.gm-effect-apply .gm-effect-apply-field select { margin: 0; min-width: 0; max-width: 100%; padding: 4px 6px; }
+.gm-effect-apply .gm-effect-apply-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.gm-effect-apply .gm-effect-apply-group-title { flex-basis: 100%; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #9ca3af; }
+.gm-effect-apply .gm-effect-apply-target { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; max-width: 100%; min-width: 0; margin: 0; padding: 2px 10px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; background: rgba(255, 255, 255, 0.05); font: inherit; font-size: 0.8125rem; font-weight: 600; color: #f3f4f6; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.gm-effect-apply .gm-effect-apply-target:hover:not(:disabled), .gm-effect-apply .gm-effect-apply-target:focus-visible { background: rgba(255, 255, 255, 0.12); }
+.gm-effect-apply .gm-effect-apply-target:disabled { opacity: 0.55; cursor: not-allowed; }
+.gm-effect-apply .gm-effect-apply-target.is-done { border-color: rgba(52, 211, 153, 0.5); }
+.gm-effect-apply .gm-effect-apply-target.is-error { border-color: #f87171; }
+.gm-effect-apply .gm-effect-apply-state { font-size: 0.75rem; font-weight: 600; color: #34d399; }
+.gm-effect-apply .gm-effect-apply-target.is-error .gm-effect-apply-state { color: #f87171; }
+.gm-effect-apply .gm-session-hint { margin: 0; }
+@media (max-width: 767.98px) {
+    .gm-effect-apply-panel { left: 0; right: 0; width: auto; max-height: 70vh; }
+    .gm-effect-apply .gm-effect-apply-btn > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gm-effect-apply .gm-effect-apply-btn { min-width: 44px; min-height: 44px; justify-content: center; padding: 4px 10px; }
+    .gm-effect-apply .gm-effect-apply-close { min-width: 44px; min-height: 44px; }
+    .gm-effect-apply .gm-effect-apply-target, .gm-effect-apply .gm-effect-apply-row, .gm-effect-apply .gm-effect-apply-search, .gm-effect-apply .gm-effect-apply-field select { min-height: 44px; }
+}
+/* Telefono stretto (375 px): Round, − + ↺, «+ Creatura» e «⋯» non stanno sulla stessa riga insieme al numero di combattenti (è la lunghezza dell'elenco sotto): il numero sparisce */
+@media (max-width: 420px) {
+    .gm-session-tracker-panel .gm-tracker-bar > .gm-round-banner .gm-round-count { display: none; }
+    .gm-session-tracker-panel .gm-tracker-bar { column-gap: 4px; }
+    .gm-session-tracker-panel .gm-tracker-bar-actions { gap: 4px; }
+}
+
+/* Pannello giocatori: «Dai oggetto» e «Rimuovi dalla sessione» a sola icona (il testo sta in aria-label e title) */
+.gm-member-row .gm-member-icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 40px; height: 40px; }
+
+/* B476: promemoria dei danni persistenti a fine turno, e modulo per aggiungerli a un combattente */
+.gm-persistent-reminder { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 0; padding: 10px; border: 1px solid var(--desktop-accent-green); border-radius: 6px; background: rgba(255, 255, 255, 0.02); color: var(--desktop-text); }
+.gm-persistent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gm-persistent-row { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.gm-persistent-row:first-of-type { border-top: 0; padding-top: 0; }
+.gm-persistent-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.gm-persistent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-persistent-result { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-persistent-assist { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; }
+.gm-persistent-note { opacity: 0.8; }
+.gm-persistent-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 4px; }
+.gm-persistent-field { display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; }
+.gm-persistent-field input { width: 8rem; }
+.gm-persistent-invalid { flex-basis: 100%; color: var(--desktop-accent-red, #e57373); }
+@media (max-width: 767.98px) {
+    .gm-persistent-reminder .btn, .gm-persistent-form .btn { min-height: 40px; }
+    .gm-persistent-actions { flex-direction: column; align-items: stretch; }
+    .gm-persistent-result { align-items: flex-start; }
+}
+
+/* L01: sul telefono ogni comando del GM ha un'area di tocco di almeno 44x44 px. In fondo al file: vince sulle altezze compatte
+   delle sezioni L16 qui sopra. Da 768 px in su non cambia niente. */
+@media (max-width: 767.98px) {
+    /* Tracker (/gm/session e /join; su /gm/monsters valgono anche le regole di gm-mobile.css, con gli stessi valori) */
+    .gm-session-tracker-panel .gm-round-controls .gm-round-btn,
+    .gm-session-tracker-panel .gm-round-controls .gm-round-btn-reset { min-width: 44px; min-height: 44px; }
+    .gm-session-tracker-panel .gm-combatant-line .gm-select-row,
+    .gm-session-tracker-panel .gm-combatant-line .gm-move-btns button,
+    .gm-session-tracker-panel .gm-combatant-line .gm-combatant-pass-btn,
+    .gm-session-tracker-panel .gm-combatant-line .gm-set-turn-btn,
+    .gm-session-tracker-panel .gm-combatant-line .gm-row-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+    .gm-session-tracker-panel .gm-combatant-line .gm-initiative-score-pill { min-width: 44px; min-height: 44px; justify-content: center; }
+    .gm-session-tracker-panel .gm-combatant-line .gm-hp-bar { min-height: 44px; }
+    .gm-session-tracker-panel .gm-combatant-line .gm-ac-field input { min-width: 44px; min-height: 44px; }
+    .gm-session-tracker-panel .gm-conditions-row .gm-condition-add { min-width: 44px; min-height: 44px; }
+    /* Questi compaiono solo se un combattente ha condizioni o danno persistente */
+    .gm-session-tracker-panel .gm-conditions-row .gm-condition-remove { min-width: 44px; min-height: 44px; }
+    .gm-session-tracker-panel .gm-persistent-form .btn,
+    .gm-session-tracker-panel .gm-persistent-reminder .btn { min-width: 44px; min-height: 44px; }
+    .gm-session-tracker-panel .gm-persistent-form .gm-persistent-field input,
+    .gm-session-tracker-panel .gm-persistent-form .gm-persistent-field select,
+    .gm-session-tracker-panel .gm-persistent-reminder .gm-persistent-assist { min-height: 44px; }
+    .gm-session-tracker-panel .gm-roll-filter-tabs .gm-filter-pill { min-height: 44px; }
+    .gm-session-tracker-panel .gm-rolls-head .gm-rolls-toggle { min-height: 44px; }
+    .gm-session-tracker-panel .gm-columns-toggles .gm-columns-toggle { min-width: 44px; min-height: 44px; }
+    .gm-session-tracker-panel .gm-columns-toggle input { min-width: 24px; }
+    .gm-session-tracker-panel .gm-combatant-more .gm-stats-detail input { min-height: 44px; }
+    .gm-session-tracker-panel .gm-combatant-more .gm-health-toggle { min-height: 44px; }
+    .gm-session-tracker-panel .gm-combatant-more .gm-remove-entry-btn { min-width: 44px; min-height: 44px; }
+
+    /* Giocatori, difficolta' dell'incontro, creazione e ingresso in sessione */
+    .gm-member-row .gm-member-btn { min-width: 44px; min-height: 44px; }
+    .gm-member-row .gm-member-icon-btn { width: 44px; height: 44px; }
+    .gm-strip-panel .gm-inline-check { min-width: 44px; min-height: 44px; }
+    .gm-encounter .gm-encounter-field input, .gm-encounter .gm-encounter-field select { min-height: 44px; }
+    .gm-page .gm-code-input, .gm-session .gm-code-input { min-height: 44px; }
+}
