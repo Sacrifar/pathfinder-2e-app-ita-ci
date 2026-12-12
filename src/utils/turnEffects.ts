@@ -1,7 +1,7 @@
 /**
  * Turn effects, driven by the owner's initiative turn in the remote session (see useTurnEffects in CharacterSheetPage).
  * Durations in rounds or minutes drop at the START of the turn (Player Core p. 435, «Start Your Turn»): offers to allies, effects,
- * buffs, compositions, Rage, battle forms, Wild Shape, mutagens, Unleashed Psyche, summons (`applyTurnStartEffects`).
+ * buffs, compositions, Rage, battle forms, Wild Shape, Unleashed Psyche, summons (`applyTurnStartEffects`).
  * At the END (`tickTurnEffects`): what lasts «until the end of the turn» or «of your next turn» (panache, weapon activations),
  * conditions (frightened), the Sustain check of summons, rotting Rage damage and Revitalizing Rage's full turn out of Rage.
  * Exploit Vulnerability has no duration in rounds (it lasts until the next one): no turn touches it.
@@ -311,7 +311,7 @@ export function applyTurnStartEffects(character: Character): Character {
 /**
  * Combat reset: Guardian Ever Ready comes back for the next combat, the wait for the Rage's temporary HP is over (rounds are
  * counted only in initiative), the Unleashed Psyche and its recovery are over, and what has a single round left ends (offers to
- * allies, buffs, library effects, Rage, forms, mutagen, summons). Same object when nothing applies.
+ * allies, buffs, library effects, Rage, forms, summons). Same object when nothing applies.
  */
 export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
