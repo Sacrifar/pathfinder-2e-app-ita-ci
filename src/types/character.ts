@@ -669,6 +669,8 @@ export interface ManualAllyOffer {
     choices?: Record<string, string>;
     /** Round rimasti, scalati all'inizio del turno; assente = nessuna scadenza */
     rounds?: number;
+    /** Come `ActiveEffect.seenTurn` */
+    seenTurn?: boolean;
 }
 
 /** Battle form the character is in right now (state of the Form tab): which form, at which spell rank, with which picks, until when */
@@ -717,6 +719,11 @@ export interface ActiveEffect {
     roundsRemaining?: number;
     /** Come `Buff.ownTurnEnded`: per un effetto a tempo acceso a mano (non `fromAlly`) un inizio turno conta solo dopo che una fine turno l'ha visto */
     ownTurnEnded?: boolean;
+    /**
+     * Acceso durante almeno un proprio turno in iniziativa (inizio o fine, anche senza contatore). Solo allora la fine dello scontro chiude
+     * ciò che dura al massimo 1 minuto: quello acceso per preparare lo scontro dopo resta
+     */
+    seenTurn?: boolean;
     /**
      * Come `Buff.expiry`: l'effetto finisce a fine turno. L'inizio turno porta `roundsRemaining` da 1 a 0 senza toglierlo, la fine turno
      * toglie quelli a 0 (0 = «fino alla fine di questo turno», 1 = «fino alla fine del prossimo»)
@@ -1387,8 +1394,8 @@ export interface Character {
     rageTempHpLock?: { roundsRemaining: number };
     /** Where the temporary HP came from and how many of them are left: they end with that effect card, or (`until`, a source that
      *  needs no card) at the start of your next turn / with the encounter, `rounds` turns at most; the long rest ends them all
-     *  (utils/tempHpFromEffect.ts) */
-    tempHpFromEffect?: { instanceId: string; effectId: string; left: number; until?: 'turn-start' | 'encounter'; rounds?: number };
+     *  (utils/tempHpFromEffect.ts). `seenTurn`: as `ActiveEffect.seenTurn`, for a share counted in rounds */
+    tempHpFromEffect?: { instanceId: string; effectId: string; left: number; until?: 'turn-start' | 'encounter'; rounds?: number; seenTurn?: boolean };
     /** Steal Death: uses of the reaction within the current minute; rider and apocalypse mount have fast healing 4 + this (stealDeath.ts) */
     stealDeathUses?: number;
     barbarianBreathUsed?: boolean; // Dragon's Rage Breath spent (once per 10 minutes; the player clears it)
@@ -2677,6 +2684,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
                         : {}),
                     ...(typeof effect.roundsRemaining === 'number' && Number.isFinite(effect.roundsRemaining) ? { roundsRemaining: effect.roundsRemaining } : {}),
                     ...(effect.ownTurnEnded === true ? { ownTurnEnded: true } : {}),
+                    ...(effect.seenTurn === true ? { seenTurn: true } : {}),
                     ...(effect.expiry === 'turn-end' ? { expiry: 'turn-end' as const } : {}),
                     ...(effect.rankFixed === true ? { rankFixed: true } : {}),
                 }))
@@ -2699,6 +2707,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
                 ...(offer.choices && typeof offer.choices === 'object' && !Array.isArray(offer.choices)
                     ? { choices: Object.fromEntries(Object.entries(offer.choices).filter(([, v]) => typeof v === 'string')) } : {}),
                 ...(typeof offer.rounds === 'number' ? { rounds: offer.rounds } : {}),
+                ...(offer.seenTurn === true ? { seenTurn: true } : {}),
             })) : [];
         if (offers.length > 0) character.manualAllyOffers = offers;
         else delete character.manualAllyOffers;

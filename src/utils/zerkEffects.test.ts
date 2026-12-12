@@ -23,6 +23,7 @@ import { calculateSkills, getPerceptionMod } from './sheetStats';
 import { getInitiativeCheck } from './initiativeSkill';
 import { getArmorPenalties } from './armorPenalties';
 import { localizeSourceName } from './sourceNameLabel';
+import { applyEncounterEndEffects, tickTurnEffects } from './turnEffects';
 
 const none = calculateConditionPenalties([]);
 const build = (extra: Partial<Character> = {}): Character => recalculateCharacter({
@@ -89,6 +90,15 @@ describe('Zerk, stadio 1', () => {
     it('spento, il bonus se ne va', () => {
         const off = recalculateCharacter(deactivateEffect(switchOn(build(), 1), 'zerk-1'));
         expect(initiative(off, 'perception')).toBe(initiative(build(), 'perception'));
+    });
+});
+
+describe('Zerk e «Svuota iniziativa»', () => {
+    it('acceso per prepararsi allo scontro resta, col suo +2; dopo un tuo turno finisce con lo scontro', () => {
+        const on = switchOn(build(), 1);
+        const prepared = recalculateCharacter(applyEncounterEndEffects(on));
+        expect(initiative(prepared, 'perception') - initiative(build(), 'perception')).toBe(2);
+        expect(cards(recalculateCharacter(applyEncounterEndEffects(tickTurnEffects(on))))).toEqual([]);
     });
 });
 

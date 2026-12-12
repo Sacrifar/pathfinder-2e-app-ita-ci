@@ -74,7 +74,8 @@ export function reconcileEffectTempHp(character: Character): Character {
  * Time passes for a marked share:
  * - 'turn-start' (the start of your turn): a 'turn-start' share goes when its card is gone (a card still on renews them right after),
  *   and a share counted in rounds loses one;
- * - 'encounter-end': the same for a 'turn-start' share, whose next turn will not come, and every 'encounter' share goes;
+ * - 'encounter-end': the same for a 'turn-start' share, whose next turn will not come, and every 'encounter' share goes, except one
+ *   counted in rounds that no turn of yours has seen (taken to prepare the next fight);
  * - 'rest' (a long rest): hours have passed, every marked share goes whatever the card says.
  * Same object when nothing changes.
  */
@@ -84,7 +85,7 @@ export function expireTimedTempHp(character: Character, at: 'turn-start' | 'enco
     if (!share?.until) return owner;
     if (at === 'rest') return emptied(owner);
     if (share.until === 'turn-start') return isOn(owner, share.instanceId) ? owner : emptied(owner);
-    if (at === 'encounter-end') return emptied(owner);
+    if (at === 'encounter-end') return share.rounds !== undefined && !share.seenTurn ? owner : emptied(owner);
     if (share.rounds === undefined) return owner;
     return share.rounds <= 1 ? emptied(owner) : { ...owner, tempHpFromEffect: { ...share, rounds: share.rounds - 1 } };
 }

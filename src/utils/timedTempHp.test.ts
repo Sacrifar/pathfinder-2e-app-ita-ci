@@ -12,7 +12,7 @@ import { applyImmortalTechniques } from './monkImmortalTechniques';
 import { applyVampiricSpell, applyVoidSiphon } from './necromancerThralls';
 import { grantTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
 import { applyRevitalizingFinisher } from './swashbucklerStrike';
-import { applyCombatResetEffects, applyEncounterEndEffects, applyTurnStartEffects } from './turnEffects';
+import { applyCombatResetEffects, applyEncounterEndEffects, applyTurnStartEffects, tickTurnEffects } from './turnEffects';
 
 const hero = (temporary = 0): Character => {
     const base = createEmptyCharacter();
@@ -47,13 +47,21 @@ describe('PF temporanei di talenti e capacità: finiscono con la loro durata', (
         expect(endTimedEffectsOnRest(after).hitPoints.temporary).toBe(0);
     });
 
-    it.each(MINUTES)('%s: 10 round, o fino alla fine dello scontro', (_name, apply) => {
+    it.each(MINUTES)('%s: 10 round, o fino alla fine dello scontro dopo un tuo turno', (_name, apply) => {
         const after = apply(hero());
         expect(after.hitPoints.temporary).toBeGreaterThan(0);
         expect(turns(after, 9).hitPoints.temporary).toBe(after.hitPoints.temporary);
         expect(turns(after, 10).hitPoints.temporary).toBe(0);
-        expect(applyCombatResetEffects(after).hitPoints.temporary).toBe(0);
-        expect(applyEncounterEndEffects(after).hitPoints.temporary).toBe(0);
+        for (const end of [applyCombatResetEffects, applyEncounterEndEffects]) {
+            // Presi per prepararsi, prima di un tuo turno: restano
+            expect(end(after).hitPoints.temporary).toBe(after.hitPoints.temporary);
+            for (const turn of [applyTurnStartEffects, tickTurnEffects]) expect(end(turn(after)).hitPoints.temporary).toBe(0);
+        }
+        const stored = migrateCharacter(JSON.parse(JSON.stringify(tickTurnEffects(after))));
+        expect(applyCombatResetEffects(stored).hitPoints.temporary).toBe(0);
+        // Ripresa la capacità, è una riserva nuova che non ha ancora visto un turno
+        const again = apply(tickTurnEffects(after));
+        expect(applyCombatResetEffects(again).hitPoints.temporary).toBe(again.hitPoints.temporary);
         expect(endTimedEffectsOnRest(after).hitPoints.temporary).toBe(0);
     });
 

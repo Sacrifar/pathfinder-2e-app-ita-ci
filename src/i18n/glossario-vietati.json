@@ -17,8 +17,20 @@
     {
       "id": "velocita-tipi-maiuscola",
       "pattern": "\\bvelocità (?:di (?:volo|nuoto|scalata|scavo|terra)|terrestre|sul terreno|a terra)",
-      "correct": "Velocità di volo / nuoto / scalata / scavo, Velocità terrestre",
+      "correct": "Velocità di volo / nuoto / scalata / scavo, Velocità sul terreno",
       "motivo": "Speed, la statistica del gioco, ha la maiuscola anche nel testo corrente: «Velocità di volo», «Velocità sul terreno» (glossario, Tipi di Velocità); restano minuscole la velocità di viaggio e la parola comune."
+    },
+    {
+      "id": "velocita-sul-terreno",
+      "pattern": "\\bVelocità (?:terrestr[ei]|di [Tt]erra(?![a-zà-ù])|a [Tt]erra(?![a-zà-ù])|sulla terraferma)",
+      "correct": "Velocità sul terreno",
+      "motivo": "Land Speed ha una forma sola (glossario, Land Speed; lotto compagni-testi 2026-12-12)."
+    },
+    {
+      "id": "se-stesso-accento",
+      "pattern": "\\b[Ss]e [Ss]tess[oa](?![a-zà-ù])|(?<!\\b[Cc]ome )\\b[Ss]e [Ss]tess[ie](?![a-zà-ù])(?! (?:\\S+ )?(?:(?!quando)[A-Za-z]+[ae]ndo\\b|per colpire))",
+      "correct": "sé stesso / sé stessa / sé stessi / sé stesse",
+      "motivo": "Il pronome riflessivo ha l'accento (glossario, Sé stesso; lotto compagni-testi 2026-12-12). Il verbo resta senza: «come se stessi usando», «se stessi costruendo»."
     },
     {
       "id": "empio-non-profano",

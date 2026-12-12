@@ -16,6 +16,7 @@ import type { AnimalCompanionTemplate, PetAttackTemplate } from '../data/pets';
 import type { EidolonTemplate } from '../data/eidolonTemplates';
 import { safeSetItem } from './safeStorage';
 import { DAMAGE_TYPES, WEAPON_BASE_DAMAGE_SLUGS } from '../data/damageTypes';
+import { TRAIT_IT, traitNameIt } from './traitLabel';
 
 export const CUSTOM_PETS_STORAGE_KEY = 'pf2e-custom-pets';
 export const CUSTOM_PET_KINDS: CustomPetKind[] = ['animalCompanions', 'familiars', 'eidolons', 'others'];
@@ -358,6 +359,22 @@ const SIZE_ORDER: CustomPetSize[] = ['tiny', 'small', 'medium', 'large', 'huge']
 const slugOf = (id: string) => id.replace(CUSTOM_PET_PREFIX, '');
 const csv = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
 
+/**
+ * Traits typed by hand → the trait slugs the cards translate (typed in English or Italian, any case);
+ * a word that is not a known trait stays as typed.
+ */
+function cardTraitsOf(typed: string[]): string[] {
+    return [...new Set(typed.map(text => {
+        const lower = text.toLowerCase();
+        if (traitNameIt(lower)) return lower;
+        return Object.keys(TRAIT_IT).find(slug => TRAIT_IT[slug].toLowerCase() === lower) ?? text;
+    }))];
+}
+
+/** Traits the familiar card shows: those of the Custom Pack familiar it was created from */
+export const getCustomFamiliarTraits = (customFamiliarId: string | undefined): string[] =>
+    cardTraitsOf(getCustomFamiliarById(customFamiliarId)?.traits ?? []);
+
 /** Ability text -> the PetAbility shape of the pet panels (`kind` tells the sheet what it is) */
 export function customAbilityToPetAbility(a: CustomPetAbilityText, id: string, kind?: PetAbility['kind'], minLevel?: number): PetAbility {
     return {
@@ -407,6 +424,7 @@ export function customAnimalCompanionToTemplate(def: CustomAnimalCompanion): Ani
         skill: def.skill,
         attacks: attackTemplates(def.attacks),
         specialAbilities: companionAbilities(slug, def, def.support, def.advanced),
+        cardTraits: cardTraitsOf(def.traits),
         custom: true,
     };
 }
@@ -425,6 +443,7 @@ export function customOtherToTemplate(def: CustomOtherCompanion): AnimalCompanio
         skill: 'survival',
         attacks: attackTemplates(def.attacks),
         specialAbilities: companionAbilities(slug, def),
+        cardTraits: cardTraitsOf(def.traits),
         custom: true,
         minLevel: def.minLevel,
         fixedRanks: {
@@ -460,6 +479,7 @@ export function customEidolonToTemplate(def: CustomEidolon): EidolonTemplate {
         senses: csv(def.senses),
         attacks: attackTemplates(def.attacks),
         abilities,
+        cardTraits: cardTraitsOf(def.traits),
         custom: true,
     };
 }

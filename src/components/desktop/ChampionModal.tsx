@@ -569,11 +569,16 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
                                         <div className="blessing-enhancements">
                                             <h5>{t('champion.enhancements')}:</h5>
                                             {enhancements.map(enhancement => (
-                                                <div key={enhancement.featId} className="enhancement-item">
-                                                    <span className="enhancement-name">
-                                                        {language === 'it' ? enhancement.nameIt : enhancement.name}
-                                                    </span>
-                                                    <span className="enhancement-level">{t('champion.lv')} {enhancement.level}</span>
+                                                <div key={enhancement.featId}>
+                                                    <div className="enhancement-item">
+                                                        <span className="enhancement-name">
+                                                            {language === 'it' ? enhancement.nameIt : enhancement.name}
+                                                        </span>
+                                                        <span className="enhancement-level">{t('champion.lv')} {enhancement.level}</span>
+                                                    </div>
+                                                    <p className="blessing-description">
+                                                        {language === 'it' ? enhancement.descriptionIt : enhancement.description}
+                                                    </p>
                                                 </div>
                                             ))}
                                         </div>

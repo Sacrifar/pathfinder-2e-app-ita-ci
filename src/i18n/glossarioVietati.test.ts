@@ -473,11 +473,34 @@ describe('glossario: termini vietati (funzione)', () => {
         for (const vecchio of ['una velocità di volo di 9 m', 'velocità di nuoto', 'velocità di scalata', 'velocità di scavo', 'la tua velocità terrestre', 'pari alla velocità sul terreno', 'la sua velocità a terra']) {
             expect(rules(vecchio), vecchio).toEqual(['velocita-tipi-maiuscola']);
         }
-        expect(rules('Velocità di volo, Velocità terrestre; la velocità di viaggio; a metà velocità; uno scatto di velocità')).toEqual([]);
+        expect(rules('Velocità di volo, Velocità sul terreno; la velocità di viaggio; a metà velocità; uno scatto di velocità')).toEqual([]);
+        // Land Speed ha una forma sola (lotto compagni-testi)
+        for (const vecchio of ['la tua Velocità terrestre', 'le Velocità terrestri', 'Velocità di terra', 'Velocità di Terra', 'Velocità a terra 4,5 m', 'la Velocità sulla terraferma']) {
+            expect(rules(vecchio), vecchio).toEqual(['velocita-sul-terreno']);
+        }
+        expect(rules('Corre a gran velocità sulla terraferma.')).toEqual([]);
         for (const vecchio of ['i daimon organizzano', 'una forma di daimonion Grande', 'scegli lacridaimon', 'un Leucodaimon', 'due daimoni']) {
             expect(rules(vecchio), vecchio).toEqual(['daemon-non-daimon']);
         }
         expect(rules('i daemon organizzano; lacridaemon; Patto Daimonico; Energie daimoniche; aura daimonica; spiriti daimonici')).toEqual([]);
+    });
+
+    it('il riflessivo si scrive «sé stesso», senza toccare il verbo «come se stessi usando» (lotto compagni-testi)', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['protegge se stesso', 'Donare Se Stessi', 'una parte di se stessa', 'mettere in pericolo se stesse e la loro prole', 'curano solo se stessi.']) {
+            expect(rules(vecchio), vecchio).toEqual(['se-stesso-accento']);
+        }
+        for (const giusto of [
+            'sé stesso, sé stessa, sé stessi e sé stesse',
+            'come se stesse usando l’azione Impersonare',
+            'come se stesse sempre usando un incantesimo',
+            'Determina il dado come se stessi attaccando con l’arma',
+            'Per esempio, se stessi costruendo una mazzastella',
+            'quindi, se stessi lanciando questo rituale',
+            'mentre se stessi per colpire un bersaglio',
+        ]) {
+            expect(rules(giusto), giusto).toEqual([]);
+        }
     });
 
     it('le parole italiane corrette non scattano (Necromante, necromanzia, grado di competenza/successo)', () => {

@@ -128,14 +128,15 @@ const UP_TO_A_MINUTE = /^(([1-9]|10) rounds?|1 minutes?)$/;
 const MAY_OUTLAST_A_MINUTE: readonly string[] = ['Albatross Curse (Failure)', 'Dragon Wings', 'Eye of the Arclords', 'Musical Accompaniment'];
 
 /**
- * Over with the encounter: its duration says so or is 1 minute at most (a fight that is over is taken to have used it up, rounds left
- * or not), or it is a stance's effect on allies.
+ * Over with the encounter: its duration says so, or it is a stance's effect on allies, or it is 1 minute at most and has been on
+ * during a turn of yours (`seenTurn`): the fight is then taken to have used it up, rounds left or not. One that no turn has seen was
+ * lit to prepare the next fight and stays.
  */
-function endsWithEncounter(effectId: string): boolean {
+function endsWithEncounter(effectId: string, seenTurn: boolean | undefined): boolean {
     const def = getEffectById(effectId);
     if (!def || MAY_OUTLAST_A_MINUTE.includes(def.name)) return false;
     const duration = def.duration ?? '';
-    return / encounter$/.test(duration) || UP_TO_A_MINUTE.test(duration) || STANCE_ALLY_EFFECTS.includes(def.name);
+    return / encounter$/.test(duration) || STANCE_ALLY_EFFECTS.includes(def.name) || (!!seenTurn && UP_TO_A_MINUTE.test(duration));
 }
 
 /**
@@ -147,12 +148,12 @@ export function endEncounterEffects(character: Character): Character {
         const entry = getAllyBuffEntry(o.key);
         if (!entry) return false;
         // The rounds of the catalog are the written duration, the only one an offer with rules written by hand has (Benediction)
-        if (entry.rounds !== undefined && entry.rounds <= ROUNDS_PER_MINUTE) return true;
-        return entry.source.type === 'library' && endsWithEncounter(entry.source.effectId);
+        if (o.seenTurn && entry.rounds !== undefined && entry.rounds <= ROUNDS_PER_MINUTE) return true;
+        return entry.source.type === 'library' && endsWithEncounter(entry.source.effectId, o.seenTurn);
     });
     const withdrawn = offered.reduce((current, o) => removeManualAllyOffer(current, o.key), character);
     const effects = withdrawn.activeEffects ?? [];
-    const kept = effects.filter(e => e.fromAlly || !endsWithEncounter(e.effectId));
+    const kept = effects.filter(e => e.fromAlly || !endsWithEncounter(e.effectId, e.seenTurn));
     return kept.length === effects.length ? withdrawn : { ...withdrawn, activeEffects: dropOrphanedParts(effects, kept) };
 }
 

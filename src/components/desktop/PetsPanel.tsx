@@ -40,6 +40,7 @@ import { chooseIncredibleAdvancement, healCompanion, updateClassCompanion } from
 import { classCompanionPets, markCompanionsSeparate } from '../../utils/classCompanionPets';
 import { getFamiliarAbilityLimit, getFixedFamiliarAbilities } from '../../utils/runesmithFamiliar';
 import { FamiliarSheetLines, FamiliarUnrecognized } from './pets/FamiliarSheetLines';
+import { getCustomFamiliarTraits } from '../../utils/customPets';
 import { familiarSkillLabel } from './pets/familiarLabels';
 import { canToggleAbility } from '../../utils/leshyFamiliar';
 
@@ -693,6 +694,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             color: 'var(--text-secondary, #888)',
                             lineHeight: '1.5',
                         }}>
+                            {(() => {
+                                // Traits typed for a Custom Pack familiar (the others have none to show)
+                                const traits = getCustomFamiliarTraits((pet.data as FamiliarData).customFamiliarId);
+                                return traits.length > 0 && <div>{t('ui.traits')}: {traits.map(trait => localizeTrait(trait, language, t)).join(', ')}</div>;
+                            })()}
                             <div><Icon name="target" /> {t('pets.perception') || 'Perception'}: {familiarStats.perception}</div>
                             <div><Icon name="shield" /> {t('pets.ac') || 'AC'}: {familiarStats.ac}</div>
                             <div className="familiar-hp">

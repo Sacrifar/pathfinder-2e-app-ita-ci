@@ -1,18 +1,19 @@
 /**
- * Library effects whose duration is the encounter, or at most 1 minute (10 rounds), and the stances' effects on allies, which have no
- * duration in the data, end when the encounter does, with their temporary HP. Received ones follow the ally; the others stay.
+ * Library effects whose duration is the encounter, and the stances' effects on allies, which have no duration in the data, end when the
+ * encounter does, with their temporary HP. Those of at most 1 minute (10 rounds) do too once a turn of yours has gone by with them on:
+ * lit while preparing the next fight, they stay. Received ones follow the ally; the others stay.
  */
 import { describe, expect, it } from 'vitest';
 import { ancestries, classes } from '../data';
 import { ALLY_BUFF_CATALOG } from '../data/allyBuffCatalog';
 import { getEffectById, getEffectByName, getEffectLibrary, type EffectDef } from '../data/effectLibrary';
-import { createEmptyCharacter, type Character } from '../types/character';
+import { createEmptyCharacter, migrateCharacter, type Character } from '../types/character';
 import { addManualAllyOffer } from './allyOffers';
 import { recalculateCharacter } from './characterRecalculator';
 import { activateLibraryEffect } from './compositionDuration';
 import { createActiveEffect, defaultEffectChoices, defaultEffectRank } from './effectInstances';
 import { claimTempHp } from './tempHpFromEffect';
-import { applyCombatResetEffects, applyEncounterEndEffects, applyTurnStartEffects } from './turnEffects';
+import { applyCombatResetEffects, applyEncounterEndEffects, applyTurnStartEffects, tickTurnEffects } from './turnEffects';
 
 const hero = (): Character => recalculateCharacter({
     ...createEmptyCharacter(), id: 'pg', level: 8,
@@ -67,7 +68,8 @@ describe('fine dello scontro: gli effetti «encounter» della libreria', () => {
 
 describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
     const rounds = (c: Character, value: number): Character => ({ ...c, activeEffects: c.activeEffects!.map(e => ({ ...e, roundsRemaining: value })) });
-    const reset = (c: Character) => [applyCombatResetEffects(c), applyEncounterEndEffects(c)];
+    /** Un tuo turno è passato con quello che è acceso, poi lo scontro finisce */
+    const reset = (c: Character) => [applyCombatResetEffects(tickTurnEffects(c)), applyEncounterEndEffects(tickTurnEffects(c))];
 
     it('Bless (1 minuto) finisce anche con round rimasti; una carta da 10 minuti o da 1 ora resta, anche con pochi round', () => {
         const bless = rounds(on(getEffectByName('Bless')!), 7);
@@ -91,7 +93,7 @@ describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
         expect(brief.length).toBeGreaterThan(200);
         const left = brief.filter(def => {
             const card = createActiveEffect(def, `card-${def.id}`, { rank: defaultEffectRank(def), choices: defaultEffectChoices(def) });
-            return cards(applyCombatResetEffects({ ...createEmptyCharacter(), activeEffects: [card] })) === 1;
+            return cards(applyCombatResetEffects(tickTurnEffects({ ...createEmptyCharacter(), activeEffects: [card] }))) === 1;
         });
         // Albatross Curse: «Critical Failure As failure, but the duration is 1 hour»; Dragon Wings e Musical Accompaniment: 10 minuti a
         // un grado più alto; Eye of the Arclords: «2 minutes if you're a master in Arcana, or 5 minutes if you're legendary»
@@ -125,5 +127,44 @@ describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
         const lit = on(getEffectByName('Call to Arms')!);
         expect(lit.hitPoints.temporary).toBeGreaterThan(0);
         for (const after of reset(lit)) expect(after.hitPoints.temporary).toBe(0);
+    });
+});
+
+describe('fine dello scontro: ciò che è acceso per prepararsi resta', () => {
+    const keys = (c: Character) => ({ cards: (c.activeEffects ?? []).map(e => e.effectId), offers: (c.manualAllyOffers ?? []).map(o => o.key) });
+    const id = (name: string) => getEffectByName(name)!.id;
+    const resets = [applyCombatResetEffects, applyEncounterEndEffects];
+    /** Benedire (10 round), Stoke the Heart (sostenuta, senza contatore), Benedizione (offerta con la sua carta) e un'offerta senza carta */
+    const prepared = (): Character => {
+        const lit = addManualAllyOffer(on(getEffectByName('Stoke the Heart')!, on(getEffectByName('Bless')!)), { key: 'spell:benediction' });
+        return { ...lit, manualAllyOffers: [...lit.manualAllyOffers!, { key: 'spell:protection', rounds: 10 }] };
+    };
+
+    it('nessun tuo turno passato: lo scontro non le chiude', () => {
+        const start = prepared();
+        expect(cards(start)).toBe(3);
+        for (const end of resets) expect(keys(end(start))).toEqual(keys(start));
+    });
+
+    it.each([['inizio', applyTurnStartEffects], ['fine', tickTurnEffects]] as const)('visto un %s del tuo turno: lo scontro le chiude', (_when, turn) => {
+        for (const end of resets) expect(keys(end(turn(prepared())))).toEqual({ cards: [], offers: [] });
+    });
+
+    it('accesa dopo il tuo ultimo turno: resta, mentre se ne va quella di prima', () => {
+        const later = on(getEffectByName('Heroism')!, on(getEffectByName('Protection')!, tickTurnEffects(on(getEffectByName('Bless')!))));
+        for (const end of resets) expect(keys(end(later)).cards).toEqual([id('Protection'), id('Heroism')]);
+    });
+
+    it('il segno resta dopo aver salvato e ricaricato la scheda', () => {
+        const stored = migrateCharacter(JSON.parse(JSON.stringify(tickTurnEffects(prepared()))));
+        for (const end of resets) expect(keys(end(stored))).toEqual({ cards: [], offers: [] });
+    });
+
+    it('le carte ricevute non si segnano, e senza niente di nuovo il turno rende la stessa scheda', () => {
+        const lit = on(getEffectByName('Bless')!);
+        const received = { ...lit, activeEffects: lit.activeEffects!.map(e => ({ ...e, fromAlly: { uid: 'u', name: 'Ally', key: 'k' } })) };
+        expect(tickTurnEffects(received)).toBe(received);
+        const seen = tickTurnEffects(on(getEffectByName('Stoke the Heart')!));
+        expect(tickTurnEffects(seen)).toBe(seen);
     });
 });

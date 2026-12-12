@@ -114,7 +114,7 @@ export async function trainSkills(page,names){
 export async function tabs(page){ return page.locator('.character-tab').allInnerTexts(); }
 export async function addCompanion(page,type,name='Test'){
   await tab(page,'Compagni');
-  await page.getByText('+ Aggiungi famiglio').click(); await page.waitForTimeout(700);
+  await page.getByText('+ Aggiungi famiglio o compagno').click(); await page.waitForTimeout(700);
   await page.getByText('Compagno animale',{exact:true}).click(); await page.waitForTimeout(1000);
   await page.getByPlaceholder(/nome|Nome/).first().fill(name).catch(()=>{});
   await page.getByText(type,{exact:true}).first().click(); await page.waitForTimeout(500);

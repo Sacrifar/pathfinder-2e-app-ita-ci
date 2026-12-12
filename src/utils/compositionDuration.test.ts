@@ -108,7 +108,9 @@ describe('Inno Coraggioso acceso dalla libreria', () => {
     it('combattimento finito: cade il proprio, anche prolungato (meno di 1 minuto); restano quelli ricevuti', () => {
         const own = activateLibraryEffect(lingeringBard(), effect(ANTHEM, 'own'));
         expect(applyCombatResetEffects(own).activeEffects).toEqual([]);
-        expect(applyCombatResetEffects(setActiveEffectRounds(own, 'own', 3)).activeEffects).toEqual([]);
+        const prolonged = setActiveEffectRounds(own, 'own', 3);
+        expect(rounds(applyCombatResetEffects(prolonged))).toEqual([3]);
+        expect(applyCombatResetEffects(tickTurnEffects(prolonged)).activeEffects).toEqual([]);
         const received = { ...bard(), activeEffects: [{ id: 'r', effectId: ANTHEM, roundsRemaining: 1, fromAlly: { uid: 'u', name: 'M', key: 'composition:courageous-anthem' } }] } as Character;
         expect(applyCombatResetEffects(received).activeEffects).toEqual(received.activeEffects);
     });
@@ -362,7 +364,9 @@ describe('composizione offerta agli alleati e carta propria: una cosa sola', () 
         const one = applyCombatResetEffects(offer(bard()));
         expect([one.activeEffects, one.manualAllyOffers ?? []]).toEqual([[], []]);
         const three = migrateCharacter(JSON.parse(JSON.stringify(offer(lingeringBard(), KEY, 3))));
-        const cleared = applyCombatResetEffects(three);
+        // Senza un tuo turno restano tutte e due; vista una fine turno, cadono insieme
+        expect(card(applyCombatResetEffects(three))?.roundsRemaining).toBe(3);
+        const cleared = applyCombatResetEffects(tickTurnEffects(three));
         expect([cleared.activeEffects, cleared.manualAllyOffers ?? []]).toEqual([[], []]);
         expect(offerRounds(startTurn(three))).toEqual([2]);
         expect(card(startTurn(three))?.roundsRemaining).toBe(2);

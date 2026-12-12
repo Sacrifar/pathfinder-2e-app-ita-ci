@@ -167,7 +167,9 @@ describe('come calano', () => {
 
     it('azzerata l\'iniziativa: cadono quelli di un round, di fine turno e di 1 minuto, restano quelli da 10 minuti', () => {
         const c = light(light(light(light(sheet(), 'Shield', 'a'), 'Physical Boost', 'b'), 'Bless', 'c'), 'Heroism', 'd');
-        expect(applyCombatResetEffects(c).activeEffects?.map(e => e.id)).toEqual(['d']);
+        // Senza un tuo turno Benedire (10 round) resta; vista una fine turno, se ne va
+        expect(applyCombatResetEffects(c).activeEffects?.map(e => e.id)).toEqual(['c', 'd']);
+        expect(applyCombatResetEffects(tickTurnEffects(c)).activeEffects?.map(e => e.id)).toEqual(['d']);
     });
 
     it('il contatore resta dopo salvataggio e ricarica; il GM e le offerte (`activateEffect`) non lo mettono', () => {

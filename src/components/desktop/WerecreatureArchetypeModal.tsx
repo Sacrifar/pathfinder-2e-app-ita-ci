@@ -7,7 +7,7 @@ import { PlanChoiceSummary } from './PlanChoiceSummary';
 
 import React, { useState, useMemo } from 'react';
 import { Icon } from '../common/Icon';
-import { useLanguage, useLocalizedFeatName, useLocalizedName, capitalizeFirst, useLocalizedDescription } from '../../hooks/useLanguage';
+import { useLanguage, useLocalizedFeatName, useLocalizedName, useLocalizedDescription } from '../../hooks/useLanguage';
 import { formatDistance } from '../../utils/formatDistance';
 import '../../styles/werecreature-archetype-modal.css';
 import { DetailModal } from './DetailModal';

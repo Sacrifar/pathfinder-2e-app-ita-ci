@@ -17,6 +17,7 @@ import {
 import { computeFamiliarEffects, type FamiliarSense } from './familiarEffects';
 import { familiarChoiceLabel, familiarImmunityLabel, familiarResistanceLabel, familiarSkillLabel } from '../components/desktop/pets/familiarLabels';
 import { getFixedFamiliarAbilities } from './runesmithFamiliar';
+import { getCustomFamiliarTraits } from './customPets';
 import { calculateConstructStats, getConstructRune } from './inventorConstruct';
 import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructResistanceText, constructRuneSituationText, constructSkillName } from './inventorConstructLabels';
 import { CONSTRUCT_MODIFICATION_LIST } from '../data/inventorConstructMods';
@@ -244,6 +245,7 @@ function eidolonCard(ctx: Context, pet: Pet): PrintCompanion | null {
         stats: petStatRows(ctx, stats, false),
         lines: [
             ...line('sharedHp', '', t('pets.eidolon.sharesHP')),
+            ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => localizeTrait(trait, language, t)).join(', ')),
             ...line('speed', t('pets.speed'), speedText(ctx, stats.speed)),
             ...line('reach', t('eidolon.reach'), stats.reach !== undefined ? formatDistance(stats.reach, language) : ''),
             ...line('senses', t('eidolon.senses'), (stats.senses ?? []).map(s => formatEidolonSense(s, t, language)).join(', ')),
@@ -290,6 +292,7 @@ function familiarCard(ctx: Context, pet: Pet): PrintCompanion | null {
             fortitude: stats.saves.fortitude, reflex: stats.saves.reflex, will: stats.saves.will,
         }),
         lines: [
+            ...line('traits', t('ui.traits'), getCustomFamiliarTraits(data.customFamiliarId).map(trait => localizeTrait(trait, language, t)).join(', ')),
             ...line('speed', t('pets.speed'), speeds.join(', ')),
             // Low-light vision is always there (Player Core p. 259)
             ...line('senses', t('pets.familiar.senses'), [t('pets.familiar.sense.lowLight'), ...effects.senses.map(sense)].join(', ')),

@@ -217,7 +217,7 @@ describe('in italiano le distanze sono in metri', () => {
 
         it('a schermo: l\'Eidolon elementale d\'acqua ha le Velocità in metri', () => {
             const text = visible(getClassFeatureDescriptionIt('Elemental Eidolon') ?? '');
-            expect(text).toContain('Velocità di terra del tuo eidolon è ridotta a 4,5 m');
+            expect(text).toContain('Velocità sul terreno del tuo eidolon è ridotta a 4,5 m');
             expect(text).toContain('Velocità di nuoto di 7,5 m');
         });
     });

@@ -3435,7 +3435,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Fire Lung': { nameIt: 'Polmoni di Fuoco', descriptionIt: 'Le tue origini leggendarie ti permettono di respirare in ambienti che soffoccherebbero gli altri. Puoi trattenere il respiro due volte più a lungo in fumo, nebbia o altri gas soffocanti.' },
     'Leshy Familiar': { nameIt: 'Famiglio Leshy', descriptionIt: 'Hai creato un piccolo e leale essenza che assume la forma di un famiglio leshy. Questo famiglio leale ti serve e può aiutarti.' },
     'Plant Empathy': { nameIt: 'Empatia Vegetale', descriptionIt: 'La tua connessione con il regno vegetale ti permette di comunicare con piante e funghi. Ottieni un bonus di circostanza +1 ai tiri di Natura per identificare piante e funghi.' },
-    'Shore Step': { nameIt: 'Passo del Lido', descriptionIt: 'Puoi camminare sull\'acqua come se fosse terra solida. Puoi attraversare acqua profonda fino alla tua Velocità di terra.' },
+    'Shore Step': { nameIt: 'Passo del Lido', descriptionIt: 'Puoi camminare sull\'acqua come se fosse terra solida. Puoi attraversare acqua profonda fino alla tua Velocità sul terreno.' },
     'Steadying Stone': { nameIt: 'Pietra Stabilizzatrice', descriptionIt: 'La tua connessione con la terra ti protegge dai poteri elementali. Guadagni resistenza ai danni da terra del tuo livello.' },
     'Storm Born': { nameIt: 'Nato dalla Tempesta', descriptionIt: 'Sei a tuo agio out negli elementi, godendo del potere della natura scatenata. Non subisci penalità circostanziali ai tiri per incantesimi a distanza o Percezione causati dal meteo.' },
     'Untamed Form': { nameIt: 'Forma Selvaggia', descriptionIt: 'Sei uno con la natura selvaggia, cambiando e adattandoti per affrontare qualsiasi sfida. Ottieni l\'incantesimo focale Forma Selvaggia che ti permette di trasformarti in una varietà di forme.' },
@@ -3729,7 +3729,7 @@ export const thaumaturgeFeatTranslations: Record<string, { nameIt: string; descr
     'Trespass Teleportation': { nameIt: 'Intrusione Teletrasporto', descriptionIt: 'Teletrasportati verso i nemici che si teletrasportano vicino a te.' },
 
     // Level 16 Feats
-    "Implement's Flight": { nameIt: 'Volo dell\'Implemento', descriptionIt: 'Mentre impugni un implemento taumaturgo, guadagni Velocità di Volo pari alla tua Velocità di Terra.' },
+    "Implement's Flight": { nameIt: 'Volo dell\'Implemento', descriptionIt: 'Mentre impugni un implemento taumaturgo, guadagni Velocità di Volo pari alla tua Velocità sul terreno.' },
     'Seven-Part Link': { nameIt: 'Legame in Sette Parti', descriptionIt: 'Usa i tuoi implementi per estendere la portata delle tue abilità a 18 m.' },
     'Sever Magic': { nameIt: 'Recidere Magia', descriptionIt: 'Controbilancia incantesimi con un tiro per colpire riuscito.' },
 

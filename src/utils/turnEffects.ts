@@ -285,6 +285,27 @@ export function _resetTurnMarksForTests(): void {
 }
 
 /**
+ * A turn of yours has gone by with these on (own cards, offers to the allies, temporary HP): only then does the end of the encounter
+ * close what lasts 1 minute at most (`endEncounterEffects`, `expireTimedTempHp`). Same object when everything is already marked.
+ */
+function markSeenTurn(character: Character): Character {
+    const effects = character.activeEffects ?? [];
+    const offers = character.manualAllyOffers ?? [];
+    const share = character.tempHpFromEffect;
+    const unseen = (e: ActiveEffect) => !e.fromAlly && !e.seenTurn;
+    const cards = effects.some(unseen);
+    const offered = offers.some(o => !o.seenTurn);
+    const pool = !!share && !share.seenTurn;
+    if (!cards && !offered && !pool) return character;
+    return {
+        ...character,
+        ...(cards ? { activeEffects: effects.map(e => unseen(e) ? { ...e, seenTurn: true } : e) } : {}),
+        ...(offered ? { manualAllyOffers: offers.map(o => o.seenTurn ? o : { ...o, seenTurn: true }) } : {}),
+        ...(pool ? { tempHpFromEffect: { ...share, seenTurn: true } } : {}),
+    };
+}
+
+/**
  * Start-of-turn effects. Durations in rounds lose one round here (Player Core, «Durations»: «the number of rounds remaining
  * decreases by 1 at the start of each of the spellcaster's turns»): a 1-round offer or buff covers the enemies' turns and ends now.
  * Magus Inexorable Iron: in Arcane Cascade with a melee weapon wielded in two hands (1H/2H toggle of
@@ -295,7 +316,7 @@ export function applyTurnStartEffects(character: Character): Character {
     // Guardian Ever Ready: the initiative reaction only lasts until the first turn starts
     const afterEverReady = hasGuardiansTechniques(character) && !character.guardianEverReadyUsed ? setEverReadyUsed(character, true) : character;
     const afterRounds = [
-        tickManualAllyOffers, tickActiveEffects, tickBuffsAtTurnStart,
+        markSeenTurn, tickManualAllyOffers, tickActiveEffects, tickBuffsAtTurnStart,
         // Before tickRage: the wait a Rage leaves when it ends now starts counting from the next turn
         tickRageWaitAtTurnStart, tickRage,
         tickWildShape, tickBattleForm, tickUnleashPsyche, countSummonRounds,
@@ -316,8 +337,8 @@ export function applyTurnStartEffects(character: Character): Character {
 /**
  * Combat reset: Guardian Ever Ready comes back for the next combat, the wait for the Rage's temporary HP is over (rounds are
  * counted only in initiative), the Unleashed Psyche and its recovery are over, and what has a single round left ends (offers to
- * allies, buffs, library effects, Rage, forms, summons), what lasted for the encounter, and the library effects and offers of
- * 1 minute at most. Same object when nothing applies.
+ * allies, buffs, library effects, Rage, forms, summons), what lasted for the encounter, and, once a turn of yours has gone by with
+ * them on (`markSeenTurn`), the library effects, offers and temporary HP of 1 minute at most. Same object when nothing applies.
  */
 export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
@@ -348,6 +369,7 @@ export function endUntilTurnStartToggles(character: Character): Character {
 /** End-of-turn effects. Returns the same object when nothing ticks, so callers can skip saving. */
 export function tickTurnEffects(character: Character): Character {
     return [
+        markSeenTurn,
         tickItemToggles,
         tickConditions,
         tickBuffsAtTurnEnd,

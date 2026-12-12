@@ -246,6 +246,8 @@ unconscious = Privo di Sensi, fatigued = Affaticato, fascinated = Affascinato, c
 - **Swim Speed = «Velocità di nuoto»**, mai «di nuotare».
 - **Tipi di Velocità**: sempre i nomi volo, nuoto, scalata, scavo (righe delle creature, forme di battaglia, pacchetti, finestre di classe), mai i verbi delle azioni («volare 12 m»). Le azioni restano Volare, Nuotare, Scalare, Scavare.
 - **Maiuscola di «Velocità»**: la statistica del gioco (Speed) ha la maiuscola anche nel testo corrente («Velocità di volo», «la tua Velocità», «a piena Velocità»). Restano minuscole la velocità di viaggio, l'andatura dell'esplorazione («a metà velocità»), la velocità di oggetti e cadute («a una velocità di 18 m per round») e la parola comune («uno scatto di velocità»). La regola automatica `velocita-tipi-maiuscola` copre i tipi.
+- **Land Speed = «Velocità sul terreno»** (lotto compagni-testi 2026-12-12, la forma più usata), mai «terrestre», «di terra», «a terra» o «sulla terraferma»; regola automatica `velocita-sul-terreno`.
+- **Riflessivo «sé stesso/a/i/e»**, con l'accento (lotto compagni-testi 2026-12-12, la forma più usata), mai «se stesso»; resta senza accento solo il verbo («come se stessi usando», «come se stesse Attivando»). Regola automatica `se-stesso-accento`.
 - **Daemon**: la creatura è «daemon», come l'etichetta del tratto, mai «daimon» (restano «daimonico/a» nei nomi approvati).
 - **Reposition = «Riposizionare»** (transitivo: «Riposizionare quel bersaglio»); «riposizionarsi» solo quando la creatura sposta sé stessa.
 - Guarigione nei tiri dei testi: «recupera 10d6 Punti Ferita»; senza i Punti Ferita dopo, «10d6 di guarigione».

@@ -137,7 +137,7 @@ const EFFECT_SUFFIX_IT: Record<string, string> = {
     Ally: 'Alleato',
     Target: 'Bersaglio',
     Targets: 'Bersagli',
-    Self: 'Se stessi',
+    Self: 'Sé stessi',
     Aura: 'Aura',
     // Gradi di successo (GLOSSARIO-IT) e qualificatori delle varianti degli effetti (L-E5b-2 ritocchi)
     'Critical Success': 'Successo critico',

@@ -211,7 +211,7 @@ export const iconCatalog = {
   "ghost": { label: "Spirito / eidolon", group: "creatures", symbols: ["👻"] },
   "humanoid": { label: "Forma umanoide", group: "creatures", symbols: ["🧑"] },
   "hybrid": { label: "Forma ibrida", group: "creatures", symbols: ["🐺"] },
-  "run": { label: "Velocità terrestre", group: "creatures", symbols: ["🏃"] },
+  "run": { label: "Velocità sul terreno", group: "creatures", symbols: ["🏃"] },
   "walk": { label: "Camminare", group: "creatures", symbols: ["🚶"] },
   "swim": { label: "Nuoto", group: "creatures", symbols: ["🏊"] },
   "climb": { label: "Scalare", group: "creatures", symbols: ["🧗"] },

@@ -173,7 +173,7 @@ describe('tick dei round delle offerte', () => {
 
     it('rounds: 3 -> cala all\'inizio di ogni turno di chi offre, mai alla fine, e a 0 sparisce', () => {
         let c = addManualAllyOffer(build([]), { key: 'spell:bless', rounds: 3 });
-        expect(tickTurnEffects(c)).toBe(c);
+        expect(tickTurnEffects(c).manualAllyOffers?.map(o => o.rounds)).toEqual([3]);
         c = applyTurnStartEffects(c);
         expect(getAllyOffers(c)[0].rounds).toBe(2);
         c = applyTurnStartEffects(c);
@@ -187,15 +187,15 @@ describe('tick dei round delle offerte', () => {
         let c = addManualAllyOffer(build([]), { key: 'composition:courageous-anthem' });
         c = addManualAllyOffer(c, { key: 'spell:bless' });
         c = addManualAllyOffer(c, { key: 'ability:cavalier:cavaliers-banner' });
-        expect(applyCombatResetEffects(c).manualAllyOffers?.map(o => o.key)).toEqual(['ability:cavalier:cavaliers-banner']);
+        expect(applyCombatResetEffects(tickTurnEffects(c)).manualAllyOffers?.map(o => o.key)).toEqual(['ability:cavalier:cavaliers-banner']);
     });
 
     it('ogni voce del catalogo con una durata dura quanto dice: N inizi turno di chi offre', () => {
         for (const entry of ALLY_BUFF_CATALOG.filter(e => e.rounds !== undefined)) {
             let c = { ...build([]), manualAllyOffers: [{ key: entry.key, rounds: entry.rounds }] } as Character;
-            expect(tickTurnEffects(c), entry.key).toBe(c);
+            expect(tickTurnEffects(c).manualAllyOffers, entry.key).toEqual([{ key: entry.key, rounds: entry.rounds, seenTurn: true }]);
             for (let turn = 1; turn < entry.rounds!; turn++) c = applyTurnStartEffects(c);
-            expect(c.manualAllyOffers, entry.key).toEqual([{ key: entry.key, rounds: 1 }]);
+            expect(c.manualAllyOffers?.map(o => ({ key: o.key, rounds: o.rounds })), entry.key).toEqual([{ key: entry.key, rounds: 1 }]);
             expect(applyTurnStartEffects(c).manualAllyOffers, entry.key).toBeUndefined();
         }
     });
@@ -203,7 +203,7 @@ describe('tick dei round delle offerte', () => {
     it('le offerte senza rounds restano; nessuna offerta -> stesso oggetto', () => {
         const c = addManualAllyOffer(build([]), { key: 'ability:cavalier:cavaliers-banner' });
         expect(tickManualAllyOffers(c)).toBe(c);
-        expect(tickTurnEffects(c).manualAllyOffers).toEqual(c.manualAllyOffers);
+        expect(tickTurnEffects(c).manualAllyOffers).toEqual(c.manualAllyOffers!.map(o => ({ ...o, seenTurn: true })));
         const empty = build([]);
         expect(tickManualAllyOffers(empty)).toBe(empty);
     });

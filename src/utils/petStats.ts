@@ -115,7 +115,7 @@ export interface PetCombatStats extends PetCombat {
     };
     attributes: Partial<EidolonAttributes>;
     abilities: PetAbility[];  // Companion senses, support benefit, maneuver, specializations; eidolon abilities
-    /** Traits the card shows: of the type (unicorn, drake…), of the auspice and mascot specializations, of Immortal Ruin */
+    /** Traits the card shows: of the type (unicorn, drake…, or those typed for a Custom Pack companion or eidolon), of the auspice and mascot specializations, of Immortal Ruin */
     addedTraits?: string[];
     /** Animal companions: weaknesses of the card (auspice mount: 5 to unholy or holy) */
     weaknesses?: { type: string; value: number }[];
@@ -176,6 +176,7 @@ export function calculateEidolonStats(
 
     return {
         ...computeEidolonCombat(template, eidolonLevel, boosts, options),
+        ...(template.cardTraits?.length ? { addedTraits: template.cardTraits } : {}),
         attributes,
         // The summoner's skill proficiencies with the eidolon's attributes
         skills: getEidolonSkills(master, attributes),

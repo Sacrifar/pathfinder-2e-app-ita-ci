@@ -2,9 +2,9 @@
 
 ## Esito
 
-Fatto. Branch `claude/fix-carte-minuto` (da `origin/lavoro/migliorie-6` fd9e3abe1), commit della correzione 5d729e7fc, PR in bozza #736 verso `lavoro/migliorie-6`. Con «Svuota iniziativa» (il pulsante che il brief chiama «Azzera iniziativa») ora finiscono anche le carte accese la cui durata scritta è al massimo 1 minuto (10 round), qualunque numero di round resti.
+Fatto, con la media della revisione (`revisione-736.md`, M1) corretta. Branch `claude/fix-carte-minuto` (da `origin/lavoro/migliorie-6` fd9e3abe1), PR in bozza #736 verso `lavoro/migliorie-6`. Con «Svuota iniziativa» (il pulsante che il brief chiama «Azzera iniziativa») ora finiscono anche le carte accese la cui durata scritta è al massimo 1 minuto (10 round), qualunque numero di round resti, **se hanno visto almeno un tuo turno in iniziativa**. Quelle accese per preparare lo scontro dopo restano.
 
-**Quante carte cambiano: 155 voci di libreria** (prima restavano, ora finiscono):
+**Quante carte cambiano: 155 voci di libreria** (prima restavano, ora finiscono dopo un tuo turno):
 
 | durata | voci |
 |---|---|
@@ -22,7 +22,11 @@ In più: le 4 composizioni da 1 round quando Composizione Persistente le porta a
   - `endsWithEncounter` prende anche le durate scritte «1 minutes» e «1-10 rounds». Guarda la durata della voce, non i round rimasti: una carta da 10 minuti con 8 round resta.
   - `endEncounterEffects` ritira anche le offerte con `rounds` di catalogo fino a 10, comprese quelle con regole scritte a mano: Benedire, **Benedizione**, Protezione, Chiamata alle Armi, Acquazzone, Balsamo dell'Oceano, Sicurezza, Sicurezza Superiore e le composizioni prolungate. La carta di chi lancia va via con l'offerta.
   - Con la carta se ne vanno i suoi PF temporanei.
-- `src/utils/turnEffects.ts`: solo il commento di `applyCombatResetEffects`.
+- **Il segno del turno visto (M1)**: nuovo campo `seenTurn` su carte, offerte e `tempHpFromEffect` (`types/character.ts`, conservato da `migrateCharacter`; non viaggia nelle offerte pubblicate).
+  - `turnEffects.ts`: `markSeenTurn`, in testa a `applyTurnStartEffects` e a `tickTurnEffects`, segna tutte le carte proprie (anche senza contatore), le offerte e la quota dei PF temporanei. Le carte ricevute non si segnano.
+  - `compositionDuration.ts`: le durate fino a 1 minuto chiudono solo con `seenTurn`. «encounter» e posizioni chiudono sempre, come nella #733.
+  - `tempHpFromEffect.ts`: la stessa regola per i PF temporanei da 1 minuto della #733 (Vampiric Spell, Harvest Blood), che prima cadevano anche senza un turno visto.
+  - Ripresa la capacità o riaccesa la carta, è cosa nuova: il segno riparte.
 - `docs/MAPPA-APP.md`: riga «PF temporanei di un effetto», aggiornata la frase sulla fine dello scontro.
 
 ### Voci da 1 minuto che restano (`MAY_OUTLAST_A_MINUTE`)
@@ -43,9 +47,10 @@ Incantesimo Benedire / Benedizione: durata 1 minuto. La scelta di farle finire c
 ## Comandi eseguiti (con risultato)
 
 - `npm run generate:pf2e-data`: exit 0 (i dati del worktree erano vecchi: 11 test sullo Zerk rossi prima di rigenerare).
-- Test dei 159 file che usano durate, offerte, turni o la libreria (dopo la correzione, `maxForks=2`): 159 file, 2949 verdi. Poi ho corretto il test della composizione prolungata e rilanciato i 7 file principali: 158 verdi.
+- Dopo la correzione di M1: 252 file che usano durate, offerte, turni, libreria, PF temporanei o `migrateCharacter` (`maxForks=2`): 7896 verdi, 31 saltati, 8 rossi in 4 file (attese della regola di prima, vedi checklist 14). Corretti, rilanciati quei file con quelli nuovi: 8 file, 175 verdi.
 - `gameDataModuleScan` (config isolata): 2 verdi.
-- ESLint sui file toccati: exit 0.
+- ESLint sui file toccati: exit 0. `tsc -p tsconfig.json --noEmit`: nessun errore.
+- `origin/lavoro/migliorie-6` è ancora fd9e3abe1: niente da unire.
 - `npm run test:guardie`: **non lanciato** (il brief lo esclude). `check:delegato`, `tsc -b`, suite completa, audit e build: non eseguiti, li fa la CI.
 
 ## Checklist
@@ -63,17 +68,22 @@ Incantesimo Benedire / Benedizione: durata 1 minuto. La scelta di farle finire c
 11. Regola: vedi «Regola» sopra; le quattro eccezioni hanno la frase della `description` e il test sull'intera libreria.
 12. Advisor: sì.
 13. Estensione ad altri oggetti: sì, per gruppo di durata e non voce per voce. Ho cercato nelle `description` delle fonti le durate più lunghe di 1 minuto (le quattro eccezioni); le 155 voci sono coperte dal test sull'intera libreria, non lette una a una.
-14. Test di tutta l'area: sì. Riscritti sulla regola nuova (si aspettavano che Benedire, Protezione o una composizione prolungata restassero): `encounterEffects.test.ts` (Benedire → Eroismo, `spell:protection` → `spell:resist-energy`), `compositionDuration.test.ts` (2), `libraryEffectCounter.test.ts` (1), `allyOffersManual.test.ts` (1).
-15. Tutte le strade dello stesso dato: carte (`activeEffects`), offerte (`manualAllyOffers`), PF temporanei, doni del GM (`sessionGift`: non sono `fromAlly`, quindi finiscono anche loro), offerte ricevute (seguono l'alleato).
+14. Test di tutta l'area: sì. Riscritti sulla regola nuova:
+    - si aspettavano che Benedire, Protezione o una composizione prolungata restassero: `encounterEffects.test.ts` (Benedire → Eroismo, `spell:protection` → `spell:resist-energy`), `compositionDuration.test.ts` (2), `libraryEffectCounter.test.ts` (1), `allyOffersManual.test.ts` (1);
+    - dopo M1 gli stessi fanno passare un turno prima di «Svuota iniziativa» e controllano anche che senza turno restino; `timedTempHp.test.ts` (minuti) lo stesso;
+    - pretendevano lo stesso oggetto da un turno che ora segna `seenTurn`: `allyOffersManual.test.ts` (3) e `allyEffects.test.ts` (1). Le attese sui round non cambiano.
+15. Tutte le strade dello stesso dato: carte (`activeEffects`), offerte (`manualAllyOffers`), PF temporanei, salvataggio e ricarica (`migrateCharacter`), offerte pubblicate (`normalizeManualAllyOffer` non copia `seenTurn`), doni del GM (`sessionGift`: non sono `fromAlly`), offerte ricevute (seguono l'alleato).
 16. Collisioni e doppioni: nessuna chiave nuova.
 
-Altri lettori controllati: `applyCombatResetEffects` / `applyEncounterEndEffects` (`useTurnEffects`), `endOneRoundAllyOffers` e `endOneRoundActiveEffects` (restano come prima), `endTimedEffectsOnRest` (non cambia).
+Altri lettori controllati: `applyCombatResetEffects` / `applyEncounterEndEffects` (`useTurnEffects`), `endOneRoundAllyOffers` e `endOneRoundActiveEffects` (restano come prima: quello che ha 1 solo round cade anche senza turno visto, come prima di questa PR), `endTimedEffectsOnRest` (non cambia), aura e PF «fino all'inizio del tuo turno successivo» (non cambiano).
 
 ## Test visti rossi prima del fix
 
 - `encounterEffects.test.ts` › «Bless (1 minuto) finisce anche con round rimasti…», «Stoke the Heart / Angelic Wings / Life Boost / Untwisting Iron Pillar: finisce», «in tutta la libreria…», «le offerte da 1 minuto sono ritirate con la propria carta…», «con una carta da 1 minuto se ne vanno anche i suoi PF temporanei».
 - `encounterEffects.test.ts` › «una composizione prolungata (4 round)…»: nella prima versione passava anche senza correzione (l'eroe non aveva Composizione Persistente, l'offerta si fermava a 1 round); corretto e visto rosso togliendo la correzione.
-- `useTurnEffects.encounterEnd.dom.test.tsx` › «le carte accese: quella da 1 minuto finisce, quella da 10 minuti resta».
+- `useTurnEffects.encounterEnd.dom.test.tsx` › «le carte accese: dopo un proprio turno quella da 1 minuto finisce…» (nella prima versione, senza il turno).
+- M1: `encounterEffects.test.ts` › «nessun tuo turno passato: lo scontro non le chiude», «accesa dopo il tuo ultimo turno: resta…»; `zerkEffects.test.ts` › «acceso per prepararsi allo scontro resta, col suo +2…»; `timedTempHp.test.ts` › Vampiric Spell e Harvest Blood; `useTurnEffects.encounterEnd.dom.test.tsx` › «le carte accese prima di un proprio turno (scontro non ancora cominciato) restano».
+- **Mai rossi**: «visto un inizio / una fine del tuo turno: lo scontro le chiude», «il segno resta dopo aver salvato…» e «le carte ricevute non si segnano…» (senza il segno le carte si chiudevano comunque e non c'era niente da segnare).
 
 ## Misure CSS
 
@@ -83,9 +93,10 @@ Nessun CSS toccato.
 
 Serve una sessione con GM e giocatore; personaggio `scripts/qa/fixtures/A-guerriero-rune-incorporate-L5.json`.
 
-1. Scheda del giocatore in sessione: «+Bonus» → Effetti → accendi Benedire ed Eroismo. GM: «Svuota iniziativa». Atteso: la carta Benedire sparisce, quella di Eroismo resta.
-2. Stesso personaggio: accendi Chiamata alle Armi (PF temporanei) → «Svuota iniziativa» → carta sparita, PF temporanei a 0.
-3. **Fixture mancante, da creare** (un personaggio con l'incantesimo Benedizione; nessuna fixture lo ha): scheda in sessione → «I miei bonus agli alleati» → offri Benedizione → «Svuota iniziativa». Atteso: la carta Benedizione di chi lancia e l'offerta spariscono, e l'alleato perde la carta ricevuta.
+1. Scheda del giocatore in sessione: «+Bonus» → Effetti → accendi Benedire ed Eroismo. GM: avvia i turni, passa il turno al giocatore e poi avanti, poi «Svuota iniziativa». Atteso: la carta Benedire sparisce, quella di Eroismo resta.
+2. Stesso personaggio, iniziativa vuota: accendi Benedire → GM «Svuota iniziativa» senza far passare turni → la carta Benedire resta.
+3. Stesso personaggio: accendi Chiamata alle Armi (PF temporanei) → un turno del giocatore → «Svuota iniziativa» → carta sparita, PF temporanei a 0.
+4. **Fixture mancante, da creare** (un personaggio con l'incantesimo Benedizione; nessuna fixture lo ha): scheda in sessione → «I miei bonus agli alleati» → offri Benedizione → un turno del giocatore → «Svuota iniziativa». Atteso: la carta Benedizione di chi lancia e l'offerta spariscono, e l'alleato perde la carta ricevuta.
 
 ## Non verificato
 
@@ -108,5 +119,6 @@ Due consultazioni. La prima (prima del codice) ha indicato di decidere sulla dur
 1. Le carte sostenute «fino a 1 minuto» finiscono con lo scontro.
 2. Le quattro voci che possono durare più di 1 minuto restano.
 3. Finiscono anche le carte da 1 minuto subite dal personaggio (penalità) e quelle mandate dal GM.
-4. Conseguenza nota della regola richiesta: se il GM svuota l'iniziativa **prima** di un nuovo scontro, spariscono anche le carte da 1 minuto accese in anticipo (Benedire, un mutageno minore, Zerk stadio 1 con il suo +2 all'iniziativa).
-5. Zerk stadio 1 e Demon Dust stadio 1 finiscono con lo scontro (lo stadio dura 1 minuto; la droga può durare di più e lo stadio successivo si accende a mano).
+4. «Svuota iniziativa» chiude ciò che dura al massimo 1 minuto solo se ha visto un tuo turno (M1, opzione consigliata dalla revisione e confermata dal coordinatore). Casi che restano fuori, tutti visibili sulla scheda: una carta accesa dopo il tuo ultimo turno dello scontro (anche durante quel turno, se il GM svuota prima che finisca), e le carte accese prima dell'aggiornamento, senza il segno. Scadono comunque col conto dei round nello scontro dopo, col riposo o con la X.
+5. Zerk stadio 1 e Demon Dust stadio 1, dopo un tuo turno, finiscono con lo scontro (lo stadio dura 1 minuto; la droga può durare di più e lo stadio successivo si accende a mano).
+6. Le voci con 1 solo round rimasto continuano a cadere anche senza un turno visto, come prima di questa PR.

@@ -2584,7 +2584,7 @@ export const en: Record<string, string> = {
     // Pets & Companions
     'pets.title': 'Pets & Companions',
     'pets.empty': 'No pets or companions yet. Add a familiar, animal companion, or eidolon to your character.',
-    'pets.add': 'Add Pet',
+    'pets.add': 'Add familiar or companion',
     'summon.add': 'Add summon',
     'summon.cast': 'Summon…',
     'summon.castTitle': 'Choose the creature this spell summons',

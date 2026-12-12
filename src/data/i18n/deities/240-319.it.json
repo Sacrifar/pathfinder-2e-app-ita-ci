@@ -20,7 +20,7 @@
   "deity-mazludeh": {
     "title": "Madre del Focolare e delle Mura",
     "areasOfConcern": "equilibrio, comunità, negoziazione, crepuscolo",
-    "edicts": "cercare di migliorare se stessi e la propria comunità, fidarsi di chi si lavora insieme, incoraggiare la cooperazione",
+    "edicts": "cercare di migliorare sé stessi e la propria comunità, fidarsi di chi si lavora insieme, incoraggiare la cooperazione",
     "anathema": "tradire la fiducia altrui, anteporre il conflitto tra differenze ideologiche alle vite delle persone",
     "symbol": "sette uova circondate da un uroboro",
     "sacredAnimal": "anaconda",
@@ -254,7 +254,7 @@
   "deity-nocticula": {
     "title": "La Regina Redentrice",
     "areasOfConcern": "artisti, esiliati, mezzanotte",
-    "edicts": "creare arte fedele a se stessi, proteggere gli artisti emarginati, punire chi abusa della fiducia e del rifugio offerti",
+    "edicts": "creare arte fedele a sé stessi, proteggere gli artisti emarginati, punire chi abusa della fiducia e del rifugio offerti",
     "anathema": "negare rifugio ai disperati, distruggere un'arte innocua che non piace, terminare un'opera d'arte durante le ore diurne",
     "symbol": "luna con labbra beffarde e una corona a sette punte",
     "sacredAnimal": "pipistrello",
@@ -463,7 +463,7 @@
     "areasOfConcern": "cielo, tentazione, creature alate",
     "edicts": "tentare gli altri verso atti immorali, godere del volo, possedere o influenzare magicamente gli altri per causare calamità",
     "anathema": "negare a una creatura volante la capacità di volare, abusare del nome di Pazuzu o invocare Pazuzu in aiuto, aiutare i fedeli di Lamashtu",
-    "symbol": "se stesso, con la mano destra alzata",
+    "symbol": "sé stesso, con la mano destra alzata",
     "sacredAnimal": "tutti gli animali volanti",
     "sacredColors": "marrone, rosso"
   },
@@ -488,7 +488,7 @@
   "deity-phi-deva": {
     "title": "Il Coro dalle Mille Anime",
     "areasOfConcern": "le persone, gli indifesi, il bene collettivo",
-    "edicts": "proteggere gli indifesi, assistere chi chiede aiuto, anteporre la collettività a se stessi",
+    "edicts": "proteggere gli indifesi, assistere chi chiede aiuto, anteporre la collettività a sé stessi",
     "anathema": "nuocere agli innocenti, prendere più del necessario, ribaltare una decisione collettiva",
     "symbol": "uccello che protegge un secondo uccello senza vita",
     "sacredAnimal": "passero",
@@ -664,7 +664,7 @@
   },
   "deity-rivethun": {
     "areasOfConcern": "spiriti, guida, equilibrio",
-    "edicts": "mantenere equilibrio e comprensione tra il mondo mortale e quello degli spiriti, coltivare se stessi interiormente, servire la propria comunità",
+    "edicts": "mantenere equilibrio e comprensione tra il mondo mortale e quello degli spiriti, coltivare sé stessi interiormente, servire la propria comunità",
     "anathema": "anteporre continuamente le questioni mortali a quelle spirituali, ingannare un supplicante senza rimediare, travisare volontariamente la volontà delle entità spirituali",
     "symbol": "gemma che fluttua sopra un diamante di metallo"
   },

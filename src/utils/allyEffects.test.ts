@@ -209,10 +209,12 @@ describe('roundsRemaining e inizio del turno di chi riceve', () => {
         expect(reconcileAllyEffects(c, { 'u-luisa': [{ key: 'aura:champion:aura-of-life', rounds: 4 }] }, ['u-luisa'])).toBe(c);
     });
 
-    it('gli effetti senza roundsRemaining non toccano il tick (stesso oggetto)', () => {
+    it('gli effetti senza roundsRemaining non toccano il tick: si segna solo il turno visto, poi stesso oggetto', () => {
         const heroism = getEffectByName('Heroism')!;
         const c = build({ activeEffects: [createActiveEffect(heroism, 'h1', { rank: 3 })] });
-        expect(tickTurnEffects(c)).toBe(c);
+        const seen = tickTurnEffects(c);
+        expect(seen.activeEffects).toEqual([{ ...c.activeEffects![0], seenTurn: true }]);
+        expect(tickTurnEffects(seen)).toBe(seen);
     });
 });
 
