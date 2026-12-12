@@ -17,7 +17,7 @@ export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 // ---------------------------------------------------------------------------
 
 export const WEAPON_GROUP_NAMES_IT: Record<string, string> = {
-    axe: 'Asce', bomb: 'Bombe', bow: 'Archi', brawling: 'Lotta', club: 'Randelli', crossbow: 'Balestre', dart: 'Dardi',
+    axe: 'Asce', bomb: 'Bombe', bow: 'Archi', brawling: 'Rissa', club: 'Randelli', crossbow: 'Balestre', dart: 'Dardi',
     firearm: 'Armi da Fuoco', flail: 'Flagelli', hammer: 'Martelli', knife: 'Coltelli', pick: 'Picconi',
     polearm: 'Armi in Asta', shield: 'Scudi', sling: 'Fionde', spear: 'Lance', sword: 'Spade',
 };

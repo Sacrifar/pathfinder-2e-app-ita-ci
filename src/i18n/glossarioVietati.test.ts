@@ -410,10 +410,18 @@ describe('glossario: termini vietati (funzione)', () => {
 
     it('un tratto si chiama col suo nome, non col verbo dell\'azione («tratto spinta», mai «tratto spingere»)', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, impetuoso, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
+        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, vigorosa, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
             expect(rules(vecchio), vecchio).toEqual(['tratto-col-verbo']);
         }
         expect(rules('il tratto spinta per questo tentativo di Spingere; un tratto di catena, che aiuta a disarmare; può usare Afferrare')).toEqual([]);
+    });
+
+    it('backswing è «colpo di ritorno» e forceful «vigorosa»; contraccolpo (kickback) e le parole comuni restano', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['il tratto controcolpo o poderoso', 'i tratti contraccolpo, impetuoso, portata', 'ottiene il tratto potente', 'ha il tratto parata all\'indietro', 'i tratti agile e forzante', 'i tratti backswing e forceful', 'i tratti agile, accurato, vigoroso', 'falcione (impetuosa, portata 4,5 m)', 'Fauci (poderoso)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-colpo-di-ritorno-vigorosa']);
+        }
+        expect(rules('il tratto contraccolpo; i tratti colpo di ritorno e vigorosa; colpi poderosi; la Mano Potente; un bracciale di quarzo vigoroso')).toEqual([]);
     });
 
     it('il tratto finesse è «accurata», mai «finezza»; la parola comune resta', () => {

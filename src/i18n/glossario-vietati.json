@@ -845,6 +845,12 @@
       "motivo": "Lotto fix-testi-inglese: nelle liste di tratti i tratti erano scritti col verbo dell'azione («tratto spingere», «tratti disarmare e afferrare»). Le azioni (Disarmare, Spingere…) restano verbi."
     },
     {
+      "id": "tratto-colpo-di-ritorno-vigorosa",
+      "pattern": "\\b[Tt]ratt[oi]\\b[^.<]{0,80}?\\b(?:controcolpo|poderos[oa]|impetuos[oa]|vigoros[oi]|forzante|parata all'indietro)\\b|\\b[Tt]ratt[oi](?: arma| d'arma)? (?:potente|backswing|forceful)\\b|\\((?:[^()<]*, )?(?:controcolpo|poderos[oa]|impetuos[oa]|forzante|parata all'indietro)(?:, [^()<]*)?\\)",
+      "correct": "colpo di ritorno (backswing), vigorosa (forceful), come in TRAIT_IT",
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti backswing e forceful avevano più rese (controcolpo, contraccolpo, poderoso, impetuoso, forzante, potente) o restavano inglesi. «Contraccolpo» resta il tratto kickback."
+    },
+    {
       "id": "finezza-tratto",
       "pattern": "\\ba finezza\\b|\\b(?:agil[ei]|tratt[oi])(?:,| e| o)? finezza\\b|[(,] ?finezza ?[,)]",
       "flags": "i",

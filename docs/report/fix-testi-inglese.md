@@ -57,6 +57,7 @@ glosse fatte di nomi («(Take Flight)»): per quelle serve rileggere i testi.
 
 - Sfoglia in italiano: Friend of the Sea (Amico del Mare), il talento con il senso degli spiriti, Megavolt, un talento con «gruppo di armi rissa».
 - Scheda dell'eidolon: il menu «Tratto attacco primario» mostra Disarmo, Spinta, Sgambetto, Non letale.
+- Un talento che fa scegliere un gruppo d'arma: la voce brawling è «Rissa».
 
 ## Seguiti chiesti dopo la revisione (`revisione-737.md`)
 
@@ -92,6 +93,17 @@ glosse fatte di nomi («(Take Flight)»): per quelle serve rileggere i testi.
 - Test di questo giro: `vitest src/i18n src/data/i18n` più `PetsPanel` e `SummonerModal` (63 file, 734 verdi), `testoIt` e `testoItLib`
   (76 verdi, 3 saltati), eslint pulito.
 
+## Gruppo «Rissa», backswing e forceful (B1 di `revisione-737.md` e seguito)
+
+- **B1:** `characterChoices.ts`, gruppo d'arma brawling: «Lotta» → «Rissa», come il glossario e i testi. Nessun test fissava «Lotta».
+- **backswing** = «colpo di ritorno», **forceful** = «vigorosa» (`TRAIT_IT`), confrontando con l'inglese le voci che hanno i due termini. Le rese di prima
+  erano controcolpo, contraccolpo, parata all'indietro, poderoso, impetuoso, forzante, potente, oppure le parole inglesi.
+- Nelle stesse frasi: «ampio» → «spazzata» (sweep) e «devastante» → «demolizione» (razing), da `TRAIT_IT`.
+- **Restano** «contraccolpo» dove è kickback (armi da fuoco) e le parole nella prosa («colpi poderosi», «attacco poderoso», «Mano Potente»,
+  «bracciale di quarzo vigoroso»).
+- Regola `tratto-colpo-di-ritorno-vigorosa`, vista rossa prima del fix. Non vede «contraccolpo» usato per backswing, perché è anche il nome di kickback.
+- Glossario: riga sui due tratti. Test: 78 file, 852 verdi; `testoIt` e `testoItLib` 76 verdi, 3 saltati; eslint pulito.
+
 ## Decisioni richieste
 
 Il criterio del 2026-11-27 (`testoIt.eccezioni.ts`: certe glosse sono volute) e il compito di oggi si sovrappongono. Scelte consigliate, applicate:
@@ -118,9 +130,6 @@ Consultato due volte. Dal primo giro: confronto di ogni parola italiana con le t
   `feats.it.json`, `equipment.it.json`, `spells.it.json`, `classFeatureDescriptionsIt/witch.ts`.
 - Nel talento Danza del Cervo Topo la stessa descrizione chiama l'animale «Sorella Cervo-topo».
 
-- `characterChoices.ts`: il gruppo d'arma brawling è «Lotta», altrove «Rissa».
-- Nelle liste di tratti dei testi backswing è «colpo di ritorno», «contraccolpo» o «controcolpo», e forceful è «vigorosa», «impetuoso» o «poderoso»
-  (`TRAIT_IT`: Colpo di ritorno, Vigorosa): per esempio Posizione del Gorilla, Forma Angelica, il talento di potenziamento dello scudo.
 - Lifesense ha tre rese: «Senso Vitale», «Percezione della vita», «Percezione vitale».
 - Due collegamenti senza etichetta in `equipment.it.json` e `feats.it.json` puntano a effetti col nome inglese
   («Effect: Nosoi Charm (Lifesense)», «Effect: Roll the Bones of Fate (Good)»): non ho controllato come si vedono a schermo.
