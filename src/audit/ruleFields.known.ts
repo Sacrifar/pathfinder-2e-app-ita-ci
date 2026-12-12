@@ -216,8 +216,9 @@ export const KNOWN_CASES: Readonly<Record<string, number>> = {
     // campi di sola presentazione: regole di ogni tipo in cui il campo non è letto
     // hideIfDisabled e Aura.radius: +1 ciascuno con Curse Maelstrom State nella libreria (raggio nella nota della carta)
     // inMemoryOnly: +1 con One with the Spirits (la concessione di Occultato)
+    // relabel: -3 e -3, le AdjustModifier di Scales of the Dragon e di Scaly Hide tolte in errata
     // hideIfDisabled, placement e AdjustDegreeOfSuccess.type: +2 ciascuno coi gradi alti dei mutageni in libreria (Sereno e Colosso, Superiore e Maggiore)
-    adjustName: 483, hideIfDisabled: 131,img: 199, inMemoryOnly: 58,mergeable: 293, placement: 216,prompt: 1, reevaluateOnUpdate: 58, relabel: 21, track: 5,
+    adjustName: 483, hideIfDisabled: 131,img: 199, inMemoryOnly: 58,mergeable: 293, placement: 216,prompt: 1, reevaluateOnUpdate: 58, relabel: 15,track: 5,
     // campi non letti
     'ActiveEffectLike.phase': 42, 'AdjustDegreeOfSuccess.outcome': 1, 'AdjustModifier.requiresEquipped': 20, 'AdjustModifier.requiresInvested': 2,
     'GrantItem.onDeleteActions': 16,'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 79,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,

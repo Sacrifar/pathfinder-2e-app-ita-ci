@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Buff, Character, CharacterFeat } from '../types';
 import { classes } from '../data';
-import { getFeats } from '../data/pf2e-loader';
+import { getFeats, getGear } from '../data/pf2e-loader';
 import { loadContentTranslations } from '../data/i18n';
 import { recalculateCharacter } from './characterRecalculator';
 import { BUFF_PRESETS } from './buffPresets';
@@ -92,6 +92,38 @@ describe('CA: armature naturali', () => {
         const withRune = (c: Character) => ac(withBuffs(c, itemBuff(1, { id: 'rune', source: 'equipment:Bands of Force', slug: 'bands-of-force' })));
         expect(ac(scales) - ac(plain)).toBe(1);
         expect(withRune(scales) - withRune(plain)).toBe(1);
+    });
+
+    /**
+     * Foundry scrive il cumulo con i Bracciali di Forza anche come AdjustModifier sul loro slug (+2 da Scaglie del Drago): la CA lo
+     * calcola già da sé, e il bonus non va contato due volte. Qui i Bracciali sono indossati davvero, prima del ricalcolo.
+     */
+    it.each([
+        ['Scales of the Dragon', 5, ['Dragon Disciple Dedication', 'Scales of the Dragon'], {}],
+        ['Scales of Steel', 5, ['Scales of Steel'], {}],
+        ['Scales of the Dragon con Scaly Hide', 5, ['Scaly Hide', 'Dragon Disciple Dedication', 'Scales of the Dragon'], {}],
+        ['Posizione della Montagna', 5, ['Mountain Stance'], { activeToggles: ['stance:mountain-stance'] }],
+        ['Pelle Animale in ira', 6, ['Animal Skin'], { conditions: [{ id: 'rage' }] }],
+    ] as const)('%s con i Bracciali di Forza indossati: natura più bracciali, una volta sola', (_name, level, names, extra) => {
+        const item = getGear().find(g => g.name === 'Bands of Force')!;
+        const feats = () => names.map(feat);
+        const wear = { equipment: [{ id: item.id, name: item.name, bulk: 0, worn: true, invested: true }] };
+        const bare = build(level, feats(), extra as unknown as Partial<Character>);
+        const worn = build(level, feats(), { ...(extra as unknown as Partial<Character>), ...wear });
+        const plain = build(level);
+        const skin = ac(bare) - ac(plain);
+        expect(skin).toBeGreaterThan(0);
+        expect(ac(worn) - ac(plain)).toBe(skin + 1);
+    });
+
+    it('Scaly Hide: +1, +2 dal 5°; con i Bracciali di Forza si somma una volta sola', () => {
+        const item = getGear().find(g => g.name === 'Bands of Force')!;
+        const wear = { equipment: [{ id: item.id, name: item.name, bulk: 0, worn: true, invested: true }] };
+        for (const [level, bonus] of [[1, 1], [5, 2]] as const) {
+            const plain = ac(build(level));
+            expect(ac(build(level, [feat('Scaly Hide')])) - plain, `livello ${level}`).toBe(bonus);
+            expect(ac(build(level, [feat('Scaly Hide')], wear)) - plain, `livello ${level}`).toBe(bonus + 1);
+        }
     });
 
     it('due armature naturali non si sommano', () => {

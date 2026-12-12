@@ -35,10 +35,21 @@ function activeItemRules(character: Character, key: string): FoundryRuleElement[
     return out;
 }
 
-/** Lowest `DexterityModifierCap` of the worn gear (Bands of Force, Assassin's Bracers) and of the effects that are on (Drakeheart Mutagen), if any. */
+/**
+ * A feat's Dexterity cap that only holds with no armor worn (the scales: Scales of Steel, Scaly Hide, Scales of the Dragon). The other
+ * feats with a cap have their own readers, which know when it applies (Animal Skin: getAnimalSkinAc; the Mountain Stance feats: stance.dexCap).
+ */
+const holdsOnlyUnarmored = (rule: FoundryRuleElement): boolean =>
+    Array.isArray(rule.predicate) && rule.predicate.some(p => typeof p === 'object' && p !== null && (p as { not?: unknown }).not === 'self:armored');
+
+/** Lowest `DexterityModifierCap` of the worn gear (Bands of Force, Assassin's Bracers), of the effects that are on (Drakeheart Mutagen) and of the feats that hold with no armor, if any. */
 export function getItemDexCap(character: Character): number | undefined {
-    const effects = getActiveRules(character, ['DexterityModifierCap']).filter(r => r.source.kind === 'effect').map(r => r.rule);
-    const caps = [...activeItemRules(character, 'DexterityModifierCap'), ...effects]
+    let facts: ReturnType<typeof buildSheetFacts> | undefined;
+    const others = getActiveRules(character, ['DexterityModifierCap'])
+        .filter(({ rule, source }) => source.kind === 'effect'
+            || (source.kind === 'feat' && holdsOnlyUnarmored(rule) && evaluateSheetPredicate(rule.predicate, facts ??= buildSheetFacts(character)) === 'pass'))
+        .map(r => r.rule);
+    const caps = [...activeItemRules(character, 'DexterityModifierCap'), ...others]
         .map(rule => evaluateRuleNumber(rule.value, character))
         .filter((v): v is number => typeof v === 'number');
     return caps.length > 0 ? Math.min(...caps) : undefined;

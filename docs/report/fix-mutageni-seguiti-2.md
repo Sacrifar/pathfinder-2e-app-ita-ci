@@ -80,6 +80,18 @@ Candidato hook: `npx vitest run -c vitest.audit.config.ts` con più file in una 
 - Effetti dei dadi dell'Energetico sul critico: non provati.
 - Innervazione Mutante con Lingua d'Argento: «ignori le penalità di circostanza» è solo una nota sulla carta, la scheda non toglie nessuna penalità.
 
+## Dopo la revisione (M1)
+
+Scaglie del Drago con i Bracciali di Forza davano +5 invece di +3: l'`AdjustModifier` di Foundry portava i Bracciali a +3 e la CA ci sommava ancora le scaglie. Le tre regole sono tolte in errata (`FEAT_RULE_SHAPE_FIXES`). Nuovo test in `acItemStacking.test.ts` coi Bracciali indossati prima del ricalcolo (Scaglie del Drago, Squame d'Acciaio, Posizione della Montagna, Pelle Animale). `ruleFields.known.ts`: `relabel` 21 → 18. Verifiche: `acItemStacking` e `recalcDefenses` 46 verdi, `ruleFields` e `ruleCoverage`, `tsc` ed eslint.
+
+Fra le altre fonti con lo stesso slug: Animal Skin e Posizione della Montagna non raddoppiano (provate); le Squame d'Acciaio non hanno lo slug.
+
+**Due difetti preesistenti trovati qui, corretti dopo su richiesta del coordinatore:**
+- **Scaly Hide non dava nessun bonus alla CA** (il valore è un flag dell'attore che la scheda non legge). Ora dà +1, +2 dal 5°; le sue tre `AdjustModifier` sono tolte in errata. `ruleFields`: `relabel` 18 → 15.
+- **Il tetto di Destrezza +3 delle tre scaglie non era applicato.** `getItemDexCap` ora legge anche i talenti il cui tetto vale solo senza armatura; fra più tetti vale il più basso. Animal Skin e le posture della Montagna restano sul loro codice (Animal Skin letta così limiterebbe anche un barbaro in armatura). Test: [acScalesDexCap.test.ts](../../src/utils/acScalesDexCap.test.ts). Verifiche: 90 file di test che leggono la CA, 1608 verdi; `tsc` ed eslint.
+
+Da ricontrollare nel browser (1440 e 375): personaggio con Destrezza +4 e una scaglia, senza armatura: CA e dettaglio della CA mostrano Destrezza +3.
+
 ## Visto di passaggio
 
 Mancano ancora in libreria gli effetti di altri mutageni di Foundry: applereed, bendy-arm, deadweight, hydra, ichthyosis, ommatophoric, pallesthetic, prey. Non erano nel compito.

@@ -1534,6 +1534,11 @@ export function fixKnownEffectRules<R extends Record<string, unknown>>(name: str
 // key = feat slug, value = Foundry formula (rule `value`) -> corrected formula. Idempotent.
 
 const FEAT_RULE_VALUE_FIXES: Record<string, Record<string, string>> = {
+    // «+1 item bonus to AC … increases to +2 at 5th level»: Foundry writes the FlatModifier's number as an actor flag, which the sheet
+    // does not read (no bonus at all); the flag's own formula, the one of Scales of Steel, goes on the rule
+    'scaly-hide': {
+        '@actor.flags.system.scalyHideBonus': 'ternary(gte(@actor.level,5),2,1)',
+    },
     'operatic-adventurer': {
         'match(when(gte(@actor.level, 1), 3), when(gte(@actor.level, 15), 4))':
             'match(when(gte(@actor.level, 15), 4), when(gte(@actor.level, 1), 3))',
@@ -1574,6 +1579,14 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
         const { preselectCoices, ...rest } = rule as FeatRuleShape & { preselectCoices?: Record<string, string> };
         return rule.key === 'GrantItem' && preselectCoices ? { ...rest, preselectChoices: preselectCoices } as FeatRuleShape : rule;
     },
+    /**
+     * «+2 item bonus to AC … cumulative with armor potency runes, mage armor, and bracers of armor»: Foundry also writes the sum as an
+     * AdjustModifier (+2 on the Bands of Force, explorer's clothing and mage armor bonuses). The app adds the scales to those itself
+     * (acItemBonus.ts): with the rule kept, the Bands counted the scales a second time.
+     */
+    'scales-of-the-dragon': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
+    /** Scaly Hide: the same three AdjustModifier rules, the same double count */
+    'scaly-hide': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
     /** Swamp Gas Form: «You also gain weakness to fire equal to your level». Foundry writes the weakness with the type "type" (a placeholder) */
     'swamp-gas-form': rule => (rule.key === 'Weakness' && rule.type === 'type' ? { ...rule, type: 'fire' } : rule),
     /**
