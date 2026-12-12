@@ -1,0 +1,336 @@
+{
+  "id": "qa000551-0000-4000-8000-000000000551",
+  "name": "QA3 Mago Armigero L4",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 4,
+  "abilityScores": {
+    "str": 12,
+    "dex": 16,
+    "con": 12,
+    "int": 16,
+    "wis": 12,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "int",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "int",
+    "free": [
+      "dex",
+      "str",
+      "con",
+      "wis"
+    ],
+    "levelUp": {}
+  },
+  "hitPoints": {
+    "current": 36,
+    "max": 36,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "trained",
+    "reflex": "trained",
+    "will": "expert"
+  },
+  "perception": "trained",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0,
+    "acBonus": 4,
+    "dexCap": 1
+  },
+  "speed": {
+    "land": 20
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    },
+    {
+      "category": "light",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "hellknight-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "additional-lore",
+      "level": 2,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "hellknight-dedication"
+    },
+    {
+      "featId": "armiger's-protection",
+      "level": 4,
+      "source": "class",
+      "slotType": "class",
+      "choices": [
+        "hellknight-breastplate"
+      ],
+      "choiceMap": {
+        "hellknightDedication": "hellknight-breastplate"
+      }
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "LF7HSNnlGxLJyDZS",
+      "instanceId": "qa-0",
+      "name": "Hellknight Breastplate",
+      "bulk": 2,
+      "quantity": 1
+    },
+    {
+      "id": "r0ifJfoz8aqf0mwk",
+      "instanceId": "qa-1",
+      "name": "Breastplate",
+      "bulk": 2,
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "LF7HSNnlGxLJyDZS",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [
+    {
+      "id": "derived:feat:hellknight-dedication:Resistance:mental",
+      "type": "mental",
+      "value": 3,
+      "origin": "derived",
+      "source": {
+        "kind": "feat",
+        "name": "Hellknight Dedication",
+        "nameIt": "Dedizione del Cavaliere Infernale"
+      }
+    }
+  ],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "equippedArmorInstanceId": "qa-0",
+  "spellcasting": {
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "trained",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "archetypeDedications": {
+    "hellknight": {
+      "dedicationLevel": 2,
+      "featsCount": 2
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 4,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

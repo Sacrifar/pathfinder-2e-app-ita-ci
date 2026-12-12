@@ -1,0 +1,248 @@
+/* Mobile layout for the Equipment (shop) and Spell browsers: compact filters,
+   scrolling list, and a capped detail panel whose Buy / Learn action stays visible.
+   Selectors are intentionally more specific than the shared rules in mobile-character-sheet.css. */
+@media (max-width: 767.98px) {
+    /* Match the sheet's desktop palette without changing the shared dialogs. */
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) {
+        background: var(--desktop-bg-secondary);
+        color: var(--desktop-text);
+        font-family: var(--font-family-body);
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) > .modal-header {
+        background: var(--desktop-bg-tertiary);
+        border-top: 3px solid var(--desktop-accent-red);
+        border-bottom: 1px solid var(--desktop-border-light);
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(h2, h3) {
+        font-family: var(--font-family-display);
+        color: var(--desktop-accent-gold);
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(button, input, select):focus-visible {
+        outline: 2px solid var(--desktop-accent-gold);
+        outline-offset: -2px;
+    }
+
+    /* Equipment header: one row (title left, close right, title ellipsis) */
+    html body .modal-overlay > .equipment-browser-modal > .modal-header {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal > .modal-header h2 {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal > .modal-header .modal-close {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+    }
+
+    /* Compact filters */
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) > .browser-filters {
+        padding: 8px 12px;
+        gap: 6px;
+        max-height: none;
+        overflow: visible;
+        background: var(--desktop-bg-secondary);
+        border-bottom: 1px solid var(--desktop-border-light);
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) .browser-filters .search-input,
+    html body .modal-overlay > .equipment-browser-modal .search-bar input {
+        padding: 8px 10px;
+        min-height: 44px;
+    }
+
+    /* Equipment: type buttons inline, selects side by side */
+    html body .modal-overlay > .equipment-browser-modal .category-filters {
+        flex-wrap: nowrap;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        padding: 6px 4px;
+        font-size: 12px;
+        background: var(--desktop-bg-tertiary);
+        color: var(--desktop-text-secondary);
+        border: 1px solid var(--desktop-border-light);
+        border-radius: var(--radius-sm);
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-tab.active {
+        background: var(--desktop-accent-red);
+        border-color: var(--desktop-accent-red);
+        color: var(--desktop-text);
+        box-shadow: inset 0 -2px var(--desktop-accent-gold);
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-tab span {
+        display: none;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .filter-row .filter-select {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+        padding: 6px 8px;
+    }
+
+    /* Spells: single scrollable rows for rank and tradition buttons */
+    html body .modal-overlay > .spell-browser-modal .filter-row {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    html body .modal-overlay > .spell-browser-modal :is(.rank-filters, .tradition-filters) {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    html body .modal-overlay > .spell-browser-modal :is(.rank-filters, .tradition-filters) .filter-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+
+    html body .modal-overlay > .spell-browser-modal .rank-filters .rank-btn {
+        width: 30px;
+        padding: 5px 0;
+    }
+
+    /* Body: the list takes the remaining height, the detail is capped below it */
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) .browser-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal > .browser-content {
+        flex: 1 1 0;
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(.equipment-list, .spell-list) {
+        flex: 1 1 0;
+        min-height: 120px;
+        width: 100%;
+        max-height: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(.equipment-detail, .spell-detail) {
+        position: static;
+        flex: 0 1 auto;
+        width: 100%;
+        /* the detail takes the space the list does not need (list keeps ~3 rows) and scrolls to its last line */
+        max-height: max(34dvh, calc(100dvh - 400px));
+        min-height: min(200px, 30dvh);
+        padding: 10px 12px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-top: 1px solid var(--desktop-border);
+        background: var(--desktop-bg-secondary);
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .browser-detail-panel {
+        padding: 0;
+    }
+
+    /* Action row always visible at the bottom of the scrolling detail */
+    html body .modal-overlay > .equipment-browser-modal .equipment-detail .feat-actions,
+    html body .modal-overlay > .spell-browser-modal .spell-detail .add-spell-btn {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        margin-top: 8px;
+    }
+
+    html body .modal-overlay > .equipment-browser-modal .equipment-detail .feat-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: var(--desktop-bg-secondary);
+        border-top: 1px solid var(--desktop-border-light);
+        padding-top: 8px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    /* Keep the sticky Learn action red; the sticky row used to erase its fill. */
+    html body .modal-overlay > .spell-browser-modal .spell-detail .add-spell-btn {
+        /* compact so the first detail rows stay visible above it before scrolling */
+        padding: 8px 12px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        width: 100%;
+        box-shadow: 0 -8px 8px -4px var(--desktop-bg-secondary);
+        background: var(--desktop-accent-red);
+        color: var(--desktop-text);
+        border: 1px solid var(--desktop-accent-red-hover);
+        border-radius: var(--radius-md);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(.equipment-list-item, .spell-list-item).selected {
+        background: var(--desktop-bg-tertiary);
+        border-left: 3px solid var(--desktop-accent-red);
+        box-shadow: inset 0 -1px var(--desktop-border-light);
+    }
+
+    /* Spell badges: never break inside a word */
+    .spell-browser-modal :is(.spell-rank-badge, .tradition-tag, .trait-tag, .spell-badges .badge),
+    .equipment-browser-modal :is(.rarity-badge, .level-badge, .trait-tag) {
+        white-space: nowrap;
+        word-break: normal;
+        overflow-wrap: normal;
+        flex-shrink: 0;
+    }
+
+    /* Titolo lungo + «Rango 1»: i distintivi vanno sotto il titolo invece di uscire dal bordo destro (FL-10) */
+    .spell-browser-modal .spell-detail-title-section {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    .spell-browser-modal :is(.spell-badges, .spell-detail-traits),
+    .equipment-browser-modal :is(.feat-badges, .feat-traits) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+}

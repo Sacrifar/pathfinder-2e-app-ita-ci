@@ -1,0 +1,991 @@
+/* Scheda stampabile (/sheet/:id/print): pagine A4 in mm/pt, nero su bianco, anteprima a schermo identica alla carta.
+   Carico: importato solo da components/print/PrintSheet.tsx (chunk lazy della rotta). Tutte le classi hanno il prefisso
+   `ps-` o `print-sheet-` e non si usano altrove. Il blocco `@media print` globale di index.css (rimette ogni sfondo a
+   trasparente e ogni colore a nero, con priorita' forzata) vale anche qui: per questo le caselle piene sono disegnate
+   con lo spessore del bordo e non con uno sfondo. */
+
+/* Pagina con nome: `size`/`margin` valgono solo per le pagine della rotta di stampa (la scheda viva resta su `@page` di index.css) */
+@page ps {
+    size: A4;
+    margin: 0;
+}
+
+.print-sheet-root {
+    --ps-ink: #000;
+    --ps-muted: #444;
+    --ps-page-w: 210mm;
+    --ps-page-h: 296mm;
+    min-height: 100vh;
+    padding: 12px 0 32px;
+    /* su un viewport stretto la pagina A4 (210 mm) scorre di lato invece di essere tagliata dal body (overflow-x hidden) */
+    overflow-x: auto;
+    background: #d8d8d8;
+    color: var(--ps-ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8pt;
+    line-height: 1.25;
+}
+
+.print-sheet-root *,
+.print-sheet-root *::before,
+.print-sheet-root *::after {
+    box-sizing: border-box;
+}
+
+.ps-toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    align-items: center;
+    margin: 0 auto 12px;
+    max-width: var(--ps-page-w);
+    font-size: 14px;
+}
+
+.ps-toolbar-link {
+    color: #1a3a6b;
+}
+
+.ps-toolbar-print {
+    padding: 6px 14px;
+    border: 1px solid #1a3a6b;
+    border-radius: 4px;
+    background: #fff;
+    color: #1a3a6b;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ps-notfound {
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Anteprima su schermo stretto: `--ps-scale` (PrintSheet.tsx, printPageScale.ts) rimpicciolisce le pagine A4 fino a farle stare intere.
+   `zoom` (non transform) cambia anche l'ingombro, quindi niente spazio vuoto sotto. In carta vale 1 (vedi @media print). */
+.ps-pages {
+    zoom: var(--ps-scale, 1);
+}
+
+/* Schermo stretto: pulsanti della barra comodi da toccare */
+@media (max-width: 810px) {
+    .ps-toolbar {
+        gap: 16px;
+    }
+
+    .ps-toolbar-print {
+        min-height: 44px;
+        padding: 8px 18px;
+    }
+
+    .ps-toolbar-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+/* ---- pagina ---- */
+.ps-page {
+    page: ps;
+    width: var(--ps-page-w);
+    height: var(--ps-page-h);
+    margin: 0 auto 12px;
+    padding: 8mm 9mm;
+    overflow: hidden;
+    background: #fff;
+    color: var(--ps-ink);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    break-inside: avoid;
+}
+
+.ps-page:last-of-type {
+    break-after: auto;
+}
+
+/* ---- intestazione ---- */
+.ps-header-row {
+    display: flex;
+    gap: 3mm;
+    margin-bottom: 2mm;
+}
+
+.ps-field {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ps-field-wide {
+    flex: 2 1 0;
+}
+
+.ps-field-value {
+    min-height: 5mm;
+    padding: 0 0.5mm 0.4mm;
+    border-bottom: 0.3mm solid var(--ps-ink);
+    font-size: 9.5pt;
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ps-field-label {
+    font-size: 6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ps-muted);
+}
+
+/* ---- corpo a due colonne ---- */
+.ps-body {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    gap: 4mm;
+    margin-top: 3mm;
+}
+
+.ps-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+    min-width: 0;
+}
+
+/* l'ultimo riquadro di ogni colonna si allunga fino al fondo pagina (righe da riempire a penna) */
+.ps-defenses,
+.ps-other {
+    flex: 1 1 auto;
+}
+
+.ps-col-left {
+    flex: 0 0 88mm;
+}
+
+.ps-col-right {
+    flex: 1 1 0;
+}
+
+.ps-section {
+    border: 0.3mm solid var(--ps-ink);
+    padding: 1mm 1.8mm 1.4mm;
+}
+
+.ps-section-title {
+    margin: 0 0 1mm;
+    color: var(--ps-ink);
+    font-family: inherit;
+    padding: 0 0 0.4mm;
+    border-bottom: 0.2mm solid var(--ps-ink);
+    font-size: 7.5pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ps-muted {
+    color: var(--ps-muted);
+}
+
+.ps-line {
+    padding: 0.4mm 0;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+    min-height: 4mm;
+    overflow-wrap: anywhere;
+}
+
+.ps-parts {
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+    white-space: nowrap;
+}
+
+/* ---- caselle ---- */
+.ps-box {
+    display: inline-block;
+    width: 2.6mm;
+    height: 2.6mm;
+    margin-right: 0.5mm;
+    border: 0.25mm solid var(--ps-ink);
+    vertical-align: middle;
+}
+
+.ps-box-on {
+    /* piena: lo spessore del bordo supera la meta' del lato, cosi' il quadrato e' tutto nero (il fondo non si puo' usare, vedi sopra) */
+    border-width: 1.4mm;
+}
+
+.ps-box-lg {
+    width: 3.6mm;
+    height: 3.6mm;
+    margin-left: 0.6mm;
+}
+
+.ps-box-lg.ps-box-on {
+    border-width: 1.9mm;
+}
+
+.ps-ranks {
+    display: inline-flex;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* ---- caratteristiche ---- */
+.ps-abilities {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.5mm;
+}
+
+.ps-ability {
+    padding: 0.8mm 0 0.6mm;
+    border: 0.3mm solid var(--ps-ink);
+    text-align: center;
+}
+
+.ps-ability-label {
+    font-size: 7pt;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.ps-ability-mod {
+    font-size: 13pt;
+    font-weight: bold;
+    line-height: 1.1;
+}
+
+.ps-ability-score {
+    font-size: 7pt;
+    color: var(--ps-muted);
+}
+
+/* ---- classe armatura ---- */
+.ps-ac-main {
+    display: flex;
+    gap: 2.5mm;
+    align-items: center;
+}
+
+.ps-ac-total {
+    flex: 0 0 15mm;
+    padding: 1mm 0;
+    border: 0.5mm solid var(--ps-ink);
+    border-radius: 3mm;
+    text-align: center;
+    font-size: 17pt;
+    font-weight: bold;
+}
+
+.ps-ac-side {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.ps-ac-armor,
+.ps-ac-shield {
+    margin-top: 0.6mm;
+    font-size: 7pt;
+    overflow-wrap: anywhere;
+}
+
+/* ---- salvezze e percezione ---- */
+.ps-save-row {
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+    padding: 0.6mm 0;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+.ps-save-name {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: bold;
+}
+
+.ps-save-total {
+    flex: 0 0 9mm;
+    font-size: 11pt;
+    font-weight: bold;
+    text-align: right;
+}
+
+/* ---- punti ferita ---- */
+.ps-hp-row {
+    display: flex;
+    gap: 3mm;
+    margin-bottom: 1.5mm;
+}
+
+.ps-hp-cell {
+    flex: 1 1 0;
+    text-align: center;
+}
+
+.ps-hp-value {
+    min-height: 7mm;
+    border: 0.3mm solid var(--ps-ink);
+    font-size: 13pt;
+    font-weight: bold;
+    line-height: 7mm;
+}
+
+.ps-track {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5mm;
+}
+
+.ps-track-gap {
+    margin-left: 3mm;
+}
+
+.ps-defenses .ps-line,
+.ps-other .ps-line {
+    min-height: 7.5mm;
+}
+
+/* ---- abilita ---- */
+.ps-skill-head,
+.ps-skill-row {
+    display: grid;
+    grid-template-columns: 11.6mm 1fr 8mm 8mm 28mm;
+    align-items: center;
+    column-gap: 1.2mm;
+}
+
+.ps-skill-head {
+    font-size: 5.5pt;
+    text-transform: uppercase;
+    color: var(--ps-muted);
+}
+
+.ps-skill-row {
+    min-height: 5.6mm;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+/* i nomi lunghi (Sapienze: «Conoscenza (Societa' dei Pathfinder)») vanno a capo: sulla carta il nome si legge intero */
+.ps-skill-name {
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.ps-skill-ability {
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+}
+
+.ps-skill-total {
+    font-weight: bold;
+    text-align: right;
+}
+
+.ps-skill-parts {
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+    white-space: nowrap;
+}
+
+/* ---- Strikes ---- */
+.ps-strikes + .ps-strikes {
+    margin-top: 2mm;
+}
+
+.ps-strikes-head {
+    display: grid;
+    grid-template-columns: 1fr 17mm 30mm;
+    column-gap: 1.5mm;
+    font-size: 6pt;
+    text-transform: uppercase;
+    color: var(--ps-muted);
+}
+
+.ps-strikes-kind {
+    font-weight: bold;
+    color: var(--ps-ink);
+}
+
+.ps-strike-row {
+    display: grid;
+    grid-template-columns: 1fr 17mm 30mm;
+    column-gap: 1.5mm;
+    /* una riga sola (nome, attacco, danni) e' alta 7 mm: basta per scrivere a penna, e ne entrano di piu' */
+    min-height: 7mm;
+    padding: 0.6mm 0;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+/* «+N altri»: sostituisce le righe che non entrano nel riquadro (mai un taglio silenzioso) */
+.ps-more {
+    padding-top: 0.6mm;
+    font-size: 6.5pt;
+    font-style: italic;
+    color: var(--ps-muted);
+}
+
+.ps-strike-name {
+    font-weight: bold;
+}
+
+.ps-strike-attack {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.ps-strike-traits {
+    grid-column: 1 / -1;
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+}
+
+/* ---- intestazione delle pagine 2 e 3: nome, livello e classe ---- */
+.ps-subhead {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    height: 7mm;
+    margin-bottom: 3mm;
+    border-bottom: 0.4mm solid var(--ps-ink);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ps-subhead-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+.ps-subhead-info {
+    flex: 0 0 auto;
+    padding-left: 4mm;
+    font-size: 8pt;
+    color: var(--ps-muted);
+}
+
+/* ---- pagina 2: tabella dei livelli ----
+   Altezze in mm uguali alle costanti di utils/printLayoutPages.ts (riga di testo 3 mm, minimo di riga 6 mm): se cambiano
+   qui vanno cambiate li' e si rilancia il controllo del PDF col PG a molte righe. */
+.ps-levels {
+    flex: 0 0 auto;
+    margin-bottom: 3mm;
+    border-top: 0.3mm solid var(--ps-ink);
+}
+
+.ps-level-head,
+.ps-level-row {
+    display: grid;
+    grid-template-columns: 12mm 1fr 1fr;
+}
+
+.ps-level-head {
+    height: 4.2mm;
+    align-items: center;
+    font-size: 5.5pt;
+    text-transform: uppercase;
+    color: var(--ps-muted);
+    border-bottom: 0.3mm solid var(--ps-ink);
+}
+
+.ps-level-head > span {
+    padding: 0 1.5mm;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ps-level-row {
+    min-height: 6mm;
+    border-bottom: 0.15mm solid var(--ps-ink);
+}
+
+.ps-level-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11pt;
+    font-weight: bold;
+}
+
+.ps-level-cell {
+    min-width: 0;
+    padding: 0.65mm 1.5mm;
+    border-left: 0.15mm solid var(--ps-ink);
+}
+
+/* una riga di testo = 3 mm, mai a capo: il nome lungo si accorcia con «…», lo slot vuoto resta una riga da scrivere */
+.ps-cell-line {
+    height: 3mm;
+    line-height: 3mm;
+    font-size: 6.8pt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-slot {
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+}
+
+.ps-slot-tag {
+    flex: 0 0 22mm;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 5.5pt;
+    color: var(--ps-muted);
+}
+
+.ps-slot-name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: bold;
+}
+
+.ps-slot-empty {
+    height: 2.7mm;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+/* talento tenuto ma non valido (stirpe di un'altra stirpe, archetipo senza dedica): barrato + «(non valido)» */
+.ps-slot-struck {
+    text-decoration: line-through;
+}
+
+/* talento salvato sopra il livello corrente (pianificato): corsivo e peso normale, leggibile anche in bianco e nero
+   (in stampa il colore è forzato a nero, quindi il solo grigio non basterebbe) */
+.ps-slot-planned {
+    font-style: italic;
+    font-weight: normal;
+}
+
+.ps-slot-invalid {
+    flex: 0 0 auto;
+    font-size: 5.5pt;
+    font-style: italic;
+    color: var(--ps-muted);
+}
+
+.ps-marker {
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+}
+
+.ps-features {
+    font-size: 6.6pt;
+}
+
+/* ---- pagina 2: inventario ---- */
+.ps-inventory {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ps-inv-strip {
+    height: 9.5mm;
+}
+
+.ps-line-strip {
+    height: 4.7mm;
+    line-height: 4.7mm;
+    font-size: 7.5pt;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ps-inv-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 5mm;
+}
+
+.ps-inv-line {
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+    height: 3.4mm;
+    line-height: 3.4mm;
+    font-size: 6.8pt;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ps-inv-group {
+    font-size: 6pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 0.2mm solid var(--ps-ink);
+}
+
+.ps-inv-name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-inv-container {
+    font-size: 6pt;
+    color: var(--ps-muted);
+}
+
+.ps-inv-mark {
+    flex: 0 0 2.4mm;
+    display: flex;
+    align-items: center;
+}
+
+.ps-box-sm {
+    width: 2mm;
+    height: 2mm;
+    margin: 0;
+}
+
+.ps-box-sm.ps-box-on {
+    border-width: 1mm;
+}
+
+.ps-inv-bulk {
+    flex: 0 0 11mm;
+    text-align: right;
+}
+
+/* ---- pagina 3: biografia, note, azioni ---- */
+.ps-bio-top {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 4mm;
+    margin-bottom: 3mm;
+}
+
+.ps-bio-left {
+    flex: 0 0 70mm;
+    min-width: 0;
+}
+
+.ps-sketch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 63mm;
+    border: 0.3mm solid var(--ps-ink);
+    overflow: hidden;
+}
+
+.ps-sketch-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.ps-bio-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5mm 3mm;
+    margin-top: 2mm;
+}
+
+.ps-bio-right {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+}
+
+.ps-text-box {
+    min-width: 0;
+    padding: 0.6mm 1.5mm 0.8mm;
+    border: 0.3mm solid var(--ps-ink);
+}
+
+/* testo a righe fisse: tagliato con «…» da printLayoutPages.ts, `overflow: hidden` e' solo la rete di sicurezza */
+.ps-clamp {
+    overflow: hidden;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: 7.5pt;
+    line-height: 3.1mm;
+}
+
+.ps-lines-1 { height: 3.1mm; }
+.ps-lines-2 { height: 6.2mm; }
+.ps-lines-3 { height: 9.3mm; }
+.ps-lines-4 { height: 12.4mm; }
+.ps-lines-5 { height: 15.5mm; }
+.ps-lines-6 { height: 18.6mm; }
+
+.ps-notes-box {
+    flex: 0 0 auto;
+    margin-bottom: 1.5mm;
+}
+
+.ps-relations {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2mm;
+    margin-bottom: 3mm;
+}
+
+.ps-actions {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ps-act-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4mm;
+}
+
+.ps-act-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2mm;
+}
+
+.ps-act {
+    min-width: 0;
+    padding: 0.6mm 1mm;
+    border: 0.15mm solid var(--ps-ink);
+}
+
+.ps-act-head {
+    display: flex;
+    /* center, non baseline: con corpi diversi la linea di base sposta le caselle oltre i 3,5mm della riga */
+    align-items: center;
+    gap: 1mm;
+    height: 3.5mm;
+    line-height: 3.5mm;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ps-act-cost {
+    flex: 0 0 auto;
+    min-width: 6mm;
+    font-size: 6.5pt;
+    font-weight: bold;
+}
+
+.ps-act-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 7.5pt;
+    font-weight: bold;
+}
+
+.ps-act-traits {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    font-size: 5.5pt;
+    color: var(--ps-muted);
+    text-transform: uppercase;
+}
+
+.ps-act-trigger {
+    height: 2.9mm;
+    line-height: 2.9mm;
+    font-size: 6.5pt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-act-text {
+    font-size: 6.5pt;
+    line-height: 2.9mm;
+}
+
+.ps-alines-1 { height: 2.9mm; }
+.ps-alines-2 { height: 5.8mm; }
+.ps-alines-3 { height: 8.7mm; }
+.ps-alines-4 { height: 11.6mm; }
+
+/* ---- pagina 4: incantesimi ----
+   Due colonne di righe a altezza fissa. Le altezze in mm sono quelle di LINE_MM in utils/printSpellPage.ts (voce 9, intestazione
+   5,4, numeri 3,6, rango 4,4, riga di incantesimo 3,5) e la colonna e' SPELL_COL_MM = 268: se cambiano qui vanno cambiate li'. */
+.ps-sp-cols {
+    flex: 0 0 auto;
+    height: 268mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6mm;
+    overflow: hidden;
+}
+
+.ps-sp-col {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ps-sp-line,
+.ps-sp-entry,
+.ps-sp-heading,
+.ps-sp-stats,
+.ps-sp-rank-line {
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.ps-sp-entry {
+    height: 9mm;
+    padding-top: 0.6mm;
+    border-bottom: 0.3mm solid var(--ps-ink);
+}
+
+.ps-sp-entry-title {
+    height: 4.6mm;
+    line-height: 4.6mm;
+    font-size: 8.5pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-sp-entry-stats {
+    height: 3.6mm;
+    line-height: 3.6mm;
+    font-size: 7pt;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-sp-heading {
+    height: 5.4mm;
+    padding-top: 1.8mm;
+    display: flex;
+    align-items: center;
+    gap: 1.5mm;
+    border-bottom: 0.2mm solid var(--ps-ink);
+    font-size: 7pt;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.ps-sp-heading-count {
+    font-weight: normal;
+    text-transform: none;
+    color: var(--ps-muted);
+}
+
+.ps-sp-stats {
+    height: 3.6mm;
+    line-height: 3.6mm;
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ps-sp-rank-line {
+    height: 4.4mm;
+    padding-top: 0.9mm;
+    display: flex;
+    align-items: center;
+    gap: 1.5mm;
+    font-size: 7pt;
+}
+
+.ps-sp-rank-name {
+    font-weight: bold;
+}
+
+.ps-sp-line {
+    height: 3.5mm;
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+    font-size: 7pt;
+}
+
+.ps-sp-name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* slot senza incantesimo: riga puntinata da scrivere a penna */
+.ps-sp-empty .ps-sp-name {
+    height: 2.7mm;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+.ps-sp-blank {
+    height: 3.5mm;
+    box-sizing: border-box;
+    border-bottom: 0.15mm dotted var(--ps-muted);
+}
+
+.ps-sp-up,
+.ps-sp-rank,
+.ps-sp-note,
+.ps-sp-cast {
+    flex: 0 0 auto;
+    font-size: 6pt;
+    color: var(--ps-muted);
+}
+
+.ps-sp-note {
+    max-width: 30mm;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-style: italic;
+}
+
+.ps-sp-cast {
+    min-width: 6mm;
+    text-align: right;
+}
+
+.ps-sp-usage {
+    flex: 0 0 auto;
+    font-size: 6.5pt;
+}
+
+/* ---- carta ---- */
+@media print {
+    .print-sheet-root {
+        padding: 0;
+        background: #fff;
+    }
+
+    .ps-toolbar {
+        display: none;
+    }
+
+    .ps-pages {
+        zoom: 1;
+    }
+
+    .ps-page {
+        margin: 0;
+        box-shadow: none;
+    }
+}

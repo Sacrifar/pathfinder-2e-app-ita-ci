@@ -1,0 +1,342 @@
+{
+  "id": "qa000711-0000-4000-8000-000000000711",
+  "name": "Evocatore Maestro L7",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "YtOm245r8GFSFYeD",
+  "level": 7,
+  "abilityScores": {
+    "str": 10,
+    "dex": 16,
+    "con": 14,
+    "int": 12,
+    "wis": 14,
+    "cha": 19
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "cha",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "cha"
+    ],
+    "class": "cha",
+    "free": [
+      "cha",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "cha",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 92,
+    "max": 92,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "trained",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "master-summoner",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "YtOm245r8GFSFYeD",
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {
+      "1": {
+        "max": 2,
+        "used": 0
+      },
+      "2": {
+        "max": 2,
+        "used": 0
+      },
+      "3": {
+        "max": 2,
+        "used": 0
+      },
+      "4": {
+        "max": 0,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "4YnON9JHYqtLzccu",
+      "gKKqvLohtrSJj3BM"
+    ],
+    "focusPool": {
+      "current": 1,
+      "max": 1
+    },
+    "focusSpells": [
+      "lV8FkHZtzZu7Cy6j",
+      "HStu2Yhw3iQER9tY"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "restrictedSlots": [
+      {
+        "source": "master-summoner",
+        "rank": 4,
+        "max": 2,
+        "used": 0,
+        "allowed": [
+          "xqmHD8JIjak15lRk",
+          "4YnON9JHYqtLzccu",
+          "lKcsmeOrgHtK4xQa",
+          "hs7h8f4Z1ZNdUt3s",
+          "B0FZLkoHsiRgw7gv",
+          "jSRAyd57kd4WZ4yE",
+          "9WGeBwIIbbUuWKq0",
+          "lpT6LotUaQPfinjj",
+          "sDUOJoLUEvD5Xe8E",
+          "fRqHDOWmgcUTeT03",
+          "v730iubgGbmhOzor",
+          "3LPFReFtMPiO0pAk",
+          "lTDixrrNKaCvLKwX",
+          "kghwmH3tQjMIhdH1",
+          "i1TvBID5QLyXrUCa",
+          "29ytKctjg7qSW2ff",
+          "e9UJoVYUd5kJWUpi",
+          "3r897dYO8oYvuyn5",
+          "ZbEHglw5tkJ3grQZ",
+          "u8ve6wRt7VlHKP64",
+          "y1dcR5unn2UwlUR9",
+          "bIz6QnUIxu5Z7vEH",
+          "fH7LQX5yaRf9zBOm",
+          "JLdbyGKhjwAAoRLs",
+          "XWqxMJpCT95A0dZs",
+          "zEAblSSbfu1246JL",
+          "BINaRykHRLGn4Qfm",
+          "JAaETUBg0xlttpCH",
+          "kIRWUBxocERjIBni",
+          "kVNo3ga0lwLKPrem",
+          "4ONjK2hoMBmuAAyk",
+          "l2YoqVPoFE7jpTLe",
+          "HEuvZAjD1q0J8Y5i",
+          "wZ1rsLrWfYtMZfgv",
+          "i6GUJCWdNu2278oA",
+          "2EIUqc8TCTQimggQ",
+          "tgJTm276cikEL8vU",
+          "ion3VOiLan6ga3QC",
+          "jQgX7zChqjFrU7Q1",
+          "WRP8TDf36hqHyGv1",
+          "JEMSVySuS4jvTepQ",
+          "Ywe64VHwcBOAWBtq"
+        ]
+      }
+    ],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "cha",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "masterSummonerRank": 4,
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

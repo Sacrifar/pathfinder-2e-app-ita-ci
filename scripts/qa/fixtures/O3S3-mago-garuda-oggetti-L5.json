@@ -1,0 +1,391 @@
+{
+  "id": "qa000501-0000-4000-8000-000000000501",
+  "name": "QA3 Mago Nephilim L5",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 5,
+  "abilityScores": {
+    "str": 10,
+    "dex": 18,
+    "con": 14,
+    "int": 18,
+    "wis": 14,
+    "cha": 12
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "int",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "int",
+    "free": [
+      "dex",
+      "con",
+      "wis",
+      "cha"
+    ],
+    "levelUp": {
+      "5": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 48,
+    "max": 48,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "trained",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "trained",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "plumekith",
+      "level": 1,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "garuda's-squall",
+      "level": 5,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "MVAWttmT0QDa7LsV",
+      "instanceId": "qa-0",
+      "name": "Longbow",
+      "bulk": 2,
+      "wielded": {
+        "hands": 2
+      },
+      "quantity": 1
+    },
+    {
+      "id": "rQWaJhI5Bko5x14Z",
+      "instanceId": "qa-1",
+      "name": "Dagger",
+      "bulk": 0.1,
+      "quantity": 1
+    },
+    {
+      "id": "UJWiN0K3jqVjxvKk",
+      "instanceId": "qa-2",
+      "name": "Magic Wand (1st-Rank Spell)",
+      "bulk": 0.1,
+      "wand": {
+        "spellId": "gKKqvLohtrSJj3BM"
+      },
+      "quantity": 1
+    },
+    {
+      "id": "c2Oa9UbhjwAsZaPp",
+      "instanceId": "qa-3",
+      "name": "Wand of Smoldering Fireballs (3rd-Rank Spell)",
+      "bulk": 0.1,
+      "quantity": 1
+    },
+    {
+      "id": "h7OCAvvnUnCIM9Aj",
+      "instanceId": "qa-4",
+      "name": "Troubadour's Cap",
+      "bulk": 0,
+      "worn": true,
+      "invested": false,
+      "quantity": 1
+    },
+    {
+      "id": "HZDkF6MlNQ6yYobD",
+      "instanceId": "qa-5",
+      "name": "Primeval Mistletoe (Greater)",
+      "bulk": 0,
+      "worn": true,
+      "invested": true,
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [
+    {
+      "id": "equipment:HZDkF6MlNQ6yYobD:skill-nature",
+      "name": "Primeval Mistletoe (Greater)",
+      "bonus": 2,
+      "type": "item",
+      "selector": "skill-nature",
+      "source": "equipment:Primeval Mistletoe (Greater)",
+      "slug": "primeval-mistletoe-greater"
+    }
+  ],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "trained",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 2,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "TFitdEOpQC4SzKQQ",
+      "EE7Q5BHIrfWNCPtT",
+      "dileJ0Yxqg76LMvu"
+    ],
+    "preparedSlots": {
+      "1": [
+        {
+          "spellId": "gKKqvLohtrSJj3BM"
+        }
+      ],
+      "2": [
+        {
+          "spellId": "j8vIoIEWElvpwkcI"
+        }
+      ],
+      "3": [
+        {
+          "spellId": "sxQZ6yqTn0czJxVd"
+        }
+      ]
+    },
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": [
+      "TFitdEOpQC4SzKQQ",
+      "EE7Q5BHIrfWNCPtT",
+      "dileJ0Yxqg76LMvu"
+    ]
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [
+    "low-light-vision"
+  ],
+  "senseDetails": [
+    {
+      "type": "low-light-vision",
+      "source": "Nephilim"
+    }
+  ],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 5,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "heritageId": "1oLMOmLpurfWTTff",
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
