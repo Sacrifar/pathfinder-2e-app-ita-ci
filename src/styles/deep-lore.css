@@ -1,0 +1,282 @@
+/* ============ Deep Lore Modal ============ */
+
+.deep-lore-modal-content {
+    padding: 16px 0;
+}
+
+.deep-lore-description {
+    margin: 0 0 20px 0;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Rank Selection Grid */
+.rank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.rank-card {
+    padding: 12px;
+    background: var(--desktop-bg-secondary);
+    border: 2px solid var(--desktop-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+}
+
+.rank-card:hover {
+    background: var(--desktop-bg-tertiary);
+    border-color: var(--desktop-accent-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.rank-card.selected {
+    background: rgba(59, 130, 246, 0.1);
+    border-color: var(--desktop-accent-blue);
+    box-shadow: 0 0 0 2px var(--desktop-accent-blue);
+}
+
+.rank-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--desktop-border);
+}
+
+.rank-number {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-accent-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.remove-spell-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: var(--desktop-accent-red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+}
+
+.remove-spell-btn:hover {
+    opacity: 0.8;
+}
+
+/* Rank with spell */
+.rank-spell-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rank-spell-info .spell-name {
+    margin: 0;
+    font-size: 15px;
+    color: var(--desktop-text);
+    font-weight: 500;
+}
+
+.rank-spell-info .spell-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.rank-spell-info .trait-badge {
+    font-size: 11px;
+    padding: 2px 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--desktop-text-secondary);
+    margin-right: 8px;
+}
+
+.rank-spell-info .spell-description {
+    margin: auto 0 0 0;
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+    max-height: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Empty rank */
+.rank-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--desktop-text-muted);
+    min-height: 80px;
+}
+
+.empty-icon {
+    font-size: 32px;
+    opacity: 0.5;
+}
+
+.empty-text {
+    font-size: 12px;
+}
+
+/* Spell Browser Overlay */
+.spell-browser-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.spell-browser-panel {
+    background: var(--desktop-bg);
+    border: 1px solid var(--desktop-border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.browser-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--desktop-border);
+}
+
+.browser-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--desktop-text);
+}
+
+.close-browser-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--desktop-text-secondary);
+    font-size: 24px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.close-browser-btn:hover {
+    background: var(--desktop-bg-secondary);
+    color: var(--desktop-text);
+}
+
+.browser-filters {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--desktop-border);
+}
+
+.browser-filters .search-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--desktop-bg-secondary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.browser-filters .search-input:focus {
+    outline: none;
+    border-color: var(--desktop-accent-blue);
+}
+
+.browser-spell-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.browser-spell-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--desktop-bg-secondary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.browser-spell-item:hover {
+    background: var(--desktop-bg-tertiary);
+    border-color: var(--desktop-accent-blue);
+}
+
+.browser-spell-item .spell-rank {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--desktop-accent-blue);
+}
+
+.browser-spell-item .spell-name {
+    flex: 1;
+    color: var(--desktop-text);
+}
+
+.browser-spell-item .spell-traits-mini {
+    display: flex;
+    gap: 4px;
+}
+
+.trait-badge-mini {
+    font-size: 9px;
+    padding: 2px 4px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text-secondary);
+    border-radius: 3px;
+}
+
+.no-results {
+    padding: 40px;
+    text-align: center;
+    color: var(--desktop-text-secondary);
+}

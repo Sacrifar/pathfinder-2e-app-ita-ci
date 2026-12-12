@@ -1,0 +1,103 @@
+{
+  "_commento": "Violazioni note dei controlli di glossario-vietati.json: o falsi positivi motivati, o bug candidati NON ancora corretti (stato 'bug-candidato'). Ogni voce: regola, file, chiavi (percorso con '/'), stato, motivo. Una voce che non corrisponde più a nessuna violazione fa fallire il test: quando il testo viene corretto va tolta da qui. Vedi docs/GLOSSARIO-IT.md.",
+  "entries": [
+    {
+      "rule": "apostrofo-per-accento",
+      "file": "src/data/i18n/spells.it.json",
+      "keys": ["descriptions/B0FZLkoHsiRgw7gv"],
+      "stato": "falso-positivo",
+      "motivo": "Apice di chiusura di una citazione fra virgolette semplici ('può scegliere sacro'), non un accento."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/deities/240-319.it.json",
+      "keys": ["deity-ragdya/anathema"],
+      "stato": "falso-positivo",
+      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di stato (decisione del coordinatore)."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/deities/320-399.it.json",
+      "keys": ["deity-the-pandemonia/edicts"],
+      "stato": "falso-positivo",
+      "motivo": "«status quo» è una locuzione italiana corretta (decisione del coordinatore)."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/equipment-combat.it.json",
+      "keys": ["descriptions/fhhM7nTxxXm09Zz9"],
+      "stato": "falso-positivo",
+      "motivo": "«ricchezza e status» è italiano corretto: è il rango sociale, non il bonus di stato (decisione del coordinatore)."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/equipment.it.json",
+      "keys": ["descriptions/Sj53huiAVkrYpaVQ"],
+      "stato": "falso-positivo",
+      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di stato (decisione del coordinatore)."
+    },
+    {
+      "rule": "conoscenza-forma-estesa",
+      "file": "src/data/classFeatureDescriptionsIt/",
+      "keys": ["Warfare Expertise"],
+      "stato": "falso-positivo",
+      "motivo": "«La tua conoscenza della guerra e della strategia cresce» è il nome comune (Your knowledge of warfare), non l'abilità di Conoscenza; l'abilità nella stessa frase è già «Conoscenza (Guerra)». Con il flag i la regola vede anche la minuscola."
+    },
+    {
+      "rule": "creature-heaven-cielo",
+      "file": "src/data/i18n/equipment.it.json",
+      "keys": ["names/Paradise Light"],
+      "stato": "falso-positivo",
+      "motivo": "Paradise Light è la «Luce del Paradiso» (un paradiso pastorale, non il piano Heaven): EN «Paradise», non «Heaven»."
+    },
+    {
+      "rule": "creature-heaven-cielo",
+      "file": "src/data/i18n/spells.it.json",
+      "keys": ["names/Part the Mists to Paradise"],
+      "stato": "falso-positivo",
+      "motivo": "Part the Mists to Paradise = «Squarciare le Nebbie verso il Paradiso»: EN «Paradise» (paradiso extradimensionale), non «Heaven»."
+    },
+    {
+      "rule": "creature-allineamenti-vecchi",
+      "file": "src/data/i18n/creatures-descriptions/n5c-02.it.json",
+      "keys": ["entries/80/it"],
+      "stato": "falso-positivo",
+      "motivo": "Soulbound Mauler (Chaotic Evil): le indoli danno il nome alle varianti del Soulbound Mauler (Chaotic Evil, Lawful Good…) e il testo inglese ne elenca le capacità per indole («Legale Buono, Guarigione; Neutrale Buono, Salto; …»). Sono nomi di variante, non l'allineamento della creatura. Il file arriva con il sotto-lotto 5c: finché non è unito questa voce risulta obsoleta."
+    },
+    {
+      "rule": "creature-allineamenti-vecchi",
+      "file": "src/data/i18n/creatures-evoc-texts/e05.it.json",
+      "keys": ["entries/118/it"],
+      "stato": "falso-positivo",
+      "motivo": "Resa fedele del testo inglese, che ancora dice «changes alignment from lawful evil to chaotic evil» (capacità di una creatura evocata): senza riscrivere la regola non c'è un'alternativa senza allineamento. Da rivedere se il testo inglese viene aggiornato."
+    },
+    {
+      "rule": "creature-allineamenti-vecchi",
+      "file": "src/data/i18n/creatures-tranche-texts/l22.it.json",
+      "keys": ["entries/49/it", "entries/84/it"],
+      "stato": "falso-positivo",
+      "motivo": "Rese fedeli del testo inglese delle capacità («is always chaotic evil», «a chaotic evil low-intelligence beast or dragon», «a chaotic neutral naiad queen»): il testo originale usa ancora gli allineamenti. Da rivedere se il testo inglese viene aggiornato."
+    },
+    {
+      "rule": "adamantine",
+      "file": "src/data/i18n/creatures-bestiary-texts/lotto-2.it.json",
+      "keys": ["names/Adamantine Edges"],
+      "stato": "falso-positivo",
+      "motivo": "«Lame Adamantine» (capacità Adamantine Edges): «adamantine» è l'aggettivo italiano femminile plurale (come «Mantra Adamantino»), non il materiale inglese (lotto fix-materiali-it)."
+    },
+    {
+      "rule": "legno-scuro",
+      "file": "src/data/i18n/equipment-combat.it.json",
+      "keys": ["descriptions/HMjn8Ln1Wp1Ld2S3", "descriptions/xec2kwqFjxHjFwLa", "descriptions/SSZojuAMC9Npvfm3"],
+      "stato": "falso-positivo",
+      "motivo": "Staff of Final Rest: l'originale dice «a sword made of dark wood», legno di colore scuro, non il materiale Darkwood/Duskwood (lotto fix-materiali-it)."
+    },
+    {
+      "rule": "legno-scuro",
+      "file": "src/data/i18n/equipment.it.json",
+      "keys": ["descriptions/Ywt7p5Fyx18lK8km", "descriptions/ZEf04zjwyiq1pLPj", "descriptions/cXXclq5ejIieBONp", "descriptions/yUSrm2I9aygMeME6", "descriptions/43sDl6XJgbvQZg9G", "descriptions/2Y4i0LVikmbifeQ9"],
+      "stato": "falso-positivo",
+      "motivo": "Colore, non il materiale Darkwood/Duskwood: l'originale dice «dark wooden frame» (Mirror of Sorshen), «made of dark wood» (Shadow Manse, Snare of Speed), «dark wooden mask» (Whispering Veil), «dark, withered wood armor» (Tulgey Wood Breastplate e Greater) (lotto fix-materiali-it)."
+    }
+  ]
+}
