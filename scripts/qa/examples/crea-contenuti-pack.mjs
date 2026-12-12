@@ -1,0 +1,18 @@
+import { launch, ready, openPack, tab, newBtn, save, fillIn, setSel, done, shot, dumpControls } from '../lib.mjs';
+const { ctx, page, logs } = await launch({ profile: 'p1' });
+await ready(page); await openPack(page);
+const m = () => page.locator('.custom-pack-modal');
+const step = async (name, fn) => { try { await fn(); console.log('OK', name); } catch (e) { console.log('KO', name, String(e).slice(0, 250)); await shot(page, 'err-' + name); await page.getByRole('button', { name: /^Annulla$/ }).first().click().catch(() => {}); } };
+await step('retaggio', async () => { await tab(page, /Retaggi/); await newBtn(page); await fillIn(page, 'Nome', 'Test Retaggio'); await fillIn(page, 'Descrizione', 'Retaggio di prova'); await save(page); });
+await step('special', async () => { await tab(page, /Speciali/); await newBtn(page); await fillIn(page, 'Nome', 'Test Special'); await fillIn(page, 'Descrizione', 'Special di prova'); await save(page); });
+await step('retroscena', async () => { await tab(page, /Retroscena/); await newBtn(page); await fillIn(page, 'Nome', 'Test Retroscena'); await fillIn(page, 'Abilità addestrate (separate da virgola)', 'Acrobatics'); await fillIn(page, 'Conoscenza (Lore)', 'Test Lore'); await fillIn(page, 'Descrizione', 'Retroscena di prova'); await save(page); });
+await step('incantesimo', async () => { await tab(page, /Incantesimi/); await newBtn(page); await fillIn(page, 'Nome', 'Test Fuoco'); await fillIn(page, 'Nome italiano', 'Fuoco di Prova'); await m().locator('input[aria-label="Arcana"]').check(); await fillIn(page, 'Raggio', '30 piedi'); await fillIn(page, 'Bersagli', '1 creatura'); await m().locator('input[aria-label="Infligge danni"]').check(); await page.waitForTimeout(400);
+  console.log((await dumpControls(page)).split('\n').filter(l=>/danni|Danno|Dado|Tipo|Aumento|Potenz|Rango|dadi/i.test(l)).slice(0,20).join('\n')); await fillIn(page, 'Descrizione', 'Palla di fuoco di prova'); await save(page); });
+await step('pet', async () => { await tab(page, /^(Pet|Compagni)/); await newBtn(page).catch(()=>{}); await fillIn(page, 'Nome', 'Test Pet'); await fillIn(page, 'Nome italiano', 'Compagno di Prova'); await fillIn(page, 'Attacco 1 Nome', 'Morso'); await fillIn(page, 'Descrizione', 'Pet di prova'); await save(page); });
+await step('ascendenza', async () => { await tab(page, /Stirpi/); await newBtn(page); await fillIn(page, 'Nome', 'Test Gigante'); await fillIn(page, 'Nome italiano', 'Gigante di Prova'); await setSel(page, 'Taglia', 'large'); await fillIn(page, 'Descrizione', 'Ascendenza di prova'); await save(page); });
+await step('classe', async () => { await tab(page, /Classi/); await newBtn(page); await fillIn(page, 'Nome', 'Test Classe'); await fillIn(page, 'Nome italiano', 'Classe di Prova'); await fillIn(page, 'Descrizione', 'Classe di prova'); await save(page); });
+await step('arma', async () => { await page.getByRole('button', { name: /\+ Arma pers/ }).click(); await page.waitForTimeout(400); await fillIn(page, 'Nome', 'Test Spada'); await save(page); });
+await step('armatura', async () => { await page.getByRole('button', { name: /\+ Armatura pers/ }).click(); await page.waitForTimeout(400); await fillIn(page, 'Nome', 'Test Armatura'); await save(page); });
+await step('scudo', async () => { await page.getByRole('button', { name: /\+ Scudo pers/ }).click(); await page.waitForTimeout(400); await fillIn(page, 'Nome', 'Test Scudo'); await save(page); });
+console.log((await page.evaluate(() => document.querySelector('.custom-pack-modal').innerText)).split('\n').filter(l=>/\(\d+\)/.test(l)).join(' | '));
+await done(ctx, logs, 'crea-contenuti-pack');

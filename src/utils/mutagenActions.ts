@@ -1,0 +1,112 @@
+/**
+ * Le spunte e i pulsanti di un mutageno acceso: quali mostrare (`mutagenControls`) e cosa fanno (`applyMutagenAction`).
+ * Li disegna components/desktop/MutagenControls.tsx, sulla carta dell'effetto e nel modale dell'Alchimista; il tiro della Scoperta
+ * di Campo lo fa hooks/useMutagenAction.ts.
+ */
+import type { Character } from '../types/character';
+import { eternalElixirState, persistentMutagenState, setEternalElixir, setPersistentMutagen } from './mutagenDuration';
+import { mutagenistTempHp } from './mutagenDrink';
+import { isMutagenist, isMutagenOn, physicalMutagenOfKey } from './mutagenRules';
+import { hasRegurgitateMutagenAvailable, hasRevivifyingMutagenAvailable, isMutagenPerfect } from './alchemistMutagens';
+import { viewForClass } from './classFeatureOf';
+import { calculateClassDCWithConditions } from './classProficiency';
+import { hasMutagenCard, setPhysicalMutagen } from './alchemistPhysicalMutagens';
+import { findVersatileVialsResource, spendVersatileVials } from './alchemistVials';
+import { removeLibraryEffect } from './compositionDuration';
+import { clearMutagenTempHpLock, MUTAGEN_MINUTE_ROUNDS, setMutagenBlazing, withoutMutagenDose, withoutMutagenVial } from './mutagenTimers';
+import { hasBlazingMutagen } from './alchemistSimpleFeats';
+
+export type MutagenAction = 'persistent' | 'eternal' | 'blazing' |'temphp-unlock' | 'vial' | 'vial-end' | 'discovery' | 'revivify' | 'regurgitate';
+
+export interface MutagenControl {
+    action: MutagenAction;
+    kind: 'check' | 'button';
+    /** Chiave i18n; `{nome}` sostituiti con `params` */
+    labelKey: string;
+    params?: Record<string, string | number>;
+    checked?: boolean;
+    disabled?: boolean;
+}
+
+/**
+ * Mutageno Rivitalizzante (2°) e Rigurgita Mutageno (4°): «… 1d6 for every 2 levels you have. The mutagen's duration immediately ends.»
+ * Il Player Core 2 stampato dà a Rivitalizzante «1d6 … for every 2 item levels of the required mutagen (minimum 1d6 HP)»: si segue il
+ * JSON di Foundry (livelli del personaggio), che probabilmente riprende un'errata.
+ */
+function featControls(character: Character): MutagenControl[] {
+    const n = Math.floor(character.level / 2);
+    const controls: MutagenControl[] = [];
+    if (hasRevivifyingMutagenAvailable(character)) controls.push({ action: 'revivify', kind: 'button', labelKey: 'effects.mutagenRevivify', params: { n } });
+    if (hasRegurgitateMutagenAvailable(character)) {
+        const dc = calculateClassDCWithConditions(viewForClass(character, 'Alchemist'), ['int'])?.value ?? '—';
+        controls.push({ action: 'regurgitate', kind: 'button', labelKey: 'effects.mutagenRegurgitate', params: { n, dc } });
+    }
+    return controls;
+}
+
+/** Fiala di campo (1°) e Scoperta di Campo (5°) del mutagenista */
+function mutagenistControls(character: Character, key: string): MutagenControl[] {
+    if (!isMutagenist(character)) return [];
+    const controls: MutagenControl[] = [];
+    const rounds = character.mutagenVials?.[key];
+    const ownPerfect = isMutagenPerfect(character) && !character.activeEffects?.find(e => e.id === key)?.fromAlly;
+    if (rounds) {
+        controls.push({ action: 'vial-end', kind: 'button', labelKey: 'effects.mutagenVialEnd', params: { n: rounds } });
+    } else if (!ownPerfect) {
+        const empty = !((findVersatileVialsResource(character)?.current ?? 0) > 0);
+        controls.push({ action: 'vial', kind: 'button', disabled: empty, labelKey: empty ? 'effects.mutagenVialNone' : 'effects.mutagenVial' });
+    }
+    if (isMutagenist(character, 5)) controls.push({ action: 'discovery', kind: 'button', labelKey: 'effects.mutagenDiscovery' });
+    return controls;
+}
+
+export function mutagenControls(character: Character, key: string): MutagenControl[] {
+    if (!isMutagenOn(character, key)) return [];
+    const controls: MutagenControl[] = [];
+    const effect = character.activeEffects?.find(e => e.id === key);
+    const persistent = effect && persistentMutagenState(character, effect);
+    if (persistent) {
+        controls.push({
+            action: 'persistent', kind: 'check', checked: persistent === 'on', disabled: persistent === 'used',
+            labelKey: persistent === 'used' ? 'effects.persistentMutagenUsed' : 'effects.persistentMutagen',
+        });
+    }
+    const eternal = effect && eternalElixirState(character, effect);
+    if (eternal) controls.push({ action: 'eternal', kind: 'check', checked: eternal === 'on', labelKey: 'effects.eternalElixir' });
+    if (character.mutagenTempHpLock && mutagenistTempHp(character) > 0) {
+        controls.push({ action: 'temphp-unlock', kind: 'button', labelKey: 'effects.mutagenTempHpLock', params: { n: character.mutagenTempHpLock.roundsRemaining } });
+    }
+    const physical = physicalMutagenOfKey(key);
+    // Lo stesso mutageno è acceso anche come carta: i pulsanti che lo chiudono stanno sulla carta
+    if (physical && hasMutagenCard(character, physical)) return controls;
+    // Blazing Mutagen: un additivo dei mutageni tuoi
+    if (hasBlazingMutagen(character) && !effect?.fromAlly) {
+        controls.push({ action: 'blazing', kind: 'check', checked: !!character.mutagenBlazing?.includes(key), labelKey: 'effects.mutagenBlazing' });
+    }
+    return [...controls, ...mutagenistControls(character, key), ...featControls(character)];
+}
+
+/** L'effetto del mutageno finisce: la carta si toglie, l'interruttore del modale si spegne */
+function endMutagen(character: Character, key: string): Character {
+    const physical = physicalMutagenOfKey(key);
+    const ended = physical ? setPhysicalMutagen(character, physical, false) : removeLibraryEffect(character, key);
+    return withoutMutagenDose(ended, key);
+}
+
+/** La scheda dopo l'azione; la stessa se l'azione non è disponibile */
+export function applyMutagenAction(character: Character, key: string, action: MutagenAction, checked = false): Character {
+    const control = mutagenControls(character, key).find(c => c.action === action);
+    if (!control || control.disabled) return character;
+    switch (action) {
+        case 'persistent': return setPersistentMutagen(character, key, checked);
+        case 'eternal': return setEternalElixir(character, key, checked);
+        case 'blazing': return setMutagenBlazing(character, key, checked);
+        case 'temphp-unlock': return clearMutagenTempHpLock(character);
+        // Fiala di campo: 1 minuto come nel JSON di Foundry; il Player Core 2 stampato dice «until the beginning of your next turn»
+        case 'vial': return { ...spendVersatileVials(character), mutagenVials: { ...character.mutagenVials, [key]: MUTAGEN_MINUTE_ROUNDS } };
+        case 'vial-end': return withoutMutagenVial(character, key);
+        case 'discovery':
+        case 'revivify':
+        case 'regurgitate': return endMutagen(character, key);
+    }
+}

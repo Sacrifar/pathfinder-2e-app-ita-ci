@@ -1,0 +1,667 @@
+{
+ "Blunt Shot": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Complex Simplicity": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Dynamic Weighting": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Entangling Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Hampering Spikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Hefty Composition": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Modular Head": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts; tratti condizionali: toggle manuale (Modular Head, Pacification Tools, Segmented Frame) o calcolati da tratto/ingombro (Rope Shot, Inconspicuous Appearance)"
+ },
+ "Pacification Tools": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts; tratti condizionali: toggle manuale (Modular Head, Pacification Tools, Segmented Frame) o calcolati da tratto/ingombro (Rope Shot, Inconspicuous Appearance)"
+ },
+ "Razor Prongs": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Segmented Frame": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts; tratti condizionali: toggle manuale (Modular Head, Pacification Tools, Segmented Frame) o calcolati da tratto/ingombro (Rope Shot, Inconspicuous Appearance)"
+ },
+ "Advanced Rangefinder": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Aerodynamic Construction": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Inconspicuous Appearance": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts; tratti condizionali: toggle manuale (Modular Head, Pacification Tools, Segmented Frame) o calcolati da tratto/ingombro (Rope Shot, Inconspicuous Appearance)"
+ },
+ "Integrated Gauntlet": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Rope Shot": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts; tratti condizionali: toggle manuale (Modular Head, Pacification Tools, Segmented Frame) o calcolati da tratto/ingombro (Rope Shot, Inconspicuous Appearance)"
+ },
+ "Tangle Line": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Attack Refiner": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Deadly Strike": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Enhanced Damage": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Extensible Weapon": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Momentum Enhancer": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Omnirange Stabilizers": {
+  "status": "A",
+  "priority": "-",
+  "note": "rimuove volley o aumenta la gittata di max(50 ft, incremento base) nell'arma innovazione; testato in inventorWeapon.test.ts"
+ },
+ "Manifold Alloy": {
+  "status": "A",
+  "priority": "-",
+  "note": "materiali ferro freddo e argento sull'arma innovazione (applyWeaponInnovation.innovationMaterials), mostrati accanto al nome in WeaponsPanel; non cambiano ancora il materiale a livello di danno/resistenze; testato in inventorWeapon.test.ts"
+ },
+ "Heavy Construction": {
+  "status": "A",
+  "priority": "-",
+  "note": "Power Suit con la modifica attiva (liv.7): categoria pesante, Forza 3, Ingombro 3, tratti bulwark/entrench, penalita Velocita -10 ft (nessuna con Str +3); competenza resta quella dell armatura media; utils/inventorArmor.ts usato da Velocita, penalita, Ingombro e bulwark; testato in inventorArmor.test.ts. CA e Dex cap invariati (gia 5/1 nel Power Suit)"
+ },
+ "Harmonic Oscillator": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance force/sonic 3+meta' livello applicata (APPLIED_CLASS_FEATURES) solo con armatura innovazione indossata; +2 con toggle Overdrive successo/critico; coperto da test classFeatureStrikes"
+ },
+ "Metallic Reactance": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance acido/elettricita' 3+meta' livello, +2 con Overdrive attivo; solo con armatura innovazione indossata (stessa pipeline di Harmonic Oscillator)"
+ },
+ "Phlogistonic Regulator": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance freddo/fuoco meta' livello, +2 con Overdrive attivo; solo con armatura innovazione indossata"
+ },
+ "Otherworldly Protection": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance void 3+meta' livello (vitality se guarigione void) +2 con Overdrive; guarigione void letta automaticamente (test)"
+ },
+ "Muscular Exoskeleton": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 circostanza Atletica con Overdrive (solo Power Suit), testato; il +2 con Crafting maestro dipende dal rango Crafting che Master Overdrive NON alza (vedi Master Overdrive)"
+ },
+ "Subtle Dampeners": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 circostanza Furtivita' con Overdrive (solo Subterfuge Suit); stessa nota di Muscular Exoskeleton per il +2 a Crafting maestro"
+ },
+ "Enhanced Resistance": {
+  "status": "A",
+  "priority": "-",
+  "note": "patchClassFeatureRule porta Harmonic/Metallic a 3+livello pieno e Phlogistonic a livello pieno; usa la prima modifica di resistenza presa (nessuna scelta manuale), testato"
+ },
+ "Speed Boosters": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier land-speed +5 status con armatura innovazione, AdjustModifier a +10 con Overdrive: letto da recalcMovementSenses (getClassFeatureRules su tutte le feature); non coperto da test dedicato"
+ },
+ "Hyper Boosters": {
+  "status": "A",
+  "priority": "-",
+  "note": "+10 status Velocita' (+20 con Overdrive) e +30 con Crafting leggendario (ora raggiungibile)"
+ },
+ "Dense Plating": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Layered Mesh": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Tensile Absorption": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Energy Barrier": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Physical Protections": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Incredible Resistance": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance applicata con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); testato in inventorOverdrive.test.ts"
+ },
+ "Perfect Fortification": {
+  "status": "A",
+  "priority": "-",
+  "note": "resistenza precisione 2+meta' livello applicata con armatura indossata (testato); la prova piatta CD 13 sul colpo critico e' un promemoria nel modale (tiro al tavolo, non cumulativo con rune di fortificazione)"
+ },
+ "Antimagic Plating": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 circostanza a CA e TS contro incantesimi come modificatore opzionale con armatura innovazione indossata (slug in APPLIED_CLASS_FEATURES); il +4 contro incantesimi che bersagliano l'armatura non e' distinto; testato in inventorOverdrive.test.ts"
+ },
+ "Multisensory Mask": {
+  "status": "B",
+  "priority": "L",
+  "note": "interruttore manuale in InventorModal (activeToggles multisensory-mask) con promemoria dell'occultamento; nessuna condizione Nascosto/Occultato applicata automaticamente Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Camouflage Pigmentation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, nessun calcolo (nessuna regola Foundry; il limite di rune non e' modellato)"
+ },
+ "Automated Impediments": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, nessun calcolo (nessuna regola Foundry; il limite di rune non e' modellato)"
+ },
+ "Impossible Alloy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, nessun calcolo (nessuna regola Foundry; il limite di rune non e' modellato)"
+ },
+ "Rune Capacity": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, nessun calcolo (nessuna regola Foundry; il limite di rune non e' modellato)"
+ },
+ "Advanced Design": {
+  "status": "A",
+  "priority": "-",
+  "note": "applicata all'arma innovazione dal modello utils/inventorWeapon.ts (arma base scelta in InventorModal, flag EquippedItem.innovation); testato in inventorWeapon.test.ts"
+ },
+ "Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta Arma/Armatura/Costrutto/Mortaio leggero salvata in classSpecializationId (InventorModal) e usata dai predicati feature:*-innovation; le statistiche di ogni innovazione sono modellate (arma: inventorWeapon.ts; armatura: oggetti Power/Subterfuge Suit + inventorArmor.ts; costrutto: inventorConstruct.ts; mortaio: inventorLightMortar.ts)"
+ },
+ "Weapon Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "arma innovazione modellata: arma base livello 0 scelta in InventorModal, rarita' unica, Advanced Design -> martiale; modifiche applicate in WeaponsPanel. Non modellato: il toggle fuoco di Overdrive"
+ },
+ "Armor Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "le statistiche della tabella (Power Suit +5/Des 1/-2/-5/For 3/Ing 2; Subterfuge Suit +2/4/-1/0/0/1) coincidono con gli oggetti Power Suit e Subterfuge Suit dei dati; rune fondamentali e di proprieta' come per qualsiasi armatura; predicati armor:id attivi indossando l'armatura (classFeatureChoices.wearsInnovationArmor)"
+ },
+ "Construct Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "compagno costrutto modellato (utils/inventorConstruct.ts): statistiche prototipo/avanzato/incredibile/paragon da talenti, modifiche iniziali, taglia e secondo attacco, Offensive Boost sugli attacchi dal liv.9; PF attuali, stato rotto a 0 PF, contatore delle rotture negli ultimi 10 minuti (oltre 2 = distrutto, da ricostruire in downtime) e pulsante Riparato nel modale; Command a Construct e Overdrive non condiviso come promemoria. Il tempo e le azioni del costrutto si tracciano al tavolo; testato in inventorConstruct.test.ts"
+ },
+ "Breakthrough Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot liv.7 in InventorModal salva la modifica scelta; ogni modifica ha la propria voce di audit con l'effetto applicato"
+ },
+ "Revolutionary Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot liv.15 in InventorModal salva la modifica scelta; ogni modifica ha la propria voce di audit con l'effetto applicato"
+ },
+ "Explode": {
+  "status": "A",
+  "priority": "-",
+  "note": "InventorModal mostra danno max(2,liv)d6 e area (5/10/15 ft); pannello Azioni instabili (utils/inventorUnstable.ts): CD prova piatta 15 (13 se leggendario in Artigianato), danno da fallimento critico = meta' livello (fuoco), toggle 'innovazione guasta' che blocca le azioni instabili. La prova piatta e il TS dei bersagli si tirano al tavolo; testato in inventorUnstable.test.ts"
+ },
+ "Overdrive": {
+  "status": "A",
+  "priority": "-",
+  "note": "Strike +meta' Int (successo) o +Int (critico) piu' bonus di tier dai toggle (testato); InventorModal ora mostra i valori corretti (rimossi Nd6 inventati). NON modellati: prova di Crafting, fallimento (+1 fuoco), fallimento critico, ricarica"
+ },
+ "Expert Overdrive": {
+  "status": "A",
+  "priority": "-",
+  "note": "Crafting esperto da ActiveEffectLike (applyRuleSkillRanks legge ora anche le class feature *-overdrive); +1 danno al successo calcolato; testato"
+ },
+ "Master Overdrive": {
+  "status": "A",
+  "priority": "-",
+  "note": "Crafting maestro applicato (sblocca il +2 di Muscular Exoskeleton/Subtle Dampeners); +2 danno al successo; testato"
+ },
+ "Legendary Overdrive": {
+  "status": "A",
+  "priority": "-",
+  "note": "Crafting leggendario applicato (sblocca Hyper Boosters +30); +3 danno; testato"
+ },
+ "Reconfigure": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (downtime), nessun calcolo"
+ },
+ "Complete Reconfiguration": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (downtime), nessun calcolo"
+ },
+ "Infinite Invention": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (downtime), nessun calcolo"
+ },
+ "Inventor Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza esperta al 5 (classProgressions); specializzazione critica sull'arma innovazione mostrata nella scheda Armi dal liv.5 (hasInnovationCritSpec); testato in inventorOffensiveBoost.test.ts"
+ },
+ "Inventor Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza maestra armi al 13 in classProgressions"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "TS Riflessi esperto al 7 in classProgressions"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperta al 13 in classProgressions"
+ },
+ "Inventive Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta al 9 in classProgressions"
+ },
+ "Inventive Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe maestra al 17 in classProgressions"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza esperta leggera/media/senza armatura all'11 (classProgressions); specializzazione critica dell'armatura innovazione (Power/Subterfuge Suit, gruppo composito: resistenza perforante) in armorSpecialization.ts, solo con l'armatura innovazione indossata; testato in armorSpecialization.test.ts"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza maestra armature leggere/medie/senza armatura al 19 (classProgressions)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno +2/+3/+4 per rango nelle armi/disarmato dal livello 7 (weaponSpecialization.ts, soglie di default 7/15), usato in pf2e-math e damageBreakdown"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "raddoppio (4/6/8) dal livello 15 in weaponSpecialization.ts"
+ },
+ "Churning Mind": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra all'11 + successo->critico sui TS Volonta' (saveDegreeUpgrades, testato)"
+ },
+ "Anvil's Hardness": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestra al 17 + successo->critico sui TS Tempra (saveDegreeUpgrades, testato)"
+ },
+ "Light Mortar Innovation": {
+  "status": "A",
+  "priority": "-",
+  "note": "quarta innovazione selezionabile (classSpecializations): statistiche mortaio (PF, Durezza, CA=CD, TS, dadi del Lancio) in InventorModal da utils/inventorLightMortar.ts, 9 modifiche dal testo della feature, CD di classe esperta a 7 e maestra a 15 (override classProgressions). Munitions Master Dedication concessa e bloccata come talento di classe di 2 livello (classGrantedFeats, rimossa cambiando innovazione). Offensive Boost mostrato sul Lancio dal liv.9. NON automatico: Esplodi centrato sul mortaio e danno Sovraccarico sui Lanci; testato in inventorLightMortar.test.ts"
+ },
+ "Peerless Inventor": {
+  "status": "A",
+  "priority": "-",
+  "note": "talento abilita' Inventor concesso al liv. 20 con ogni innovazione (classGrantedFeats); testato"
+ },
+ "Shield Block": {
+  "status": "A",
+  "priority": "-",
+  "note": "Parata con Scudo concessa al liv. 1 con ogni innovazione (classGrantedFeats); testato in inventorOverdrive.test.ts"
+ },
+ "Diving Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "BaseSpeed nuoto = velocita' a terra con armatura innovazione indossata (predicato armor:id risolto da getClassChoiceFacts); respirare sott'acqua e' solo testo"
+ },
+ "Soaring Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "BaseSpeed volo = velocita' a terra con armatura innovazione indossata (formula su movement.speeds.land.value valutata da recalcMovementSenses)"
+ },
+ "Visual Fidelity": {
+  "status": "A",
+  "priority": "-",
+  "note": "vista crepuscolare + scurovisione (featSupplementRules 'visual-fidelity'); il resto e' solo testo"
+ },
+ "Gadget Specialist": {
+  "status": "A",
+  "priority": "-",
+  "note": "gadget temporanei giornalieri max(2, rango Crafting) mostrati in CraftingPanel (Preparazioni giornaliere) da craftingSlots.getPreparedGadgetSlots; formule dei gadget (3/+3/+3) gestite a mano nel libro delle formule; testato in craftingSlots.test.ts"
+ },
+ "Ubiquitous Gadgets": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 gadget giornalieri per ogni presa (la seconda dal liv.14) in getPreparedGadgetSlots; testato in craftingSlots.test.ts"
+ },
+ "Offensive Boost": {
+  "status": "A",
+  "priority": "-",
+  "note": "1d6 del tipo scelto sui Strike dell'arma innovazione, sui pugni dell'armatura e sull'arma da mischia scelta ai preparativi, sugli attacchi del costrutto e sui Lanci del mortaio leggero (InventorModal); testato in inventorOffensiveBoost.test.ts"
+ },
+ "Persistent Boost": {
+  "status": "A",
+  "priority": "-",
+  "note": "1d8 persistente del tipo dell'Offensive Boost, pulsante del persistente del Colpo (normale / x2 / x3), mai nel tiro del danno; testato"
+ },
+ "Boost Modulation": {
+  "status": "A",
+  "priority": "-",
+  "note": "due tipi aggiuntivi scelti in InventorModal e boost attivo selezionabile; Offensive Boost segue il tipo attivo; testato"
+ },
+ "Megaton Strike": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi extra 1/2/3 (liv. 10/18) e dado in piu' con funzione instabile come modificatori opzionali del tiro sull'arma innovazione (classFeatureStrikes); versione armatura/costrutto non coperta; testato"
+ },
+ "Gigaton Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note (spinta al TS), nessun calcolo"
+ },
+ "Full Automation": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in InventorModal: Quickened permanente e uso dell'azione extra per innovazione; la condizione non e' applicata alla scheda Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Variable Core": {
+  "status": "B",
+  "priority": "L",
+  "note": "cambia solo il tipo di danno di Explode (ActiveEffectLike su flag), Explode non e' calcolato"
+ },
+ "Overdrive Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione che da' danno extra a un alleato (flag overdriveAlly), nessun calcolo"
+ },
+ "Prototype Companion": {
+  "status": "A",
+  "priority": "L",
+  "note": "compagno costrutto calcolato (inventorConstruct.ts), testato"
+ },
+ "Advanced Construct Companion": {
+  "status": "A",
+  "priority": "L",
+  "note": "stadio avanzato del costrutto (inventorConstruct.ts), testato"
+ },
+ "Incredible Construct Companion": {
+  "status": "A",
+  "priority": "L",
+  "note": "stadio incredibile del costrutto (inventorConstruct.ts), testato"
+ },
+ "Paragon Companion": {
+  "status": "A",
+  "priority": "L",
+  "note": "stadio paragon del costrutto (inventorConstruct.ts), testato"
+ },
+ "Collapse Construct": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto del costrutto, solo testo (il costrutto non e' modellato)"
+ },
+ "Construct Shell": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto del costrutto, solo testo (il costrutto non e' modellato)"
+ },
+ "Lock On": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto del costrutto, solo testo (il costrutto non e' modellato)"
+ },
+ "Engine of Destruction": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto del costrutto, solo testo (il costrutto non e' modellato)"
+ },
+ "Duo Dragon Kick": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto del costrutto, solo testo (il costrutto non e' modellato)"
+ },
+ "Collapse Armor": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Built-In Tools": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Explosive Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Haphazard Repair": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "No! No! I Created You!": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Tamper": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Wukong Extension": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Dual-Form Weapon": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Clockwork Celerity": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Silk Bracelet": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Helpful Tinkering": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Contingency Gadgets": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Shared Overdrive": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Explosive Maneuver": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Unstable Redundancies": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Just the Thing!": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "You Failed to Account For... This!": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Devastating Weaponry": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Ubiquitous Overdrive": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione o effetto narrativo, solo testo"
+ },
+ "Oil Fire": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Searing Restoration": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Megavolt": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Gigavolt": {
+  "status": "P",
+  "priority": "L",
+  "note": "modifica di Megavolt (rimbalzo della linea su ostacoli, danno una sola volta per creatura): dipende da posizione e ostacoli, gestita al tavolo; il danno di Megavolt e' calcolato (inventorActionDamage)"
+ },
+ "Deep Freeze": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Guardian Lion Roar": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Celestial Cacophony": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Distracting Explosion": {
+  "status": "A",
+  "priority": "-",
+  "note": "reazione: Colpo in mischia con arma potenziata dall'Offensive Boost, senza PAM. Il modale (Talenti) elenca i Colpi potenziati (arma innovazione; con armatura: Colpi senz'armi e arma scelta; getBoostedMeleeStrikeNames) e segnala che con l'innovazione guasta manca la Funzione Instabile (prova piatta nel pannello Azioni instabili). Il Colpo si tira dalla scheda Armi; bersaglio e interruzione al tavolo; testato"
+ },
+ "Electrify Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Negate Damage": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Xidao Sea Mine Drop": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Geobukseon Retaliation": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi di danno/guarigione (e variante instabile) calcolati dal livello in utils/inventorActionDamage.ts e mostrati nella scheda Talenti di InventorModal con area e tiro salvezza; nessun bersaglio tracciato: il tiro si fa al tavolo; testato in inventorActionDamage.test.ts"
+ },
+ "Command a Construct": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo (il costrutto non e' modellato)"
+ },
+ "Manifold Modifications": {
+  "status": "A",
+  "priority": "-",
+  "note": "seconda modifica iniziale (slot liv. 8 in InventorModal, solo opzioni iniziali) letta da arma e regole di classe solo con il talento; testato in inventorWeapon.test.ts"
+ },
+ "Reverse Engineer": {
+  "status": "B",
+  "priority": "L",
+  "note": "+2 circostanza a Crafting solo nell'azione di downtime Reverse Engineer (predicato action:reverse-engineer, non modellabile); Crafting al posto di Furtivita' per Disable a Device/Pick a Lock e' solo testo"
+ },
+ "Greater Weapon Specialization (Level 15)": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce duplicata di Greater Weapon Specialization (stesso effetto, weaponSpecialization.ts); la riga 'file mancante' nasce dalla progressione di classe, che elenca il nome con '(Level 15)' senza un file Foundry omonimo: nessun difetto funzionale"
+ }
+}
