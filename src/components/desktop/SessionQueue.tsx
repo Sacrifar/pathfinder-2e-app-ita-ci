@@ -1,0 +1,174 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../hooks/useLanguage';
+import { Icon } from '../common/Icon';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { SessionLink } from './SessionLink';
+import { SessionRemovedNotice } from '../common/SessionRemovedNotice';
+import { flushSessionRolls, activeSession, heartbeatSession, publishSessionCharacter, watchSessionGifts, deleteSessionGift } from '../../services/gmSession';
+import { receiveSessionGift } from '../../services/sessionGiftDelivery';
+import { isCoinGift, isEffectGift, resolveEffectGift, validCoinGiftCopper, type SessionGift } from '../../utils/sessionGift';
+import { effectNameIt } from '../../data/effectLibrary';
+import { cpToCoins } from '../../utils/coinPurse';
+import { getCharacter } from '../../utils/characterStorage';
+import { getInventoryItemName } from '../../utils/inventoryData';
+import { getSessionCharacterStats } from '../../services/gmSessionCharacter';
+import { loadGameData } from '../../data/gameDataLoader';
+import { isGameDataReady, onGameDataSet } from '../../data/gameDataStore';
+import { sessionMemberSlot } from '../../utils/sessionMemberStorage';
+import type { Member } from '../../services/gmSession';
+function formatCoinsText(cp: number, t: (key: string) => string): string {
+    const coins = cpToCoins(cp);
+    const parts = (['pp', 'gp', 'sp', 'cp'] as const).filter(type => coins[type] > 0).map(type => `${coins[type]} ${t(`currency.${type}`).toLowerCase()}`);
+    return parts.length > 0 ? parts.join(', ') : `0 ${t('currency.cp').toLowerCase()}`;
+}
+export function SessionQueue() {
+    const { user } = useAuth(); const { t, language } = useLanguage(); const [error, setError] = useState(false); const [active, setActive] = useState(activeSession);
+    const [giftNotices, setGiftNotices] = useState<{ id: string; fromName: string; itemName: string; characterName: string; coinCp?: number; isEffect?: boolean }[]>([]);
+    // The gift listener must not restart when the language changes: it reads the current language through a ref
+    const languageRef = useRef(language);
+    languageRef.current = language;
+    const [giftError, setGiftError] = useState(false);
+    // On phones the session lives in the sheet itself (status dot and Initiative tab), so the floating bar is desktop-only.
+    const isMobile = useMediaQuery('(max-width: 767.98px)');
+    // The desktop character sheet shows the session link in its top bar instead.
+    // The GM panel (/gm/*) shows the session code and its controls in its own header (F6 L16-3), so there the floating chip would only cover content.
+    const pathname = useLocation().pathname;
+    const hideFloatingLink = pathname.startsWith('/sheet') || pathname.startsWith('/gm');
+    useEffect(() => {
+        flushSessionRolls(); const timer = window.setInterval(flushSessionRolls, 15000);
+        heartbeatSession(); const presenceTimer = window.setInterval(heartbeatSession, 30000);
+        const fail = () => setError(true); const cleared = () => setError(false); const update = () => setActive(activeSession()); update();
+        window.addEventListener('online', flushSessionRolls); window.addEventListener('pf2e-session-error', fail); window.addEventListener('pf2e-session', update); window.addEventListener('pf2e-session-removed', cleared);
+        return () => { clearInterval(timer); clearInterval(presenceTimer); window.removeEventListener('online', flushSessionRolls); window.removeEventListener('pf2e-session-error', fail); window.removeEventListener('pf2e-session', update); window.removeEventListener('pf2e-session-removed', cleared); };
+    }, [user]);
+    // Publishing the sheet and receiving gifts need the game data (getSessionCharacterStats, receiveSessionGift...), which the app loads
+    // on demand (phase 8): SessionQueue is mounted on every page, home included, so it asks for them only when a player session is active.
+    const playerSessionActive = !!active && !active.gm && active.uid === user?.uid;
+    const [dataReady, setDataReady] = useState(isGameDataReady);
+    // Un tentativo fallito (rete caduta) non chiude la partita: si riprova quando torna la rete, e se i dati arrivano da un'altra parte
+    // (il gate di una rotta, un altro tentativo) il personaggio viene pubblicato comunque.
+    const [dataAttempt, setDataAttempt] = useState(0);
+    const dataFailedRef = useRef(false);
+    useEffect(() => {
+        if (dataReady) return;
+        const markReady = () => {
+            // Il controllo e' differito: se un listener di setGameData lancia, i dati tornano «non pronti» nello stesso giro sincrono
+            queueMicrotask(() => {
+                if (!isGameDataReady()) return;
+                setDataReady(true);
+                if (dataFailedRef.current) { dataFailedRef.current = false; setError(false); }
+            });
+        };
+        const stopListening = onGameDataSet(markReady);
+        const retry = () => { if (dataFailedRef.current) setDataAttempt(n => n + 1); };
+        window.addEventListener('online', retry);
+        return () => { stopListening(); window.removeEventListener('online', retry); };
+    }, [dataReady]);
+    useEffect(() => {
+        if (!playerSessionActive || dataReady) return;
+        let cancelled = false;
+        loadGameData().then(
+            () => { if (!cancelled) setDataReady(true); },
+            err => { console.error('Game data unavailable for the session', err); dataFailedRef.current = true; if (!cancelled) setError(true); },
+        );
+        return () => { cancelled = true; };
+    }, [playerSessionActive, dataReady, dataAttempt]);
+    useEffect(() => {
+        if (!active || active.gm || active.uid !== user?.uid || !dataReady) return;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const publish = () => {
+            try {
+                const member = JSON.parse(sessionMemberSlot().read() || 'null') as Member | null;
+                if (!member || member.uid !== active.uid) return;
+                const character = getCharacter(member.characterId);
+                if (character) publishSessionCharacter(getSessionCharacterStats(character));
+            } catch (e) { console.error('Session character unavailable', e); setError(true); }
+        };
+        const schedule = () => { clearTimeout(timer); timer = setTimeout(publish, 200); };
+        // Local sheet changes, cloud sync, and other tabs all refresh the selected member.
+        const storage = (e: StorageEvent) => { if (e.key === null || e.key === 'pf2e-characters') schedule(); };
+        publish();
+        window.addEventListener('pf2e-characters-changed', schedule);
+        window.addEventListener('pf2e-characters-synced', schedule);
+        window.addEventListener('storage', storage);
+        return () => { clearTimeout(timer); window.removeEventListener('pf2e-characters-changed', schedule); window.removeEventListener('pf2e-characters-synced', schedule); window.removeEventListener('storage', storage); };
+    }, [active, user?.uid, dataReady]);
+    useEffect(() => {
+        setGiftNotices([]);
+        setGiftError(false);
+        if (!active || active.gm || active.uid !== user?.uid || !dataReady) return;
+        let stopped = false;
+        let pending: SessionGift[] = [];
+        const deleting = new Set<string>();
+        const failed = new Set<string>();
+        let listenerFailed = false;
+        const receive = () => {
+            if (stopped) return;
+            for (const gift of pending) {
+                if (deleting.has(gift.id)) continue;
+                try {
+                    const member = JSON.parse(sessionMemberSlot().read() || 'null') as Member | null;
+                    if (!member || member.uid !== active.uid) continue;
+                    const character = receiveSessionGift(member.characterId, gift);
+                    const effectDef = isEffectGift(gift) ? resolveEffectGift(gift) : undefined;
+                    if (character) setGiftNotices(notices => [...notices, {
+                        id: gift.id, fromName: gift.fromName, characterName: character.name,
+                        // UX-07: the item carries the English data name; the notice shows the name of the inventory (localized through the item id, game data ready here)
+                        itemName: effectDef ? (languageRef.current === 'it' ? effectNameIt(effectDef) ?? effectDef.name : effectDef.name) : isCoinGift(gift) ? '' : gift.item ? getInventoryItemName(gift.item, languageRef.current === 'it' ? 'it' : 'en') : '',
+                        coinCp: isCoinGift(gift) ? validCoinGiftCopper(gift.copper) : undefined,
+                        isEffect: effectDef !== undefined,
+                    }]);
+                    deleting.add(gift.id);
+                    void deleteSessionGift(active.code, active.uid, gift.id).then(() => {
+                        pending = pending.filter(g => g.id !== gift.id);
+                        failed.delete(gift.id);
+                        if (!stopped) setGiftError(listenerFailed || failed.size > 0);
+                    }).catch(err => {
+                        console.error('Session gift acknowledgement failed', err);
+                        failed.add(gift.id);
+                        if (!stopped) setGiftError(true);
+                    }).finally(() => deleting.delete(gift.id));
+                } catch (err) {
+                    console.error('Session gift delivery failed', err);
+                    failed.add(gift.id);
+                    setGiftError(true);
+                }
+            }
+        };
+        const stop = watchSessionGifts(active.code, active.uid, gifts => { pending = gifts; receive(); }, err => {
+            listenerFailed = true;
+            console.error('Session gift listener failed', err); setGiftError(true);
+        });
+        const timer = window.setInterval(receive, 15000);
+        window.addEventListener('online', receive);
+        window.addEventListener('pf2e-characters-synced', receive);
+        return () => {
+            stopped = true; stop(); clearInterval(timer);
+            window.removeEventListener('online', receive);
+            window.removeEventListener('pf2e-characters-synced', receive);
+        };
+    }, [active, user?.uid, dataReady]);
+    useEffect(() => {
+        if (!giftNotices.length) return;
+        const timer = window.setTimeout(() => setGiftNotices([]), 8000);
+        return () => clearTimeout(timer);
+    }, [giftNotices]);
+    return (
+        <>
+            <SessionRemovedNotice />
+            {(giftNotices.length > 0 || giftError) && <div role={giftError ? 'alert' : 'status'} style={{ position: 'fixed', bottom: 76, left: 12, right: 12, zIndex: 9999, background: '#1f2937', color: '#fff', padding: '12px', borderRadius: '6px' }}>
+                {giftError && <span style={{ display: 'block' }}>{t('gm.giftReceiveError')}</span>}
+                {giftNotices.map(notice => <span key={notice.id} style={{ display: 'block' }}>{`${t(notice.coinCp !== undefined ? 'gm.coinGiftReceived' : notice.isEffect ? 'gm.effectGiftReceived' : 'gm.giftReceived')}: ${notice.coinCp !== undefined ? formatCoinsText(notice.coinCp, t) : notice.itemName} (${notice.fromName || t('character.unnamed')} → ${notice.characterName || t('character.unnamed')})`}</span>)}
+                <button type="button" aria-label={t('actions.close')} onClick={() => { setGiftNotices([]); setGiftError(false); }} style={{ marginLeft: 12 }}><Icon name="close" /></button>
+            </div>}
+            {active && !isMobile && !hideFloatingLink && <SessionLink floating />}
+            {error && (
+                <p role="alert" style={{ position: 'fixed', bottom: 42, left: 12, zIndex: 9999, color: '#ef4444', margin: 0, fontSize: '11px', background: 'rgba(0,0,0,0.8)', padding: '2px 8px', borderRadius: '4px' }}>
+                    {t('gm.sessionError')}
+                </p>
+            )}
+        </>
+    );
+}
