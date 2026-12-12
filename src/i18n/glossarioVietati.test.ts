@@ -461,6 +461,18 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('@UUID[Compendium.pf2e.spell-effects.Item.Spell Effect: Prova]{Il Negromante}')).toEqual([]);
     });
 
+    it('«Velocità» maiuscola nei tipi di Velocità e «daemon» per il nome della creatura (lotto tratti-cavalcature)', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['una velocità di volo di 9 m', 'velocità di nuoto', 'velocità di scalata', 'velocità di scavo', 'la tua velocità terrestre', 'pari alla velocità sul terreno', 'la sua velocità a terra']) {
+            expect(rules(vecchio), vecchio).toEqual(['velocita-tipi-maiuscola']);
+        }
+        expect(rules('Velocità di volo, Velocità terrestre; la velocità di viaggio; a metà velocità; uno scatto di velocità')).toEqual([]);
+        for (const vecchio of ['i daimon organizzano', 'una forma di daimonion Grande', 'scegli lacridaimon', 'un Leucodaimon', 'due daimoni']) {
+            expect(rules(vecchio), vecchio).toEqual(['daemon-non-daimon']);
+        }
+        expect(rules('i daemon organizzano; lacridaemon; Patto Daimonico; Energie daimoniche; aura daimonica; spiriti daimonici')).toEqual([]);
+    });
+
     it('le parole italiane corrette non scattano (Necromante, necromanzia, grado di competenza/successo)', () => {
         const ok = sample('Il Necromante studia la necromanzia e la magia necromantica; il tuo grado di competenza e il grado di successo contano. Grado standard 5 20 10.');
         expect(findViolations(ok, TERMS)).toEqual([]);

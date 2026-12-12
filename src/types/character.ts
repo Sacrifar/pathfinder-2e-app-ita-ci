@@ -1383,6 +1383,8 @@ export interface Character {
     // After a Rage, no temporary HP from the Rage action for 1 minute (counted at the start of the owner's turns; Revitalizing Rage:
     // one full turn: 1 once a turn has started, gone at its end); cleared by hand, by a long rest and when the initiative is reset
     rageTempHpLock?: { roundsRemaining: number };
+    /** The effect the temporary HP came from and how many of them are left: they end with it (utils/tempHpFromEffect.ts) */
+    tempHpFromEffect?: { instanceId: string; effectId: string; left: number };
     /** Steal Death: uses of the reaction within the current minute; rider and apocalypse mount have fast healing 4 + this (stealDeath.ts) */
     stealDeathUses?: number;
     barbarianBreathUsed?: boolean; // Dragon's Rage Breath spent (once per 10 minutes; the player clears it)
@@ -1822,19 +1824,6 @@ export interface Character {
         tomeSkills?: string[];
         /** Thaumaturgic Expertise (0) / Thaumaturgic Mastery (1): the extra skill increase, only Arcana, Nature, Occultism or Religion */
         extraSkillIncreases?: string[];
-    };
-
-    // Thaumaturge Exploit Vulnerability Tracking
-    // Tracks active exploitations and weakness discoveries
-    thaumaturgeExploitVulnerability?: {
-        exploitations: Array<{
-            creatureId: string;  // Creature name or identifier
-            weaknessType: string;  // Type of weakness discovered (e.g., 'silver', 'cold iron', 'personal antithesis')
-            weaknessValue: number;  // Weakness value to apply
-            exploitedRounds: number;  // Rounds remaining for this exploitation
-            personalAntithesis: boolean;  // Whether this is a Personal Antithesis weakness
-        }>;
-        lastUsedRound?: number;  // Round when last exploitation was used
     };
 
     // Thaumaturge Esoterica Tracking

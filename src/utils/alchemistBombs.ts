@@ -196,7 +196,7 @@ function getFrostBomb(): BombType {
         nameIt: 'Bomba di Gelo',
         researchField: 'bomber',
         description: 'A cold bomb that can reduce the target\'s speed.',
-        descriptionIt: 'Una bomba di freddo che può ridurre la velocità del bersaglio.',
+        descriptionIt: 'Una bomba di freddo che può ridurre la Velocità del bersaglio.',
         additionalEffects: 'On critical hit: -10 foot speed penalty for 1 round',
     };
 }

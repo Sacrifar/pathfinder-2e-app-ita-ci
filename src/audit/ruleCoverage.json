@@ -218,7 +218,7 @@
         "feats/Syu Tak-nwa's Deadly Hair|override": "dado d6 dei capelli viventi: letto da grantedUnarmedStrikes.ts (applyDeadlyHair) (triage 251)"
       }
     },
-    "BaseSpeed": { "status": "handled", "where": ["utils/recalcMovementSenses.ts"], "note": "Tutte le velocita' (terra, nuoto, scalare, volo, scavare); le regole di rabbia/forma/interruttore vanno in 'conditionalSpeeds'." },
+    "BaseSpeed": { "status": "handled", "where": ["utils/recalcMovementSenses.ts"], "note": "Tutte le velocita' (terra, nuoto, scalata, volo, scavo); le regole di rabbia/forma/interruttore vanno in 'conditionalSpeeds'." },
     "AdjustDegreeOfSuccess": {
       "status": "partial",
       "where": ["utils/degreeOfSuccess.ts", "utils/saveRollDegree.ts", "utils/checkRollDegree.ts", "utils/situationalEffects.ts (kind 'degree': spunta sui tiri salvezza, sulle abilita' e sulla Percezione, promemoria per le altre prove)", "utils/saveDegreeUpgrades.ts (privilegi di classe)", "components/common/RollOutcome.tsx"],

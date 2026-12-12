@@ -538,7 +538,7 @@ export function fixKnownRuleTypos<R extends Record<string, unknown>>(rules: R[] 
             changed = true;
             return [
                 rule,
-                { key: 'RollOption', option: 'divine-retribution', toggleable: true, domain: 'damage' } as unknown as R,
+                { key: 'RollOption', option: 'divine-retribution', toggleable: true } as unknown as R,
                 { key: 'DamageDice', diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] } as unknown as R,
             ];
         }

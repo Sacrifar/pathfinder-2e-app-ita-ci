@@ -38,10 +38,7 @@ import {
     THAUMATURGE_IMPLEMENTS,
     getImplementBenefitText,
 } from '../../utils/thaumaturgeImplement';
-import {
-    getActiveExploitations,
-    getPersonalAntithesisValue,
-} from '../../utils/thaumaturgeExploitVulnerability';
+import { getPersonalAntithesisValue } from '../../utils/thaumaturgeExploitVulnerability';
 import {
     // Level 1 Feats
     hasAmmunitionThaumaturgy,
@@ -140,8 +137,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
     const implementCount = implementsList.length;
     const swingCenser = useMemo(() => getSwingTheCenserInfo(character), [character]);
 
-    // Get Exploit Vulnerability info
-    const activeExploitations = useMemo(() => getActiveExploitations(character), [character]);
+    // Get Exploit Vulnerability info (the target is not modelled: «Personal Antithesis» is a situational toggle of the sheet)
     const personalAntithesisValue = useMemo(() => getPersonalAntithesisValue(character), [character]);
 
     // Get feat info
@@ -197,9 +193,6 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                         onClick={() => setActiveTab('vulnerability')}
                     >
                         <Icon name="exploit-vulnerability" /> {language === 'it' ? 'Vulnerabilità' : 'Vulnerability'}
-                        {activeExploitations.length > 0 && (
-                            <span className="badge active">({activeExploitations.length})</span>
-                        )}
                     </button>
                     <button
                         className={`thaumaturge-tab ${activeTab === 'feats' ? 'active' : ''}`}
@@ -245,24 +238,6 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                             <p className="personal-antithesis-value">
                                 {language === 'it' ? 'Antitesi Personale' : 'Personal Antithesis'}: {personalAntithesisValue}
                             </p>
-                            {activeExploitations.length > 0 ? (
-                                <div className="active-exploitations">
-                                    {activeExploitations.map(exp => (
-                                        <div key={exp.creatureId} className="exploitation-item">
-                                            <span className="creature-name">{exp.creatureId}</span>
-                                            <span className="weakness-type">{exp.weaknessType}</span>
-                                            <span className="weakness-value">{exp.weaknessValue}</span>
-                                            <span className="rounds-remaining">{exp.exploitedRounds}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="empty-hint">
-                                    {language === 'it'
-                                        ? 'Nessuna vulnerabilità attiva'
-                                        : 'No active exploitations'}
-                                </p>
-                            )}
                         </div>
 
                         {/* Esoterica Summary */}
@@ -596,55 +571,6 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                                         ? 'Scopri le debolezze materiali o magiche standard della creatura (es. argento, ferro freddo, ecc.)'
                                         : 'Discover the creature\'s standard material or magical weaknesses (e.g., silver, cold iron, etc.)'}
                                 </p>
-                            </div>
-
-                            {/* Active Exploitations */}
-                            <div className="active-exploitations-section">
-                                <h4>
-                                    {language === 'it' ? 'Sfruttamenti Attivi' : 'Active Exploitations'}
-                                </h4>
-                                {activeExploitations.length === 0 ? (
-                                    <p className="empty-hint">
-                                        {language === 'it'
-                                            ? 'Nessuna vulnerabilità attiva al momento'
-                                            : 'No active exploitations at this time'}
-                                    </p>
-                                ) : (
-                                    <div className="exploitations-list">
-                                        {activeExploitations.map(exp => (
-                                            <div key={exp.creatureId} className="exploitation-card">
-                                                <div className="exploitation-header">
-                                                    <span className="creature-name">{exp.creatureId}</span>
-                                                    <span className={`exploitation-type ${exp.personalAntithesis ? 'personal' : 'mortal'}`}>
-                                                        {exp.personalAntithesis
-                                                            ? (language === 'it' ? 'Antitesi' : 'Antithesis')
-                                                            : (language === 'it' ? 'Mortale' : 'Mortal')}
-                                                    </span>
-                                                </div>
-                                                <div className="exploitation-details">
-                                                    <div className="detail-item">
-                                                        <span className="detail-label">
-                                                            {language === 'it' ? 'Tipo' : 'Type'}
-                                                        </span>
-                                                        <span className="detail-value">{exp.weaknessType}</span>
-                                                    </div>
-                                                    <div className="detail-item">
-                                                        <span className="detail-label">
-                                                            {language === 'it' ? 'Debolezza' : 'Weakness'}
-                                                        </span>
-                                                        <span className="detail-value">{exp.weaknessValue}</span>
-                                                    </div>
-                                                    <div className="detail-item">
-                                                        <span className="detail-label">
-                                                            {language === 'it' ? 'Round' : 'Rounds'}
-                                                        </span>
-                                                        <span className="detail-value">{exp.exploitedRounds}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
                             </div>
 
                             {/* Vulnerability Feats */}

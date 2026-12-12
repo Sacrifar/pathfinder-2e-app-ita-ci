@@ -6,10 +6,10 @@ Ramo `claude/audit-scostamenti`, da `lavoro/migliorie-6` (946e8c98b). Criterio: 
 
 | Classe | Voci | Cosa vuol dire |
 |---|---|---|
-| A | 42 | AoN dà ragione allo scostamento dell'app |
+| A | 43 | la fonte (AoN; per lo scudo il .txt di Player Core) dà ragione allo scostamento dell'app |
 | B | 4 | AoN coincide con Foundry: scostamento **tolto** in questo ramo |
-| C | 4 | AoN non chiaro o non dice |
-| R | 4 | adattamenti al Remaster di voci Legacy: non toccati, decisione del coordinatore |
+| C | 3 | AoN non chiaro o non dice: decise dal coordinatore, lo scostamento resta (vedi «Decisioni prese») |
+| R | 4 | adattamenti al Remaster di voci Legacy: restano (decisione del coordinatore) |
 
 **Come leggere le colonne.** «Foundry» e «App» sono valori, non citazioni. La colonna «.txt» riporta ciò che dicono commenti e report che hanno introdotto lo scostamento: i .txt **non sono stati riaperti**, salvo Colpo Preciso e il tratto Baluardo. AoN è stato letto soprattutto dall'indice di ricerca del sito, con lettura delle pagine per Colpo Preciso, Take Cover, Baluardo e Twirling Throw. Gli URL sono sotto `https://2e.aonprd.com/`. `ES` = `src/data/errataSystem.ts`.
 
@@ -38,7 +38,7 @@ Un commit per voce (`c0ddb1698` + `b9ad587d4` tipo, `bfc6142c0`, `fa203e8a7`, `9
 | Demon Form | ES:1325 | bonus 10; velocità 7,5 m | +12; 9 m (Brimorak, Kithangian) | uguale all'app | `Spells.aspx?ID=2674` |
 | Devil Form | ES:1344 | bonus 10; Vordine 9 m | +20 attacco, +12; 7,5 m; condizioni Levaloch | uguale all'app | `Spells.aspx?ID=2675` |
 | Angel Form | ES:1291 | al 9° +12 | +20; 40 PF temporanei (Tennin, rango 7) | al 9° +20; 40 base, 60 al 9° (Foundry già 60) | `Spells.aspx?ID=2629` |
-| Aberrant Form | ES:1254 | portata 3 m già al 5° | solo al 6° | al 6° | `Spells.aspx?ID=2627` |
+| Aberrant Form (solo le fauci di gogiteth e otyugh) | ES:1254 | portata 3 m già al 5° | solo al 6° | al 6° | `Spells.aspx?ID=2627` |
 | Dinosaur Form | ES:1378 | 7,5 m; coda contundente | 12 m e 9 m; coda perforante | uguale all'app | `Spells.aspx?ID=1489` |
 | Insect Form (mantide) | ES:1375 | contundente | perforante | perforante | `Spells.aspx?ID=1575` |
 | Elemental Form | ES:1361, 1424 | mani solo aria/terra/legno; lama versatile S | mani a tutti; versatile P | uguale all'app | `Spells.aspx?ID=1510` |
@@ -70,19 +70,11 @@ Un commit per voce (`c0ddb1698` + `b9ad587d4` tipo, `bfc6142c0`, `fa203e8a7`, `9
 | Kithangian (testo IT) | `src/data/i18n/creatures-mc-texts/t08.it.json:28` | solo Afferrata, senza «precisione» | Afferrata o Trattenuta, precisione | precisione (la Legacy 2457 non l'aveva) | `Monsters.aspx?ID=4320` |
 | Venator, Overloaded Arc (testo IT) | `src/data/i18n/creatures-mc-texts/t11.it.json:93` | TS senza «basic» | base | base | `Monsters.aspx?ID=4014` |
 | Wisp del Metallo (testo IT) | `src/data/i18n/creatures-evoc-texts/e01.it.json:56` | tratto Pianta | tolto | senza Pianta | `Monsters.aspx?ID=2642` |
+| Lo scudo occupa una mano (brocchiere escluso) | `src/utils/handsFree.ts:13` | il motore conta lo scudo solo in `hands-free:but-really` | lo conta sempre (Player Core .txt ~21083: lo scudo si tiene in una mano, salvo eccezioni come il brocchiere) | pagina non trovata: decide il .txt | - |
 
-## C: non chiaro (lasciati come sono)
+## R: adattamenti al Remaster di voci Legacy (restano)
 
-| Voce | File:riga | Foundry | App | AoN | URL |
-|---|---|---|---|---|---|
-| Lo scudo occupa una mano (brocchiere escluso) | `src/utils/handsFree.ts:13` | il motore conta lo scudo solo in `hands-free:but-really` | lo conta sempre | nessuna regola generale trovata | pagina non trovata |
-| Condividere il vantaggio del cacciatore (Precisione): a che livello scalano i dadi | `src/data/allyBuffCatalog.ts:1080` | livello di chi riceve | livello del Ranger (decisione D3) | non lo dice; la voce del vantaggio parla del «tuo» | `Feats.aspx?ID=4886`, `4899`, `HuntersEdge.aspx?ID=5` |
-| Adapt Self (nuoto): arrotondamento | ES:1095 | `round(x/2)` (25 → 13) | multiplo di 5 per difetto (25 → 10) | la regola generale arrotonda per difetto (25 → 12): **non coincide con nessuno dei due** | `Rules.aspx?ID=2266` |
-| Twirling Throw: Colpo Preciso oltre il primo incremento | `src/utils/swashbucklerStrike.ts:75` | 3° incremento | solo il 1° | il talento parla solo della penalità di gittata | `Feats.aspx?ID=6151` |
-
-## R: adattamenti al Remaster di voci Legacy (non toccati)
-
-Qui AoN (che ha solo la versione Legacy) coincide con Foundry, ma l'app adatta di proposito al Remaster. Con la lettera della regola sarebbero B: **serve una decisione**.
+Qui AoN (che ha solo la versione Legacy) coincide con Foundry, ma l'app adatta di proposito al Remaster. Con la lettera della regola sarebbero B: **il coordinatore ha deciso di tenerli tutti e quattro**.
 
 | Voce | File:riga | Cosa fa l'app | URL |
 |---|---|---|---|
@@ -104,6 +96,16 @@ Qui AoN (che ha solo la versione Legacy) coincide con Foundry, ma l'app adatta d
 - **Bands of Force** (ES:1655): l'app dà tipo «oggetto» all'Atletica dell'attivazione; AoN (`Equipment.aspx?ID=3058`) non nomina un tipo, come Foundry. Il commento la tiene «come prima» perché il totale fisso sostituisce il modificatore. Non toccata.
 
 ## Decisioni prese
+
+Le tre voci C (AoN non chiaro o non dice), decise dal coordinatore dopo la revisione della #732: in tutti i casi l'app resta com'è.
+
+| Voce | File:riga | Foundry | App | AoN | Decisione e motivo | URL |
+|---|---|---|---|---|---|---|
+| Condividere il vantaggio del cacciatore (Precisione): a che livello scalano i dadi | `src/data/allyBuffCatalog.ts:1080` | livello di chi riceve | livello del Ranger (decisione D3) | non lo dice; la voce del vantaggio parla del «tuo» | **livello del Ranger**: si condivide il proprio vantaggio, ed è la lettura più diretta; i gradini dell'11° e del 19° sono quelli della classe del Ranger | `Feats.aspx?ID=4886`, `4899`, `HuntersEdge.aspx?ID=5` |
+| Adapt Self (nuoto): arrotondamento | ES:1095 | `round(x/2)` (25 → 13) | multiplo di 5 per difetto (25 → 10) | la regola generale arrotonda per difetto (25 → 12): non coincide con nessuno dei due | **resta 25 → 10 piedi**: ci si muove a quadretti da 5 piedi, quindi 10, 12 o 13 piedi danno comunque 2 quadretti | `Rules.aspx?ID=2266` |
+| Twirling Throw: Colpo Preciso oltre il primo incremento | `src/utils/swashbucklerStrike.ts:75` | 3° incremento | solo il 1° | il talento parla solo della penalità di gittata | **solo il 1° incremento**: Flying Blade lo limita lì, e il talento non estende Colpo Preciso | `Feats.aspx?ID=6151` |
+
+Altre decisioni:
 
 - **Copertura da prono**: la scheda non sa se l'attacco è a distanza. Scelta la quarta voce nella Copertura più la spunta «Contro attacchi a distanza» nel pannello situazionale: la CA sale di 4 solo a spunta accesa. La voce è sempre in elenco (Foundry la mostra solo da prono); il nome lo dice.
 - **Etichette nuove**: «Maggiore da prono (+4 solo contro attacchi a distanza)», «Contro attacchi a distanza».
