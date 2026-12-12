@@ -64,21 +64,29 @@ jobs:
       # Chiamate dirette a vitest/tsc/vite: `npm test` e `npm run build` rilancerebbero pretest/prebuild
       # (generate:pf2e-data, ~21 s l'uno), ma i dati sono già stati generati sopra.
       - name: Test (1/2)
+        if: ${{ !cancelled() }}
         run: npx vitest run --shard=1/2
 
+      # Dai test in poi ogni passo gira anche se uno prima è rosso (!cancelled()): un run mostra tutti i rossi insieme.
+      # Il job resta rosso se un passo qualsiasi lo è.
       - name: Test (2/2)
+        if: ${{ !cancelled() }}
         run: npx vitest run --shard=2/2
 
       - name: Test isolati
+        if: ${{ !cancelled() }}
         run: npm run test:isolated
 
       # Audit degli effetti (src/audit, KNOWN_BUGS): prima girava solo in locale con check:delegato --audit o di notte.
       - name: Audit degli effetti
+        if: ${{ !cancelled() }}
         run: npx vitest run --config vitest.audit.config.ts
 
       - name: Build
+        if: ${{ !cancelled() }}
         run: npx tsc -b && npx vite build
 
       # Asset duplicati in dist (ammo.wasm, temi dice-box, file identici in percorsi diversi): precachati piu' volte dal service worker.
       - name: Controllo asset in dist
+        if: ${{ !cancelled() }}
         run: npm run check:dist-assets
