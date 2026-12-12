@@ -110,7 +110,7 @@ const PHRASES: Record<string, string> = {
     'you follow a deity': 'segui una divinità', 'you follow a good-aligned deity': 'segui una divinità di allineamento buono',
     'you worship a good-aligned deity': 'adori una divinità di allineamento buono', 'you follow a good-aligned deity or patron': 'segui una divinità o un patrono di allineamento buono',
     "can't have a patron deity": 'non puoi avere una divinità patrona',
-    'you have a swim speed': 'hai una velocità di nuoto', "you don't have a swim speed": 'non hai una velocità di nuoto',
+    'you have a swim speed': 'hai una Velocità di nuoto', "you don't have a swim speed": 'non hai una Velocità di nuoto',
     'you have a focus pool': 'hai una riserva di focalizzazione',
     'you have a versatile heritage': 'hai un retaggio versatile',
     'darkvision': 'scurovisione',
@@ -144,7 +144,7 @@ const PHRASES: Record<string, string> = {
     'your eidolon is a phantom': 'il tuo eidolon è un fantasma',
     'your entity is a demon': 'la tua entità è un demone', 'your entity is a fey': 'la tua entità è una fata',
     'your entity is an aberration or outer entity': 'la tua entità è un’aberrazione o un’entità esterna',
-    'your animal shape has a fly speed': 'la tua forma animale ha una velocità di volo', 'your animal shape has a swim speed': 'la tua forma animale ha una velocità di nuoto',
+    'your animal shape has a fly speed': 'la tua forma animale ha una Velocità di volo', 'your animal shape has a swim speed': 'la tua forma animale ha una Velocità di nuoto',
     'your animal shape grants a claw unarmed attack': "la tua forma animale concede un attacco senz'armi con artigli",
     'your animal shape grants a fangs or jaws unarmed attack': "la tua forma animale concede un attacco senz'armi con zanne o fauci",
     'your animal shape grants an antler, horn, or tusk unarmed attack': "la tua forma animale concede un attacco senz'armi con palchi, corna o zanne",
@@ -548,7 +548,7 @@ export function localizePrerequisitePhrase(text: string): string | undefined {
     const speed = /^(fly|swim|climb|land) speed of at least (\d+) feet$/i.exec(t);
     if (speed) {
         const kind = { fly: 'volo', swim: 'nuoto', climb: 'scalata', land: 'terra' }[speed[1].toLowerCase() as 'fly'];
-        return `velocità di ${kind} di almeno ${String(Number(speed[2]) * 0.3).replace('.', ',')} m`;
+        return `Velocità di ${kind} di almeno ${String(Number(speed[2]) * 0.3).replace('.', ',')} m`;
     }
 
     // «can cast 3rd rank spells»

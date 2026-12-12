@@ -12,6 +12,7 @@ import type { ActiveEffect, Character } from '../types';
 import { getEffectById } from '../data/effectLibrary';
 import { buildAllyRulesEffectDef, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { activateEffect, effectTempHp } from './effectActivation';
+import { claimTempHp } from './tempHpFromEffect';
 import { createActiveEffect, MAX_EFFECT_RANK, normalizeEffectChoices } from './effectInstances';
 import { maxOfferRounds, resolveAllyBuff } from './allyOffers';
 import type { AllyBuffEntry, ReceivedOffer } from './allyOffers';
@@ -67,14 +68,18 @@ export function allyEffectRenewsTempHp(effect: Pick<ActiveEffect, 'fromAlly'>): 
  */
 export function renewAllyTempHp(character: Character, options: { effectId?: string; includeUnconfirmed?: boolean } = {}): Character {
     let best = character.hitPoints?.temporary ?? 0;
-    const start = best;
+    let source: ActiveEffect | undefined;
     for (const effect of character.activeEffects ?? []) {
         if (options.effectId !== undefined && effect.id !== options.effectId) continue;
         if (!allyEffectRenewsTempHp(effect)) continue;
         if (effect.fromAlly?.unconfirmed && !options.includeUnconfirmed) continue;
-        best = Math.max(best, effectTempHp(character, effect));
+        const value = effectTempHp(character, effect);
+        if (value > best) {
+            best = value;
+            source = effect;
+        }
     }
-    return best > start ? { ...character, hitPoints: { ...character.hitPoints, temporary: best } } : character;
+    return source ? claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: best } }, source) : character;
 }
 
 /** Il pulsante «Rinnova PF temporanei» serve solo se rinnovare cambierebbe qualcosa (i PF attuali sono sotto il valore dell'effetto) */

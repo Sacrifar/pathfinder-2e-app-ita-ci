@@ -29,6 +29,7 @@ import { petStrikeExtras } from './petStrikeOptions';
 import { petDamageText, petSeparateText, petTickText } from './petStrikeText';
 import { petAttackBonuses } from './petAttackBonuses';
 import { localizeTrait } from './traitLabel';
+import { localizeDefenseType } from './defenseTypeLabel';
 import { localizeSpellDamage } from './spellText';
 import { convertFeetInItalianText, formatDistance } from './formatDistance';
 import { localizedCreatureName, localizeMonsterForDisplay } from './summonLocalization';
@@ -211,6 +212,8 @@ function companionCard(ctx: Context, pet: Pet): PrintCompanion | null {
         stats: petStatRows(ctx, stats),
         lines: [
             ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => localizeTrait(trait, language, t)).join(', ')),
+            ...line('weaknesses', t('print.weaknesses'), (stats.weaknesses ?? [])
+                .map(weakness => `${localizeDefenseType(weakness.type, t, language)} ${weakness.value}`).join(', ')),
             ...line('speed', t('pets.speed'), speedText(ctx, stats.speed)),
             ...attributesLine(ctx, stats.attributes),
             ...line('skills', t('pets.skills'), (stats.skills ?? [])

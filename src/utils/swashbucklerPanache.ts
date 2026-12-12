@@ -320,7 +320,7 @@ export function getExemplaryFinisherEffect(character: Character, language: 'en' 
         },
         'rascal': {
             en: 'The foe takes a -10 circumstance penalty to its Speeds until the start of your next turn.',
-            it: 'Il nemico subisce una penalità di circostanza di -10 alle sue velocità fino all’inizio del tuo prossimo turno.',
+            it: 'Il nemico subisce una penalità di circostanza di -10 alle sue Velocità fino all’inizio del tuo prossimo turno.',
         },
         'wit': {
             en: 'The foe takes a -2 circumstance penalty to attack rolls against you until the start of your next turn.',

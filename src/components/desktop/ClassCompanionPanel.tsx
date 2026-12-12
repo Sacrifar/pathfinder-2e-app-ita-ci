@@ -16,6 +16,7 @@ import { petAttackerName } from '../../utils/petAttackerName';
 import { getPetPreyView } from '../../utils/rangerFeatEffects';
 import { formatDistance } from '../../utils/formatDistance';
 import { localizeTrait } from '../../utils/traitLabel';
+import { localizeDefenseType } from '../../utils/defenseTypeLabel';
 import {
     fullRestoreCompanion,
     hasCompanionFeat,
@@ -94,6 +95,12 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
                             <span className="stat-value">{combat.addedTraits.map(trait => localizeTrait(trait, language, t)).join(', ')}</span>
                         </div>
                     )}
+                    {combat.weaknesses?.map(weakness => (
+                        <div className="stat-item" key={weakness.type}>
+                            <span className="stat-label">{t('defense.weakness')}</span>
+                            <span className="stat-value">{localizeDefenseType(weakness.type, t, language)} {weakness.value}</span>
+                        </div>
+                    ))}
                     <div className="stat-item">
                         <span className="stat-label">{t('pets.hp')}</span>
                         <span className="stat-value">{hitPoints.current} / {hitPoints.max}</span>

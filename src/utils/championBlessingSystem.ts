@@ -63,7 +63,7 @@ export const CHAMPION_BLESSINGS: Record<ChampionBlessingType, ChampionBlessing> 
             "Effetto di specializzazione critica dell'armamento scelto",
             "Runa di proprietà a tua scelta (non conta nel massimo dell'arma)",
             'Cambia armamento e/o runa durante i preparativi giornalieri',
-            "Armamento Radiante (Livello 10): aggiunge astrale, brillante e sacra/empia alla lista; cambio runa in un'attività di 10 minuti",
+            "Armamento Radiante (Livello 10): aggiunge astrale, brillante e Sacro/Empio alla lista; cambio runa in un'attività di 10 minuti",
             "Paragone dell'Armamento (Livello 20): aggiunge animata, spaventosa maggiore, straziante, affilata, vitalizzante maggiore (e astrale/brillante maggiori con Armamento Radiante); cambio runa con una sola azione",
         ],
         level: 3,
@@ -132,7 +132,7 @@ export const BLESSING_ENHANCEMENTS: BlessingEnhancement[] = [
         nameIt: 'Armamento Radiante',
         level: 10,
         description: "Add the astral and brilliant property runes to the list for your blessed armament (and holy if you're holy, unholy if you're unholy). You can change the rune for the day in a 10-minute activity (concentrate, divine, exploration).",
-        descriptionIt: "Aggiungi le rune astrale e brillante alla lista per il tuo armamento benedetto (e sacra se sei sacro, empia se sei empio). Puoi cambiare la runa del giorno con un'attività di 10 minuti (concentrazione, divino, esplorazione).",
+        descriptionIt: "Aggiungi le rune astrale e brillante alla lista per il tuo armamento benedetto (e la runa Sacro se sei sacro, Empio se sei empio). Puoi cambiare la runa del giorno con un'attività di 10 minuti (concentrazione, divino, esplorazione).",
     },
     {
         blessingType: 'blessed-armament',

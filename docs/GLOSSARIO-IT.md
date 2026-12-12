@@ -245,6 +245,8 @@ unconscious = Privo di Sensi, fatigued = Affaticato, fascinated = Affascinato, c
 - **Exacting Strike = «Colpo Esigente»**; **Precise Strike = «Colpo Preciso»** (anche il danno nelle frasi: «il tuo colpo preciso»).
 - **Swim Speed = «Velocità di nuoto»**, mai «di nuotare».
 - **Tipi di Velocità**: sempre i nomi volo, nuoto, scalata, scavo (righe delle creature, forme di battaglia, pacchetti, finestre di classe), mai i verbi delle azioni («volare 12 m»). Le azioni restano Volare, Nuotare, Scalare, Scavare.
+- **Maiuscola di «Velocità»**: la statistica del gioco (Speed) ha la maiuscola anche nel testo corrente («Velocità di volo», «la tua Velocità», «a piena Velocità»). Restano minuscole la velocità di viaggio, l'andatura dell'esplorazione («a metà velocità»), la velocità di oggetti e cadute («a una velocità di 18 m per round») e la parola comune («uno scatto di velocità»). La regola automatica `velocita-tipi-maiuscola` copre i tipi.
+- **Daemon**: la creatura è «daemon», come l'etichetta del tratto, mai «daimon» (restano «daimonico/a» nei nomi approvati).
 - **Reposition = «Riposizionare»** (transitivo: «Riposizionare quel bersaglio»); «riposizionarsi» solo quando la creatura sposta sé stessa.
 - Guarigione nei tiri dei testi: «recupera 10d6 Punti Ferita»; senza i Punti Ferita dopo, «10d6 di guarigione».
 - Etichetta di un tiro di guarigione (pulsanti, suggerimenti, registro: oggetti, incantesimi, impulsi, necromante, rune): «Guarigione», non «Cura»; «Cura» resta il verbo dei pulsanti dei PF.

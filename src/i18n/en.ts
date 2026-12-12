@@ -6870,7 +6870,7 @@ export const en: Record<string, string> = {
     'situational.situation.movement-reaction': 'reaction triggered by your movement',
     'situational.situation.shield-from-arrows-attack': 'Against the ranged attack that triggered the reaction',
     'situational.situation.avoid-detection': 'avoiding detection',
-    'effects.tempHpNote': 'Temporary HP are set once, when the effect is switched on (the highest value wins, they do not stack). Removing the effect does not take them away: change them in the HP dialog.',
+    'effects.tempHpNote': 'Temporary HP are set once, when the effect is switched on (the highest value wins, they do not stack). When the effect ends or you remove it, whatever is left of them goes too.',
     'effects.originalText': 'Official text (English)',
     'effects.note.breatheUnderwater': 'You can breathe underwater',
     'effects.note.overwatchPerception': 'Only when you roll Perception for initiative',

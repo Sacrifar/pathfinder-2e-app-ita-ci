@@ -4,7 +4,6 @@
  * buffs, compositions, Rage, battle forms, Wild Shape, Unleashed Psyche, summons (`applyTurnStartEffects`).
  * At the END (`tickTurnEffects`): what lasts «until the end of the turn» or «of your next turn» (panache, weapon activations),
  * conditions (frightened), the Sustain check of summons, rotting Rage damage and Revitalizing Rage's full turn out of Rage.
- * Exploit Vulnerability has no duration in rounds (it lasts until the next one): no turn touches it.
  * Players can still edit or remove each effect by hand; this only counts rounds down.
  */
 
@@ -23,6 +22,7 @@ import { endOneRoundAllyOffers, tickManualAllyOffers } from './allyOffers';
 import { renewAllyTempHp } from './allyEffects';
 import { hasRevitalizingRage, stopRaging } from './barbarianRage';
 import { clearRageTempHpLock, tickRageTempHpLock } from './rageTempHp';
+import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { getRottingRageDamage } from './barbarianFeatEffects';
 
 /** Damage that hits temporary Hit Points first, then Hit Points (never below 0). */
@@ -300,6 +300,8 @@ export function applyTurnStartEffects(character: Character): Character {
         tickWildShape, tickBattleForm, tickUnleashPsyche, countSummonRounds,
         // An animal companion's Support lasts «until the start of your next turn» (Player Core, Support)
         endCompanionSupport,
+        // Before the renewals below: the temporary HP of an effect that has just ended no longer count
+        reconcileEffectTempHp,
     ].reduce((c, tick) => tick(c), afterEverReady);
     // Aura del Legno ricevuta da un alleato: i PF temporanei si rinnovano all'inizio del proprio turno (mai sommati)
     const afterAlly = renewAllyTempHp(afterRounds);
@@ -337,6 +339,8 @@ export function tickTurnEffects(character: Character): Character {
         tickConditions,
         tickBuffsAtTurnEnd,
         endActiveEffects,
+        // Before the rot damage: the temporary HP of an effect that has just ended do not soak it
+        reconcileEffectTempHp,
         tickRageFullTurnLock,
         tickRottingRage,
         tickPanache,

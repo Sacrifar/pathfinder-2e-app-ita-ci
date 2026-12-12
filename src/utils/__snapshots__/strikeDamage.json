@@ -2070,6 +2070,44 @@
    }
   }
  },
+ "fixture:DUR1-chierico-acquazzone-L9.json": {
+  "0:fist": {
+   "card": "1d4+2 bludgeoning",
+   "breakdown": {
+    "base": [
+     {
+      "label": "Base Weapon",
+      "labelIt": "Danno Base",
+      "value": "1d4",
+      "type": "base",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "runes": [],
+    "modifier": [
+     {
+      "label": "Strength",
+      "labelIt": "Forza",
+      "value": "+2",
+      "type": "ability",
+      "damageType": "bludgeoning"
+     }
+    ],
+    "buffs": [],
+    "conditional": [],
+    "total": "1d4 + 2"
+   },
+   "view": {
+    "damage": "1d4 + 2",
+    "diceGroupTypes": [
+     null
+    ],
+    "extraTypedDice": [],
+    "extraTypedDamage": [],
+    "labelTypedDamage": []
+   }
+  }
+ },
  "fixture:E-cineta-senza-weapon-infusion-L5.json": {
   "0:fist": {
    "card": "1d4+2 bludgeoning",

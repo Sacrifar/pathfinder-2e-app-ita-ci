@@ -200,7 +200,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'The weapon deals additional spirit damage to unholy targets.',
-        descriptionIt: 'L\'arma infligge danni spirituali aggiuntivi ai bersagli non santi.',
+        descriptionIt: 'L\'arma infligge danni spirituali aggiuntivi ai bersagli empi.',
     },
     unholy: {
         id: 'unholy',
@@ -215,7 +215,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'The weapon deals additional spirit damage to holy targets.',
-        descriptionIt: 'L\'arma infligge danni spirituali aggiuntivi ai bersagli santi.',
+        descriptionIt: 'L\'arma infligge danni spirituali aggiuntivi ai bersagli sacri.',
     },
     vorpal: {
         id: 'vorpal',

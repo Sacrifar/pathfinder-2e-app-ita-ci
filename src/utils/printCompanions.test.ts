@@ -113,6 +113,33 @@ describe('stampa dei compagni: compagni animali', () => {
         expect(en.abilities[3].text).toContain('horn Strike');
     });
 
+    // Auspicious Mount (Player Core 2): «If the mount has the celestial trait […] weakness 5 to unholy. If it has the fiend trait […] weakness 5 to holy»
+    it('la debolezza della cavalcatura auspicale si stampa come sulla carta; senza debolezze la riga non c\'è', () => {
+        const mount = (auspiceTrait: string): Character => {
+            const pet = createAnimalCompanion('Lampo', 'horse', 16) as Pet;
+            return {
+                ...createEmptyCharacter(), level: 16,
+                feats: ['incredible-mount', 'auspicious-mount'].map(featId => ({ featId, level: 16, source: 'class' as const })),
+                pets: [{ ...pet, data: { ...pet.data, specializations: ['auspice'], auspiceTrait } } as Pet],
+            };
+        };
+        const weakness = (character: Character, language: 'it' | 'en') => getPrintCompanions(character, language)[0].lines.find(l => l.id === 'weaknesses');
+        expect(weakness(mount('celestial'), 'it')).toMatchObject({ label: 'Debolezze', text: 'Empio 5' });
+        expect(weakness(mount('celestial'), 'en')).toMatchObject({ label: 'Weaknesses', text: 'Unholy 5' });
+        expect(weakness(mount('fiend'), 'it')?.text).toBe('Sacro 5');
+        expect(weakness(mount('monitor'), 'it')).toBeUndefined();
+    });
+
+    it('AR4: anche il destriero del Campione (carta di classe) stampa la debolezza della sua carta', () => {
+        // la fixture ha la specializzazione auspicio senza il «Tratto dei servitori»: finché non è scelto, nessuna debolezza
+        const fixture = loadFixture('AR4-campione-destriero-auspicale-L18.json');
+        expect(line(getPrintCompanions(fixture, 'it')[0], 'weaknesses')).toBeUndefined();
+        const champion: Character = { ...fixture, championCompanion: { ...fixture.championCompanion!, auspiceTrait: 'celestial' } };
+        const [steed] = classCompanionPets(champion).filter(isAnimalCompanionPet);
+        expect(calculateCompanionStats(steed, champion)!.weaknesses).toEqual([{ type: 'unholy', value: 5 }]);
+        expect(line(getPrintCompanions(champion, 'it')[0], 'weaknesses')).toBe('Empio 5');
+    });
+
     it('livello sotto la soglia del talento: il compagno torna giovane (un dado, nessuna manovra); risalendo torna com\'era', () => {
         const low = recalculateCharacter({ ...druid, level: 3 });
         const young = getPrintCompanions(low, 'it')[1];

@@ -5,9 +5,9 @@
  * switched on, into the sheet's own temporary HP (`hitPoints.temporary`, the field of the HP dialog), and never again by
  * the recalculation (otherwise they would regenerate after damage). Core rule (and Foundry's TempHP rule element,
  * `onCreate`): temporary HP don't stack, the higher value wins, so activation only ever raises the current value.
- * Removing the effect does not touch the temporary HP (the player lowers them in the HP dialog when they expire or are
- * spent); the effect's `onTurnStart` refresh is a per-turn event the sheet runs only for received ally auras that
- ask for it (`renewAllyTempHp` in allyEffects.ts, called from `applyTurnStartEffects`).
+ * The sheet notes which effect raised them: what is left of them goes when that effect ends, however it ends
+ * (tempHpFromEffect.ts, read by the recalculation). The effect's `onTurnStart` refresh is a per-turn event the sheet runs
+ * only for received ally auras that ask for it (`renewAllyTempHp` in allyEffects.ts, called from `applyTurnStartEffects`).
  */
 
 import type { ActiveEffect, Character } from '../types';
@@ -17,6 +17,7 @@ import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveR
 import { getConditionSlug } from './conditionModifiers';
 import { LIBRARY_EXTRA_RULE_KEYS } from './effectInstances';
 import { conditionSlugOfUuid, isLastingConditionGrant } from './reminderConditions';
+import { claimTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
 
 /** Temporary HP the effect grants right now (0 when it grants none or its formula/predicate gives nothing); `character` must already list the effect */
 export function effectTempHp(character: Character, effect: ActiveEffect): number {
@@ -70,15 +71,18 @@ function withLastingConditions(character: Character, effect: ActiveEffect): Char
  * The character with the effect switched on (its temporary HP set when higher than the current ones, its lasting conditions stored). A stage of an
  * affliction replaces the card of the other stages (`EffectDef.affliction`): you are subjected to the effects of the new stage only
  */
-export function activateEffect(character: Character, effect: ActiveEffect): Character {
+export function activateEffect(current: Character, effect: ActiveEffect): Character {
     const affliction = getEffectById(effect.effectId)?.affliction;
-    const others = (character.activeEffects ?? []).filter(e => !affliction || getEffectById(e.effectId)?.affliction !== affliction);
+    const others = (current.activeEffects ?? []).filter(e => !affliction || getEffectById(e.effectId)?.affliction !== affliction);
+    // A card this one replaces has just left the list (by the caller, or here for a stage): its temporary HP go before the new amount is compared
+    const character = reconcileEffectTempHp({ ...current, activeEffects: others });
     const switchedOn: Character = { ...withoutOwnToggles(character, effect), activeEffects: [...others, effect] };
     const next = withLastingConditions(switchedOn, effect);
     const tempHp = effectTempHp(next, effect);
-    const current = next.hitPoints?.temporary ?? 0;
-    if (tempHp <= current) return next;
-    return { ...next, hitPoints: { ...next.hitPoints, temporary: tempHp } };
+    const pool = next.hitPoints?.temporary ?? 0;
+    if (tempHp > pool) return claimTempHp({ ...next, hitPoints: { ...next.hitPoints, temporary: tempHp } }, effect);
+    // The same amount from a second card of the same effect: the newer one lasts longer
+    return tempHp > 0 && tempHp === pool && next.tempHpFromEffect?.effectId === effect.effectId ? claimTempHp(next, effect) : next;
 }
 
 /**
@@ -94,7 +98,7 @@ export function dropOrphanedParts(before: readonly ActiveEffect[], after: Active
     return next.length === after.length ? after : next;
 }
 
-/** The character without the effect and what lasted as long as it (its temporary HP stay, see the file comment) */
+/** The character without the effect and what lasted as long as it (its temporary HP go at the recalculation) */
 export function deactivateEffect(character: Character, effectInstanceId: string): Character {
     const effects = character.activeEffects ?? [];
     return { ...character, activeEffects: dropOrphanedParts(effects, effects.filter(e => e.id !== effectInstanceId)) };
