@@ -408,9 +408,25 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('Ottieni scurovisione; puoi vedere al buio; visione crepuscolare')).toEqual([]);
     });
 
+    it('un tratto si chiama col suo nome, non col verbo dell\'azione («tratto spinta», mai «tratto spingere»)', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, impetuoso, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-col-verbo']);
+        }
+        expect(rules('il tratto spinta per questo tentativo di Spingere; un tratto di catena, che aiuta a disarmare; può usare Afferrare')).toEqual([]);
+    });
+
+    it('il tratto finesse è «accurata», mai «finezza»; la parola comune resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un\'arma agile o a finezza', 'con armi agili o finezza', 'tratti agile e finezza', 'il tratto finezza', 'hanno i tratti agile, disarmo, finezza, non letale', 'artiglio (agile, finezza)']) {
+            expect(rules(vecchio), vecchio).toEqual(['finezza-tratto']);
+        }
+        expect(rules('la loro naturale finezza, i vishkanya; richiede finezza e astuzia; inganno magistrale, finezza fisica')).toEqual([]);
+    });
+
     it('l\'inglese di un termine di gioco tra parentesi è vietato («robusto (tough)»); i nomi propri e l\'italiano tra parentesi restano', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)']) {
+        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {
             expect(rules(vecchio), vecchio).toEqual(['glossa-inglese-tra-parentesi']);
         }
         expect(rules('Conoscenza (Katapesh); Conoscenza (Mercantile); Piastre (Moderate); Ladro (Arbiter); la Caduta della Terra (Earthfall); Manette (Discrete); Martelli (For); (concentrazione, trasformazione)')).toEqual([]);

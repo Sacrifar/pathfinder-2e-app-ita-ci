@@ -75,8 +75,6 @@ const GLOSSE_VOLUTE: Array<[italiano: string, inglese: string, motivo: string]> 
     ['muovi', 'Stride', RICONOSCE('l\'azione')],
     ['muoversi', 'Stride', RICONOSCE('l\'azione')],
     ['Muoversi', 'Stride', RICONOSCE('l\'azione')],
-    ['evocazione', 'summon', RICONOSCE('il tratto')],
-    ['incarnazione', 'incarnate', RICONOSCE('il tratto')],
     ['plasmare gli incantesimi', 'spellshaping', RICONOSCE('il termine di gioco')],
 ];
 

@@ -56,6 +56,41 @@ glosse fatte di nomi («(Take Flight)»): per quelle serve rileggere i testi.
 ## Da ricontrollare nel browser
 
 - Sfoglia in italiano: Friend of the Sea (Amico del Mare), il talento con il senso degli spiriti, Megavolt, un talento con «gruppo di armi rissa».
+- Scheda dell'eidolon: il menu «Tratto attacco primario» mostra Disarmo, Spinta, Sgambetto, Non letale.
+
+## Seguiti chiesti dopo la revisione (`revisione-737.md`)
+
+- Fused Staff: «runa striking» è «runa di Colpo Potente», e così la «*striking*» della stessa frase.
+- Tangled Forest Stance: «finezza» è il tratto «Accurata»; per le maiuscole tutta la lista di quella frase segue `TRAIT_IT`
+  («Agile, Accurata, Non letale e Senz'armi», forma già usata in altri talenti).
+- Le altre «finezza»: corrette le **18** che indicavano il tratto finesse (13 in `feats.it.json`, 1 in `actions.it.json`, 3 in
+  `classSpecializations.ts`, 1 in `monkStances.ts`; il conto precedente di 15 guardava solo `src/data/i18n`). Nelle frasi il nome del tratto segue
+  la minuscola del resto della lista e il genere del nome a cui si riferisce («agile o accurata», «attacco senz'armi accurato», «armi accurate»).
+- **Lasciate 4 «finezza» parola comune:** vishkanya («naturale finezza», `ancestryDescriptionsIt.ts`), Red Mantis («richiede finezza e astuzia»,
+  `classFeatureDescriptionsIt/wizard.ts` e `classSpecializationDescriptionsIt.ts`), «finezza fisica» (`creatures-descriptions/n1c-02.it.json`).
+- Regola `finezza-tratto` nella guardia: vede solo le forme del tratto («a finezza», «agile, finezza», «tratto finezza»), non la parola comune.
+  Visto rosso prima del fix (tutte le voci, nessuna delle 4).
+- Maiuscole: nella prosa le liste dei tratti sono quasi sempre minuscole (789 contro 7 in `feats.it.json`). La frase di Tangled Forest Stance,
+  riscritta al punto sopra con le maiuscole, è l'eccezione: se preferisci la minuscola è una riga.
+- Fused Staff: la runa «*spell reservoir*» è «*Serbatoio Magico*», il nome che l'app usa già (`weaponRunes.ts`, `equipment.it.json`).
+- «attaccare alle spalle» è «pugnalata alle spalle» e «disarmare» nella Posizione dell'Onda Riflessa è «disarmo». In tutti e due i casi
+  l'inglese è un **tratto** (backstabber, disarm), in una lista di tratti: vale il nome di `TRAIT_IT`, non quello di flanking o dell'azione Disarm.
+- Glossario: riga per summon = Convocazione, summoned = Evocato, incarnate = Incarnato.
+
+## Tratti scritti col verbo dell'azione (chiusi)
+
+- Corretti **37** testi (quelli segnalati dalla regola, visti rossi prima del fix) in `feats.it.json`, `spells.it.json`, `equipment.it.json`,
+  `equipment-combat.it.json`, `actions.it.json`, `creatures-tranche-texts/l23.it.json`, più le tre etichette `eidolon.trait.*` di `it.ts`
+  (Disarmare, Spingere, Sgambettare → Disarmo, Spinta, Sgambetto).
+- Rese prese da `TRAIT_IT`: disarmo, lotta (grapple), spinta, sgambetto, spazzata, parata. Ogni voce di talenti, incantesimi, oggetti e azioni è
+  stata confrontata con la descrizione inglese; la capacità di creature (l23) con il testo «en» del file.
+- **Lasciati i verbi** dove è l'azione: «tentativo di Spingere», «puoi Spingere o Demoralizzare», «manovre come afferrare o sgambettare»,
+  «può usare Afferrare» (capacità Grab) e il «tratto di catena», che non è un tratto di gioco.
+- Regola `tratto-col-verbo`: vede «tratto/tratti (anche arma) + verbo», anche dopo altri nomi in lista, e le liste tra parentesi. Non vede una lista
+  senza la parola «tratto» e senza parentesi.
+- Glossario: riga sui tratti che hanno il nome di un'azione.
+- Test di questo giro: `vitest src/i18n src/data/i18n` più `PetsPanel` e `SummonerModal` (63 file, 734 verdi), `testoIt` e `testoItLib`
+  (76 verdi, 3 saltati), eslint pulito.
 
 ## Decisioni richieste
 
@@ -64,8 +99,8 @@ Il criterio del 2026-11-27 (`testoIt.eccezioni.ts`: certe glosse sono volute) e 
 1. «(Stride)», «(Quickened)», «(Outwit)», le altre di `GLOSSE_VOLUTE` e «Conoscenza (Lore)» nelle etichette **restano**. Toglierle chiede di ritirare
    quel criterio e aggiornare le eccezioni.
 2. «evocazione (summon)» e «incarnazione (incarnate)», pure in quell'elenco, **sono state cambiate**: la parola italiana era sbagliata (evocazione è
-   la scuola conjuration; il tratto summon è «Convocazione», incarnate «Incarnato»). Le due righe restano in `GLOSSE_VOLUTE` senza più testi che le
-   usino; nessun test fallisce per questo.
+   la scuola conjuration; il tratto summon è «Convocazione», incarnate «Incarnato»). Dopo la revisione (B1) le due righe sono uscite da
+   `GLOSSE_VOLUTE` e i due termini sono entrati nella regola: chiuso, niente da decidere.
 
 ## Non verificato
 
@@ -84,6 +119,8 @@ Consultato due volte. Dal primo giro: confronto di ogni parola italiana con le t
 - Nel talento Danza del Cervo Topo la stessa descrizione chiama l'animale «Sorella Cervo-topo».
 
 - `characterChoices.ts`: il gruppo d'arma brawling è «Lotta», altrove «Rissa».
+- Nelle liste di tratti dei testi backswing è «colpo di ritorno», «contraccolpo» o «controcolpo», e forceful è «vigorosa», «impetuoso» o «poderoso»
+  (`TRAIT_IT`: Colpo di ritorno, Vigorosa): per esempio Posizione del Gorilla, Forma Angelica, il talento di potenziamento dello scudo.
 - Lifesense ha tre rese: «Senso Vitale», «Percezione della vita», «Percezione vitale».
 - Due collegamenti senza etichetta in `equipment.it.json` e `feats.it.json` puntano a effetti col nome inglese
   («Effect: Nosoi Charm (Lifesense)», «Effect: Roll the Bones of Fate (Good)»): non ho controllato come si vedono a schermo.
