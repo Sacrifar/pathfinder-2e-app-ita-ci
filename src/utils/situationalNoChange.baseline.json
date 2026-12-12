@@ -1,0 +1,287 @@
+{
+ "fighter": {
+  "groups": [
+   {
+    "toggle": "ageless-patience",
+    "on": false,
+    "linked": false,
+    "effects": [
+     {
+      "id": "feat:k8nWKHLYvAKMuwLd:FlatModifier:5",
+      "kind": "modifier",
+      "source": {
+       "kind": "feat",
+       "name": "Ageless Patience",
+       "slug": "ageless-patience"
+      },
+      "needsRoll": false,
+      "rollAtoms": [
+       "ageless-patience"
+      ],
+      "selectors": [
+       "perception",
+       "skill-check"
+      ],
+      "bonusSelectors": [
+       "perception",
+       "skill-*"
+      ],
+      "bonusType": "circumstance",
+      "value": 2
+     },
+     {
+      "id": "feat:k8nWKHLYvAKMuwLd:AdjustDegreeOfSuccess:6",
+      "kind": "degree",
+      "source": {
+       "kind": "feat",
+       "name": "Ageless Patience",
+       "slug": "ageless-patience"
+      },
+      "needsRoll": true,
+      "rollAtoms": [
+       "ageless-patience"
+      ],
+      "selectors": [
+       "skill-check"
+      ],
+      "degreeAdjustments": [
+       [
+        "all",
+        "one-degree-better"
+       ]
+      ],
+      "degreeRecord": {
+       "all": "one-degree-better"
+      },
+      "degreeWhen": {
+       "natural": 1,
+       "deltaGte": -9
+      }
+     },
+     {
+      "id": "feat:k8nWKHLYvAKMuwLd:AdjustDegreeOfSuccess:7",
+      "kind": "degree",
+      "source": {
+       "kind": "feat",
+       "name": "Ageless Patience",
+       "slug": "ageless-patience"
+      },
+      "needsRoll": true,
+      "rollAtoms": [
+       "ageless-patience"
+      ],
+      "selectors": [
+       "perception"
+      ],
+      "degreeAdjustments": [
+       [
+        "all",
+        "one-degree-better"
+       ]
+      ],
+      "degreeRecord": {
+       "all": "one-degree-better"
+      },
+      "degreeWhen": {
+       "natural": 1,
+       "deltaGte": -9
+      }
+     }
+    ]
+   }
+  ],
+  "rollModifiers": [
+   {
+    "id": "feat:ehvHedIwPcxq9cRt:AdjustDegreeOfSuccess:2",
+    "kind": "degree",
+    "source": {
+     "kind": "feat",
+     "name": "Sure Feet",
+     "slug": "sure-feet"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "action:balance"
+    ],
+    "selectors": [
+     "acrobatics"
+    ],
+    "degreeAdjustments": [
+     [
+      "success",
+      "one-degree-better"
+     ]
+    ],
+    "degreeRecord": {
+     "success": "one-degree-better"
+    }
+   },
+   {
+    "id": "feat:ehvHedIwPcxq9cRt:AdjustDegreeOfSuccess:3",
+    "kind": "degree",
+    "source": {
+     "kind": "feat",
+     "name": "Sure Feet",
+     "slug": "sure-feet"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "action:climb"
+    ],
+    "selectors": [
+     "athletics"
+    ],
+    "degreeAdjustments": [
+     [
+      "success",
+      "one-degree-better"
+     ]
+    ],
+    "degreeRecord": {
+     "success": "one-degree-better"
+    }
+   },
+   {
+    "id": "ancestry:ancestry-feature:keen-eyes:FlatModifier:9",
+    "kind": "modifier",
+    "source": {
+     "kind": "ancestry",
+     "name": "Keen Eyes",
+     "slug": "keen-eyes"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "action:seek",
+     "target:within:30",
+     "target:hidden",
+     "target:undetected"
+    ],
+    "selectors": [
+     "perception"
+    ],
+    "bonusSelectors": [
+     "perception"
+    ],
+    "bonusType": "circumstance",
+    "value": 2
+   },
+   {
+    "id": "classFeature:GJKJafDGuX4BeAeN:AdjustDegreeOfSuccess:10",
+    "kind": "degree",
+    "source": {
+     "kind": "classFeature",
+     "name": "Bravery",
+     "slug": "bravery"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "item:trait:fear"
+    ],
+    "selectors": [
+     "will"
+    ],
+    "degreeAdjustments": [
+     [
+      "success",
+      "one-degree-better"
+     ]
+    ],
+    "degreeRecord": {
+     "success": "one-degree-better"
+    },
+    "predicate": [
+     "item:trait:fear"
+    ]
+   }
+  ],
+  "unresolved": []
+ },
+ "monk": {
+  "groups": [],
+  "rollModifiers": [],
+  "unresolved": []
+ },
+ "investigator": {
+  "groups": [
+   {
+    "toggle": "self:effect:pursue-a-lead",
+    "on": false,
+    "linked": false,
+    "effects": [
+     {
+      "id": "classFeature:6FasgIXUJ1X8ekRn:FlatModifier:6",
+      "kind": "modifier",
+      "source": {
+       "kind": "classFeature",
+       "name": "On the Case",
+       "slug": "on-the-case"
+      },
+      "needsRoll": false,
+      "rollAtoms": [],
+      "selectors": [
+       "perception",
+       "skill-check"
+      ],
+      "bonusSelectors": [
+       "perception",
+       "skill-*"
+      ],
+      "bonusType": "circumstance",
+      "value": 2
+     }
+    ]
+   }
+  ],
+  "rollModifiers": [
+   {
+    "id": "feat:ZfycfbXlPXZlSqw5:AdjustDegreeOfSuccess:2",
+    "kind": "degree",
+    "source": {
+     "kind": "feat",
+     "name": "Just the Facts",
+     "slug": "just-the-facts"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "action:recall-knowledge"
+    ],
+    "selectors": [
+     "skill-check"
+    ],
+    "degreeAdjustments": [
+     [
+      "all",
+      "one-degree-better"
+     ]
+    ],
+    "degreeRecord": {
+     "all": "one-degree-better"
+    }
+   },
+   {
+    "id": "classFeature:DZWQspPi4IkfXV2E:FlatModifier:7",
+    "kind": "modifier",
+    "source": {
+     "kind": "classFeature",
+     "name": "Keen Recollection",
+     "slug": "keen-recollection"
+    },
+    "needsRoll": true,
+    "rollAtoms": [
+     "action:recall-knowledge",
+     "proficiency:untrained"
+    ],
+    "selectors": [
+     "skill-check"
+    ],
+    "bonusSelectors": [
+     "skill-*"
+    ],
+    "bonusType": "proficiency",
+    "value": 10,
+    "rollAtomsJoin": "and"
+   }
+  ],
+  "unresolved": []
+ }
+}
