@@ -10,7 +10,7 @@ import { getAnimalCompanionById } from '../data/pets';
 import { getClasses, getFeats } from '../data/pf2e-loader';
 import type { AnimalCompanionData, Character, CharacterFeat, EidolonData, Pet, PetAttack } from '../types/character';
 import { calculateClassDCWithConditions, normalizeKeyAbilityOptions } from './classProficiency';
-import { canBeMount, getApocalypseMountPerks } from './companionStage';
+import { canBeMount, getApocalypseMountPerks, isNimbleOrSavage } from './companionStage';
 import { getFeatChoiceValue } from './featChoiceParsing';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getMagusSpellstrikeDC } from './magusSpellstrikeStrike';
@@ -38,6 +38,10 @@ export interface PetAreaDamage {
 }
 
 export interface PetAreaOptions { empowered?: boolean }
+
+/** i18n key of the saving throw, the same on the card and on paper */
+export const areaSaveKey = (area: Pick<PetAreaDamage, 'save' | 'basic'>): string =>
+    area.save === 'will' ? 'pets.area.basicWill' : area.basic ? 'pets.area.basicReflex' : 'pets.area.reflex';
 
 /** Damage types of the eidolon's Dragon Breath: the last three need the arcane, divine or occult trait */
 export const BREATH_DAMAGE_TYPES = ['fire', 'acid', 'cold', 'electricity', 'piercing', 'poison', 'void', 'force', 'spirit', 'mental'] as const;
@@ -155,10 +159,10 @@ function companionAreas(character: Character, data: AnimalCompanionData, stats: 
         });
     }
     if (drake && findFeat(character, WAR_RIDER_STANCE)) {
-        const stage = stats.stage;
         out.push({
             id: 'war-rider-stance', name: { en: 'War Rider Stance', it: 'Posizione del Cavaliere da Guerra' },
-            formula: `${stage === 'nimble' || stage === 'savage' || stage === 'indomitable' ? 2 : 1}d4`, damageType: 'fire', save: 'reflex', basic: true, dc: athleticsDC(stats),
+            // «the damage listed under the dragon's support benefit»: 1d4, 2d4 if nimble or savage
+            formula: `${isNimbleOrSavage(stats.stage) ? 2 : 1}d4`, damageType: 'fire', save: 'reflex', basic: true, dc: athleticsDC(stats),
             detail: {
                 en: 'while in the stance: each creature that starts its turn within 5 feet (10 feet during Strafing Breath)',
                 it: 'nella posizione: ogni creatura che inizia il turno entro 1,5 m (3 m durante Respiro Mitragliante)',

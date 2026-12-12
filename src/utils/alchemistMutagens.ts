@@ -254,14 +254,14 @@ export function hasPersistentMutagenAvailable(character: Character): boolean {
 
 /**
  * Get mutagen duration
- * Normal: 1 hour
+ * Normal: the item's own one (1 minute, 10 minutes or 1 hour, by grade and mutagen)
  * Persistent Mutagen: Until next daily preparations
  */
 export function getMutagenDuration(character: Character): string {
     if (hasPersistentMutagenAvailable(character)) {
         return 'Until next daily preparations';
     }
-    return '1 hour';
+    return 'By mutagen';
 }
 
 // ============================================
@@ -281,162 +281,6 @@ export function hasPerfectMutagenAvailable(character: Character): boolean {
  */
 export function isMutagenPerfect(character: Character): boolean {
     return hasPerfectMutagenAvailable(character);
-}
-
-// ============================================
-// ACTIVE MUTAGEN TRACKING
-// ============================================
-
-/**
- * Get the character's active mutagen data (if any)
- */
-export function getActiveMutagenData(character: Character): NonNullable<Character['activeMutagen']> | null {
-    return character.activeMutagen || null;
-}
-
-/**
- * Get the active mutagen type (if any)
- * Returns the full mutagen type definition
- */
-export function getActiveMutagen(character: Character): MutagenType | null {
-    if (!character.activeMutagen) {
-        return null;
-    }
-
-    const availableMutagens = getAvailableMutagens(character);
-    return availableMutagens.find(m => m.id === character.activeMutagen?.mutagenType) || null;
-}
-
-/**
- * Check if character is currently under the effects of a mutagen
- */
-export function hasActiveMutagen(character: Character): boolean {
-    return character.activeMutagen !== undefined && character.activeMutagen !== null;
-}
-
-/**
- * Apply mutagen effects to character
- * This stores the active mutagen data and calculates all effects
- */
-export function applyMutagen(character: Character, mutagen: MutagenType): Character {
-    const boostValue = getMutagenBoostValue(character, mutagen);
-    const drawbackValue = isMutagenPerfect(character) ? 0 : Math.abs(getMutagenDrawbackValue());
-    const itemBonus = getMutagenItemBonus(character);
-
-    // Calculate duration in rounds (1 hour = 600 rounds, or -1 for persistent)
-    const hasPersistent = hasPersistentMutagenAvailable(character);
-    const durationRounds = hasPersistent ? -1 : 600; // -1 means "until next daily preparations"
-
-    return {
-        ...character,
-        activeMutagen: {
-            mutagenType: mutagen.id,
-            abilityBoost: mutagen.boost,
-            abilityDrawback: isMutagenPerfect(character) ? undefined : mutagen.drawback,
-            boostValue,
-            drawbackValue,
-            itemBonus,
-            durationRemaining: durationRounds,
-            startedAt: new Date().toISOString(),
-        },
-        updatedAt: new Date().toISOString(),
-    };
-}
-
-/**
- * Remove mutagen effects from character
- */
-export function removeMutagen(character: Character): Character {
-    if (!character.activeMutagen) {
-        return character;
-    }
-
-    const { activeMutagen: _activeMutagen, ...rest } = character;
-    return {
-        ...rest,
-        activeMutagen: undefined,
-        updatedAt: new Date().toISOString(),
-    };
-}
-
-/**
- * Decrease mutagen duration by 1 round
- * Returns the character with updated duration, or with mutagen removed if expired
- */
-export function decreaseMutagenDuration(character: Character): Character {
-    if (!character.activeMutagen) {
-        return character;
-    }
-
-    // Persistent mutagens don't expire
-    if (character.activeMutagen.durationRemaining === -1) {
-        return character;
-    }
-
-    const newDuration = character.activeMutagen.durationRemaining - 1;
-
-    if (newDuration <= 0) {
-        // Mutagen expired
-        return removeMutagen(character);
-    }
-
-    return {
-        ...character,
-        activeMutagen: {
-            ...character.activeMutagen,
-            durationRemaining: newDuration,
-        },
-        updatedAt: new Date().toISOString(),
-    };
-}
-
-/**
- * End mutagen early with Revivifying Mutagen
- * Returns the character with mutagen removed and healing applied
- */
-export function endMutagenEarlyWithRevivifying(character: Character): {
-    character: Character;
-    healingRoll: string;
-} {
-    if (!hasRevivifyingMutagenAvailable(character) || !character.activeMutagen) {
-        return { character, healingRoll: '' };
-    }
-
-    const activeMutagen = getActiveMutagen(character);
-    if (!activeMutagen) {
-        return { character, healingRoll: '' };
-    }
-
-    // Healing: 1d6 for every 2 character levels
-    const healingRoll = getRevivifyingMutagenHealing(character.level);
-
-    // Remove the mutagen
-    const updatedCharacter = removeMutagen(character);
-
-    return {
-        character: updatedCharacter,
-        healingRoll,
-    };
-}
-
-/**
- * Get current mutagen duration display
- * Returns either "X rounds remaining", "1 hour", or "Until next daily preparations"
- */
-export function getMutagenDurationDisplay(character: Character): string {
-    if (!character.activeMutagen) {
-        return 'Not active';
-    }
-
-    if (character.activeMutagen.durationRemaining === -1) {
-        return 'Until next daily preparations';
-    }
-
-    if (character.activeMutagen.durationRemaining >= 600) {
-        return '1 hour';
-    }
-
-    return `${character.activeMutagen.durationRemaining} rounds remaining`;
 }
 
 // ============================================
@@ -472,15 +316,11 @@ export function getMutagenActionCost(character: Character, consumedThisTurn: boo
  * Get mutagen information for UI display
  */
 export function getMutagenInfo(character: Character) {
-    const activeMutagen = getActiveMutagen(character);
     const availableMutagens = getAvailableMutagens(character);
 
     return {
         availableMutagens,
-        activeMutagen,
-        hasActiveMutagen: activeMutagen !== null,
         itemBonus: getMutagenItemBonus(character),
-        boostValue: activeMutagen ? getMutagenBoostValue(character, activeMutagen) : 0,
         drawbackValue: Math.abs(getMutagenDrawbackValue()),
         duration: getMutagenDuration(character),
         hasRevivifyingMutagen: hasRevivifyingMutagenAvailable(character),

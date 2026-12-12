@@ -10,7 +10,7 @@ import type { Character, ManualAllyOffer } from '../types';
 import type { EffectChoice, EffectDef, EffectRule } from '../data/effectLibrary';
 import { getAllyOfferChoices } from './allyOfferChoices';
 import { getEffectById, getEffectLibrary } from '../data/effectLibrary';
-import { ALLY_BUFF_CATALOG, getAllyBuffEntry } from '../data/allyBuffCatalog';
+import { ALLY_BUFF_CATALOG, allyRulesEffectId, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { ALLY_EXTRA_RULE_KEYS, EFFECT_RULE_KEYS, createActiveEffect, normalizeEffectChoices } from './effectInstances';
 import { getClassChoiceFacts } from './classFeatureChoices';
 import { getActiveFeats } from './featSlotUsage';
@@ -21,6 +21,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { isToggleOn } from './situationalToggles';
 import { hasBlessing } from './championBlessingSystem';
 import { hasLingeringComposition } from './lingeringComposition';
+import { endPreviousCompositionCards, keepsPreviousCompositions } from './compositionLimit';
 import { getAlteredWornArmor } from './armorAlterations';
 import { getArmorProficiencyRank } from './armorItemProficiency';
 import { isHeldShieldBroken } from './shieldStats';
@@ -112,6 +113,12 @@ export interface AllyBuffEntry {
     description?: string;
     category: AllyBuffCategory;
     source: AllyBuffSource;
+    /**
+     * Il testo comprende chi la usa («You and your allies…») e non è una composizione (lo sono già tutte): offrendola la scheda
+     * accende anche la propria carta (`ownCardEffect`). Mai sulle aure (derivate dal possesso) né sulle posture del Cineticista,
+     * che chi le ha accende dalla propria barra.
+     */
+    includesSelf?: boolean;
     /** Portata come solo testo (l'app non ha posizioni: la spunta di chi riceve e' la conferma «sono nel raggio») */
     range: string;
     /** Distanze in metri (1,5 m = 5 ft) */
@@ -426,28 +433,39 @@ export function normalizeManualAllyOffer(
  */
 export const ownCardId = (key: string): string => `offer:${key}`;
 
-/** The library effect a composition puts on its caster too: every composition of the catalog says «You and your allies…» */
+/**
+ * The effect an offer puts on its caster too: every composition of the catalog says «You and your allies…», the other entries
+ * say it with `includesSelf`. A hand-written (`rules`) entry that is not a composition uses the effect its receivers get.
+ */
 export function ownCardEffect(entry: AllyBuffEntry): EffectDef | undefined {
-    if (entry.category !== 'composition') return undefined;
-    return entry.source.type === 'library' ? getEffectById(entry.source.effectId) : getEffectLibrary().find(d => d.name === entry.name);
+    const composition = entry.category === 'composition';
+    if (!composition && !entry.includesSelf) return undefined;
+    if (entry.source.type === 'library') return getEffectById(entry.source.effectId);
+    return composition ? getEffectLibrary().find(d => d.name === entry.name) : getEffectById(allyRulesEffectId(entry.key));
 }
 
 /**
- * The caster's own card of the offer: it replaces the card of the composition offered before (one at a time) and a card of the same
- * song switched on by hand; a received one stays. It counts rounds like the offer, from the very next turn start (`ownTurnEnded`).
+ * The caster's own card of the offer: it replaces a card of the same effect switched on by hand; a received one stays (the other
+ * compositions are ended by `addManualAllyOffer`). It counts rounds like the offer, from the very next turn start (`ownTurnEnded`);
+ * an offer without a duration gives a card without a counter.
  */
 function lightOwnCard(character: Character, entry: AllyBuffEntry, offer: ManualAllyOffer): Character {
     const def = ownCardEffect(entry);
     if (!def) return character;
-    const others = (character.activeEffects ?? []).filter(e => e.fromAlly || (e.effectId !== def.id && !e.id.startsWith(ownCardId('composition:'))));
-    const card = { ...createActiveEffect(def, ownCardId(entry.key), { rank: offer.rank }), roundsRemaining: offer.rounds, ownTurnEnded: true };
+    const others = (character.activeEffects ?? []).filter(e => e.fromAlly || e.effectId !== def.id);
+    const choices = normalizeEffectChoices(def, { ...offer.choices, ...entry.fixedChoices });
+    const card = {
+        ...createActiveEffect(def, ownCardId(entry.key), { rank: offer.rank, choices }),
+        ...(offer.rounds !== undefined ? { roundsRemaining: offer.rounds, ownTurnEnded: true } : {}),
+    };
     return { ...character, activeEffects: [...others, card] };
 }
 
 /**
  * Il personaggio con l'offerta esplicita aggiunta (o rinnovata: la stessa chiave sostituisce la precedente, come un rilancio).
- * Una sola composizione attiva per volta (Player Core): offrirne una toglie le altre offerte di categoria composizione.
- * Una composizione vale anche per chi la lancia: l'offerta accende la sua carta (`lightOwnCard`).
+ * Una sola composizione attiva per volta (Player Core): offrirne una toglie le altre offerte di categoria composizione e le
+ * carte delle proprie composizioni accese prima (con Armonizzare o Sinfonia della Musa restano, compositionLimit.ts).
+ * Una composizione, e ogni voce con `includesSelf`, vale anche per chi la lancia: l'offerta accende la sua carta (`lightOwnCard`).
  * Stesso oggetto se la chiave non e' nel catalogo, e' un'aura (le aure derivano dal possesso e si sospendono, non si offrono)
  * o il concedente non puo' lanciare la voce (livello troppo basso per il grado minimo).
  */
@@ -458,8 +476,11 @@ export function addManualAllyOffer(character: Character, offer: ManualAllyOffer)
     if (!normalized) return character;
     const stored: ManualAllyOffer = { key: entry.key, ...normalized };
     const isComposition = (key: string) => getAllyBuffEntry(key)?.category === 'composition';
-    const others = (character.manualAllyOffers ?? []).filter(o => o.key !== entry.key && !(entry.category === 'composition' && isComposition(o.key)));
-    return lightOwnCard({ ...character, manualAllyOffers: [...others, stored] }, entry, stored);
+    const replaces = entry.category === 'composition' && !keepsPreviousCompositions(character);
+    const others = (character.manualAllyOffers ?? []).filter(o => o.key !== entry.key && !(replaces && isComposition(o.key)));
+    const card = ownCardEffect(entry);
+    const base = replaces && card ? endPreviousCompositionCards(character, card) : character;
+    return lightOwnCard({ ...base, manualAllyOffers: [...others, stored] }, entry, stored);
 }
 
 /** Il personaggio senza l'offerta esplicita `key` (e senza la propria carta di quella composizione); stesso oggetto se non c'era */

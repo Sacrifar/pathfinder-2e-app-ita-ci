@@ -161,7 +161,7 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
                             <DamageTypeIcon type={attack.damageType} language={language} />
                             <PetAttackRolls pet={petAttackerName(card.name, template)} attack={attack} level={character.level}
                                 flurry={prey?.flurry} preyPrecision={prey?.precision}
-                                companion={{ key: petStrikeKey(character.id, card.id), abilities: companion.abilities }} />
+                                companion={{ key: petStrikeKey(character.id, card.id), abilities: companion.abilities, stage: companion.stage }} />
                         </div>
                     ))}
                 </div>

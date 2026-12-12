@@ -6120,7 +6120,6 @@ export const it: Record<string, string> = {
     "dice.freeRoll": "Tiro libero di dadi",
     // Class modal details (unofficial Italian translations).
     "alchemist.healingBonus": "Bonus di guarigione",
-    "alchemist.activeMutagen": "Mutageno attivo",
     "alchemist.conditions": "Puoi applicare le condizioni: {conditions}",
     "alchemist.elixirsPerTurn": "Puoi bere {count} elisir per turno",
     "alchemist.unlimited": "un numero illimitato di",
@@ -6130,6 +6129,7 @@ export const it: Record<string, string> = {
     "alchemist.instantaneous": "Istantanea",
     "alchemist.minute": "1 minuto",
     "alchemist.hour": "1 ora",
+    "alchemist.durationByMutagen": "1 minuto, 10 minuti o 1 ora, secondo il mutageno",
     "alchemist.untilPreparations": "Fino ai prossimi preparativi giornalieri",
     "alchemist.roundsRemaining": "{rounds} round rimanenti",
     "alchemist.powerfulAlchemyTitle": "Alchimia Potente",

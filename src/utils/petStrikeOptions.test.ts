@@ -7,9 +7,10 @@ import { describe, expect, it } from 'vitest';
 import { getAnimalCompanionAbilities, getAnimalCompanionById, getEidolonAbilities, getEidolonById, COMPANION_SPECIALIZED } from '../data/pets';
 import { petStrikeExtras, sumPetTicks } from './petStrikeOptions';
 
-const companion = (type: string, stage: 'young' | 'mature' | 'nimble' | 'savage', level = 8, specialized = false) => ({
+const companion = (type: string, stage: 'young' | 'mature' | 'nimble' | 'savage' | 'indomitable', level = 8, specialized = false) => ({
     abilities: [...getAnimalCompanionAbilities(getAnimalCompanionById(type)!, stage), ...(specialized ? [COMPANION_SPECIALIZED] : [])],
     level,
+    stage,
 });
 const eidolon = (type: string, level: number, notes: string[] = []) => ({ abilities: getEidolonAbilities(getEidolonById(type)!, level), notes, level });
 const strike = (name: string, damage: string, traits: string[] = []) => ({ name, damage, traits });
@@ -35,8 +36,10 @@ describe('capacità dei compagni sul tiro: censimento modellato', () => {
         expect(ids(petStrikeExtras(companion('crocodile', 'nimble'), strike('Tail', '2d6+4', ['agile'])))).toEqual([]);
     });
 
-    it('rinoceronte «Carica del Rinoceronte»: +2d8 perforanti col corno (agile o selvaggio), per un Colpo', () => {
+    it('rinoceronte «Carica del Rinoceronte»: +2d8 perforanti col corno da agile o selvaggio, +1d8 da indomito (megafauna), per un Colpo', () => {
         expect(petStrikeExtras(companion('rhinoceros', 'nimble'), strike('Horn', '2d8+4')).ticks[0]).toMatchObject({ id: 'ac-rhinoceros-charge', dice: '2d8', diceType: 'piercing', spentBy: 'damage' });
+        expect(petStrikeExtras(companion('rhinoceros', 'savage'), strike('Horn', '2d8+4')).ticks[0]).toMatchObject({ dice: '2d8' });
+        expect(petStrikeExtras(companion('rhinoceros', 'indomitable'), strike('Horn', '2d8+4')).ticks[0]).toMatchObject({ dice: '1d8', diceType: 'piercing' });
         expect(ids(petStrikeExtras(companion('rhinoceros', 'mature'), strike('Horn', '2d8+4')))).toEqual([]);
     });
 

@@ -27,7 +27,7 @@ Censimento:
 
 | compagno | cosa fa la spunta |
 |---|---|
-| uccello | 1d4 sanguinamento persistente (2d4 agile/selvaggio/indomito) + nota Abbagliato |
+| uccello | 1d4 sanguinamento persistente (2d4 agile/selvaggio) + nota Abbagliato |
 | cinghiale | 1d6 sanguinamento persistente (2d6) |
 | scorpione | 1d6 veleno persistente (2d6) |
 | triceratopo | 1d8 sanguinamento persistente (2d8), solo contro un Prono |
@@ -36,7 +36,7 @@ Censimento:
 | draghetto | 1d4 fuoco del compagno (2d4), in sella |
 | cavallo | bonus di circostanza ai danni in mischia |
 | lupo, gatto, serpente, scimmia, tirannosauro, rinoceronte, alberello, tasso, pipistrello, coccodrillo, dromeosauro, elefante, unicorno | promemoria (serpente, dromeosauro e unicorno su ogni esito) |
-| megafauna (Signore dei Mammut) | elefante, rinoceronte, triceratopo e tirannosauro sono le righe sopra; un tipo base reso megafauna tiene il supporto del tipo, con i dadi doppi se indomito o selvaggio (test) |
+| megafauna (Signore dei Mammut) | elefante, rinoceronte, triceratopo e tirannosauro sono le righe sopra; un tipo base reso megafauna tiene il supporto del tipo, con i dadi doppi se selvaggio, non se indomabile (il testo li dà solo ad agile e selvaggio; test) |
 | beneficio senza nome proprio (unicorno, elefante, rinoceronte, triceratopo, tirannosauro) | la spunta si chiama col compagno: «Supporto: Unicorno» |
 | compagno del Custom Pack | promemoria col testo del beneficio |
 | famiglio, eidolon, costrutto dell'Inventore | niente: non hanno un beneficio di Supporto |

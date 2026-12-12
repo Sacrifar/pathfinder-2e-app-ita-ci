@@ -82,6 +82,20 @@ describe('Revitalizing Rage (17°): basta un turno intero senza Furia', () => {
         expect(temp(rage(turns(after, 2)))).toBe(getRageTempHP(after));
     });
 
+    it('Furia finita fuori dal proprio turno: il turno successivo, intero, basta', () => {
+        const after = end(rage(barbarian(17)));
+        const started = applyTurnStartEffects(after);
+        expect(temp(rage(started))).toBe(0);
+        const over = recalculateCharacter(tickTurnEffects(started));
+        expect(temp(rage(over))).toBe(getRageTempHP(over));
+    });
+
+    it('il 17° livello preso durante il minuto di attesa: basta comunque un turno intero', () => {
+        const waiting = { ...end(rage(barbarian(16))), level: 17 };
+        const over = recalculateCharacter(tickTurnEffects(applyTurnStartEffects(recalculateCharacter(waiting))));
+        expect(temp(rage(over))).toBe(getRageTempHP(over));
+    });
+
     it('Furia scaduta a inizio turno: quel turno intero basta', () => {
         const done = turns(rage(barbarian(17)), 10);
         expect(temp(rage(done))).toBe(0);

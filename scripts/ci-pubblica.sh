@@ -23,7 +23,13 @@ SHA="$(git rev-parse --verify "${REF}^{commit}")"
 INDEX="$(mktemp)"
 trap 'rm -f "$INDEX"' EXIT
 GIT_INDEX_FILE="$INDEX" git read-tree "$SHA"
-GIT_INDEX_FILE="$INDEX" git rm -r -q --cached --ignore-unmatch reference
+GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch reference
+# Il workflow viene sempre dal ramo di lavoro (CI_BASE), così un ramo vecchio gira con la CI aggiornata
+CI_BASE="${CI_BASE:-origin/lavoro/migliorie-6}"
+GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch .github/workflows
+# MSYS2_ARG_CONV_EXCL: su Git Bash «ref:percorso» verrebbe convertito in un percorso di Windows
+WORKFLOWS="$(MSYS2_ARG_CONV_EXCL='*' git rev-parse --verify "${CI_BASE}:.github/workflows")"
+GIT_INDEX_FILE="$INDEX" MSYS2_ARG_CONV_EXCL='*' git read-tree --prefix=.github/workflows/ "$WORKFLOWS"
 TREE="$(GIT_INDEX_FILE="$INDEX" git write-tree)"
 
 export GIT_AUTHOR_NAME="pf2e-ci" GIT_AUTHOR_EMAIL="pf2e-ci@users.noreply.github.com"

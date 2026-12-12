@@ -269,7 +269,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:classFeature:armor-specialization:slashing",

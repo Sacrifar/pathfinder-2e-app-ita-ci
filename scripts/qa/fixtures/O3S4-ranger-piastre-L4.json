@@ -230,7 +230,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:hellknight-dedication:Resistance:mental",

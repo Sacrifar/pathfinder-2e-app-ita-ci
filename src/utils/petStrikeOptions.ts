@@ -16,6 +16,8 @@ export interface PetStrikeSource {
     notes?: readonly string[];
     /** The companion's level (the character's) */
     level: number;
+    /** An animal companion's stage (`PetCombatStats.stage`): some maneuvers roll less for an indomitable one */
+    stage?: string;
 }
 
 export interface BilingualName { en: string; it: string }
@@ -92,13 +94,15 @@ export function petStrikeExtras(source: PetStrikeSource, attack: StrikeInput): P
     const roll = has('ac-crocodile-death-roll');
     if (roll && attack.name === 'Jaws') ticks.push({ id: roll.id, name: nameOf(roll), attackBonus: 2, spentBy: 'attack' });
 
-    // Rhinoceros Charge (card text, Pathfinder #177): horn Strike after a Stride of at least 20 feet, +1d8 piercing, 2d8 if nimble or savage.
-    // The maneuver comes only at nimble or savage (or indomitable), so the companion that has it rolls 2d8
+    // Rhinoceros Charge (card text, Pathfinder #177): horn Strike after a Stride of at least 20 feet, «1d8 additional piercing damage, or 2d8 if
+    // your rhino is nimble or savage». Indomitable is an advancement of its own (megafauna, Incredible Megafauna Companion), so it rolls 1d8
     const rhino = has('ac-rhinoceros-charge');
     const ferocious = FEROCIOUS_CHARGE_STRIKE.test(attack.name) ? has('ac-ferocious-charge') : undefined;
     // Rhinoceros Charge and Ferocious Charge are two activities: one at a time
     const chargeGroup = rhino && ferocious ? { exclusiveGroup: 'charge-activity' } : {};
-    if (rhino && attack.name === 'Horn') ticks.push({ id: rhino.id, name: nameOf(rhino), dice: '2d8', diceType: 'piercing', spentBy: 'damage', ...chargeGroup });
+    if (rhino && attack.name === 'Horn') {
+        ticks.push({ id: rhino.id, name: nameOf(rhino), dice: source.stage === 'indomitable' ? '1d8' : '2d8', diceType: 'piercing', spentBy: 'damage', ...chargeGroup });
+    }
     // Ferocious Charge (Beastmaster): +1d8 (2d8 specialized) on the antlers, head or horn Strike after at least 20 feet
     if (ferocious) ticks.push({ id: ferocious.id, name: nameOf(ferocious), qualifier: 'pets.tick.moved20', dice: specialized ? '2d8' : '1d8', spentBy: 'damage', ...chargeGroup });
 

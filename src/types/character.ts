@@ -1225,25 +1225,6 @@ export interface Character {
     /** Custom buffs paused by the player, kept outside the active modifier list. */
     pausedBuffs?: Buff[];
 
-    // Active Compositions (Bard, etc.)
-    activeCompositions?: {
-        id: string;
-        name: string;
-        nameIt?: string;
-        duration: 'sustained' | '1 minute' | '1 round' | '10 minutes' | '1 hour' | 'until';
-        bonuses: {
-            attack?: number;
-            damage?: number;
-            savingThrows?: number;
-            perception?: number;
-            skills?: string[];
-            skillBonus?: number;
-        };
-        startedAt?: number;
-        /** Rounds left, ticked at the start of the owner's initiative turn; undefined = until stopped */
-        roundsRemaining?: number;
-    }[];
-
     // Active conditional damage for weapons (rune IDs that are currently active)
     activeConditionalDamage: string[];
 
@@ -1381,19 +1362,6 @@ export interface Character {
         };
     };
 
-    // Alchemist Mutagen Tracking
-    // Tracks active mutagen and its effects
-    activeMutagen?: {
-        mutagenType: string;  // The type of mutagen currently active (e.g., 'major', 'medium', 'lesser', 'perfected')
-        abilityBoost: AbilityName;  // Which ability gets the boost (str, dex, con, int, wis, cha)
-        abilityDrawback?: AbilityName;  // Which ability gets the drawback (for non-perfected mutagens)
-        boostValue: number;  // Amount of boost (typically +2 to +4)
-        drawbackValue: number;  // Amount of drawback (typically -1 to -2)
-        itemBonus: number;  // Item bonus to attacks (typically +1 or +2)
-        durationRemaining: number;  // Rounds remaining (or -1 for "until next daily preparations")
-        startedAt?: string;  // ISO timestamp when mutagen was activated
-    };
-
     /** Monk Immortal Techniques: already used this round (manual reset) */
     immortalTechniquesUsed?: boolean;
 
@@ -1413,7 +1381,7 @@ export interface Character {
         secondWind?: boolean;  // Second Wind took the temporary HP before the minute had passed: Fatigued when this Rage ends
     };
     // After a Rage, no temporary HP from the Rage action for 1 minute (counted at the start of the owner's turns; Revitalizing Rage:
-    // one full turn, counted at the end of them); cleared by hand, by a long rest and when the initiative is reset
+    // one full turn: 1 once a turn has started, gone at its end); cleared by hand, by a long rest and when the initiative is reset
     rageTempHpLock?: { roundsRemaining: number };
     /** Steal Death: uses of the reaction within the current minute; rider and apocalypse mount have fast healing 4 + this (stealDeath.ts) */
     stealDeathUses?: number;
@@ -2227,14 +2195,12 @@ export function createEmptyCharacter(): Character {
         conditions: [],
         buffs: [],
         activeConditionalDamage: [],
-        activeCompositions: [],
         resistances: [],
         immunities: [],
         customResources: [],
         pets: [],
         kineticistJunctions: {},
         variantRules: { ...DEFAULT_VARIANT_RULES },
-        activeMutagen: undefined,
         activeRage: undefined,
         wizardArcaneSchool: undefined,
         wizardArcaneThesis: undefined,
@@ -3083,11 +3049,6 @@ export function migrateCharacter(data: object | null | undefined): Character {
     // Migrate spellbook (added for Esoteric Polymath feat)
     if (!character.spellbook) {
         character.spellbook = {};
-    }
-
-    // Migrate activeCompositions (added for Bard composition tracking)
-    if (!character.activeCompositions) {
-        character.activeCompositions = [];
     }
 
     // Migrate dailyFeatUses (added for daily feat usage tracking)

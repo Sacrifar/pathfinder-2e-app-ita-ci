@@ -496,7 +496,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             </div>
                         )}
                         <PetAttackRolls pet={attacker} attack={attack} flurry={prey?.flurry} preyPrecision={prey?.precision} level={character.level}
-                            companion={{ key: petStrikeKey(character.id, petKey), abilities: stats.abilities, notes: stats.notes }} />
+                            companion={{ key: petStrikeKey(character.id, petKey), abilities: stats.abilities, notes: stats.notes, stage: stats.stage }} />
                     </div>
                 ))}
             </div>

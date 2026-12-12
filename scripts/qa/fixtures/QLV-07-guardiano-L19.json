@@ -241,7 +241,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:classFeature:qbTwR81TKsv4fOHk:Resistance:physical",

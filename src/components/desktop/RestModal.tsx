@@ -29,6 +29,7 @@ import { resetToughToKill } from '../../utils/guardianToughToKill';
 import { resetEverReady } from '../../utils/guardianTechniques';
 import { dismissSummonsOnRest, getSummons } from '../../utils/summonedCreatures';
 import { endTimedEffectsOnRest } from '../../utils/compositionDuration';
+import { endTimedFormsOnRest } from '../../utils/druidWildShapeBattleForm';
 import { endSoulSurgesOnRest } from '../../utils/soulVesselMount';
 import { resetShieldSalvation } from '../../utils/guardianTaunt';
 import { resetPreparedSlots } from '../../utils/preparedSlots';
@@ -124,8 +125,9 @@ export const RestModal: React.FC<RestModalProps> = ({
         : 0;
 
     const handleLongRest = () => {
-        // The Rage ends first, as when it is stopped: its remaining temporary HP and its form (Animal Rage, Dragon Transformation) go
-        const rested = clearRageTempHpLock(stopRaging(character));
+        // The Rage ends first, as when it is stopped: its remaining temporary HP and its form (Animal Rage, Dragon Transformation) go;
+        // then every other timed form (spell, item, Untamed Form)
+        const rested = endTimedFormsOnRest(clearRageTempHpLock(stopRaging(character)));
         // Conditions first (Drained/Doomed -1, Fatigued removed) so max HP reflects the new Drained value
         const updatedConditions = applyLongRestToConditions(rested.conditions || [], getGeneralFeatStats(rested).restHealingMultiplier > 1 ? 2 : 1);
 

@@ -16,7 +16,12 @@ import type { Translate } from './printParts';
 import { PrintPage2 } from './PrintPage2';
 import { PrintPage3 } from './PrintPage3';
 import { PrintPage4 } from './PrintPage4';
+import { PrintPage5 } from './PrintPage5';
 import { buildPrintPage4 } from '../../utils/printSpellPage';
+import { buildPrintPage5 } from '../../utils/printCompanions';
+import { getSummons } from '../../utils/summonedCreatures';
+import { loadSummonTexts } from '../../utils/summonTexts';
+import { useCreatureTexts } from '../../hooks/useCreatureTexts';
 import { printPageScaleFor } from '../../utils/printPageScale';
 import '../../styles/print-sheet.css';
 
@@ -273,6 +278,13 @@ export default function PrintSheet() {
         return { page2, layout2: layoutPage2(page2.levels, page2.inventory), page3, actions: layoutActions(page3.actions), page4: buildPrintPage4(character, printLanguage) };
     }, [character, printLanguage]);
 
+    // pagina 5: i compagni. I testi italiani delle creature evocate arrivano a richiesta: quando arrivano la pagina si ricalcola
+    const creatureTexts = useCreatureTexts();
+    const page5 = useMemo(() => {
+        void creatureTexts;
+        return character ? buildPrintPage5(character, printLanguage) : null;
+    }, [character, printLanguage, creatureTexts]);
+
     // Il nome del file del PDF e' il titolo del documento
     useEffect(() => {
         if (!character) return;
@@ -287,6 +299,10 @@ export default function PrintSheet() {
         let cancelled = false;
         const run = async () => {
             try { await document.fonts?.ready; } catch { /* nessun font da attendere */ }
+            // le evocazioni in italiano hanno i testi a richiesta: si aspettano prima di aprire la finestra di stampa
+            if (printLanguage === 'it' && character && getSummons(character).length > 0) {
+                try { await loadSummonTexts(); } catch { /* offline: si stampa con i nomi e i testi disponibili */ }
+            }
             // un frame per far dipingere le pagine prima del dialogo
             await new Promise(resolve => setTimeout(resolve, 250));
             if (cancelled) return;
@@ -298,7 +314,7 @@ export default function PrintSheet() {
         };
         void run();
         return () => { cancelled = true; };
-    }, [autoPrint, page1, setSearch]);
+    }, [autoPrint, page1, setSearch, character, printLanguage]);
 
     const pageScale = usePageScale();
 
@@ -324,6 +340,7 @@ export default function PrintSheet() {
                 <PrintPage2 data={pages23.page2} layout={pages23.layout2} subtitle={subtitle} t={t} />
                 <PrintPage3 data={pages23.page3} actions={pages23.actions} subtitle={subtitle} language={printLanguage} t={t} />
                 {pages23.page4 && <PrintPage4 data={pages23.page4} subtitle={subtitle} t={t} />}
+                {page5 && <PrintPage5 data={page5} subtitle={subtitle} t={t} />}
             </div>
         </div>
     );

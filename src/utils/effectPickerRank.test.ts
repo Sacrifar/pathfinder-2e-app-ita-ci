@@ -22,6 +22,27 @@ const cantripEffects = (): EffectDef[] => getEffectLibrary()
     .filter(d => d.rankable && !d.rankIsLevel && d.sources.some(s => s.kind === 'spell' && cantripNamed(s.name)));
 const sourcesOf = (d: EffectDef) => d.sources.filter(s => s.kind === 'spell').map(s => getSpells().find(sp => sp.name === s.name)!.id);
 
+const focusNamed = (name: string) => getSpells().find(s => s.name === name && s.traits.includes('focus') && !s.traits.includes('cantrip'));
+/** Effects you suffer from others (the caster puts them on the target): never offered by what the character owns */
+const ON_THE_TARGET = ['Elemental Betrayal', 'Incendiary Ashes (Failure)', 'Incendiary Ashes (Success)', 'Wish-Twisted Form (Failure)', 'Wish-Twisted Form (Success)'];
+const focusEffects = (): EffectDef[] => getEffectLibrary()
+    .filter(d => d.rankable && !d.rankIsLevel && !ON_THE_TARGET.includes(d.name) && d.sources.some(s => s.kind === 'spell' && focusNamed(s.name)));
+
+// Player Core, «Focus Spells»: a focus spell is automatically heightened to half your level rounded up, like a cantrip
+describe('rango iniziale degli effetti di un incantesimo di focalizzazione', () => {
+    it('chi ha l\'incantesimo parte dal rango a cui lo lancia (metà livello per eccesso, mai sotto il minimo)', () => {
+        expect(focusEffects().length).toBeGreaterThan(5);
+        const wrong = focusEffects()
+            .map(d => ({ name: d.name, got: initialEffectRank(d, sheet(15, sourcesOf(d))), want: Math.max(d.level, Math.min(d.maxRank ?? 10, 8)) }))
+            .filter(r => r.got !== r.want);
+        expect(wrong).toEqual([]);
+    });
+
+    it('chi non ce l\'ha parte dal minimo dell\'effetto', () => {
+        for (const d of focusEffects()) expect([d.name, initialEffectRank(d, sheet(15))]).toEqual([d.name, defaultEffectRank(d)]);
+    });
+});
+
 describe('rango iniziale degli effetti di un trucchetto', () => {
     it('chi ha il trucchetto parte dal rango a cui lo lancia (metà livello per eccesso, mai sotto il minimo)', () => {
         expect(cantripEffects().length).toBeGreaterThan(0);

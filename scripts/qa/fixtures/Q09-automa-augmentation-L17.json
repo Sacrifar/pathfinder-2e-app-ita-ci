@@ -936,7 +936,6 @@
     }
   ],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [],
   "immunities": [],
   "customResources": [],
@@ -992,6 +991,7 @@
   },
   "createdAt": "2026-11-19T12:00:00.000Z",
   "updatedAt": "2026-11-19T12:00:00.000Z",
+  "activeCompositions": [],
   "spellbook": {},
   "tactics": {
     "known": [],

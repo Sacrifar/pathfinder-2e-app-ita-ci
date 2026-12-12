@@ -4,7 +4,7 @@ import { createEmptyCharacter } from '../../types';
 import type { Character } from '../../types';
 import { createElement, mountFake, type FakeRoot } from '../../hooks/fakeReactRoot';
 import { ALLY_BUFF_CATALOG } from '../../data/allyBuffCatalog';
-import { getEffectByName } from '../../data/effectLibrary';
+import { getEffectById, getEffectByName } from '../../data/effectLibrary';
 import { loadContentTranslations } from '../../data/i18n';
 import { en } from '../../i18n/en';
 import { it as itDict } from '../../i18n/it';
@@ -14,6 +14,58 @@ const lang = { current: 'en' as 'en' | 'it' };
 vi.mock('../../hooks/useLanguage', () => ({
     useLanguage: () => ({ t: (key: string) => ((lang.current === 'en' ? en : itDict) as Record<string, string>)[key] ?? key, language: lang.current }),
 }));
+
+// Player Core, «Focus Spells»: un incantesimo di focalizzazione si potenzia da solo, il rango del modulo parte da lì
+describe('MyAllyOffersSection: rango iniziale', () => {
+    let root: FakeRoot | undefined;
+    afterEach(() => { root?.unmount(); root = undefined; });
+
+    const chosenRank = (key: string): unknown => {
+        lang.current = 'en';
+        const entry = ALLY_BUFF_CATALOG.find(e => e.key === key)!;
+        const def = getEffectById((entry.source as { effectId: string }).effectId)!;
+        const view: MyAllyOffersView = { auras: [], manual: [], offerable: [{ entry, def, sourceType: 'spell', sourceNames: [entry.name] }] };
+        root = mountFake();
+        root.render(createElement(MyAllyOffersSection, { character: { ...createEmptyCharacter(), level: 15 } as Character, view, onCharacterUpdate: vi.fn() }));
+        const start = root.find('button').find(b => String(root!.props(b).className).includes('situational-offer-start'))!;
+        act(() => { (root!.props(start).onClick as () => void)(); });
+        return root.props(root.find('select')[1]).value;
+    };
+
+    it('Acquazzone (focalizzazione) parte da metà livello per eccesso', () => {
+        expect(chosenRank('spell:downpour')).toBe(8);
+    });
+
+    it('Resistere all\'Energia (slot) parte dal rango minimo', () => {
+        expect(chosenRank('spell:resist-energy')).toBe(4);
+    });
+});
+
+// Player Core: una sola composizione per volta, salvo Armonizzare
+describe('MyAllyOffersSection: avviso di sostituzione della composizione', () => {
+    let root: FakeRoot | undefined;
+    afterEach(() => { root?.unmount(); root = undefined; });
+
+    const hint = (feats: Character['feats']): boolean => {
+        lang.current = 'en';
+        const offerable = ALLY_BUFF_CATALOG.filter(e => e.key === 'composition:rallying-anthem').map(entry => ({ entry, def: getEffectByName(entry.name)!, sourceType: 'spell' as const, sourceNames: [entry.name] }));
+        const anthem = ALLY_BUFF_CATALOG.find(e => e.key === 'composition:courageous-anthem')!;
+        const view: MyAllyOffersView = { auras: [], manual: [{ entry: anthem, offer: { key: anthem.key, kind: anthem.category } }], offerable };
+        root = mountFake();
+        root.render(createElement(MyAllyOffersSection, { character: { ...createEmptyCharacter(), level: 6, feats } as Character, view, onCharacterUpdate: vi.fn() }));
+        const start = root.find('button').find(b => String(root!.props(b).className).includes('situational-offer-start'))!;
+        act(() => { (root!.props(start).onClick as () => void)(); });
+        return root.find('div').some(d => d.textContent.startsWith('Replaces'));
+    };
+
+    it('senza Armonizzare dice che sostituisce l\'altra', () => {
+        expect(hint([])).toBe(true);
+    });
+
+    it('con Armonizzare non lo dice', () => {
+        expect(hint([{ featId: 'harmonize', level: 6, source: 'class' }])).toBe(false);
+    });
+});
 
 // B7: le scelte del modulo «Le mie offerte» passano da effectChoiceOptions: un valore «Compendium.pf2e.…» ha un'etichetta leggibile (EN e IT)
 describe('MyAllyOffersSection: etichette delle scelte', () => {

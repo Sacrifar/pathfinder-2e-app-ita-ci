@@ -6114,7 +6114,6 @@ export const en: Record<string, string> = {
     "dice.freeRoll": "Free dice roll",
     // Class modal details (unofficial Italian translations).
     "alchemist.healingBonus": "Healing Bonus",
-    "alchemist.activeMutagen": "Active Mutagen",
     "alchemist.conditions": "Can apply conditions: {conditions}",
     "alchemist.elixirsPerTurn": "Can drink {count} elixirs per turn",
     "alchemist.unlimited": "unlimited",
@@ -6124,6 +6123,7 @@ export const en: Record<string, string> = {
     "alchemist.instantaneous": "Instantaneous",
     "alchemist.minute": "1 minute",
     "alchemist.hour": "1 hour",
+    "alchemist.durationByMutagen": "1 minute, 10 minutes or 1 hour, by mutagen",
     "alchemist.untilPreparations": "Until next daily preparations",
     "alchemist.roundsRemaining": "{rounds} rounds remaining",
     "alchemist.feet": "ft",

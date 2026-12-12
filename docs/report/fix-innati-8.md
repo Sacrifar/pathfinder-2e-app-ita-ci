@@ -4,9 +4,9 @@ Branch `claude/fix-innati-8`, base `origin/lavoro/migliorie-6` (`31391cb82`, con
 
 ## Esito
 
-Fatti i sei punti del brief e i due seguiti chiesti dal coordinatore. `check:delegato` e `test:guardie` **non si lanciano sul PC** (decisione del coordinatore): suite completa, audit, `tsc` e build li fa la CI pubblica, che lancia il coordinatore. Base unita di nuovo (`2199754c5`, solo `ci.yml`), senza conflitti.
+Fatti i sei punti del brief e i due seguiti chiesti dal coordinatore. `check:delegato` e `test:guardie` **non si lanciano sul PC** (decisione del coordinatore): suite completa, audit, `tsc` e build li fa la CI pubblica, che lancia il coordinatore. Base unita di nuovo (`7458831fc`, con #729 e #723), senza conflitti: i due test che erano rossi sulla base ora sono verdi.
 
-Due test sono rossi già sulla base (confermato dal coordinatore con la CI pubblica; li corregge un'altra sessione su un ramo a parte): la CI li mostrerà finché quel ramo non è unito.
+**CI pubblica rossa dopo la revisione** (solo `ruleFields.audit.test.ts`, 64 file di audit verdi): «GrantItem.onDeleteActions: 16 casi, in KNOWN_CASES 15». Il caso in più è lo Zerk stadio 2. Il campo **è letto** (`grantee: 'detach'`, `isLastingConditionGrant`: la condizione viene scritta e resta, provato in `zerkEffects.test.ts`), ma l'audit conta tutte le regole di una coppia «letta per un uso solo», lette comprese. Registrato: `KNOWN_CASES` 16 e motivo aggiornato in `ruleFields.known.ts` (diceva che negli effetti il caso non esiste). Il secondo test rosso («una regola in più») dipendeva dallo stesso numero.
 
 | Punto | Commit | Esito |
 |---|---|---|
@@ -56,6 +56,7 @@ Due test sono rossi già sulla base (confermato dal coordinatore con la CI pubbl
 - `npx tsc -b`: pulito (anche dopo il seguito); `eslint` sui due file: pulito.
 - `npx eslint` sui file toccati e su `src/utils`: 0 errori, 7 avvisi in righe non toccate.
 - Dopo Kanchil e l'unione della base: 187 file (chi legge errata, stirpi, iniziativa, spunte, più `qaFixtures`, `strikeDamageCaratterizzazione`, `importCycles`), 7118 verdi, 31 saltati; `eslint` sui tre file: 0 errori, 1 avviso in una riga non toccata. `tsc -b` dopo Kanchil non rilanciato (lo fa la CI).
+- Dopo la seconda unione e la correzione dell'audit: `ruleFields.audit.test.ts` (`--config vitest.audit.config.ts`) 25/25; 188 file pertinenti (compresi i due già rossi sulla base e `zerk*`), 7120 verdi, 31 saltati.
 - test:guardie: **non lanciato** (lo sostituisce la CI).
 - check:delegato: **non lanciato** (lo sostituisce la CI).
 
@@ -121,7 +122,7 @@ Ogni riga a 1440 e 375, in italiano e in inglese. Queste ricette superano la 3, 
 
 ## Visto di passaggio
 
-- **Rossi probabili sulla base**: `condizioniMaiuscole.altri.test.ts` (condizioni minuscole in più in `itemSpells/consumables.ts`, 2, e `talismans.ts`, 1) e `equipmentSpellNamesCase.test.ts` («volo» 2 invece di 1). Non corretti: fuori dal lotto.
+- I due rossi della base visti durante il lotto (`condizioniMaiuscole.altri`, `equipmentSpellNamesCase`) sono stati corretti dalla #729.
 ## Decisioni
 
 - **Cannocchiale della Vedetta**: resta una spunta legata all'oggetto, perché il testo chiede di averlo ancora con sé («if you're still carrying the lookout's spyglass on your person»). Sparire con l'oggetto è corretto.

@@ -283,7 +283,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:the-dead-tell-tales:Resistance:void/spirit damage from haunt/spirit/undead",

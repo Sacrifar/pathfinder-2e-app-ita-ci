@@ -240,7 +240,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:ancestry:ancestry-feature:advanced-undead-benefits:Resistance:poison",

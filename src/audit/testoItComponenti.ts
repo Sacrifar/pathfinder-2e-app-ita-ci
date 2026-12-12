@@ -32,6 +32,8 @@ import { fixtureCon, leggiFixture, nomiDelPacchetto, testiUtente } from './testo
 import { resolveCompanion } from '../utils/animalCompanion';
 import { classCompanionPets } from '../utils/classCompanionPets';
 import { it as testiIt } from '../i18n/it';
+import { buildPrintPage5 } from '../utils/printCompanions';
+import { makePrintTranslator } from '../utils/printSheet';
 
 /** File dei componenti che l'audit non monta: [file, motivo]. «codice morto» si ricontrolla sui sorgenti a ogni corsa. */
 export const NON_MONTATI: Record<string, string> = {
@@ -486,6 +488,11 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/StrikeEffectApply'), nome: 'StrikeEffectApply', props: () => ({ conditionIds: ['frightened', 'off-guard'], targets: { monsters: [{ id: 'm1', name: 'Ratto Gigante' }], players: [{ id: 'u1', name: 'Amiri' }], onMonsterCondition: si, onPlayerCondition: si }, initialOpen: true }) },
         { file: di('desktop/SummonCard'), nome: 'SummonCard', props: () => ({ pet: evocazione, onChange: noop, onDismiss: noop }) },
         { file: di('desktop/SummonModifiersPanel'), nome: 'SummonModifiersPanel', scheda: 'Q10o-', props: c => ({ pet: evocazione, character: c, onChange: noop }) },
+        // pagina dei compagni della stampa: eidolon col soffio, draghetto di classe, unicorno e rinoceronte (danni d'area, cura, supporto)
+        ...['DCP16-', 'DCP17-', 'DCP18-'].map((scheda): Voce => ({
+            file: di('print/PrintPage5'), nome: 'PrintPage5', variante: scheda, scheda, nelCampione: true,
+            props: c => ({ data: buildPrintPage5(c, 'it'), subtitle: '', t: makePrintTranslator('it') }),
+        })),
         // lotto 2D: le caselle di ogni abilità del famiglio con una scelta, e l'avviso delle scelte riservate
         ...['fam-skilled', 'fam-resistance', 'fam-fast-movement', 'fam-elemental', 'fam-damage-avoidance'].map((abilita): Voce => ({
             file: di('desktop/pets/FamiliarAbilityChoices'), nome: 'FamiliarAbilityChoices', variante: abilita, scheda: 'Q01-',

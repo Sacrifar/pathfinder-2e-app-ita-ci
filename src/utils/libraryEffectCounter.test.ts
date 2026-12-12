@@ -14,6 +14,10 @@ import { createActiveEffect } from './effectInstances';
 import { activateEffect } from './effectActivation';
 import { activateLibraryEffect, HEIGHTENED_DURATION_EFFECTS, isLingeringCard, libraryEffectCounter, maxActiveEffectRounds } from './compositionDuration';
 import { applyCombatResetEffects, applyTurnStartEffects, tickTurnEffects } from './turnEffects';
+import { applyGiftToCharacter } from './sessionGift';
+import { toggleImpulseLibraryEffect } from './impulseStanceEffects';
+import { activateTerrainAttunementEffect } from './terrainAttunementEffect';
+import { ALLY_BUFF_CATALOG } from '../data/allyBuffCatalog';
 
 const def = (name: string): EffectDef => getEffectLibrary().find(d => d.name === name)!;
 const counter = (name: string) => libraryEffectCounter(def(name));
@@ -24,6 +28,47 @@ const light = (c: Character, name: string, instance = 'e1') => activateLibraryEf
 const timers = (c: Character) => (c.activeEffects ?? []).map((e: ActiveEffect) => e.roundsRemaining);
 const turn = (c: Character) => applyTurnStartEffects(tickTurnEffects(c));
 
+describe('doni del GM, Ascesa Ciclonica e Sintonia del terreno: lo stesso contatore della libreria', () => {
+    // Il dono del GM passa solo per gli effetti che si subiscono (`received`)
+    const gift = (c: Character, effect: EffectDef, id = 'g1') => applyGiftToCharacter(
+        c, { id, fromName: 'GM', effect: { effectId: effect.id } }, 'unused', '2026-12-12T10:00:00.000Z');
+    const received = (match: (rounds: number | undefined) => boolean): EffectDef =>
+        getEffectLibrary().find(d => d.received && !d.partOf && match(libraryEffectCounter(d)?.rounds))!;
+
+    it('il dono di un effetto a round parte col contatore e finisce; uno senza durata resta senza', () => {
+        const timed = received(rounds => rounds !== undefined && rounds > 1);
+        const full = libraryEffectCounter(timed)!.rounds;
+        expect(timers(gift(sheet(), timed))).toEqual([full]);
+        expect(timers(turn(gift(sheet(), timed)))).toEqual([full - 1]);
+        expect(timers(gift(sheet(), received(rounds => rounds === undefined)))).toEqual([undefined]);
+    });
+
+    it('il dono ripetuto rinnova i round rimasti; con la carta piena non cambia nulla', () => {
+        const timed = received(rounds => rounds !== undefined && rounds > 1);
+        const full = libraryEffectCounter(timed)!.rounds;
+        const again = gift(turn(gift(sheet(), timed)), timed, 'g2');
+        expect(again.activeEffects!.map(e => [e.id, e.roundsRemaining])).toEqual([['gm:g2', full]]);
+        expect(gift(again, timed, 'g3').activeEffects).toBe(again.activeEffects);
+    });
+
+    it('Ascesa Ciclonica dalla carta dell\'impulso: 100 round', () => {
+        expect(timers(toggleImpulseLibraryEffect(sheet(), 'Cyclonic Ascent', 'i1'))).toEqual([100]);
+    });
+
+    it('Sintonia del terreno: 1 round, poi cade', () => {
+        const on = activateTerrainAttunementEffect(sheet(), 'mountain', 3, 't1');
+        expect(timers(on)).toEqual([1]);
+        expect(turn(on).activeEffects).toEqual([]);
+    });
+
+    it('ogni voce offribile di libreria senza round nel catalogo ha un effetto senza contatore', () => {
+        const gaps = ALLY_BUFF_CATALOG.filter(e => e.category !== 'aura' && e.source.type === 'library' && e.rounds === undefined)
+            .filter(e => e.source.type === 'library' && libraryEffectCounter(getEffectById(e.source.effectId)!) !== undefined)
+            .map(e => e.key);
+        expect(gaps).toEqual([]);
+    });
+});
+
 describe('quali effetti hanno il contatore, e di quanto', () => {
     it('round e minuti fino a 10', () => {
         expect(counter('Heroism')).toEqual({ rounds: 100 });
@@ -33,6 +78,24 @@ describe('quali effetti hanno il contatore, e di quanto', () => {
         expect(counter('Bottle the Storm')).toEqual({ rounds: 1 });
         expect(counter('Cheetah\'s Elixir (Moderate)')).toEqual({ rounds: 100 });
         expect(counter('Skeptic\'s Elixir (Lesser)')).toEqual({ rounds: 10 });
+    });
+
+    it('durate ricontrollate sui manuali: fine di questo turno, fine del prossimo, 1 minuto', () => {
+        // «until the end of your turn»
+        for (const name of ['Chatterer of Follies', 'High-Speed Regeneration Speed Boost', 'Prayer-Touched Weapon']) {
+            expect([name, counter(name)]).toEqual([name, { rounds: 0, expiry: 'turn-end' }]);
+        }
+        // «before the end of your/their next turn», «until the end of its next turn»
+        for (const name of ['Guiding Words', 'Hand Chords', 'Sulfur Bomb']) {
+            expect([name, counter(name)]).toEqual([name, { rounds: 1, expiry: 'turn-end' }]);
+        }
+        expect(counter('Entreat Spirit')).toEqual({ rounds: 10 });
+    });
+
+    it('durata che dipende da altro (Sostenere, competenza, tiro salvezza del bersaglio): resta solo scritta', () => {
+        for (const name of ['Body of Air', 'Eye of the Arclords', 'Wand of Fey Flames']) {
+            expect([name, def(name).duration !== undefined, counter(name)]).toEqual([name, true, undefined]);
+        }
     });
 
     it('ore, giorni, incontro, oltre 10 minuti e senza durata: nessun contatore', () => {
