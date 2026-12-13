@@ -1,0 +1,42 @@
+{
+ "Acknowledge Fan": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Celebrity Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem dell'azione Upstage (non risolto) e resto testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Command Attention": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grudging Compliment": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mesmerizing Gaze": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet/ItemAlteration non lette"
+ },
+ "Never Tire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Primadonna": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "You're an Embarrassment!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

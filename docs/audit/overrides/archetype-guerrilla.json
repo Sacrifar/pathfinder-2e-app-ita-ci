@@ -1,0 +1,62 @@
+{
+ "Battlefront Sabotage": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Frightful Attrition": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lonely Army": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deathblow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Terrain Ghost": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Guerrilla Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Inganno/Furtivita' (ChoiceSet+ActiveEffectLike condizionate, featSkillEffects); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Guerrilla Weaponry": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration/GrantItem non letti"
+ },
+ "Snare Expert": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem; AdjustModifier non letta"
+ },
+ "Hit and Run": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Poisoned Sticks and Stones": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rally Support": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Venomous Weapons": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ }
+}

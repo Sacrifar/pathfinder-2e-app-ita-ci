@@ -1,0 +1,27 @@
+{
+ "Living God": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mask of the 12th Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mask of the 15th Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Perfect Truths": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Razmiran Priest Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (maschera Razmiri) non letto"
+ }
+}

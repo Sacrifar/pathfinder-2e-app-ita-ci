@@ -1,0 +1,52 @@
+{
+ "Bolster Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Commitment to Equality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Commitment to Justice": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (opzionale)"
+ },
+ "Commitment to Liberty": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eagle Knight Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenze curate (featSkillGrants) e GrantItem; EphemeralEffect non letta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Even the Odds (Eagle Knight)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Immediate Rebuke": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Interpose": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stir Allies": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Talmandor's Shout": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
