@@ -1,0 +1,72 @@
+{
+ "Clarify Hellfire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Proscribe Devilry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Archdiabolic Usurpation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Expert Pactbreaker Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Commandeer Hellmouth": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Pactbreaker Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Infernal Pactbreaker Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "voce di lancio divina preparata (dedicationSpellcasting 'pactbreaker', con Basic Pactbreaker Spellcasting); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Pactbreaker Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 (dedicationSpellcasting)"
+ },
+ "Contract Blade": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Diabolic Usurpation": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Annul Compulsion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Impose Order (Infernal Pactbreaker)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Condemn Soul": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fine Print": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
