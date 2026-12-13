@@ -1,0 +1,37 @@
+{
+ "Attunement to Stone": {
+  "status": "A",
+  "priority": "L",
+  "note": "subfeatures.senses tremorsense impreciso 5 ft (recalcMovementSenses)"
+ },
+ "Fortified Flesh": {
+  "status": "A",
+  "priority": "M",
+  "note": "Resistance con contatore flag (recalcDefenses.buildRuleFlags)"
+ },
+ "Judgement of the Monolith": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo contatore flag e testo"
+ },
+ "Ka Stone Ritual": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Living Monolith Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenze curate (featSkillGrants) e contatore flag; pietra ka solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Stone Blood": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Stone Communion": {
+  "status": "A",
+  "priority": "L",
+  "note": "lingua Petran concessa (subfeatures.languages.granted)"
+ }
+}
