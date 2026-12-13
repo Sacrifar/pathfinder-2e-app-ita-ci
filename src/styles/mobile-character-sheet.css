@@ -1,0 +1,714 @@
+﻿/* Mobile-only overrides: the desktop controller and its dialogs stay shared. */
+@media (max-width: 767.98px) {
+    .mobile-sheet-host, .mobile-character-sheet {
+        width: 100%;
+        min-width: 0;
+        background: var(--desktop-bg);
+        color: var(--desktop-text);
+    }
+    .mobile-character-sheet {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        font-family: var(--font-family-body);
+        background: linear-gradient(var(--desktop-bg-secondary), var(--desktop-bg) 240px);
+    }
+    /* Stop pull-to-refresh: a downward drag that starts on the header or tabs (not scrollable) must not reach the page. */
+    html:has(.mobile-sheet-host), body:has(.mobile-sheet-host) {
+        overscroll-behavior: none;
+    }
+    .mobile-sheet-host *, body:has(.mobile-sheet-host) .modal-overlay * {
+        box-sizing: border-box;
+        min-width: 0;
+    }
+    .mobile-sheet-header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+        background: var(--desktop-bg-secondary);
+        border-top: 3px solid var(--desktop-accent-red);
+    }
+    .mobile-sheet-header h1 {
+        flex: 1;
+        margin: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 16px;
+        line-height: 1.5;
+        font-family: var(--font-family-display);
+        color: var(--desktop-accent-gold);
+    }
+    .mobile-header-size {
+        flex: 0 0 auto;
+        padding: 1px 6px;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: nowrap;
+        color: var(--desktop-text-secondary);
+        border: 1px solid var(--desktop-border-light);
+        border-radius: 999px;
+    }
+    .mobile-profile-stats select { max-width: 100%; }
+    .mobile-sheet-tabs {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        padding: 4px 8px 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        background: var(--desktop-bg-secondary);
+        scrollbar-width: none;
+        border-bottom: 1px solid var(--desktop-border-light);
+        box-shadow: var(--shadow-md);
+    }
+    .mobile-sheet-tabs::-webkit-scrollbar { display: none; }
+    /* Indicazione di scorrimento: «‹» / «›» sopra i bordi della barra, solo sul lato che ha altre schede. Lo scroll-padding
+       tiene la scheda scelta (scrollIntoView) fuori da sotto i pulsanti. */
+    .mobile-sheet-tabbar { position: relative; flex: 0 0 auto; }
+    .mobile-sheet-tabs { scroll-padding-inline: 44px; }
+    .mobile-character-sheet .mobile-sheet-tabbar > .mobile-tabs-more {
+        position: absolute; top: 4px; bottom: 8px; z-index: 1;
+        display: flex; align-items: center; width: 44px; padding: 0; border: 0; border-radius: 0;
+        font-size: 28px; font-weight: 700; line-height: 1; color: var(--desktop-accent-gold);
+    }
+    .mobile-character-sheet .mobile-sheet-tabbar > .mobile-tabs-more-left { left: 0; justify-content: flex-start; padding-left: 6px; background: linear-gradient(to right, var(--desktop-bg-secondary) 45%, transparent); }
+    .mobile-character-sheet .mobile-sheet-tabbar > .mobile-tabs-more-right { right: 0; justify-content: flex-end; padding-right: 6px; background: linear-gradient(to left, var(--desktop-bg-secondary) 45%, transparent); }
+    .mobile-character-sheet .mobile-sheet-tabs button {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        text-transform: uppercase;
+        border: 1px solid var(--desktop-border-light);
+        border-bottom: 3px solid transparent;
+        border-radius: var(--radius-md);
+        background: var(--desktop-bg-tertiary);
+        color: var(--desktop-text-secondary);
+        font-family: var(--font-family-display);
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .mobile-character-sheet .mobile-sheet-tabs [aria-selected="true"] {
+        border-color: var(--desktop-accent-red);
+        border-bottom-color: var(--desktop-accent-gold);
+        color: var(--desktop-text);
+        background: var(--desktop-accent-red);
+    }
+    /* Carousel: the track follows the finger; each panel is absolutely stacked, the neighbour is offset by +/-100%. */
+    .mobile-sheet-viewport {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .mobile-sheet-track {
+        position: absolute;
+        inset: 0;
+        will-change: transform;
+    }
+    .mobile-sheet-content {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 12px 12px max(20px, env(safe-area-inset-bottom));
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
+    }
+    .mobile-sheet-content.mobile-sheet-peek { pointer-events: none; }
+    .mobile-sheet-content.mobile-slide-next { animation: mobile-slide-next 220ms ease-out; }
+    .mobile-sheet-content.mobile-slide-prev { animation: mobile-slide-prev 220ms ease-out; }
+    @keyframes mobile-slide-next { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+    @keyframes mobile-slide-prev { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+        .mobile-sheet-content.mobile-slide-next, .mobile-sheet-content.mobile-slide-prev { animation: none; }
+    }
+    .mobile-sheet-host button,.mobile-sheet-host select, .mobile-sheet-host input:not([type="checkbox"]):not([type="radio"]),
+    body:has(.mobile-sheet-host) .modal-overlay button, body:has(.mobile-sheet-host) .modal-overlay select,
+    body:has(.mobile-sheet-host) .modal-overlay input:not([type="checkbox"]):not([type="radio"]) {
+        min-height: 44px;
+        font-size: 16px;
+        touch-action: manipulation;
+    }
+    .mobile-sheet-host button, body:has(.mobile-sheet-host) .modal-overlay button {
+        min-width: 44px;
+        height: auto;
+        white-space: normal;
+    }
+    /* Low specificity lets shared panel buttons retain their desktop accents. */
+    :where(.mobile-character-sheet) button, .mobile-number-controls input, .mobile-build-choice input {
+        background: var(--desktop-bg-secondary);
+        color: var(--desktop-text);
+        border: 1px solid var(--desktop-border);
+        border-radius: var(--radius-md);
+        padding: 8px;
+        font: inherit;
+    }
+    .mobile-character-sheet :is(button, input, select, a):focus-visible {
+        outline: 2px solid var(--desktop-accent-gold);
+        outline-offset: 2px;
+    }
+    .mobile-character-sheet button:disabled { opacity: .4; }
+    /* «Compra» spento ha già fondo e testo attenuati (desktop.css): sbiadito scendeva a 1,9:1 */
+    .mobile-character-sheet button:disabled:is(.buy-weapon-btn, .buy-btn) { opacity: 1; }
+    .mobile-character-sheet small { color: var(--desktop-text-secondary); }
+    .mobile-build-choice {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+        gap: 12px;
+        text-align: left;
+        margin: 6px 0;
+        padding: 12px;
+        border: 1px solid var(--desktop-border-light);
+        border-left: 3px solid var(--desktop-accent-blue);
+        border-radius: var(--radius-md);
+        background: var(--desktop-bg-secondary);
+        box-shadow: var(--shadow-sm);
+    }
+    .mobile-build-choice.choice-required { border-left-color: var(--desktop-accent-gold, #d4a017); }
+    .mobile-build-choice.choice-required > span > strong { color: var(--desktop-accent-gold, #d4a017); }
+    .mobile-build-choice :is(img, svg.mobile-choice-icon) { flex: 0 0 32px; width: 32px; height: 32px; padding: 4px; box-sizing: border-box; object-fit: contain; background: var(--desktop-bg-tertiary); border-radius: var(--radius-sm); }
+    /* Action icon after a feat name: inline with the text, not the 32px tile of the leading choice icon. */
+    /* Glifo azione inline dopo il nome: sia nei talenti scelti (strong) sia nei privilegi di classe a sola lettura (small), altrimenti eredita lo stile icona 32px del selettore sopra (block + padding) e va a capo */
+    .mobile-build-choice :is(strong, small) svg.action-icon { display: inline-block; padding: 0; background: none; border-radius: 0; flex: none; vertical-align: text-bottom; }
+    .mobile-build-choice small svg.action-icon { vertical-align: middle; }
+    /* Avviso/lucchetto nel valore della riga: inline col testo, non il riquadro 32px dell'icona di tipo */
+    .mobile-build-choice svg.mobile-flag-icon { width: 1em; height: 1em; padding: 0; background: none; border-radius: 0; flex: none; vertical-align: -0.125em; }
+    .mobile-build-choice small { text-transform: uppercase; letter-spacing: .04em; font-size: var(--font-size-xs); }
+    .mobile-build-choice > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .mobile-build-choice > span > :is(small, strong) { white-space: normal; overflow-wrap: anywhere; }
+    .mobile-build-choice input { width: 100%; }
+    /* Same red level headers as desktop .level-header-new. */
+    .mobile-level-section h2 { background: var(--desktop-accent-red); color: var(--desktop-text); padding: 10px 12px; border-left: 3px solid var(--desktop-accent-gold); border-radius: var(--radius-md); font-family: var(--font-family-display); font-size: 17px; margin: 18px 0 8px; box-shadow: var(--shadow-sm); }
+    .mobile-number-field { display: grid; gap: 6px; margin: 12px 0; }
+    .mobile-number-controls { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+    .mobile-number-controls input { width: 100%; text-align: center; }
+    .mobile-wide-button { display: block; width: 100%; margin: 8px 0; }
+    .mobile-button-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .mobile-button-row > * { flex: 1 1 140px; min-height: 44px; padding: 10px; }
+    .mobile-button-row > :is(button, a), .mobile-wide-button { background: var(--desktop-bg-tertiary); border: 1px solid var(--desktop-border-light); border-radius: var(--radius-md); color: var(--desktop-accent-gold); text-align: center; font-weight: var(--font-weight-semibold); }
+    .mobile-character-sheet .mobile-primary-button { background: var(--desktop-accent-red); border-color: var(--desktop-accent-red); color: var(--desktop-text); }
+    @media (hover: hover) {
+        .mobile-character-sheet :is(.mobile-build-choice, .mobile-wide-button, .mobile-button-row > button, .mobile-button-row > a):hover { background: var(--desktop-card-hover); border-color: var(--desktop-accent-gold); }
+        .mobile-character-sheet .mobile-primary-button:hover { background: var(--desktop-accent-red-hover); }
+        .mobile-character-sheet .mobile-sheet-tabs button:hover { color: var(--desktop-text); border-bottom-color: var(--desktop-accent-gold); }
+    }
+    .mobile-abilities { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+    .mobile-abilities { background: var(--desktop-bg-secondary); border: 1px solid var(--desktop-border-light); border-top: 3px solid var(--desktop-accent-red); padding: 12px; box-shadow: var(--shadow-md); }
+    .mobile-abilities span { display: grid; gap: 4px; padding: 8px 4px; background: var(--desktop-bg-tertiary); border-radius: var(--radius-sm); }
+    .mobile-abilities strong { font-size: 22px; color: var(--desktop-accent-blue); }
+    .mobile-vitals { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 16px; }
+    .mobile-ac { display: grid; place-items: center; padding: 12px; background: var(--desktop-card); border: 2px solid var(--desktop-accent-blue); border-radius: 12px 12px 28px 28px; box-shadow: var(--shadow-sm); }
+    .mobile-ac strong { font-size: 26px; color: var(--desktop-accent-blue); }
+    /* Track + red fill: the fill's width follows current/max HP, so it shrinks as HP drops. */
+    .mobile-hp-bar { position: relative; overflow: hidden; background: var(--desktop-bg-tertiary); border-radius: var(--radius-md); padding: 16px; text-align: center; color: var(--desktop-text); font-size: 20px; font-weight: 700; border: 1px solid var(--desktop-accent-red-hover); font-family: inherit; cursor: pointer; width: 100%; min-height: 44px; box-shadow: var(--shadow-md); }
+    .mobile-hp-fill { position: absolute; inset: 0 auto 0 0; background: var(--desktop-accent-red); transition: width 0.3s ease; }
+    .mobile-hp-label { position: relative; }
+    .mobile-hp-bar:hover .mobile-hp-fill { background: var(--desktop-accent-red-hover); }
+    .mobile-hp-temp { font-size: 16px; opacity: 0.85; }
+    .mobile-stat-row, .mobile-skill-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--desktop-border); }
+    .mobile-stat-row > :first-child, .mobile-skill-row > button { flex: 1; text-align: left; }
+    /* The skill name takes the leftover space and never goes below its longest word (never split, never truncated): when the row is too
+       narrow (360px phones, armor or «other» columns) the breakdown goes to a second line, on the right. */
+    .mobile-skill-row > button:not(.mobile-skill-roll) { white-space: normal; overflow-wrap: normal; padding-inline: 4px; flex: 1 1 0; min-width: min-content; line-height: 1.2; font-size: 15px; }
+    .mobile-skill-row > .mobile-proficiency { flex: 0 0 auto; }
+    .mobile-skill-row > small:not(.mobile-skill-breakdown) { flex: 0 0 100%; font-size: 12px; line-height: 1.6; }
+    /* Breakdown tokens are stacked (small label above, value below) so the whole row fits on one line at 375px. */
+    .mobile-skill-row > .mobile-skill-breakdown { flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 0 auto; font-size: 11px; line-height: 1.1; }
+    .mobile-skill-breakdown > span { display: flex; flex-direction: column; align-items: center; min-width: 36px; text-align: center; white-space: nowrap; }
+    .mobile-skill-breakdown > span > small { font-size: 11px; color: var(--desktop-text-secondary); }
+    .mobile-skill-row .mobile-skill-breakdown strong { color: var(--desktop-text); font-weight: var(--font-weight-bold); }
+    .mobile-tab-defense > .mobile-stat-row, .mobile-skill-row { margin: 8px 0; padding: 10px; background: var(--desktop-bg-secondary); border: 1px solid var(--desktop-border); border-left: 3px solid var(--desktop-accent-blue); border-radius: var(--radius-md); }
+    /* Skills tab only: tighter gutters and fixed-width breakdown columns, closer to the Pathbuilder layout. */
+    .mobile-sheet-content.mobile-tab-skills { padding-inline: 8px; }
+    .mobile-skill-row { padding: 10px 6px; }
+    .mobile-stat-row > button:first-child, .mobile-skill-row > button { background: transparent; border-color: transparent; }
+    .mobile-stat-row strong, .mobile-skill-row strong { color: var(--desktop-accent-blue); }
+    .mobile-proficiency { display: flex; gap: 2px; }
+    .mobile-proficiency > span { display: grid; place-items: center; width: 15px; height: 15px; font-size: 9px; border: 1px solid var(--desktop-border); border-radius: 50%; color: var(--desktop-text-secondary); }
+    .mobile-proficiency { --mobile-prof-color: var(--prof-untrained); }
+    .mobile-proficiency-trained { --mobile-prof-color: var(--prof-trained); }
+    .mobile-proficiency-expert { --mobile-prof-color: var(--prof-expert); }
+    .mobile-proficiency-master { --mobile-prof-color: var(--prof-master); }
+    .mobile-proficiency-legendary { --mobile-prof-color: var(--prof-legendary); }
+    .mobile-proficiency .filled { background: var(--mobile-prof-color); border-color: var(--mobile-prof-color); color: var(--desktop-bg); font-weight: var(--font-weight-bold); }
+    .mobile-buff { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--desktop-border); }
+    .mobile-buff > label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+    .mobile-buff-detail { display: block; color: var(--desktop-text-secondary); font-size: 0.85em; overflow-wrap: anywhere; }
+    .mobile-buff .mobile-number-field { grid-row: 2; grid-column: 1 / -1; display: grid; }
+    .mobile-buff > button { grid-column: 2; grid-row: 1; }
+    .mobile-buff input[type="checkbox"] { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--desktop-accent-green); }
+    .mobile-buff:has(input:checked) { border-left: 3px solid var(--desktop-accent-green); padding-left: 8px; background: var(--desktop-bg-secondary); }
+    .mobile-buff > button { color: var(--color-error); }
+    .mobile-inventory-order summary, .mobile-crafting-section summary { min-height: 44px; padding: 12px; cursor: pointer; }
+    .mobile-inventory-order, .mobile-save-features, .mobile-crafting-section { margin: 12px 0; border: 1px solid var(--desktop-border-light); border-radius: var(--radius-md); background: var(--desktop-bg-secondary); }
+    .mobile-inventory-order summary, .mobile-save-features summary, .mobile-crafting-section summary { color: var(--desktop-accent-gold); font-family: var(--font-family-display); }
+
+    /* Reflow the existing interactive panels, keeping their handlers and dialogs. */
+    .mobile-sheet-content :is(.weapons-panel, .defense-panel, .gear-panel, .spells-panel, .feats-panel, .actions-panel, .pets-panel, .biography-panel, .battle-form-tab) { padding: 8px 0; width: 100%; }
+    /* Form tab (BattleFormTab, shared with desktop): header and pickers stack, one column per picker, no fixed 140px selects */
+    .mobile-sheet-content .battle-form-header { flex-wrap: wrap; }
+    .mobile-sheet-content .battle-form-picker label { flex: 1 1 100%; }
+    .mobile-sheet-content .battle-form-picker select { width: 100%; min-width: 0; }
+    .mobile-sheet-content :is(.weapon-header, .weapon-title-section, .weapon-controls, .attack-info-row, .panel-header, .gear-item, .gear-actions, .effect-header, .spell-header, .spellcasting-header, .ac-display) { flex-wrap: wrap; gap: 8px; }
+    .mobile-sheet-content :is(.weapon-title-section, .gear-info, .weapon-name) { width: 100%; flex: 1 1 100%; }
+    .mobile-sheet-content :is(.weapon-proficiencies-grid, .weapon-stance-bar, .category-filters, .filter-row, .action-filters, .gear-header) { display: flex; flex-wrap: wrap; }
+    .mobile-sheet-content :is(.biography-grid, .biography-row, .spell-stats, .pet-stats-grid, .details-grid, .inventory-grid) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .mobile-sheet-content :is(.combat-column, .status-box, .skills-list-box) { width: 100%; min-width: 0; height: auto; overflow: visible; border: 0; }
+    .mobile-sheet-content .panel-header { padding: 10px; border-left: 3px solid var(--desktop-accent-red); border-bottom: 1px solid var(--desktop-border-light); border-radius: var(--radius-sm); background: var(--desktop-bg-tertiary); }
+    .mobile-sheet-content :is(h2, h3, h4) { font-family: var(--font-family-display); color: var(--desktop-accent-gold); }
+    .mobile-sheet-content .mobile-level-section h2 { color: var(--desktop-text); }
+    .mobile-tab-offense .skills-list-box { display: none; }
+    .mobile-sheet-content .gear-drag-handle { display: none; }
+    .mobile-sheet-content .gear-panel { height: auto; }
+    .mobile-sheet-host select, .mobile-sheet-host textarea { max-width: 100%; width: 100%; font-size: 16px; }
+    .mobile-sheet-content .gear-quantity { flex-shrink: 0; }
+    /* Gear text inherits the 16px touch-control base; read it at the 13px of the other mobile tabs. Selects keep 16px (no iOS zoom). */
+    .mobile-sheet-content :is(.gear-panel, .mobile-inventory-order), .mobile-sheet-content :is(.gear-panel, .mobile-inventory-order) button { font-size: 13px; }
+    .mobile-sheet-content :is(.gear-panel, .mobile-inventory-order) select { font-size: 16px; }
+    /* One line per item (name, carry position, quantity), as in Pathbuilder, instead of a wrapped card. */
+    /* Flat list like Pathbuilder: no nested cards, thin dividers between rows. */
+    .mobile-sheet-content .gear-panel :is(.inventory-section, .currency-section, .invested-tracker, .bulk-tracker) { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+    .mobile-sheet-content .gear-panel .inventory-section { gap: 0; margin-bottom: 12px; }
+    .mobile-sheet-content .gear-panel .inventory-section h4 { margin: 8px 0 4px; }
+    .mobile-sheet-content .gear-item { flex-wrap: wrap; gap: 6px; padding: 6px 2px; background: none; border: 0; border-bottom: 1px solid var(--desktop-border); border-radius: 0; }
+    .mobile-sheet-content .gear-panel .currency-section { margin-bottom: 12px; }
+    .mobile-sheet-content .gear-panel .currency-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    /* Modifica monete: 2×2, così ogni moneta ha − [campo ≥ 64 px] + (a 4 colonne il campo restava a 10 px) */
+    .mobile-sheet-content .gear-panel .currency-section:has(.currency-controls) .currency-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    /* Sotto 360 px due colonne non reggono − [64] + (160 px a cella): una colonna per moneta, niente scroll orizzontale a 320 */
+    @media (max-width: 359px) {
+        .mobile-sheet-content .gear-panel .currency-section:has(.currency-controls) .currency-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .mobile-sheet-content .gear-item .gear-actions select { min-height: 40px; }
+    .mobile-sheet-content .gear-panel .currency-item { padding: 6px 0; }
+    .mobile-sheet-content .gear-item .gear-info { flex: 1 1 8em; width: auto; min-width: 0; gap: 6px; }
+    .mobile-sheet-content .gear-item .gear-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .mobile-sheet-content .gear-item .gear-actions { flex: 0 0 auto; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; width: auto; }
+    .mobile-sheet-content .gear-item .gear-actions select { width: auto; max-width: 104px; }
+    /* Su mobile il motivo del blocco («Disinvesti prima l'oggetto») resta visibile: in desktop.css è solo per i lettori di schermo (clip), qui le voci disabilitate devono spiegare il perché */
+    /* max-width: the hint's flex-basis 100% of an auto-width box made the actions as wide as the unwrapped hint text (359 px in a 331 px row) */
+    .mobile-sheet-content .gear-item .gear-actions:has(.carry-position-hint) { flex-wrap: wrap; max-width: 100%; }
+    .mobile-sheet-content .gear-item .gear-actions .carry-position-hint { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; flex: 1 0 100%; font-size: 12px; color: var(--desktop-text-secondary); }
+    .mobile-sheet-content .gear-item .gear-quantity .quantity-btn { min-width: 44px; min-height: 44px; }
+    .mobile-sheet-content .resistance-type + .resistance-value { margin-left: 6px; }
+    /* Divinita non scelta: il bottone riempie la card (il margine inline di 8px lo faceva sporgere). */
+    .mobile-sheet-content .biography-panel .select-deity-btn { margin-left: 0 !important; width: 100%; box-sizing: border-box; min-height: 44px; }
+    .mobile-sheet-content .biography-panel .deity-field > label { display: block; margin-bottom: 6px; }
+    .mobile-sheet-content .biography-panel .avatar-controls { width: 100%; align-items: stretch; }
+    .mobile-sheet-content .biography-panel .avatar-buttons { justify-content: center; }
+    .mobile-sheet-content .biography-panel .avatar-buttons .btn { min-height: 44px; flex: 1 1 140px; }
+    .mobile-sheet-content .gear-item .gear-quantity { margin-right: 0; }
+    /* Sezione Vendita: i controlli della riga vanno a capo invece di uscire dallo schermo. */
+    .mobile-sheet-content .gear-sell-section { min-width: 0; }
+    .mobile-sheet-content .gear-sell-line .gear-sell-line-controls { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; min-width: 0; }
+    .mobile-sheet-content .gear-sell-line .gear-quantity { flex: 1 1 100%; flex-wrap: wrap; }
+    .mobile-sheet-content .gear-sell-line .gear-sell-line-controls select { flex: 1 1 8em; width: auto; max-width: none; min-width: 0; }
+    .mobile-sheet-content .gear-sell-line .gear-sell-line-total { flex: 0 0 auto; min-width: 0; }
+    .mobile-sheet-content .gear-sell-share-modes, .mobile-sheet-content .gear-sell-recipients { flex-direction: column; align-items: flex-start; }
+    .mobile-sheet-content .gear-item .gear-status { display: none; }
+    .mobile-sheet-content .mobile-save-features summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+    /* Session link status next to the character name: grey when no session, amber while connecting, green live, red on error. */
+    .mobile-session-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #6b7280; }
+    .mobile-session-dot.connecting { background: #f59e0b; }
+    .mobile-session-dot.online { background: #10b981; }
+    /* QA #302 (2): the GM closed the table: a hollow ring, never the green of a live link */
+    .mobile-session-dot.closed { background: transparent; border: 2px solid var(--desktop-text-secondary); box-sizing: border-box; }
+    .mobile-session-dot.error { background: #ef4444; }
+    .mobile-initiative-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
+    .mobile-initiative-list { margin: 0; padding: 0; list-style: none; }
+    .mobile-initiative-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--desktop-border, rgba(127, 127, 127, 0.25)); }
+    .mobile-initiative-row.current { font-weight: bold; }
+    .mobile-initiative-row.me { color: var(--desktop-accent-gold); }
+    /* PNG: green edge and tag (the text «PNG» is always written, the colour is only a help). The edge is a shadow, not a border: it takes no room,
+       so the names of the PNG rows stay in the column of the others (a 3 px border plus padding moved them by 8 px, QA n250).
+       `.mobile-character-sheet small` (grey) is more specific than a bare class: the tag names its parent too. */
+    .mobile-initiative-row.npc { box-shadow: -3px 0 0 #34d399; }
+    .mobile-character-sheet .mobile-initiative-npc-tag { font-weight: 700; color: #34d399; }
+    .mobile-initiative-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .mobile-sheet-content .item-carry-position { margin-bottom: 12px; }
+    .mobile-sheet-content .item-carry-position select { width: 100%; min-height: 40px; font-size: 16px; }
+    /* Il select a tutta larghezza prende il focus all'apertura del dettaglio: lo scale(1.01) globale di index.css lo faceva sbordare di ~3 px (346 su 343) */
+    .mobile-sheet-content .item-carry-position select:focus { transform: none; }
+    html body .mobile-sheet-content .item-detail-content .item-carry-position .carry-position-field { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+    /* Four desktop coin columns cannot fit touch controls on a narrow sheet. */
+    .mobile-sheet-content .currency-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .mobile-sheet-content .currency-controls { width: 100%; }
+    .mobile-sheet-content .currency-input { flex: 1 1 64px; width: auto; min-width: 64px; min-height: 44px; font-size: 16px; box-sizing: border-box; }
+    .mobile-sheet-content .currency-quick :is(.currency-quick-input, .currency-quick-coin) { min-height: 44px; font-size: 16px; }
+    .mobile-sheet-content .currency-quick .currency-quick-btn { min-height: 44px; font-size: 16px; }
+    .mobile-sheet-content .currency-quick .currency-quick-label { font-size: 12px; }
+    .mobile-sheet-content .currency-amount { max-width: 100%; overflow-wrap: anywhere; }
+    .mobile-sheet-content .proficiency-badges { flex-wrap: wrap; }
+    .mobile-sheet-content .prof-badge { min-width: 18px; }
+    /* Keep the deity name and Change button separated, including long names. */
+    .mobile-sheet-content .biography-panel .deity-display {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .mobile-sheet-content .biography-panel .deity-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .mobile-sheet-content .biography-panel .change-deity-btn {
+        flex: 0 0 auto;
+        max-width: 100%;
+    }
+    .mobile-sheet-host .main-menu-sidebar :is(button, a, input) { min-height: 44px; }
+
+    /* Selection dialogs are siblings of the layout, and some use portals. Scope by the mobile host. */
+    /* Full-screen picker: overlay has no padding, dialog fills the viewport, header/footer fixed, body scrolls. */
+    body:has(.mobile-sheet-host) :is(.modal-overlay, .hp-modal-overlay) { position: fixed; inset: 0; padding: 0; align-items: stretch; justify-content: stretch; overflow: hidden; }
+    body:has(.mobile-sheet-host) .modal-overlay > :is(.selection-modal, .weapon-browser-modal, .equipment-browser-modal, .feat-browser-modal, .spell-browser-modal, .spell-detail-modal, .detail-modal) { width: 100vw !important; min-width: 0 !important; max-width: 100vw !important; height: 100%; max-height: 100%; box-sizing: border-box; border: 0; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; animation: none; }
+    body:has(.mobile-sheet-host) .hp-modal-content { width: 100% !important; min-width: 0 !important; max-width: 100% !important; height: auto !important; max-height: calc(100dvh - 32px) !important; overflow-y: auto; box-sizing: border-box; }
+    body:has(.mobile-sheet-host) .modal-overlay > :is(.selection-modal, .weapon-browser-modal, .equipment-browser-modal, .feat-browser-modal, .spell-browser-modal, .spell-detail-modal, .detail-modal) > :is(.modal-header, .browser-filters, .type-tabs, .modal-footer) { flex: 0 0 auto; }
+    /* Footer buttons (Cancel / Clear / Remove / Select): wrap and keep their label whole instead of clipping it */
+    body:has(.mobile-sheet-host) .modal-overlay > :is(.selection-modal, .feat-browser-modal) > .modal-footer { flex-wrap: wrap; }
+    body:has(.mobile-sheet-host) .modal-overlay > :is(.selection-modal, .feat-browser-modal) > .modal-footer .modal-btn { padding-inline: 14px; white-space: nowrap; flex: 0 0 auto; }
+    body:has(.mobile-sheet-host) .modal-header { padding-top: max(12px, env(safe-area-inset-top)); }
+    body:has(.mobile-sheet-host) .modal-overlay :is(.modal-content, .modal-body, .spell-detail-content, .equipment-browser-modal .modal-content) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+    body:has(.mobile-sheet-host) .modal-overlay > .selection-modal > :not(.modal-header, .modal-footer, .browser-filters, .type-tabs, .feat-kind-hint) { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overflow-x: hidden; }
+    body:has(.mobile-sheet-host) .modal-overlay :is(.browser-filters, .type-tabs) { max-height: 40dvh; overflow-y: auto; }
+    /* Detail views: one scroll container (the dialog body). Descriptions show in full at natural height; no inner scroll boxes. */
+    body:has(.mobile-sheet-host) .modal-overlay :is(.modal-body, .modal-body-content, .spell-detail-content, .detail-modal .modal-content) { max-height: none; }
+    body:has(.mobile-sheet-host) .modal-overlay :is(.spell-description, .action-full-description, .feat-description, .item-description, .detail-description, .modal-description, .modal-detail-description, .patron-card-description) { max-height: none; overflow: visible; }
+    /* The last block must clear the phone navigation bar / home indicator AND the floating action notice (action-notice.css): `--action-notice-clearance` includes the safe area. */
+    body:has(.mobile-sheet-host) .modal-overlay :is(.spell-detail-content) { padding-bottom: var(--action-notice-clearance, calc(5rem + env(safe-area-inset-bottom, 0px))); }
+    body:has(.mobile-sheet-host) .modal-overlay :is(.detail-modal > .modal-content:last-child):not(:has(> :is(.modal-content, .modal-body):last-child)) { padding-bottom: var(--action-notice-clearance, calc(5rem + env(safe-area-inset-bottom, 0px))); }
+    /* Nested `.modal-content` > `.modal-body` (Commander tactic detail) are both `:last-child`: only the innermost one gets the room, never twice */
+    body:has(.mobile-sheet-host) .modal-overlay :is(.modal-content, .modal-body):last-child:not(:has(> :is(.modal-content, .modal-body):last-child)) { padding-bottom: var(--action-notice-clearance, calc(5rem + env(safe-area-inset-bottom, 0px))); }
+    /* Header (title + close) stays pinned above the scrolling body; the close button is a clear 44px target. */
+    body:has(.mobile-sheet-host) .modal-overlay .modal-header { position: sticky; top: 0; z-index: 3; background: var(--desktop-bg-secondary); align-items: center; gap: 12px; flex-wrap: nowrap; }
+    body:has(.mobile-sheet-host) .modal-overlay .modal-header :is(h2, h3, .modal-title-group) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    body:has(.mobile-sheet-host) :is(.modal-close, .hp-modal-close) {
+        flex: 0 0 auto; box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+        font-size: 32px; font-weight: 400; line-height: 1; color: var(--desktop-text);
+        background: var(--desktop-bg-tertiary); border: 2px solid var(--desktop-accent-gold, #d4a017); border-radius: 10px;
+        display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    body:has(.mobile-sheet-host) :is(.modal-close, .hp-modal-close):is(:hover, :active) { background: var(--desktop-accent-red); border-color: var(--desktop-accent-red); color: #fff; }
+    body:has(.mobile-sheet-host) :is(.modal-close, .hp-modal-close):focus-visible { outline: 3px solid var(--desktop-accent-gold, #d4a017); outline-offset: 2px; }
+    /* Browser body: one scroll area; list first, detail inline below it (no inner capped boxes). */
+    body:has(.mobile-sheet-host) .modal-overlay .browser-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+    body:has(.mobile-sheet-host) :is(.browser-sidebar, .browser-list, .weapon-list, .equipment-list, .feat-list, .feat-browser-list, .spell-list, .buff-presets-list) { width: 100%; min-width: 0; flex: 0 0 auto; max-height: none; overflow: visible; border-right: 0; }
+    /* Let nested selection lists grow with the sidebar; .browser-content owns the list scroll. */
+    body:has(.mobile-sheet-host) .modal-overlay .browser-sidebar .selection-list { flex: 0 0 auto; min-height: 0; max-height: none; overflow: visible; }
+    body:has(.mobile-sheet-host) :is(.browser-detail, .weapon-detail, .equipment-detail, .feat-detail, .spell-detail) { width: 100%; flex: 0 0 auto; min-height: 0; overflow: visible; padding: 12px; border-top: 1px solid var(--desktop-border); }
+    /* Detail pinned below the list: it takes the room the list does not need (the list keeps ~170px = 3 rows at any screen height),
+       scrolls on its own to the last line, and shows a soft edge where more text is hidden (scroll-shadow: the "local" layers cover it at the ends). */
+    body:has(.mobile-sheet-host) .modal-overlay :is(.browser-detail, .weapon-detail, .equipment-detail, .feat-detail, .spell-detail) {
+        position: sticky; bottom: 0; z-index: 2; max-height: max(34dvh, calc(100dvh - 400px)); overflow-y: auto; overscroll-behavior: contain;
+        background:
+            linear-gradient(var(--desktop-bg-secondary) 30%, transparent) 0 0 / 100% 28px no-repeat local,
+            linear-gradient(transparent, var(--desktop-bg-secondary) 70%) 0 100% / 100% 28px no-repeat local,
+            radial-gradient(farthest-side at 50% 0, rgba(255, 255, 255, .22), transparent) 0 0 / 100% 10px no-repeat scroll,
+            radial-gradient(farthest-side at 50% 100%, rgba(255, 255, 255, .22), transparent) 0 100% / 100% 10px no-repeat scroll,
+            var(--desktop-bg-secondary);
+    }
+    body:has(.mobile-sheet-host) :is(.modal-header, .modal-footer, .browser-filters, .category-filters, .detail-header, .weapon-action-buttons) { flex-wrap: wrap; gap: 8px; }
+    /* «Compra» / «Aggiungi gratis» del selettore armi: sempre visibili in fondo al dettaglio che scorre (come .feat-actions in mobile-item-browsers.css). */
+    body:has(.mobile-sheet-host) .modal-overlay .weapon-detail .weapon-action-buttons {
+        position: sticky; bottom: 0; z-index: 1; margin: 8px 0 0; padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+        background: var(--desktop-bg-secondary); border-top: 1px solid var(--desktop-border);
+    }
+    body:has(.mobile-sheet-host) .modal-overlay .weapon-detail .weapon-action-buttons > button { min-height: 44px; }
+    body:has(.mobile-sheet-host) .modal-footer { flex-wrap: nowrap; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); background: var(--desktop-bg-secondary); }
+    body:has(.mobile-sheet-host) .modal-footer > button { flex: 1 1 0; min-height: 44px; padding: 10px 8px; }
+    body:has(.mobile-sheet-host) :is(.modal-overlay select, .modal-overlay textarea) { width: 100%; max-width: 100%; font-size: 16px; }
+    body:has(.mobile-sheet-host) :is(.selection-list-item, .weapon-list-item, .equipment-list-item, .feat-list-item, .skill-selection-item) { min-height: 44px; }
+    body:has(.mobile-sheet-host) :is(.weapon-detail-grid, .biography-grid, .ability-boosts-grid) { grid-template-columns: minmax(0, 1fr); }
+    /* Keep skill names above both full rank labels on narrow screens. */
+    body:has(.mobile-sheet-host) .skill-increase-option { flex-direction: column; align-items: stretch; }
+    body:has(.mobile-sheet-host) .skill-increase-name { flex: 0 0 auto; }
+    body:has(.mobile-sheet-host) .skill-increase-progression { flex: 0 0 auto; width: 100%; }
+    /* The list owns scrolling; do not also scroll the enclosing modal body. */
+    body:has(.mobile-sheet-host) .modal-overlay > .skill-increase-modal > .skill-increase-content { overflow: hidden; }
+    /* Stop scroll chaining from dialog scroll containers to the document (prevents pull-to-refresh). */
+    body:has(.mobile-sheet-host) :is(.modal-overlay, .hp-modal-overlay, .modal-content, .modal-body, .browser-content, .browser-sidebar, .browser-filters, .browser-list, .spell-list, .spell-detail-content, .feat-list, .feat-browser-list, .weapon-list, .equipment-list, .hp-modal-content, .selection-list, .detail-content) { overscroll-behavior: contain; }
+}
+/* Card layout for spell rows; all desktop controls remain reachable without horizontal scrolling. */
+@media (max-width: 767.98px) {
+    .mobile-sheet-content .spell-row-header { display: none; }
+    .mobile-sheet-content .spell-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+        padding: 12px;
+        border: 1px solid var(--desktop-border);
+        border-radius: 8px;
+    }
+    .mobile-sheet-content .spell-row > * { white-space: normal; overflow: visible; }
+    .mobile-sheet-content .spell-row-name { flex: 1 1 calc(100% - 70px); min-height: 44px; display: flex; align-items: center; }
+    .mobile-sheet-content .spell-row-actions { min-width: 44px; min-height: 44px; }
+    /* Spell Trickster: «Normale / Modifica» and its text take a full line of the card (desktop.css «Spell Trickster») */
+    .mobile-sheet-content .spell-row > .spell-modification { flex: 1 1 100%; }
+    /* Rituali: prove e costo su una riga propria della card, una voce sotto l'altra (FL-2) */
+    .mobile-sheet-content .spell-row > .ritual-facts { flex: 1 1 100%; flex-direction: column; }
+    .mobile-sheet-content :is(.spell-row-duration, .spell-row-range, .spell-row-damage, .spell-row-area, .spell-row-uses) { flex: 1 1 40%; text-align: left; }
+    /* The desktop column headers are hidden on mobile: every value carries its own label (data-label, same i18n keys as the headers) */
+    .mobile-sheet-content .spell-row > [data-label]:not([data-label=""])::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        line-height: 1.2;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--desktop-text-muted, var(--desktop-text-secondary));
+    }
+    .mobile-sheet-content :is(.spell-subtabs, .actions-filters, .filter-group) { flex-wrap: wrap; }
+    .mobile-sheet-content :is(.actions-grid, .actions-grid-compact, .bio-fields-grid) { grid-template-columns: minmax(0, 1fr); }
+    .mobile-sheet-content :is(.spell-remove-btn, .heightened-remove, .feat-item, .action-item, .skill-item, .perception-display, .initiative-display) { min-height: 44px; }
+    .mobile-sheet-content .spell-row-signature { min-width: 44px; min-height: 44px; }
+    /* Distintivo del rango intensificato: la X di 44 px fa una pastiglia alta, il numero a 10 px ci si perdeva */
+    .mobile-sheet-content .heightened-badge { font-size: var(--font-size-base); gap: 4px; padding: 0 2px 0 14px; border-radius: 24px; }
+    /* Punti Eroe (S01): pallini da 28 px con area di tocco di 44 px (::after); passo di 44 px per non sovrapporre le aree.
+       La riga e' alta 44 px, cosi' le aree non escono sul blocco vicino */
+    .mobile-sheet-content .hero-points-display { padding-block: 8px; }
+    .mobile-sheet-content .hero-points-icons { gap: 16px; }
+    /* la regola globale `.mobile-sheet-host button` (min 44x44) ingrandirebbe il pallino stesso: qui resta 28 px, a 44 px ci pensa ::after */
+    .mobile-sheet-content .hero-point-icon { width: 28px; height: 28px; min-width: 0; min-height: 0; }
+    .mobile-sheet-content .hero-point-icon::after { inset: -8px; }
+    /* Incantesimi (S08): la riga dei pulsanti (Aggiungi, Preparazione giornaliera, Saggezza profonda, distintivi) va a capo e
+       ogni pulsante non scende sotto la parola piu' lunga: overflow-wrap:anywhere + min-width:0 della radice spezzavano le parole */
+    .mobile-sheet-content .spell-actions-row { flex-wrap: wrap; }
+    .mobile-sheet-content .spell-actions-row > :is(.spell-action-btn, .signature-spells-badge) { flex: 1 1 auto; min-width: min-content; overflow-wrap: normal; }
+    .mobile-level-section.future-level { opacity: .65; }
+}
+@media (max-width: 767.98px) {
+    .mobile-stat-breakdown { flex: 0 0 100%; line-height: 1.6; }
+    .mobile-save-mods, .mobile-save-note, .mobile-void-healing { flex: 0 0 100%; font-size: 0.8em; line-height: 1.5; }
+    .mobile-save-mods small { margin-right: 8px; }
+    .mobile-save-note { display: block; padding: 4px 10px; color: var(--desktop-accent-gold); }
+    .mobile-situational { display: block; opacity: 0.8; }
+    .mobile-profile-stats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 12px 0; padding: 12px; background: var(--desktop-bg-secondary); border: 1px solid var(--desktop-border-light); border-top: 3px solid var(--desktop-accent-red); border-radius: var(--radius-md); }
+    .mobile-profile-stats dd { margin: 0; }
+    .mobile-profile-stats dt { color: var(--desktop-text-secondary); }
+    .mobile-tab-feats .feat-level { order: 3; margin-left: auto; }
+    .mobile-tab-feats .feat-name { flex: 1; }
+}
+@media (max-width: 767.98px) {
+    /* Strip di tab fuori dalle modali di dettaglio (browser, ecc.): una riga scorrevole, mai schiacciata */
+    body:has(.mobile-sheet-host) .modal-overlay [class$="-tabs"]:not(.detail-modal *) { flex-direction: row; flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+    /* Modali di classe (.detail-modal): UNICA regola per tutte le strip *-tabs. Tab a capo su piu' righe come su desktop,
+       tutte visibili, niente scroll orizzontale, la strip non si restringe ne' taglia; bersagli touch >= 44px. */
+    body:has(.mobile-sheet-host) .modal-overlay .detail-modal :is([class$="-tabs"], [class*="-tabs "]) { display: flex; flex-direction: row; flex-wrap: wrap; flex: 0 0 auto; flex-shrink: 0; height: auto; min-height: min-content; overflow: visible; max-width: 100%; gap: 4px; padding-bottom: 6px; }
+    body:has(.mobile-sheet-host) .modal-overlay .detail-modal :is([class$="-tabs"], [class*="-tabs "]) > :is(button, [role="tab"]) { flex: 1 1 auto; justify-content: center; min-height: 44px; white-space: nowrap; padding-inline: 10px; font-size: 13px; margin-bottom: 0; transform: none; }
+    body:has(.mobile-sheet-host) .modal-overlay [class$="-modal-content"] { max-width: 100%; padding: 12px; }
+    body:has(.mobile-sheet-host) .modal-overlay [class$="-grid"] { grid-template-columns: minmax(0, 1fr); }
+    body:has(.mobile-sheet-host) .modal-overlay > div { max-width: 100%; }
+}
+@media (max-width: 767.98px) {
+    .mobile-skill-row > .mobile-skill-roll { flex: 0 0 44px; width: 44px; min-width: 44px; padding: 0; text-align: center; }
+    .mobile-tab-offense .status-box .perception-display { display: none; }
+    .mobile-sheet-content .spell-row.placeholder > :not(.spell-row-name) { display: none; }
+    .mobile-sheet-content .spell-stats-header { flex-wrap: wrap; gap: 12px; }
+    .mobile-sheet-content :is(.spell-dc-section, .spell-attack-section) { flex: 1 1 100px; }
+    .mobile-sheet-content .spell-stats-header .proficiency-section { flex: 1 1 100%; }
+    .mobile-sheet-content .spell-stats-header .stat-value { white-space: nowrap; }
+    /* Innate spells strip (key ability / spell attack / DC): wrap instead of overlapping at 375px */
+    .mobile-sheet-content .innate-stats-strip { flex-wrap: wrap; white-space: normal; gap: 2px 6px; padding: 8px 12px; min-width: 0; line-height: 1.4; }
+    .mobile-sheet-content .innate-stats-strip > span { overflow-wrap: anywhere; }
+    .mobile-sheet-content .innate-stats-strip > span:first-child { flex: 1 1 100%; font-weight: 600; }
+    .mobile-sheet-content .innate-stats-strip > .separator:nth-child(2) { display: none; }
+    .mobile-sheet-content .spell-stats-header .stat-breakdown { flex-wrap: wrap; white-space: normal; }
+    /* Archetype (dedication) spellcasting strip (tradition / key ability / spell attack / DC / proficiency): wrap cleanly, each entry stays whole */
+    .mobile-sheet-content .archetype-spellcasting-section > .stat-breakdown { flex-wrap: wrap; white-space: normal; gap: 2px 6px; line-height: 1.4; min-width: 0; }
+    .mobile-sheet-content .archetype-spellcasting-section > .stat-breakdown > span { flex: 0 0 auto; white-space: nowrap; }
+    /* Impulse attack strip (label / TEML badges / Cos | Prof | Liv | Item): wrap instead of overlapping at 375px */
+    .mobile-sheet-content .impulse-prof-display { flex-wrap: wrap; width: auto; max-width: 100%; }
+    .mobile-sheet-content .impulse-prof-display .stat-breakdown { flex: 1 1 100%; flex-wrap: wrap; white-space: normal; gap: 2px 6px; }
+    .mobile-sheet-content .impulse-prof-display .stat-breakdown > span { flex: 0 0 auto; }
+    /* Wrapping puts a "|" at the start/end of a line or on top of the next figure: on a phone the gap alone separates Cos / Prof / Liv / Altri */
+    .mobile-sheet-content .impulse-prof-display .stat-breakdown > .separator { display: none; }
+    .mobile-sheet-content .impulse-prof-display .stat-breakdown { column-gap: 12px; }
+}
+@media (max-width: 767.98px) {
+    body:has(.mobile-sheet-host) :is(.rank-filters, .tradition-filters, .spell-detail-header-row, .spell-browser-modal .filter-row) { flex-wrap: wrap; }
+    body:has(.mobile-sheet-host) .spell-list-item { min-height: 44px; }
+    body:has(.mobile-sheet-host) .modal-overlay .stat-breakdown { white-space: normal; flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+    .mobile-stat-row > button:first-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+    .mobile-tab-offense .sheet-initiative { position: static; width: 100%; max-height: none; margin: 12px 0; }
+}
+
+@media (max-width: 767.98px) {
+    /* Sotto-tab Incantesimi: striscia scorrevole, etichette intere */
+    .mobile-sheet-content .spell-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    /* Incantesimi: scorre solo il contenuto della scheda. Pannello e lista hanno l'altezza del contenuto (col 100% + il pulsante
+       sopra gli scorrimenti erano due) */
+    .mobile-sheet-content .spells-panel.pathbuilder-style { flex: none; height: auto; }
+    .mobile-sheet-content .spells-tab-content { flex: none; overflow: visible; }
+    /* Avviso del curriculum sotto il titolo: accanto lo stringeva a 50 px, a capo lettera per lettera */
+    .mobile-sheet-content .spell-level-header:has(.curriculum-warning) { flex-wrap: wrap; row-gap: 4px; }
+    .mobile-sheet-content .spell-level-header:has(.curriculum-warning) h5 { flex: 0 0 auto; }
+    .mobile-sheet-content .spell-level-header .curriculum-warning { order: 1; flex: 1 0 100%; }
+    .mobile-sheet-content .spell-subtabs .subtab-btn { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 8px 14px; }
+    /* Riepiloghi apribili: target touch */
+    .mobile-sheet-content summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+}
+
+@media (max-width: 767.98px) {
+    /* Pannello Effetti situazionali: badge di stato mai spezzato, testo a larghezza piena, label tappabile (>= 44px) */
+    .mobile-sheet-content .situational-toggle { flex-wrap: wrap; align-items: center; min-height: 44px; }
+    .mobile-sheet-content .situational-toggle > strong,
+    .mobile-sheet-content .situational-toggle > span:not(.situational-state):not(.situational-linked) { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+    .mobile-sheet-content .situational-state,
+    .mobile-sheet-content .situational-linked { flex: 0 0 auto; min-width: max-content; white-space: nowrap; }
+    /* Modificatori opzionali: riga a larghezza piena, fonte e condizione andano a capo sotto il valore */
+    .mobile-sheet-content .situational-roll .situational-toggle > em { flex: 0 0 100%; min-width: 0; padding-left: 30px; overflow-wrap: anywhere; }
+    /* Ticks opzionali (OptionalModifierTicks) in colonna a larghezza piena */
+    .mobile-sheet-content .optional-ticks { flex-direction: column; align-items: stretch; gap: 0; }
+    .mobile-sheet-content .optional-ticks .optional-tick { display: flex; width: 100%; min-height: 44px; overflow-wrap: anywhere; }
+}
+
+/* QA N2 (LOW): bersagli tocco, testo minimo e browser con filtri, solo mobile */
+@media (max-width: 767.98px) {
+    /* Pannello dadi: bottoni azione >= 44px (prima 25-28px) e chiusura 44x44 */
+    html body:has(.mobile-sheet-host) .dice-box-panel .weapon-action-btn { min-height: 44px; font-size: 13px; }
+    html body:has(.mobile-sheet-host) .dice-box-panel .dice-box-close { width: 44px; height: 44px; font-size: 20px; }
+
+    /* Testo piccolo: lettere di proficienza e badge/label a >= 12px */
+    /* Cerchi 18px con lettera 12px (nelle abilita' il nome non deve spezzarsi: gap e colonne del breakdown un po' piu' stretti) */
+    .mobile-proficiency { gap: 1px; }
+    .mobile-proficiency > span { width: 18px; height: 18px; font-size: 12px; }
+    /* A 375px «Sopravvivenza» intera sta nel bottone del nome (3C): spazi della riga e colonne al minimo del loro testo */
+    .mobile-skill-row { gap: 4px; }
+    .mobile-skill-row > .mobile-skill-breakdown { gap: 2px; }
+    .mobile-skill-breakdown > span { min-width: 27px; }
+    .mobile-sheet-host .mobile-sheet-content :is(.prof-badge, .status-label, .weapon-trait, .attack-label, .stat-label, .stat-breakdown > span, .feat-level, .action-source-tag, .weapon-prof-label) { font-size: 12px; }
+
+    /* Glifi azione >= 20px (i glifi hanno width/height inline in em) */
+    .mobile-sheet-host .mobile-sheet-content svg.action-icon,
+    body:has(.mobile-sheet-host) .modal-overlay svg.action-icon { min-width: 20px; min-height: 20px; }
+
+    /* Browser con "Filtri": la ricerca resta sempre visibile (sopra il toggle), solo gli altri filtri si chiudono */
+    body:has(.mobile-sheet-host) .modal-overlay .browser-filters-check:not(:checked) ~ :is(input.search-input, input.browser-search) { display: block; }
+    body:has(.mobile-sheet-host) .modal-overlay .browser-filters-check:not(:checked) ~ .search-bar { display: block; }
+    body:has(.mobile-sheet-host) .modal-overlay .browser-filters :is(input.search-input, input.browser-search, .search-bar) { order: -1; }
+
+    /* Colonna di filtri: niente wrap (con il tetto di altezza andrebbe a capo in una seconda colonna) */
+    html body:has(.mobile-sheet-host) .modal-overlay .browser-filters { flex-wrap: nowrap; }
+    /* Filtri aperti + dettaglio: filtri e dettaglio limitati in altezza, cosi' la lista resta usabile (>= 3-4 righe) */
+    html body:has(.mobile-sheet-host) .modal-overlay > :is(.feat-browser-modal, .spell-browser-modal, .equipment-browser-modal):has(.browser-filters-check:checked) > .browser-filters { max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; }
+    html body:has(.mobile-sheet-host) .modal-overlay > :is(.feat-browser-modal, .spell-browser-modal, .equipment-browser-modal):has(.browser-filters-check:checked) :is(.browser-detail, .spell-detail, .equipment-detail) { max-height: 24dvh; }
+}
+
+/* Feat picker on a phone: compact footer (Cancel / Clear / Remove / Select stay on one row, or wrap into tidy rows)
+   and a filter panel that fits: selects side by side, no empty detail placeholder taking room from the list */
+@media (max-width: 767.98px) {
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .modal-footer { gap: 6px; padding-inline: 12px; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .modal-footer .modal-btn { flex: 1 1 auto; padding-inline: 8px; min-width: 0; }
+
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row { gap: 6px; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row > select { flex: 1 1 calc(50% - 6px); min-width: 0; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row > .category-filters { flex: 1 1 100%; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-checkbox { padding-block: 0; }
+
+    /* Filters open + a feat selected: the whole filter panel (up to "Hide unavailable") fits, the detail gives up some height */
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked):has(.browser-detail > .detail-header) > .browser-filters { max-height: 44dvh; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked) .browser-detail:has(> .detail-header) { max-height: 18dvh; }
+
+    /* Nothing selected yet: no empty detail box, and the filters may use more height */
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-detail:has(> .empty-state) { display: none; }
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked):has(.browser-detail > .empty-state) > .browser-filters { max-height: 46dvh; }
+}
+
+@media (max-width: 767.98px) {
+    /* Feat picker tabs and the Dedication rule notice keep their own height (they were stretched/clipped like the list) */
+    /* the notice stays compact (it shares the screen with filters, tabs and the list): inline styles need !important */
+    body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .feat-dedication-notice { flex: 0 0 auto; max-height: 17dvh; overflow-y: auto; padding: 8px 10px !important; margin: 0 12px 6px !important; font-size: 12px !important; }
+    body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .feat-dedication-notice > div > span { font-size: 15px !important; }
+    body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .feat-dedication-notice div div { font-size: 12px !important; }
+    /* a feat is open in the bottom detail: the rule is repeated in its text, so the notice leaves the room to the list, and the detail stays at ~30% of the screen */
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-detail > .detail-header) > .feat-dedication-notice { display: none; }
+    /* B368: il dettaglio scorre nel suo pannello (max 30dvh): con max(34dvh, 100dvh - 400px) a 375x812 saliva a ~410px e la lista restava a ~3 righe */
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-detail:has(> .detail-header) { max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; }
+    /* fino a cinque risultati la lista non riempie lo schermo: il dettaglio prende tutto lo spazio che resta (e scorre al suo interno) */
+    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-list:not(:has(> .browser-item ~ .browser-item ~ .browser-item ~ .browser-item ~ .browser-item ~ .browser-item)) ~ .browser-detail:has(> .detail-header) { flex: 1 1 0; min-height: 30dvh; max-height: none; }
+    /* tabs: one row that fits the width (they wrapped on two rows and took ~100px; as a swipeable row the last tab was cut off): the tabs share the width and their label wraps inside */
+    body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .feat-kind-tabs { flex-wrap: nowrap; max-height: none; overflow-x: hidden; overflow-y: hidden; padding: 6px 12px 0; gap: 6px; }
+    body:has(.mobile-sheet-host) .feat-kind-tabs .type-tab { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; justify-content: center; flex-wrap: wrap; gap: 2px 6px; line-height: 1.15; font-size: 12px; min-height: 44px; padding: 4px 6px; }
+}
+
+/* Effect library tab of the buff browser: list scrolls in its own box, picks and the Activate button are touch-sized */
+@media (max-width: 767.98px) {
+    /* chain: modal (height 100%, flex column) > .browser-content (flex 1, min-height 0, scrolls) > .effect-library (flex 1) > full list (flex 1, own scroll); below ~200px the content scrolls instead */
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library { flex: 1 1 auto; min-height: 0; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library-list { flex: 1 1 0; height: auto; min-height: 200px; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library-suggested-list { flex: 0 0 auto; min-height: 0; max-height: 22dvh; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library-chips { gap: 6px; padding-right: 2px; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library-chip { padding-inline: 10px; }
+    body:has(.mobile-sheet-host) .buff-browser-modal :is(.effect-library-row, .effect-library-chip, .effect-library-search, .effect-library-controls select, .effect-library-detail .add-btn) { min-height: 44px; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .buff-tabs { flex-wrap: wrap; }
+    body:has(.mobile-sheet-host) .buff-browser-modal .effect-library-controls .form-group { flex-basis: 100%; }
+}
+
+/* Testi spezzati o troncati (QA mobile 2026-11-12) */
+@media (max-width: 767.98px) {
+    /* Intestazione: nome e classe vanno su piu' righe (max 3) invece di troncarsi con "..." e nascondere la classe */
+    .mobile-sheet-header h1 {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+        white-space: normal; overflow-wrap: break-word; text-overflow: clip;
+        font-size: 15px; line-height: 1.25;
+    }
+    /* Dialogo PF: le etichette non si spezzano a meta' parola; la riga va a capo se non c'e' spazio */
+    body:has(.mobile-sheet-host) .hp-modal-content :is(.hp-controls-label, .hp-temp-info) { overflow-wrap: normal; word-break: normal; hyphens: none; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-controls-label { flex: 0 0 auto; white-space: nowrap; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-controls-section.custom { flex-wrap: wrap; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-controls-section.custom > .hp-temp-controls { flex: 1 1 140px; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-controls-section.custom > .hp-custom-input { flex: 1 1 90px; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-controls-section.custom > .hp-btn { flex: 0 0 auto; white-space: nowrap; }
+    /* PF temporanei: il pulsante "Cancella" sta dentro .hp-temp-controls e non deve spezzarsi in due righe; e' il campo a restringersi */
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-temp-controls > .hp-btn { flex: 0 0 auto; white-space: nowrap; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-temp-controls > .hp-custom-input { flex: 1 1 60px; min-width: 60px; }
+    /* Pulsanti rapidi ±5/±10 (HPManageModal): .hp-modal-overlay non e' .modal-overlay, quindi la regola globale dei 44 px non li raggiunge (la regola desktop mette min-height 36) */
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-quick-buttons > .hp-btn { min-height: 44px; }
+    /* Dialogo PF compatto: con la riga «Guarigione magica» (maledizione dell'Oracolo) a 375x812 non si deve scorrere */
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-modal-header { padding: 8px 16px; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-modal-body { padding: 12px 16px; gap: 10px; }
+    /* Casella «Guarigione magica» (accanto all'etichetta: regola di base in desktop.css): sul telefono tutta la riga e' toccabile */
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-magical-healing { min-height: 44px; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-magical-healing > input { width: 24px; height: 24px; accent-color: var(--desktop-accent-green); }
+    /* Riepilogo in cima al dialogo PF (solo mobile, il dialogo copre la barra PF): valore attuale e cosa ha fatto l'ultimo tocco */
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-live-summary { display: grid; gap: 2px; text-align: center; padding: var(--space-2) var(--space-3); background: var(--desktop-bg-tertiary); border: 1px solid var(--desktop-border-light); border-radius: var(--radius-md); }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-live-value { font-size: 26px; line-height: 1.2; color: var(--desktop-text); }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-live-change { display: block; min-height: 20px; font-size: 14px; line-height: 20px; border-radius: var(--radius-sm); color: var(--desktop-text-secondary); }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-live-change.damage { color: var(--color-error); animation: hp-live-flash 600ms ease-out; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-live-change.heal { color: var(--color-success); animation: hp-live-flash 600ms ease-out; }
+    body:has(.mobile-sheet-host) .hp-modal-content .hp-quick-hint { font-size: 12px; color: var(--desktop-text-secondary); }
+    @keyframes hp-live-flash { from { background: var(--desktop-card-hover); transform: scale(1.04); } to { background: transparent; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { body:has(.mobile-sheet-host) .hp-modal-content .hp-live-change { animation: none; } }
+    /* Intestazione di rango comprimibile (S11): la regola globale `.mobile-sheet-host button` porta il titolo a 44 px (area di tocco) e con il margine -6 l'intestazione cresceva di ~11 px.
+       Con -12 il bottone da 44 px sta nell'intestazione (padding 12 + icone slot ~21 + 12 = 45 px, come a 1440): area di tocco invariata, niente spreco. */
+    .mobile-sheet-host .spell-level-header .spell-rank-toggle { margin: -12px 0; }
+    /* Rianimatore: il menu di sostituzione dello slot prende tutta la riga, con area di tocco da 44 px */
+    .mobile-sheet-host .reanimator-swap .reanimator-swap-select { width: 100%; min-height: 44px; }
+    /* Dialogo "Aggiungi bonus": le tab vanno a capo con l'etichetta intera (la regola generale *-tabs le teneva su una riga scorrevole e le troncava) */
+    html body:has(.mobile-sheet-host) .modal-overlay .buff-browser-modal .buff-tabs { flex-wrap: wrap; overflow: visible; gap: 4px; }
+    html body:has(.mobile-sheet-host) .modal-overlay .buff-browser-modal .buff-tabs > .buff-tab { flex: 1 1 auto; white-space: normal; text-align: center; min-height: 44px; padding: 6px 10px; font-size: 13px; }
+    /* Selettore background: ricerca a tutta larghezza, i due filtri affiancati; il dettaglio lascia all'elenco almeno ~3 righe */
+    html body:has(.mobile-sheet-host) .modal-overlay .background-browser .background-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+    html body:has(.mobile-sheet-host) .modal-overlay .background-browser .background-filters input { grid-column: 1 / -1; padding: 6px 10px; }
+    html body:has(.mobile-sheet-host) .modal-overlay .background-browser .background-filters select { padding: 4px 6px; font-size: 14px; }
+    html body:has(.mobile-sheet-host) .modal-overlay .background-browser .browser-sidebar .selection-list { min-height: 180px; }
+    html body:has(.mobile-sheet-host) .modal-overlay .background-browser .browser-detail { max-height: 26dvh; }
+}
+/* Bersagli di tocco (lotto 3B): caselle di spunta della scheda e delle sue finestre. L'area in piu' e' sempre una `label`. */
+@media (max-width: 767.98px) {
+    /* Opzioni dell'eidolon: ogni riga e' una label (gli stili in linea di EidolonOptions non fissano l'altezza) */
+    .mobile-sheet-content .eidolon-options label { min-height: 44px; }
+    /* Opzioni arma e scudo */
+    body:has(.mobile-sheet-host) .modal-overlay .weapon-options-modal .checkbox-label { min-height: 44px; }
+    /* Carte di runa: area di 44 px attorno alla casella (RuneCardCheck); i margini negativi lasciano casella e nome dove stavano */
+    body:has(.mobile-sheet-host) .modal-overlay .weapon-options-modal .rune-card-check { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -11px -13px -13px; cursor: pointer; }
+}
