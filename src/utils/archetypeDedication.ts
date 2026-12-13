@@ -1,0 +1,833 @@
+/**
+ * Archetype Dedication Constraint Utilities
+ * Handles the Pathfinder 2e rule: After taking an Archetype Dedication feat,
+ * you must take 2 feats from that archetype before taking another dedication.
+ */
+
+import { Character } from '../types';
+import { getFeats, LoadedFeat, getFeatById } from '../data/pf2e-loader';
+import { getClassNameById } from '../data/classMetadata';
+import { getDedicationRuleException } from '../data/dedicationRuleExceptions';
+import { getClassArchetypeDedications, isClassArchetypeDedicationGrant } from './classArchetypeDedication';
+import { isAdditionalFeatOfArchetype, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
+import { getActiveFeats } from './featSlotUsage';
+
+// Cache for the UUID to name-based ID mapping
+let uuidToNameIdMap: Record<string, string> | null = null;
+
+/**
+ * Build a mapping from old UUID-based IDs to new name-based IDs
+ * This is used for migrating characters that have feats stored with UUID IDs
+ * NOTE: Uses rawId from already-loaded feats instead of re-loading JSON files
+ */
+function buildUuidToNameIdMap(): Record<string, string> {
+    if (uuidToNameIdMap) {
+        return uuidToNameIdMap;
+    }
+
+    const map: Record<string, string> = {};
+    const allFeats = getFeats();
+
+    // Build map using the rawId property already available in loaded feats
+    // This avoids loading 5,800+ JSON files again
+    for (const feat of allFeats) {
+        if (feat.rawId) {
+            map[feat.rawId] = feat.id;
+        }
+    }
+
+    uuidToNameIdMap = map;
+    return map;
+}
+
+/**
+ * Migrate a character's feat IDs from old UUID-based format to new name-based format
+ * This ensures that feats stored with old UUID IDs can still be displayed correctly
+ */
+export function migrateFeatIds(character: Character): Character {
+    const updated = { ...character };
+
+    if (!updated.feats || updated.feats.length === 0) {
+        return updated;
+    }
+
+    const uuidMap = buildUuidToNameIdMap();
+    let hasMigrated = false;
+
+    // Migrate all feat IDs in the character's feat list
+    const migratedFeats = updated.feats.map(feat => {
+        // If this feat ID is in the UUID map, replace it with the name-based ID
+        if (uuidMap[feat.featId]) {
+            hasMigrated = true;
+            return {
+                ...feat,
+                featId: uuidMap[feat.featId]
+            };
+        }
+        return feat;
+    });
+
+    if (hasMigrated) {
+        updated.feats = migratedFeats;
+    }
+
+    return updated;
+}
+
+export interface ArchetypeDedicationInfo {
+    archetypeName: string;
+    dedicationLevel: number;
+    featsCount: number;
+    remainingFeatsNeeded: number;
+}
+
+/**
+ * Check if a feat is an Archetype Dedication feat
+ */
+export function isArchetypeDedication(feat: LoadedFeat): boolean {
+    const name = feat.name.toLowerCase();
+    if (!name.endsWith(' dedication')) return false; // not "Dedication to the Five" / halfling "Unassuming Dedication"
+    const traits = feat.traits.map(t => t.toLowerCase());
+    // Standard archetypes carry `archetype`; Sanguimancer only `dedication`; the mythic destiny archetypes
+    // (Archfiend, Godling, Wildspell...) carry `destiny` + `mythic`. Halfling's Unassuming Dedication has none of them.
+    return traits.includes('archetype') || traits.includes('dedication') || (traits.includes('destiny') && traits.includes('mythic'));
+}
+
+/**
+ * Extract the archetype name from a dedication feat name
+ * e.g., "Bastion Dedication" -> "bastion"
+ */
+export function getArchetypeNameFromDedication(featName: string): string {
+    return featName.toLowerCase().replace('dedication', '').trim();
+}
+
+/**
+ * Item archetypes (artifacts) have no Dedication: their level-2 feat is the entry point, and the archetype is
+ * not subject to the two-feat rule of Dedications. Entry feat name -> archetype name (lowercase).
+ */
+export const ARCHETYPE_ENTRY_FEATS: Readonly<Record<string, string>> = {
+    'First Frost': 'gelid shard',
+    'Spectral Dagger': 'splinter of finality',
+    'Ursine Avenger Form': 'ursine avenger hood',
+};
+
+/** The entry feat of an item archetype (no Dedication), if this feat is one. */
+export function isArchetypeEntryFeat(feat: LoadedFeat): boolean {
+    return !!feat.archetypeFolder && ARCHETYPE_ENTRY_FEATS[feat.name] !== undefined && feat.traits.some(t => t.toLowerCase() === 'archetype');
+}
+
+/** True for an item archetype (lowercase name, e.g. "gelid shard"). */
+export function isItemArchetype(archetypeNameLower: string): boolean {
+    return Object.values(ARCHETYPE_ENTRY_FEATS).includes(archetypeNameLower);
+}
+
+/** Archetype of a Dedication or of an item archetype's entry feat (lowercase). */
+export function archetypeNameOfEntry(feat: LoadedFeat): string {
+    return isArchetypeEntryFeat(feat) ? ARCHETYPE_ENTRY_FEATS[feat.name] : getArchetypeNameFromDedication(feat.name);
+}
+
+let dedicationFolderByArchetype: Map<string, string> | null = null;
+let dedicationFolderSource: LoadedFeat[] | null = null;
+
+/** Archetype name ("war mage") -> folder its Dedication is filed in under `feats/archetype/`. */
+function getDedicationFolder(archetypeNameLower: string): string | undefined {
+    const feats = getFeats();
+    if (!dedicationFolderByArchetype || dedicationFolderSource !== feats) {
+        dedicationFolderByArchetype = new Map();
+        for (const f of feats) {
+            if (f.archetypeFolder && isArchetypeDedication(f)) dedicationFolderByArchetype.set(getArchetypeNameFromDedication(f.name), f.archetypeFolder);
+            else if (isArchetypeEntryFeat(f)) dedicationFolderByArchetype.set(ARCHETYPE_ENTRY_FEATS[f.name], f.archetypeFolder!);
+        }
+        dedicationFolderSource = feats;
+    }
+    return dedicationFolderByArchetype.get(archetypeNameLower);
+}
+
+/** True when the prerequisite names exactly that Dedication (a clause of the text), not a longer one ending in the same words. */
+function namesDedication(prerequisite: string, dedicationNameLower: string): boolean {
+    return prerequisite.toLowerCase().split(/\s*(?:[;,]|\s+or\s+|\s+and\s+)\s*/).some(clause => {
+        const text = clause.trim();
+        return text === dedicationNameLower || text.startsWith(`${dedicationNameLower} `) || text.startsWith(`${dedicationNameLower}(`);
+    });
+}
+
+let featsByLowerName: Map<string, LoadedFeat[]> | null = null;
+let featsByLowerNameSource: LoadedFeat[] | null = null;
+
+/** Feats with that lowercase name, in data order (index: the prerequisite chain walk used to scan every feat per prerequisite). */
+function featsWithLowerName(nameLower: string): LoadedFeat[] {
+    const feats = getFeats();
+    if (!featsByLowerName || featsByLowerNameSource !== feats) {
+        featsByLowerName = new Map();
+        for (const f of feats) {
+            const key = f.name.toLowerCase();
+            const list = featsByLowerName.get(key);
+            if (list) list.push(f); else featsByLowerName.set(key, [f]);
+        }
+        featsByLowerNameSource = feats;
+    }
+    return featsByLowerName.get(nameLower) ?? [];
+}
+
+/**
+ * Check if a feat belongs to a specific archetype
+ * This checks if the feat has the archetype's name as a trait,
+ * or if the feat name starts with the archetype name,
+ * or if the feat has the archetype's dedication as a prerequisite
+ */
+export function isFeatOfArchetype(feat: LoadedFeat, archetypeName: string, depth = 0, allowAdditional = true): boolean {
+    const archNameLower = archetypeName.toLowerCase().trim();
+    const featTraits = feat.traits.map(t => t.toLowerCase());
+
+    // Additional Feats the archetype offers as its own (Wrestler: Crushing Grab, Palatine Detective: Cast Out...).
+    // `allowAdditional` false for an owned feat that is not in an archetype slot: the Monk's own class-slot Crushing Grab
+    // is no feat of the Wrestler archetype (it must not count toward the Dedication or go with it when removed).
+    if (allowAdditional && isAdditionalFeatOfArchetype(feat.name, archNameLower)) return true;
+
+    // Only archetype feats belong to an archetype: class/skill/ancestry feats also carry class or ancestry
+    // traits (Reach Spell has `wizard`), and must never be counted or deleted with a dedication.
+    // Mythic destiny archetypes (Archfiend...) tag their feats `mythic` instead, but only those filed in an archetype folder:
+    // the general mythic feats (Avenger of Envy...) must never be taken for archetype feats by name.
+    if (!featTraits.includes('archetype') && !(featTraits.includes('mythic') && feat.archetypeFolder)) return false;
+
+    // The feat has the archetype name as a trait
+    if (featTraits.includes(archNameLower)) return true;
+
+    // Filed in the folder of the archetype's Dedication (authoritative: covers feats whose prerequisite is a general
+    // feat or a long chain, e.g. War Mage's Battlefield Arcana after Steady Spellcasting)
+    if (feat.archetypeFolder && feat.archetypeFolder === getDedicationFolder(archNameLower)) return true;
+
+    // The feat name starts with the archetype name as a whole word ("Marshall ..." is not "marshal")
+    const featNameLower = feat.name.toLowerCase();
+    const escaped = archNameLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`^${escaped}(?![a-z])`).test(featNameLower)) return true;
+
+    // The feat has the archetype's dedication as a prerequisite (e.g. "Herbalist Dedication")
+    const dedicationName = `${archNameLower} dedication`;
+    // (whole phrase: "Avenging Runelord Dedication" is not "Runelord Dedication")
+    if (feat.prerequisites.some(prereq => namesDedication(prereq, dedicationName))) return true;
+
+    // A higher feat of the archetype names a lower one as prerequisite (Advanced Trickery needs Basic Trickery)
+    if (depth >= 3) return false;
+    return feat.prerequisites.some(prereq => {
+        const prereqName = prereq.trim().toLowerCase();
+        const lower = featsWithLowerName(prereqName).find(f => f.id !== feat.id);
+        return !!lower && isFeatOfArchetype(lower, archetypeName, depth + 1);
+    });
+}
+
+/**
+ * Class archetypes (Palatine Detective, Spellshot...) force their Dedication as the 2nd-level class feat. Provisional
+ * decision (2026-11-08, from Pathbuilder): that Dedication does NOT open the two-feat requirement. Flip this constant
+ * (or pass `countClassArchetypeDedications`) to count it again; lot 2b adds the automatic grant on top of this hook.
+ */
+export const CLASS_ARCHETYPE_DEDICATION_COUNTS_IN_RULE = false;
+
+export interface DedicationConstraintOptions {
+    /** Class archetype Dedications open the requirement too (default: CLASS_ARCHETYPE_DEDICATION_COUNTS_IN_RULE). */
+    countClassArchetypeDedications?: boolean;
+}
+
+type DedicationTracking = NonNullable<Character['archetypeDedications']>;
+
+let dedicationFeatByArchetype: Map<string, LoadedFeat> | null = null;
+let dedicationFeatSource: LoadedFeat[] | null = null;
+
+/** The Dedication feat of an archetype (lowercase name, e.g. "palatine detective"). */
+function getDedicationFeatOfArchetype(archetypeNameLower: string): LoadedFeat | undefined {
+    const feats = getFeats();
+    if (!dedicationFeatByArchetype || dedicationFeatSource !== feats) {
+        dedicationFeatByArchetype = new Map();
+        for (const f of feats) if (isArchetypeDedication(f) && !dedicationFeatByArchetype.has(getArchetypeNameFromDedication(f.name))) dedicationFeatByArchetype.set(getArchetypeNameFromDedication(f.name), f);
+        dedicationFeatSource = feats;
+    }
+    return dedicationFeatByArchetype.get(archetypeNameLower);
+}
+
+/**
+ * Display name of an archetype in messages ("fighter" -> "Guerriero" in Italian, "Fighter" in English). It comes from
+ * the Dedication feat of the archetype, "Dedizione del Guerriero" minus the Italian prefix; falls back to the capitalised slug.
+ */
+export function localizeArchetypeName(archetypeNameLower: string, getName: (feat: LoadedFeat) => string, language: string): string {
+    const capitalised = archetypeNameLower.replace(/(^|\s)([a-z])/g, (_m, sp: string, ch: string) => sp + ch.toUpperCase());
+    const dedication = getDedicationFeatOfArchetype(archetypeNameLower);
+    if (!dedication) return capitalised;
+    if (language !== 'it') return capitalised;
+    const localized = getName(dedication);
+    const stripped = localized.replace(/^Dedizione\s+(?:(?:del|dello|della|dell['’]|dei|degli|delle|di|d['’])\s*)?/i, '').trim();
+    return stripped && stripped !== localized ? stripped : capitalised;
+}
+
+/** A class archetype Dedication (traits `class` + dedication: Palatine Detective, Spellshot...). */
+export function isClassArchetypeDedication(feat: LoadedFeat): boolean {
+    return isArchetypeDedication(feat) && feat.traits.some(t => t.toLowerCase() === 'class');
+}
+
+/**
+ * A mythic destiny Dedication (Archfiend, Godling, Wildspell...: traits `destiny` + `mythic`, level 12). Decision 2026-11-08
+ * (War of Immortals): destiny feats are not `dedication`-trait feats, so the two-feat rule does not apply to them: they
+ * neither open a requirement nor are blocked by an open one. A character can only have ONE mythic destiny (see
+ * getMythicDestinies).
+ */
+export function isMythicDestinyDedication(feat: LoadedFeat): boolean {
+    if (!isArchetypeDedication(feat)) return false;
+    const traits = feat.traits.map(t => t.toLowerCase());
+    return traits.includes('destiny') && traits.includes('mythic');
+}
+
+/**
+ * Archetype names (lower case) of the mythic destiny Dedications of a character, in the order they were taken.
+ * Inactive archetype-slot Dedications (Free Archetype off) do not count, like feats above the level.
+ */
+export function getMythicDestinies(character: Character): string[] {
+    const destinies: string[] = [];
+    for (const charFeat of [...getActiveFeats(character)].sort((a, b) => a.level - b.level)) {
+        const feat = getFeatById(charFeat.featId);
+        if (!feat || !isMythicDestinyDedication(feat)) continue;
+        const name = getArchetypeNameFromDedication(feat.name);
+        if (!destinies.includes(name)) destinies.push(name);
+    }
+    return destinies;
+}
+
+/**
+ * Non-blocking notice "only one mythic destiny": the destinies of the character when it has more than one, else [].
+ * The first is the one the character keeps by the rules, the others are the extra ones.
+ */
+export function findExtraMythicDestinies(character: Character): string[] {
+    const destinies = getMythicDestinies(character);
+    return destinies.length > 1 ? destinies : [];
+}
+
+/** True when taking this feat would give the character a second, different mythic destiny. */
+export function isSecondMythicDestiny(character: Character, feat: LoadedFeat): boolean {
+    if (!isMythicDestinyDedication(feat)) return false;
+    const own = getArchetypeNameFromDedication(feat.name);
+    return getMythicDestinies(character).some(d => d !== own);
+}
+
+/** Feats counted toward `archName`'s requirement: the pooled archetypes of its exception are counted too. */
+function effectiveFeatsCount(tracking: DedicationTracking, archName: string): number {
+    const own = tracking[archName]?.featsCount ?? 0;
+    const linked = (getDedicationRuleException(archName)?.countsFromArchetypes ?? [])
+        .reduce((sum, other) => sum + (tracking[other]?.featsCount ?? 0), 0);
+    return own + linked;
+}
+
+/** Every Dedication requirement that is still open in a tracking record (insertion order). */
+function openConstraintsOf(tracking: DedicationTracking | undefined, options: DedicationConstraintOptions = {}): ArchetypeDedicationInfo[] {
+    if (!tracking) return [];
+    const countClass = options.countClassArchetypeDedications ?? CLASS_ARCHETYPE_DEDICATION_COUNTS_IN_RULE;
+    const open: ArchetypeDedicationInfo[] = [];
+    for (const [archName, info] of Object.entries(tracking)) {
+        // Item archetypes (Gelid Shard...) have no Dedication and are not subject to the two-feat rule
+        if (isItemArchetype(archName)) continue;
+        if (!countClass) {
+            const dedication = getDedicationFeatOfArchetype(archName);
+            if (dedication && isClassArchetypeDedication(dedication)) continue;
+        }
+        // Mythic destinies are outside the two-feat rule (decision 2026-11-08, War of Immortals)
+        const destinyDedication = getDedicationFeatOfArchetype(archName);
+        if (destinyDedication && isMythicDestinyDedication(destinyDedication)) continue;
+        const featsRequired = getDedicationRuleException(archName)?.featsRequired ?? 2;
+        const remaining = Math.max(0, featsRequired - effectiveFeatsCount(tracking, archName) + 1); // +1 because the Dedication counts
+        if (remaining > 0) {
+            open.push({
+                archetypeName: archName,
+                dedicationLevel: info.dedicationLevel,
+                featsCount: effectiveFeatsCount(tracking, archName),
+                remainingFeatsNeeded: remaining,
+            });
+        }
+    }
+    return open;
+}
+
+/**
+ * All the Dedication requirements still open for a character: after a Dedication you need two other feats of its
+ * archetype (or the number / pooled archetypes its exception in dedicationRuleExceptions.ts says) before another
+ * Dedication. Exceptions can leave more than one archetype open at the same time.
+ */
+export function getOpenDedicationConstraints(character: Character, options?: DedicationConstraintOptions): ArchetypeDedicationInfo[] {
+    return openConstraintsOf(character.archetypeDedications, options);
+}
+
+/**
+ * Get active archetype dedication constraint for a character: the first requirement still open, or null.
+ * (With exceptions several can be open: see getOpenDedicationConstraints.)
+ */
+export function getActiveDedicationConstraint(character: Character, options?: DedicationConstraintOptions): ArchetypeDedicationInfo | null {
+    return getOpenDedicationConstraints(character, options)[0] ?? null;
+}
+
+/** True when `candidate` (lower-case archetype name) may be entered while the open requirement `open` is not complete. */
+function isDedicationAllowedByConstraint(open: ArchetypeDedicationInfo, candidate: string): boolean {
+    if (candidate === open.archetypeName) return true;
+    return (getDedicationRuleException(open.archetypeName)?.exemptDedications ?? []).includes(candidate);
+}
+
+/**
+ * Whether an owned feat sits in an archetype slot, i.e. may count as an archetype's Additional Feat (Crushing Grab as a
+ * Wrestler feat). A feat in a class/skill/general/ancestry slot is the character's own feat. Feats without a slot type
+ * (older sheets, Pathbuilder imports) count unless they are a class feat of the character's own class.
+ */
+function isArchetypeSlotFeat(character: Character, charFeat: Character['feats'][number], feat: LoadedFeat): boolean {
+    if (charFeat.slotType) return charFeat.slotType === 'archetype';
+    const className = character.classId ? getClassNameById(character.classId)?.toLowerCase() : undefined;
+    return !(className && feat.traits.some(t => t.toLowerCase() === className));
+}
+
+/** feat counts as a feat of `archName` for its requirement (nonCountingFeats excluded) */
+function countsTowardArchetype(feat: LoadedFeat, archName: string, allowAdditional = true): boolean {
+    if (!isFeatOfArchetype(feat, archName, 0, allowAdditional)) return false;
+    const excluded = getDedicationRuleException(archName)?.nonCountingFeats ?? [];
+    return !excluded.includes(feat.id) && !(feat.rawId && excluded.includes(feat.rawId));
+}
+
+/**
+ * Update archetype dedication tracking when a feat is added
+ */
+export function updateDedicationTrackingOnAdd(
+    character: Character,
+    newFeat: LoadedFeat,
+    featLevel: number
+): Character {
+    const updated = { ...character };
+
+    if (!updated.archetypeDedications) {
+        updated.archetypeDedications = {};
+    }
+
+    // If this is a dedication feat, add new tracking entry
+    if (isArchetypeDedication(newFeat) || isArchetypeEntryFeat(newFeat)) {
+        const archName = archetypeNameOfEntry(newFeat);
+        updated.archetypeDedications = { ...updated.archetypeDedications };
+        updated.archetypeDedications[archName] = {
+            dedicationLevel: featLevel,
+            featsCount: 1, // Dedication itself counts as first feat
+        };
+    } else {
+        // Check if this feat belongs to any tracked archetype
+        for (const [archName, info] of Object.entries(updated.archetypeDedications)) {
+            if (countsTowardArchetype(newFeat, archName)) {
+                updated.archetypeDedications[archName] = {
+                    ...info,
+                    featsCount: info.featsCount + 1,
+                };
+                break;
+            }
+        }
+    }
+
+    return updated;
+}
+
+/**
+ * Update archetype dedication tracking when a feat is removed
+ */
+export function updateDedicationTrackingOnRemove(
+    character: Character,
+    removedFeatId: string
+): Character {
+    const updated = { ...character };
+
+    if (!updated.archetypeDedications) {
+        return updated;
+    }
+
+    // slug or Foundry _id (the sheet stores either)
+    const removedFeat = getFeatById(removedFeatId);
+
+    if (!removedFeat) {
+        return updated;
+    }
+
+    // If removing a dedication, remove the entire tracking entry
+    if (isArchetypeDedication(removedFeat) || isArchetypeEntryFeat(removedFeat)) {
+        const archName = archetypeNameOfEntry(removedFeat);
+        delete updated.archetypeDedications[archName];
+    } else {
+        // Check if this feat belongs to any tracked archetype
+        for (const [archName, info] of Object.entries(updated.archetypeDedications)) {
+            if (countsTowardArchetype(removedFeat, archName)) {
+                updated.archetypeDedications[archName] = {
+                    ...info,
+                    featsCount: Math.max(0, info.featsCount - 1),
+                };
+                break;
+            }
+        }
+    }
+
+    return updated;
+}
+
+/**
+ * Remove an archetype dedication and ALL its associated feats
+ * This is used when completely removing a dedication from the character
+ */
+export function removeDedicationAndArchetypeFeats(
+    character: Character,
+    dedicationFeatId: string
+): { character: Character; removedFeatIds: string[] } {
+    const allFeats = getFeats();
+    const dedicationFeat = allFeats.find(f => f.id === dedicationFeatId);
+
+    // Item archetypes (Gelid Shard...) have no Dedication: removing their entry feat removes the whole archetype
+    if (!dedicationFeat || !(isArchetypeDedication(dedicationFeat) || isArchetypeEntryFeat(dedicationFeat))) {
+        return { character, removedFeatIds: [] };
+    }
+
+    const archName = archetypeNameOfEntry(dedicationFeat);
+    const removedFeatIds: string[] = [dedicationFeatId];
+
+    // Collect IDs of granted feats from the dedication
+    const grantedFeatIds: string[] = [];
+    if (dedicationFeat.rules && Array.isArray(dedicationFeat.rules)) {
+        for (const rule of dedicationFeat.rules) {
+            if (rule.key === 'GrantItem' && rule.uuid) {
+                // Extract feat ID from UUID
+                // UUID format: Compendium.pf2e.feats-srd.Item.Alchemical Crafting
+                const grantedFeatName = rule.uuid.split('.').pop()?.replace(/Item\./, '').trim();
+                if (grantedFeatName) {
+                    const grantedFeatId = grantedFeatName.toLowerCase().replace(/\s+/g, '-');
+                    grantedFeatIds.push(grantedFeatId);
+                }
+            }
+        }
+    }
+
+    // Remove all feats from this archetype AND granted feats
+    const updatedFeats = character.feats.filter(charFeat => {
+        // Look up by both id and rawId (UUID)
+        const feat = getFeatById(charFeat.featId);
+        if (!feat) return true;
+
+        // Check if feat belongs to the archetype
+        // (other archetypes' dedications stay)
+        if (isFeatOfArchetype(feat, archName, 0, isArchetypeSlotFeat(character, charFeat, feat)) || ((isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) && archetypeNameOfEntry(feat) === archName)) {
+            removedFeatIds.push(charFeat.featId);
+            return false; // Remove this feat
+        }
+
+        // Check if this feat was granted by the dedication (using grantedBy field OR GrantItem rules)
+        if (charFeat.grantedBy === dedicationFeatId || grantedFeatIds.includes(charFeat.featId)) {
+            removedFeatIds.push(charFeat.featId);
+            return false; // Remove granted feat
+        }
+
+        return true; // Keep this feat
+    });
+
+    // Feats granted by the removed feats go with them, transitively (Vigilante: Social Purview grants Acrobat
+    // Dedication, which grants more). Same rule as removing a single feat from the sheet.
+    const removedKeys = new Set<string>();
+    const addKeys = (featId: string | undefined) => {
+        if (!featId) return;
+        const f = getFeatById(featId);
+        for (const key of [featId, f?.id, f?.rawId]) if (key) removedKeys.add(key);
+    };
+    removedFeatIds.forEach(addKeys);
+    let remaining = updatedFeats;
+    for (let changed = true; changed;) {
+        changed = false;
+        remaining = remaining.filter(charFeat => {
+            if (charFeat.source !== 'bonus' || !charFeat.grantedBy || !removedKeys.has(charFeat.grantedBy)) return true;
+            removedFeatIds.push(charFeat.featId);
+            addKeys(charFeat.featId);
+            changed = true;
+            return false;
+        });
+    }
+
+    // Update character
+    let updatedCharacter: Character = {
+        ...character,
+        feats: remaining,
+        archetypeDedications: { ...character.archetypeDedications },
+    };
+
+    // Remove the archetype dedication tracking
+    delete updatedCharacter.archetypeDedications![archName];
+    // A cascade may also have removed other dedications and archetype feats: rebuild the counters
+    if (remaining.length !== updatedFeats.length) updatedCharacter = recalculateDedicationTracking(updatedCharacter);
+
+    return { character: updatedCharacter, removedFeatIds };
+}
+
+/**
+ * Removes ONE copy of a Dedication that is stored more than once (a hand-picked copy next to the one granted by a
+ * class feature, e.g. Eldritch Trickster): only that entry goes, the archetype's other feats stay and so does the
+ * granted copy. Returns null when the Dedication is not duplicated: the caller then removes the whole archetype.
+ * `preferredIndex` (index in `character.feats`) picks the copy when it is one of them; otherwise the last copy
+ * that is not granted (`grantedBy`), otherwise the last one.
+ */
+export function removeSingleDedicationEntry(character: Character, featId: string, preferredIndex?: number): Character | null {
+    const def = getFeatById(featId);
+    const ids = [featId, def?.id, def?.rawId].filter((x): x is string => !!x);
+    const idxs = character.feats.map((f, i) => (ids.includes(f.featId) ? i : -1)).filter(i => i >= 0);
+    if (idxs.length < 2) return null;
+    let target = preferredIndex !== undefined && idxs.includes(preferredIndex) ? preferredIndex : undefined;
+    if (target === undefined) {
+        const manual = idxs.filter(i => !character.feats[i].grantedBy);
+        target = (manual.length ? manual : idxs)[(manual.length ? manual : idxs).length - 1];
+    }
+    return reconcileDedicationTracking({ ...character, feats: character.feats.filter((_, i) => i !== target) });
+}
+
+export interface DedicationRuleCheck {
+    /** Always true: an irregular Dedication is a warning, never a block (user decision 2026-11-08). */
+    allowed: true;
+    /** True when the feat is a Dedication that breaks the two-feat rule. */
+    irregular: boolean;
+    /** English description of the warning (the UI builds its own localized text from `constraints`). */
+    reason?: string;
+    /** The open requirements the Dedication does not respect. */
+    constraints?: ArchetypeDedicationInfo[];
+}
+
+/** Open requirements that a Dedication of `candidate` (lower-case archetype) does not respect, given a tracking record. */
+function unrespectedConstraints(
+    tracking: DedicationTracking | undefined, candidate: string, options?: DedicationConstraintOptions,
+): ArchetypeDedicationInfo[] {
+    return openConstraintsOf(tracking, options).filter(open => !isDedicationAllowedByConstraint(open, candidate));
+}
+
+/** Whether a feat is subject to the two-feat rule (only Dedications are; class archetype ones follow the provisional flag). */
+function isRuleSubject(feat: LoadedFeat, options?: DedicationConstraintOptions): boolean {
+    if (isArchetypeEntryFeat(feat) || !isArchetypeDedication(feat) || isMythicDestinyDedication(feat)) return false;
+    return (options?.countClassArchetypeDedications ?? CLASS_ARCHETYPE_DEDICATION_COUNTS_IN_RULE) || !isClassArchetypeDedication(feat);
+}
+
+/**
+ * Dedication rule check for a feat about to be selected (Player Core 2 p.173): a Dedication taken while another
+ * archetype still needs feats is IRREGULAR. It is reported, not blocked: `allowed` is always true.
+ * Exceptions (dedicationRuleExceptions.ts) and the variant `freeArchetypeIgnoreDedicationRestriction` make it regular.
+ * Feats of other archetypes are not subject to the rule (they already need their own Dedication).
+ */
+export function canSelectFeatWithDedicationConstraint(
+    character: Character,
+    feat: LoadedFeat,
+    _featLevel: number,
+    options?: DedicationConstraintOptions,
+): DedicationRuleCheck {
+    // Free Archetype variant that drops the two-feat restriction: nothing to report
+    if (character.variantRules?.freeArchetypeIgnoreDedicationRestriction) return { allowed: true, irregular: false };
+    if (!isRuleSubject(feat, options)) return { allowed: true, irregular: false };
+
+    const broken = unrespectedConstraints(character.archetypeDedications, getArchetypeNameFromDedication(feat.name), options);
+    if (broken.length === 0) return { allowed: true, irregular: false };
+    // Feats of the same level can be picked in any order: the open requirement may be one that this very Dedication
+    // satisfies (Horatio, level 6: Eldritch Archer already picked, then Scrollmaster, which completes Pathfinder Agent)
+    const sameLevel = sameLevelReorderingResult(character, feat, _featLevel, options);
+    if (sameLevel && sameLevel.length === 0) return { allowed: true, irregular: false };
+    if (sameLevel) {
+        return {
+            allowed: true,
+            irregular: true,
+            constraints: sameLevel,
+            reason: sameLevel.map(c => `${c.archetypeName} needs ${c.remainingFeatsNeeded} more feat(s)`).join('; '),
+        };
+    }
+    return {
+        allowed: true,
+        irregular: true,
+        constraints: broken,
+        reason: broken.map(c => `${c.archetypeName} needs ${c.remainingFeatsNeeded} more feat(s)`).join('; '),
+    };
+}
+
+/**
+ * Whole-build check for a Dedication about to be picked at `featLevel`, used when the tracking record says it is
+ * irregular. Only meaningful when the level already holds other archetype feats (otherwise there is no other order):
+ * returns null when it does not apply, [] when some order of that level makes the new Dedication (and every other
+ * Dedication) regular, or the constraints it breaks in the most favourable order.
+ */
+function sameLevelReorderingResult(
+    character: Character, feat: LoadedFeat, featLevel: number, options?: DedicationConstraintOptions,
+): ArchetypeDedicationInfo[] | null {
+    const sameId = (id: string) => id === feat.id || (!!feat.rawId && id === feat.rawId);
+    const others = getActiveFeats(character).filter(f => !sameId(f.featId));
+    const hasSameLevelArchetypeFeat = others.some(f => {
+        if (f.level !== featLevel || isClassArchetypeDedicationGrant(f.grantedBy)) return false;
+        const loaded = getFeatById(f.featId);
+        return !!loaded && (isArchetypeDedication(loaded) || isArchetypeEntryFeat(loaded) || loaded.traits.some(t => t.toLowerCase() === 'archetype'));
+    });
+    if (!hasSameLevelArchetypeFeat) return null;
+    const key = (d: IrregularDedication) => `${d.featId}@${d.level}`;
+    const before = new Set(findIrregularDedications({ ...character, feats: others }, options).map(key));
+    const candidateId = feat.rawId || feat.id;
+    const after = findIrregularDedications(
+        { ...character, feats: [...others, { featId: candidateId, level: featLevel, source: 'class' } as Character['feats'][number]] },
+        options,
+    ).filter(d => !before.has(key(d)));
+    if (after.length === 0) return [];
+    const own = after.find(d => sameId(d.featId)) ?? after[0];
+    return own.constraints;
+}
+
+export interface IrregularDedication {
+    featId: string;
+    featName: string;
+    level: number;
+    archetypeName: string;
+    /** Requirements still open when it was taken, in the most favourable order of that level's feats. */
+    constraints: ArchetypeDedicationInfo[];
+}
+
+/** All orderings of a short list (levels hold few archetype feats; callers cap the length). */
+function permutations<T>(items: T[]): T[][] {
+    if (items.length <= 1) return [items];
+    return items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map(rest => [item, ...rest]));
+}
+
+/**
+ * The Dedications of a character that break the two-feat rule, simulating the build level by level.
+ * Feats taken at the same level can be picked in any order, so the order that gives the fewest irregular Dedications
+ * is used (Horatio, level 6: Scrollmaster first makes the Eldritch Archer Dedication regular). A Dedication that is
+ * granted by another feat or by a heritage (Multitalented, Ancient Elf, Social Purview...) is always regular.
+ * Returns [] when the variant `freeArchetypeIgnoreDedicationRestriction` is on.
+ */
+export function findIrregularDedications(character: Character, options?: DedicationConstraintOptions): IrregularDedication[] {
+    if (character.variantRules?.freeArchetypeIgnoreDedicationRestriction) return [];
+
+    interface Entry { featId: string; level: number; feat: LoadedFeat; granted: boolean; inArchetypeSlot: boolean }
+    const entries: Entry[] = [];
+    for (const charFeat of getActiveFeats(character)) {
+        const feat = getFeatById(charFeat.featId);
+        if (!feat || !(isArchetypeDedication(feat) || isArchetypeEntryFeat(feat) || feat.traits.some(t => t.toLowerCase() === 'archetype')
+            || (isArchetypeSlotFeat(character, charFeat, feat) && isAnyAdditionalFeat(feat.name)))) continue;
+        entries.push({ featId: charFeat.featId, level: charFeat.level, feat, granted: charFeat.source === 'bonus' && !!charFeat.grantedBy, inArchetypeSlot: isArchetypeSlotFeat(character, charFeat, feat) });
+    }
+    const levels = [...new Set(entries.map(e => e.level))].sort((a, b) => a - b);
+
+    // Runs one ordering of a level's entries over a tracking record; returns the new record and the irregular entries
+    const simulate = (start: DedicationTracking, order: Entry[]) => {
+        const tracking: DedicationTracking = { ...start };
+        const irregular: IrregularDedication[] = [];
+        for (const e of order) {
+            if (isArchetypeDedication(e.feat) || isArchetypeEntryFeat(e.feat)) {
+                const archName = archetypeNameOfEntry(e.feat);
+                // The same Dedication present twice (granted at level 1 + a hand-picked copy higher up): one Dedication, counted
+                // from the lowest level; the copy neither resets the feats already counted nor is judged by the two-feat rule.
+                if (tracking[archName]) continue;
+                const broken = e.granted || !isRuleSubject(e.feat, options) ? [] : unrespectedConstraints(tracking, archName, options);
+                if (broken.length) irregular.push({ featId: e.featId, featName: e.feat.name, level: e.level, archetypeName: archName, constraints: broken });
+                tracking[archName] = { dedicationLevel: e.level, featsCount: 1 };
+            } else {
+                for (const [archName, info] of Object.entries(tracking)) {
+                    if (countsTowardArchetype(e.feat, archName, e.inArchetypeSlot)) { tracking[archName] = { ...info, featsCount: info.featsCount + 1 }; break; }
+                }
+            }
+        }
+        return { tracking, irregular };
+    };
+
+    let tracking: DedicationTracking = {};
+    const result: IrregularDedication[] = [];
+    for (const level of levels) {
+        const group = entries.filter(e => e.level === level);
+        const orders = group.length <= 6 ? permutations(group) : [group];
+        let best: ReturnType<typeof simulate> | null = null;
+        for (const order of orders) {
+            const run = simulate(tracking, order);
+            if (!best || run.irregular.length < best.irregular.length) best = run;
+            if (best.irregular.length === 0) break;
+        }
+        if (best) { tracking = best.tracking; result.push(...best.irregular); }
+    }
+    return result;
+}
+
+/**
+ * Recalculate archetype dedication tracking from character's feats
+ * Useful for migration or fixing corrupted data
+ */
+export function recalculateDedicationTracking(character: Character): Character {
+    const updated = { ...character };
+    updated.archetypeDedications = {};
+
+    if (!character.feats || character.feats.length === 0) {
+        return updated;
+    }
+
+
+    // Sort feats by level to process in order. Inactive archetype-slot feats (Free Archetype off) are not tracked: the tracking
+    // is derived data, rebuilt on every recalculation, so turning the variant back on brings them back.
+    const sortedFeats = [...getActiveFeats(character)].sort((a, b) => a.level - b.level);
+
+    for (const charFeat of sortedFeats) {
+        // Look up by both id and rawId (UUID)
+        const feat = getFeatById(charFeat.featId);
+        if (!feat) continue;
+        // The Dedication a class archetype grants for free is not one of the player's archetypes (D2/D3)
+        if (isClassArchetypeDedicationGrant(charFeat.grantedBy)) continue;
+
+        if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) {
+            const archName = archetypeNameOfEntry(feat);
+            if (!updated.archetypeDedications) {
+                updated.archetypeDedications = {};
+            }
+            // Same Dedication present twice (granted + hand-picked copy higher up): counted once, from the lowest level
+            if (updated.archetypeDedications[archName]) continue;
+            updated.archetypeDedications[archName] = {
+                dedicationLevel: charFeat.level,
+                featsCount: 1,
+            };
+        } else {
+            // Check if feat belongs to any tracked archetype
+            for (const [archName, info] of Object.entries(updated.archetypeDedications || {})) {
+                if (countsTowardArchetype(feat, archName, isArchetypeSlotFeat(character, charFeat, feat))) {
+                    updated.archetypeDedications![archName] = {
+                        ...info,
+                        featsCount: info.featsCount + 1,
+                    };
+                    break;
+                }
+            }
+        }
+    }
+
+    return updated;
+}
+
+
+/**
+ * Brings the tracking in line with the feats the character owns. The tracking is derived data: a Dedication that another
+ * feat grants (Multitalented, Ancient Elf, Social Purview...) is added to `feats` by the grant, not through the picker
+ * that updates the tracking one feat at a time, so without this its archetype feats (Basic Wizard Spellcasting...) are
+ * hidden from the pickers ("missing dedication"). It also drops the entries of Dedications that are gone with their granter.
+ * Pure: the same object comes back when the tracking already matches.
+ */
+export function reconcileDedicationTracking(character: Character): Character {
+    const fresh = recalculateDedicationTracking(character).archetypeDedications ?? {};
+    const current = character.archetypeDedications ?? {};
+    const freshNames = Object.keys(fresh);
+    const same = freshNames.length === Object.keys(current).length && freshNames.every(name =>
+        current[name]?.dedicationLevel === fresh[name].dedicationLevel && current[name]?.featsCount === fresh[name].featsCount);
+    return same ? character : { ...character, archetypeDedications: fresh };
+}
+
+/**
+ * Drops the tracking entries of class archetype Dedications that exist only as the free, locked grant (the sheet recorded
+ * them on reload, and they were never removed when the doctrine / methodology / patron changed). A hand-picked copy of
+ * the same Dedication keeps its entry. Pure: the same object comes back when nothing is stale.
+ */
+export function pruneGrantedDedicationTracking(character: Character): Character {
+    const tracking = character.archetypeDedications;
+    if (!tracking || Object.keys(tracking).length === 0) return character;
+    const stale: string[] = [];
+    for (const e of getClassArchetypeDedications()) {
+        const loaded = getFeatById(e.dedicationId);
+        if (!loaded) continue;
+        const name = archetypeNameOfEntry(loaded);
+        if (!(name in tracking)) continue;
+        const handPicked = (character.feats ?? []).some(f => !isClassArchetypeDedicationGrant(f.grantedBy)
+            && (f.featId === loaded.id || (!!loaded.rawId && f.featId === loaded.rawId)));
+        if (!handPicked) stale.push(name);
+    }
+    if (stale.length === 0) return character;
+    const next = { ...tracking };
+    for (const name of stale) delete next[name];
+    return { ...character, archetypeDedications: next };
+}
