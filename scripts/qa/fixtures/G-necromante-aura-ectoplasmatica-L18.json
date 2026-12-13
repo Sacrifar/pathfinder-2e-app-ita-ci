@@ -1,0 +1,269 @@
+{
+  "id": "g0000004-0000-4000-8000-00000000c004",
+  "name": "Necromante Aura QA",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "",
+  "classId": "x0vpqoK830wozKMH",
+  "level": 18,
+  "abilityScores": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 12,
+    "wis": 10,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [],
+    "background": [],
+    "class": "int",
+    "free": [],
+    "levelUp": {}
+  },
+  "hitPoints": {
+    "current": 152,
+    "max": 152,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Undead Lore",
+      "ability": "int",
+      "proficiency": "legendary"
+    }
+  ],
+  "saves": {
+    "fortitude": "legendary",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "uBBQtYDIsVxnUJsZ",
+      "level": 18,
+      "source": "class",
+      "slotType": "class"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-15T20:10:31.975Z",
+  "updatedAt": "2026-11-15T20:10:31.975Z",
+  "spellcasting": {
+    "builtForClassId": "x0vpqoK830wozKMH",
+    "tradition": "occult",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "master",
+    "spellSlots": {
+      "1": {
+        "max": 2,
+        "used": 0
+      },
+      "2": {
+        "max": 2,
+        "used": 0
+      },
+      "3": {
+        "max": 2,
+        "used": 0
+      },
+      "4": {
+        "max": 2,
+        "used": 0
+      },
+      "5": {
+        "max": 2,
+        "used": 0
+      },
+      "6": {
+        "max": 2,
+        "used": 0
+      },
+      "7": {
+        "max": 2,
+        "used": 0
+      },
+      "8": {
+        "max": 2,
+        "used": 0
+      },
+      "9": {
+        "max": 2,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 1,
+      "max": 1
+    },
+    "focusSpells": [
+      "1JaRoJvlf8EPvnnD",
+      "NWDTNTpfPEc821pu",
+      "cg1l2AxBenLU6JFE"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": []
+}
