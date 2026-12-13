@@ -1,0 +1,122 @@
+{
+ "Stalwart Standard": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Evasiveness": {
+  "status": "A",
+  "priority": "L",
+  "note": "Riflessi maestro (subfeatures; swashbucklerArchetype)"
+ },
+ "Operatic Adventurer": {
+  "status": "A",
+  "priority": "L",
+  "note": "Esibizione maestra con ActiveEffectLike a formula (formulaEvaluator); iniziativa con predicato opzionale"
+ },
+ "Perfect Pitch": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Costume Change": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Fit for the Role": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "It's Not Over": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tempo Shift": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fight Choreography": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Tragic Lament": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cunning Trickster Mask": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Emancipator's Mask": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grand Medic's Mask": {
+  "status": "A",
+  "priority": "L",
+  "note": "FastHealing letta dal motore"
+ },
+ "More Real Than Real": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Protective Spirit Mask": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Sky Master Mask": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed fly letta da recalcMovementSenses"
+ },
+ "Stalking Feline Mask": {
+  "status": "A",
+  "priority": "L",
+  "note": "visione oscura superiore 30 ft (subfeatures)"
+ },
+ "Storyteller's Mask": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Thick Hide Mask": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier PF +20 letto dal motore"
+ },
+ "Tireless Guide's Mask": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vigilant Mask": {
+  "status": "A",
+  "priority": "L",
+  "note": "olfatto preciso 60 ft (subfeatures)"
+ },
+ "Cutting Flattery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Watch This!": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (opzionale)"
+ },
+ "Skill Mastery": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+ActiveEffectLike competenze abilita' (featChoiceOptions, rogueSimpleFeats); GrantItem/ItemAlteration non letti"
+ }
+}

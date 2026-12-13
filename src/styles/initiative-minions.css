@@ -1,0 +1,32 @@
+/* Righe dei tirapiedi sotto il PG nell'iniziativa (InitiativeMinions.tsx): rientrate, piccole, senza comandi. Stanno nei tre
+   tracciati (tabella GM e senza GM, pannello della scheda, linguetta Iniziativa del telefono): `width: 100%` manda l'elenco a capo
+   sia nelle righe orizzontali sia in quelle a colonna. */
+.initiative-minions {
+    width: 100%;
+    min-width: 0;
+    margin: 2px 0 0;
+    padding: 0 0 0 10px;
+    list-style: none;
+    border-left: 2px solid var(--desktop-border, rgba(127, 127, 127, 0.35));
+    font-weight: normal;
+    color: var(--desktop-text-secondary, #9ca3af);
+}
+
+/* Due classi: `.sheet-initiative li` darebbe riga e spazio di un combattente */
+.initiative-minions .initiative-minion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 1px 0;
+    border-bottom: 0;
+    font-size: 0.8125rem;
+}
+
+.initiative-minion-name { color: var(--desktop-text, inherit); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.initiative-minion-kind { font-style: italic; }
+.initiative-minion-hp { white-space: nowrap; }
+
+/* La riga del telefono è orizzontale: con i tirapiedi va a capo, e il nome del PG non spinge sotto punteggio e frecce */
+.mobile-initiative-row:has(.initiative-minions) { flex-wrap: wrap; }
+.mobile-initiative-row:has(.initiative-minions) .mobile-initiative-name { flex-basis: 0; }
