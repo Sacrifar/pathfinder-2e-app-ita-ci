@@ -1,0 +1,32 @@
+{
+ "Advanced Field Training": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento comandante (meta' livello) non offerta"
+ },
+ "Basic Field Training": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento comandante 1-2; filtro livello non verificato"
+ },
+ "Commander Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Warfare Lore (featSkillGrants) e CD commander (subfeatures); tattiche, folio e stendardo senza codice per l'archetipo"
+ },
+ "Officer's Expertise": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD commander esperta (subfeatures); Warfare Lore esperta solo testo"
+ },
+ "Officer's Mastery": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD commander maestra (subfeatures); Warfare Lore maestra solo testo"
+ },
+ "Tactical Excellence": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet+GrantItem non letti: nessun folio di tattiche per l'archetipo"
+ }
+}

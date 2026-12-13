@@ -1,0 +1,130 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createEmptyCharacter } from '../../types';
+import type { PlanChoice } from '../../utils/planChoiceTypes';
+import { en } from '../../i18n/en';
+import { it as italian } from '../../i18n/it';
+import { LanguageProvider } from '../../hooks/useLanguage';
+import { PlanChoiceModal } from './PlanChoiceModal';
+import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
+import { getClassIdByName } from '../../data/classMetadata';
+import { getClassFeatureByName } from '../../data/classFeatures';
+import { getKineticistGateElementDescriptionIt } from '../../data/classSpecializationDescriptionsIt';
+import { convertFeetInItalianText } from '../../utils/formatDistance';
+
+// Real provider, language read from a stubbed localStorage when it mounts: the suite runs with isolate:false, so a vi.mock
+// of useLanguage does not reach modules already cached by an earlier test file in the same worker.
+const context = { language: 'en' as 'en' | 'it' };
+beforeEach(() => { context.language = 'en'; vi.stubGlobal('localStorage', { getItem: () => context.language, setItem: () => undefined }); });
+afterEach(() => { context.language = 'en'; vi.unstubAllGlobals(); });
+
+const choice = (patch: Partial<PlanChoice> = {}): PlanChoice => ({
+    id: 'test-slot', parentId: 'class', level: 1, label: 'Special', prompt: 'Choice', value: '',
+    options: [
+        { value: 'dual', label: 'Dual Gate', description: '<p>Full dual rules.</p>' },
+        { value: 'single', label: 'Single Gate', description: '<p>Full single rules.</p><p>All exceptions.</p>' },
+    ],
+    select: vi.fn(character => character), ...patch,
+});
+const render = (slot: PlanChoice) => {
+    const update = vi.fn();
+    const close = vi.fn();
+    const markup = renderToStaticMarkup(
+        <LanguageProvider><PlanChoiceModal choice={slot} character={createEmptyCharacter()} onCharacterUpdate={update} onClose={close} /></LanguageProvider>);
+    expect(slot.select).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
+    return markup;
+};
+
+describe('shared plan slot picker', () => {
+    it.each(['en', 'it'] as const)('renders full Foundry gate element rules in %s', language => {
+        context.language = language;
+        const slots = getKineticistPlanChoices({ ...createEmptyCharacter(), classId: getClassIdByName('Kineticist')!, kineticistGateMode: 'single' }, {
+            language, t: key => (language === 'en' ? en : italian)[key] || key, getName: entity => entity.name,
+        });
+        const slot = slots.find(s => s.id === 'kinetic-gate-element-0')!;
+        const air = slot.options.find(o => o.label === (language === 'en' ? 'Air' : italian['traits.air']))!;
+        // Italian shows the full Italian junction table (QA-M2 bug 1), never the English Foundry text; distances in metres (10 ft -> 3 m)
+        expect(air.description).toBe(language === 'en' ? getClassFeatureByName('Air Gate')!.description : convertFeetInItalianText(getKineticistGateElementDescriptionIt('air')));
+        if (language === 'it') expect(air.description).toContain('3 m');
+        const markup = render({ ...slot, value: air.value, select: vi.fn(slot.select) });
+        expect(markup).toContain('plan-choice-detail');
+        expect(markup).toContain(language === 'en' ? 'Critical Blast' : 'Colpo critico');
+        expect(markup).toContain(language === 'en' ? 'half your fly Speed' : 'metà della tua Velocità di volo');
+        if (language === 'it') expect(markup).not.toContain('Critical Blast');
+        expect(markup).not.toContain('@UUID[');
+    });
+    it('lists descriptive options with an initially disabled Accept button', () => {
+        const markup = render(choice());
+        expect(markup).toContain('selection-modal plan-choice-modal plan-choice-modal-descriptive');
+        expect(markup).toContain('role="dialog"');
+        expect(markup).toContain('plan-choice-list');
+        expect(markup).toContain('<span class="item-name">Dual Gate</span>');
+        expect(markup).toContain('<span class="item-name">Single Gate</span>');
+        expect(markup).toContain(en['choice.selectToPreview']);
+        expect(markup).toContain('disabled="">Accept</button>');
+        expect(markup).not.toContain('<select');
+    });
+
+    it('previews the complete saved option without showing another option’s description', () => {
+        const markup = render(choice({ value: 'single' }));
+        expect(markup).toContain('aria-pressed="true"');
+        expect(markup).toContain('<h3>Single Gate</h3>');
+        expect(markup).toContain('Full single rules.');
+        expect(markup).toContain('All exceptions.');
+        expect(markup).not.toContain('Full dual rules.');
+        expect(markup).not.toContain('disabled=""');
+    });
+
+    it('also lists choices with shared rules and no per-option description', () => {
+        const markup = render(choice({ value: 'air', description: 'Shared full rules.', options: [{ value: 'air', label: 'Air' }] }));
+        expect(markup).toContain('plan-choice-detail');
+        expect(markup).toContain('Shared full rules.');
+        expect(markup).not.toContain('<select');
+    });
+
+    it('keeps a plain dropdown for options without any description', () => {
+        const markup = render(choice({ options: [{ value: 'str', label: 'Strength' }] }));
+        expect(markup).toContain('<select');
+        expect(markup).toContain('>Confirm</button>');
+        expect(markup).not.toContain('plan-choice-detail');
+    });
+
+    it('preserves free text slots even when their parent has a description', () => {
+        const markup = render(choice({ text: true, value: 'Warfare', description: 'Lore rules.' }));
+        expect(markup).toContain('value="Warfare"');
+        expect(markup).not.toContain('plan-choice-list');
+        expect(markup).not.toContain('<select');
+    });
+
+    it('offers the suggestions of a free text slot in a datalist (labels in the current language), keeping the text box free', () => {
+        context.language = 'it';
+        const markup = render(choice({ text: true, value: 'Forest Lore', options: [{ value: 'Forest Lore', label: 'Conoscenza (Foreste)' }, { value: 'Cavern Lore', label: 'Conoscenza (Caverne)' }] }));
+        expect(markup).toContain('<datalist');
+        expect(markup).toContain('<option value="Conoscenza (Caverne)"></option>');
+        expect(markup).toContain('value="Conoscenza (Foreste)"'); // saved value shown by its label
+        expect(markup).not.toContain('<select');
+        expect(markup).not.toContain('disabled=""');
+    });
+
+    it('does not accept a saved value missing from the available options', () => {
+        expect(render(choice({ value: 'missing' }))).toContain('disabled="">Accept</button>');
+    });
+
+    it('keeps long option lists searchable and handles empty options', () => {
+        const options = Array.from({ length: 21 }, (_, index) => ({ value: String(index), label: `Option ${index}`, description: 'Rules.' }));
+        expect(render(choice({ options }))).toContain('type="search"');
+        const empty = render(choice({ options: [], description: 'Rules.' }));
+        expect(empty).toContain(en['choice.noOptions']);
+        expect(empty).toContain('disabled="">Accept</button>');
+    });
+
+    it('localizes the preview prompt and action in Italian', () => {
+        context.language = 'it';
+        const markup = render(choice());
+        expect(markup).toContain('>Accetta</button>');
+        expect(markup).toContain(italian['choice.selectToPreview']);
+        expect(markup).toContain(italian['actions.cancel']);
+    });
+});
