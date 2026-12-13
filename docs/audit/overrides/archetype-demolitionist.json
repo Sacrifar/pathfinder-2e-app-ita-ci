@@ -1,0 +1,27 @@
+{
+ "Collapse Wall": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Controlled Blast": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Demolitionist Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Ingegneria Lore addestrato/esperto (featSkillGrants) + GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Explosive Entry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Safety Measures": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
