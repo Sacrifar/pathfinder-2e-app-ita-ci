@@ -1,0 +1,62 @@
+{
+ "Bat Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Clinging Climber": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed scalare 15 ft letta da recalcMovementSenses"
+ },
+ "Coffin Bound": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Daywalker (Vampire)": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Dominating Gaze": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Manipulative Charm": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Inganno/Diplomazia con predicato (opzionale)"
+ },
+ "Mist Escape": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Nocturnal Kindred": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Predatory Claws": {
+  "status": "D",
+  "priority": "L",
+  "note": "Strike non letto"
+ },
+ "Turn to Mist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vampire Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "Strike, ActorTraits, GrantItem x4 non letti"
+ },
+ "Vicious Fangs": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageDice su attacco di zanne non letto"
+ }
+}
