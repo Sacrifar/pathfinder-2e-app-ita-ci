@@ -1,0 +1,52 @@
+{
+ "Bear Empathy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bear Hug": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Call Ursine Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fearsome Fangs": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageDice su attacchi della forma ursina non letti"
+ },
+ "Great Bear": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Immortal Bear": {
+  "status": "D",
+  "priority": "L",
+  "note": "FastHealing con predicato (forma ursina) non letta"
+ },
+ "Mighty Bear": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Senses of the Bear": {
+  "status": "D",
+  "priority": "L",
+  "note": "Sense con predicato (forma ursina) non letto"
+ },
+ "Terrible Transformation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ursine Avenger Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
