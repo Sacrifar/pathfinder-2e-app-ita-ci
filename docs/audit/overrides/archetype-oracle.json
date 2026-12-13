@@ -1,0 +1,42 @@
+{
+ "Advanced Mysteries": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento oracolo (meta' livello) non offerta"
+ },
+ "Basic Mysteries": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento oracolo 1-2; filtro livello non verificato"
+ },
+ "Basic Oracle Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Expert Oracle Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "First Revelation": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo di rivelazione iniziale del mistero (archetypeSpellFeats choice mystery)"
+ },
+ "Master Oracle Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Mysterious Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot aggiuntivi (ARCHETYPE_BREADTH_FEATS oracle)"
+ },
+ "Oracle Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Religione (ActiveEffectLike), scelta mistero, competenza di lancio e voce divina spontanea (dedicationSpellcasting oracle, richiede Basic); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ }
+}
