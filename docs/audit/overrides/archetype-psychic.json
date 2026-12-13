@@ -1,0 +1,37 @@
+{
+ "Advanced Thoughtform": {
+  "status": "A",
+  "priority": "M",
+  "note": "psychicArchetype"
+ },
+ "Basic Psychic Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "psychicArchetype"
+ },
+ "Basic Thoughtform": {
+  "status": "A",
+  "priority": "M",
+  "note": "psychicArchetype: scelta del talento psichico di 1-2 livello"
+ },
+ "Expert Psychic Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta (psychicArchetype)"
+ },
+ "Master Psychic Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra (psychicArchetype)"
+ },
+ "Psi Development": {
+  "status": "A",
+  "priority": "M",
+  "note": "psychicArchetype/archetypeSpellFeats: secondo cantrip psi; punto focus (ActiveEffectLike focus.max)"
+ },
+ "Psychic Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "PsychicArchetypeModal/psychicArchetype: mente cosciente, repertorio, Occultismo, competenza di lancio"
+ }
+}

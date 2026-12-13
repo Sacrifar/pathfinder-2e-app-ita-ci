@@ -1,0 +1,22 @@
+{
+ "Bounty Hunter Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Sopravvivenza (ActiveEffectLike condizionata) e FlatModifier Diplomazia con predicato (opzionale); azione Hunt Prey (GrantItem di azione) non concessa; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Opportunistic Grapple": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Posse": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tools of the Trade": {
+  "status": "C",
+  "priority": "L",
+  "note": "MartialProficiency non letta; DamageDice con predicato (opzionale)"
+ }
+}

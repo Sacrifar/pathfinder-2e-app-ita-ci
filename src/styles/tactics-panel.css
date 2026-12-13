@@ -1,0 +1,66 @@
+/* Tattiche sulla scheda (TacticsPanel): l'aspetto che prendevano in prestito dalla finestra del Comandante. */
+
+.tactics-panel .tactics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.tactics-panel .tactic-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+.tactics-panel .tactic-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tactics-panel .tactic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.tactics-panel .tactic-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+/* icona delle azioni e tasto Prepara: sulla carta bianca ereditavano il bianco della scheda */
+.tactics-panel .tactic-actions {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+/* colore e fondo insieme: sul telefono la scheda dà ai bottoni un fondo scuro (mobile-character-sheet.css) */
+.tactics-panel .prepare-toggle {
+    color: #2c3e50;
+    background: transparent;
+}
+
+.tactics-panel .tactic-description {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #555555;
+    margin: 0;
+}
+
+/* questa sta sul fondo scuro della scheda, non su una carta */
+.tactics-panel .no-tactics {
+    color: var(--desktop-text-secondary);
+    font-style: italic;
+    padding: 12px;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .tactics-panel .tactics-grid {
+        grid-template-columns: 1fr;
+    }
+}
