@@ -36,7 +36,7 @@ const pick = (c: Character, boxId: string, value: string) => recalculateCharacte
 describe('BE-14: Attacco Animale delle eredità dell\'Animale Risvegliato', () => {
     it.each(['Climbing Animal', 'Flying Animal', 'Running Animal', 'Swimming Animal'])('%s offre la casella con le 11 voci in italiano', heritage => {
         const box = boxes(sheetOf('Awakened Animal', heritage)).find(b => b.id === 'heritage-animalAttack')!;
-        expect(box.options.map(o => o.label)).toEqual(['Palco', 'Becco', 'Artiglio', 'Zanne', 'Pugno', 'Corno', 'Fauci', 'Coda', 'Sperone', 'Lingua', 'Ala']);
+        expect(box.options.map(o => o.label)).toEqual(['Ala', 'Artiglio', 'Becco', 'Coda', 'Corno', 'Fauci', 'Lingua', 'Palco', 'Pugno', 'Sperone', 'Zanne']);
     });
 
     it('scelto l\'artiglio compare il Colpo (1d4 taglienti, agile, accurata, senz\'armi) e il Pugno sparisce', () => {

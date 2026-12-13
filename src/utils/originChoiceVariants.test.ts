@@ -99,7 +99,7 @@ describe('Season of Ghosts: le tre scelte convivono', () => {
     });
 
     it.each([
-        [labelsIt, ['Origine', 'La tua famiglia'], ['Famiglia', 'Trovatello', 'Nessuna modifica'], ['Litigiosa', 'Molto unita', 'Nella norma'], 'Da trovatello', ['Rancoroso', 'Misterioso', 'Estroverso']],
+        [labelsIt, ['Origine', 'La tua famiglia'], ['Famiglia', 'Trovatello', 'Nessuna modifica'], ['Litigiosa', 'Molto unita', 'Nella norma'], 'Da trovatello', ['Estroverso', 'Misterioso', 'Rancoroso']],
         [labelsEn, null, ['Family', 'Foundling', 'No Adjustment'], ['Bickering', 'Close-Knit', 'Typical'], null, ['Bitter', 'Mysterious', 'Outgoing']],
     ])('piano livelli: due caselle distinte, domande e opzioni leggibili', (labels, prompts, origins, family, foundlingPrompt, foundling) => {
         for (const [origin, flag, expected] of [['family', 'variantFamily', family], ['foundling', 'variantFoundling', foundling]] as const) {

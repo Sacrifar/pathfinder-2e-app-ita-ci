@@ -1,7 +1,21 @@
 import { skills } from '../data/skills';
 import { traitNameIt } from './traitLabel';
+import { inShownOrder } from './planOptionOrder';
 
 const titleCase = (slug: string) => slug.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/** The options of a daily pick as its menu lists them: in Italian, by the shown name when the English list is alphabetical */
+export function dailyPickOptions(
+    pick: { options: string[]; optionLabels?: Record<string, { en: string; it: string }> },
+    language: string,
+    t: (key: string) => string,
+    skillName?: (slug: string) => string | undefined,
+): Array<{ value: string; label: string }> {
+    const shown = pick.options.map(o => ({ value: o, label: pick.optionLabels?.[o]?.[language === 'it' ? 'it' : 'en'] ?? dailyPickOptionLabel(o, language, t, skillName) }));
+    // The values are English slugs: the English name, or close enough to sort by
+    const english = pick.options.map(o => pick.optionLabels?.[o]?.en ?? titleCase(o));
+    return inShownOrder(shown, english, language);
+}
 
 /**
  * Text of one option of a «daily pick» or «choice of the moment» menu (situational panel) that has no label of its own:

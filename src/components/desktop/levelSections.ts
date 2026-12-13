@@ -32,11 +32,6 @@ import {
 import { getLevelOneBoostProgress } from '../../utils/levelOneBoosts';
 import { getClassIdByName, getClassNameById } from '../../data/classMetadata';
 
-/** La nota di una scelta salvata che non vale più, per motivo */
-const STALE_PICK_NOTES: Record<NonNullable<PlanChoice['stalePick']>['reason'], string> = {
-    heritage: 'featChoice.staleHeritage', level: 'featChoice.staleLevel', style: 'featChoice.staleStyle',
-    bloodline: 'featChoice.staleBloodline', chosen: 'featChoice.staleChosen', innovation: 'featChoice.staleInnovation',
-};
 import { hasClassFeatureOf } from '../../utils/classFeatureOf';
 import { filterSharedClassParagraphs } from '../../utils/sharedFeatureClassFilter';
 import { normalizeLoreName } from '../../utils/ancestryBackgroundEffects';
@@ -75,6 +70,13 @@ export interface LevelSectionsContext {
     onOpenPlanChoice?: (choice: PlanChoice) => void;
     openChoiceModal: (modal: { kind: CharacterChoiceKind; level?: number; slotIndex?: number }) => void;
 }
+
+/** La nota di una scelta salvata che non vale più, per motivo */
+const STALE_PICK_NOTES: Record<NonNullable<PlanChoice['stalePick']>['reason'], string> = {
+    heritage: 'featChoice.staleHeritage', level: 'featChoice.staleLevel', style: 'featChoice.staleStyle',
+    bloodline: 'featChoice.staleBloodline', chosen: 'featChoice.staleChosen', innovation: 'featChoice.staleInnovation',
+    unavailable: 'featChoice.staleUnavailable',
+};
 
 /** Catalog icon of a plan row, shared by the desktop sidebar and the mobile build tab (same information on both layouts). */
 export function getPlannerIconName(type: string, id = ''): IconName {

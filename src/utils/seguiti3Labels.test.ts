@@ -53,16 +53,16 @@ describe('Seguiti 3 B1: prerequisito di Magical Knowledge in italiano', () => {
 describe('Seguiti 3 B2/B3: opzioni di scelta in italiano', () => {
     it('B2: le nove specialità di Esecutore Virtuoso usano i nomi della tabella del talento', () => {
         const slot = getFeatPlanChoices(withFeat('Virtuosic Performer'), labels('it')).find(s => s.id === 'feat-0-performanceType')!;
-        expect(slot.options.map(o => o.value)).toEqual(['acting', 'comedy', 'dance', 'keyboards', 'oratory', 'percussion', 'singing', 'strings', 'winds']);
-        expect(slot.options.map(o => o.label)).toEqual(['Recitazione', 'Commedia', 'Danza', 'Tastiere', 'Oratoria', 'Percussioni', 'Canto', 'Archi', 'Fiati']);
+        expect(slot.options.map(o => o.value).sort()).toEqual(['acting', 'comedy', 'dance', 'keyboards', 'oratory', 'percussion', 'singing', 'strings', 'winds']);
+        expect(slot.options.map(o => o.label)).toEqual(['Archi', 'Canto', 'Commedia', 'Danza', 'Fiati', 'Oratoria', 'Percussioni', 'Recitazione', 'Tastiere']);
         const en = getFeatPlanChoices(withFeat('Virtuosic Performer'), labels('en')).find(s => s.id === 'feat-0-performanceType')!;
         expect(en.options.map(o => o.label)).toEqual(['Acting', 'Comedy', 'Dance', 'Keyboards', 'Oratory', 'Percussion', 'Singing', 'Strings', 'Winds']);
     });
     it('B3: le quattro scuole della Dedizione dell\'Allievo della Perfezione concordano con i nomi degli incantesimi', async () => {
         await loadContentTranslations();
         const slot = getFeatPlanChoices(withFeat('Student of Perfection Dedication'), labels('it')).find(s => s.id === 'feat-0-houseOfPerfectionElement')!;
-        expect(slot.options.map(o => o.value)).toEqual(['fire', 'water', 'air', 'earth']);
-        expect(slot.options.map(o => o.label)).toEqual(['Fiamma Vigile', 'Onde Indomite', 'Vento Dispiegato', 'Ferro Dipanato']);
+        expect(slot.options.map(o => o.value).sort()).toEqual(['air', 'earth', 'fire', 'water']);
+        expect(slot.options.map(o => o.label)).toEqual(['Ferro Dipanato', 'Fiamma Vigile', 'Onde Indomite', 'Vento Dispiegato']);
         // Ogni nome di scuola e' il nucleo dei nomi italiani degli incantesimi concessi ("Rivelazione della Fiamma Vigile")
         const spellIt = (n: string) => getContentNameIt('spell', n);
         expect(spellIt('Unblinking Flame Aura')).toContain('Fiamma Vigile');

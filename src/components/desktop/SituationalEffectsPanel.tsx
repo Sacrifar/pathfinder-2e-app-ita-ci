@@ -20,7 +20,7 @@ import { getRageBlocker } from '../../utils/barbarianRage';
 import { describeDegreeWhen } from '../../utils/degreeOfSuccess';
 import { rollTwiceNote } from '../../utils/rollTwice';
 import { listFeatDailyPicks, setFeatDailyPick } from '../../utils/featDailyPicks';
-import { dailyPickOptionLabel } from '../../utils/dailyPickOptionLabel';
+import { dailyPickOptions } from '../../utils/dailyPickOptionLabel';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { getArmedModifiers, setArmedModifier, subscribeArmedModifiers } from '../../utils/optionalRollStore';
 import { generalPanelModifiers } from '../../utils/weaponOptionalModifiers';
@@ -355,11 +355,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                                         onChange={ev => onCharacterUpdate(recalculateCharacter(setFeatDailyPick(character, p.featId, p.flag, ev.target.value)))}
                                     >
                                         {!p.noPickIsDefault && <option value="">{t('situational.noPick')}</option>}
-                                        {p.options.map(o => {
-                                            const own = p.optionLabels?.[o];
-                                            if (own) return <option key={o} value={o}>{language === 'it' ? own.it : own.en}</option>;
-                                            return <option key={o} value={o}>{dailyPickOptionLabel(o, language, t, skillName)}</option>;
-                                        })}
+                                        {dailyPickOptions(p, language, t, skillName).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                     </select>
                                 </label>
                             ))}

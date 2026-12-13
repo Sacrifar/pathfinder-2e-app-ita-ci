@@ -11,7 +11,7 @@ import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { skills as allSkills, backgrounds } from '../../data';
 import { getWeapons } from '../../data/pf2e-loader';
 import { getOriginChoices, visibleOriginChoices, type OriginChoice } from '../../utils/originGrants';
-import { originOptionLabel } from '../../utils/originOptionLabel';
+import { originOptionLabel, originOptionList } from '../../utils/originOptionLabel';
 import { foundryChoiceLabel } from '../../utils/featChoiceLabels';
 import { Character } from '../../types/character';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
@@ -190,7 +190,7 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
                     key: c.flag,
                     label: c.prompt ? foundryChoiceLabel(c.prompt, language === 'it' ? 'it' : 'en', t, getName) : title,
                     value: stored[c.flag] || '',
-                    options: c.options.map(o => ({ value: o.value, label: originOptionLabel(o, language === 'it' ? 'it' : 'en', t, getName, c.prompt) })),
+                    options: originOptionList(c, language === 'it' ? 'it' : 'en', t, getName),
                 }));
                 break;
             }

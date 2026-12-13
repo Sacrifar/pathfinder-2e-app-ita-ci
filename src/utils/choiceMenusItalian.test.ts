@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { isNoChoice } from './planOptionOrder';
 import { getArmor, getBackgrounds, getFeats, getGear, getHeritages, getShields, getWeapons } from '../data/pf2e-loader';
 import { classes } from '../data';
 import { loadContentTranslations, type ContentCategory } from '../data/i18n';
@@ -18,13 +19,13 @@ import { parseFeatChoices } from './featChoiceParsing';
 import { foundrySlug } from './foundrySlug';
 import { getKineticistPlanChoices } from './kineticistPlanChoices';
 import { listFeatDailyPicks } from './featDailyPicks';
-import { dailyPickOptionLabel } from './dailyPickOptionLabel';
+import { dailyPickOptionLabel, dailyPickOptions } from './dailyPickOptionLabel';
 import { effectChoiceOptions, effectChoiceTitle } from './effectChoiceLabels';
 import { getItemRuleChoices } from './itemRuleChoices';
-import { localizeChoiceValue } from './choiceLabel';
-import { getBattleFormChoiceOptionLabel } from './battleFormTab';
+import { itemChoiceOptions, localizeChoiceValue } from './choiceLabel';
+import { getBattleFormChoiceOptionLabel, getBattleFormChoiceOptions } from './battleFormTab';
 import { getOriginChoices } from './originGrants';
-import { originOptionLabel } from './originOptionLabel';
+import { originOptionLabel, originOptionList } from './originOptionLabel';
 import { foundryChoiceLabel } from './featChoiceLabels';
 
 /*
@@ -84,11 +85,29 @@ function check(where: string, value: string, italian: string, english: string) {
     if (!suspects.has(italian)) suspects.set(italian, `${where}: ${italian}${italian === english ? '' : ` (inglese: ${english})`}`);
 }
 
+/** Elenchi alfabetici in inglese che in italiano restano nell'ordine inglese */
+const unsorted = new Map<string, string>();
+let sortedMenus = 0;
+function checkOrder(where: string, italian: string[], english: string[]) {
+    const inOrder = (labels: string[], language: Lang) => labels.every((l, i) => i === 0 || labels[i - 1].localeCompare(l, language, { sensitivity: 'base' }) <= 0);
+    // «None», «No Adjustment»: non sono nomi fra gli altri, e in italiano devono stare in fondo
+    const names = english.filter(l => !isNoChoice(l));
+    // Meno di 3 nomi: l'ordine alfabetico inglese può essere un caso (Sacro / Empio). Voci con numeri (dadi, portate) e CA con i tiri
+    // salvezza sono elenchi di regolamento, in ordine per caso
+    const defenses = names.every(l => ['ac', 'armor class', 'fortitude', 'reflex', 'will'].includes(l.toLowerCase()));
+    if (names.length < 3 || defenses || names.some(l => /\d/.test(l)) || !inOrder(names, 'en')) return;
+    sortedMenus++;
+    const last = italian.slice(names.length);
+    const sorted = inOrder(italian.slice(0, names.length), 'it') && last.every(l => /^(nessun|no\b)/i.test(l));
+    if (!sorted && !unsorted.has(italian.join(' | '))) unsorted.set(italian.join(' | '), where);
+}
+
 type Slot = { id: string; prompt: string; options: Array<{ value: string; label: string }> };
 function compare(where: string, italian: Slot[], english: Slot[]) {
     for (const slot of italian) {
         const other = english.find(s => s.id === slot.id);
         if (!other) continue;
+        checkOrder(where, slot.options.map(o => o.label), other.options.map(o => o.label));
         check(`${where} (domanda)`, slot.id, slot.prompt, other.prompt);
         const byValue = new Map(other.options.map(o => [o.value, o.label]));
         for (const o of slot.options) if (byValue.has(o.value)) check(where, o.value, o.label, byValue.get(o.value)!);
@@ -195,6 +214,8 @@ function readSavedPicks() {
 function readOtherMenus() {
     for (const feat of getFeats()) {
         for (const pick of listFeatDailyPicks(featCharacter(feat))) {
+            const shownIn = (language: Lang) => pick.options.map(o => pick.optionLabels?.[o]?.[language] ?? dailyPickOptionLabel(o, language, tOf(language)));
+            checkOrder(`scelta del giorno di ${feat.name}`, dailyPickOptions(pick, 'it', tOf('it')).map(o => o.label), shownIn('en'));
             for (const o of pick.options) {
                 const label = (language: Lang) => pick.optionLabels?.[o]?.[language] ?? dailyPickOptionLabel(o, language, tOf(language));
                 check(`scelta del giorno di ${feat.name}`, o, label('it'), label('en'));
@@ -205,11 +226,13 @@ function readOtherMenus() {
         for (const c of effect.choices ?? []) {
             check(`effetto ${effect.name} (domanda)`, c.flag, effectChoiceTitle(c, tOf('it')), effectChoiceTitle(c, tOf('en')));
             const english = new Map(effectChoiceOptions(c, tOf('en'), 'en').map(o => [o.value, o.label]));
+            checkOrder(`effetto ${effect.name}`, effectChoiceOptions(c, tOf('it'), 'it').map(o => o.label), [...english.values()]);
             for (const o of effectChoiceOptions(c, tOf('it'), 'it')) check(`effetto ${effect.name}`, o.value, o.label, english.get(o.value)!);
         }
     }
     for (const item of [...getGear(), ...getArmor(), ...getShields(), ...getWeapons()] as Array<{ name: string; rules?: unknown }>) {
         for (const c of getItemRuleChoices(item.rules)) {
+            checkOrder(`oggetto ${item.name}`, itemChoiceOptions(c.options, 'it', tOf('it')).map(o => o.label), c.options.map(o => localizeChoiceValue(o, 'en', tOf('en'))));
             for (const o of c.options) check(`oggetto ${item.name}`, o, localizeChoiceValue(o, 'it', tOf('it')), localizeChoiceValue(o, 'en', tOf('en')));
         }
     }
@@ -220,6 +243,8 @@ function readOtherMenus() {
                 const prompt = (language: Lang) => foundryChoiceLabel(c.prompt!, language, tOf(language), labelsFor(language).getName);
                 if (c.prompt) check(`${kind} ${source.name} (domanda)`, c.flag, prompt('it'), prompt('en'));
                 const label = (o: (typeof c.options)[number], language: Lang) => originOptionLabel(o, language, tOf(language), labelsFor(language).getName, c.prompt);
+                const listed = originOptionList(c, 'it', tOf('it'), labelsFor('it').getName);
+                checkOrder(`${kind} ${source.name}`, listed.map(o => o.label), c.options.map(o => label(o, 'en')));
                 for (const o of c.options) {
                     originOptions++;
                     check(`${kind} ${source.name}`, o.value, label(o, 'it'), label(o, 'en'));
@@ -229,6 +254,7 @@ function readOtherMenus() {
     }
     for (const form of getBattleForms()) {
         for (const c of form.choices) {
+            checkOrder(`forma ${form.name}`, getBattleFormChoiceOptions(c.options, 'it', tOf('it')).map(o => o.label),c.options.map(o => getBattleFormChoiceOptionLabel(o.key, o.label, 'en', tOf('en'))));
             for (const o of c.options) check(`forma ${form.name}`, o.key, getBattleFormChoiceOptionLabel(o.key, o.label, 'it', tOf('it')), getBattleFormChoiceOptionLabel(o.key, o.label, 'en', tOf('en')));
         }
     }
@@ -249,6 +275,11 @@ describe('menu delle scelte in italiano', () => {
     it('nessuna voce o domanda resta in inglese', () => {
         expect(checked).toBeGreaterThan(30000);
         expect([...suspects.values()].sort()).toEqual([]);
+    });
+
+    it('gli elenchi alfabetici in inglese lo sono anche in italiano', () => {
+        expect(sortedMenus).toBeGreaterThan(0);
+        expect([...unsorted].map(([labels, where]) => `${where}: ${labels}`)).toEqual([]);
     });
 
     it('le opzioni legate a un prerequisito vengono lette', () => {

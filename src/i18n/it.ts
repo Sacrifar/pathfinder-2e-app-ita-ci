@@ -1324,6 +1324,7 @@ export const it: Record<string, string> = {
     'featChoice.staleBloodline': 'Salvato: {name}, non è il tipo della tua stirpe',
     'featChoice.staleChosen': 'Salvato: {name}, già scelto come prima benedizione',
     'featChoice.staleInnovation': 'Salvato: {name}, non valido in questo slot con le scelte attuali',
+    'featChoice.staleUnavailable': 'Salvato: {name}, non valido',
     'featChoice.alreadyChosen': "Già scelto in un'altra copia di questo talento",
     'featChoice.alreadyFromClass': 'Già concesso dalla classe: puoi sceglierne un altro',
     'featChoice.alreadyFromOrigin': 'Già concesso da «{origin}»: qui puoi sceglierne un altro.',

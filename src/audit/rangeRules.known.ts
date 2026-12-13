@@ -43,8 +43,8 @@ export const KNOWN_RANGE_RULES: RangeRuleEntry[] = [
     // ── Lunghezza dell'incremento: AdjustStrike / ItemAlteration `range-increment` ──────────────────────────────────────────────────────────
     handled('AdjustStrike:range-increment', 'feats:Far Shot', WEAPON_RANGE, ['far-shot']),
     handled('AdjustStrike:range-increment', 'feats:Strong Arm', WEAPON_RANGE, ['strong-arm']),
-    handled('AdjustStrike:range-increment', 'class-features:Omnirange Stabilizers', 'src/utils/inventorWeapon.ts', ['Omnirange Stabilizers', 'range-increment']),
-    handled('ItemAlteration:range-increment', 'class-features:Advanced Rangefinder', 'src/utils/inventorWeapon.ts', ['ItemAlteration', 'range-increment'],
+    handled('AdjustStrike:range-increment', 'class-features:Omnirange Stabilizers', 'src/utils/inventorWeaponAlterations.ts', ['Omnirange Stabilizers', 'range-increment']),
+    handled('ItemAlteration:range-increment', 'class-features:Advanced Rangefinder', 'src/utils/inventorWeaponAlterations.ts', ['ItemAlteration', 'range-increment'],
         '(applyWeaponInnovation legge la regola `range-increment` di ogni modifica attiva dell\'arma innovata, senza nominare il privilegio)'),
     handled('AdjustStrike:range-increment', 'feats:Hurl at the Horizon', 'src/utils/exemplarSpark.ts', ['hurl-at-the-horizon'],
         '(l\'incremento dai tratti dell\'arma e, dal lotto sf2-gittata-seguiti, il Colpo lanciato di un\'arma senza thrown; lacuna dichiarata da a4: il +10 su Giavellotto/Dardo, con thrown senza numero e `range` proprio, non e\' rappresentabile con i tratti)'),

@@ -9,6 +9,9 @@
 import { skills as skillDefinitions } from '../data/skills';
 import { localizeTrait, traitNameIt } from './traitLabel';
 import { foundryOptionLabelTranslationsIt, getContentNameItBySlug } from '../data/translations';
+import { getArmor, getGear, getShields, getWeapons } from '../data/pf2e-loader';
+import { foundrySlug } from './foundrySlug';
+import { inShownOrder } from './planOptionOrder';
 
 /** I nomi che le opzioni di una famiglia di chiavi Foundry hanno già («deaths-head» -> chiave «…DeathsHead»): una sola fonte per scheda e condizioni */
 function optionNames(family: string, values: string[]): Record<string, string> {
@@ -215,6 +218,24 @@ export function localizeChoiceValue(value: string, language: string, t: (key: st
         if (item) return item;
     } else if (CHOICE_LABEL_EN[key]) {
         return CHOICE_LABEL_EN[key];
+    } else if (key.includes('-')) {
+        // Item slug: its real English name, with parentheses and apostrophes («Knave's Standard (Greater)»)
+        const item = englishItemName(key);
+        if (item) return item;
     }
     return humanizeChoiceValue(value);
+}
+
+/** The options of an item's pick as its menu lists them: in Italian, by the shown name when the English list is alphabetical */
+export function itemChoiceOptions(options: readonly string[], language: string, t: (key: string) => string): Array<{ value: string; label: string }> {
+    const shown = options.map(value => ({ value, label: localizeChoiceValue(value, language, t) }));
+    // For the order, the English of a damage type or trait is its own value: no dictionary (it would come back into the startup chunk)
+    return inShownOrder(shown, options.map(value => localizeChoiceValue(value, 'en', key => key)), language);
+}
+
+let itemNamesBySlug: Map<string, string> | undefined;
+
+function englishItemName(slug: string): string | undefined {
+    itemNamesBySlug ??= new Map([...getWeapons(), ...getArmor(), ...getShields(), ...getGear()].map(item => [foundrySlug(item.name), item.name]));
+    return itemNamesBySlug.get(slug);
 }

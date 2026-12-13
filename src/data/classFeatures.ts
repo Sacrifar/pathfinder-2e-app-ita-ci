@@ -530,12 +530,14 @@ export function getInventorModificationOptions(
     for (const feature of loadClassFeatures().values()) {
         if (seen.has(feature.id)) continue;
         seen.add(feature.id);
-        if (!feature.otherTags?.includes(tag)) continue;
+        // Refuso del dato: Tensile Absorption e' nelle liste di Innovazione Radicale e Rivoluzionaria ma non ha il tag dell'armatura
+        const untagged = kind === 'armor' && feature.name === 'Tensile Absorption';
+        if (!untagged && !feature.otherTags?.includes(tag)) continue;
         const level = feature.level ?? 1;
         if (level > maxLevel) continue;
-        const suit: InventorSuitRestriction = feature.otherTags.includes('power-suit-modification')
+        const suit: InventorSuitRestriction = feature.otherTags?.includes('power-suit-modification')
             ? 'power'
-            : feature.otherTags.includes('subterfuge-suit-modification')
+            : feature.otherTags?.includes('subterfuge-suit-modification')
                 ? 'subterfuge'
                 : null;
         const requires = parseModificationPrerequisites(feature.description || '');

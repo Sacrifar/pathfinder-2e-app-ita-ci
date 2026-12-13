@@ -57,6 +57,13 @@ Ricette:
 - Inventore 7, arma «Spada Bastarda» (Bastard Sword): in «Innovazione radicale» non c'è «Guanto Integrato» (Integrated Gauntlet); con «Spada Lunga» c'è.
 - Inventore armatura al 15° con «Acceleratori di Velocità» nello slot del 15°, scendi al 7°: in «Innovazione radicale» non c'è «Iperacceleratori», e nel 1° «Acceleratori di Velocità» si può scegliere; torna al 15°: lo slot del 15° ha la nota e l'effetto vale una volta.
 
+## Audit rossi in CI (run 49120358494)
+
+- **Tensile Absorption (regressione, corretta)**: nei dati non ha il tag delle modifiche dell'armatura, ma è nelle liste di Innovazione Radicale e Rivoluzionaria. Il filtro di validità di questa PR scartava quindi quella salvata (e l'app non l'aveva mai offerta). `getInventorModificationOptions` la conta fra quelle dell'armatura: ora si offre nello slot del 7° e la resistenza torna. Test: `src/utils/inventorTensileAbsorption.test.ts` (visto rosso).
+- **Enhanced Resistance (scheda dell'audit, non l'app)**: la scheda metteva sempre Harmonic Oscillator come prerequisito, quindi le regole per le altre tre resistenze non potevano scattare. Ora ogni regola ha la scheda con la sua modifica (`k16OccorrenzeSources.ts`). La baseline non è cambiata.
+- **rangeRules**: la gestione di Omnirange Stabilizers e Advanced Rangefinder sta in `inventorWeaponAlterations.ts`; aggiornate le due dichiarazioni.
+- Ricontrollati: `k16OccorrenzeParte2` e `rangeRules.audit` verdi (15 test), 23 file di test di Inventore e privilegi verdi (1230 test), `tsc -b` 0.
+
 ## Sprite's Spark
 
 Un folletto (per stirpe o con Adopted Ancestry) con un retaggio che la description non elenca (versatile) o senza retaggio: scintilla luminosa (Fuoco) predefinita, e nel menu un tipo di danno per voce (7). La scelta è salvata; con un retaggio elencato vale il suo, tornando torna la scelta. Chi ha il talento senza essere folletto né averlo adottato resta come prima (casella vuota, nessun Colpo).

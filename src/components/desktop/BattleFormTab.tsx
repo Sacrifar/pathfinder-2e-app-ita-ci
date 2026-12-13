@@ -14,7 +14,7 @@ import { battleFormRangePenalty, computeBattleFormView, type BattleFormView, typ
 import { getSacredFormWeaponOptions, getSacredFormWeaponPick, setSacredFormWeapon } from '../../utils/battleFormSacredWeapon';
 import { MAX_RANGE_INCREMENTS } from '../../utils/weaponRange';
 import {
-    canActivateBattleForm, getBattleFormChoiceOptionLabel, getBattleFormChoices, getBattleFormChoiceTitleKey, getBattleFormDamageRollFormula, getBattleFormFamilyOptions,
+    canActivateBattleForm, getBattleFormChoiceOptions,getBattleFormChoices, getBattleFormChoiceTitleKey, getBattleFormDamageRollFormula, getBattleFormFamilyOptions,
     getBattleFormFrequency, getBattleFormGrantName, innateFormConditions,
     getBattleFormRankOptions, getBattleFormStrikeName, getBattleFormTargetAtomLabel, getBattleFormTypeLabel, getSwitchedOn, battleFormSwitchKey, toggleSwitch,
     type BattleFormPickSource, type BattleFormSwitchState,
@@ -115,7 +115,6 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
     const damageLabel = (type: string) => getBattleFormTypeLabel(type, language, t);
     const skillName = (id: string) => { const s = skillDefinitions.find(x => x.id === id); return s ? (language === 'it' ? s.nameIt : s.name) : id; };
     const senseName = (key: string) => { const v = t(`senses.${key}`); return v === `senses.${key}` ? key : v; };
-    const optionLabel = (key: string, label?: string) => getBattleFormChoiceOptionLabel(key, label, language, t);
     const weaponName = (w: { name: string; nameIt?: string }) => (language === 'it' ? w.nameIt ?? w.name : w.name);
     const strikeName = (s: BattleFormViewStrike) => s.weapon
         ? `${weaponName(s.weapon)}${s.weapon.thrown ? ` (${t('battleForm.armamentThrown')})` : ''}`
@@ -550,7 +549,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                                 <label key={choice.flag}>
                                     <span>{t(getBattleFormChoiceTitleKey(choice.flag))}</span>
                                     <select value={key} onChange={e => setPicks({ ...picks, [choice.flag]: e.target.value })}>
-                                        {choice.options.map(o => <option key={o.key} value={o.key}>{optionLabel(o.key, o.label)}</option>)}
+                                        {getBattleFormChoiceOptions(choice.options, language, t).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                     </select>
                                 </label>
                             ))}

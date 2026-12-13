@@ -105,10 +105,13 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
         }
         (feat.choices ?? []).forEach((raw, k) => {
             if (!isReadableFeatChoice(raw)) return;
-            // A pick the heritage or level no longer allows: the name of what the box (and the Strike) use instead, nothing while it is still to pick
+            // A pick the heritage or level no longer allows: the name of what the box (and the Strike) use instead, nothing while it is still
+            // to pick. A pick the data no longer has is said to be not valid, as the plan box says
             const replaced = mine.find(s => s.choiceIndex === k && s.stalePick !== undefined);
-            if (replaced) {
-                const used = replaced.options.find(o => o.value === replaced.value)?.label;
+            if (replaced?.stalePick) {
+                const used = replaced.stalePick.reason === 'unavailable'
+                    ? labels.t('featChoice.staleUnavailable').replace('{name}', replaced.stalePick.label)
+                    : replaced.options.find(o => o.value === replaced.value)?.label;
                 if (used) out.push(used);
                 return;
             }

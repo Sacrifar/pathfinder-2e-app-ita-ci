@@ -19,8 +19,8 @@ Note per l'utente al deploy: #766 cambia l'ordine delle concessioni «se già» 
 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
-| Unite: #744-#762, #764, #766 (ultima 58a4d92f5) | S T U V W | — | ok | verde | sì |
-| Menu 3 | T `local_1ebc15d4` | #765 | ok | in corso | — |
+| Unite: #744-#766 (ultima 52c0412b6, CI del ramo in corso) | S T U V W | — | ok | verde | sì |
+| Descrizioni IT offerte alleati | V | in corso | — | — | — |
 | Tattiche al tavolo (G1-G4) | U `local_e73f426e` | #767 | rilievi | — | — |
 | Tattiche: avviso reazioni (G5) | U | dopo #767 | — | — | — |
 | Seguiti scelte | V `local_2f20ea24` | #763 | 2 basse | — | — |

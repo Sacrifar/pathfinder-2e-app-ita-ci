@@ -70,9 +70,9 @@ export function withDokkaebiFire(spell: LoadedSpell, rowSource: string): LoadedS
     return retypeInnateSpell(spell, 'fire', 'mental', ['illusion', 'mental']);
 }
 
-/** Energy of each Dragon Spit cantrip (Produce Flame: the pre-Remaster name of Ignition) */
+/** Energy of each Dragon Spit cantrip. A saved pick the data no longer has (Produce Flame) is not valid and gives none. */
 const DRAGON_SPIT_ENERGY: Readonly<Record<string, string>> = {
-    'acid-splash': 'acid', 'electric-arc': 'electricity', 'ignition': 'fire', 'produce-flame': 'fire', 'ray-of-frost': 'cold',
+    'acid-splash': 'acid', 'electric-arc': 'electricity', 'ignition': 'fire', 'ray-of-frost': 'cold',
 };
 
 /**

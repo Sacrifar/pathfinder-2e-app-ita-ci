@@ -1324,6 +1324,7 @@ export const en: Record<string, string> = {
     'featChoice.staleBloodline': 'Saved: {name}, not the type of your bloodline',
     'featChoice.staleChosen': 'Saved: {name}, already chosen as your first blessing',
     'featChoice.staleInnovation': 'Saved: {name}, not valid in this slot with your current choices',
+    'featChoice.staleUnavailable': 'Saved: {name}, not valid',
     'featChoice.alreadyChosen': 'Already chosen on another copy of this feat',
     'featChoice.alreadyFromClass': 'Already granted by your class: you can choose another',
     'featChoice.alreadyFromOrigin': 'Already granted by “{origin}”: you can choose another here.',

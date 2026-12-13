@@ -240,7 +240,7 @@ export function classRoutes(): ClassRoute[] {
  * Una modifica dell'Inventore ha effetto solo con la sua innovazione, la sua tuta e il suo prerequisito (`getActiveInventorModifications`):
  * che cosa mettere nella scheda perche' conti. Chi non e' nelle liste delle modifiche si prova senza innovazione.
  */
-function modificationSetup(name: string): { base: Partial<Character>; needed: Array<{ name: string; level: number }>; level?: number } {
+function modificationSetup(name: string, prerequisite?: string): { base: Partial<Character>; needed: Array<{ name: string; level: number }>; level?: number } {
     const kind = (['weapon', 'armor', 'construct'] as const).find(k => getInventorModificationOptions(k, 15).some(o => o.name === name));
     const options = kind ? getInventorModificationOptions(kind, 15) : [];
     const option = options.find(o => o.name === name);
@@ -248,7 +248,7 @@ function modificationSetup(name: string): { base: Partial<Character>; needed: Ar
     const predicated: Record<string, string> = { 'Enhanced Resistance': 'harmonic-oscillator', 'Incredible Resistance': 'dense-plating' };
     const needed: Array<{ name: string; level: number }> = [];
     for (let o = option; o;) {
-        const slug: string | undefined = o.requires?.[0] ?? predicated[o.name];
+        const slug: string | undefined = (o === option ? prerequisite : undefined) ?? o.requires?.[0] ?? predicated[o.name];
         o = options.find(p => modSlug(p.name) === slug);
         if (o) needed.unshift({ name: o.name, level: o.level });
     }
@@ -256,6 +256,17 @@ function modificationSetup(name: string): { base: Partial<Character>; needed: Ar
     const innovation = kind && getSpecializationsForClass(inventorClass.id).flatMap(t => t.options).find(o => o.name.toLowerCase() === `${kind} innovation`)?.id;
     const powerSuit = option?.suit === 'power' ? getArmor().find(a => a.name === 'Power Suit')?.id : undefined;
     return { base: { classSpecializationId: innovation, ...(powerSuit ? { equippedArmor: powerSuit } : {}) }, needed, level: option?.level };
+}
+
+/** La scheda dell'Inventore con la modifica (innovazione, tuta, prerequisito) e la controprova senza; `undefined` se non la raggiunge */
+function modificationOwner(spec: ReferenceSpec, feature: ClassFeature, prerequisite?: string): Owner | undefined {
+    const { base, needed, level } = modificationSetup(feature.name, prerequisite);
+    const extra: Partial<Character> = { ...base, inventorModifications: [...needed, { name: feature.name, level: level ?? Math.max(1, feature.level ?? 1) }] as Character['inventorModifications'] };
+    if (!getReachedClassFeatures({ ...reference(spec, 20), ...extra }).some(r => r.id === feature.id)) return undefined;
+    // Il confronto e' con la stessa scheda (innovazione, tuta, prerequisiti) senza la modifica. Il prerequisito sta in percorso e chiave (cache)
+    const tag = prerequisite ? `${feature.id}:${prerequisite}` : feature.id;
+    const without = { key: `${spec.id}:senza:modifica:${tag}`, build: withExtra(spec, { ...base, inventorModifications: needed }) };
+    return { path: `Inventor (modifica ${feature.name}${prerequisite ? `, con ${prerequisite}` : ''})`, reached: true, build: withExtra(spec, extra), without };
 }
 
 /** Per ogni privilegio di classe, la prima strada dell'app che lo fa raggiungere: classe e livello, poi ogni scelta di classe */
@@ -289,13 +300,8 @@ function classOwners(): Map<string, Owner> {
     const inventor = specs.get('Inventor');
     for (const feature of inventor ? classFeatureList() : []) {
         if (owners.has(feature.id) || !(feature.traits ?? []).includes('inventor')) continue;
-        const { base, needed, level } = modificationSetup(feature.name);
-        const extra: Partial<Character> = { ...base, inventorModifications: [...needed, { name: feature.name, level: level ?? Math.max(1, feature.level ?? 1) }] as Character['inventorModifications'] };
-        if (getReachedClassFeatures({ ...reference(inventor!, 20), ...extra }).some(r => r.id === feature.id)) {
-            // Il confronto e' con la stessa scheda (innovazione, tuta, prerequisiti) senza la modifica
-            const without = { key: `${inventor!.id}:senza:modifica:${feature.id}`, build: withExtra(inventor!, { ...base, inventorModifications: needed }) };
-            owners.set(feature.id, { path: `Inventor (modifica ${feature.name})`, reached: true, build: withExtra(inventor!, extra), without });
-        }
+        const owner = modificationOwner(inventor!, feature);
+        if (owner) owners.set(feature.id, owner);
     }
     // Il talento Inventore di «Peerless Inventor» lo mette la scelta dell'innovazione: il PG-tipo ha la scelta gia' scritta, quindi la si rifa'
     // con la funzione dell'app
@@ -317,7 +323,13 @@ export function classFeatureList(): ClassFeature[] {
 
 export function classOccurrences(): Occurrence[] {
     const owners = classOwners();
+    const inventor = referenceSpecs().get('Inventor');
+    // Enhanced Resistance: ogni regola vale per la sua modifica di resistenza, e la scheda deve avere proprio quella
+    const ownerOf = (feature: ClassFeature, rule: AuditedRule) => {
+        const chosen = /enhanced-resistance:([a-z-]+)/.exec(JSON.stringify((rule as { predicate?: unknown }).predicate ?? []))?.[1];
+        return (chosen && inventor ? modificationOwner(inventor, feature, chosen) : undefined) ?? owners.get(feature.id);
+    };
     return classFeatureList().flatMap(feature => ((feature.rules ?? []) as unknown as AuditedRule[]).map((rule, index) => ({
-        category: 'class-features' as const, featureId: feature.id, source: feature.name, sourceLevel: Math.max(1, feature.level ?? 1), index, rule, owner: owners.get(feature.id),
+        category: 'class-features' as const, featureId: feature.id, source: feature.name, sourceLevel: Math.max(1, feature.level ?? 1), index, rule, owner: ownerOf(feature, rule),
     })));
 }

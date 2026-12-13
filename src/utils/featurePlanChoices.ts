@@ -29,6 +29,7 @@ import { getFatalMethod, getGrimFascination, getWidespreadFeatSlots, setWidespre
 import { DRAGON_TYPES, getBloodlineDragonTypes } from './dragonDisciple';
 import { recalculateCharacter } from './characterRecalculator';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
+import { recordEnglishNames } from './planOptionOrder';
 import { findBackgroundClassSkillOverlap, getClassTrainedSkills } from './classTrainedSkills';
 import { applyClassSpecializationSelection, applySecondaryClassSpecializationSelection } from './characterSelections';
 import { getActiveSecondaryClassId, secondaryClassView } from './secondaryClassView';
@@ -66,7 +67,9 @@ const EXPERIMENTAL_SPELLSHAPING_ID = 'experimental-spellshaping';
 const genieLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** Choices whose existing storage is a character field or a legacy prefixed feat choice. */
-export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLabels): PlanChoice[] {
+export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLabels): PlanChoice[] {
+    const names = recordEnglishNames(shown);
+    const labels = names.labels;
     const { t, getName, language } = labels;
     const slots: PlanChoice[] = [];
     const describe = (entity: { description?: string; descriptionIt?: string; rawDescription?: string; rawDescriptionIt?: string }) => language === 'it' ? entity.rawDescriptionIt || entity.descriptionIt || entity.rawDescription || entity.description : entity.rawDescription || entity.description;
@@ -540,5 +543,5 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
             ['nimble', 'savage'].map(value => ({ value, label: t(`companion.stage.${value}`) })),
             (c, value) => ({ ...c, ...chooseIncredibleAdvancement(c, source, value as 'nimble' | 'savage') }), character.feats[incredible].level);
     }
-    return slots;
+    return names.order(slots);
 }

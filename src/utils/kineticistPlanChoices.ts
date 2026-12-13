@@ -17,6 +17,7 @@ import { checkPrerequisites } from './prereqValidator';
 import { recalculateCharacter } from './characterRecalculator';
 import { getKineticistJunctionSkillTraining } from './recalcAbilitiesSkills';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
+import { recordEnglishNames } from './planOptionOrder';
 
 const ELEMENTS = ['air', 'earth', 'fire', 'metal', 'water', 'wood'];
 
@@ -123,8 +124,10 @@ export function getKineticistPlanChoices(character: Character, labels: PlanChoic
 }
 
 /** The rows of a character whose class is the Kineticist. `whole`: the character the trained skills are read from (both classes). */
-function kineticistSlots(character: Character, labels: PlanChoiceLabels, whole?: Character): PlanChoice[] {
+function kineticistSlots(character: Character, shown: PlanChoiceLabels, whole?: Character): PlanChoice[] {
     character = migrateKineticistPlanChoices(character);
+    const names = recordEnglishNames(shown);
+    const labels = names.labels;
     const { t, getName } = labels;
     const slots: PlanChoice[] = [];
     const mode = character.kineticistGateMode;
@@ -250,5 +253,5 @@ ${dual}`
             select: (c, value) => setThreshold(c, level, { ...migrateKineticistPlanChoices(c).kineticistJunctions![level], newElementImpulseId: value }),
         });
     }
-    return slots;
+    return names.order(slots);
 }

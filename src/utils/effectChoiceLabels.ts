@@ -4,6 +4,8 @@ import { localizeTrait, traitNameIt } from './traitLabel';
 import { getContentNameIt } from '../data/translations';
 import { skills } from '../data/skills';
 import type { ContentCategory } from '../data/i18n';
+import { inShownOrder } from './planOptionOrder';
+import { englishOptionText } from './englishOptionText';
 
 type T = (key: string) => string;
 
@@ -84,6 +86,14 @@ function valueText(c: EffectChoice, value: string, t: T, language: string): stri
  * (Tempest Touch: -10 on a failure and on a critical failure) are one entry, since the pick stores only the value.
  */
 export function effectChoiceOptions(c: EffectChoice, t: T, language: string): Array<{ value: string; label: string }> {
+    const shown = listedEffectChoiceOptions(c, t, language);
+    if (language !== 'it') return shown;
+    const english = new Map(listedEffectChoiceOptions(c, englishOptionText, 'en').map(o => [o.value, o.label]));
+    return inShownOrder(shown, shown.map(o => english.get(o.value) ?? o.value), language);
+}
+
+/** The options in the order of the data */
+function listedEffectChoiceOptions(c: EffectChoice, t: T, language: string): Array<{ value: string; label: string }> {
     // A weapon pick: the options carry the name of the inventory object (weaponChoiceEffects.ts `withWeaponOptions`)
     if (c.weapon) return c.options.map(o => ({ value: o.value, label: o.label ?? o.value }));
     const out: Array<{ value: string; degrees: string[]; text: string }> = [];

@@ -28,6 +28,7 @@ import { allCharacterSpellIds, hasSpellOutsideInnates } from './characterSpellId
 import { maxBattleFormRank } from './battleFormState';
 import { getContentNameIt, getItTranslation } from '../data/translations';
 import { localizeTrait } from './traitLabel';
+import { inShownOrder } from './planOptionOrder';
 import { DRAGON_TYPES, getDragonDiscipleType } from './dragonDisciple';
 import { DISCIPLE_DRAGON_FORM, EXEMPLAR_DRAGON_FORM } from './innateRows';
 import { getDraconicExemplarDragon } from './dragonbloodRef';
@@ -417,6 +418,18 @@ function humanizeChoiceKey(raw: string): string {
  * any other label (creature, dragon) is shown in English, humanized.
  */
 export function getBattleFormChoiceOptionLabel(key: string, label: string | undefined, language: string, t?: (key: string) => string): string {
+    return battleFormChoiceOptionText(key, label, language, t);
+}
+
+/** The options of a form's pick as its menu lists them: in Italian, by the shown name when the English list is alphabetical */
+export function getBattleFormChoiceOptions(
+    options: ReadonlyArray<{ key: string; label?: string }>, language: string, t?: (key: string) => string,
+): Array<{ value: string; label: string }> {
+    const shown = options.map(o => ({ value: o.key, label: battleFormChoiceOptionText(o.key, o.label, language, t) }));
+    return inShownOrder(shown, options.map(o => battleFormChoiceOptionText(o.key, o.label, 'en')), language);
+}
+
+function battleFormChoiceOptionText(key: string, label: string | undefined, language: string, t?: (key: string) => string): string {
     // Options of the pick "tradition the spell was cast with" (data/battleForms.ts SPELL_TRADITION_FLAG)
     if (key === NO_SPELL_TRADITION) return t ? t('battleForm.noTradition') : 'None';
     if (!label && ['arcane', 'divine', 'occult', 'primal'].includes(key)) return t ? t(`traditions.${key}`) : humanizeChoiceKey(key);

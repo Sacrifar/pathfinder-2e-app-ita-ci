@@ -2,6 +2,8 @@ import type { Character } from '../types';
 import { getWitchLesson } from './witchLessons';
 import { getActiveFeats } from './featSlotUsage';
 import { getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
+import { recordEnglishNames } from './planOptionOrder';
+import { englishOptionText } from './englishOptionText';
 import { skills } from '../data/skills';
 import {
     getDraconicExemplarTradition, getInnateSpellSource, getSpellSelections,
@@ -10,7 +12,7 @@ import {
 import { getSpellBySlug } from './spellSlug';
 import { choiceSlug, parseFeatChoices, parseGrantedItems, getFeatChoiceValue, pickBelowLevel, pickOutOfStyle, isHeritageKeyed, luminousSpark, LORE_SUBCATEGORY_PROMPT, FAVORED_TERRAINS, type FeatChoice } from './featChoiceParsing';
 import { getChoiceOptions, prerequisitesNameSkill } from './featChoiceOptions';
-import { getChoiceOptionText, localizeFoundryOptionLabel } from './featChoiceLabels';
+import { getChoiceOptionText, localizeFoundryOptionLabel, removedSpellName } from './featChoiceLabels';
 import { namedOptionLabel } from './namedOptionLabel';
 import { spellQuestionIt } from './spellQuestionIt';
 import { DOMAINS } from './clericDomainSystem';
@@ -229,7 +231,9 @@ const boxFacts = (character: Character) => ({ ...buildSheetFacts(character), fea
  * `onlyEntryIndex` limits the work to one entry of `character.feats` (same slot ids and indexes): previews that only
  * ask about the feat being picked must not rebuild the choices of every feat the character owns.
  */
-export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabels, onlyEntryIndex?: number): PlanChoice[] {
+export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels, onlyEntryIndex?: number): PlanChoice[] {
+    const names = recordEnglishNames(shown);
+    const labels = names.labels;
     const slots: PlanChoice[] = [];
     const factsByLevel = new Map<number, ReturnType<typeof buildSheetFacts>>();
     const describe =(entity?: { description?: string; descriptionIt?: string; rawDescription?: string; rawDescriptionIt?: string }) => labels.language === 'it' ? entity?.rawDescriptionIt || entity?.descriptionIt || entity?.rawDescription || entity?.description : entity?.rawDescription || entity?.description;
@@ -507,6 +511,18 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                 const skill = skills.find(s => s.name?.toLowerCase() === value.toLowerCase() || s.id === value);
                 return skill ? labels.getName(skill) : getChoiceOptionText(value, choice, labels.t);
             };
+            // The menu order needs the English name too: the one the data lists the option by (of this pick: flags can repeat)
+            const sourceNames = new Map(choiceSource(choice.flag)?.map(o => [o.id, o.name]));
+            const listedLabels = new Map(choice.options?.map(o => [o.value, o.label]));
+            const englishNoted = (value: string, shown: string) => {
+                if (labels.language !== 'it') return shown;
+                const listed = listedLabels.get(value);
+                // A Foundry key («PF2E....») as the data label: its English words
+                names.note(shown, sourceNames.get(value)
+                    ?? localizeFoundryOptionLabel(listed, 'en', englishOptionText, entity => entity.name, choice.prompt)
+                    ?? (listed?.startsWith('PF2E.') ? getChoiceOptionText(value, choice, englishOptionText) : listed));
+                return shown;
+            };
             // Domain choices (Domain Initiate, Advanced Domain...): describe the picked domain and its initial focus spell, not the generic feat text
             const isDomainChoice = !!choice.optionsSource?.endsWith('Domains') || choice.optionsSource === 'syncretismBenefit';
             const domainDescription = (value: string): string | undefined => {
@@ -534,8 +550,10 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                 // Hellknight order: optional on its own, required when a feat gives a benefit of your order
                 ...(choice.optional && !(choice.flag === HELLKNIGHT_ORDER_FLAG && needsHellknightOrder(character)) ? { optional: true } : {}),
                 ...(duplicate ? { duplicate: true } : {}),
+                // A saved spell the data no longer has: the box is to pick again, the note says what was saved
+                ...(stored && !raw ? { stalePick: { label: removedSpellName(stored, labels.language), reason: 'unavailable' as const } } : {}),
                 ...(choice.type === 'feat' && grantingFlags.has(choice.flag) ? { grantsFeat: true } : {}),
-                options: loreText ? loreOptions : options.map(value => ({ value, label: optionLabel(value), description: isDomainChoice ? domainDescription(value) : describe(
+                options: loreText ? loreOptions : options.map(value => ({ value, label: englishNoted(value, optionLabel(value)), description:isDomainChoice ? domainDescription(value) : describe(
                     choice.type === 'feat' ? getFeatById(value) : choice.type === 'spell' ? getSpellById(value)
                         : choiceSource(choice.flag)?.find(o => o.id === value)) }))
                     // Feat pickers and lists of content names: alphabetical by localized name, not data/level order.
@@ -613,5 +631,5 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             });
         });
     });
-    return slots;
+    return names.order(slots);
 }

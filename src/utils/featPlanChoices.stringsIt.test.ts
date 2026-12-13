@@ -75,8 +75,8 @@ describe('Hand-built choices (featChoiceParsing) are localized in the plan', () 
     it('Favored Terrain (Ranger): prompt and the nine terrains in Italian, the stored value stays the English slug', () => {
         const it_ = slots('favored-terrain', [], 'it').find(s => s.id === 'feat-0-terrain')!;
         expect(it_.prompt).toBe(italian['ranger.terrain.title']);
-        expect(it_.options.map(o => o.value)).toEqual(['aquatic', 'arctic', 'desert', 'forest', 'mountain', 'plains', 'sky', 'swamp', 'underground']);
-        expect(it_.options.map(o => o.label)).toEqual(['Acquatico', 'Artico', 'Deserto', 'Foresta', 'Montagna', 'Pianura', 'Cielo', 'Palude', 'Sotterraneo']);
+        expect(it_.options.map(o => o.value).sort()).toEqual(['aquatic', 'arctic', 'desert', 'forest', 'mountain', 'plains', 'sky', 'swamp', 'underground']);
+        expect(it_.options.map(o => o.label)).toEqual(['Acquatico', 'Artico', 'Cielo', 'Deserto', 'Foresta', 'Montagna', 'Palude', 'Pianura', 'Sotterraneo']);
         const en_ = slots('favored-terrain', ['swamp'], 'en').find(s => s.id === 'feat-0-terrain')!;
         expect(en_.prompt).toBe('Favored terrain');
         expect(en_.options.find(o => o.value === 'swamp')?.label).toBe('Swamp');
@@ -158,6 +158,6 @@ describe('SR18: Mental Forge, titoli ed etichette dei due tratti', () => {
     it('cinque opzioni, EN e IT (modulare è un tratto solo); lo slot 2 non ripete lo slot 1', () => {
         expect(find('en', 'mentalForgeTrait1').options.map(o => o.label)).toEqual(['Grapple', 'Modular', 'Nonlethal', 'Shove', 'Trip']);
         // le opzioni dello slot 2 escludono il valore scelto nello slot 1 (grapple)
-        expect(find('it', 'mentalForgeTrait2').options.map(o => o.label)).toEqual(['Modulare', 'Non letale', 'Spinta', 'Sgambetto']);
+        expect(find('it', 'mentalForgeTrait2').options.map(o => o.label)).toEqual(['Modulare', 'Non letale', 'Sgambetto', 'Spinta']);
     });
 });

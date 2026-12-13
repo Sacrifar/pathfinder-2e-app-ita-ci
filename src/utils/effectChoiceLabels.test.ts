@@ -20,7 +20,7 @@ describe('effect picker choice labels (L-E5b-1 ritocchi)', () => {
     });
 
     it('Elemental Betrayal: the elements are localized (no English slug in Italian)', () => {
-        expect(labels('Elemental Betrayal', 'elementalBetrayal', 'it')).toEqual(['Aria', 'Terra', 'Fuoco', 'Metallo', 'Acqua', 'Legno']);
+        expect(labels('Elemental Betrayal', 'elementalBetrayal', 'it')).toEqual(['Acqua', 'Aria', 'Fuoco', 'Legno', 'Metallo', 'Terra']);
         expect(labels('Elemental Betrayal', 'elementalBetrayal', 'en')).toEqual(['Air', 'Earth', 'Fire', 'Metal', 'Water', 'Wood']);
         expect(effectChoiceTitle(choice('Elemental Betrayal', 'elementalBetrayal'), dict('it'))).toBe('Elemento');
     });

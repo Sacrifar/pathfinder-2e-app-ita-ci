@@ -65,7 +65,7 @@ describe('domande sugli incantesimi', () => {
     });
 
     it('Sputo di Drago non offre il trucchetto di prima del Remaster, che non concede nulla', () => {
-        expect(labelsOf('Dragon Spit', 'it', 0)).toEqual(['Spruzzo Acido', 'Arco Elettrico', 'Accensione', 'Raggio di Gelo']);
+        expect(labelsOf('Dragon Spit', 'it', 0)).toEqual(['Accensione', 'Arco Elettrico', 'Raggio di Gelo', 'Spruzzo Acido']);
     });
 
     it('se era già scelto, la domanda torna aperta', () => {
@@ -73,6 +73,16 @@ describe('domande sugli incantesimi', () => {
         const saved = (choice: string) => getFeatPlanChoices({ ...createEmptyCharacter(), level: 5,
             feats: [{ featId: feat.id, level: 1, source: 'ancestry', slotType: 'ancestry', choices: [choice] }] } as Character, labelsFor('it'))[0].value;
         expect(saved('produce-flame')).toBe('');
+        const old = { ...createEmptyCharacter(), level: 5,
+            feats: [{ featId: feat.id, level: 1, source: 'ancestry', slotType: 'ancestry', choices: ['produce-flame'] }] } as Character;
+        for (const [language, note] of [['it', 'Salvato: Produrre Fiamma, non valido'], ['en', 'Saved: Produce Flame, not valid']] as const) {
+            // La casella lo dice e il pannello dei talenti pure; il valore salvato resta
+            const box = getFeatPlanChoices(old, labelsFor(language))[0];
+            expect(box.stalePick).toEqual({ label: language === 'it' ? 'Produrre Fiamma' : 'Produce Flame', reason: 'unavailable' });
+            expect(tOf(language)('featChoice.staleUnavailable').replace('{name}', box.stalePick!.label)).toBe(note);
+            expect(getFeatChoiceDisplayLabels(old, labelsFor(language)).get(0)).toEqual([note]);
+        }
+        expect(old.feats[0].choices).toEqual(['produce-flame']);
         expect(saved('ignition')).toBe('ignition');
     });
 });
@@ -95,6 +105,34 @@ describe('oggetti, forme di battaglia, geni', () => {
     it('i valori che sono slug di oggetti portano il nome italiano, apostrofo compreso', () => {
         expect(getContentNameItBySlug('equipment', 'knaves-standard')).toBe('Stendardo del Furfante');
         expect(localizeChoiceValue('arcane-standard-greater', 'it', tOf('it'))).toBe('Stendardo Arcano (Superiore)');
+    });
+
+    it('in inglese portano il nome vero dell\'oggetto, con parentesi e apostrofo', () => {
+        expect(localizeChoiceValue('arcane-standard-greater', 'en', tOf('en'))).toBe('Arcane Standard (Greater)');
+        expect(localizeChoiceValue('knaves-standard-greater', 'en', tOf('en'))).toBe('Knave\'s Standard (Greater)');
+    });
+
+    it('in italiano le voci di un elenco di nomi sono in ordine alfabetico italiano, il valore salvato resta', () => {
+        const feat = getFeats().find(f => f.name === 'Minor Deific Power')!;
+        const character = { ...createEmptyCharacter(), level: 20, feats: [{ featId: feat.id, level: 8, source: 'class', slotType: 'class', choices: [] }] } as unknown as Character;
+        const boxes = getFeatPlanChoices(character, labelsFor('it')).filter(s => s.options.length > 3);
+        expect(boxes.length).toBeGreaterThan(0);
+        for (const box of boxes) {
+            const shown = box.options.map(o => o.label);
+            expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
+        }
+    });
+
+    it('l\'ordine non cambia con gli altri talenti: «Conoscenza» è un\'abilità, un mistero e un dominio', () => {
+        const entry = (name: string) => ({ featId: getFeats().find(f => f.name === name)!.id, level: 2, source: 'class', slotType: 'class', choices: [] });
+        const boxes = (...names: string[]) => getFeatPlanChoices({ ...createEmptyCharacter(), level: 20, feats: names.map(entry) } as unknown as Character, labelsFor('it'));
+        const listed = (all: ReturnType<typeof boxes>) => all.filter(s => s.parentId === 'feat-0').map(s => s.options.map(o => o.label));
+        for (const first of ['Domain Initiate', 'Oracle Dedication', 'Dual Studies']) {
+            for (const other of ['Domain Initiate', 'Oracle Dedication', 'Dual Studies'].filter(n => n !== first)) {
+                expect(listed(boxes(first, other)), `${first} + ${other}`).toEqual(listed(boxes(first)));
+            }
+            for (const shown of listed(boxes(first))) expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
+        }
     });
 
     it('Forma di Melma', () => {

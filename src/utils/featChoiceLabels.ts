@@ -156,6 +156,15 @@ const ENHANCEMENT_OPTION_LABEL_KEYS: Record<string, string> = {
  * `prompt` is the question of the choice: when it asks for a damage type, a trait that is also a damage type reads as the damage.
  * Undefined for any other label.
  */
+/** Italian names of spells the data no longer has, which old saves still hold */
+const REMOVED_SPELL_NAMES_IT: Record<string, string> = { 'produce-flame': 'Produrre Fiamma' };
+
+/** Name of a saved spell slug with no spell in the data: the Italian one if known, else the readable slug */
+export function removedSpellName(slug: string, language: string): string {
+    const italian = language === 'it' ? REMOVED_SPELL_NAMES_IT[slug] : undefined;
+    return italian ?? slug.split(/[-\s]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
 export function localizeFoundryOptionLabel(
     label: string | undefined,
     language: 'en' | 'it',
@@ -200,8 +209,8 @@ export function localizeFoundryOptionLabel(
         const slug = label.slice(SPELL_SLUG_LABEL_PREFIX.length);
         const spell = getSpellBySlug(slug);
         if (spell) return getName(spell);
-        // A spell the data no longer has (Dragon Spit's pre-remaster Produce Flame): the readable slug
-        return slug.split(/[-\s]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        // A spell the data no longer has (Dragon Spit's pre-remaster Produce Flame)
+        return removedSpellName(slug, language);
     }
     return localizeFoundryKeyFamily(label, language, t, getName);
 }
