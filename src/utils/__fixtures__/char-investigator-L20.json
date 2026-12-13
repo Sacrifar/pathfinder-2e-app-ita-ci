@@ -1,0 +1,1287 @@
+{
+ "id": "c2770d66-7640-48f4-b0d4-a26ed0027b9b",
+ "name": "Horatio Grigori Lupescu",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "o7RbsQbv5iLRvd8j",
+ "classId": "4wrSCyX6akmyo7Wj",
+ "level": 20,
+ "abilityScores": {
+  "str": 10,
+  "dex": 18,
+  "con": 20,
+  "int": 22,
+  "wis": 20,
+  "cha": 12
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "int",
+   "wis"
+  ],
+  "background": [
+   "int",
+   "con"
+  ],
+  "class": "int",
+  "free": [],
+  "levelUp": {
+   "1": [
+    "int",
+    "dex",
+    "con",
+    "wis"
+   ],
+   "2": [
+    "dex"
+   ],
+   "3": [
+    "con"
+   ],
+   "4": [
+    "wis"
+   ],
+   "5": [
+    "int"
+   ],
+   "7": [
+    "int"
+   ],
+   "8": [
+    "dex"
+   ],
+   "9": [
+    "con"
+   ],
+   "10": [
+    "wis"
+   ],
+   "12": [
+    "dex"
+   ],
+   "13": [
+    "con"
+   ],
+   "14": [
+    "wis"
+   ],
+   "15": [
+    "int"
+   ],
+   "17": [
+    "int"
+   ],
+   "18": [
+    "wis"
+   ],
+   "19": [
+    "con"
+   ],
+   "20": [
+    "cha"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 288,
+  "max": 288,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "master"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "trained"
+  },
+  {
+   "name": "One Terrain Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Politics Lore",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Pathfinder Society Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "T2",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "T3",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "master",
+  "reflex": "master",
+  "will": "legendary"
+ },
+ "perception": "legendary",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "master",
+  "itemBonus": 0,
+  "acBonus": 1,
+  "dexCap": 4
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "master"
+  },
+  {
+   "category": "martial",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "master"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "master"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "quick-identification",
+   "level": 1,
+   "source": "class",
+   "slotType": "skill",
+   "grantedBy": "specialization:method_esoterica"
+  },
+  {
+   "featId": "palatine-detective-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "class",
+   "grantedBy": "class-archetype:palatine-detective:dedication",
+   "choices": []
+  },
+  {
+   "featId": "fleet",
+   "level": 1,
+   "source": "heritage",
+   "slotType": "ancestry",
+   "grantedBy": "hFBwsVcSnNCJoimo"
+  },
+  {
+   "featId": "known-weaknesses",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "natural-skill",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "Lore: T2",
+    "Lore: T3"
+   ],
+   "choiceMap": {
+    "natural-skill_skillOne_0": "Lore: T2",
+    "natural-skill_skillTwo_0": "Lore: T3"
+   }
+  },
+  {
+   "featId": "additional-lore",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill",
+   "choices": [
+    "Politics"
+   ],
+   "choiceMap": {
+    "additional-lore_lore_0": "Politics"
+   }
+  },
+  {
+   "featId": "pathfinder-agent-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "Arcana"
+   ],
+   "choiceMap": {
+    "pathfinder-agent-dedication_skill_0": "Arcana"
+   }
+  },
+  {
+   "featId": "toughness",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "multilingual",
+   "level": 3,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "thorough-reports",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "person-of-interest",
+   "level": 4,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "careful-explorer",
+   "level": 4,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "predict-weather",
+   "level": 5,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "general-training",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "incredible-initiative"
+   ],
+   "choiceMap": {
+    "general-training_feat_0": "incredible-initiative"
+   }
+  },
+  {
+   "featId": "incredible-initiative",
+   "level": 5,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "general-training"
+  },
+  {
+   "featId": "efficient-explorer",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "eldritch-archer-dedication",
+   "level": 6,
+   "source": "class",
+   "slotType": "class",
+   "choices": [
+    "arcane"
+   ],
+   "choiceMap": {
+    "eldritch-archer-dedication_tradition_0": "arcane"
+   }
+  },
+  {
+   "featId": "scrollmaster-dedication",
+   "level": 6,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "ancestral-paragon",
+   "level": 7,
+   "source": "general",
+   "slotType": "general",
+   "choices": [
+    "cooperative-nature"
+   ],
+   "choiceMap": {
+    "ancestral-paragon_ancestralParagon_0": "cooperative-nature"
+   }
+  },
+  {
+   "featId": "cooperative-nature",
+   "level": 7,
+   "source": "bonus",
+   "slotType": "general",
+   "grantedBy": "ancestral-paragon"
+  },
+  {
+   "featId": "disturbing-knowledge",
+   "level": 7,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "swift-sneak",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "enchanting-shot",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "basic-eldritch-archer-spellcasting",
+   "level": 8,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "magical-shorthand",
+   "level": 9,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "multitalented",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "wizard-dedication"
+   ],
+   "choiceMap": {
+    "multitalented_multitalented_0": "wizard-dedication"
+   }
+  },
+  {
+   "featId": "wizard-dedication",
+   "level": 9,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "multitalented",
+   "choices": [
+    "YZ2XPmx1WHyWtM0g"
+   ],
+   "choiceMap": {
+    "wizard-dedication_school_0": "YZ2XPmx1WHyWtM0g"
+   }
+  },
+  {
+   "featId": "masterful-obfuscation",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "basic-wizard-spellcasting",
+   "level": 10,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "bestiary-scholar",
+   "level": 10,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "foil-senses",
+   "level": 11,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "environmental-guide",
+   "level": 11,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "streetwise",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "just-as-planned",
+   "level": 12,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "expert-eldritch-archer-spellcasting",
+   "level": 12,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "courtly-graces",
+   "level": 13,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "hardy-traveler",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "leverage-connections",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "expert-wizard-spellcasting",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "arcane-breadth",
+   "level": 14,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "canny-acumen",
+   "level": 15,
+   "source": "general",
+   "slotType": "general",
+   "choices": [
+    "system.saves.fortitude.rank"
+   ],
+   "choiceMap": {
+    "canny-acumen_cannyAcumen_0": "system.saves.fortitude.rank"
+   }
+  },
+  {
+   "featId": "legendary-guide",
+   "level": 15,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "legendary-sneak",
+   "level": 16,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "blind-fight",
+   "level": 16,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "thaumaturgic-ritualist",
+   "level": 16,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "unified-theory",
+   "level": 17,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "advanced-general-training",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "robust-health"
+   ],
+   "choiceMap": {
+    "advanced-general-training_advancedGeneralTraining_0": "robust-health"
+   }
+  },
+  {
+   "featId": "robust-health",
+   "level": 17,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "advanced-general-training"
+  },
+  {
+   "featId": "legendary-linguist",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "master-eldritch-archer-spellcasting",
+   "level": 18,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "master-wizard-spellcasting",
+   "level": 18,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "true-perception",
+   "level": 19,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "legendary-survivalist",
+   "level": 19,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "everyone's-a-suspect",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "forager",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "2": "nature",
+  "3": "occultism",
+  "4": "society",
+  "5": "stealth",
+  "6": "survival",
+  "7": "arcana",
+  "8": "diplomacy",
+  "9": "nature",
+  "10": "occultism",
+  "11": "society",
+  "12": "stealth",
+  "13": "survival",
+  "14": "diplomacy",
+  "15": "arcana",
+  "16": "nature",
+  "17": "occultism",
+  "18": "society",
+  "19": "stealth",
+  "20": "survival"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "hIgqLgH3YcLZBeoT",
+   "instanceId": "inst-mwe35q3x-2g-w9uj6n",
+   "name": "Shortbow",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking"
+   }
+  },
+  {
+   "id": "TDrO7Xdyn7juFy3c",
+   "instanceId": "inst-mwe35q4p-2h-z9q1qt",
+   "name": "Kukri",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "hIgqLgH3YcLZBeoT",
+   "instanceId": "inst-mwe35q51-2i-n0zspm",
+   "name": "Shortbow",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "4tIVTg9wj56RrveA",
+   "instanceId": "inst-mwe35q51-2j-qg2ig2",
+   "name": "Leather Armor",
+   "bulk": 1,
+   "invested": false,
+   "worn": true
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35q51-2k-juglnv",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  },
+  {
+   "id": "fyYnQf1NAx9fWFaS",
+   "instanceId": "inst-mwe35q53-2l-pna3ov",
+   "name": "Rope",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "81aHsD27HFGnq1Nt",
+   "instanceId": "inst-mwe35q56-2m-flblrm",
+   "name": "Soap",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "fagzYdmfYyMQ6J77",
+   "instanceId": "inst-mwe35q56-2n-i2s0j2",
+   "name": "Bedroll",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "Wc9og4mTKZDH3xmz",
+   "instanceId": "inst-mwe35q59-2o-50pkid",
+   "name": "Tent (Pup)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "ilbLQNy6TbBPW7sQ",
+   "instanceId": "inst-mwe35q5a-2p-mnb5d2",
+   "name": "Clothing (Ordinary)",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "dDIPA1WE9ESF67EB",
+   "instanceId": "inst-mwe35q5e-2q-zit0rk",
+   "name": "Explorer's Clothing",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "SLQgdLk5K9JV4ACF",
+   "instanceId": "inst-mwe35q5e-2r-4o5gae",
+   "name": "Clothing (Cold-Weather)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "L9ZV076913otGtiB",
+   "instanceId": "inst-mwe35q5g-2s-pz6enl",
+   "name": "Rations",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "DujblC14ytJEZMaz",
+   "instanceId": "inst-mwe35q5i-2t-18jgti",
+   "name": "Sack",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 5,
+   "isContainer": false,
+   "capacity": 8,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "VnPh324pKwd2ZB66",
+   "instanceId": "inst-mwe35q5l-2u-y1zyq9",
+   "name": "Waterskin",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "UlIxxLm71UdRgCFE",
+   "instanceId": "inst-mwe35q5n-2v-nlmd6s",
+   "name": "Flint and Steel",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "xShIDyydOMkGvGNb",
+   "instanceId": "inst-mwe35q5n-2w-peml42",
+   "name": "Chalk",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 10,
+   "isContainer": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "8Jdw4yAzWYylGePS",
+   "instanceId": "inst-mwe35q5q-2x-fnkn36",
+   "name": "Torch",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 5,
+   "isContainer": false,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "Du05UxCyCM0ZWH8z",
+   "instanceId": "inst-mwe35q5r-2y-0itmhd",
+   "name": "Oil (1 pint)",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 10,
+   "isContainer": false
+  },
+  {
+   "id": "w2ENw2VMPcsbif8g",
+   "instanceId": "inst-mwe35q5r-2z-9ubrd0",
+   "name": "Arrows",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 50,
+   "isContainer": false
+  },
+  {
+   "id": "wob6DB1FFdWs0mbp",
+   "instanceId": "inst-mwe35q5r-30-39kf45",
+   "name": "Compass",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "44F1mfJei4GY8f2X",
+   "instanceId": "inst-mwe35q5r-31-ymwpdb",
+   "name": "Crowbar",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "QJb8S927Yj81EgHH",
+   "instanceId": "inst-mwe35q5u-32-7t9haq",
+   "name": "Writing Set",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "custom-needle-darts",
+   "instanceId": "inst-mwe35q62-33-i4dlul",
+   "name": "Needle Darts",
+   "bulk": 0,
+   "invested": true,
+   "worn": false
+  },
+  {
+   "id": "2RuepCemJhrpKKao",
+   "instanceId": "inst-mwe35q63-34-66di6a",
+   "name": "Healing Potion (Minor)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "e0vSAQfxhHauiAoD",
+   "instanceId": "inst-mwe35q64-35-p1m8qn",
+   "name": "Healing Potion (Lesser)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "upzjwQ96cZG0Xlmx",
+   "instanceId": "inst-mwe35q65-36-umukps",
+   "name": "Religious Symbol (Silver)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "ZEqAx8jEc6zhX3V1",
+   "instanceId": "inst-mwe35q67-37-m1rz2v",
+   "name": "Tracker's Goggles",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "mvMeloQxSiEGIlhL",
+   "instanceId": "inst-mwe35q67-38-f51aj4",
+   "name": "Coyote Cloak",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "RcQ4ZIzRK2xLf4G5",
+   "instanceId": "inst-mwe35q69-39-asb6r2",
+   "name": "Slumber Arrow",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "8iGmSwTTUdj6gqN5",
+   "instanceId": "inst-mwe35q69-3a-3hex66",
+   "name": "Dust of Appearance",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "jaEEvuQ32GjAa8jy",
+   "instanceId": "inst-mwe35q6b-3b-w255zk",
+   "name": "Spacious Pouch (Type I)",
+   "bulk": 1,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 25,
+   "containerId": "inst-mwe35q51-2k-juglnv"
+  },
+  {
+   "id": "y34yjumCFakrbtdw",
+   "instanceId": "inst-mwe35q6b-3c-rnzsx8",
+   "name": "Artisan's Toolkit",
+   "bulk": 2,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35q6b-3b-w255zk"
+  },
+  {
+   "id": "CVTbxCY85nLoHYuw",
+   "instanceId": "inst-mwe35q6b-3d-trwo88",
+   "name": "Aeon Stone (Consumed)",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  }
+ ],
+ "equippedArmor": "4tIVTg9wj56RrveA",
+ "equippedShield": "",
+ "currency": {
+  "cp": 7,
+  "sp": 6,
+  "gp": 3,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  },
+  {
+   "id": "feat:pathfinder-agent-dedication:skill-*",
+   "name": "Pathfinder Agent Dedication",
+   "bonus": 20,
+   "type": "circumstance",
+   "selector": "skill-*",
+   "source": "feat:Pathfinder Agent Dedication"
+  },
+  {
+   "id": "feat:incredible-initiative:initiative",
+   "name": "Incredible Initiative",
+   "bonus": 2,
+   "type": "circumstance",
+   "selector": "initiative",
+   "source": "feat:Incredible Initiative"
+  },
+  {
+   "id": "equipment:mvMeloQxSiEGIlhL:skill-survival",
+   "name": "Coyote Cloak",
+   "bonus": 1,
+   "type": "item",
+   "selector": "skill-survival",
+   "source": "equipment:Coyote Cloak"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": true,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": true,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:34.655Z",
+ "updatedAt": "2026-11-12T21:54:34.655Z",
+ "biography": {
+  "age": "33",
+  "gender": "M"
+ },
+ "xp": 0,
+ "deityId": "deity-esoteric-order-of-the-palatine-eye",
+ "heritageId": "hFBwsVcSnNCJoimo",
+ "classSpecializationId": "method_esoterica",
+ "esoterica": {
+  "skill": "occultism",
+  "occultCantrip": "iYRDFxeVpJ5KIjmr",
+  "divineCantrip": "izcxFQFwf3woCnFs"
+ },
+ "classDCProficiency": "master",
+ "classKeyAbility": "int",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common",
+  "Aklo",
+  "Draconic",
+  "Dwarven",
+  "Elven",
+  "Fey",
+  "Iruxi",
+  "Jotun"
+ ],
+ "unassignedLanguageSlots": 4,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": -1,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "knownSpells": [
+   "Qw3fnUlaUbnn7ipC",
+   "pwzdSlJgYqN7bs2w"
+  ],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "tradition": "arcane",
+  "spellcastingType": "prepared",
+  "keyAbility": "int",
+  "proficiency": "master",
+  "spellSlots": {
+   "1": {
+    "max": 2,
+    "used": 0
+   },
+   "2": {
+    "max": 2,
+    "used": 0
+   },
+   "3": {
+    "max": 2,
+    "used": 0
+   },
+   "4": {
+    "max": 2,
+    "used": 0
+   },
+   "5": {
+    "max": 2,
+    "used": 0
+   },
+   "6": {
+    "max": 2,
+    "used": 0
+   },
+   "7": {
+    "max": 1,
+    "used": 0
+   },
+   "8": {
+    "max": 1,
+    "used": 0
+   }
+  },
+  "innateSpells": [
+   {
+    "spellId": "iYRDFxeVpJ5KIjmr",
+    "source": "Esoterica (Occult)",
+    "sourceType": "feat",
+    "tradition": "occult",
+    "keyAbility": "int",
+    "uses": 0,
+    "maxUses": 0
+   },
+   {
+    "spellId": "izcxFQFwf3woCnFs",
+    "source": "Esoterica (Divine)",
+    "sourceType": "feat",
+    "tradition": "divine",
+    "keyAbility": "int",
+    "uses": 0,
+    "maxUses": 0
+   }
+  ],
+  "itemGrantedSpells": [],
+  "archetypeBaseline": {
+   "tradition": "arcane",
+   "spellcastingType": "spontaneous",
+   "keyAbility": "cha",
+   "proficiency": "trained"
+  },
+  "archetypeCasting": "Wizard Archetype",
+  "archetypeEntries": [
+   {
+    "archetype": "Eldritch Archer",
+    "archetypeSlug": "eldritch-archer",
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "master",
+    "spellSlots": {
+     "1": {
+      "max": 1,
+      "used": 0
+     },
+     "2": {
+      "max": 1,
+      "used": 0
+     },
+     "3": {
+      "max": 1,
+      "used": 0
+     },
+     "4": {
+      "max": 1,
+      "used": 0
+     },
+     "5": {
+      "max": 1,
+      "used": 0
+     },
+     "6": {
+      "max": 1,
+      "used": 0
+     },
+     "7": {
+      "max": 1,
+      "used": 0
+     },
+     "8": {
+      "max": 1,
+      "used": 0
+     }
+    },
+    "knownSpells": [
+     "MPxbKoR54gkYkqLO",
+     "TTwOKGqmZeKSyNMH",
+     "3SJEBgXHolrSAFqD",
+     "mwPfoYfVGSMAaUec",
+     "A2JfEKe6BZcTG1S8",
+     "kOa055FIrO9Smnya",
+     "69L70wKfGDY66Mk9",
+     "vPWMEyVTreMOoFnm"
+    ],
+    "cantrips": 1,
+    "spellRanks": {
+     "3SJEBgXHolrSAFqD": 2
+    }
+   }
+  ]
+ },
+ "archetypeDedications": {
+  "pathfinder agent": {
+   "dedicationLevel": 2,
+   "featsCount": 3
+  },
+  "eldritch archer": {
+   "dedicationLevel": 6,
+   "featsCount": 5
+  },
+  "scrollmaster": {
+   "dedicationLevel": 6,
+   "featsCount": 3
+  },
+  "wizard": {
+   "dedicationLevel": 9,
+   "featsCount": 5
+  }
+ },
+ "backgroundLoreChoice": "One Terrain Lore",
+ "manualSkillTraining": [
+  "arcana",
+  "acrobatics",
+  "athletics",
+  "crafting",
+  "diplomacy",
+  "medicine",
+  "nature",
+  "religion",
+  "stealth",
+  "thievery"
+ ],
+ "chosenLanguages": [
+  "Aklo",
+  "Draconic",
+  "Dwarven",
+  "Elven",
+  "Fey",
+  "Iruxi",
+  "Jotun"
+ ],
+ "spellcastingFromFeats": [
+  "Eldritch Archer Dedication",
+  "Wizard Dedication",
+  "Expert Eldritch Archer Spellcasting",
+  "Expert Wizard Spellcasting",
+  "Master Eldritch Archer Spellcasting",
+  "Master Wizard Spellcasting"
+ ]
+}

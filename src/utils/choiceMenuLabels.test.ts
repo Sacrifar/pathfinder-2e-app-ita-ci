@@ -1,0 +1,103 @@
+/** Testi esatti dei menu delle scelte in italiano: ciò che la guardia choiceMenusItalian (che vede solo «diverso dall'inglese») non controlla. */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { getFeats } from '../data/pf2e-loader';
+import { classes } from '../data';
+import { loadContentTranslations } from '../data/i18n';
+import { getContentNameItBySlug } from '../data/translations';
+import { getSpecializationsForClass } from '../data/classSpecializations';
+import { getBattleForms } from '../data/battleForms';
+import { it as itDict } from '../i18n/it';
+import { en as enDict } from '../i18n/en';
+import { createEmptyCharacter } from '../types';
+import type { Character } from '../types';
+import { getFeatPlanChoices } from './featPlanChoices';
+import { getFeaturePlanChoices } from './featurePlanChoices';
+import { localizeChoiceValue } from './choiceLabel';
+import { getBattleFormChoiceOptionLabel } from './battleFormTab';
+import { namedOptionLabel } from './namedOptionLabel';
+import { spellQuestionIt } from './spellQuestionIt';
+
+type Lang = 'en' | 'it';
+const tOf = (language: Lang) => { const d = (language === 'it' ? itDict : enDict) as Record<string, string>; return (k: string) => d[k] ?? k; };
+const labelsFor = (language: Lang) => ({ language, t: tOf(language), getName: (e: { name: string; nameIt?: string }) => (language === 'it' ? e.nameIt || e.name : e.name) });
+
+beforeAll(async () => { await loadContentTranslations(); });
+
+function slotsOf(featName: string, language: Lang) {
+    const feat = getFeats().find(f => f.name === featName)!;
+    const classId = classes.find(c => c.name === 'Fighter')!.id;
+    const character = { ...createEmptyCharacter(), level: 20, classId, feats: [{ featId: feat.id, level: Math.max(1, feat.level), source: 'class', slotType: 'class', choices: [] }] } as Character;
+    return getFeatPlanChoices(character, labelsFor(language));
+}
+const labelsOf = (featName: string, language: Lang, slot: number) => slotsOf(featName, language)[slot].options.map(o => o.label);
+
+describe('nomi di armi, stirpi e retaggi', () => {
+    it('nome italiano dei dati e categoria con le parole della scheda', () => {
+        const option = { label: 'Air Repeater (simple)', value: 'Air Repeater', nameKind: 'equipment' as const };
+        expect(namedOptionLabel(option, 'it', tOf('it'))).toBe('Ripetitore ad Aria (semplice)');
+        expect(namedOptionLabel(option, 'en', tOf('en'))).toBe('Air Repeater (simple)');
+        expect(namedOptionLabel({ label: 'Awakened Animal', value: 'x', nameKind: 'ancestry' }, 'it', tOf('it'))).toBe('Animale Risvegliato');
+    });
+
+    it('il menu di Armi non Convenzionali è in italiano e in ordine alfabetico italiano', () => {
+        const labels = labelsOf('Unconventional Weaponry', 'it', 0);
+        expect(labels).toContain('Ripetitore ad Aria (semplice)');
+        expect(labels.filter(l => /\((simple|martial|advanced)\)$/.test(l))).toEqual([]);
+        expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
+    });
+});
+
+describe('domande sugli incantesimi', () => {
+    it.each([
+        ['1st-rank divine spell', 'Incantesimo divino di 1° rango'],
+        ['Choose 2nd-rank or lower arcane innate spell', 'Scegli un incantesimo arcano innato di 2° rango o inferiore'],
+        ['Choose 5th-rank or lower arcane innate spell (enhancement)', 'Scegli un incantesimo arcano innato di 5° rango o inferiore (potenziamento)'],
+        ['Choose 3rd-rank occult spell (enchantment/illusion)', 'Scegli un incantesimo occulto di 3° rango (ammaliamento o illusione)'],
+        ['Choose 1st-rank occult or divine spell', 'Scegli un incantesimo occulto o divino di 1° rango'],
+    ])('%s', (english, italian) => {
+        expect(spellQuestionIt(english)).toBe(italian);
+    });
+
+    it('arrivano nel menu del talento', () => {
+        expect(slotsOf('Minor Deific Power', 'it').map(s => s.prompt)).toEqual(['Trucchetto divino', 'Incantesimo divino di 1° rango']);
+        expect(slotsOf('Core Attunement', 'it')[1].prompt).toBe('Scegli un incantesimo arcano innato di 2° rango o inferiore');
+    });
+
+    it('Sputo di Drago non offre il trucchetto di prima del Remaster, che non concede nulla', () => {
+        expect(labelsOf('Dragon Spit', 'it', 0)).toEqual(['Spruzzo Acido', 'Arco Elettrico', 'Accensione', 'Raggio di Gelo']);
+    });
+
+    it('se era già scelto, la domanda torna aperta', () => {
+        const feat = getFeats().find(f => f.name === 'Dragon Spit')!;
+        const saved = (choice: string) => getFeatPlanChoices({ ...createEmptyCharacter(), level: 5,
+            feats: [{ featId: feat.id, level: 1, source: 'ancestry', slotType: 'ancestry', choices: [choice] }] } as Character, labelsFor('it'))[0].value;
+        expect(saved('produce-flame')).toBe('');
+        expect(saved('ignition')).toBe('ignition');
+    });
+});
+
+describe('oggetti, forme di battaglia, geni', () => {
+    it('i valori che sono slug di oggetti portano il nome italiano, apostrofo compreso', () => {
+        expect(getContentNameItBySlug('equipment', 'knaves-standard')).toBe('Stendardo del Furfante');
+        expect(localizeChoiceValue('arcane-standard-greater', 'it', tOf('it'))).toBe('Stendardo Arcano (Superiore)');
+    });
+
+    it('Forma di Melma', () => {
+        const form = getBattleForms().find(f => f.name === 'Ooze Form')!;
+        expect(form.choices[0].options.map(o => getBattleFormChoiceOptionLabel(o.key, o.label, 'it', tOf('it'))))
+            .toEqual(['Budino Nero', 'Cubo Gelatinoso', 'Melma Grigia', 'Gelatina Ocra']);
+    });
+
+    it('Forma di Verme: il nome del talento e delle creature', () => {
+        const form = getBattleForms().find(f => f.name === 'Worm Form')!;
+        expect(form.choices.flatMap(c => c.options.map(o => getBattleFormChoiceOptionLabel(o.key, o.label, 'it', tOf('it'))))).toContain('Verme Purpureo');
+    });
+
+    it('i geni sono scritti come nomi', () => {
+        const classId = classes.find(c => c.name === 'Sorcerer')!.id;
+        const genie = getSpecializationsForClass(classId).flatMap(type => type.options).find(o => /Genie/.test(o.name))!;
+        const character = { ...createEmptyCharacter(), level: 20, classId, classSpecializationId: genie.id } as Character;
+        const options = getFeaturePlanChoices(character, labelsFor('it')).flatMap(s => s.options.map(o => o.label));
+        expect(options).toEqual(expect.arrayContaining(['Janni', 'Jaathoom', 'Ifrit', 'Faydhaan', 'Jabali']));
+    });
+});

@@ -1,0 +1,22 @@
+{
+ "Deeper Dabbler": {
+  "status": "A",
+  "priority": "L",
+  "note": "ActiveEffectLike talismanDabbler.maxSlot letto da craftingSlots"
+ },
+ "Quick Fix": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Talisman Dabbler Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "CraftingAbility letta da craftingSlots; nessuna UI di creazione dedicata verificata"
+ },
+ "Talismanic Sage": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
