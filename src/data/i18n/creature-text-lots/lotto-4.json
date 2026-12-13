@@ -1,0 +1,4 @@
+{
+  "_nota": "Lotto 4 dei testi delle creature (docs/report/lotti-testi-creature.md). «chiusi»: i sotto-lotti finiti («a», «b», «c»); un sotto-lotto chiuso deve avere 0 testi e 0 descrizioni in inglese (guardia creatureTextLots.test.ts). Lo scrive solo chi lavora su questo lotto.",
+  "chiusi": ["a", "b", "c"]
+}

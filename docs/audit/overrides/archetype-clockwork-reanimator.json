@@ -1,0 +1,52 @@
+{
+ "Advanced Reanimated Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Clockwork Reanimator Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessuna regola ne riferimento: compagno costrutto reanimato assente; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Hijack Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Improved Hijack Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incredible Reanimated Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "It's Alive!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Paragon Reanimated Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Self Destruct": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (riferimento deitiesData casuale)"
+ },
+ "Unwind Death": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Zombie Horde": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (riferimento necromancerData casuale)"
+ }
+}
