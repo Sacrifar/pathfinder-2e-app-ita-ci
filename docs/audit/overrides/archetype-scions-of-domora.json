@@ -1,0 +1,42 @@
+{
+ "Guardian's Embrace": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Guided Skill": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Invigorating Breath": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scion of Domora Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessun codice per la guida spirituale"
+ },
+ "Spirit Guide Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spiritual Aid": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Spiritual Flurry": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Spiritual Strike": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ }
+}
