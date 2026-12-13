@@ -1,0 +1,153 @@
+{
+ "which": "r2b",
+ "steps": [
+  {
+   "k": "r2b-nascondi-reach",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  },
+  {
+   "k": "r2b-nascondi-click",
+   "v": {
+    "t0": {
+     "len": 3801,
+     "nasc": true,
+     "mostra": false
+    },
+    "t1": {
+     "len": 1360,
+     "nasc": false,
+     "mostra": true
+    }
+   }
+  },
+  {
+   "k": "r2b-riposo",
+   "v": {
+    "nm": "Tira Società",
+    "rect": {
+     "y": 828,
+     "bottom": 857
+    },
+    "inView": true,
+    "hit": false,
+    "at": "ASIDE.storage-error-notice storage-error-notic"
+   }
+  },
+  {
+   "k": "r2b-riposo",
+   "v": {
+    "nm": "Tira Furtività",
+    "rect": {
+     "y": 862,
+     "bottom": 891
+    },
+    "inView": true,
+    "hit": false,
+    "at": "ASIDE.storage-error-notice storage-error-notic"
+   }
+  },
+  {
+   "k": "r2b-riposo",
+   "v": {
+    "nm": "Tira Furto",
+    "rect": {
+     "y": 930,
+     "bottom": 959
+    },
+    "inView": false,
+    "hit": false,
+    "at": null
+   }
+  },
+  {
+   "k": "r2b-assente",
+   "v": "Tira Ladrocinio"
+  },
+  {
+   "k": "r2b-riposo",
+   "v": {
+    "nm": "Tira Sopravvivenza",
+    "rect": {
+     "y": 896,
+     "bottom": 925
+    },
+    "inView": false,
+    "hit": false,
+    "at": null
+   }
+  },
+  {
+   "k": "r2b-contenitore",
+   "v": {
+    "cls": "skills-list",
+    "sh": 540,
+    "ch": 461,
+    "st": 0
+   }
+  },
+  {
+   "k": "r2b-scroll",
+   "v": {
+    "list": 79,
+    "win": 0,
+    "docH": 900
+   }
+  },
+  {
+   "k": "r2b-dopo-scroll",
+   "v": {
+    "nm": "Tira Società",
+    "rect": {
+     "y": 749,
+     "bottom": 778
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2b-dopo-scroll",
+   "v": {
+    "nm": "Tira Furtività",
+    "rect": {
+     "y": 783,
+     "bottom": 812
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2b-dopo-scroll",
+   "v": {
+    "nm": "Tira Furto",
+    "rect": {
+     "y": 851,
+     "bottom": 880
+    },
+    "inView": true,
+    "hit": false,
+    "at": "BUTTON."
+   }
+  },
+  {
+   "k": "r2b-dopo-scroll",
+   "v": {
+    "nm": "Tira Sopravvivenza",
+    "rect": {
+     "y": 817,
+     "bottom": 846
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  }
+ ]
+}
