@@ -1,0 +1,212 @@
+/**
+ * Walks the curated skill grant of a feat/heritage (data/featSkillGrants.ts).
+ *
+ * One code path serves both sides: with no picks it lists the choices the player must make (`slots`, used by the
+ * feat browser), with picks it produces the rank changes to apply (`ops`, used by the recalculation). Because the
+ * same walk decides which "already trained" extra picks exist, the stored choices line up with the slots.
+ */
+
+import { skills } from '../data/skills';
+import { getActiveFeats } from './featSlotUsage';
+import type { ExtraPick, FeatSkillGrant, GrantRank } from '../data/featSkillGrants';
+import type { Character, SkillProficiency } from '../types';
+import { normalizeLoreName, ADDITIONAL_LORE_FEAT_IDS } from './ancestryBackgroundEffects';
+import { fixedGrantedLore } from './grantedLore';
+import { getArchetypeWaySkill } from './gunslingerArchetype';
+import { WITCH_PATRONS } from './witchPatron';
+import { getDedicationEidolonSkills } from './summonerDedication';
+
+export interface GrantPickSlot {
+    /** Position among the grant's picks (0-based) */
+    index: number;
+    kind: 'skill' | 'lore';
+    /** Listed options; undefined = any skill (kind 'skill') or a free-text Lore (kind 'lore') */
+    options?: string[];
+    /** Recorded for the eidolon, never applied to the character (Dual Studies) */
+    eidolon?: boolean;
+}
+
+export interface GrantOp {
+    skill: string;
+    /** Rank reached (0..4); the consumer never lowers an existing rank */
+    rank: number;
+}
+
+export interface WalkContext {
+    level: number;
+    /** Current rank of a skill / Lore (0 untrained .. 4 legendary) */
+    rankOf: (name: string) => number;
+    /** Skills and Lores the character is trained in */
+    trainedSkills: () => string[];
+    /** Stored values of the grant's picks, in slot order */
+    picks?: string[];
+    /** Resolves '@name' skills (Gunslinger way) */
+    resolveDynamic?: (name: string) => string | undefined;
+    /** Rank for steps flagged `granted`: ignores the Lore this very feat grants through an Additional Lore bonus feat */
+    baselineRankOf?: (name: string) => number;
+}
+
+export interface WalkResult {
+    slots: GrantPickSlot[];
+    ops: GrantOp[];
+    /** Ranks a step gives at a level above the context's one («expert at 7th level») */
+    later?: Array<GrantOp & { level: number }>;
+}
+
+const AFTER_RANK = { expert: 2, master: 3, legendary: 4 } as const;
+
+/** Display name of a skill or Lore from a stored value ('acrobatics', 'Acrobatics', 'warfare', 'Warfare Lore') */
+export function canonicalSkillName(value: string, kind: 'skill' | 'lore' = 'skill'): string {
+    const v = value.trim();
+    const lower = v.toLowerCase();
+    if (kind === 'skill' || /\blore$/i.test(v)) {
+        const def = skills.find(s => s.id !== 'lore' && (s.id === lower || s.name.toLowerCase() === lower));
+        if (def) return def.name;
+    }
+    if (kind === 'lore' || /\blore$/i.test(v)) return normalizeLoreName(v);
+    return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+function rankValue(rank: GrantRank, current: number): number {
+    if (rank === 'trained') return 1;
+    if (rank === 'expert') return 2;
+    if (rank === 'master') return 3;
+    if (rank === 'raise') return Math.min(current + 1, 3);
+    return current >= 1 ? 2 : 1; // upgrade: trained, or expert if already trained
+}
+
+export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkResult {
+    const slots: GrantPickSlot[] = [];
+    const ops: GrantOp[] = [];
+    const later: WalkResult['later'] = [];
+    const overrides = new Map<string, number>();
+    const key = (n: string) => n.toLowerCase();
+    const rank = (n: string) => overrides.get(key(n)) ?? ctx.rankOf(n);
+    let slotIndex = 0;
+
+    const apply = (name: string, target: number) => {
+        ops.push({ skill: name, rank: target });
+        overrides.set(key(name), Math.max(rank(name), target));
+    };
+    const afterRank = (skill: string, after: Array<[number, keyof typeof AFTER_RANK]> | undefined): number => {
+        let best = 0;
+        for (const [lvl, r] of after ?? []) {
+            if (ctx.level >= lvl) best = Math.max(best, AFTER_RANK[r]);
+            else later.push({ skill, level: lvl, rank: AFTER_RANK[r] });
+        }
+        return best;
+    };
+    const takePick = (kind: 'skill' | 'lore', options: string[] | undefined, eidolon?: boolean): string | undefined => {
+        // Counted outside `ctx.picks?.[…]`: without picks (the plan) the optional chain would not advance it, and every menu was `grantPick_0`
+        const index = slotIndex++;
+        slots.push({ index, kind, ...(options ? { options } : {}), ...(eidolon ? { eidolon } : {}) });
+        const raw = ctx.picks?.[index]?.trim();
+        return raw ? canonicalSkillName(raw, kind) : undefined;
+    };
+    const extraOptions = (e: ExtraPick): string[] | undefined => {
+        const listed = e.options === 'trained' ? ctx.trainedSkills() : e.options?.map(o => canonicalSkillName(o));
+        // A free skill pick ("another skill of your choice") lists every skill; either way a skill the pick would not raise
+        // (already at the rank it gives: trained for 'trained', expert for 'expert') is not offered
+        const all = listed ?? (e.kind === 'skill' ? skills.filter(s => s.id !== 'lore').map(s => s.name) : undefined);
+        return all?.filter(o => rankValue(e.rank, rank(o)) > rank(o));
+    };
+    const takeExtra = (e: ExtraPick, after?: Array<[number, keyof typeof AFTER_RANK]>) => {
+        const v = takePick(e.kind, extraOptions(e));
+        if (v) apply(v, Math.max(rankValue(e.rank, rank(v)), afterRank(v, after)));
+    };
+
+    for (const step of grant.steps) {
+        if (step.whenAll && step.extra) {
+            // "Already trained in all of these": judged before the feat's own upgrades
+            if (step.whenAll.skills.every(s => ctx.rankOf(canonicalSkillName(s)) >= step.whenAll!.atLeast)) takeExtra(step.extra);
+            continue;
+        }
+
+        if (step.skill) {
+            const name = step.skill.startsWith('@') ? ctx.resolveDynamic?.(step.skill) : canonicalSkillName(step.skill);
+            if (!name) continue;
+            const current = step.granted && ctx.baselineRankOf ? ctx.baselineRankOf(name) : rank(name);
+            if (step.already && current >= step.already.atLeast) takeExtra(step.already.pick);
+            const r = step.rank ?? 'trained';
+            apply(name, Math.max(rankValue(r, current), afterRank(name, step.after)));
+            continue;
+        }
+
+        if (step.pick) {
+            const pick = step.pick;
+            const listed = pick.options?.map(o => canonicalSkillName(o, pick.kind));
+            // The listed skills the step would still raise, judged before its picks: a slot beyond their number goes to the fallback
+            // (the plan walks without picks, so the earlier slots cannot tell the later ones)
+            const stillToRaise = pick.untrainedFirst && listed ? listed.filter(o => rankValue(step.rank ?? 'trained', rank(o)) > rank(o)) : [];
+            for (let i = 0; i < (pick.count ?? 1); i++) {
+                let options = listed;
+                let kind = pick.kind;
+                let stepRank: GrantRank = step.rank ?? 'trained';
+                let ranks = pick.optionRanks;
+                if (pick.untrainedFirst && listed) {
+                    // (untrained for 'trained', below expert for 'expert'), minus the ones the earlier picks have raised
+                    if (i < stillToRaise.length) options = stillToRaise.filter(o => rankValue(stepRank, rank(o)) > rank(o));
+                    else if (pick.ifAllTrained) {
+                        options = extraOptions(pick.ifAllTrained);
+                        kind = pick.ifAllTrained.kind;
+                        stepRank = pick.ifAllTrained.rank;
+                        ranks = undefined;
+                    }
+                }
+                const value = takePick(kind, options, pick.eidolon);
+                if (!value || pick.eidolon) continue;
+                const optionRank = ranks && Object.entries(ranks).find(([o]) => canonicalSkillName(o, pick.kind).toLowerCase() === value.toLowerCase())?.[1];
+                apply(value, Math.max(rankValue(optionRank ?? stepRank, rank(value)), afterRank(value, step.after)));
+            }
+        }
+    }
+    return { slots, ops, ...(later.length > 0 ? { later } : {}) };
+}
+
+const WITCH_DEDICATION_IDS = ['y0vdu6DGhKKElmE6', 'witch-dedication'];
+
+/** Skill of the tradition of the patron picked in Witch Dedication (Arcana / Nature / Occultism / Religion), if a patron was picked. */
+export function getWitchDedicationPatronSkill(character: Character): string | undefined {
+    const cf = getActiveFeats(character).find(f => WITCH_DEDICATION_IDS.includes(f.featId) && (f.level ?? 1) <= (character.level || 1));
+    const picked = cf?.choiceMap ? Object.values(cf.choiceMap) : cf?.choices ?? [];
+    for (const v of picked) {
+        const key = String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const patron = Object.values(WITCH_PATRONS).find(p => p.id === key || p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === key);
+        if (patron) return patron.skill.charAt(0).toUpperCase() + patron.skill.slice(1);
+    }
+    return undefined;
+}
+
+const RANKS: SkillProficiency['proficiency'][] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+
+/**
+ * Context over a skill list: ranks, trained skills, the Gunslinger way skill, and (for steps flagged `granted`)
+ * the Lores that bonus Additional Lore feats granted by `grantingFeatId` add, which do not count as "already trained".
+ */
+export function buildWalkContext(
+    character: Character,
+    skillList: SkillProficiency[],
+    picks?: string[],
+    grantingFeatId?: string
+): WalkContext {
+    const rankOf = (name: string) => RANKS.indexOf(skillList.find(s => s.name.toLowerCase() === name.toLowerCase())?.proficiency ?? 'untrained');
+    const grantedLores = new Set<string>();
+    if (grantingFeatId) {
+        for (const f of getActiveFeats(character)) {
+            if (f.grantedBy !== grantingFeatId || !ADDITIONAL_LORE_FEAT_IDS.includes(f.featId)) continue;
+            const lore = f.choices?.[0] || fixedGrantedLore(f.grantedBy);
+            if (lore) grantedLores.add(normalizeLoreName(lore).toLowerCase());
+        }
+    }
+    return {
+        level: character.level,
+        rankOf,
+        trainedSkills: () => skillList.filter(s => s.proficiency !== 'untrained').map(s => s.name),
+        picks,
+        resolveDynamic: name => (name === '@gunslingerWay' ? getArchetypeWaySkill(character)
+            : name === '@witchPatronSkill' ? getWitchDedicationPatronSkill(character)
+                : name.startsWith('@eidolonSkill') ? getDedicationEidolonSkills(character)[Number(name.slice('@eidolonSkill'.length))]
+                    : undefined),
+        baselineRankOf: name => (grantedLores.has(name.toLowerCase()) ? 0 : rankOf(name)),
+    };
+}
