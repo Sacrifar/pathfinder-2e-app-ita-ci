@@ -31,7 +31,7 @@ In libreria ci sono le 18 voci delle otto famiglie mancanti. La Preda Superiore 
 
 ## Da decidere
 
-- `conditionModifiers.ts`: con un altro senso preciso Accecato non dà -4 alla Percezione. Vale solo per l'Accecato messo a mano (quello concesso da un effetto non applica numeri, vedi sotto), quindi è una correzione oltre il compito: si può togliere senza toccare i mutageni.
+- `conditionModifiers.ts`: con un altro senso preciso Accecato non dà -4 alla Percezione (da Assordato l'ecolocalizzazione e l'udito non contano). Vale solo per l'Accecato messo a mano (quello concesso da un effetto non applica numeri, vedi sotto), quindi è una correzione oltre il compito: si può togliere senza toccare i mutageni.
 
 ## Proposte di nomi e testi italiani
 
@@ -47,7 +47,7 @@ I nomi dei mutageni sono quelli di `equipment.it.json`. Nuovi:
 
 ## Restano solo testo
 
-Visione a 360 gradi, il +4 di chi segue le tracce, le tre taglie del Peso Morto Maggiore, fiuto e percezione tellurica al doppio, il +2 di animali e bestie (riguarda i loro tiri), il Passo dopo la Schivata.
+Visione Totale, il +4 di chi segue le tracce, le tre taglie del Peso Morto Maggiore, fiuto e percezione tellurica al doppio, il +2 di animali e bestie (riguarda i loro tiri), il Passo dopo la Schivata.
 
 ## Comandi
 

@@ -224,6 +224,9 @@ describe('le ultime famiglie di mutageni in libreria', () => {
         const byHand = (c: Character) => recalculateCharacter({ ...c, conditions: [{ id: 'XgEqL1kFApUbl5Z2' }] } as Character);
         expect(perception(byHand(base))).toBe(perception(base) - 4);
         expect(perception(byHand(on))).toBe(perception(base));
+        // Deafened: echolocation is a hearing sense, so vision is again the only precise one
+        const deafened = recalculateCharacter({ ...on, conditions: [{ id: 'XgEqL1kFApUbl5Z2' }, { id: 'deafened' }] } as Character);
+        expect(perception(deafened)).toBe(perception(base) - 4);
         const flawless = drink(build(perfect()), 'Pallesthetic Mutagen');
         expect(conditions(flawless)).not.toContain('blinded');
     });

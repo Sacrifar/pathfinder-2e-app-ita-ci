@@ -250,12 +250,16 @@ export function getEffectiveConditions(character: { conditions?: { id: string; v
 
 const NON_VISUAL_SENSES = new Set(['echolocation', 'tremorsense', 'scent', 'lifesense', 'wavesense', 'thoughtsense', 'spiritsense', 'motion-sense', 'hearing']);
 
+/** Senses that work by sound: lost while Deafened */
+const HEARING_SENSES = new Set(['echolocation', 'hearing']);
+
 /**
  * Blinded: «if vision is your only precise sense, you take a -4 status penalty to Perception checks». With another precise sense
- * (the echolocation of the Pallesthetic Mutagen) the entry is marked and the calculator leaves the penalty out.
+ * (the echolocation of the Pallesthetic Mutagen, unless Deafened) the entry is marked and the calculator leaves the penalty out.
  */
 function withOtherPreciseSense<C extends { id: string }>(list: C[], character: Character): Array<C & { otherPreciseSense?: boolean }> {
-    if (!character.senseDetails?.some(s => s.acuity === 'precise' && !s.conditional && NON_VISUAL_SENSES.has(s.type))) return list;
+    const deafened = list.some(c => getConditionSlug(c.id) === 'deafened');
+    if (!character.senseDetails?.some(s => s.acuity === 'precise' && !s.conditional && NON_VISUAL_SENSES.has(s.type) && !(deafened && HEARING_SENSES.has(s.type)))) return list;
     return list.map(c => (getConditionSlug(c.id) === 'blinded' ? { ...c, otherPreciseSense: true } : c));
 }
 
