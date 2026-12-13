@@ -1,0 +1,639 @@
+/**
+ * Guardian Taunt System
+ *
+ * Guardians use the Taunt action to draw enemy aggression and protect allies.
+ * Key systems:
+ * - Taunt: Draw enemy focus, imposing -1 penalty (-2 with Bodyguard vs charge)
+ * - Bodyguard: Select one ally as your charge for increased taunt penalty
+ * - Group Taunt: Taunt up to 3 enemies at once
+ * - Guardian's Aegis: Shield bonuses and protective effects
+ * - Stances: Covering Stance, Hampering Stance
+ */
+
+import type { Character } from '../types/character';
+import { hasClassFeatureOf } from './classFeatureOf';
+import { getEffectiveFeats } from './featSlotUsage';
+import { hasFighterStance } from './fighterStanceSystem';
+import { getAlteredWornArmor } from './armorAlterations';
+
+// ============================================
+// TAUNT DATA TYPES
+// ============================================
+
+export interface TauntedEnemy {
+    targetId: string;  // ID or nickname of creature
+    targetName?: string;  // Display name
+    penalty: number;  // -1 normally, -2 with Bodyguard vs charge
+    startedAt: string;  // ISO timestamp
+}
+
+export interface GuardianTauntState {
+    activeTaunts: TauntedEnemy[];
+    maxTaunts: number;  // 1 default, 3 with Group Taunt
+    bodyguardChargeId?: string;  // Selected charge ally ID
+    bodyguardChargeName?: string;  // Charge ally name
+    shieldBonusActive: boolean;  // Guardian's Aegis active
+    shieldBonusValue: number;  // Shield bonus amount
+    activeStance?: string;  // Active stance ID
+    shieldSalvationUsed: boolean;  // Shield Salvation used today
+    armorBreakActive: boolean;  // Armor Break active
+}
+
+// ============================================
+// TRANSLATIONS
+// ============================================
+
+export const TAUNT_TRANSLATIONS = {
+    // Tab titles
+    taunt: {
+        en: 'Taunt',
+        it: 'Provocazione'
+    },
+    aegis: {
+        en: "Guardian's Aegis",
+        it: 'Egida del Guardiano'
+    },
+    feats: {
+        en: 'Feats',
+        it: 'Talenti'
+    },
+    overview: {
+        en: 'Overview',
+        it: 'Panoramica'
+    },
+
+    // Taunt system
+    activeTaunts: {
+        en: 'Active Taunts',
+        it: 'Provocazioni Attive'
+    },
+    noActiveTaunts: {
+        en: 'No active taunts',
+        it: 'Nessuna provocazione attiva'
+    },
+    maxTaunts: {
+        en: 'Max Taunts',
+        it: 'Max Provocazioni'
+    },
+    bodyguardCharge: {
+        en: "Bodyguard's Charge",
+        it: 'Protetto del Guardiacorpi'
+    },
+    noChargeSelected: {
+        en: 'No charge selected',
+        it: 'Nessun protetto selezionato'
+    },
+    selectCharge: {
+        en: 'Select Charge',
+        it: 'Seleziona Protetto'
+    },
+    changeCharge: {
+        en: 'Change Charge',
+        it: 'Cambia Protetto'
+    },
+    clearAllTaunts: {
+        en: 'Clear All Taunts',
+        it: 'Cancella Tutte le Provocazioni'
+    },
+
+    // Aegis system
+    guardianAegis: {
+        en: "Guardian's Aegis",
+        it: 'Egida del Guardiano'
+    },
+    shieldBonus: {
+        en: 'Shield Bonus',
+        it: 'Bonus Scudo'
+    },
+    activeStance: {
+        en: 'Active Stance',
+        it: 'Stanza Attiva'
+    },
+    noActiveStance: {
+        en: 'No active stance',
+        it: 'Nessuna stanza attiva'
+    },
+    coveringStance: {
+        en: 'Covering Stance',
+        it: 'Stanza Protettiva'
+    },
+    hamperingStance: {
+        en: 'Hampering Stance',
+        it: 'Stanza Intralcianti'
+    },
+
+    // Shield abilities
+    shieldSalvation: {
+        en: 'Shield Salvation',
+        it: 'Salvezza dello Scudo'
+    },
+    shieldSalvationUsed: {
+        en: 'Used today (resets at daily preparations)',
+        it: 'Usato oggi (si resetta ai preparativi giornalieri)'
+    },
+    shieldSalvationAvailable: {
+        en: 'Available',
+        it: 'Disponibile'
+    },
+    armorBreak: {
+        en: 'Armor Break',
+        it: 'Rottura dell\'Armatura'
+    },
+    armorBreakActive: {
+        en: 'Armor armor is broken (retain bulwark bonus -1)',
+        it: 'L\'armatura è Rotta (mantieni bonus baluardo -1)'
+    },
+
+    // Taunt details
+    targetName: {
+        en: 'Target',
+        it: 'Bersaglio'
+    },
+    penalty: {
+        en: 'Penalty',
+        it: 'Penalità'
+    },
+    duration: {
+        en: 'Duration',
+        it: 'Durata'
+    },
+    removeTaunt: {
+        en: 'Remove',
+        it: 'Rimuovi'
+    },
+    addTaunt: {
+        en: 'Add Taunt',
+        it: 'Aggiungi Provocazione'
+    },
+    tauntTarget: {
+        en: 'Taunt Target',
+        it: 'Provoca Bersaglio'
+    },
+
+    // Descriptions
+    tauntDescription: {
+        en: 'Taunt draws enemy focus, imposing penalties against your allies. With Bodyguard, the penalty increases to -2 against your charge.',
+        it: 'La Provocazione attira l\'attenzione dei nemici, imponendo penalità contro i tuoi alleati. Con Guardiacorpi, la penalità aumenta a -2 contro il tuo protetto.'
+    },
+    aegisDescription: {
+        en: 'Guardian\'s Aegis provides protective bonuses through shield and armor abilities.',
+        it: 'L\'Egida del Guardiano fornisce bonus protettivi attraverso abilità di scudo e armatura.'
+    },
+};
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+
+/**
+ * Check if character has the Bodyguard feat
+ */
+export function hasBodyguardFeat(character: Character): boolean {
+    return getEffectiveFeats(character).some(f =>
+        f.featId === 'bodyguard' ||
+        f.featId === 'hLchognQOno3KWr1'
+    );
+}
+
+/**
+ * Check if character has the Group Taunt feat
+ */
+export function hasGroupTauntFeat(character: Character): boolean {
+    return getEffectiveFeats(character).some(f =>
+        f.featId === 'group-taunt' ||
+        f.featId === 'i991vEx2T7y5L6Ke'
+    );
+}
+
+/**
+ * Get the maximum number of taunts allowed
+ */
+export function getMaxTaunts(character: Character): number {
+    if (hasGroupTauntFeat(character)) {
+        return 3;
+    }
+    return 1;
+}
+
+/**
+ * Penalty a taunted enemy takes: -1, or -2 against the Bodyguard charge (an ally, not the enemy).
+ * `againstCharge` tells whether the enemy is acting against the charge (attacking it or targeting it).
+ */
+export function getTauntPenalty(character: Character, targetId: string, againstCharge = false): number {
+    const taunted = character.guardianTaunt?.activeTaunts?.find(t => t.targetId === targetId);
+    if (!taunted) return 0;
+    if (againstCharge && character.guardianTaunt?.bodyguardChargeId && hasBodyguardFeat(character)) return -2;
+    return taunted.penalty;
+}
+
+/**
+ * Check if a specific creature is currently taunted
+ */
+export function isCreatureTaunted(character: Character, targetId: string): boolean {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState || !tauntState.activeTaunts) return false;
+
+    return tauntState.activeTaunts.some(t => t.targetId === targetId);
+}
+
+/**
+ * Add a new taunted enemy
+ */
+export function addTaunt(
+    character: Character,
+    targetId: string,
+    targetName?: string
+): Character {
+    const maxTaunts = getMaxTaunts(character);
+    const tauntState = character.guardianTaunt || {
+        activeTaunts: [],
+        maxTaunts: maxTaunts,
+        shieldBonusActive: false,
+        shieldBonusValue: 0,
+        shieldSalvationUsed: false,
+        armorBreakActive: false,
+    };
+
+    // Check if already at max
+    if (tauntState.activeTaunts && tauntState.activeTaunts.length >= maxTaunts) {
+        // Remove oldest taunt
+        tauntState.activeTaunts.shift();
+    }
+
+    // Check if already taunting this target
+    const existingIndex = tauntState.activeTaunts?.findIndex(t => t.targetId === targetId);
+    if (existingIndex !== undefined && existingIndex >= 0) {
+        // Update existing taunt timestamp
+        if (tauntState.activeTaunts) {
+            tauntState.activeTaunts[existingIndex].startedAt = new Date().toISOString();
+        }
+    } else {
+        // Add new taunt
+        if (!tauntState.activeTaunts) {
+            tauntState.activeTaunts = [];
+        }
+        tauntState.activeTaunts.push({
+            targetId,
+            targetName: targetName || targetId,
+            penalty: -1,
+            startedAt: new Date().toISOString(),
+        });
+    }
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            activeTaunts: [...(tauntState.activeTaunts || [])],
+        },
+    };
+}
+
+/**
+ * Remove a taunted enemy
+ */
+export function removeTaunt(character: Character, targetId: string): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState || !tauntState.activeTaunts) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            activeTaunts: tauntState.activeTaunts.filter(t => t.targetId !== targetId),
+        },
+    };
+}
+
+/**
+ * Clear all taunts
+ */
+export function clearAllTaunts(character: Character): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            activeTaunts: [],
+        },
+    };
+}
+
+/**
+ * Set the bodyguard charge
+ */
+export function setBodyguardCharge(
+    character: Character,
+    chargeId: string,
+    chargeName?: string
+): Character {
+    const tauntState = character.guardianTaunt || {
+        activeTaunts: [],
+        maxTaunts: getMaxTaunts(character),
+        shieldBonusActive: false,
+        shieldBonusValue: 0,
+        shieldSalvationUsed: false,
+        armorBreakActive: false,
+    };
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            bodyguardChargeId: chargeId,
+            bodyguardChargeName: chargeName || chargeId,
+        },
+    };
+}
+
+/**
+ * Remove the bodyguard charge
+ */
+export function removeBodyguardCharge(character: Character): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            bodyguardChargeId: undefined,
+            bodyguardChargeName: undefined,
+        },
+    };
+}
+
+/**
+ * Activate a stance
+ */
+export function activateStance(character: Character, stanceId: string): Character {
+    const tauntState = character.guardianTaunt || {
+        activeTaunts: [],
+        maxTaunts: getMaxTaunts(character),
+        shieldBonusActive: false,
+        shieldBonusValue: 0,
+        shieldSalvationUsed: false,
+        armorBreakActive: false,
+    };
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            activeStance: stanceId,
+        },
+    };
+}
+
+/**
+ * Deactivate current stance
+ */
+export function deactivateStance(character: Character): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            activeStance: undefined,
+        },
+    };
+}
+
+/**
+ * Check if character has Shield Salvation feat
+ */
+export function hasShieldSalvationFeat(character: Character): boolean {
+    return getEffectiveFeats(character).some(f =>
+        f.featId === 'shield-salvation' ||
+        f.featId === '4bB3N36DmqllGJNx'
+    );
+}
+
+/**
+ * Use Shield Salvation (mark as used for today)
+ */
+export function useShieldSalvation(character: Character): Character {
+    const tauntState = character.guardianTaunt || {
+        activeTaunts: [],
+        maxTaunts: getMaxTaunts(character),
+        shieldBonusActive: false,
+        shieldBonusValue: 0,
+        shieldSalvationUsed: false,
+        armorBreakActive: false,
+    };
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            shieldSalvationUsed: true,
+        },
+    };
+}
+
+/**
+ * Reset Shield Salvation (call during daily preparations)
+ */
+export function resetShieldSalvation(character: Character): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            shieldSalvationUsed: false,
+        },
+    };
+}
+
+/**
+ * Check if character has Armor Break active
+ */
+export function hasArmorBreakActive(character: Character): boolean {
+    const tauntState = character.guardianTaunt;
+    return tauntState?.armorBreakActive ?? false;
+}
+
+/**
+ * Activate Armor Break
+ */
+export function activateArmorBreak(character: Character): Character {
+    const tauntState = character.guardianTaunt || {
+        activeTaunts: [],
+        maxTaunts: getMaxTaunts(character),
+        shieldBonusActive: false,
+        shieldBonusValue: 0,
+        shieldSalvationUsed: false,
+        armorBreakActive: false,
+    };
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            armorBreakActive: true,
+        },
+    };
+}
+
+/**
+ * Deactivate Armor Break
+ */
+export function deactivateArmorBreak(character: Character): Character {
+    const tauntState = character.guardianTaunt;
+    if (!tauntState) return character;
+
+    return {
+        ...character,
+        guardianTaunt: {
+            ...tauntState,
+            armorBreakActive: false,
+        },
+    };
+}
+
+/**
+ * Get Guardian's Armor resistance value
+ */
+export function getGuardianArmorResistance(character: Character): number {
+    // Base: 1 + half level
+    const baseResistance = 1 + Math.floor(character.level / 2);
+
+    // Level 20 feat Unyielding Force increases to 6 + half level
+    const hasUnyieldingForce = getEffectiveFeats(character).some(f =>
+        f.featId === 'unyielding-force' ||
+        f.featId === 'kMB1fIU6SVbHUgXn'
+    );
+
+    if (hasUnyieldingForce) {
+        return 6 + Math.floor(character.level / 2);
+    }
+
+    return baseResistance;
+}
+
+/**
+ * Check if Guardian's Armor resistance applies (needs medium or heavy armor)
+ */
+export function guardianArmorApplies(character: Character): boolean {
+    // Check if wearing medium or heavy armor
+    if (!character.equippedArmor) return false;
+
+    const armorData = getAlteredWornArmor(character);
+    if (!armorData) return false;
+
+    return armorData.category === 'medium' || armorData.category === 'heavy';
+}
+
+/**
+ * Get covering stance details
+ */
+export function getCoveringStanceDetails() {
+    return {
+        id: 'covering-stance',
+        name: 'Covering Stance',
+        nameIt: 'Stanza Protettiva',
+        description: 'At the end of each of your turns while in this stance, choose one adjacent ally to gain lesser cover until the start of your next turn.',
+        descriptionIt: 'Alla fine di ognuno dei tuoi turni mentre sei in questa stanza, scegli un alleato adiacente per concedergli copertura minore fino all\'inizio del tuo prossimo turno.',
+        level: 2,
+        traits: ['stance', 'guardian'],
+    };
+}
+
+/**
+ * Get hampering stance details
+ */
+export function getHamperingStanceDetails() {
+    return {
+        id: 'hampering-stance',
+        name: 'Hampering Stance',
+        nameIt: 'Stanza Intralcianti',
+        description: 'While in this stance, squares in a 5-foot emanation are difficult terrain for your enemies.',
+        descriptionIt: 'Mentre sei in questa stanza, i quadrati in un\'emanazione di 1,5 m sono terreno difficile per i tuoi nemici.',
+        level: 2,
+        traits: ['stance', 'aura', 'guardian'],
+    };
+}
+
+/**
+ * Get active stance details
+ */
+export function getActiveStanceDetails(character: Character) {
+    const stanceId = character.guardianTaunt?.activeStance;
+    // A saved stance whose feat is not effective now is ignored, never cleared (QA 01-07)
+    if (!stanceId || !hasFighterStance(character, stanceId)) return null;
+
+    if (stanceId === 'covering-stance') {
+        return getCoveringStanceDetails();
+    }
+    if (stanceId === 'hampering-stance') {
+        return getHamperingStanceDetails();
+    }
+
+    return null;
+}
+
+/**
+ * Calculate armor resistance for display
+ */
+export function getArmorResistanceDisplay(character: Character): {
+    applies: boolean;
+    value: number;
+    label: string;
+    labelIt: string;
+} {
+    const applies = guardianArmorApplies(character);
+    const value = getGuardianArmorResistance(character);
+
+    return {
+        applies,
+        value,
+        label: applies
+            ? `Resistance ${value} to physical damage`
+            : 'Requires medium or heavy armor',
+        labelIt: applies
+            ? `Resistenza ${value} ai danni fisici`
+            : 'Richiede armatura media o pesante',
+    };
+}
+
+/**
+ * Check if character is a Guardian
+ */
+export function isGuardian(character: Character): boolean {
+    // Dual Class: the Guardian may be the second class
+    return hasClassFeatureOf(character, 'Guardian');
+}
+
+/**
+ * Initialize Guardian state for a new Guardian character
+ */
+export function initializeGuardianState(character: Character): Character {
+    if (!isGuardian(character)) {
+        return character;
+    }
+
+    if (!character.guardianTaunt) {
+        return {
+            ...character,
+            guardianTaunt: {
+                activeTaunts: [],
+                maxTaunts: 1,
+                bodyguardChargeId: undefined,
+                bodyguardChargeName: undefined,
+                shieldBonusActive: false,
+                shieldBonusValue: 0,
+                activeStance: undefined,
+                shieldSalvationUsed: false,
+                armorBreakActive: false,
+            },
+        };
+    }
+
+    return character;
+}
