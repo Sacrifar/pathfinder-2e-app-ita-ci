@@ -1,0 +1,713 @@
+{
+  "deity-thremyr": {
+    "title": "Il Primo Jarl",
+    "areasOfConcern": "ghiaccio, sale, tributo",
+    "edicts": "prendere ogni oggetto di valore in cui ci si imbatte, difendere ferocemente il proprio tesoro, non tirarsi mai indietro da uno scontro",
+    "anathema": "mostrare favoritismi verso chiunque sia sotto il proprio comando, cedere uno qualsiasi dei propri tesori, sottoporsi alla Prova della Pietra Stellare",
+    "symbol": "gemma blu congelata",
+    "sacredAnimal": "rinoceronte lanoso",
+    "sacredColors": "blu ghiaccio, bianco"
+  },
+  "deity-thuskchoon": {
+    "title": "Divoratutto",
+    "areasOfConcern": "fame accecante, consumo insensato, segreti svelati",
+    "edicts": "divorare tutto ciò che si ha a disposizione, scoprire conoscenze nascoste con ogni mezzo, godere dei propri desideri",
+    "anathema": "digiunare di propria volontà, tenere le informazioni per sé, lasciar marcire il cibo",
+    "symbol": "runa triangolare con denti",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "verde"
+  },
+  "deity-titivilus": {
+    "title": "Lo Scrivano",
+    "areasOfConcern": "menzogne, propaganda, retorica, verità",
+    "edicts": "citare le persone a sé stesse, registrare i tempi in cui si vive, distorcere la verità per i propri scopi",
+    "anathema": "lasciare una diceria incontestata, distruggere documenti, fidarsi della sola memoria",
+    "symbol": "mano di diavolo che scrive",
+    "sacredAnimal": "vipera",
+    "sacredColors": "nero, bianco"
+  },
+  "deity-tjasse": {
+    "title": "Signore degli Artigli",
+    "areasOfConcern": "uccelli giganti, vette montane, orgoglio",
+    "edicts": "cacciare uccelli solo per cibo, opporsi con decisione a chi non ha a cuore il proprio bene, proteggere i propri figli a ogni costo",
+    "anathema": "far del male agli uccelli per sport o per negligenza, inchinarsi al proprio oppressore, mostrare pietà a chi ha fatto un torto a un proprio figlio",
+    "symbol": "montagna stretta tra gli artigli",
+    "sacredAnimal": "roc",
+    "sacredColors": "grigio, rosso"
+  },
+  "deity-tlehar": {
+    "title": "Il Sole Nascente",
+    "areasOfConcern": "ferro, amore, rinascita",
+    "edicts": "donarsi completamente a ogni impresa, mantenere sempre la speranza che domani sarà un giorno migliore, custodire ogni dono ricevuto da chi è importante per sé",
+    "anathema": "perdere la motivazione a causa dei rimpianti, diffondere disperazione, trattare male una persona cara",
+    "symbol": "semicerchio di raggi di sole",
+    "sacredAnimal": "leone",
+    "sacredColors": "grigio, oro"
+  },
+  "deity-tolte-coatl": {
+    "title": "L'Artefice della Conoscenza",
+    "areasOfConcern": "conoscenza, ricordi, migrazione",
+    "edicts": "incoraggiare gli altri a unirsi ai propri viaggi, offrirsi di insegnare a chi è sinceramente desideroso di imparare, chiedere agli altri di condividere le proprie storie",
+    "anathema": "alterare il ricordo di un'altra persona, negare a chi desidera sinceramente viaggiare con sé e non farebbe del male la possibilità di farlo",
+    "symbol": "ala da cui piovono stelle",
+    "sacredAnimal": "falena",
+    "sacredColors": "verde, blu"
+  },
+  "deity-torag": {
+    "title": "Padre della Creazione",
+    "areasOfConcern": "forgia, protezione, strategia",
+    "edicts": "essere onorevoli e schietti, mantenere la parola data, rispettare la forgia, servire il proprio popolo",
+    "anathema": "mentire o imbrogliare qualcuno, creare intenzionalmente opere scadenti, continuare a mostrare pietà ai nemici del proprio popolo quando questi dimostrano di non meritarla",
+    "symbol": "martello di ferro",
+    "sacredAnimal": "tasso",
+    "sacredColors": "oro, grigio"
+  },
+  "deity-touch-of-the-sun": {
+    "areasOfConcern": "compassione, rinascita e sole",
+    "edicts": "aiutare gli altri con cambiamenti che possono migliorare la loro vita, badare a coloro che gli altri dimenticano o escludono, offrire seconde possibilità, difendere gli altri quando non possono difendersi da soli",
+    "anathema": "sfidare il sole, ignorare le suppliche altrui quando si è in grado di aiutare, rifiutarsi di dare a qualcuno la possibilità di esporre la propria verità"
+  },
+  "deity-treasures-of-the-eternal-delve": {
+    "areasOfConcern": "scavo di tane, gemme, suolo, stabilità, pietre",
+    "edicts": "apprezzare la bellezza di tutte le pietre, estrarre minerali in sicurezza, camminare a piedi nudi sul suolo o sulle pietre quando possibile",
+    "anathema": "provocare di proposito un crollo, frantumare una gemma preziosa",
+    "symbol": "masso che rotola"
+  },
+  "deity-treerazer": {
+    "title": "Signore del Tarn Devastato",
+    "areasOfConcern": "corruzione della natura, inquinamento, massacro degli elfi",
+    "edicts": "corrompere la vita vegetale con influssi malvagi o fungini, banchettare con carne marcia o funghi, uccidere gli elfi",
+    "anathema": "concedere pietà agli elfi, piantare alberi, incoraggiare la crescita naturale delle piante",
+    "symbol": "ascia conficcata in un ceppo d'albero sanguinante",
+    "sacredAnimal": "deinonico",
+    "sacredColors": "nero, verde"
+  },
+  "deity-trelmarixian": {
+    "title": "Il Principe Lisogenico",
+    "areasOfConcern": "carestia",
+    "edicts": "porre fine a ogni vita mortale tramite consunzione e inedia, consumare con violenza materia e anime",
+    "anathema": "uccidere o rimuovere un parassita o un tumore, coltivare cibo",
+    "symbol": "teschio di sciacallo ed eclissi",
+    "sacredAnimal": "cavallo, sciacallo",
+    "sacredColors": "nero"
+  },
+  "deity-tresmalvos": {
+    "title": "La Regina della Cisterna",
+    "areasOfConcern": "avidità divorante, fogne infette, pozzi neri, cacciatori di ratti",
+    "edicts": "inseguire la ricchezza materiale, opprimere i meno fortunati, pensare solo al momento presente",
+    "anathema": "fare un dono senza aspettarsi reciprocità, partecipare alla manutenzione delle infrastrutture urbane",
+    "symbol": "teschio di ratto con corona",
+    "sacredAnimal": "ratto",
+    "sacredColors": "nero, rosso"
+  },
+  "deity-trudd": {
+    "title": "Il Possente",
+    "areasOfConcern": "coraggio, difesa, forza",
+    "edicts": "offrire la propria forza per aiutare gli altri, proteggere chi è più debole di sé",
+    "anathema": "dedicarsi a meschine dimostrazioni di forza, usare la propria forza per approfittare degli altri",
+    "symbol": "martello da guerra davanti a uno scudo dorato",
+    "sacredAnimal": "orso",
+    "sacredColors": "marrone, grigio"
+  },
+  "deity-tsukiyo": {
+    "title": "Principe della Luna",
+    "areasOfConcern": "giada, luna, spiriti",
+    "edicts": "offrire aiuto e consiglio senza giudizio a chi cerca assistenza, aiutare i morti a trovare riposo, amplificare o dare voce a chi è senza potere e demonizzato",
+    "anathema": "fare del male a un altro per invidia, imporre aiuto a chi non lo vuole, infliggere effetti mentali dannosi agli altri come punizione, ferire consapevolmente gli innocenti, commettere omicidio",
+    "symbol": "mezzaluna di giada con fasi lunari dorate",
+    "sacredAnimal": "lepre",
+    "sacredColors": "giallo e verde"
+  },
+  "deity-turvu": {
+    "title": "Il Piano Mutevole",
+    "areasOfConcern": "morte dell'ego, divinità, filosofia",
+    "edicts": "viaggiare ed esplorare il mondo e gli altri piani, cercare di comprendere tutti i lati di un conflitto",
+    "anathema": "giudicare qualcosa puramente buono o malvagio senza prima cercarne il contesto, restare fermi nella ricerca di esplorazione o conoscenza",
+    "symbol": "un prisma dai molti lati che riflette molti colori",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "bianco"
+  },
+  "deity-uirch": {
+    "title": "Il Baluardo",
+    "areasOfConcern": "fortificazioni, comando, protezione",
+    "edicts": "proteggere i deboli e gli innocenti, mantenere la parola data, non gettare via inutilmente la propria vita",
+    "anathema": "lasciare che la tirannia resti incontrastata, anteporre la propria sicurezza a quella di chi ha bisogno di essere difeso, fare una promessa con l'intenzione di infrangerla",
+    "symbol": "sole fiammeggiante su uno scudo",
+    "sacredAnimal": "orso bruno",
+    "sacredColors": "verde, marrone"
+  },
+  "deity-ulon": {
+    "title": "La Ragnatela",
+    "areasOfConcern": "cospirazione, isolamento, manipolazione",
+    "edicts": "scoprire e svelare le verità nascoste, spingere gli altri a combattersi e a mettersi in discussione a vicenda, tenere i segreti ben stretti",
+    "anathema": "accettare ciecamente ciò che viene detto, condividere la Verità Totale, sostenere o promuovere una gerarchia ingiustificata",
+    "symbol": "pentagono nero in un cerchio viola",
+    "sacredAnimal": "ragno",
+    "sacredColors": "nero e viola"
+  },
+  "deity-umarik": {
+    "title": "Padre Tempesta",
+    "areasOfConcern": "tempeste",
+    "edicts": "dedicare tempo ad apprezzare le tempeste, sostenere la propria famiglia e gli amici stretti, cercare i luoghi dove è caduto un fulmine",
+    "anathema": "ripararsi dalla pioggia quando si è in salute, avvertire gli sciocchi delle tempeste in arrivo, cercare posizioni di potere politico",
+    "symbol": "nubi temporalesche argentate",
+    "sacredAnimal": "rospo",
+    "sacredColors": "grigio, argento"
+  },
+  "deity-upion-and-warrik": {
+    "title": "I Fratelli di Scudo",
+    "areasOfConcern": "portatori di scudo e promesse",
+    "edicts": "condividere storie che glorificano i propri compagni, proteggere le spalle dei propri amici, trovare gioia nelle circostanze cupe",
+    "anathema": "tradire un amante, fuggire da una battaglia prima che i compagni abbiano la possibilità di mettersi in salvo",
+    "symbol": "coppia di scudi circolari sovrapposti",
+    "sacredAnimal": "lupo",
+    "sacredColors": "marrone, arancione"
+  },
+  "deity-urazra": {
+    "title": "Spezzaossa",
+    "areasOfConcern": "battaglia, brutalità, forza",
+    "edicts": "combattere chiunque manchi di rispetto, stare in prima linea in battaglia, combattere fino alla morte",
+    "anathema": "fuggire da una battaglia, mostrare pietà al nemico, implorare pietà",
+    "symbol": "totem dell'orso",
+    "sacredAnimal": "grizzly",
+    "sacredColors": "marrone, rosso"
+  },
+  "deity-urban-prosperity": {
+    "areasOfConcern": "pace, prosperità delle città, protezione",
+    "edicts": "celebrare i benefici della vita urbana, trovare un terreno comune e stabilire armonia, proteggere la propria città da intrusioni o decadenza, accogliere tutti",
+    "anathema": "tradire la sicurezza della propria città, denigrare la vita urbana, fomentare animosità o contese, rifiutare ospitalità o aiuto, trasferirsi in campagna"
+  },
+  "deity-urgathoa": {
+    "title": "La Principessa Pallida",
+    "areasOfConcern": "malattia, gola, non morte",
+    "edicts": "diventare non morti dopo la morte, creare o proteggere i non morti, saziare i propri appetiti",
+    "anathema": "negare i propri appetiti, distruggere non morti che non hanno fatto del male, sacrificare la propria vita",
+    "symbol": "mosca decorata con un teschio",
+    "sacredAnimal": "mosca",
+    "sacredColors": "rosso, verde"
+  },
+  "deity-uskyeria": {
+    "title": "La Dormiente Santa",
+    "areasOfConcern": "caccia, insonni, prudenza, sonno",
+    "edicts": "preservare e proteggere le risorse naturali, rispettare gli animali che si uccidono e i loro spiriti, dormire quanto serve per avere la forza per la giornata",
+    "anathema": "uccidere animali per motivi diversi dall'autodifesa o dal sostentamento, cacciare eccessivamente nella propria terra, impedire agli altri di dormire quanto desiderano",
+    "symbol": "scimitarre incrociate",
+    "sacredAnimal": "orso",
+    "sacredColors": "marrone, rosso"
+  },
+  "deity-ussharassim": {
+    "title": "La Cicatrice Sprone",
+    "areasOfConcern": "fama, gloria, eredità",
+    "edicts": "proteggere cronisti e drammaturghi, fare ingressi e uscite di scena teatrali, spremere le proprie conoscenze per tutto ciò che valgono, avere l'ultima parola",
+    "anathema": "agire con modestia o anonimato, compiere grandi imprese senza testimoni, lasciare un affronto senza vendetta",
+    "symbol": "maschera a specchio",
+    "sacredAnimal": "cagnolino da salotto",
+    "sacredColors": "giallo dorato"
+  },
+  "deity-uvuko": {
+    "title": "L'Anello di Diamante",
+    "areasOfConcern": "metamorfosi, cicli, crescita, fertilità",
+    "edicts": "abbracciare il cambiamento e il futuro, dominare le avversità con flessibilità, favorire la libertà e il progresso degli altri",
+    "anathema": "lasciare che sé stessi e ciò che ci circonda ristagnino, schiacciare un uovo, usare un linguaggio vile o crudele",
+    "symbol": "serpente arrotolato ad anello",
+    "sacredAnimal": "rondone",
+    "sacredColors": "blu, bianco"
+  },
+  "deity-valani": {
+    "title": "Lo Scuotifuoco",
+    "areasOfConcern": "cambiamento, crescita, forze primordiali, isole vulcaniche",
+    "edicts": "incoraggiare il cambiamento in nome della rinascita, rispettare il potere degli elementi, concentrarsi sulla propria crescita personale",
+    "anathema": "rifiutare di accettare i cambiamenti in sé stessi o negli altri, reprimere la propria rabbia o la propria risata, usare le forze della natura per una distruzione gratuita",
+    "symbol": "vulcano con lava dorata",
+    "sacredAnimal": "dinosauro",
+    "sacredColors": "marrone, oro"
+  },
+  "deity-vale": {
+    "title": "La Corte degli Antenati",
+    "areasOfConcern": "conseguenze, superstizione, tradizione",
+    "edicts": "apprendere e condividere storie dei morti, registrare lingue e tradizioni culturali, proteggere la conoscenza",
+    "anathema": "lasciare che l'intenzione influenzi il proprio giudizio su un'azione, mancare di rispetto alle tradizioni di chi ci circonda",
+    "symbol": "tre cerchi divisi da una linea orizzontale",
+    "sacredAnimal": "farfalla",
+    "sacredColors": "oro, argento"
+  },
+  "deity-valmallos": {
+    "areasOfConcern": "cerimonie, magia e preparazione",
+    "edicts": "complicare le tecniche magiche, affinare i fondamenti arcani, insegnare agli apprendisti arcani a trattare la magia con responsabilità",
+    "anathema": "concedere la magia a chi non sa usarla responsabilmente, causare un disastro magico, ignorare la condotta magica scorretta"
+  },
+  "deity-vapula": {
+    "title": "Lo Scacchiere",
+    "areasOfConcern": "scoperta, tracotanza, studiosi",
+    "edicts": "chi trova tiene, parlare con gli altri nella loro lingua madre, porre più domande di quante risposte si diano",
+    "anathema": "lavorare per approssimazioni, rinegoziare, venire meno alla propria parola",
+    "symbol": "grifone rampante",
+    "sacredAnimal": "leone",
+    "sacredColors": "bianco, giallo"
+  },
+  "deity-varg": {
+    "title": "Il Guerriero di Ferro",
+    "areasOfConcern": "innovazione, ferro, tattica, tecnologia, guerra",
+    "edicts": "usare la tattica anziché affidarsi solo alla forza bruta o alla superiorità numerica, usare macchine d'assedio in combattimento quando possibile, cercare nuove tecnologie",
+    "anathema": "perseguire la tecnologia per scopi non bellici, usare macchinari e altre tecnologie avanzate fuori dal combattimento, tenere nascosti agli orchi armi avanzate o tattiche di battaglia",
+    "symbol": "torre fumante in rovina",
+    "sacredAnimal": "rinoceronte lanoso",
+    "sacredColors": "verde, grigio ferro"
+  },
+  "deity-vavaalrav": {
+    "title": "Il Teschio del Campanile",
+    "areasOfConcern": "gargoyle, terra sacra, riposo",
+    "edicts": "creare ed erigere lapidi, dare riposo ai corpi, proteggere cimiteri e terreni sacri da profanazioni e minacce soprannaturali",
+    "anathema": "trattare con irriverenza i luoghi di sepoltura, permettere ad altri di profanare i morti o derubare una tomba, creare non morti, profanare un cadavere",
+    "symbol": "linea verticale con una sbarra orizzontale vicino alla cima e un cerchio attorno all'intersezione",
+    "sacredAnimal": "segugio",
+    "sacredColors": "grigio"
+  },
+  "deity-velgaas": {
+    "title": "Menti nell'Oscurità",
+    "areasOfConcern": "manipolazione emotiva, vuoto, ignoranza",
+    "edicts": "essere dolci con le menzogne e crudeli con le verità, corrompere le buone intenzioni degli altri, padroneggiare l'arte della manipolazione",
+    "anathema": "essere evidenti nelle proprie menzogne, rivelare la verità senza trarne vantaggio",
+    "symbol": "gocce nere di veleno che colano da un orecchio",
+    "sacredAnimal": "serpente",
+    "sacredColors": "viola, rosso"
+  },
+  "deity-venkelvore": {
+    "title": "Gloriosissimo Mai Sazio",
+    "areasOfConcern": "bellezza, gola, sadismo",
+    "edicts": "ottenere bellezza attraverso dolore e fatica, tenere un pasto a portata di mano, tormentare ciò che si mangia",
+    "anathema": "rifiutare un dono di cibo, trascurare il proprio aspetto, lasciarsi morire di fame",
+    "symbol": "pezzo di cibo mezzo mangiato",
+    "sacredAnimal": "corvo",
+    "sacredColors": "grigio, verde"
+  },
+  "deity-verilorn": {
+    "title": "Custode di Quercia e Frassino",
+    "areasOfConcern": "coltivazione, silvicoltura, giardinaggio, sicurezza, legno",
+    "edicts": "piantare pazientemente i propri semi, pianificare una bellezza ordinata, vegliare sui propri germogli",
+    "anathema": "abbandonare il proprio posto, trascurare i propri raccolti, pervertire di proposito la natura",
+    "symbol": "seme in germinazione simmetrico",
+    "sacredAnimal": "riccio",
+    "sacredColors": "marrone, rosso"
+  },
+  "deity-vermilion-mother": {
+    "title": "La Radice Infinita",
+    "areasOfConcern": "fecondità, luoghi invasi dalla vegetazione, piante psicoattive",
+    "edicts": "concedersi sostanze derivate da piante psicoattive, uccidere senza pietà chiunque inquini, proteggere le piante in pericolo sopra ogni altra cosa",
+    "anathema": "alterare un pezzo di terra incontaminata, distruggere di proposito le piante",
+    "symbol": "fiore ornato di zanne insanguinate",
+    "sacredAnimal": "falena",
+    "sacredColors": "marrone, rosso"
+  },
+  "deity-vildeis": {
+    "title": "Il Martire Cardinale",
+    "areasOfConcern": "devozione, sacrificio, cicatrici",
+    "edicts": "sacrificarsi nel perseguire il bene, farsi campioni di cause nobili, farsi cicatrici sul corpo",
+    "anathema": "scherzare o ridere dell'ingiustizia, sacrificare altri al proprio posto, indulgere nel lusso",
+    "symbol": "pettorale d'oro cicatrizzato",
+    "sacredAnimal": "aquila",
+    "sacredColors": "rosso, bianco"
+  },
+  "deity-vineshvakhi": {
+    "title": "Il Dolore della Purezza",
+    "areasOfConcern": "guardiani, serrature, sacrificio, camere blindate",
+    "edicts": "proteggere persone, luoghi e tesori sacri; sacrificare i comuni agi e le gioie mortali per il bene di ciò che si custodisce",
+    "anathema": "abbandonare il proprio posto, mancare di proteggere ciò che si custodisce, subire volontariamente la corruzione piuttosto che la morte o un danno grave",
+    "symbol": "tridente con un lucchetto nella testa",
+    "sacredAnimal": "bufalo",
+    "sacredColors": "viola, oro"
+  },
+  "deity-vonymos": {
+    "title": "La Tempesta in Lutto",
+    "areasOfConcern": "catastrofi, ultime resistenze, suicidi",
+    "edicts": "aiutare i depressi, confortare chi è in lutto, vivere e agire secondo emozioni intense",
+    "anathema": "tentare di regolare le emozioni altrui, liquidare o deridere la sofferenza di una creatura, arrendersi senza combattere",
+    "symbol": "cerchio vuoto con tre linee che ne escono curvando in senso orario",
+    "sacredAnimal": "cigno",
+    "sacredColors": "nero"
+  },
+  "deity-vorasha": {
+    "title": "L'Ofidiana",
+    "areasOfConcern": "afflizioni incurabili, veleni, tossicità",
+    "edicts": "abbattere i nemici con inganno e sottigliezza, conservare la pazienza per gli obiettivi a lungo termine, venerare tutte le creature squamate",
+    "anathema": "coltivare o mantenere un giardino di piante non velenose, fare del male intenzionalmente a un serpente velenoso se non per autodifesa",
+    "symbol": "uroboro e testa di sciacallo",
+    "sacredAnimal": "vipera",
+    "sacredColors": "verde, giallo"
+  },
+  "deity-vudravati": {
+    "title": "La Madre Pacifica",
+    "areasOfConcern": "ospitalità, comunità, natura, risoluzioni diplomatiche",
+    "edicts": "essere generosi e clementi, mostrare rispetto per tutti gli esseri e per la natura, adoperarsi per costruire comunità pacifiche",
+    "anathema": "distruggere le coste naturali, seminare divisione con menzogne o dicerie, alimentare l'inimicizia tra rivali",
+    "symbol": "collana di perline",
+    "sacredAnimal": "pitone",
+    "sacredColors": "verde, blu, marrone"
+  },
+  "deity-vulot": {
+    "title": "Tutto o Niente",
+    "areasOfConcern": "travestimenti, menzogne, identità rubate",
+    "edicts": "rubare l'identità di un altro, non presentarsi mai due volte allo stesso modo, usare la reputazione altrui a proprio vantaggio",
+    "anathema": "mostrare il proprio volto senza maschera, rivelare una cospirazione al pubblico, consegnare un criminale alle autorità",
+    "symbol": "pugnale conficcato in una testa di legno",
+    "sacredAnimal": "falena",
+    "sacredColors": "nero, grigio"
+  },
+  "deity-wadjet": {
+    "title": "La Imperatrice Verde",
+    "areasOfConcern": "serpenti buoni, la Sfinge del Fiume, saggezza",
+    "edicts": "difendere la propria patria e il proprio popolo, assistere i parti, coltivare il papiro, proteggere le fonti di acqua pulita",
+    "anathema": "rifiutarsi di aiutare una creatura che sta annegando, fare del male a un legittimo sovrano",
+    "symbol": "Uraeus",
+    "sacredAnimal": "Uraeus",
+    "sacredColors": "blu, oro"
+  },
+  "deity-walkena": {
+    "title": "Il Dio-Re",
+    "areasOfConcern": "Mzali, nazionalismo, reverenza",
+    "edicts": "rispettare le leggi di Mzali, servire Walkena e obbedire alle sue istruzioni, opporsi allo sfruttamento dell'Espansione Mwangi",
+    "anathema": "frequentare o commerciare con popoli non mwangi, sfidare gli ordini di Walkena",
+    "symbol": "sole dal volto di leone che splende su Walkena",
+    "sacredAnimal": "leone",
+    "sacredColors": "rosso, oro"
+  },
+  "deity-wards-of-the-pharaoh": {
+    "areasOfConcern": "magia di abiurazione, protezione, miglioramento di sé",
+    "edicts": "usare la magia per difendere sé stessi e i propri alleati, mantenere le protezioni magiche, cercare una conoscenza magica più grande",
+    "anathema": "distruggere protezioni che stanno proteggendo attivamente degli innocenti, rifiutarsi di usare la propria magia per aiutare chi è in difficoltà e lo chiede"
+  },
+  "deity-waves-of-the-boundless-sea": {
+    "areasOfConcern": "creature acquatiche, correnti, nuoto, maree, acqua",
+    "edicts": "lasciare che le correnti della vita portino dove vogliono, viaggiare per i vasti mari, lavare via polvere e sporco con l'acqua di mare",
+    "anathema": "lasciare annegare una creatura quando si potrebbe salvarla, gettare detriti negli oceani",
+    "symbol": "onda che si infrange"
+  },
+  "deity-weight-of-the-world": {
+    "areasOfConcern": "conseguenze di tempeste e disastri naturali, meteorologi, schemi negli elementi naturali, rigenerazione",
+    "edicts": "meditare sul ciclo della natura, insegnare agli altri a prepararsi a tempeste e altri pericoli naturali, brandire gli elementi come armi",
+    "anathema": "distruggere la natura senza una necessità immediata, lasciarsi sfuggire l'occasione di osservare tempeste e altri fenomeni naturali",
+    "symbol": "globo coperto di nuvole vorticanti"
+  },
+  "deity-wheels-of-innovation": {
+    "areasOfConcern": "innovatori, ispirazione, perseveranza di fronte ai fallimenti e tecnologia",
+    "edicts": "ideare soluzioni ai problemi tramite l'uso creativo degli oggetti anziché con la magia o la forza bruta, incoraggiare l'armeggiare e la sperimentazione, rifiutarsi di abbandonare un progetto al primo segno di fallimento",
+    "anathema": "privare indebitamente gli altri delle loro innovazioni, soffocare l'immaginazione",
+    "symbol": "due ingranaggi incastrati"
+  },
+  "deity-whispering-way": {
+    "areasOfConcern": "non morte, condizione di lich, segreti",
+    "edicts": "cercare la perfezione della non morte, purificare il mondo dai vivi, padroneggiare i segreti magici della vita e della morte",
+    "anathema": "pronunciare i segreti della Via del Sussurro a voce più alta di un sussurro, mettere per iscritto le filosofie della Via del Sussurro, agire irrazionalmente per riguardo ai vivi"
+  },
+  "deity-winlas": {
+    "title": "L'Anziano della Divinità",
+    "areasOfConcern": "cerimonie, religiosità, servizio",
+    "edicts": "servire i capi delle cerimonie, forgiare armi e armature cerimoniali, guidare una congregazione",
+    "anathema": "deridere le cerimonie sacre, eseguire i rituali con sciatteria o pigrizia, distruggere oggetti cerimoniali",
+    "symbol": "incensiere e mazza",
+    "sacredAnimal": "garzetta",
+    "sacredColors": "verde, argento"
+  },
+  "deity-wulgren": {
+    "title": "Lo Spezzaossa",
+    "areasOfConcern": "distruzione dei non morti, armi da fuoco, invenzione",
+    "edicts": "creare con le proprie mani le armi che si intende impugnare, inventare modi efficienti per sconfiggere i nemici",
+    "anathema": "impugnare un'arma forgiata da un altro se non in circostanze estreme, cedere terreno a un nemico finché la vittoria è ancora possibile",
+    "symbol": "martello che colpisce un osso",
+    "sacredAnimal": "cinghiale",
+    "sacredColors": "grigio, bianco"
+  },
+  "deity-xhamen-dor": {
+    "title": "La Macchia Più Interna",
+    "areasOfConcern": "decomposizione, parassiti, trasformazione",
+    "edicts": "diffondere escrescenze fungine, infettare sottilmente gli altri con la conoscenza di Xhamen-Dor",
+    "anathema": "nessuno",
+    "symbol": "sfera di tentacoli",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "nero, verde scuro"
+  },
+  "deity-xiquiripat": {
+    "title": "La Crosta Volante",
+    "areasOfConcern": "sventramento, cadute fatali, massacri",
+    "edicts": "non mostrare mai pietà, inseguire i nemici fino alla loro fine o alla propria, insegnare a tutti a temerti",
+    "anathema": "accettare la resa di un nemico, mostrare codardia o debolezza",
+    "symbol": "sfera di metallo coperta di spuntoni insanguinati",
+    "sacredAnimal": "averla",
+    "sacredColors": "nero, viola"
+  },
+  "deity-xoveron": {
+    "title": "Principe Cornuto",
+    "areasOfConcern": "gargoyle, gola, rovine",
+    "edicts": "acquisire e consumare più risorse di quelle necessarie, abbracciare l'immobilità, assicurarsi che le rovine restino nel loro stato fatiscente",
+    "anathema": "permettere che una struttura venga ricostruita o mantenuta, praticare la moderazione nel consumo",
+    "symbol": "teschio di gargoyle a cinque corna",
+    "sacredAnimal": "cinghiale",
+    "sacredColors": "nero, marrone"
+  },
+  "deity-xsistaid": {
+    "title": "La Ferita Brulicante",
+    "areasOfConcern": "ferite purulente, larve, parassiti",
+    "edicts": "nutrirsi degli altri senza senso di colpa, privare gli altri della forza per rafforzare sé stessi, usare la propria debolezza come arma",
+    "anathema": "mancare di approfittare della gentilezza di qualcuno, prendere solo ciò che serve quando si potrebbe farla franca prendendo di più",
+    "symbol": "bocca piena di larve",
+    "sacredAnimal": "estro",
+    "sacredColors": "marrone, bianco"
+  },
+  "deity-yaezhing": {
+    "title": "Il Ministro del Sangue",
+    "areasOfConcern": "giustizia severa, omicidio, punizione",
+    "edicts": "commettere assassinii su commissione, colpire senza essere visti, eseguire la punizione dei criminali condannati",
+    "anathema": "mostrare pietà a un bersaglio, attribuirsi il merito dei propri assassinii, rifiutarsi di punire un criminale legalmente condannato, massacrare indiscriminatamente",
+    "symbol": "shuriken intrisa di sangue",
+    "sacredAnimal": "tigre",
+    "sacredColors": "nero, bianco"
+  },
+  "deity-yamasoth": {
+    "title": "La Piaga Polimorfa",
+    "areasOfConcern": "adattamento, regni maledetti, esperimenti ripugnanti",
+    "edicts": "abbracciare i propri aspetti peggiori, compiere esperimenti pericolosi su di sé e sugli altri, sussurrare segreti ripugnanti all'orecchio dei capi",
+    "anathema": "evitare nuove esperienze, cercare di allontanare una comunità da un destino mortale",
+    "symbol": "runa circolare con sei bracci a spirale attorno a tre occhi",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "rosso"
+  },
+  "deity-yamatsumi": {
+    "title": "Il Signore della Montagna",
+    "areasOfConcern": "montagne, vulcani, inverno",
+    "edicts": "sforzarsi di essere autosufficienti, rispettare la natura, mettersi alla prova contro gli elementi",
+    "anathema": "diventare dipendenti dalla civiltà, distruggere qualcosa senza creare o far crescere qualcosa al suo posto",
+    "symbol": "vulcano in eruzione con la cima innevata",
+    "sacredAnimal": "montone",
+    "sacredColors": "blu, bianco"
+  },
+  "deity-ydajisk": {
+    "title": "Madre delle Lingue",
+    "areasOfConcern": "evoluzione del linguaggio, parole perdute, gergo",
+    "edicts": "creare usando le parole, registrare le lingue e impedire che muoiano, aiutare il linguaggio a evolversi",
+    "anathema": "vietare o scoraggiare una lingua, spiegare a estranei una lingua segreta o un gergo, distruggere opere letterarie",
+    "symbol": "fauci spalancate tracciate in linee di poesia proteiforme",
+    "sacredAnimal": "maina",
+    "sacredColors": "azzurro, avorio"
+  },
+  "deity-ydersius": {
+    "title": "Signore del Veleno Avvolgente",
+    "areasOfConcern": "immortalità, veleno, uomini serpente",
+    "edicts": "cercare di riportare Ydersius in vita, appagare le proprie passioni, conquistare i nemici senza pietà, ottenere gloria per gli uomini serpente",
+    "anathema": "anteporre i bisogni degli altri a quelli degli uomini serpente, aiutare la progenie di Azlant",
+    "symbol": "teschio di serpente e uroboro",
+    "sacredAnimal": "serpente",
+    "sacredColors": "verde, rosso"
+  },
+  "deity-yelayne": {
+    "title": "La Tessitrice del Vento",
+    "areasOfConcern": "abbigliamento, artigiani, sicurezza, espressione di sé",
+    "edicts": "sviluppare uno stile personale, esprimersi attraverso l'artigianato, fornire il necessario e protezione a chi ne ha bisogno",
+    "anathema": "rubare il disegno di un altro artigiano, partecipare a un matrimonio combinato",
+    "symbol": "rocchetto di filo splendente",
+    "sacredAnimal": "tessitore",
+    "sacredColors": "blu, argento"
+  },
+  "deity-yhidothrus": {
+    "title": "Il Verme Devastatore",
+    "areasOfConcern": "età, entropia, tempo, vermi",
+    "edicts": "portare avanti la distruzione di tutte le cose, prolungare la propria vita con ogni mezzo necessario, seminare discordia tra le civiltà",
+    "anathema": "agire avventatamente senza un'attenta pianificazione, promuovere la creazione di un luogo, una cosa o un'idea",
+    "symbol": "clessidra piena di vermi",
+    "sacredAnimal": "verme",
+    "sacredColors": "nero, giallo pallido"
+  },
+  "deity-yig": {
+    "title": "Cicli, procreazione, serpenti",
+    "areasOfConcern": "cicli, procreazione, serpenti",
+    "edicts": "banchettare in autunno, eseguire rituali stagionali, proteggere la propria casa dagli intrusi",
+    "anathema": "nessuno",
+    "symbol": "serpente avvolto a spirale con un segno a mezzaluna sulla testa",
+    "sacredAnimal": "serpente",
+    "sacredColors": "verde, argento"
+  },
+  "deity-ylimancha": {
+    "title": "Ala del Porto",
+    "areasOfConcern": "acque costiere, pescatori, creature volanti",
+    "edicts": "insegnare la pesca sostenibile, nuotare in acqua salata, volare",
+    "anathema": "imprigionare gli uccelli o tarpare loro le ali, avvelenare le acque costiere, praticare la pesca eccessiva, aiutare Pazuzu o i suoi servitori",
+    "symbol": "gabbiano dorato",
+    "sacredAnimal": "gabbiano",
+    "sacredColors": "blu, oro"
+  },
+  "deity-yluma": {
+    "title": "La Pagina Vivente",
+    "areasOfConcern": "conoscenza, magia, accettazione di sé",
+    "edicts": "celebrare le proprie vittorie e sconfitte, abbracciare i propri punti di forza unici e i doni innati, alimentare la fiamma dell'accettazione e della conoscenza negli altri",
+    "anathema": "portare intenzionalmente fuori strada le persone dalla comprensione di sé, negare ripetutamente chi si è, trattare i propri doni come una maledizione",
+    "symbol": "una penna con la punta ad artiglio che scrive su una pallida scaglia di drago",
+    "sacredAnimal": "serpente non velenoso",
+    "sacredColors": "nero e giallo pallido"
+  },
+  "deity-ymeri": {
+    "title": "Regina dell'Inferno",
+    "areasOfConcern": "fuoco, calore, fumo",
+    "edicts": "essere appassionati e pronti di spirito, distruggere i nemici con il fuoco, ispirare i propri inferiori con zelo e strategia",
+    "anathema": "lasciarsi ristagnare o perdere la motivazione, spegnere incendi distruttivi",
+    "symbol": "quattro spade fiammeggianti",
+    "sacredAnimal": "megalania",
+    "sacredColors": "arancione, giallo"
+  },
+  "deity-yog-sothoth": {
+    "title": "Il Guardiano della Soglia",
+    "areasOfConcern": "porte, spazio, tempo",
+    "edicts": "raccogliere conoscenze sulle porte attraverso lo spazio e il tempo, maledire o far mutare i bambini non ancora nati",
+    "anathema": "nessuno",
+    "symbol": "spirale nera",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "nessuno"
+  },
+  "deity-yrmidar": {
+    "title": "Il Vecchio Orso",
+    "areasOfConcern": "cameratismo, la caccia, costruttori di navi",
+    "edicts": "aiutare il proprio vicino, mantenere come si deve le navi e le altre imbarcazioni che si possiedono, contribuire alla propria comunità",
+    "anathema": "essere troppo orgogliosi per offrire o chiedere aiuto, provocare intenzionalmente gli animali selvatici, scegliere sé stessi al posto della propria comunità",
+    "symbol": "luna piena con segni di artigli",
+    "sacredAnimal": "orso polare",
+    "sacredColors": "argento, bianco"
+  },
+  "deity-ytildos": {
+    "title": "La Zanna della Marea",
+    "areasOfConcern": "scogliere e relitti",
+    "edicts": "approfittare della sfortuna altrui per trarne profitto, sabotare con astuzia gli strumenti di navigazione, tendere trappole",
+    "anathema": "deturpare un ecosistema costiero, regalare una mappa del tesoro",
+    "symbol": "una nave naufragata su una scogliera",
+    "sacredAnimal": "paguro",
+    "sacredColors": "marrone, arancione"
+  },
+  "deity-yuelral": {
+    "title": "Il Saggio",
+    "areasOfConcern": "cristallo, gioiellieri, magia",
+    "edicts": "praticare l'erboristeria, usare e incantare gemme, incoraggiare e istruire maghi e gioiellieri, preservare la magia e la conoscenza elfiche",
+    "anathema": "tagliare una gemma per scopi estetici, profanare la natura, consentire l'uso irresponsabile della magia",
+    "symbol": "tre cristalli sovrapposti",
+    "sacredAnimal": "pantera",
+    "sacredColors": "blu, verde, rosso"
+  },
+  "deity-zarongel": {
+    "title": "Lo Spezzalatrati",
+    "areasOfConcern": "incendio doloso, caccia, rituale",
+    "edicts": "imparare il combattimento a cavallo, commettere incendi dolosi, cacciare e uccidere i cani",
+    "anathema": "fare amicizia con un cane o risparmiarlo",
+    "symbol": "zampa di cane mozzata",
+    "sacredAnimal": "cane dei goblin",
+    "sacredColors": "arancione, giallo"
+  },
+  "deity-zeaki": {
+    "title": "La Matrona delle Metamorfosi",
+    "areasOfConcern": "maree e trasformazione",
+    "edicts": "infliggere giustizia poetica a chi ci fa un torto, assistere le trasformazioni personali altrui, apprendere segreti esoterici che altri potrebbero apprezzare",
+    "anathema": "diventare compiacenti con il proprio io attuale, offrire aiuto a uno sconosciuto senza esigere un prezzo (anche se il costo non è evidente)",
+    "symbol": "mano aperta con ogni dito di una creatura diversa",
+    "sacredAnimal": "paguro",
+    "sacredColors": "marrone, arancione"
+  },
+  "deity-zelishkar": {
+    "title": "La Fiamma Amara",
+    "areasOfConcern": "incendio doloso, essere bruciati vivi, cremazione",
+    "edicts": "bruciare i resti dei nemici sconfitti e dei più stretti alleati, distruggere le conquiste dei sedicenti superiori, usare la fiamma come strumento e come arma",
+    "anathema": "accettare le motivazioni altrui senza metterle in dubbio, spegnere un incendio furioso",
+    "symbol": "picche incrociate su una pira",
+    "sacredAnimal": "tigre",
+    "sacredColors": "arancione, rosso"
+  },
+  "deity-zevgavizeb": {
+    "title": "Il Ghiottone nell'Oscurità",
+    "areasOfConcern": "caverne, rettili, xulgath",
+    "edicts": "massacrare i codardi, soggiogare i deboli",
+    "anathema": "privilegiare la furtività rispetto alle dimostrazioni di forza, mangiare carne cotta",
+    "symbol": "tentacolo contorto e artigliato",
+    "sacredAnimal": "dinosauro",
+    "sacredColors": "nero, verde"
+  },
+  "deity-zibik": {
+    "areasOfConcern": "decomposizione, nuovi inizi e funghi",
+    "edicts": "favorire i cicli naturali di decomposizione e ricrescita, sradicare le creature invasive, curare le malattie innaturali",
+    "anathema": "ignorare il maltrattamento dell'ambiente, ritardare la morte naturale, causare squilibrio in un ecosistema"
+  },
+  "deity-zipacna": {
+    "title": "La Montagna Sottostante",
+    "areasOfConcern": "evitare le responsabilità, terra che si sposta, violenza",
+    "edicts": "fare solo ciò che si deve, mangiare a sazietà, sopraffare chiunque ti sfidi",
+    "anathema": "servire gli altri, lasciare che la pigrizia crei più lavoro per sé, rifiutare un'indulgenza",
+    "symbol": "montagna stilizzata, metà della quale sta crollando",
+    "sacredAnimal": "cinghiale",
+    "sacredColors": "marrone, oro"
+  },
+  "deity-zjar-tovan": {
+    "title": "L'Anima di Lama",
+    "areasOfConcern": "armamenti, motivazione, espressione di sé",
+    "edicts": "aiutare chi non può vivere liberamente come sceglierebbe, non permettere che il proprio scopo sia guidato eccessivamente dalla volontà altrui, ispirare gli altri con le proprie convinzioni personali",
+    "anathema": "sminuire un alleato (o qualcuno che si rispetta) quando esprime le proprie convinzioni, servire una causa in cui non si crede davvero",
+    "symbol": "spada a metà lavorazione appoggiata a un'incudine",
+    "sacredAnimal": "nessuno",
+    "sacredColors": "blu, grigio, argento"
+  },
+  "deity-zogmugot": {
+    "title": "Signora dell'Ultimo Respiro",
+    "areasOfConcern": "annegamento, invenzione, autosufficienza",
+    "edicts": "solcare il mare, lavorare con fervore e senza aiuto, usare ciò che ci viene dato",
+    "anathema": "cercare inutilmente l'attenzione o la guida divina, mancare di rispetto all'acqua, seppellire un pezzo di vetro marino",
+    "symbol": "forziere drappeggiato di alghe",
+    "sacredAnimal": "granchio",
+    "sacredColors": "blu, marrone"
+  },
+  "deity-zohls": {
+    "title": "Verità",
+    "areasOfConcern": "determinazione, indagine, verità",
+    "edicts": "risolvere enigmi logici, indagare sui crimini, ideare nuove soluzioni a partire dalla ricerca",
+    "anathema": "giudicare senza prove, contaminare le prove, ostacolare la verità",
+    "symbol": "libro con pagina a scacchi",
+    "sacredAnimal": "scricciolo",
+    "sacredColors": "nero, bianco"
+  },
+  "deity-zon-kuthon": {
+    "title": "Il Signore della Mezzanotte",
+    "areasOfConcern": "oscurità, invidia, perdita, dolore",
+    "edicts": "portare dolore nel mondo, mutilare il proprio corpo",
+    "anathema": "creare fonti di luce permanenti o durature, offrire conforto a chi soffre",
+    "symbol": "teschio incatenato",
+    "sacredAnimal": "pipistrello",
+    "sacredColors": "grigio scuro, rosso"
+  },
+  "deity-zugero": {
+    "title": "Il Combattente dei Sogni",
+    "areasOfConcern": "imboscate, appostamenti, pigrizia",
+    "edicts": "combattere oggi per potersi riposare domani, lavorare con intelligenza anziché con fatica, fare il lavativo e farla franca",
+    "anathema": "lanciarsi sconsideratamente nel lavoro o nel combattimento",
+    "symbol": "coppa su un cuscino",
+    "sacredAnimal": "tasso",
+    "sacredColors": "marrone, nero"
+  },
+  "deity-zura": {
+    "title": "La Regina Vampira",
+    "areasOfConcern": "sangue, cannibalismo, vampiri",
+    "edicts": "bere sangue, cercare il vampirismo, infliggere danni da sanguinamento",
+    "anathema": "smascherare i vampiri, curare una ferita sanguinante senza prima berne il sangue",
+    "symbol": "runa cremisi di teschio con zanne",
+    "sacredAnimal": "pipistrello vampiro",
+    "sacredColors": "rosso"
+  },
+  "deity-zursvaater": {
+    "title": "Principe d'Acciaio",
+    "areasOfConcern": "conquista, lavorazione dei metalli, tattica",
+    "edicts": "conquistare i deboli, elaborare piani prima delle battaglie previste, portare ai combattimenti solo armi ben tenute",
+    "anathema": "lasciarsi andare a violente lotte intestine, sostenere che la propria forza venga da qualcuno che non sia Zursvaater, mancare di rispetto a un fabbro abile",
+    "symbol": "elmo con enormi zanne",
+    "sacredAnimal": "tigre dai denti a sciabola",
+    "sacredColors": "nero, arancione"
+  },
+  "deity-zyphus": {
+    "title": "Il Mietitore Tetro",
+    "areasOfConcern": "morte accidentale, cimiteri, dispetto, tragedia",
+    "edicts": "incoraggiare incidenti mortali tramite atti di sabotaggio o difetti di progettazione, cercare casi di tragedia e fomentare rancore nelle vittime sopravvissute, diffondere la convinzione che la vita sia inutile poiché finisce tutta nel dolore della morte",
+    "anathema": "progettare lo stesso incidente due volte di fila, aiutare consapevolmente un pharasmita, diffondere speranza o ottimismo (soprattutto di fronte a una tragedia)",
+    "symbol": "piccone fatto di ossa",
+    "sacredAnimal": "avvoltoio",
+    "sacredColors": "avorio, rosso"
+  }
+}

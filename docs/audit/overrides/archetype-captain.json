@@ -1,0 +1,57 @@
+{
+ "Coordinated Tactics": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exceptional Follower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Legendary Leader": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier con predicato (opzionale)"
+ },
+ "Captain Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Diplomazia/Intimidire a scelta (ChoiceSet+ActiveEffectLike); seguace/GrantItem non verificati; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Peerless Captain": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration/GrantItem non letti"
+ },
+ "Additional Follower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Experienced Follower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Leader of All": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cadre": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tactical Guidance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Veteran Follower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

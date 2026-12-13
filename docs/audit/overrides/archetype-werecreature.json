@@ -1,0 +1,147 @@
+{
+ "Animal Fleetness": {
+  "status": "D",
+  "priority": "L",
+  "note": "BaseSpeed con predicato (forma animale) non letta"
+ },
+ "Antler Rush": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bear Hug (Werecreature)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Beastkin Resilience": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasBeastkinResilience)"
+ },
+ "Cornered Animal": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier attacco con predicato (opzionale)"
+ },
+ "Death Roll": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier attacco con predicato (opzionale)"
+ },
+ "Dire Growth": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasDireGrowth)"
+ },
+ "Echolocation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessun codice"
+ },
+ "Fearful Symmetry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feeding Frenzy": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageDice su attacco di mascelle non letto"
+ },
+ "Feral Lunge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feral Mending": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feral Scramble": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feral Senses": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasFeralSenses)"
+ },
+ "Feral Toss": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Force of Nature": {
+  "status": "D",
+  "priority": "L",
+  "note": "FastHealing con predicato non letta"
+ },
+ "Pack Attack": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Plague Rat": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pouncing Transformation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rapid Hybridization": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasRapidHybridization)"
+ },
+ "Rushing Boar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scarred Hide": {
+  "status": "D",
+  "priority": "L",
+  "note": "Resistance con predicato (forma ibrida) non letta"
+ },
+ "Shared Tide": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Terrifying Transformation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Touch of Lunacy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Undying Beast": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasUndyingBeast)"
+ },
+ "Werecreature Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "tipo, forme, tratti e velocita' (werecreatureArchetype, WerecreatureArchetypeModal)"
+ },
+ "Wings of the Moon": {
+  "status": "A",
+  "priority": "M",
+  "note": "werecreatureArchetype (hasWingsOfTheMoon)"
+ },
+ "You Don't Smell Right": {
+  "status": "D",
+  "priority": "L",
+  "note": "Sense con predicato e FlatModifier Percezione non letti"
+ }
+}

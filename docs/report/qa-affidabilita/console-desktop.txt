@@ -1,0 +1,4 @@
+(Filtrato: tolte ~190 righe di warning dev "[proficiency] <classe>: ... reaches expert/master at level N" dei validatori, rumore noto del dev server.)
+[error] Failed to persist characters (storage full or unavailable) QuotaExceededError: x
+[warning] [.WebGL-0x60741b448c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x60741b448c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
