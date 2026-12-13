@@ -66,6 +66,11 @@ describe('Sacro ed Empio: Infiacchito 2 a chi ha la santificazione opposta', () 
         expect(enfeebled(c)).toHaveLength(1);
     });
 
+    it('un Guerriero con la Dedizione del Chierico di una divinità empia ha il tratto: Infiacchito 2', () => {
+        const cleric = { featId: getFeats().find(f => f.id === 'cleric-dedication')!.id, level: 2, slotType: 'class', source: 'class' };
+        expect(enfeebled(sheet('Fighter', 'unholy', [sword(['holy'])], { feats: [cleric] }))).toEqual([expect.objectContaining({ value: 2 })]);
+    });
+
     it('stessa santificazione, o un Guerriero devoto a una divinità empia (non ha il tratto): niente', () => {
         expect(enfeebled(sheet('Champion', 'holy', [sword(['holy'])]))).toEqual([]);
         expect(enfeebled(sheet('Fighter', 'unholy', [sword(['holy'])]))).toEqual([]);

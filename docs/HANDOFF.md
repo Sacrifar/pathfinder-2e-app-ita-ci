@@ -15,11 +15,11 @@ Progetto: **100%** delle fasi di [OBIETTIVI.md](OBIETTIVI.md). Regole Foundry no
 <!-- Tabella aggiornata a ogni passaggio (utente 2026-12-13): lo stato sopravvive alla compattazione. -->
 Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 giocatore; 5 personaggi «QA n264 …» da cancellare dopo il ricontrollo). Porte fisse: QA-PLAYBOOK.md.
 Giro: fix del QA n264 (96/98 OK), base 83dc09f3f. Poi: CI completa del ramo, QA di ricontrollo diviso, chiusura (giro completo, deploy, main, obsidian).
+Note per l'utente al deploy: #766 cambia l'ordine delle concessioni «se già» (schede reali possono chiedere un'altra abilità); nomi decisi da me in docs/report/revisione-765.md (D1) e nei report.
 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
-| Unite: #744-#760, #762, #764 (ultima 5366cc47d) | S T U V W | — | ok | verde | sì |
-| Dedizioni e santificazione | S `local_089a417d` | #761 | ricontrollo | — | — |
+| Unite: #744-#762, #764 (ultima d99b9da1a) | S T U V W | — | ok | verde | sì |
 | Menu 3 | T `local_1ebc15d4` | #765 | rilievi Gemini | — | — |
 | Tattiche al tavolo | U `local_e73f426e` | dopo #766 | — | — | — |
 | Seguiti scelte | V `local_2f20ea24` | #763 | aggiunte | — | — |

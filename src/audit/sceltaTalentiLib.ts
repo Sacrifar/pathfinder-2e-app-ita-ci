@@ -59,12 +59,12 @@ export const sheetWith = (feat: LoadedFeat): Character => baseSheet(human(), 20,
 /** Le caselle del piano delle scelte dei talenti (sulla scheda di prova c'è un talento solo: sono tutte sue o di ciò che concede) */
 export const talentBoxes = (character: Character) => getFeatPlanChoices(character, planLabels('it'));
 
-/** Prende la prima opzione di ogni casella vuota, anche di quelle che compaiono dopo una scelta */
+/** Prende la prima opzione nell'ordine dei dati (non quella mostrata per prima) di ogni casella vuota, anche di quelle che compaiono dopo una scelta */
 export function pickAll(character: Character): Character {
     let current = character;
     const tried = new Set<string>();
     for (let round = 0; round < 12; round++) {
-        const box = talentBoxes(current).find(b => !b.value && !b.optional && b.options.length > 0 && !tried.has(b.id));
+        const box = getFeatPlanChoices(current, { ...planLabels('it'), dataOrder: true }).find(b => !b.value && !b.optional && b.options.length > 0 && !tried.has(b.id));
         if (!box) break;
         tried.add(box.id);
         current = box.select(current, box.options[0].value);

@@ -13,13 +13,13 @@ import { getEffectById, getEffectLibrary } from '../data/effectLibrary';
 import { ALLY_BUFF_CATALOG, allyRulesEffectId, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { ALLY_EXTRA_RULE_KEYS, EFFECT_RULE_KEYS, createActiveEffect, normalizeEffectChoices } from './effectInstances';
 import { getClassChoiceFacts } from './classFeatureChoices';
-import { getActiveFeats } from './featSlotUsage';
 import { getEffectiveEdgeType } from './rangerFeatEffects';
 import { ruleEquipment } from './grantedItemsActive';
 import { getAbilityModifier } from './pf2e-math';
-import { isToggleOn } from './situationalToggles';
+import { getEffectiveToggles } from './situationalToggles';
 import { hasBlessing } from './championBlessingSystem';
 import { hasLingeringComposition } from './lingeringComposition';
+import { ownsAuraFeat } from './championAuraAllies';
 import { endPreviousCompositionCards, keepsPreviousCompositions } from './compositionLimit';
 import { getAlteredWornArmor } from './armorAlterations';
 import { getArmorProficiencyRank } from './armorItemProficiency';
@@ -323,11 +323,6 @@ function ownsHeritage(character: Character, grant: AllyHeritageGrant): boolean {
     return !!id && (id === grant.heritageSlug || id === grant.heritageRawId);
 }
 
-function ownsFeatAtLevel(character: Character, grant: AllyAuraGrant): boolean {
-    // Builder-mode: il talento resta in `character.feats` ma sopra il livello attuale non da' nulla
-    return getActiveFeats(character).some(f => (f.featId === grant.featSlug || f.featId === grant.featRawId) && f.level <= character.level);
-}
-
 /**
  * Offerte in uscita (il giocatore e' il concedente):
  * - aure (categoria «aura»): una per ogni aura del catalogo il cui talento e' posseduto al livello attuale, meno quelle
@@ -339,10 +334,11 @@ export function getAllyOffers(character: Character): PublishedOffer[] {
     const offers: PublishedOffer[] = [];
     const suspended = new Set(character.suspendedAuras ?? []);
     let junctionOptions: readonly string[] | undefined;
+    let toggles: Set<string> | undefined;
     for (const entry of ALLY_BUFF_CATALOG) {
         if (entry.category !== 'aura' || suspended.has(entry.key)) continue;
-        if (entry.requiresToggle && !isToggleOn(character, entry.requiresToggle)) continue;
-        if (entry.replacedByFeat && ownsFeatAtLevel(character, entry.replacedByFeat)) continue;
+        if (entry.requiresToggle && !(toggles ??= getEffectiveToggles(character)).has(entry.requiresToggle)) continue;
+        if (entry.replacedByFeat && ownsAuraFeat(character, entry.replacedByFeat)) continue;
         if (!meetsOfferRequirements(character, entry)) continue;
         if (entry.grantedByParagon) {
             // Anche da seconda classe (Dual Class): si legge la scheda come la vede il Taumaturgo
@@ -355,7 +351,7 @@ export function getAllyOffers(character: Character): PublishedOffer[] {
             if (!hasClassFeatureOf(character, entry.grantedByClass)) continue;
             offers.push({ key: entry.key, kind: 'aura' });
         } else if (entry.grantedBy) {
-            if (!ownsFeatAtLevel(character, entry.grantedBy)) continue;
+            if (!ownsAuraFeat(character, entry.grantedBy)) continue;
             const rank = featAuraRank(entry, character);
             if (rank === null) continue;
             // B729/B730: la scelta del concedente (tratto del giorno, santificazione) viaggia nell'offerta; senza scelta non c'e' nulla da offrire

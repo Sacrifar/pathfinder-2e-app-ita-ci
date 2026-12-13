@@ -38,6 +38,7 @@ CI, suite completa, audit, build e browser.
 ## Visto di passaggio
 
 - Seconda revisione (Gemini), corretta: il dizionario inglese non è più importato dai moduli dei menu (era rientrato nel chunk di avvio; `startupClosure.test.ts` era rosso e non l'avevo lanciata): le parole inglesi per l'ordine vengono da `englishOptionText.ts`. L'ordine di tutti i 3192 menu letti dalla guardia è identico a prima, tranne Faith Tattoo (Sacro, Empio, Nessuna: due nomi soli restano com'erano). «No Escape» e simili sono nomi come gli altri; `''`/`Label` non fanno cadere il menu; `englishNoted` legge la scelta della sua casella; tolti i due riferimenti inutili in `BattleFormTab`.
+- CI rossa (audit `backgroundHeritage`, `magical-experiment`, `Sense(darkvision)`): l'audit prendeva la prima voce **mostrata** in italiano («Pelle Resistente» invece di «Sensi Potenziati»). Ora la prende nell'ordine dei dati. Nell'app i predefiniti vengono già dai dati (menu controllati). Lo stesso in `sceltaTalentiLib.pickAll` (provava scelte diverse in 42 talenti su 315): i due audit leggono le caselle con `dataOrder`, senza il riordino di sola vista, e le scelte tornano identiche a prima (0 differenze).
 - Corretto dopo la revisione del coordinatore: il Principe dei Draghi non prende più il fuoco da un `produce-flame` salvato (test visto rosso in `dragonPrince.test.ts`); il soffio resta senza tipo finché non si sceglie di nuovo.
 
 ## Decisioni

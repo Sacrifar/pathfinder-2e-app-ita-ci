@@ -18,6 +18,13 @@ describe('ordine dei menu delle scelte', () => {
         expect(menu([['Holy', 'Sacro'], ['Unholy', 'Empio'], [none, 'Nessuna']])).toEqual(['Sacro', 'Empio', 'Nessuna']);
     });
 
+    it('con `dataOrder` le caselle restano nell\'ordine dei dati', () => {
+        const slot = { value: '', options: ['Zeta', 'Alpha', 'Beta'].map(value => ({ value, label: value })) } as unknown as PlanChoice;
+        const sorted = { value: '', options: [['a', 'Zaino'], ['b', 'Ascia'], ['c', 'Borsa']].map(([value, label]) => ({ value, label })) } as unknown as PlanChoice;
+        const { order } = recordEnglishNames({ language: 'it', t: key => key, getName: e => e.name, dataOrder: true });
+        expect(order([slot, sorted])).toEqual([slot, sorted]);
+    });
+
     it('un valore vuoto o «Label» non fa cadere il menu', () => {
         const { order } = recordEnglishNames({ language: 'it', t: key => key, getName: e => e.name });
         const slot = { value: '', options: ['', 'Label', 'Name'].map(value => ({ value, label: value })) } as unknown as PlanChoice;

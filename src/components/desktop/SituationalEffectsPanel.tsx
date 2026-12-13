@@ -9,6 +9,7 @@ import { skills as skillsData } from '../../data';
 import { formatSelectors } from '../../utils/selectorLabel';
 import { strikeTraitText } from '../../utils/traitLabel';
 import { situationalRowName, titleCase } from './situationalRowName';
+import { formatDistance } from '../../utils/formatDistance';
 import { FUNDAMENTAL_RUNES, PROPERTY_RUNES } from '../../data/weaponRunes';
 import { strikeRuneId } from '../../utils/strikePropertyRules';
 import { situationalTypeText } from '../../utils/situationalTypeText';
@@ -90,7 +91,10 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
     const { t, language } = useLanguage();
     const fmtAtoms = useRollAtomFormatter();
     const [open, setOpen] = useState(true);
-    const effects = useMemo(() => { const e = collectSituationalEffects(character); return { ...e, groups: groupsForPanel(e.groups), unresolved: e.unresolved.filter(u => !isDefenseDCOnlyEffect(u)) }; }, [character]);
+    // In a player session the sheet also gives to the allies (auras): some switches change something only there
+    const sessionRole = useSessionCharacterRole(character);
+    const inPlayerSession = sessionRole === 'self';
+    const effects = useMemo(() => { const e = collectSituationalEffects(character, { inPlayerSession }); return { ...e, groups: groupsForPanel(e.groups), unresolved: e.unresolved.filter(u => !isDefenseDCOnlyEffect(u)) }; }, [character, inPlayerSession]);
     const optional = useMemo(() => generalPanelModifiers(listOptionalRollModifiers(character)), [character]);
     const optionalIds = useMemo(() => new Set(optional.map(m => m.id)), [optional]);
     const armed = useSyncExternalStore(subscribeArmedModifiers, getArmedModifiers, getArmedModifiers);
@@ -101,14 +105,12 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
 
     // Buff degli alleati: ritiro / «non confermato» degli effetti gia' accettati e offerte nuove da accettare
     // N2: in una sessione da giocatore solo il personaggio con cui si e' entrati parla con gli alleati; sulle altre schede niente offerte
-    const sessionRole = useSessionCharacterRole(character);
     const { offers: receivedOffers } = useAllyOffers();
     const allyOffers = sessionRole === 'none' || sessionRole === 'self' ? receivedOffers : NO_OFFERS;
     const pendingOfferCount = useMemo(() => pendingAllyOffers(character, allyOffers).length, [character, allyOffers]);
     const hasAllyOffers = pendingOfferCount > 0;
 
     // «Le mie offerte» (L6b): solo in una sessione da giocatore e solo se c'e' qualcosa da fare (aura, offerta attiva, voce offribile)
-    const inPlayerSession = sessionRole === 'self';
     const myOffers = useMemo(() => (inPlayerSession ? buildMyAllyOffersView(character) : null), [inPlayerSession, character]);
     const hasMyOffers = !!myOffers && hasMyAllyOffers(myOffers);
 
@@ -159,6 +161,11 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
         // Overwhelming Harm, Folding Drums: the area of the spell grows (the rows of the spells show it: spellAreaRules.ts)
         if (e.kind === 'damage-alteration' && e.alterationProperty === 'spell-area') {
             return label('situational.kind.damage-alteration-spell-area', 'Wider area for the spells it applies to (shown in the Area column)');
+        }
+        // Champion's aura: the radius of the emanation (15 feet; 30 with Expand Aura)
+        if (e.kind === 'damage-alteration' && e.alterationProperty?.startsWith('champion-aura')) {
+            return label(`situational.kind.damage-alteration-${e.alterationProperty}`, 'Emanation of {radius} around you')
+                .replace('{radius}', formatDistance(15, language)).replace('{expanded}', formatDistance(30, language));
         }
         // Scalding Spit: the Strike the feat gives while the situation holds (the toggle is the confirmation)
         if (e.kind === 'damage-alteration' && e.alterationProperty === 'strike-grant') {

@@ -66,7 +66,7 @@ const READERS: Record<string, Entry> = {
     'utils/alchemicalFamiliar.ts': 1,
     'utils/alchemistBombs.ts': 1,
     'utils/allyOfferChoices.ts': 1,
-    'utils/allyOffers.ts': 1,
+    'utils/championAuraAllies.ts': 1,
     'utils/ancestryBackgroundEffects.ts': 1,
     'utils/archetypeChoiceOptions.ts': [1, 'piano', 'alimenta i selettori dei domini dell\'Oracolo (opzioni del piano); la focalizzazione dei domini passa da archetypeSpellFeats, che filtra'],
     'utils/archetypeDedication.ts': [4, 'piano', 'tracciamento e ordine delle Dedizioni su tutti i livelli (regole di scelta del piano)'],

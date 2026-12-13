@@ -56,7 +56,7 @@ import { armorRuneRules } from '../data/armorRuneEffects';
 import { getEffectById, effectBaseName } from '../data/effectLibrary';
 import { deriveAuraSelfRules } from './auraSelfEffects';
 import { resolveActorTraits, type ActorTraitsRuleInput } from './actorTraits';
-import { getChampionSanctificationTrait, getStrikeSanctificationTrait } from './sanctificationTrait';
+import { getChampionSanctificationTrait, hasSanctifyingDedication } from './sanctificationTrait';
 import { getEffectiveSanctification } from './championSanctification';
 import { getKineticistDedicationElements } from './kineticistDedicationElements';
 import { handsFreeFromToggles } from './handsFree';
@@ -1122,9 +1122,10 @@ function applyActorTraitRules(character: Character, facts: SheetFacts, rules: Ac
         const ctx = pickedOptions ? { ...base, choiceOptions: { ...base.choiceOptions, ...pickedOptions } } : base;
         return evaluateSheetPredicate(r.rule.predicate, ctx) === 'pass';
     });
-    // ActorTraits: the creature's own trait (Champion and Cleric; Divine Castigation / Rebuttal read self:trait:holy). Not the Strike rule: see getStrikeSanctificationTrait,
-    // which also covers the Champion Dedication («gain the champion's aura and sanctification»)
-    const sanctification = hasClassSlug(facts, 'champion') || hasClassSlug(facts, 'cleric') ? getChampionSanctificationTrait(character) : getStrikeSanctificationTrait(character);
+    // ActorTraits: the creature's own trait (Champion and Cleric, class or dedication; Divine Castigation / Rebuttal read self:trait:holy). Not the Strike
+    // rule, which is the Champion's alone: see getStrikeSanctificationTrait
+    const sanctification = hasClassSlug(facts, 'champion') || hasClassSlug(facts, 'cleric') || hasSanctifyingDedication(character)
+        ? getChampionSanctificationTrait(character) : null;
     if (sanctification) passing.push({ rule: { add: [sanctification] }, selections: {} });
     if (passing.length === 0) return;
     facts.ancestryTraits = resolveActorTraits(facts.ancestryTraits, passing);

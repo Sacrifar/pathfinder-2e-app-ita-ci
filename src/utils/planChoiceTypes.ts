@@ -35,4 +35,6 @@ export interface PlanChoiceLabels {
     t: (key: string) => string;
     getName: (entity: { name: string; nameIt?: string }) => string;
     language: 'en' | 'it';
+    /** The menus as the data list them, without the sort by shown name (audits that take the first option: the pick must not depend on it) */
+    dataOrder?: boolean;
 }

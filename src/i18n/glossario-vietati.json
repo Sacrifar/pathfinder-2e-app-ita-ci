@@ -142,6 +142,13 @@
       "motivo": "Decisione coordinatore 2026-11-24 (QA L): il tratto Polymorph = «Polimorfismo» come sulle carte (`traits.polymorph`); negli elenchi di tratti tra parentesi e dopo «tratto/tratti» mai «metamorfosi»."
     },
     {
+      "id": "tratto-concentrare",
+      "pattern": "(?:\\((?:\\s*[a-zà-ù]+(?: [a-zà-ù]+){0,2},)*\\s*concentrar(?:e|si)\\s*(?:,\\s*[a-zà-ù]+(?: [a-zà-ù]+){0,2})*\\s*\\)|\\btratt[io]\\s+(?:[a-zà-ù]+(?:,|\\s+e|\\s+o)\\s+)*concentrar(?:e|si)\\b)",
+      "flags": "i",
+      "correct": "Concentrazione (il tratto; il verbo «concentrarsi» nella prosa resta valido)",
+      "motivo": "Il tratto Concentrate = «Concentrazione» come sulle carte (`traits.concentrate`); negli elenchi di tratti tra parentesi e dopo «tratto/tratti» mai «concentrare» o «concentrarsi»."
+    },
+    {
       "id": "colpomagico",
       "pattern": "\\bcolpomagic\\w*",
       "flags": "i",

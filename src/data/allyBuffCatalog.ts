@@ -91,6 +91,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-life', featRawId: 'YawVDUc9uzREIAnO' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Righteousness: «You and all allies in your champion's aura gain resistance 5 to unholy spells, unholy Strikes, and other unholy effects.»
@@ -102,6 +103,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-righteousness', featRawId: 'erCOcFZJPT2O3gwC' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Determination: «You and all allies in your champion's aura gain a +1 status bonus to saving throws against mental, morph, and polymorph effects.»
@@ -115,6 +117,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-determination', featRawId: 'z7kwVNaCB4oJs3Fe' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Divine Health (Champion 2): l'effetto «Granted by» dice «You gain a +1 status bonus to saves against diseases and poisons»; la regola Aura ha includesSelf falso,
@@ -128,6 +131,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'divine-health', featRawId: 'GNMy7NYfF3AQwHpN' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         key: 'aura:champion:oath-of-the-defender',
@@ -146,6 +150,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'oath-of-the-defender', featRawId: 'imBsp1Tg7KMut4Lf' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // B730, Aura di Fede (Champion 12): «Each willing ally in your champion's aura adds the holy trait to their Strikes if you're holy or adds the unholy trait to their Strikes if you're unholy.»
@@ -165,6 +170,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-faith', featRawId: '7sFhBYoz5GSBFNbY' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Confidence (archetipo Cavaliere Aquila, 12): «You gain a +2 status bonus to saving throws against mental effects.» a te e agli alleati entro 15 ft.
@@ -233,6 +239,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedByFeature: { blessing: 'blessed-swiftness' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Hopeful Athamaru (retaggio): «a 10-foot aura that grants any ally in it a +1 circumstance bonus to saving throws against fear» (aura solo alleati: per Player Core non sei alleato di te stesso).

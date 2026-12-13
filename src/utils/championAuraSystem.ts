@@ -216,22 +216,14 @@ export const CHAMPION_AURAS: Record<string, ChampionAura> = {
 // ============================================
 
 /**
- * Get the base aura radius for a Champion
- * Base: 15 feet
- * With Expand Aura feat (Level 6): 30 feet
+ * Get the base aura radius for a Champion: 15 feet.
+ * Expand Aura (Level 6) is an action with a duration, so owning the feat does not widen the aura: the display names the 30 feet beside this number
  */
 export function getChampionAuraRadius(character: Character): number {
     // Check if character is a Champion
     if (!character.classId || character.classId !== getClassIdByName('Champion')) return 0;
 
-    let radius = 15; // Base aura radius
-
-    // Expand Aura feat (Level 6) doubles the radius
-    if (hasExpandAura(character)) {
-        radius = 30;
-    }
-
-    return radius;
+    return 15;
 }
 
 /**

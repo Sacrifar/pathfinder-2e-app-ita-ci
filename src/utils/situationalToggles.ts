@@ -18,7 +18,7 @@ import { getConditions } from '../data/pf2e-loader';
 import { getAlteredWornArmor } from './armorAlterations';
 import { TOGGLE_OFF_PREFIX, getItemDefaultOnToggles, hasItemDefaultOn } from './itemToggleStats';
 import { getEffectById } from '../data/effectLibrary';
-import { getAuraDefaultOnToggles, hasAuraDefaultOn } from './auraDefaultOn';
+import { getAuraDefaultOnToggles, isAuraDefaultOnAtom } from './auraDefaultOn';
 import { isArmorSuppressedByForm } from './armorSuppressionCore';
 import { getConditionSlug, removeConditionWithGrants } from './conditionModifiers';
 import { hasActiveRageState, startRaging, stopRaging } from './barbarianRage';
@@ -174,7 +174,8 @@ export function getDerivedToggles(character: Character): Set<string> {
 export function getEffectiveToggles(character: Character): Set<string> {
     const out = getDerivedToggles(character);
     // `hands-free:K` toggles saved before the free hands came from the equipment are ignored: the number is the sheet's (an object in hand is `held-object`)
-    for (const t of character.activeToggles || []) if (!HANDS_FREE_ATOM.test(t) && !t.startsWith(TOGGLE_OFF_PREFIX)) out.add(t);
+    // A stored «on» of a continuous aura is ignored too (older saves): only the sheet says whether the aura is there
+    for (const t of character.activeToggles || []) if (!HANDS_FREE_ATOM.test(t) && !t.startsWith(TOGGLE_OFF_PREFIX) && !isAuraDefaultOnAtom(t)) out.add(t);
     // An item's toggle the data turn on by default (Walking Cauldron «walking»: RollOption `value: true`) is on until the player turns it off (`off:<atom>`, lotto H2)
     for (const t of getItemDefaultOnToggles(character)) out.add(t);
     // The continuous auras of the sheet (Champion's Aura, Commander's Banner, Eternal Blessing) are on until suspended (auraDefaultOn.ts)
@@ -213,9 +214,11 @@ export function setSituationToggle(character: Character, atom: string, on: boole
         // Intensify Vulnerability: «from one of the implements you're holding», so one at a time too
         const oneOf = on ? [/^change-shape:/, /^self:effect:intensify-/].find(group => group.test(atom)) : undefined;
         const current = oneOf ? original.filter(t => t === atom || !oneOf.test(t)) : original;
-        let next = on ? (current.includes(atom) ? current : [...current, atom]) : current.filter(t => t !== atom);
-        // Default-on item toggle: turning it off is saved as an explicit `off:<atom>`, turning it on again removes it
-        if (hasItemDefaultOn(character, atom) || hasAuraDefaultOn(character, atom)) {
+        // A continuous aura is on by default: its «on» is never stored
+        const aura = isAuraDefaultOnAtom(atom);
+        let next = !on || aura ? current.filter(t => t !== atom) : (current.includes(atom) ? current : [...current, atom]);
+        // Default-on toggle (item or aura): turning it off is saved as an explicit `off:<atom>`, turning it on again removes it
+        if (aura || hasItemDefaultOn(character, atom)) {
             const off = TOGGLE_OFF_PREFIX + atom;
             next = on ? next.filter(t => t !== off) : (next.includes(off) ? next : [...next, off]);
         }

@@ -71,7 +71,7 @@ export function recordEnglishNames(labels: PlanChoiceLabels): {
     note: (shown: string, englishName: string | undefined) => void;
     order: (slots: PlanChoice[]) => PlanChoice[];
 } {
-    if (labels.language !== 'it') return { labels, note: () => undefined, order: slots => slots };
+    if (labels.language !== 'it' || labels.dataOrder) return { labels, note: () => undefined, order: slots => slots };
     const english = new Map<string, Set<string>>();
     const note = (shown: string, englishName: string | undefined) => {
         if (!englishName || /^(PF2E|SPELL_SLUG)\b|^__/.test(englishName)) return;

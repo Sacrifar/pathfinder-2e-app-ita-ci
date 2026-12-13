@@ -29,6 +29,7 @@ import {
 } from '../../utils/championReactionSystem';
 import {
     getChampionAuraDisplayData,
+    hasExpandAura,
 } from '../../utils/championAuraSystem';
 import {
     getChampionBlessingDisplayData,
@@ -85,6 +86,9 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
     const auraInfo = useMemo(() => {
         return getChampionAuraDisplayData(character);
     }, [character]);
+
+    // Expand Aura is an action with a duration: the radius shown is the base one, with the wider one as a note
+    const expandNote = hasExpandAura(character) ? ` ${t('champion.auraExpandNote').replace('{expanded}', formatDistance(30, language))}` : '';
 
     // Get blessings info
     const blessingsInfo = useMemo(() => {
@@ -248,7 +252,7 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
                                         {t('champion.championSAura')}
                                     </div>
                                     <div className="feature-description">
-                                        {formatDistance(auraInfo.radius, language)}
+                                        {formatDistance(auraInfo.radius, language)}{expandNote}
                                     </div>
                                 </div>
 
@@ -322,7 +326,7 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
                                 </div>
                                 <div className="stat-item">
                                     <span className="stat-label">{t('champion.auraRadius')}:</span>
-                                    <span className="stat-value">{formatDistance(auraInfo.radius, language)}</span>
+                                    <span className="stat-value">{formatDistance(auraInfo.radius, language)}{expandNote}</span>
                                 </div>
                                 <div className="stat-item">
                                     <span className="stat-label">{t('champion.activeAuras')}:</span>
@@ -372,7 +376,7 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
                                     </div>
                                     <div className="stat-row">
                                         <span className="stat-label">{t('champion.requiredAuraRadius')}:</span>
-                                        <span className="stat-value">{formatDistance(reactionInfo.auraRadius, language)}</span>
+                                        <span className="stat-value">{formatDistance(reactionInfo.auraRadius, language)}{expandNote}</span>
                                     </div>
                                     <div className="stat-row reaction-tracker">
                                         <span className="stat-label">{t('champion.reactionUsedThisRound')}:</span>
@@ -429,8 +433,8 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
                             </h3>
                             <p className="aura-description">
                                 {language === 'it'
-                                    ? `Sei circondato da un'aura in un'emanazione di ${formatDistance(auraInfo.radius, 'it')}. L'aura viene utilizzata come raggio per la reazione del campione e per vari altri effetti.`
-                                    : `You're surrounded by an aura in a ${auraInfo.radius}-foot emanation. The aura is used as the range for your champion's reaction and for various other effects.`
+                                    ? `Sei circondato da un'aura in un'emanazione di ${formatDistance(auraInfo.radius, 'it')}${expandNote}. L'aura viene utilizzata come raggio per la reazione del campione e per vari altri effetti.`
+                                    : `You're surrounded by an aura in a ${auraInfo.radius}-foot emanation${expandNote}. The aura is used as the range for your champion's reaction and for various other effects.`
                                 }
                             </p>
                         </div>

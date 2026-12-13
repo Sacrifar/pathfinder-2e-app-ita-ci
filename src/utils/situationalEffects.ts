@@ -54,6 +54,9 @@ import { offersOverdriveFire, OVERDRIVE_FIRE_TOGGLE } from './inventorWeapon';
 import { applyAdjustmentsToTicks, addAdjustAlternativeTicks, applyAdjustMode, listTaggedToggleAdjustments } from './adjustModifierRules';
 import { getEffectById } from '../data/effectLibrary';
 import { RUNE_WARD_TOGGLE, RUNE_WARD_VALUE, hasRuneWard } from './runeWard';
+import { CHAMPION_AURA_ATOM, hasAuraDefaultOn } from './auraDefaultOn';
+import { hasExpandAura } from './championAuraSystem';
+import { championAuraReachesAMinion, hasChampionAuraOffers } from './championAuraAllies';
 import { AGILE_SHIELD_GRIP_TOGGLE, hasAgileShieldGrip } from './agileShieldGrip';
 import { STRIKE_TRAIT_TOGGLES, hasStrikeTraitFeat } from './strikeTraitToggles';
 import { getWrestlerGrappleTicks } from './wrestlerGrappleTicks';
@@ -880,7 +883,7 @@ function withoutIgnoredFeats(character: Character): Character {
 }
 
 /** Collect every rule of the character that depends on a situation. */
-export function collectSituationalEffects(storedCharacter: Character): SituationalEffects {
+export function collectSituationalEffects(storedCharacter: Character, options: { inPlayerSession?: boolean } = {}): SituationalEffects {
     const character = withoutIgnoredFeats(storedCharacter);
     const facts = buildSheetFacts(character, { collect: true });
     const on = getEffectiveToggles(character);
@@ -1309,6 +1312,22 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
         });
     }
 
+    // Champion's aura (class, second class or Champion Dedication): continuous, so it is on by default. The radius joins the switch where the switch changes
+    // something: the group of the aura feats that change a number of the sheet (Aura of Determination...), or a row of its own when a minion receives the
+    // aura or, in a player session, the allies are offered it. Otherwise no row (the panel has no informative rows). Unconscious: the aura ended.
+    // Expand Aura is an action with a duration: both radii
+    const hasAura = hasAuraDefaultOn(character, CHAMPION_AURA_ATOM);
+    const auraGroup = groups.get(CHAMPION_AURA_ATOM);
+    const reachesOthers = () => (options.inPlayerSession && hasChampionAuraOffers(character)) || championAuraReachesAMinion(character);
+    if (hasAura && (auraGroup || reachesOthers())) {
+        const area: SituationalEffect = {
+            id: 'class-feature:champions-aura:area', kind: 'damage-alteration', alterationProperty: hasExpandAura(character) ? 'champion-aura-expand' : 'champion-aura',
+            source: { kind: 'classFeature', name: "Champion's Aura", slug: 'champions-aura' }, needsRoll: false, rollAtoms: [],
+        };
+        if (auraGroup) auraGroup.effects.unshift(area);
+        else groups.set(CHAMPION_AURA_ATOM, { toggle: CHAMPION_AURA_ATOM, on: toggleIsOn(character, CHAMPION_AURA_ATOM, on), linked: false, effects: [area] });
+    }
+
     // A Strike a feat gives only «while you are taking persistent <kind> damage» (Scalding Spit): the sheet's conditions carry no damage type, so the player
     // confirms it by hand; the toggle IS the situation and getRuleGrantedStrikes reads it (the atom is decided in evaluateSheetPredicate). Off by default.
     // The same for a Strike of one form of the Anadi (Fangs: «in your spider form»): the ancestry's Change Shape is a RollOption with suboptions, which no
@@ -1570,6 +1589,9 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
     if (offersOverdriveFire(character, on)) {
         groups.set(OVERDRIVE_FIRE_TOGGLE, { toggle: OVERDRIVE_FIRE_TOGGLE, on: toggleIsOn(character, OVERDRIVE_FIRE_TOGGLE, on), linked: false, effects: [] });
     }
+
+    // No champion's aura (unconscious): the rows of the aura feats go too, their switch could not light it again
+    if (!hasAura) groups.delete(CHAMPION_AURA_ATOM);
 
     // A spellshape of the «Spellshape» bar (Consecrate Spell) is armed there, for the next Cast: the panel has no second switch for it (lotto H3)
     for (const atom of [...groups.keys()]) if (atom.startsWith('spellshape:') && SPELLSHAPE_BAR_SLUGS.includes(atom.slice('spellshape:'.length))) groups.delete(atom);
