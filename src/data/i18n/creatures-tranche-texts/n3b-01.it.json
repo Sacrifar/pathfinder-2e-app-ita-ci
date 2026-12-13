@@ -1,0 +1,12 @@
+{
+  "_nota": "Testi di capacità delle creature (non ufficiali), sotto-lotto 3b (docs/report/lotti-testi-creature.md). Chiave = «en». Compila SOLO «it» e, per le capacità senza nome italiano, «names» (nome inglese -> italiano); non cambiare «en», «name», «creatures». Regole: docs/report/lotti-testi-creature.md e docs/GLOSSARIO-IT.md. Rigenera con scripts/extract-creature-lot.mjs.",
+  "lotto": 3,
+  "names": {
+    "Monomania": "Monomania",
+    "Idée Fixe": "Idea Fissa"
+  },
+  "entries": [
+    {"name":"Monomania","creatures":["Obsessive Researcher"],"en":"Each obsessive researcher is preoccupied with a hyper-specialized, niche body of knowledge (their Narrow Lore) in which they are the acknowledged world authority. The catch is that when such an expert goes wrong, they go badly wrong—if an obsessive researcher gets a success on a Narrow Lore roll, they get a critical success instead. But if they roll a failure, then they get a critical failure instead.","it":"Ogni ricercatore ossessivo è assorbito da un corpus di conoscenze iperspecializzato e di nicchia (la sua Conoscenza Ristretta) di cui è la riconosciuta massima autorità mondiale. Il problema è che quando un simile esperto sbaglia, sbaglia di grosso: se un ricercatore ossessivo ottiene un successo in una prova di Conoscenza Ristretta, ottiene invece un successo critico. Ma se ottiene un fallimento, ottiene invece un fallimento critico."},
+    {"name":"Idée Fixe","creatures":["Obsessive Researcher"],"en":"Nothing gets between the obsessive researcher and their subject. If the obsessive researcher is targeted by a spell or ability with a Will save that would prompt them to give up, ignore, or divert course from the subject of their Narrow Lore (for example, using a Suggestion to get a specialist in Jistkan artificing to give up a construct part), then the obsessive researcher can use their Narrow Lore skill in place of their Will save.","it":"Niente si frappone fra il ricercatore ossessivo e il suo oggetto di studio. Se il ricercatore ossessivo è bersaglio di un incantesimo o di una capacità con un tiro salvezza su Volontà che lo indurrebbe ad abbandonare, ignorare o deviare dal soggetto della sua Conoscenza Ristretta (per esempio, usare Suggestione per convincere uno specialista di artificio jistkano ad abbandonare una parte di costrutto), il ricercatore ossessivo può usare la propria abilità Conoscenza Ristretta al posto del tiro salvezza su Volontà."}
+  ]
+}

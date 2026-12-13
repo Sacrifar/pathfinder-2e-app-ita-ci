@@ -1,0 +1,387 @@
+/**
+ * Inventor Class Management Modal Styles
+ */
+
+.inventor-modal-content {
+    padding: 20px;
+    max-width: 800px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================*/
+
+.inventor-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.inventor-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: 2px solid #2c3e50;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.inventor-tab:hover {
+    background: #3d566e;
+    border-color: #e67e22;
+}
+
+.inventor-tab.active {
+    background: var(--desktop-accent-orange-strong);
+    color: var(--desktop-text);
+    border-color: var(--desktop-accent-orange-strong);
+    border-bottom-color: var(--desktop-accent-orange-strong);
+    margin-bottom: -10px;
+}
+
+.inventor-tab .badge {
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 0.85em;
+    font-weight: normal;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================*/
+
+:where(.inventor-modal-content) .class-info {
+    margin-bottom: 20px;
+}
+
+:where(.inventor-modal-content) .section-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--desktop-text);
+    margin-bottom: 10px;
+}
+
+:where(.inventor-modal-content) .subsection-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #e67e22;
+    margin: 15px 0 10px 0;
+}
+
+:where(.inventor-modal-content) .class-description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.innovation-display {
+    background: rgba(211, 84, 0, 0.1);
+    border: 1px solid #d35400;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.innovation-description {
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.innovation-modifications {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.innovation-modifications h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+.innovation-modifications ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.overdrive-display {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.overdrive-display h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+.explode-display {
+    background: rgba(155, 89, 182, 0.1);
+    border: 1px solid #9b59b6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.explode-display h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--desktop-accent-purple-light);
+}
+
+/* ============================================
+   INNOVATION TAB
+   ============================================*/
+
+.innovation-details {
+    padding: 10px 0;
+}
+
+.innovation-description-full {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.no-innovation {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+.all-innovations {
+    margin-top: 20px;
+}
+
+.innovation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.innovation-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.2s ease;
+}
+
+.innovation-card:hover {
+    border-color: #e67e22;
+}
+
+.innovation-card.selected {
+    background: rgba(211, 84, 0, 0.2);
+    border-color: #d35400;
+}
+
+.innovation-card .innovation-name {
+    font-weight: bold;
+    color: var(--desktop-accent-orange);
+    margin-bottom: 5px;
+}
+
+.innovation-card .innovation-desc {
+    color: #bdc3c7;
+    font-size: 0.9em;
+    margin-bottom: 8px;
+}
+
+.innovation-card .innovation-overdrive {
+    font-size: 0.85em;
+    color: #5dade2;
+}
+
+/* ============================================
+   OVERDRIVE TAB
+   ============================================*/
+
+.overdrive-state {
+    padding: 10px 0;
+}
+
+.overdrive-status {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.overdrive-status.active {
+    background: rgba(46, 204, 113, 0.1);
+    border-color: #27ae60;
+}
+
+.overdrive-title {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.overdrive-available .overdrive-title {
+    color: #27ae60;
+}
+
+.overdrive-unavailable .overdrive-title {
+    color: #95a5a6;
+}
+
+.overdrive-hint {
+    font-style: italic;
+    color: #95a5a6;
+    margin: 10px 0 0 0;
+}
+
+.overdrive-features {
+    background: rgba(211, 84, 0, 0.1);
+    border: 1px solid #d35400;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.overdrive-features h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--desktop-accent-orange);
+}
+
+.overdrive-features ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.overdrive-info {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.overdrive-info h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+.overdrive-info ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================*/
+
+:where(.inventor-modal-content) .feats-tab {
+    padding: 10px 0;
+}
+
+:where(.inventor-modal-content) .feat-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+:where(.inventor-modal-content) .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+:where(.inventor-modal-content) .feat-card {
+    background: #34495e;
+    border: 1px solid #2c3e50;
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s ease;
+}
+
+:where(.inventor-modal-content) .feat-card:hover {
+    border-color: #e67e22;
+}
+
+:where(.inventor-modal-content) .feat-name {
+    font-weight: 500;
+    color: #ecf0f1;
+}
+
+:where(.inventor-modal-content) .no-feats {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================*/
+
+@media (max-width: 600px) {
+    .inventor-tabs {
+        flex-wrap: wrap;
+    }
+
+    .inventor-tab {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 120px;
+    }
+
+    .innovation-grid,
+    :where(.inventor-modal-content) .feat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .innovation-modifications {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Modification slots */
+.inventor-mod-slots { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+.inventor-mod-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inventor-mod-slot.locked { opacity: 0.55; }
+.inventor-mod-slot-label { min-width: 220px; font-weight: 500; }
+/* Riga con casella: il testo sta accanto alla casella e va a capo lì; il minimo di 220 px serve all'etichetta sopra un menu */
+:where(.inventor-modal-content) .inventor-mod-slot > input[type="checkbox"] + .inventor-mod-slot-label { flex: 1; min-width: 0; }
+.inventor-mod-slot select { flex: 1; min-width: 200px; padding: 6px 8px; }
+.inventor-mod-slot-note { font-size: 0.85em; font-style: italic; }
+
+/* Tablet (dito, layout desktop): la riga della casella «Innovazione guasta» era alta 20 px */
+@media screen and (pointer: coarse) and (min-width: 768px) {
+    :where(.inventor-modal-content) .unstable-display label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+    }
+}
+
+/* Mobile: lo scroller è quello di .modal-content (flex:1), niente tetto proprio più basso (B213) */
+@media (max-width: 767.98px) {
+    .inventor-modal-content {
+        max-height: none;
+        overflow: visible;
+    }
+}

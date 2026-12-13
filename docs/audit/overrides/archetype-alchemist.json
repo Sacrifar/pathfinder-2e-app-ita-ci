@@ -1,0 +1,32 @@
+{
+ "Alchemical Power": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD di classe alchimista esperta calcolata (subfeatures); CD sugli oggetti infusi solo testo"
+ },
+ "Alchemist Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "calcolati: Artigianato (ActiveEffectLike), bombe alchemiche addestrate, CD di classe alchimista Int (subfeatures.proficiencies); assenti: Quick Alchemy / fiale versatili (nessun codice per l'archetipo: versatileVials solo in InvestigatorModal); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Advanced Alchemy": {
+  "status": "P",
+  "priority": "M",
+  "note": "CraftingAbility letta da craftingSlots (slot di creazione giornaliera); nessuna UI di creazione alchemica dedicata verificata"
+ },
+ "Basic Concoction": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem: scelta e concessione di un talento alchimista di livello 1-2; effetti del talento scelto dipendono da esso"
+ },
+ "Advanced Concoction": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: la scelta del talento alchimista (meta' livello) non e' offerta (a differenza di Advanced Muse's Whispers, che ha featSupplementRules)"
+ },
+ "Voluminous Vials": {
+  "status": "D",
+  "priority": "M",
+  "note": "ActiveEffectLike resources.versatileVials.max non letta: nessuna risorsa fiale per l'archetipo"
+ }
+}
