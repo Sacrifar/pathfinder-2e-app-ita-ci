@@ -1,0 +1,336 @@
+{
+  "id": "b7a021bf-643e-4d65-a4ed-c7878b797180",
+  "name": "",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "bYDXk9HUMKOuym9h",
+  "level": 5,
+  "abilityScores": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 12,
+    "wis": 10,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [],
+    "background": [],
+    "class": "int",
+    "free": [],
+    "levelUp": {}
+  },
+  "hitPoints": {
+    "current": 38,
+    "max": 38,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "trained",
+    "will": "expert"
+  },
+  "perception": "trained",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [
+    {
+      "id": "6ddc2239-00fd-40d5-8602-0e02c60bacd1",
+      "name": "Mimì",
+      "type": "familiar",
+      "data": {
+        "abilities": [
+          {
+            "id": "fam-scent",
+            "name": "Scent",
+            "nameIt": "Olfatto",
+            "description": "Your familiar gains imprecise smell with a range of 30 feet.",
+            "descriptionIt": "Il tuo famiglio guadagna olfatto impreciso con portata di 9 metri.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-skilled",
+            "name": "Skilled",
+            "nameIt": "Abile",
+            "description": "Your familiar becomes trained in one skill of your choice.",
+            "descriptionIt": "Il tuo famiglio diventa addestrato in un'abilità a tua scelta.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-plant",
+            "name": "Plant",
+            "nameIt": "Pianta",
+            "description": "Your familiar has the plant trait instead of the animal trait.",
+            "descriptionIt": "Il tuo famiglio ha il tratto pianta invece del tratto animale.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-fungus",
+            "name": "Fungus",
+            "nameIt": "Fungo",
+            "description": "Your familiar has the fungus trait instead of the animal trait.",
+            "descriptionIt": "Il tuo famiglio ha il tratto fungo invece del tratto animale.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-grasping-tendrils",
+            "name": "Grasping Tendrils",
+            "nameIt": "Viticci Prensili",
+            "description": "Requires Leshy Familiar Secrets. Your familiar can extend vines or similar tendrils, increasing its reach to 15 feet.",
+            "descriptionIt": "Richiede Segreti del Famiglio Leshy. Il tuo famiglio può estendere liane o viticci simili, aumentando la sua portata a 4,5 metri.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-purify-air",
+            "name": "Purify Air",
+            "nameIt": "Purificare l'Aria",
+            "description": "Requires Leshy Familiar Secrets. Your familiar recycles air, providing enough oxygen for a Medium creature in areas with stale air. If the leshy is within the area of an inhaled poison effect or an effect that relies on smell, creatures within a 15-foot emanation from the leshy gain a +2 circumstance bonus to their saving throws against the effect.",
+            "descriptionIt": "Richiede Segreti del Famiglio Leshy. Il tuo famiglio ricicla l'aria, fornendo ossigeno sufficiente a una creatura Media in aree con aria viziata. Se il leshy è nell'area di un veleno inalato o di un effetto basato sull'olfatto, le creature entro un'emanazione di 4,5 metri dal leshy ottengono un bonus di circostanza +2 ai tiri salvezza contro l'effetto.",
+            "type": "passive"
+          },
+          {
+            "id": "fam-verdant-burst",
+            "name": "Verdant Burst",
+            "nameIt": "Esplosione Verdeggiante",
+            "description": "Requires Leshy Familiar Secrets. When your familiar dies, it releases its primal energy to cast the 3-action version of heal, heightened to a rank 1 lower than your highest-rank spell slot. The heal spell gains a status bonus equal to twice the spell's rank to the Hit Points it restores to plants. You must be able to cast 2nd-rank spells using spell slots to select this familiar ability.",
+            "descriptionIt": "Richiede Segreti del Famiglio Leshy. Quando il tuo famiglio muore, rilascia la sua energia primordiale per lanciare la versione a 3 azioni di guarigione, potenziata a un rango inferiore di 1 rispetto al tuo slot incantesimo di rango più alto. L'incantesimo ottiene un bonus di stato pari al doppio del suo rango ai Punti Ferita che ripristina alle piante. Devi poter lanciare incantesimi di 2° rango con gli slot per scegliere questa abilità.",
+            "type": "passive"
+          }
+        ],
+        "selectedAbilities": [
+          "fam-flier",
+          "fam-scent"
+        ]
+      }
+    }
+  ],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-12T12:14:08.601Z",
+  "updatedAt": "2026-11-12T12:16:10.028Z",
+  "heritageId": "",
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "spellcasting": {
+    "focusPool": {
+      "current": 0,
+      "max": 1
+    },
+    "focusSpells": [
+      "aq1yonHeYpbaj3XI"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "builtForClassId": "bYDXk9HUMKOuym9h",
+    "tradition": "occult",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "trained",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 2,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "G0T1xv1FoZ23Jxvt",
+      "Gb7SeieEvd0pL2Eh"
+    ],
+    "preparedSlots": {},
+    "heightenedSpells": [],
+    "grantedSpells": [
+      "G0T1xv1FoZ23Jxvt",
+      "Gb7SeieEvd0pL2Eh"
+    ],
+    "signatureSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "classSpecializationId": "spinner-of-threads"
+}

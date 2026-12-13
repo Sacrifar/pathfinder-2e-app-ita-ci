@@ -1,0 +1,22 @@
+{
+ "Blessed Denial": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Blessed One Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Lay on Hands come incantesimo devozionale + punto focus (devotionSpellSources, recalcSpells); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Blessed Sacrifice": {
+  "status": "A",
+  "priority": "M",
+  "note": "Protector's Sacrifice devozionale (archetypeSpellFeats)"
+ },
+ "Blessed Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
