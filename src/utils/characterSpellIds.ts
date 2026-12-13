@@ -1,0 +1,32 @@
+import type { Character } from '../types/character';
+import { getSpellById } from '../data/pf2e-loader';
+
+/** Every spell id the character has in any spellcasting entry (known, prepared, innate, focus, spellbook, item-granted). */
+export function allCharacterSpellIds(character: Character): Set<string> {
+    const ids = new Set<string>();
+    const sc = character.spellcasting;
+    if (sc) {
+        for (const entry of [sc, sc.archetypeEntry, ...(sc.archetypeEntries ?? [])]) {
+            entry?.knownSpells?.forEach(id => ids.add(id));
+        }
+        sc.preparedSpells?.forEach(p => ids.add(p.spellId));
+        Object.values(sc.preparedSlots ?? {}).forEach(slots => slots.forEach(slot => {
+            if (slot.spellId) ids.add(slot.spellId);
+            if (slot.altSpellId) ids.add(slot.altSpellId);
+        }));
+        sc.innateSpells?.forEach(s => ids.add(s.spellId));
+        for (const list of [sc.focusSpells, sc.archetypeFocusSpells, sc.devotionFocusSpells, sc.customFocusSpells, sc.grantedSpells, sc.itemGrantedSpells]) {
+            list?.forEach(id => ids.add(id));
+        }
+        sc.heightenedSpells?.forEach(s => ids.add(s.spellId));
+    }
+    character.wizardSpellbook?.spells.forEach(s => ids.add(s.spellId));
+    return ids;
+}
+
+/** The character has this spell (English name) from something else than the innate spells. */
+export function hasSpellOutsideInnates(character: Character, spellName: string): boolean {
+    const sc = character.spellcasting;
+    const others = sc ? { ...character, spellcasting: { ...sc, innateSpells: [] } } : character;
+    return [...allCharacterSpellIds(others)].some(id => getSpellById(id)?.name === spellName);
+}

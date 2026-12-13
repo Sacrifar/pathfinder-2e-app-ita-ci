@@ -1,0 +1,37 @@
+{
+ "Beast Dynamo Howl": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Construct Dynamo": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta; FlatModifier TS con predicato"
+ },
+ "Modular Dynamo": {
+  "status": "P",
+  "priority": "L",
+  "note": "limite dei talenti gestito (717-take-feat-limits); resto testo"
+ },
+ "Piston Punch": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Soaring Dynamo": {
+  "status": "D",
+  "priority": "L",
+  "note": "BaseSpeed fly con predicato non letta"
+ },
+ "Stasian Smash": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Sterling Dynamo Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "Strike/AdjustStrike/ChoiceSet della protesi non letti"
+ }
+}
