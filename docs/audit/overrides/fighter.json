@@ -1,0 +1,457 @@
+{
+ "Reactive Strike": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessuna GrantItem/azione concessa: compare solo come testo di class feature; reazione e trigger non tracciati"
+ },
+ "Shield Block": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna GrantItem del talento generale; riduzione danni/durezza scudo non calcolata (Alzare lo Scudo esiste a parte)"
+ },
+ "Warrior of Legend": {
+  "status": "P",
+  "priority": "L",
+  "note": "scelta in FighterModal / carta livello 1 (Character.fighterWarriorOfLegend): debolezza max(1,livello/2) al tipo scelto, Diehard come talento bonus, Acrobazia+Atletica addestrate, niente armature pesanti, maestria/leggenda su lance e armi ad asta (fighterWarriorOfLegend.ts, test); dedizione obbligatoria al 2o livello, Condannato 2 quando subisci la debolezza e perdita di Shield Block restano al tavolo"
+ },
+ "Bravery": {
+  "status": "P",
+  "priority": "L",
+  "note": "Volonta' esperto da classProgressions; promemoria 'successo -> critico vs paura' nell'etichetta del tiro Volonta' (SurvivalHeader, saveDegreeUpgrades); riduzione frightened di 1 non calcolata"
+ },
+ "Fighter Weapon Mastery": {
+  "status": "P",
+  "priority": "M",
+  "note": "rango maestro nel gruppo scelto (character.fighterWeaponGroup, classProficiency.ts; il ChoiceSet Foundry non e' usato); critical specialization automatica per maestro non calcolata (flag manuale crit spec in WeaponsPanel)"
+ },
+ "Battlefield Surveyor": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione maestro da classProgressions; +2 circostanziale all'iniziativa applicato come buff (patch del predicato Foundry 'perception' in classFeatureChoices) e ignorato se l'iniziativa usa un'altra abilita' (initiativeSkill); test in fighterFeatures.test.ts"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts condiviso (7/15): +2/3/4 per rango esperto/maestro/leggendario sul rango reale dell'arma, in damageBreakdown"
+ },
+ "Battle Hardened": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestro da classProgressions; promemoria 'successo -> critico' nell'etichetta del tiro Tempra (SurvivalHeader), il giocatore lo applica al risultato"
+ },
+ "Combat Flexibility": {
+  "status": "A",
+  "priority": "-",
+  "note": "FighterModal: selettore per slot (livello max, prerequisiti con checkPrerequisites, niente duplicati); i talenti scelti sono specchiati in character.feats (grantedBy combat-flexibility) e quindi visti da detector e ricalcolo (fighterCombatFlexibility, test)"
+ },
+ "Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango armature esperto a 11; armor specialization media/pesante come resistenza per gruppo dell'armatura indossata (composite perforante, leather contundente, plate tagliente, skeletal precisione, chain colpi critici) = base + potenza (armorSpecialization.ts in recalcDefenses, test)"
+ },
+ "Fighter Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperto a 11 in classProgressions (classDC)"
+ },
+ "Weapon Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "maestro per semplici/marziali/senza armi (avanzate esperto) da classProgressions; gruppo leggendario via fighterWeaponLegendGroup (classProficiency.ts)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts raddoppia a 15 (4/6/8) in damageBreakdown"
+ },
+ "Improved Flexibility": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot (max liv. 14) selezionabile con Combat Flexibility; il primo talento soddisfa i prerequisiti del secondo (fighterCombatFlexibility)"
+ },
+ "Tempered Reflexes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi maestro da classProgressions; promemoria 'successo -> critico' nell'etichetta del tiro Riflessi (SurvivalHeader)"
+ },
+ "Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango armature maestro a 17 da classProgressions; il talento non aggiunge altra armor specialization (solo Armor Expertise)"
+ },
+ "Versatile Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi leggendario (avanzate maestro) e CD di classe maestro a 19 in classProgressions"
+ },
+ "Exacting Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Snagging Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Blade Brake": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Brutish Shove": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Combat Grab": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Dragging Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Rebounding Toss": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Sleek Reposition": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Parting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Powerful Shove": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Quick Reversal": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Shielded Stride": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Slam Down": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Furious Focus": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Guardian's Deflection (Fighter)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Revealing Stab": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Shatter Defenses": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Disorienting Opening": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Dueling Riposte": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Felling Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Positioning Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Rock The Boat": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Certain Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Crashing Slam": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Debilitating Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Disarming Twist": {
+  "status": "P",
+  "priority": "L",
+  "note": "+1 circostanziale al tiro per colpire con Disarming Stance attiva come modificatore opzionale (test); effetti di Disarmare e fallimento restano testo"
+ },
+ "Flinging Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Mirror Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Dashing Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Dueling Dance (Fighter)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Flinging Shove": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Improved Dueling Riposte": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Incredible Ricochet": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Desperate Finisher": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Determination": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Guiding Finish": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Guiding Riposte": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Improved Twin Riposte (Fighter)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Two-Weapon Flurry": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Graceful Poise": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Twinned Defense (Fighter)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Smash from the Air": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Reflecting Riposte": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Sever Space": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Cheaters Always Prosper": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri; nessun codice che la calcoli (fighterSimpleFeats ha solo il detector, senza consumatori)"
+ },
+ "Disruptive Stance": {
+  "status": "C",
+  "priority": "L",
+  "note": "aggiunta a FIGHTER_STANCES con testo reale (Reactive Strike su concentrazione); attivabile; nessun effetto calcolato"
+ },
+ "Assisting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "Foundry ha solo RollOption+Note (le Note non sono lette da nessun codice); nessun effetto"
+ },
+ "Resounding Bravery": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note Foundry (non lette); +1 status ai tiri salvezza e PF temporanei pari a meta' livello (doppi vs paura) non calcolati"
+ },
+ "Tactical Reflexes": {
+  "status": "P",
+  "priority": "L",
+  "note": "contatore manuale delle reazioni di Reactive Strike nel FighterModal (max 1, 2 con il talento; azzeramento 'Nuovo turno'); la reazione in se' resta al tavolo"
+ },
+ "Weapon Supremacy": {
+  "status": "C",
+  "priority": "L",
+  "note": "FighterModal mostra Rapido permanente (hasPermanentQuickened); GrantItem Quickened/ItemAlteration non applicata, azione extra solo per Colpire non tracciata"
+ },
+ "Ultimate Flexibility": {
+  "status": "P",
+  "priority": "L",
+  "note": "terzo slot (max liv. 18) selezionabile; il riaddestramento di 1 ora e' il pulsante 'Azzera i talenti temporanei' (nessun contatore di tempo/usi limitati gia' spesi)"
+ },
+ "Advanced Weapon Training": {
+  "status": "A",
+  "priority": "-",
+  "note": "MartialProficiency sameAs martial per il gruppo scelto letto da weaponFamiliarity.ts (test in featSkillEffects.test.ts)"
+ },
+ "Vicious Swing": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale per arma da mischia: dadi arma extra (1/2 da liv.10/3 da liv.18) con nota 'conta come 2 attacchi per la MAP' (fighterStrikeModifiers, test)"
+ },
+ "Brutal Finish": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale per arma da mischia: 1 dado arma extra (2 da liv.18), nome con nota sul fallimento e sul termine del turno (fighterStrikeModifiers, test)"
+ },
+ "Dazing Blow": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale sui Colpi in mischia: danni contundenti e promemoria con CD di Tempra calcolata dalla CD di classe e stordimento 1/2/3 per grado (fighterStrikeModifiers, test); requisito Afferrato e applicazione dello stordimento al tavolo"
+ },
+ "Overwhelming Blow": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale: promemoria colpo critico automatico, 3 attacchi per la MAP, Stordito 1 e Impreparato; dadi deadly d12 solo su critico (1/2/3 dadi per striking) con avviso se l'arma ha gia' un deadly (sostituito: non spuntare il proprio); test in fighterStrikeModifiers.test.ts"
+ },
+ "Savage Critical": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale 'Savage Critical' sul tiro per colpire con promemoria (19 naturale + arma leggendaria: successo -> critico), spuntato dal giocatore (fighterStrikeModifiers, degreeNote)"
+ },
+ "Agile Grace": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore MAP ridotto (-3/-6) per armi agili nella pipeline MAP (mapPenalty 3, GlobalDiceDisplay), spuntato nel tiro (fighterStrikeModifiers, test)"
+ },
+ "Fearsome Brute": {
+  "status": "A",
+  "priority": "M",
+  "note": "modificatori opzionali per arma con valore Spaventato 1-4: 2x (3x con Intimidazione maestro) circostanziale ai danni (fighterStrikeModifiers, test)"
+ },
+ "Dueling Parry": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle self:effect:dueling-parry (featSupplementRules): +2 circostanziale alla CA; requisiti (una sola arma a una mano, altra mano libera) e durata fino al prossimo turno al tavolo; test in fighterWarriorOfLegend.test.ts"
+ },
+ "Triple Shot": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale -2 (da spuntare con Double Shot: tre Colpi, -4 totale) sulle armi a distanza (fighterStrikeModifiers, test)"
+ },
+ "Double Shot": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle + FlatModifier -2 come modificatore opzionale sui Colpi a distanza (selector ranged-attack-roll mappato a ranged-attack); Triple Shot e Multishot Stance (riduzione a -1/-2) non applicati"
+ },
+ "Double Slice": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle double-slice-second + FlatModifier -2 come modificatore opzionale sui Colpi in mischia (melee-strike-attack-roll -> melee-attack, letto da weaponOptionalModifiers); i due Colpi e la MAP non gestiti"
+ },
+ "Incredible Aim": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle + FlatModifier +2 circostanziale come modificatore opzionale sui Colpi a distanza; Nota su occultato non letta"
+ },
+ "Dual-Handed Assault": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale +dadi arma circostanziale per armi con tratto two-hand; l'aumento di un passo del dado per armi senza two-hand non e' calcolato (promemoria nel testo)"
+ },
+ "Advantageous Assault": {
+  "status": "A",
+  "priority": "L",
+  "note": "modificatori opzionali per arma (1 mano / 2 mani): bonus circostanziale ai danni = dadi dell'arma (+2 a due mani), da spuntare quando il bersaglio e' Afferrato/Prono/Trattenuto (fighterStrikeModifiers, test)"
+ },
+ "Cut From the Air": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle sulla CA + FlatModifier +4 circostanziale (predicati item:ranged/physical): elencato fra i modificatori opzionali, ma la CA non ha un tiro a cui applicarlo"
+ },
+ "Lunge": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale sui Colpi in mischia con la portata risultante (+5 ft) nel promemoria del tiro (fighterStrikeModifiers, test); la scheda non ha un modello di portata; azioni Disarmare/Spintonare/Sgambettare restano al tavolo"
+ },
+ "Point Blank Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "con la posizione attiva: modificatore opzionale +2 circostanziale ai danni sulle armi a distanza senza volley, da spuntare se il bersaglio e' nel primo incremento (fighterStrikeModifiers); la penalita' volley non e' modellata nei tiri"
+ },
+ "Disarming Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "+1 circostanziale ad Atletica per Disarmare come modificatore opzionale con la posizione attiva (test); +2 CD Riflessi contro Disarmare e taglie maggiori restano testo"
+ },
+ "Ricochet Stance (Fighter)": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo corretto (armi da lancio tornano in mano); attivabile; nessun effetto calcolato"
+ },
+ "Mobile Shot Stance": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo corretto (Colpi a distanza non innescano Reactive Strike); attivabile; nessun effetto calcolato"
+ },
+ "Lunging Stance": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo corretto (Reactive Strike entro portata di Lunge); attivabile; nessun effetto calcolato (nessun modello di portata)"
+ },
+ "Multishot Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "con la posizione attiva: +1 (due Colpi) o +2 (tre Colpi con Triple Shot) da spuntare con Double Shot, per -1 / -2 totale (fighterStrikeModifiers, test); la fine della posizione al movimento non e' tracciata"
+ }
+}

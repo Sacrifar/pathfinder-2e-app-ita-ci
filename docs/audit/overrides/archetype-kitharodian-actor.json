@@ -1,0 +1,52 @@
+{
+ "Animal Actor": {
+  "status": "P",
+  "priority": "L",
+  "note": "Natura (ActiveEffectLike con scelta) + FlatModifier con predicato"
+ },
+ "Bleak Humorist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Clean Take": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Heaven's Step Offense": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Kitharodian Actor Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenze curate (featSkillGrants) + FlatModifier Esibizione/Inganno con predicato; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Monumental Maestro": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Esibizione con predicato (opzionale)"
+ },
+ "Of Lions and Wyrms": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Ruthless Orator": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stunt Performer Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sympathetic Portrayal": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
