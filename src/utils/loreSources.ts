@@ -1,0 +1,51 @@
+/**
+ * Where the Lores of a character come from: the context `resolveLoreSkills` reads from background and class (shared with the
+ * recalculation), and the Lores a character has without some of its feat entries.
+ */
+
+import { backgrounds, classes } from '../data';
+import type { Character, CharacterFeat } from '../types';
+import { ADDITIONAL_LORE_FEAT_IDS, backgroundHasFreeLoreChoice, normalizeLoreName, resolveLoreSkills, type LoreContext } from './ancestryBackgroundEffects';
+import { getBackgroundPickedLore, getBackgroundPersonaLore, getBackgroundRuleLores } from './backgroundPickedSkills';
+import { getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { activeSecondClassView } from './classFeatureOf';
+
+/** The fixed Lore the active second class trains (Commander: Warfare Lore, Thaumaturge: Esoteric Lore), if any. */
+export function getSecondClassLore(character: Character): string | undefined {
+    const view = activeSecondClassView(character);
+    return view ? classes.find(c => c.id === view.classId)?.classLore : undefined;
+}
+
+/** One key for a Lore however it is written («Devil», «Devil Lore», «Lore: Devil») */
+export const loreKey = (name: string): string => normalizeLoreName(name.replace(/^lore:\s*/i, '')).toLowerCase();
+
+export function getLoreContext(character: Character): LoreContext {
+    const background = backgrounds.find(b => b.id === character.backgroundId) as
+        { featIds?: string[]; loreOptions?: string[]; description?: string } | undefined;
+    return {
+        // Brevic Noble, Child Of Notoriety: the choice decides the Lore (none while it is not made)
+        backgroundPickedLore: getBackgroundPickedLore(character),
+        backgroundRuleLores: getBackgroundRuleLores(character),
+        backgroundExtraLore: getBackgroundPersonaLore(character),
+        backgroundLoreOptions: background?.loreOptions,
+        backgroundFreeLore: backgroundHasFreeLoreChoice(background?.description, background?.loreOptions),
+        classLore: classes.find(c => c.id === character.classId)?.classLore,
+        backgroundGrantsAdditionalLore: (background?.featIds ?? []).some(id => ADDITIONAL_LORE_FEAT_IDS.includes(id)),
+    };
+}
+
+/**
+ * Keys (`loreKey`) of the Lores the character has from the start without the entries `own`: background, class, the other
+ * Additional Lore feats, apparitions. What arrives level by level (grants, rules, heritage, junction, Intelligence, increases)
+ * is collected by applyFeatSkillGrants.
+ */
+export function loresFromElsewhere(character: Character, own: ReadonlySet<CharacterFeat>): Set<string> {
+    // feats-grezzo: la stessa scheda senza le voci indicate, non decide un possesso (resolveLoreSkills filtra da sé)
+    const without = { ...character, feats: character.feats.filter(f => !own.has(f)) };
+    const names = [
+        ...resolveLoreSkills(without, getLoreContext(without)).map(s => s.name),
+        ...getApparitionLoreProficiencies(character).map(s => s.name),
+        getSecondClassLore(character),
+    ];
+    return new Set(names.flatMap(name => (name ? [loreKey(name)] : [])));
+}
