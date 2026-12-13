@@ -1,0 +1,89 @@
+import { migrateKineticistPlanChoices } from './kineticistPlanMigration';
+import { migrateDesignatedWeaponPicks } from './designatedItems';
+import { rememberAristocraticArmsWeapons } from './aristocraticArmsPicks';
+import type { Character, CharacterFeat } from '../types';
+import { getFeatById, getSpellById, getSpells } from '../data/pf2e-loader';
+import { getFeatChoiceValue, parseFeatChoices } from './featChoiceParsing';
+import { getClassNameById } from '../data/classMetadata';
+import { getSpecializationById } from '../data/classSpecializations';
+import { getAllArcaneSchools } from './wizardArcaneSchool';
+import { getAllArcaneTheses } from './wizardArcaneThesis';
+import { ANIMISTIC_PRACTICES } from './animistApparitions';
+import { dropRemovedWerecreatureChoices, migrateWerecreatureShape } from './werecreatureArchetype';
+import { migrateArmorBoostWeaponChoice } from './inventorWeapon';
+
+/** Normalize the dialog's old positional/raw-id/bare-flag choices without discarding unknown data.
+ * Runs on recalculation, including imported characters and choices above the current level.
+ */
+export function migrateFeatPlanChoices(character: Character): Character {
+    // First: the type of a removed Werecreature Dedication must not be imported into a Dedication taken again (below); its shape goes too
+    character = dropRemovedWerecreatureChoices(character);
+    // then the shape older sheets saved in the window or in the old menu becomes the panel tick
+    character = migrateWerecreatureShape(character);
+    character = migrateKineticistPlanChoices(character);
+    // Signature Weapon: the pick was the slug of the weapon's name, now the instanceId of one inventory object (designatedItems.ts)
+    character = migrateDesignatedWeaponPicks(character, 'signature-weapon');
+    // Aristocratic Arms: next to each pick, the weapon of its copy, so the selected type stays when the copy leaves the inventory (aristocraticArmsPicks.ts)
+    character = rememberAristocraticArmsWeapons(character);
+    // Armor innovation, Offensive Boost: the chosen weapon was saved by name, now by the instanceId of its entry (inventorWeapon.ts)
+    character = migrateArmorBoostWeaponChoice(character);
+    const specs = (Array.isArray(character.classSpecializationId) ? character.classSpecializationId : [character.classSpecializationId]).filter((id): id is string => !!id).map(getSpecializationById);
+    const className = getClassNameById(character.classId);
+    if (className === 'Wizard' && Array.isArray(character.classSpecializationId) && !character.wizardArcaneSchool) {
+        const school = getAllArcaneSchools().find(o => specs.some(spec => o.name === spec?.name));
+        if (school) character = { ...character, wizardArcaneSchool: school.id };
+    }
+    if (className === 'Wizard' && !character.wizardArcaneThesis) {
+        const thesis = getAllArcaneTheses().find(o => specs.some(spec => o.name === spec?.name));
+        if (thesis) character = { ...character, wizardArcaneThesis: thesis.id };
+    }
+    if (className === 'Animist' && !character.animistApparitions?.animisticPractice) {
+        const practice = Object.values(ANIMISTIC_PRACTICES).find(o => specs.some(spec => o.name === spec?.name));
+        if (practice) character = { ...character, animistApparitions: { boundApparitions: [], ...character.animistApparitions, animisticPractice: practice.id } };
+    }
+    let changed = false;
+    const feats = character.feats.map((entry): CharacterFeat => {
+        const feat = getFeatById(entry.featId);
+        if (!feat) return entry;
+        const parsed = feat.id === 'dragon-disciple-dedication' && entry.choices?.some(v => v.startsWith('dragonType:')) ? [] : parseFeatChoices(feat);
+        const map = { ...entry.choiceMap };
+        const values = [...(entry.choices || [])];
+        let updated = false;
+        if (feat.id === 'methodical-magic' && !map.spell1) {
+            const oldKey = Object.keys(map).find(k => k === 'spell' || /_spell_\d+$/.test(k));
+            const old = oldKey ? map[oldKey] : values[0];
+            const spell = getSpellById(old) || getSpells().find(s => s.name.toLowerCase().replace(/\s+/g, '-') === old);
+            if (spell) { map.spell1 = spell.id; updated = true; }
+        }
+        // Older class modals stored these picks outside the feat. Import them once into its child slots.
+        const legacy: Record<string, string | undefined> = feat.id === 'gunslinger-dedication' ? { way: character.gunslingerArchetype?.selectedWay }
+            : feat.id === 'psychic-dedication' ? { consciousMind: character.psychicArchetype?.selectedConsciousMind, psiCantrip: character.psychicArchetype?.selectedPsiCantrips?.[0] }
+            : feat.id === 'swashbuckler-dedication' ? { swashbucklersStyle: character.swashbucklerArchetype?.selectedStyle }
+            : feat.id === 'thaumaturge-dedication' ? { implement: character.thaumaturgeArchetype?.selectedImplement }
+            : feat.id === 'werecreature-dedication' ? { werecreatureDedication: character.werecreatureArchetype?.selectedType } : {};
+        for (const [flag, value] of Object.entries(legacy)) {
+            if (value && !getFeatChoiceValue(entry, feat, flag)) { map[flag] = value; updated = true; }
+        }
+        const mappedValues = parsed.map((choice, index) => getFeatChoiceValue({ choiceMap: map }, feat, choice.flag, index));
+        parsed.forEach((choice, index) => {
+            const positionalValue = entry.choices?.[index];
+            // Selection/import can store Object.values(choiceMap), a compact array. A value
+            // explicitly mapped to another slot must not fill an unanswered positional slot.
+            const mappedElsewhere = positionalValue !== undefined && mappedValues.some((value, other) => other !== index && value === positionalValue);
+            const value = mappedValues[index] ?? (mappedElsewhere ? undefined : positionalValue);
+            // Empty indexed picks disambiguate repeated flags; other blanks stay unanswered.
+            const repeated = parsed.filter(c => c.flag === choice.flag).length > 1;
+            if (value === undefined || (value === '' && !repeated)) {
+                if (mappedElsewhere && values[index] !== '') { values[index] = ''; updated = true; }
+                return;
+            }
+            const key = `${feat.id}_${choice.flag}_${index}`;
+            if (getFeatChoiceValue({ choiceMap: map }, feat, choice.flag, index) === undefined) { map[key] = value; updated = true; }
+            if (values[index] !== value) { values[index] = value; updated = true; }
+        });
+        if (!updated) return entry;
+        changed = true;
+        return { ...entry, choices: Array.from(values, value => value ?? ''), choiceMap: map };
+    });
+    return changed ? { ...character, feats } : character;
+}

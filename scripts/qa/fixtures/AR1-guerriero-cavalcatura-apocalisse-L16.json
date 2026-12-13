@@ -1,0 +1,462 @@
+{
+  "id": "qa000801-0000-4000-8000-000000000801",
+  "name": "QA Cavalcatura Apocalisse L16",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "8zn3cD6GSmoo1LW4",
+  "level": 16,
+  "abilityScores": {
+    "str": 21,
+    "dex": 19,
+    "con": 18,
+    "int": 12,
+    "wis": 18,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 232,
+    "max": 232,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "master",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "master"
+    },
+    {
+      "category": "martial",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "master"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "medium",
+      "proficiency": "expert"
+    },
+    {
+      "category": "heavy",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "apocalypse-rider-dedication",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "behold,-a-pale-horse",
+      "level": 14,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "night-terror",
+      "level": 16,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class-feature-feat:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [
+    {
+      "id": "qa-ar1-cavallo",
+      "name": "Pallido",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "horse",
+        "size": "medium",
+        "level": 16,
+        "stage": "young",
+        "hitPoints": {
+          "current": 136,
+          "max": 136
+        },
+        "armorClass": 30,
+        "attacks": [
+          {
+            "name": "Hoof",
+            "nameIt": "Zoccolo",
+            "actionCost": 1,
+            "attackBonus": 21,
+            "damage": "1d6+3",
+            "damageType": "bludgeoning",
+            "traits": [
+              "agile"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-horse-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-mount",
+            "kind": "special",
+            "name": "Special: Mount",
+            "nameIt": "Speciale: Cavalcatura",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti).",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-support",
+            "kind": "support",
+            "name": "Support Benefit: Charge",
+            "nameIt": "Beneficio di Supporto: Carica",
+            "description": "Until the start of your next turn, if you are mounted on the horse and moved 10 ft or more before a melee Strike, add a circumstance bonus to that Strike's damage equal to twice the number of weapon damage dice (a weapon with the jousting trait gets +2 per die on the trait's bonus instead).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, se sei in sella al cavallo e ti sei mosso di 3 m o più prima di un Colpo in mischia, aggiungi ai danni di quel Colpo un bonus di circostanza pari al doppio dei dadi di danno dell'arma (un'arma con il tratto giostra ottiene invece +2 per dado sul bonus del tratto).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 19,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 40
+        }
+      }
+    },
+    {
+      "id": "qa-ar1-lupo",
+      "name": "Fenrir",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "wolf",
+        "size": "small",
+        "level": 16,
+        "stage": "young",
+        "hitPoints": {
+          "current": 134,
+          "max": 134
+        },
+        "armorClass": 31,
+        "attacks": [
+          {
+            "name": "Jaws",
+            "nameIt": "Fauci",
+            "actionCost": 1,
+            "attackBonus": 21,
+            "damage": "1d8+2",
+            "damageType": "piercing",
+            "traits": [
+              "finesse"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-wolf-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-wolf-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-wolf-support",
+            "kind": "support",
+            "name": "Support Benefit: Tearing Tendons",
+            "nameIt": "Beneficio di Supporto: Tendini Lacerati",
+            "description": "Until the start of your next turn, your Strikes that damage a creature the wolf threatens give the target a -5 ft status penalty to its Speeds for 1 minute (-10 ft on a critical hit).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di stato di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 19,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 40
+        }
+      }
+    }
+  ],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "archetypeDedications": {
+    "apocalypse rider": {
+      "dedicationLevel": 12,
+      "featsCount": 3
+    }
+  },
+  "classDCProficiency": "expert",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
