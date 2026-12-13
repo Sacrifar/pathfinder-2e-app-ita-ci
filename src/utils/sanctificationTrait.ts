@@ -50,7 +50,9 @@ export function getChampionSanctificationTrait(character: Character): 'holy' | '
  * redundantFeatCopies: nessun ciclo
  */
 export function hasSanctifyingDedication(character: Character, dedication: 'champion' | 'any' = 'any'): boolean {
-    const ids = ['champion-dedication', '0YjetnLVIUz9zQt5', ...(dedication === 'any' ? ['cleric-dedication', 'smCDaPlpRDA47xjK'] : [])];
+    // The condition stays outside the list: featSlugUnknown.audit reads every string inside it as a feat id
+    const clericToo = dedication === 'any';
+    const ids = ['champion-dedication', '0YjetnLVIUz9zQt5', ...(clericToo ? ['cleric-dedication', 'smCDaPlpRDA47xjK'] : [])];
     return getEffectiveFeats(character).some(f => ids.includes(f.featId));
 }
 
