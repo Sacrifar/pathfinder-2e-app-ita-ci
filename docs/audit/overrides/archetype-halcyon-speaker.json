@@ -1,0 +1,82 @@
+{
+ "Charged Creation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dualistic Synergy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flexible Halcyon Spellcasting": {
+  "status": "D",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Fulminating Synergy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Halcyon Speaker Dedication": {
+  "status": "D",
+  "priority": "H",
+  "note": "nessuna regola ne riferimento: incantesimi alcionici e voce di lancio assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Halcyon Spellcasting Adept": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures ma nessuna voce di lancio"
+ },
+ "Halcyon Spellcasting Initiate": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessun riferimento: incantesimi alcionici assenti"
+ },
+ "Halcyon Spellcasting Sage": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures ma nessuna voce di lancio"
+ },
+ "Persistent Creation": {
+  "status": "A",
+  "priority": "L",
+  "note": "Creation a volonta' registrato in innateSpellSourcesArchetype"
+ },
+ "Shared Synergy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shattered Sacrament": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Speak for the Gravelands": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem/ItemAlteration non letti"
+ },
+ "Synergistic Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Tripartite Omen": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vellumis Excision": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vigil's Palisades": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
