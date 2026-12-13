@@ -1,0 +1,60 @@
+.situational-panel { margin: 8px 0; border: 1px solid #8884; border-radius: 6px; }
+.situational-panel.has-active { border-color: var(--desktop-accent-gold); }
+.situational-header { width: 100%; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: none; border: 0; padding: 6px 10px; font-weight: 600; cursor: pointer; color: inherit; }
+.situational-header-end { display: flex; gap: 8px; align-items: center; }
+.situational-chevron { display: inline-block; transition: transform 0.15s ease; transform: rotate(-90deg); opacity: 0.7; }
+.situational-chevron.open { transform: rotate(0deg); }
+.situational-badge { background: var(--desktop-accent-gold); color: #000; border-radius: 10px; padding: 0 8px; font-size: 0.8em; }
+.situational-body { padding: 4px 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+.situational-group ul { margin: 2px 0 0 26px; padding: 0; font-size: 0.85em; opacity: 0.85; }
+.situational-group.on > .situational-toggle strong { color: var(--desktop-accent-gold); }
+.situational-toggle { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.situational-state { font-size: 0.75em; opacity: 0.7; }
+.situational-hint { font-size: 0.8em; opacity: 0.7; }
+
+/* Buff degli alleati (fase 7): blu = viene da un altro giocatore. Sezione «Dagli alleati» e dicitura «da <nome>» negli effetti attivi. */
+.situational-panel, .active-effects-list { --ally-color: var(--desktop-accent-blue, #4a9eff); }
+/* Segnale nell'intestazione: offerte degli alleati non ancora accettate (visibile anche a pannello chiuso). Sfondo blu pieno + testo nero = contrasto leggibile in tema chiaro e scuro. */
+.situational-offers-badge { background: var(--ally-color); color: #000; border: 1px solid var(--ally-color); border-radius: 10px; padding: 0 8px; font-size: 0.8em; font-weight: 700; }
+.situational-ally { border-left: 3px solid var(--ally-color); padding-left: 8px; }
+.situational-ally > strong { color: var(--ally-color); }
+.situational-ally-offer ul { margin: 2px 0 4px 26px; padding: 0; font-size: 0.85em; opacity: 0.85; }
+/* «Le mie offerte» (L6b): stessa sezione blu, controlli di chi concede */
+.situational-my-offer { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.situational-my-offer-text { overflow-wrap: anywhere; }
+.situational-offer-btn { background: none; color: var(--ally-color); border: 1px solid var(--ally-color); border-radius: 4px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 0.85em; }
+.situational-offer-start { align-self: flex-start; }
+.situational-offer-confirm { background: var(--ally-color); color: #000; }
+.situational-offer-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.situational-offer-field { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.situational-offer-field select { flex: 1 1 140px; min-width: 0; }
+.situational-offer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.effect-ally-from { color: var(--ally-color); font-size: 0.8em; font-weight: 600; overflow-wrap: anywhere; }
+.effect-ally-unconfirmed { color: var(--ally-color); border: 1px dashed var(--ally-color); border-radius: 10px; padding: 0 6px; font-size: 0.75em; font-style: italic; }
+.library-effect-card.ally-effect { border-left: 3px solid var(--ally-color); }
+.library-effect-card.ally-effect .effect-info { flex-wrap: wrap; }
+.effect-ally-renew-btn { margin-top: 6px; padding: 3px 10px; font-size: 0.8em; color: var(--ally-color); background: transparent; border: 1px solid var(--ally-color); border-radius: 6px; cursor: pointer; }
+.effect-ally-renew-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ally-color) 15%, transparent); }
+.effect-ally-renew-btn:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 767.98px) { .effect-ally-renew-btn { min-height: 44px; } }
+
+.optional-ticks { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 0.8em; margin: 6px 0; }
+.optional-ticks.compact { flex-direction: column; align-items: flex-start; gap: 2px; margin: 2px 0 0; font-size: 0.7em; }
+.optional-ticks-title { opacity: 0.7; }
+.optional-tick-reminder { font-style: italic; opacity: 0.85; flex-basis: 100%; overflow-wrap: anywhere; }
+.optional-tick { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+
+/* Dentro la griglia della scheda arma le caselle opzionali vanno su una riga intera sotto il Danno
+   (con riga danno lunga, es. "+2 precision", finivano a destra tagliate). */
+.weapon-stats-section > .optional-ticks { grid-column: 1 / -1; }
+
+/* Caselle non schiacciate dal flex; riga toggle con target touch comodo */
+.situational-toggle input[type="checkbox"], .optional-tick input[type="checkbox"] { flex: 0 0 auto; min-width: 16px; min-height: 16px; }
+@media (max-width: 767.98px) {
+    .situational-toggle { min-height: 44px; }
+    .situational-offer-btn { min-height: 44px; padding: 4px 14px; }
+    .situational-offer-field select { min-height: 44px; }
+    .optional-tick { min-height: 44px; gap: 8px; }
+    .optional-tick input[type="checkbox"] { width: 22px; height: 22px; }
+    .situational-toggle input[type="checkbox"] { width: 22px; height: 22px; }
+}
