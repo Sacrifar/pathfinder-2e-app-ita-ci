@@ -1,0 +1,32 @@
+{
+ "Archer Dedication": {
+  "status": "C",
+  "priority": "M",
+  "note": "MartialProficiency (arco/balestra come semplici) e CriticalSpecialization non lette; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Quick Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unobstructed Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Crossbow Terror": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Intimidire con predicato; resto testo"
+ },
+ "Staggering Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption; testo"
+ },
+ "Archer's Aim": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier +2 al tiro (circostanza) con predicato: opzionale per tiro"
+ }
+}
