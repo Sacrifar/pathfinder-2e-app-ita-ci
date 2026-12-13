@@ -1,0 +1,52 @@
+{
+ "Expert Snowcasting": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures ma nessuna voce di lancio"
+ },
+ "First Frost": {
+  "status": "D",
+  "priority": "H",
+  "note": "dedication dell'archetipo: competenza di lancio in subfeatures ma 'gelid-shard' non e' in DEDICATION_SPELLCASTING; nessuna voce di lancio; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Frozen Breadth": {
+  "status": "D",
+  "priority": "M",
+  "note": "slot aggiuntivi non gestiti"
+ },
+ "Greater Snow Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Icy Apotheosis": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits/Immunity/AdjustDegreeOfSuccess non lette"
+ },
+ "Master Snowcasting": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza maestra senza voce di lancio"
+ },
+ "Snow Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Snowcaster": {
+  "status": "D",
+  "priority": "M",
+  "note": "incantesimi/slot del Gelid Shard non gestiti"
+ },
+ "Winter's Embrace": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (toggle/opzionale)"
+ },
+ "Winter's Kiss": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

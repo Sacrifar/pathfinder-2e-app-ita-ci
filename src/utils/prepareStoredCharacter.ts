@@ -1,0 +1,43 @@
+import { migrateCharacter } from '../types/character';
+import type { Character } from '../types/character';
+import { recalculateCharacter } from './characterRecalculator';
+import { initializeSpellcastingForClass } from './spellcastingInitializer';
+import { recalculateDedicationTracking, reconcileDedicationTracking, migrateFeatIds } from './archetypeDedication';
+import { addMissingRepeatableGrants } from './featSelection';
+
+/** Passi con cui la scheda prepara un personaggio letto da localStorage / import / cloud (usata da CharacterSheetPage). */
+export const prepareStoredCharacter = (found: Character): Character => {
+    let migrated = migrateCharacter(found);
+
+    // Migrate old UUID-based feat IDs to new name-based IDs
+    // This ensures feats display with proper names instead of UUIDs
+    migrated = migrateFeatIds(migrated);
+
+    // NOTE: no silent default specialization: the sidebar shows "Not Selected" until the user chooses one
+    // (auto-assigning the first option made e.g. Rogue show Eldritch Trickster in the modal only).
+
+    // Recalculate archetype dedication tracking for existing characters
+    // This ensures the dedication constraint works for characters created before this feature
+    if (!migrated.archetypeDedications || Object.keys(migrated.archetypeDedications).length === 0) {
+        migrated = recalculateDedicationTracking(migrated);
+    } else {
+        // Dedications granted by other feats (Multitalented) saved before the tracking followed grants
+        migrated = reconcileDedicationTracking(migrated);
+    }
+
+    // ALWAYS recalculate character on load to ensure saves, perception, and HP are correct
+    // This handles cases where the character was saved before the recalculation system was implemented
+    // Reset saves/perception to force recalculation from current class/feats
+    migrated.saves = {
+        fortitude: 'trained',
+        reflex: 'trained',
+        will: 'trained'
+    };
+    migrated.perception = 'trained';
+
+    // Initialize spellcasting first so recalculation (patron tradition, granted spells) has the final say
+    migrated = recalculateCharacter(initializeSpellcastingForClass(migrated));
+    // Copies of a repeatable feat that older versions did not grant: after the recalculation, which rebuilds the other grants
+    const completed = addMissingRepeatableGrants(migrated);
+    return completed === migrated ? migrated : recalculateCharacter(completed);
+};
