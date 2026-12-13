@@ -1,0 +1,21 @@
+{
+  "_motivi": {
+    "gameRules.proficiency": "228 avvisi \"raggiunge expert/master al livello N (di solito N+)\": soglie generiche del validatore (livello 7/13), ma le classi marziali (Barbaro, Guerriero, Campione, Guardiano…) ottengono la competenza prima per regola (es. Barbaro: armi esperto al 5): falsi positivi del validatore, non dati sbagliati",
+    "gameRules.spells": "info \"Spell slot validation not yet implemented\": il controllo degli slot degli incantesimi non esiste ancora (segnaposto del validatore)"
+  },
+  "gameRules": {
+    "errors": 0,
+    "warnings": 228,
+    "info": 1,
+    "byCategory": {
+      "proficiency": 228,
+      "spells": 1
+    }
+  },
+  "dataValidator": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 0,
+    "byCategory": {}
+  }
+}
