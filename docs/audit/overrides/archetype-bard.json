@@ -1,0 +1,47 @@
+{
+ "Expert Bard Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Bard Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Bard Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Occultismo+Esibizione (ActiveEffectLike), competenza di lancio e voce di incantesimi occulti da dedicationSpellcasting (con Basic Bard Spellcasting); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Bard Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 e repertorio occulto spontaneo (dedicationSpellcasting)"
+ },
+ "Basic Muse's Whispers": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento bardo 1-2; filtro livello non verificato"
+ },
+ "Advanced Muse's Whispers": {
+  "status": "A",
+  "priority": "M",
+  "note": "ChoiceSet in featSupplementRules: un talento bardo fino a meta' livello"
+ },
+ "Counter Perform": {
+  "status": "A",
+  "priority": "M",
+  "note": "Counter Performance in archetypeSpellFeats (incantesimo focus + punto focus)"
+ },
+ "Anthemic Performance": {
+  "status": "A",
+  "priority": "M",
+  "note": "Courageous Anthem in archetypeSpellFeats (cantrip di composizione)"
+ },
+ "Occult Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot aggiuntivi (ARCHETYPE_BREADTH_FEATS, dedicationSpellcasting)"
+ }
+}

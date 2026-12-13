@@ -1,0 +1,499 @@
+{
+  "id": "qa000010-0000-4000-8000-000000000010",
+  "name": "Mago QA L20",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 20,
+  "abilityScores": {
+    "str": 10,
+    "dex": 21,
+    "con": 19,
+    "int": 22,
+    "wis": 19,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "int",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "int",
+    "free": [
+      "int",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 208,
+    "max": 208,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Sxqz6yqtn0czjxvd",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Zjg6nnchyakqsf7m",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "7iela4ggveo3lfao",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Tdnldwbyb58y55da",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "spell-mastery",
+      "level": 20,
+      "source": "class",
+      "slotType": "class",
+      "choices": [
+        "sxQZ6yqTn0czJxVd",
+        "zjG6NncHyAKqSF7m",
+        "7Iela4GgVeO3LfAo",
+        "TDNlDWbYb58Y55Da"
+      ]
+    },
+    {
+      "featId": "cleric-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": [
+      {
+        "spellId": "4YnON9JHYqtLzccu",
+        "rank": 1,
+        "source": "learned"
+      },
+      {
+        "spellId": "9WGeBwIIbbUuWKq0",
+        "rank": 1,
+        "source": "learned"
+      },
+      {
+        "spellId": "hs7h8f4Z1ZNdUt3s",
+        "rank": 1,
+        "source": "learned"
+      },
+      {
+        "spellId": "sxQZ6yqTn0czJxVd",
+        "rank": 3,
+        "source": "learned"
+      },
+      {
+        "spellId": "zjG6NncHyAKqSF7m",
+        "rank": 4,
+        "source": "learned"
+      },
+      {
+        "spellId": "7Iela4GgVeO3LfAo",
+        "rank": 5,
+        "source": "learned"
+      },
+      {
+        "spellId": "TDNlDWbYb58Y55Da",
+        "rank": 6,
+        "source": "learned"
+      },
+      {
+        "spellId": "gKKqvLohtrSJj3BM",
+        "rank": 1,
+        "source": "learned"
+      },
+      {
+        "spellId": "r7ihOgKv19eJQnik",
+        "rank": 6,
+        "source": "learned"
+      }
+    ]
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "legendary",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      },
+      "6": {
+        "max": 3,
+        "used": 0
+      },
+      "7": {
+        "max": 3,
+        "used": 0
+      },
+      "8": {
+        "max": 3,
+        "used": 0
+      },
+      "9": {
+        "max": 3,
+        "used": 0
+      },
+      "10": {
+        "max": 1,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {
+      "1": [
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "9WGeBwIIbbUuWKq0"
+        }
+      ],
+      "2": [
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "hs7h8f4Z1ZNdUt3s"
+        }
+      ],
+      "3": [
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "sxQZ6yqTn0czJxVd"
+        }
+      ],
+      "5": [
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        },
+        {
+          "spellId": "4YnON9JHYqtLzccu"
+        }
+      ]
+    },
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "restrictedSlots": [
+      {
+        "source": "spell-mastery",
+        "rank": 3,
+        "max": 1,
+        "used": 0,
+        "allowed": [
+          "sxQZ6yqTn0czJxVd"
+        ]
+      },
+      {
+        "source": "spell-mastery",
+        "rank": 4,
+        "max": 1,
+        "used": 0,
+        "allowed": [
+          "zjG6NncHyAKqSF7m"
+        ]
+      },
+      {
+        "source": "spell-mastery",
+        "rank": 6,
+        "max": 1,
+        "used": 0,
+        "allowed": [
+          "TDNlDWbYb58Y55Da"
+        ]
+      }
+    ],
+    "itemGrantedSpells": [],
+    "archetypeEntry": {
+      "archetype": "Cleric",
+      "archetypeSlug": "cleric",
+      "tradition": "divine",
+      "spellcastingType": "prepared",
+      "keyAbility": "wis",
+      "proficiency": "trained",
+      "spellSlots": {},
+      "knownSpells": [],
+      "cantrips": 2
+    }
+  },
+  "archetypeDedications": {
+    "cleric": {
+      "dedicationLevel": 2,
+      "featsCount": 1
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 7,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "spellcastingFromFeats": [
+    "Cleric Dedication"
+  ]
+}
