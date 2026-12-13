@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { inShownOrder, recordEnglishNames } from './planOptionOrder';
+import type { PlanChoice } from './planChoiceTypes';
+
+const menu = (pairs: Array<[english: string, italian: string]>) => inShownOrder(
+    pairs.map(([en, label]) => ({ value: en, label })), pairs.map(([en]) => en), 'it').map(o => o.label);
+
+describe('ordine dei menu delle scelte', () => {
+    it('«No Escape» e «No Cause for Alarm» sono nomi come gli altri', () => {
+        expect(menu([['Battle Cry', 'Urlo di Battaglia'], ['No Cause for Alarm', 'Niente Paura'], ['No Escape', 'Senza Scampo']]))
+            .toEqual(['Niente Paura', 'Senza Scampo', 'Urlo di Battaglia']);
+    });
+
+    it.each(['None', 'No Adjustment'])('«%s» chiude l\'elenco e non conta fra i nomi', none => {
+        expect(menu([['Athletics', 'Atletica'], ['Crafting', 'Artigianato'], ['Medicine', 'Medicina'], [none, 'Nessuna']]))
+            .toEqual(['Artigianato', 'Atletica', 'Medicina', 'Nessuna']);
+        // Due nomi soli: l'elenco resta com'è
+        expect(menu([['Holy', 'Sacro'], ['Unholy', 'Empio'], [none, 'Nessuna']])).toEqual(['Sacro', 'Empio', 'Nessuna']);
+    });
+
+    it('un valore vuoto o «Label» non fa cadere il menu', () => {
+        const { order } = recordEnglishNames({ language: 'it', t: key => key, getName: e => e.name });
+        const slot = { value: '', options: ['', 'Label', 'Name'].map(value => ({ value, label: value })) } as unknown as PlanChoice;
+        expect(() => order([slot])).not.toThrow();
+    });
+});
