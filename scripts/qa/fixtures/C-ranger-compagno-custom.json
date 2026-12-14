@@ -1,0 +1,361 @@
+{
+ "id": "2b9cd882-7790-455e-b0fd-e77025755677",
+ "name": "",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "CAjQrHZZbALE7Qjy",
+ "classId": "Yix76sfxrIlltSTJ",
+ "level": 1,
+ "abilityScores": {
+  "str": 12,
+  "dex": 10,
+  "con": 10,
+  "int": 10,
+  "wis": 10,
+  "cha": 10
+ },
+ "abilityBoosts": {
+  "ancestry": [],
+  "background": [],
+  "class": "str",
+  "free": [],
+  "levelUp": {}
+ },
+ "hitPoints": {
+  "current": 18,
+  "max": 18,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Scribing Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "trained"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "trained",
+  "itemBonus": 0,
+  "acBonus": 1,
+  "dexCap": 3
+ },
+ "speed": {
+  "land": 25
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "trained"
+  },
+  {
+   "category": "martial",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "trained"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "trained"
+  },
+  {
+   "category": "medium",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "trained"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "student-of-the-canon",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "bonus"
+  },
+  {
+   "featId": "animal-companion-ranger",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  }
+ ],
+ "skillIncreases": {},
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "custom:test-spada",
+   "instanceId": "inst-mwd1iln0-1-9qo1wm",
+   "name": "Test-Alloy Test Spada",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "quantity": 1,
+   "runes": {},
+   "customization": {
+    "material": "custom:test-alloy",
+    "materialGrade": "standard"
+   },
+   "weaponData": {
+    "id": "custom:test-spada",
+    "name": "Test Spada",
+    "category": "simple",
+    "group": "sword",
+    "damage": "1d8",
+    "damageType": "slashing",
+    "traits": [],
+    "rarity": "common",
+    "hands": 1,
+    "bulk": 1,
+    "priceGp": 0,
+    "range": null,
+    "reload": "-",
+    "level": 0,
+    "description": "",
+    "rules": []
+   },
+   "isTwoHanded": false,
+   "isFist": false,
+   "isShieldBash": false,
+   "isGranted": false
+  },
+  {
+   "id": "custom:test-scudo",
+   "name": "Test-Alloy Test Scudo",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "customization": {
+    "currentHP": 32,
+    "material": "custom:test-alloy",
+    "materialGrade": "standard",
+    "broken": false
+   },
+   "runes": {}
+  }
+ ],
+ "equippedArmor": "custom:test-armatura",
+ "equippedShield": "custom:test-scudo",
+ "shieldState": {
+  "currentHp": 32,
+  "raised": false
+ },
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 15,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "customPack:custom:test-alloy#custom:test-scudo:0",
+   "name": "Test-Alloy",
+   "bonus": 1,
+   "type": "status",
+   "selector": "ac",
+   "source": "customPack:Test-Alloy",
+   "condition": "contro creature magiche"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [
+  {
+   "id": "9678d6ff-10db-4133-acd3-276df924103c",
+   "name": "Fido",
+   "type": "animal-companion",
+   "data": {
+    "companionType": "custom:test-pet",
+    "size": "small",
+    "level": 1,
+    "stage": "young",
+    "hitPoints": {
+     "current": 12,
+     "max": 12
+    },
+    "armorClass": 13,
+    "attacks": [
+     {
+      "name": "Morso",
+      "nameIt": "Morso",
+      "actionCost": 1,
+      "attackBonus": 3,
+      "damage": "1d6",
+      "damageType": "bludgeoning",
+      "traits": []
+     }
+    ],
+    "specialAbilities": [],
+    "perception": 3,
+    "Fortitude": "trained",
+    "reflex": "trained",
+    "will": "trained",
+    "speed": {
+     "land": 25
+    }
+   }
+  }
+ ],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T04:20:29.035Z",
+ "updatedAt": "2026-11-12T04:23:45.586Z",
+ "heritageId": "",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common"
+ ],
+ "unassignedLanguageSlots": 1,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": 0,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "archetypeDedications": {},
+ "restCooldowns": {},
+ "tactics": {
+  "known": [],
+  "prepared": []
+ },
+ "spellbook": {},
+ "dailyFeatUses": {},
+ "championData": {},
+ "guardianTaunt": {
+  "activeTaunts": [],
+  "maxTaunts": 1,
+  "shieldBonusActive": false,
+  "shieldBonusValue": 0,
+  "shieldSalvationUsed": false,
+  "armorBreakActive": false
+ },
+ "spellcasting": {
+  "tradition": "primal",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "wis",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": []
+ }
+}
