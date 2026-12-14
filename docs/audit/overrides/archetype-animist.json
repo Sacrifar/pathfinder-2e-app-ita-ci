@@ -1,0 +1,37 @@
+{
+ "Expert Animist Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Animist Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Animist Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "nessuna regola: dedicationSpellcasting (animist) offre voce divina preparata (Sag, 2 trucchetti) dal talento Basic; scelta e attunement dell'apparizione non gestiti per l'archetipo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Animist Spellcasting": {
+  "status": "P",
+  "priority": "H",
+  "note": "slot divini preparati (dedicationSpellcasting); incantesimi dell'apparizione negli slot non gestiti"
+ },
+ "Spiritual Awakening": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem: concede un talento animista di livello 1-2"
+ },
+ "Animist's Power": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta di un talento animista (meta' livello) non offerta"
+ },
+ "Apparition Magic": {
+  "status": "D",
+  "priority": "L",
+  "note": "slot aggiuntivi dai talenti animista non calcolati (nessun riferimento; ARCHETYPE_BREADTH_FEATS non copre animist)"
+ }
+}
