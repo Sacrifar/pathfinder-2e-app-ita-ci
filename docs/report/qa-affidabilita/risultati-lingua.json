@@ -1,0 +1,29 @@
+{
+ "L_lang_storage": "en",
+ "L_ui_en": "Menu | Unknown Adventurer | FIGHTER | LEVEL | 6 | XP | 0 | SIZE | Medium | SPEED | 30 ft | LANGUAGES | Common | STR | 12 | +1 | DEX | 10 | +0 | CON | 10 | +0 | INT | 10 | +0 | WIS | 10 | +0 | CHA | 10 | +0 | − | + | EN |  Hide plan | − | LEVEL | 6 | + | LEVEL 1 | ANCESTRY | Human | H",
+ "L_notice_en": "Your changes are NOT saved | The browser storage is full: the latest changes to your characters could not be written. | Do not close this page. Export your characters to JSON files, then delete characters you no longer use or free browser space. | Export characters (JSON) | Try saving again",
+ "L_feats_en": [],
+ "L_lang_btn_count": 1,
+ "L_menu": [
+  "BUTTON:IT"
+ ],
+ "L_navs_dopo_cambio_lingua": 0,
+ "L_marker_dopo_cambio": "vivo",
+ "L_lang_storage_dopo": "en",
+ "L_notice_dopo_cambio": {
+  "present": true,
+  "text": "Le modifiche NON sono salvate | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i personaggi che non usi o libera spazio nel browser. | Alcune traduzioni compariranno dopo il salvataggio delle modifiche (la pagina poi si ricarica da sola). | Esporta i personaggi (JSON) | Riprova a salvare"
+ },
+ "L_ui_dopo_cambio": "Le modifiche NON sono salvate |  | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. |  | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i pe",
+ "L_feats_dopo_cambio": [],
+ "L_navs_subito_dopo_riprova": 1,
+ "L_navs_totali_dopo_riprova_6s": 1,
+ "L_marker_dopo_riprova": "perso (ricaricata)",
+ "L_lang_storage_finale": "it",
+ "L_notice_finale": 0,
+ "L_lvl_storage": 7,
+ "L_ui_finale": "Menu | Avventuriero sconosciuto | GUERRIERO | LIVELLO | 7 | PE | 0 | TAGLIA | Medio | VELOCITÀ | 9 m | LINGUE | Comune | FOR | 12 | +1 | DES | 10 | +0 | COS | 10 | +0 | INT | 10 | +0 | SAG | 10 | +0 | CAR | 10 | +0 | − | + | IT |  Nascondi piano | − | LIVELLO | 7 | + | LIVELLO ",
+ "L_feats_finale": [],
+ "L_tab_talenti_testo": "Menu | Avventuriero sconosciuto | GUERRIERO | LIVELLO | 7 | PE | 0 | TAGLIA | Medio | VELOCITÀ | 9 m | LINGUE | Comune | FOR | 12 | +1 | DES | 10 | +0 | COS | 10 | +0 | INT | 10 | +0 | SAG | 10 | +0 | CAR | 10 | +0 | − | + | IT |  Nascondi piano | − | LIVELLO | 7 | + | LIVELLO 1 | STIRPE | Umano | RETAGGIO | Umano Ambizioso | BACKGROUND | Non selezionato | CLASSE | Guerriero | GUERRIERO — ABILITÀ DI CLASSE (SCEGLINE UNA) | Seleziona... | Acrobazia | Atletica |  Scelta richiesta | 8 | INCREMENTI DI CARATTERISTICA | TALENTO DI STIRPE | Non selezionato | TALENTO DI CLASSE | Non selezionato | GUERRIERO DELLA LEGGENDA (PRIVILEGIO ALTERNATIVO) | Guerriero standard | LINGUE CONOSCIUTE 1/2 · LINGUE ",
+ "L_navs_totali_finale": 1
+}
