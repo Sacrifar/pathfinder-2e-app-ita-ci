@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "proficiencyBonus": {
+    "formula": "rank == 0 ? 0 : level + 2 * rank",
+    "note": "rank 0 untrained, 1 trained, 2 expert, 3 master, 4 legendary",
+    "source": "Player Core .txt 30766-30772"
+  },
+  "formulas": {
+    "maxHP": { "formula": "ancestryHP + (classHP + conMod) * level", "note": "a negative Constitution modifier lowers it; feats and items add their own", "source": "Player Core .txt 2680-2686, 7424-7428" },
+    "armorClass": { "formula": "10 + min(dexMod, dexCap) + proficiency(armor category or unarmored) + itemBonus + otherBonuses - penalties", "source": "Player Core .txt 31073-31077" },
+    "perception": { "formula": "wisMod + proficiency(perception) + otherBonuses - penalties", "source": "Player Core .txt 35457" },
+    "fortitude": { "formula": "conMod + proficiency(fortitude) + otherBonuses - penalties", "source": "Player Core .txt 31070" },
+    "reflex": { "formula": "dexMod + proficiency(reflex) + otherBonuses - penalties", "source": "Player Core .txt 31070" },
+    "will": { "formula": "wisMod + proficiency(will) + otherBonuses - penalties", "source": "Player Core .txt 31070" },
+    "skill": { "formula": "attributeMod + proficiency(skill) + otherBonuses - penalties", "note": "armor check penalty applies to Strength and Dexterity skills", "source": "Player Core .txt 17498-17500" },
+    "statisticDC": { "formula": "10 + modifier of that statistic", "source": "Player Core .txt 31077-31078" },
+    "classDC": { "formula": "10 + keyAttributeMod + proficiency(classDC) + otherBonuses - penalties", "source": "Player Core .txt 34920, 35050" },
+    "spellDC": { "formula": "10 + spellcastingAttributeMod + proficiency(spellDC) + otherBonuses - penalties", "source": "Player Core .txt 31049-31050" },
+    "spellAttack": { "formula": "spellcastingAttributeMod + proficiency(spellAttack) + otherBonuses - penalties", "note": "multiple attack penalty applies", "source": "Player Core .txt 31040-31050" },
+    "meleeAttack": { "formula": "strMod (or dexMod with a finesse weapon, if higher) + proficiency(weapon) + otherBonuses - penalties", "source": "Player Core .txt 30906-30918" },
+    "rangedAttack": { "formula": "dexMod + proficiency(weapon) + otherBonuses - penalties", "source": "Player Core .txt 30920-30922" },
+    "meleeDamage": { "formula": "weapon dice + strMod + weaponSpecialization(proficiency rank) + otherBonuses", "note": "Thief: dexMod instead of strMod with finesse; sneak attack dice only when its conditions hold", "source": "Player Core .txt 31257-31262" },
+    "rangedDamage": { "formula": "weapon dice + (thrown ? strMod : propulsive ? (strMod > 0 ? floor(strMod / 2) : strMod) : 0) + weaponSpecialization + otherBonuses", "source": "Player Core .txt 31268-31272" },
+    "halfLevelRank": { "formula": "ceil(level / 2)", "note": "rank of cantrips and focus spells", "source": "Player Core .txt 7711-7717" },
+    "attributeBoost": { "formula": "modifier < 4 ? modifier + 1 : partial boost (a second one completes +1)", "note": "each set of boosts goes to different attributes", "source": "Player Core .txt 12959-12963" }
+  },
+  "alreadyTrained": {
+    "class": "a class concession of a skill you are already trained in lets you pick another skill to become trained in",
+    "sources": "Player Core .txt 2363-2367, 7445-7449",
+    "dedications": "each dedication states it: pick a skill of your choice instead"
+  },
+  "skills": ["acrobatics", "arcana", "athletics", "crafting", "deception", "diplomacy", "intimidation", "medicine", "nature", "occultism", "performance", "religion", "society", "stealth", "survival", "thievery"],
+  "loreNote": "any Lore skill can also be chosen for class trained skills and skill increases",
+  "attributes": ["str", "dex", "con", "int", "wis", "cha"],
+  "occultSpellLists": {
+    "filter": "spells with the occult tradition, rarity common, not focus spells, not rituals",
+    "countByRank": {
+      "cantrip": { "all": 36, "remaster": 35 },
+      "1": { "all": 81, "remaster": 77 },
+      "2": { "all": 100, "remaster": 92 },
+      "3": { "all": 77, "remaster": 68 },
+      "4": { "all": 60, "remaster": 48 },
+      "5": { "all": 62, "remaster": 50 },
+      "6": { "all": 34, "remaster": 33 },
+      "7": { "all": 22, "remaster": 19 },
+      "8": { "all": 17, "remaster": 16 },
+      "9": { "all": 15, "remaster": 11 },
+      "10": { "all": 9, "remaster": 8 }
+    },
+    "note": "uncommon or rare spells only with access"
+  }
+}
