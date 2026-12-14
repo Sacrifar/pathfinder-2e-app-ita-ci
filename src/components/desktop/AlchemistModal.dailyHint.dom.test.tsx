@@ -56,6 +56,45 @@ const plusButton = async (c: Character, language: 'en' | 'it'): Promise<HTMLButt
     return Array.from(document.body.querySelectorAll<HTMLButtonElement>('.daily-item-quantity .quantity-btn')).find(b => b.textContent?.trim() === '+')!;
 };
 
+describe('Alchimista: durata nella linguetta Mutageni', () => {
+    const header = async (language: 'en' | 'it'): Promise<string> => {
+        state.language = language;
+        await act(async () => { root.render(<AlchemistModal key={language} isOpen onClose={() => undefined} character={alchemist()} onCharacterUpdate={() => undefined} />); });
+        const tabName = (language === 'it' ? itDict : enDict as Record<string, string>)['alchemist.mutagens'];
+        await act(async () => { Array.from(document.body.querySelectorAll<HTMLButtonElement>('.alchemist-tab')).find(b => b.textContent?.includes(tabName))!.click(); });
+        return document.body.querySelector('.mutagens-stats')!.textContent ?? '';
+    };
+
+    // Player Core 2 / GM Core: each mutagen lasts 1 minute, 10 minutes or 1 hour according to its grade, not always 1 hour
+    it('dice che la durata dipende dal mutageno, in italiano e in inglese', async () => {
+        expect(await header('it')).toContain('1 minuto, 10 minuti o 1 ora, secondo il mutageno');
+        expect(await header('en')).toContain('1 minute, 10 minutes or 1 hour, by mutagen');
+    });
+});
+
+describe('Alchimista: niente righe doppie o numeri inventati nella linguetta Mutageni', () => {
+    const openMutagens = async (): Promise<HTMLElement> => {
+        const mutagenist: Character = recalculateCharacter({
+            ...alchemist(), classSpecializationId: 'tvdb1jkjl2bRZjSp',
+            feats: [{ featId: 'revivifying-mutagen', level: 2, source: 'class', slotType: 'class' }],
+        });
+        await act(async () => { root.render(<AlchemistModal isOpen onClose={() => undefined} character={mutagenist} onCharacterUpdate={() => undefined} />); });
+        const tab = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.alchemist-tab')).find(b => b.textContent?.includes((itDict as Record<string, string>)['alchemist.mutagens']))!;
+        await act(async () => { tab.click(); });
+        return tab;
+    };
+
+    // Il pulsante sulla carta e sotto l'interruttore fa già quello che diceva la riga (mutagenActions.ts)
+    it('niente riga informativa su Rivitalizzante, niente bonus di oggetto né conteggio sulla linguetta', async () => {
+        const tab = await openMutagens();
+        const body = document.body.querySelector('.mutagens-tab')!;
+        expect(body.querySelector('.mutagen-feat')).toBeNull();
+        // Le righe doppie tolte dalla linguetta (la chiave non c'è più: il testo è scritto qui)
+        expect(body.textContent).not.toContain('Bonus oggetto:');
+        expect(tab.querySelector('.badge')).toBeNull();
+    });
+});
+
 describe('Alchimista: «+» degli oggetti giornalieri', () => {
     const base = alchemist();
     const max = getAdvancedAlchemyRemainingSlots(base);

@@ -6,6 +6,9 @@
  * Traduzioni non ufficiali. In inglese l'atomo resta reso a parole come prima.
  */
 
+import { SITUATION_ROW_NAMES_IT } from '../data/situationRowNamesIt';
+import { SLUG_WORDS } from './rollAtomWordsItSlugs';
+
 /** Più atomi con la stessa resa */
 const same = (name: string, ...atoms: string[]): Record<string, string> => Object.fromEntries(atoms.map(a => [a, name]));
 
@@ -103,13 +106,16 @@ const NEW_PHRASES: Record<string, string> = {
     'secondary-caster': 'incantatore secondario',
     'notice-falsehoods': 'accorgersi delle menzogne',
     'origin:trait:environmental': 'ambientale',
+    // Mutageno Pallestesico
+    'using-echolocation': "usi l'ecolocalizzazione",
+    'using-tremorsense': 'usi la percezione tellurica',
     'action:retch': 'vomitare',
     'action:lift-heavy-object': 'sollevare un oggetto pesante',
     'origin:ally': 'da un alleato',
     orating: 'orazione',
     'performing-comedy': 'recitando una commedia',
     ...same('afflizione', 'affliction', 'item:type:affliction'),
-    'has-sarangay-head-gem': 'hai la gemma frontale dei sarangay',
+    'has-sarangay-head-gem': 'Gemma della Fronte',
     'religious-rite': 'rito religioso',
     'contact-in-settlement': "contatto nell'insediamento",
     ...same('luce intensa', 'bright-light', 'lighting:bright-light'),
@@ -187,6 +193,8 @@ const NEW_PHRASES: Record<string, string> = {
     'involves-vigor': 'prova che richiede vigore',
     ...same('unghie', 'witchs-armaments:nails', 'wild-witchs-armaments:nails'),
     'origin:tag:outer-rifts': 'Squarci Esterni',
+    // Spiritello Kanchil (QA n264 W F1): le parole della descrizione italiana del retaggio (heritageDescriptionsItParts)
+    'to-avoid-danger': 'per evitare un pericolo o una punizione',
 };
 
 /** Testi al posto di tre etichette interne dei dati (approvati dall'utente il 2026-11-30, glossario) */
@@ -209,7 +217,8 @@ const EXEMPLAR_IMMANENCE: Record<string, string> = {
     'Disarm, Grapple, Shove or Trip (or saves to resist them)': 'Disarmare, Afferrare, Spingere o Sgambettare (o i tiri salvezza per resistervi)',
 };
 
-const WORDS: Record<string, string> = { ...EXISTING, ...COMPOSED, ...NEW_PHRASES, ...REWRITTEN, ...EXEMPLAR_IMMANENCE };
+// I nomi approvati delle righe del pannello vincono: un atomo si chiama allo stesso modo nella riga e nella condizione (rollAtomRowNames.test.ts)
+const WORDS: Record<string, string> = { ...EXISTING, ...COMPOSED, ...NEW_PHRASES, ...REWRITTEN, ...EXEMPLAR_IMMANENCE, ...SLUG_WORDS, ...SITUATION_ROW_NAMES_IT };
 
 /** La resa approvata di un atomo intero (senza «not:»), `undefined` se non è in tabella */
 export function rollAtomWordIt(atom: string): string | undefined {

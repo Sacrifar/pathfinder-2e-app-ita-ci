@@ -523,6 +523,16 @@
 .gm-tools-panel .gm-clear-init-btn { margin: 0; min-height: 36px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
 .gm-confirm-text { font-size: 0.8125rem; color: #fca5a5; }
 .gm-tools-panel .gm-confirm-btn { margin: 0; min-height: 32px; padding: 2px 10px; font-size: 0.8125rem; font-weight: 700; }
+/* «Svuota iniziativa» delle sessioni senza GM (ClearInitiativeControl): sulla scheda del telefono e su /gm/session */
+.session-clear-initiative { margin-top: 10px; }
+.session-clear-initiative-btn { display: inline-flex; align-items: center; gap: 4px; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+/* QA n264: sul telefono la conferma «Sì, svuota» era alta 32 px; il cestino del menu 36 e la conferma «svuota tiri» senza minimo */
+@media (max-width: 767.98px) {
+    .gm-tools-panel .gm-clear-init-btn,
+    .gm-tools-panel .gm-confirm-btn,
+    .gm-session-tracker-panel .gm-confirm-btn,
+    .session-clear-initiative .btn { min-height: 44px; }
+}
 /* Sotto 768 px il menu si apre a tutta larghezza della scheda (il «⋯» sta a destra e il pannello uscirebbe dallo schermo) */
 @media (max-width: 767.98px) {
     .gm-tools-panel { left: 0; right: 0; width: auto; }

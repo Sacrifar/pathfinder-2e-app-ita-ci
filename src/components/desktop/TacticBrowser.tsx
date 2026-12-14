@@ -4,6 +4,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { getTactics, type LoadedTactic } from '../../data/tactics';
+import { tacticTierKey } from '../../utils/commanderTactics';
 import { ActionIcon } from '../../utils/actionIcons';
 
 type TacticTier = 'all' | 'basic' | 'expert' | 'master' | 'legendary';
@@ -16,6 +17,10 @@ interface TacticBrowserProps {
     characterLevel?: number;
     knownTactics?: string[]; // IDs of already known tactics
     maxSelections?: number; // Maximum number of tactics that can be selected (e.g., 5 for level 1)
+    /** Tiers on offer (Commander Dedication); without it, the tiers of `characterLevel` */
+    allowedTiers?: LoadedTactic['tacticTier'][];
+    /** How many expert tactics the folio can hold (Commander Dedication) */
+    maxExpert?: number;
 }
 
 export const TacticBrowser: React.FC<TacticBrowserProps> = ({
@@ -25,6 +30,8 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
     characterLevel = 1,
     knownTactics = [],
     maxSelections = 99,
+    allowedTiers,
+    maxExpert,
 }) => {
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
@@ -39,6 +46,7 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
     // Load all tactics available for this level
     const allTactics = useMemo(() => {
         return getTactics().filter(tactic => {
+            if (allowedTiers) return allowedTiers.includes(tactic.tacticTier);
             // Filter by level requirements
             switch (tactic.tacticTier) {
                 case 'basic':
@@ -53,7 +61,7 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
                     return false;
             }
         });
-    }, [characterLevel]);
+    }, [characterLevel, allowedTiers]);
 
     // Filter tactics
     const filteredTactics = useMemo(() => {
@@ -83,7 +91,10 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps -- tacticName/tacticDescription dipendono solo da `language`
     }, [allTactics, tierFilter, categoryFilter, searchQuery, language]);
 
-    const canSelectMore = knownTactics.length < maxSelections;
+    const expertFull = maxExpert !== undefined && selectedTactic?.tacticTier === 'expert'
+        && allTactics.filter(t => t.tacticTier === 'expert' && knownTactics.includes(t.id)).length >= maxExpert;
+    const canSelectMore = knownTactics.length < maxSelections && !expertFull;
+    const dedication = maxExpert !== undefined; // only the Commander Dedication caps the expert tactics
 
     const handleSelectTactic = () => {
         if (selectedTactic) {
@@ -170,7 +181,7 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
                                 <option value="basic">{t('commander.basic') || 'Basic (Level 1+)'}</option>
                             )}
                             {availableTiers.includes('expert') && (
-                                <option value="expert">{t('commander.expert') || 'Expert (Level 7+)'}</option>
+                                <option value="expert">{t(tacticTierKey(dedication, 'expert'))}</option>
                             )}
                             {availableTiers.includes('master') && (
                                 <option value="master">{t('commander.master') || 'Master (Level 15+)'}</option>
@@ -218,7 +229,7 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
                                                 className="item-tier"
                                                 style={{ color: getTierColor(tactic.tacticTier) }}
                                             >
-                                                {t(`commander.${tactic.tacticTier}`) || tactic.tacticTier}
+                                                {t(tacticTierKey(dedication, tactic.tacticTier)) || tactic.tacticTier}
                                             </span>
                                             <span
                                                 className="item-category"
@@ -247,7 +258,7 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
                                     className="detail-tier"
                                     style={{ color: getTierColor(selectedTactic.tacticTier) }}
                                 >
-                                    {t(`commander.${selectedTactic.tacticTier}`) || selectedTactic.tacticTier}
+                                    {t(tacticTierKey(dedication, selectedTactic.tacticTier)) || selectedTactic.tacticTier}
                                 </span>
                                 <span
                                     className="detail-category"
@@ -256,6 +267,8 @@ export const TacticBrowser: React.FC<TacticBrowserProps> = ({
                                     {t(`commander.${selectedTactic.tacticCategory}`) || selectedTactic.tacticCategory}
                                 </span>
                             </div>
+
+                            {expertFull && !knownTactics.includes(selectedTactic.id) && <p className="tactic-cap-note">{t('commander.expertCap')}</p>}
 
                             <p
                                 className="detail-description"

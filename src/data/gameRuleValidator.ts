@@ -9,7 +9,7 @@
  * - Class ability progressions match official rules
  * - Spell slot counts are correct
  * - Focus pool limits (max 3)
- * - Proficiency upgrade level requirements
+ * - Proficiency rank arrays (0-4, never lowering with the level)
  * - Prerequisites for feats/features
  * - Damage scaling formulas
  *
@@ -23,7 +23,7 @@
  */
 
 import { CLASS_ABILITY_PROGRESSIONS } from './classAbilityProgressions';
-import { classProgressions } from './classProgressions';
+import { classProgressions, classSpecializationOverrides, type ClassProgression } from './classProgressions';
 import { getClassById } from './index';
 
 // ============================================================================
@@ -79,13 +79,6 @@ const OFFICIAL_RULES = {
 
     // Focus Pool Maximum (CRB p. 300)
     focusPoolMax: 3,
-
-    // Proficiency Unlocks (CRB p. 13)
-    proficiencyUnlocks: {
-        expert: 7,    // Can become expert at level 7+
-        master: 15,   // Can become master at level 15+
-        legendary: 15, // Can become legendary at level 15+ (requires master first)
-    },
 
     // Spell Slots Per Day (CRB p. 298)
     // Format: [rank1, rank2, rank3, rank4, rank5, rank6, rank7, rank8, rank9, rank10]
@@ -328,7 +321,7 @@ function validateProficiencyArrays(): ValidationIssue[] {
         // Check armor proficiencies
         if (progression.armorProficiencies) {
             for (const [type, array] of Object.entries(progression.armorProficiencies)) {
-                if (array.length !== 20) {
+                if (array && array.length !== 20) {
                     issues.push({
                         severity: 'error',
                         category: 'proficiency',
@@ -341,7 +334,8 @@ function validateProficiencyArrays(): ValidationIssue[] {
         // Check weapon proficiencies
         if (progression.weaponProficiencies) {
             for (const [type, array] of Object.entries(progression.weaponProficiencies)) {
-                if (array.length !== 20) {
+                // an optional series may be written and left undefined (`advanced`)
+                if (array && array.length !== 20) {
                     issues.push({
                         severity: 'error',
                         category: 'proficiency',
@@ -354,7 +348,7 @@ function validateProficiencyArrays(): ValidationIssue[] {
         // Check saving throws
         if (progression.savingThrows) {
             for (const [type, array] of Object.entries(progression.savingThrows)) {
-                if (array.length !== 20) {
+                if (array && array.length !== 20) {
                     issues.push({
                         severity: 'error',
                         category: 'proficiency',
@@ -369,65 +363,63 @@ function validateProficiencyArrays(): ValidationIssue[] {
 }
 
 /**
- * Validate proficiency increases follow level rules
+ * What is wrong in a rank array (one rank per level): every rank is 0-4 and never lowers as the level rises
+ * (compared with the last valid rank, so a value out of range neither invents nor hides a drop).
+ * No minimum level on purpose: class features give ranks early (Fighter: expert weapons at 1st, master at 5th).
+ */
+export function checkRankProgression(array: number[]): Array<{ level: number; value: number; problem: string }> {
+    let last = 0;
+    return array.flatMap((value, i) => {
+        const level = i + 1;
+        if (!Number.isInteger(value) || value < 0 || value > 4) return [{ level, value, problem: 'rank outside 0-4' }];
+        const previous = last;
+        last = value;
+        return value < previous ? [{ level, value, problem: 'rank lowers' }] : [];
+    });
+}
+
+/** Every rank array of a class progression (or of a specialization override, which has only some of them), with its name */
+function rankArrays(progression: Partial<ClassProgression>): Array<[string, number[]]> {
+    const named = (prefix: string, group: object | undefined): Array<[string, number[]]> =>
+        Object.entries(group ?? {}).filter(([, array]) => array).map(([type, array]) => [`${prefix}:${type}`, array as number[]]);
+    const single = (name: string, array: number[] | undefined): Array<[string, number[]]> => (array ? [[name, array]] : []);
+
+    return [
+        ...named('armor', progression.armorProficiencies),
+        ...named('weapon', progression.weaponProficiencies),
+        ...(progression.weaponGroupProficiencies ?? []).flatMap(({ group, nonAdvanced, advanced }) =>
+            named(`group:${group}`, { nonAdvanced, advanced })),
+        ...named('save', progression.savingThrows),
+        ...single('perception', progression.perception),
+        ...single('classDC', progression.classDC),
+        ...single('spellcasting', progression.spellcasting),
+    ];
+}
+
+/**
+ * Validate the rank arrays of every class and specialization override
  */
 function validateProficiencyIncreases(): ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-
-    for (const [classId, progression] of Object.entries(classProgressions)) {
+    const check = (classId: string, progression: Partial<ClassProgression>, specialization?: string) => {
         const className = getClassById(classId)?.name || classId;
+        const owner = specialization ? `${className} (${specialization})` : className;
 
-        // Check all proficiency arrays
-        const checkArray = (array: number[], type: string) => {
-            for (let i = 0; i < array.length; i++) {
-                const level = i + 1;
-                const value = array[i];
-
-                // Expert (2) can't be granted before level 7
-                if (value >= 2 && level < OFFICIAL_RULES.proficiencyUnlocks.expert) {
-                    issues.push({
-                        severity: 'warning',
-                        category: 'proficiency',
-                        message: `${className}: ${type} reaches expert at level ${level} (usually level 7+)`,
-                        details: { level, value },
-                    });
-                }
-
-                // Master (3) can't be granted before level 15
-                if (value >= 3 && level < OFFICIAL_RULES.proficiencyUnlocks.master) {
-                    issues.push({
-                        severity: 'warning',
-                        category: 'proficiency',
-                        message: `${className}: ${type} reaches master at level ${level} (usually level 15+)`,
-                        details: { level, value },
-                    });
-                }
-
-                // Legendary (4) can't be granted before level 15
-                if (value >= 4 && level < OFFICIAL_RULES.proficiencyUnlocks.legendary) {
-                    issues.push({
-                        severity: 'warning',
-                        category: 'proficiency',
-                        message: `${className}: ${type} reaches legendary at level ${level} (usually level 15+)`,
-                        details: { level, value },
-                    });
-                }
-            }
-        };
-
-        // Check armor proficiencies
-        if (progression.armorProficiencies) {
-            for (const [type, array] of Object.entries(progression.armorProficiencies)) {
-                checkArray(array, `armor:${type}`);
+        for (const [type, array] of rankArrays(progression)) {
+            for (const { level, value, problem } of checkRankProgression(array)) {
+                issues.push({
+                    severity: 'error',
+                    category: 'proficiency',
+                    message: `${owner}: ${type} ${problem} at level ${level} (${value})`,
+                    details: { level, value },
+                });
             }
         }
+    };
 
-        // Check weapon proficiencies
-        if (progression.weaponProficiencies) {
-            for (const [type, array] of Object.entries(progression.weaponProficiencies)) {
-                checkArray(array, `weapon:${type}`);
-            }
-        }
+    for (const [classId, progression] of Object.entries(classProgressions)) check(classId, progression);
+    for (const [classId, overrides] of Object.entries(classSpecializationOverrides)) {
+        for (const [specialization, override] of Object.entries(overrides)) check(classId, override, specialization);
     }
 
     return issues;

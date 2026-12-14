@@ -14,6 +14,7 @@ import { sanitizeBattleFormState } from '../types/character';
 import { activateBattleForm, deactivateBattleForm, isRageBattleForm } from './battleFormState';
 import { startRaging, stopRaging } from './barbarianRage';
 import { computeBattleFormView } from './battleFormView';
+import { claimTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
 import { getAC } from './sheetStats';
 import { calculateConditionPenalties, getEffectiveConditions } from './conditionModifiers';
 
@@ -419,6 +420,23 @@ describe('lotto 2: Dragon Transformation (Trasformazione in Drago)', () => {
         const off = stopRaging(on);
         expect(off.battleForm).toBeUndefined();
         expect(off.hitPoints.temporary).toBe(0);
+    });
+
+    // La somma vale solo sopra i PF di un'azione con tratto rage: quelli di un effetto sono un'altra fonte (una sola alla volta)
+    it('sopra i PF temporanei di un effetto non si sommano: resta il valore più alto, col suo legame', () => {
+        const angry = startRaging(barbarian(16));
+        const launch = { formId: dragonForm().id, rank: 6, source: 'feat' as const, grantedBy: 'Dragon Transformation', choices: { dragonForm: 'diabolic' } };
+        const card = { id: 'card', effectId: 'fx', name: 'Effect: False Vitality' };
+        const withEffect = (amount: number) => claimTempHp(
+            { ...angry, activeEffects: [card], hitPoints: { ...angry.hitPoints, temporary: amount } } as unknown as Character, card);
+        const higher = activateBattleForm(withEffect(25), launch);
+        expect(higher.hitPoints.temporary).toBe(25);
+        expect(reconcileEffectTempHp({ ...higher, activeEffects: [] }).hitPoints.temporary).toBe(0);
+        expect(view(withEffect(25)).tempHp).toEqual({ granted: 10, current: 25 });
+        const lower = activateBattleForm(withEffect(6), launch);
+        expect(lower.hitPoints.temporary).toBe(10);
+        expect(reconcileEffectTempHp(lower).tempHpFromEffect).toBeUndefined();
+        expect(deactivateBattleForm(lower).hitPoints.temporary).toBe(0);
     });
 });
 

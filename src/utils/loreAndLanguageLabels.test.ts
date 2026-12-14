@@ -8,7 +8,8 @@ import { en as enDict } from '../i18n/en';
 describe('normalizeLoreName', () => {
     it('turns the Italian "Lore del X" form into "X Lore"', () => {
         expect(normalizeLoreName('Lore del Gelato QA')).toBe('Gelato QA Lore');
-        expect(normalizeLoreName('Lore della Guerra')).toBe('Guerra Lore');
+        // QA n265: a known Italian subject is saved as the English Lore, the same row as «Warfare Lore»
+        expect(normalizeLoreName('Lore della Guerra')).toBe('Warfare Lore');
     });
     it('handles the English forms and a bare subject', () => {
         expect(normalizeLoreName('Lore of the Sea')).toBe('Sea Lore');

@@ -13,64 +13,74 @@ import type { SkillProficiency, Character, CharacterFeat, AbilityName } from '..
 import {
     calculateDedicationAdditionalChoices as genericCalculateAdditionalChoices
 } from './dedicationAnalyzer';
-import { FeatChoice, parseFeatChoices } from './featChoiceParsing';
-import { getFeatSkillGrantByName, getHeritageSkillGrantByName, ESOTERIC_LORE_PROGRESSION, UNDEAD_LORE_NAME } from '../data/featSkillGrants';
+import { FeatChoice, parseFeatChoices, fitsCantripChoice } from './featChoiceParsing';
+import { getFeatSkillGrantByName, getHeritageSkillGrantByName, grantRankReading, ESOTERIC_LORE_PROGRESSION, UNDEAD_LORE_NAME } from '../data/featSkillGrants';
 import { getHeritageById } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
 import { getActiveSecondaryClassId } from './secondaryClassView';
-import { walkSkillGrant, buildWalkContext, canonicalSkillName, type GrantOp } from './featSkillGrantWalk';
+import { walkSkillGrant, buildWalkContext, canonicalSkillName } from './featSkillGrantWalk';
 import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules, getClassFeatureRules, resolveSelectionRef } from './activeRules';
 
 /** Class features whose ActiveEffectLike skill-rank upgrades are applied (Inventor: Expert/Master/Legendary Overdrive raise Crafting) */
 const RANK_CLASS_FEATURES = new Set(['expert-overdrive', 'master-overdrive', 'legendary-overdrive']);
 
 /**
- * Apply additional skill choices from dedication feats
- * Handles "additionalSkill" and "conditionalSkill_*" flags that are dynamically calculated
- * These choices grant training in a selected skill
+ * A Dedication without a curated grant whose text gives a replacement («already trained»): its extra picks count only as far
+ * as the level plan offers their boxes.
  */
-export function applyAdditionalSkillChoices(
-    character: Character,
-    choices: Record<string, string>
-): SkillProficiency[] {
-    const updatedSkills = [...(character.skills || [])];
+export function hasConditionalSkillPicks(feat: LoadedFeat): boolean {
+    return feat.traits.includes('dedication') && !getFeatSkillGrantByName(feat.name) && /already trained/i.test(feat.description ?? '');
+}
 
-    console.log('[applyAdditionalSkillChoices] Applying additional skill choices:', choices);
+/**
+ * How many of the choices saved after the feat's own ones train a skill. For the Dedications above it is the number of boxes
+ * the level plan asks on the same build (the sheet without the feat); undefined = all of them.
+ */
+function offeredPickCount(character: Character, charFeat: CharacterFeat, feat: LoadedFeat, own: FeatChoice[], without: SkillTimeline['without']): number | undefined {
+    if (!without || !hasConditionalSkillPicks(feat)) return undefined;
+    const { build, skills: trained } = without(charFeat);
+    const owner = { ...character, level: Math.max(1, charFeat.level ?? 1) };
+    return genericCalculateAdditionalChoices(feat, { ...build, skills: trained }, owner).filter(c => !own.some(o => o.flag === c.flag)).length;
+}
 
-    // Find all additional skill choice flags
-    const additionalSkillFlags = Object.keys(choices).filter(key =>
-        key === 'additionalSkill' || key.startsWith('conditionalSkill_')
-    );
+/**
+ * The skills the feats train through their own picks, each at the feat's level: the deity of Cleric / Champion Dedication
+ * and the extra «already trained, pick another one» skills saved after the feat's ChoiceSet ones.
+ */
+function getFeatChoiceTrainings(character: Character, without?: SkillTimeline['without']): SkillTraining[] {
+    const trainings: SkillTraining[] = [];
+    for (const charFeat of getActiveFeats(character)) {
+        // Only process feats at or below current level
+        if (charFeat.level > character.level) continue;
 
-    if (additionalSkillFlags.length === 0) {
-        return updatedSkills;
-    }
+        // Look up by both id and rawId (UUID)
+        const feat = getFeatById(charFeat.featId);
+        if (!feat) continue;
+        const level = Math.max(1, charFeat.level ?? 1);
+        const featChoices = parseFeatChoices(feat);
+        const saved = Array.isArray(charFeat.choices) ? charFeat.choices : [];
+        const byFlag: Record<string, string> = {};
+        saved.forEach((value: string, index: number) => {
+            if (featChoices[index]) byFlag[featChoices[index].flag] = value;
+        });
 
-    for (const flag of additionalSkillFlags) {
-        const choiceValue = choices[flag];
-        if (!choiceValue) continue;
-
-        // The choice value is the skill name (e.g., "Acrobatics", "Athletics", etc.)
-        // Find or create the skill
-        const capitalizedName = choiceValue.charAt(0).toUpperCase() + choiceValue.slice(1).toLowerCase();
-        let skill = updatedSkills.find(s => s.name.toLowerCase() === capitalizedName.toLowerCase());
-
-        if (!skill) {
-            // Create new skill entry
-            skill = {
-                name: capitalizedName,
-                ability: 'int', // Default ability, will be determined by system
-                proficiency: 'untrained'
-            };
-            updatedSkills.push(skill);
+        if ((feat.name === 'Cleric Dedication' || feat.name === 'Champion Dedication') && byFlag.deity) {
+            const skill = getDeityById(byFlag.deity)?.skill;
+            if (skill) trainings.push({ skill: skill.name, level });
         }
 
-        // Upgrade to trained if currently untrained
-        if (skill.proficiency === 'untrained') {
-            skill.proficiency = 'trained';
+        const extra = byFlag.additionalSkill ? [byFlag.additionalSkill] : [];
+        // Picks without a ChoiceSet of their own are additional skills. Not for curated grants (data/featSkillGrants.ts,
+        // which read their picks themselves) nor Natural Skill (its extra choices are Lore names, see activeRules.ts)
+        if (feat.rules && !getFeatSkillGrantByName(feat.name) && feat.id !== 'natural-skill') {
+            const after = saved.slice(featChoices.length);
+            extra.push(...after.slice(0, after.some(Boolean) ? offeredPickCount(character, charFeat, feat, featChoices, without) : undefined));
+        }
+        for (const value of extra) {
+            if (value) trainings.push({ skill: value.charAt(0).toUpperCase() + value.slice(1).toLowerCase(), level });
         }
     }
-    return updatedSkills;
+    return trainings;
 }
 
 /**
@@ -78,85 +88,13 @@ export function applyAdditionalSkillChoices(
  * This ensures that only active feat effects are applied
  */
 export function recalculateSkillsFromFeats(
-    character: Character
+    character: Character,
+    timeline: SkillTimeline = {}
 ): SkillProficiency[] {
-    // Start with current skills as base
-    let updatedSkills = [...(character.skills || [])];
-
-    // Apply effects from all feats
-    if (character.feats) { // feats-grezzo: solo controllo di presenza della lista, il filtro e' getActiveFeats nel ciclo
-
-        for (const charFeat of getActiveFeats(character)) {
-            // Only process feats at or below current level
-            if (charFeat.level > character.level) {
-                continue;
-            }
-
-            // Look up by both id and rawId (UUID)
-            const feat = getFeatById(charFeat.featId);
-            if (!feat || !feat.rules) continue;
-            // Curated grants (data/featSkillGrants.ts) read their own picks in applyFeatSkillGrants
-            if (getFeatSkillGrantByName(feat.name)) continue;
-
-            // Build choices object from feat's choices
-            const choices: Record<string, string> = {};
-            if (charFeat.choices && Array.isArray(charFeat.choices)) {
-                // Map choices to flag format
-                const featChoices = parseFeatChoices(feat);
-
-                // First, map ChoiceSet choices to their flags
-                charFeat.choices.forEach((choiceValue: string, index: number) => {
-                    if (featChoices[index]) {
-                        choices[featChoices[index].flag] = choiceValue;
-                    } else if (feat.id === 'natural-skill') {
-                        // Its extra choices are the Lore names (resolved in activeRules.ts), not additional skills
-                    } else {
-                        // This choice doesn't have a corresponding ChoiceSet
-                        // It might be an additional skill choice (additionalSkill, conditionalSkill_*)
-                        // These are added at the end of the choices array
-                        const remainingChoiceCount = (charFeat.choices?.length ?? 0) - featChoices.length;
-                        if (index >= featChoices.length && remainingChoiceCount > 0) {
-                            // Calculate which additional skill choice this is
-                            const additionalIndex = index - featChoices.length;
-
-                            // Map additional choices to flags based on order
-                            // For dedication feats, additional choices are typically: additionalSkill, conditionalSkill_0, etc.
-                            const additionalSkillFlags = ['additionalSkill'];
-                            for (let i = 0; i < 10; i++) {
-                                additionalSkillFlags.push(`conditionalSkill_${i}`);
-                            }
-
-                            if (additionalIndex < additionalSkillFlags.length) {
-                                const flag = additionalSkillFlags[additionalIndex];
-                                choices[flag] = choiceValue;
-                            }
-                        }
-                    }
-                });
-            }
-
-            // Apply effects that require choices
-            if (Object.keys(choices).length > 0) {
-                // Apply additional skill choices (additionalSkill, conditionalSkill_*)
-                // These choices grant training in selected skills but don't have ActiveEffectLike rules
-                const additionalSkillFlags = Object.keys(choices).filter(key =>
-                    key === 'additionalSkill' || key.startsWith('conditionalSkill_')
-                );
-                if (additionalSkillFlags.length > 0) {
-                    const additionalChoices: Record<string, string> = {};
-                    for (const flag of additionalSkillFlags) {
-                        additionalChoices[flag] = choices[flag];
-                    }
-                    updatedSkills = applyAdditionalSkillChoices(
-                        { ...character, skills: updatedSkills },
-                        additionalChoices
-                    );
-                }
-            }
-        }
-    }
-
-    return applyRuleSkillRanks(character, applyFeatSkillGrants(character, updatedSkills));
+    return applyFeatSkillGrants(character, character.skills || [], {
+        ...timeline,
+        trainings: [...(timeline.trainings ?? []), ...getFeatChoiceTrainings(character, timeline.without)],
+    });
 }
 
 const GRANT_RANKS: SkillProficiency['proficiency'][] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
@@ -182,13 +120,22 @@ function raiseSkill(list: SkillProficiency[], name: string, rank: number, abilit
  * the dragon's tradition in Summoner Dedication) the feat browser does not save the hidden one and the positions shift, so
  * those picks are read by their flag (`grantPick_N`) when the choice map has them.
  */
-function storedGrantPicks(charFeat: CharacterFeat, own: Array<{ showWhen?: unknown }>): string[] {
+export function storedGrantPicks(charFeat: CharacterFeat, own: Array<{ showWhen?: unknown }>): string[] {
     if (own.some(c => c.showWhen)) {
         const picks: string[] = [];
+        let planSaved = false; // an alias with a position: the level plan wrote it, and `choices` keeps the positions
         for (const [key, value] of Object.entries(charFeat.choiceMap ?? {})) {
-            const slot = /(?:^|_)grantPick_(\d+)(?:_\d+)?$/.exec(key)?.[1];
-            if (slot !== undefined) picks[Number(slot)] = value;
+            const alias = /(?:^|_)grantPick_(\d+)(?:_(\d+))?$/.exec(key);
+            if (!alias) continue;
+            let slot = Number(alias[1]);
+            const position = alias[2] === undefined ? undefined : Number(alias[2]) - own.length;
+            // Old saves: every menu of a grant was `grantPick_0`, only its position tells which one it is
+            if (slot === 0 && position !== undefined && position > 0) slot = position;
+            planSaved ||= position !== undefined;
+            picks[slot] = value;
         }
+        // …and setting one menu erased the alias of the other: that pick is read by position
+        if (planSaved) (charFeat.choices ?? []).slice(own.length).forEach((value, slot) => { picks[slot] ??= value; });
         if (picks.length > 0) return picks;
     }
     return (charFeat.choices || []).slice(own.length);
@@ -202,34 +149,22 @@ function storedGrantPicks(charFeat: CharacterFeat, own: Array<{ showWhen?: unkno
  * Builder invariant: feats above the current level are skipped (kept on the character, effects return when the
  * level does). Picks are the feat's stored choices after the ones of its own ChoiceSets, in slot order.
  */
-export function applyFeatSkillGrants(character: Character, skillsIn: SkillProficiency[]): SkillProficiency[] {
-    const list = skillsIn.map(s => ({ ...s }));
-    const run = (grant: NonNullable<ReturnType<typeof getFeatSkillGrantByName>>, picks: string[] | undefined, grantingId?: string) => {
-        const ops: GrantOp[] = walkSkillGrant(grant, buildWalkContext(character, list, picks, grantingId)).ops;
-        for (const op of ops) raiseSkill(list, op.skill, op.rank);
+export function applyFeatSkillGrants(character: Character, skillsIn: SkillProficiency[], timeline: SkillTimeline = {}): SkillProficiency[] {
+    let list = skillsIn.map(s => ({ ...s }));
+    // Ranks that arrive at a given level: the timeline's ones, plus what the class Lores and the grants give later on
+    const trainings: SkillTraining[] = [...(timeline.trainings ?? [])];
+    const train = (level: number) => {
+        for (const t of trainings) if (t.level === level) raiseSkill(list, t.skill, t.rank ?? 1);
     };
-
-    for (const charFeat of getActiveFeats(character)) {
-        if (charFeat.level > character.level) continue;
-        const feat = getFeatById(charFeat.featId);
-        if (!feat) continue;
-
-        const grant = getFeatSkillGrantByName(feat.name);
-        if (grant) {
-            run(grant, storedGrantPicks(charFeat, parseFeatChoices(feat)), feat.rawId || feat.id);
-        }
-
-        if (feat.name === 'Assurance') {
-            // One Assurance feat per skill: marks the skill (the result is 10 + proficiency bonus, no other modifiers)
-            const picked = charFeat.choices?.[0];
-            const skill = picked ? list.find(s => s.name.toLowerCase() === canonicalSkillName(picked).toLowerCase()) : undefined;
-            if (skill) skill.assuranceRanks = (skill.assuranceRanks ?? 0) + 1;
-        }
-    }
-
-    const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
-    const heritageGrant = getHeritageSkillGrantByName(heritage?.name);
-    if (heritageGrant) run(heritageGrant, character.heritageGrantPicks);
+    // «Already trained» is read on the sheet without the feat (see recalcAbilitiesSkills), as the level plan does; without a
+    // timeline, on the ranks reached so far. That sheet is computed only for a grant that reads a rank
+    const run = (grant: NonNullable<ReturnType<typeof getFeatSkillGrantByName>>, picks: string[] | undefined, grantingId: string | undefined, level: number, sheetWithout?: () => SheetWithout | undefined) => {
+        const owner = { ...character, level };
+        const without = grantRankReading(grant) ? sheetWithout?.() : undefined;
+        const { ops, later } = walkSkillGrant(grant, buildWalkContext(without?.build ?? owner, without?.skills ?? list, picks, grantingId, owner));
+        for (const op of ops) raiseSkill(list, op.skill, op.rank);
+        trainings.push(...(later ?? []));
+    };
 
     // Class Lores that are trained at 1st level and grow with level, from either class of a Dual Class character:
     // Esoteric Lore (Thaumaturge, Charisma) and Undead Lore (Necromancer; special Lore for undead and haunts only)
@@ -238,15 +173,114 @@ export function applyFeatSkillGrants(character: Character, skillsIn: SkillProfic
         if (!classNames.includes(className)) continue;
         raiseSkill(list, lore, 1, ability);
         list.find(s => s.name.toLowerCase() === lore.toLowerCase())!.ability = ability;
-        for (const [lvl, rank] of ESOTERIC_LORE_PROGRESSION) {
-            if (character.level >= lvl) raiseSkill(list, lore, GRANT_RANKS.indexOf(rank));
-        }
+        for (const [lvl, rank] of ESOTERIC_LORE_PROGRESSION) trainings.push({ skill: lore, level: lvl, rank: GRANT_RANKS.indexOf(rank) });
     }
-    return list;
+
+    // What the character has from the start: 1st-level trainings and the heritage picks
+    train(1);
+    const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
+    const heritageGrant = getHeritageSkillGrantByName(heritage?.name);
+    if (heritageGrant) {
+        run(heritageGrant, character.heritageGrantPicks, undefined, 1, timeline.beforeHeritage);
+    }
+
+    // Then level by level, so that every feat reads the ranks of its own level: the level's trainings, the feats' curated
+    // grants and rank rules, then the level's skill increases.
+    // «Feat before increase» within a level is the single rule, chosen so that plan, increase menu and sheet agree: Player Core
+    // p. 29 lets the player take the steps of a level in any order, and it does not always give the higher rank (an «or another
+    // skill, if already expert» feat). A feat that asks for a starting rank (Magical Knowledge) is applied after the increases.
+    const levelOf = (level?: number) => Math.max(1, level ?? 1);
+    const feats = getActiveFeats(character);
+    const rules = skillRankRules(character);
+    // Rules that follow the level or other ranks are read again at every later level; «already trained» ones only once
+    const growing = rules.filter(r => growsWithLevel(r.rule) && !isEnhancementRankRule(r.rule));
+    // An Enhancement's ranks («to expert; if already expert, to master») are judged once, where the Enhancement arrives: after that
+    // level's grants and before its increases. Whichever of the two is saved, the rank follows what the skill holds there
+    const enhancements = rules.filter(r => isEnhancementRankRule(r.rule));
+    const judged = new Map<object, number>();
+    for (let level = 1; level <= Math.max(1, character.level); level++) {
+        const atLevel = { ...character, level };
+        if (level > 1) train(level);
+        list = applyRuleSkillRanks(atLevel, list, growing.filter(r => levelOf(r.source.level) < level));
+        for (const charFeat of feats) {
+            if (levelOf(charFeat.level) !== level) continue;
+            const feat = getFeatById(charFeat.featId);
+            if (!feat) continue;
+
+            const grant = getFeatSkillGrantByName(feat.name);
+            if (grant) {
+                run(grant, storedGrantPicks(charFeat, parseFeatChoices(feat)), feat.rawId || feat.id, level, () => timeline.without?.(charFeat));
+            }
+
+            if (feat.name === 'Assurance') {
+                // One Assurance feat per skill: marks the skill (the result is 10 + proficiency bonus, no other modifiers)
+                const picked = charFeat.choices?.[0];
+                const skill = picked ? list.find(s => s.name.toLowerCase() === canonicalSkillName(picked).toLowerCase()) : undefined;
+                if (skill) skill.assuranceRanks = (skill.assuranceRanks ?? 0) + 1;
+            }
+        }
+        list = applyRuleSkillRanks(atLevel, list, [
+            ...rules.filter(r => levelOf(r.source.level) === level && !enhancements.includes(r)),
+            ...enhancements.filter(r => levelOf(r.source.level) <= level),
+        ], judged);
+        // What this level's increases buy (standard, Custom and bonus ones) counts for the later levels only
+        timeline.spend?.(list, level);
+    }
+    // The increases of the last level can meet a condition too (Loremaster at the level of the legendary increase)
+    return applyRuleSkillRanks(character, list, [...growing, ...enhancements], judged);
+}
+
+/** A rank that a pick or a progression gives at `level` (never lowers): 1 = trained (default) .. 4 = legendary */
+export interface SkillTraining {
+    skill: string;
+    level: number;
+    rank?: number;
+}
+
+/** A build without one feat and its skills: what «already trained» is judged on */
+export interface SheetWithout {
+    build: Character;
+    skills: SkillProficiency[];
+}
+
+/** What the level-by-level pass of the feat skills takes from the rest of the skill recalculation */
+export interface SkillTimeline {
+    /** Spends the skill increases of one level, after that level's feats */
+    spend?: (list: SkillProficiency[], level: number) => void;
+    /** Ranks not there from the start (Intelligence, kinetic gate, heritage): each one arrives at its level */
+    trainings?: SkillTraining[];
+    /** The sheet without a feat entry */
+    without?: (entry: CharacterFeat) => SheetWithout;
+    /** The sheet the heritage picks are judged on */
+    beforeHeritage?: () => SheetWithout;
+}
+
+/**
+ * A rank rule that follows the level or other ranks (a Lore object, a formula on @actor), or waits for a pick a later feat
+ * makes (`enhancement:…`: Automaton Lore's Enhancement, chosen by Lesser / Greater Augmentation): read again at every level.
+ * No rank rule of the data has a level or feat threshold in its predicate (guarded in skillIncreaseOrder.test.ts).
+ */
+export function growsWithLevel(rule: { path?: unknown; value?: unknown; predicate?: unknown }): boolean {
+    return typeof rule.path === 'string' &&
+        (LORE_OBJECT_PATH.test(rule.path) || (typeof rule.value === 'string' && rule.value.includes('@actor.')) || isEnhancementRankRule(rule));
+}
+
+const SKILL_RANK_PATH = /^system\.skills\.(.+)\.rank$/;
+
+/** A skill rank that waits for an Automaton Enhancement (`enhancement:…` in its predicate) */
+function isEnhancementRankRule(rule: { path?: unknown; predicate?: unknown }): boolean {
+    return typeof rule.path === 'string' && SKILL_RANK_PATH.test(rule.path) && JSON.stringify(rule.predicate ?? '').includes('"enhancement:');
+}
+
+/** The `system.skills.*.rank` rules of the feats and of the few class features that have them */
+function skillRankRules(character: Character) {
+    return [
+        ...getActiveRules(character, ['ActiveEffectLike']).filter(r => r.source.kind === 'feat'),
+        ...getClassFeatureRules(character, ['ActiveEffectLike']).filter(r => RANK_CLASS_FEATURES.has(r.source.slug)),
+    ];
 }
 
 const RANK_NAMES: SkillProficiency['proficiency'][] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
-const SKILL_RANK_PATH = /^system\.skills\.(.+)\.rank$/;
 const SELECTION_TOKEN = /(?:\{item\|flags\.(?:pf2e|system)\.rulesSelections\.([\w.-]+)\}|@item\.flags\.(?:pf2e|system)\.rulesSelections\.([\w.-]+))/g;
 
 /** Replace selection references embedded in a rule string by the (string) selection; undefined if one is unmade. */
@@ -313,12 +347,10 @@ function resolveSkillRankPath(path: string, selections: Record<string, unknown>)
  * choices ("trained, or expert if already trained", Rogue Dedication's Stealth/Thievery), and predicates
  * (levels, choice roll options). Upgrades only; the skill is created when the character does not have it.
  */
-export function applyRuleSkillRanks(character: Character, skillsIn: SkillProficiency[]): SkillProficiency[] {
+export function applyRuleSkillRanks(character: Character, skillsIn: SkillProficiency[], rules = skillRankRules(character),
+    /** The rank each Enhancement rule gives, fixed the first time its predicate passes: expert, or master over an expert */
+    judged?: Map<object, number>): SkillProficiency[] {
     const updated = skillsIn.map(s => ({ ...s }));
-    const rules = [
-        ...getActiveRules(character, ['ActiveEffectLike']).filter(r => r.source.kind === 'feat'),
-        ...getClassFeatureRules(character, ['ActiveEffectLike']).filter(r => RANK_CLASS_FEATURES.has(r.source.slug)),
-    ];
     if (rules.length === 0) return updated;
 
     for (const { rule, selections } of rules) {
@@ -355,7 +387,7 @@ export function applyRuleSkillRanks(character: Character, skillsIn: SkillProfici
         const raw = typeof rule.value === 'string' ? substituteSelections(rule.value, selections) : rule.value;
         const value = evaluateRuleNumber(raw, character);
         if (value === undefined || isNaN(value)) continue;
-        const rank = Math.max(0, Math.min(4, Math.floor(value)));
+        let rank = Math.max(0, Math.min(4, Math.floor(value)));
 
         const targetName = def ? def.name : (updated.find(s => [loreName!.toLowerCase(), `${loreName!.toLowerCase()} lore`].includes(s.name.toLowerCase()))?.name ?? loreName!);
         let skill = updated.find(s => s.name.toLowerCase() === targetName.toLowerCase());
@@ -364,6 +396,11 @@ export function applyRuleSkillRanks(character: Character, skillsIn: SkillProfici
             updated.push(skill);
         }
         const current = RANK_NAMES.indexOf(skill.proficiency);
+        if (judged && isEnhancementRankRule(rule)) {
+            // The saved pick only names the skill: «to expert, or to master if already expert» is read off the skill itself
+            if (!judged.has(rule)) judged.set(rule, current >= 2 ? 3 : 2);
+            rank = judged.get(rule)!;
+        }
         if (rule.mode === 'override' || rule.mode === 'set') skill.proficiency = RANK_NAMES[rank];
         else if (rank > current) skill.proficiency = RANK_NAMES[rank];
     }
@@ -450,11 +487,15 @@ export function processInnateSpellsFromFeats(
             if (!picked) continue;
             // The question saves a slug: the same spell as the registry's _id, so the two sources stay one row
             const spellId = getSpellById(picked) ? picked : getSpellBySlug(picked)?.id ?? picked;
+            // A 1st-rank spell saved where a cantrip is asked grants nothing (the plan box asks again)
+            const traits = getSpellById(spellId)?.traits;
+            if (traits && !fitsCantripChoice(spellChoice, traits)) continue;
 
             // For cantrips (level 0 spells), grant unlimited uses (-1)
             // For higher level innate spells (level 1+), grant 1 use per day
             const spellLevel = spellChoice.filter?.level ?? 1;
-            const isCantrip = spellLevel === 0;
+            // (a cantrip is at will also when the question asks for «level 1», as the Captivator's does)
+            const isCantrip = spellLevel === 0 || !!traits?.includes('cantrip');
             const maxUses = isCantrip ? -1 : 1;
 
             newInnateSpells.push({
@@ -506,100 +547,3 @@ export function needsAdditionalSkillChoice(feat: LoadedFeat, character: Characte
     return additionalChoices.length > 0;
 }
 
-/**
- * Apply special skills from archetype dedication feats
- * Handles:
- * - Deity skills (Cleric, Champion)
- * - Muse/Order/Instinct skills (Bard, Druid, Barbarian, etc.)
- * - Additional conditional skill choices stored in feat choices
- */
-export function applyDeitySkillsFromDedications(character: Character): SkillProficiency[] {
-    const updatedSkills = [...(character.skills || [])];
-
-    for (const charFeat of getActiveFeats(character)) {
-        // Only process feats at or below current level
-        if (charFeat.level > character.level) {
-            continue;
-        }
-
-        // Look up by both id and rawId (UUID)
-        const feat = getFeatById(charFeat.featId);
-        if (!feat) continue;
-
-        // Build choices map from feat's choices array
-        const choices: Record<string, string> = {};
-        if (charFeat.choices && Array.isArray(charFeat.choices)) {
-            const featChoices = parseFeatChoices(feat);
-            charFeat.choices.forEach((choiceValue: string, index: number) => {
-                if (featChoices[index]) {
-                    choices[featChoices[index].flag] = choiceValue;
-                }
-            });
-        }
-
-        // Handle deity skills (Cleric, Champion)
-        if (feat.name === 'Cleric Dedication' || feat.name === 'Champion Dedication') {
-            const deityChoice = choices.deity;
-            if (!deityChoice) continue;
-
-            const deity = getDeityById(deityChoice);
-            if (!deity?.skill) continue;
-
-            // Apply the deity's skill as trained
-            const skillName = deity.skill.name;
-            const skillKey = skillName.toLowerCase();
-            let skill = updatedSkills.find(s => s.name.toLowerCase() === skillKey);
-
-            if (!skill) {
-                skill = {
-                    name: skillName,
-                    ability: getAbilityForSkill(skillName),
-                    proficiency: 'untrained'
-                };
-                updatedSkills.push(skill);
-            }
-
-            // Upgrade to trained if currently untrained
-            if (skill.proficiency === 'untrained') {
-                skill.proficiency = 'trained';
-            }
-        }
-
-        // Handle conditional additional skills (from "if already trained, gain additional skill")
-        // These are stored with the "additionalSkill" flag in choices
-        const additionalSkillChoice = choices.additionalSkill;
-        if (additionalSkillChoice) {
-            // Find the skill by name
-            let skill = updatedSkills.find(s =>
-                s.name.toLowerCase() === additionalSkillChoice.toLowerCase() ||
-                s.name.toLowerCase() === additionalSkillChoice.toLowerCase().replace(/-/g, ' ')
-            );
-
-            if (!skill) {
-                // Create new skill entry
-                skill = {
-                    name: additionalSkillChoice, // Assume it's already the proper name
-                    ability: 'int', // Will be corrected by recalculation
-                    proficiency: 'untrained'
-                };
-                updatedSkills.push(skill);
-            }
-
-            // Upgrade to trained
-            if (skill.proficiency === 'untrained') {
-                skill.proficiency = 'trained';
-            }
-        }
-    }
-
-    return updatedSkills;
-}
-
-/**
- * Get the ability score associated with a skill
- */
-function getAbilityForSkill(skillName: string): AbilityName {
-    const skillLower = skillName.toLowerCase();
-    const skill = skills.find(s => s.name.toLowerCase() === skillLower);
-    return (skill?.ability || 'int') as AbilityName;
-}

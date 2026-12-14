@@ -6,9 +6,11 @@ import { getClassIdByName } from '../../data/classMetadata';
 import { getMysteryById, getMysterySkills, getMysterySpellsForLevel, getMysteryRevelationSpells, isValidMystery } from '../../utils/oracleMystery';
 import { getOracleCurseKey } from '../../utils/oracleCurseEffects';
 
+const ui = vi.hoisted(() => ({ language: 'en' as 'en' | 'it' }));
+
 vi.mock('../../services/gmSession', () => ({}));
 vi.mock('../../hooks/useLanguage', () => ({
-    useLanguage: () => ({ t: (key: string) => (en as Record<string, string>)[key] ?? key, language: 'en' }),
+    useLanguage: () => ({ t: (key: string) => (en as Record<string, string>)[key] ?? key, language: ui.language }),
     useLocalizedName: () => (e: { name: string }) => e.name,
     useLocalizedFeatName: () => (n: string) => n,
 }));
@@ -40,5 +42,30 @@ describe('Oracle senza Mystery scelto', () => {
             <OracleModal isOpen onClose={() => {}} character={character as never} onCharacterUpdate={() => {}} />,
         );
         expect(html).toContain('No Mystery selected');
+    });
+});
+
+describe('Abilità del mistero della Conoscenza', () => {
+    const skillsShown = (mysteryId: string, lore: string | undefined, language: 'en' | 'it' = 'en') => {
+        ui.language = language;
+        const character = { ...createEmptyCharacter(), classId: getClassIdByName('Oracle') ?? '', level: 1, classSpecializationId: mysteryId, oracleMysteryLore: lore };
+        const html = renderToStaticMarkup(
+            <OracleModal isOpen onClose={() => {}} character={character as never} onCharacterUpdate={() => {}} />,
+        );
+        ui.language = 'en';
+        return [...html.matchAll(/<span class="skill-badge">(.*?)<\/span>/g)].map(m => m[1].replace(/<!-- -->|, /g, ''));
+    };
+
+    it('elenca la Conoscenza scelta, col nome della scheda', () => {
+        expect(skillsShown('mystery_lore', 'library')).toEqual(['Occultism', 'Library Lore']);
+        expect(skillsShown('mystery_lore', 'Warfare', 'it')).toEqual(['Occultism', 'Conoscenza (Guerra)']);
+    });
+
+    it.each([undefined, '   ', 'Lore'])('senza un argomento («%s») non aggiunge nulla', lore => {
+        expect(skillsShown('mystery_lore', lore)).toEqual(['Occultism']);
+    });
+
+    it('con un altro mistero il nome rimasto salvato non si vede', () => {
+        expect(skillsShown('mystery_flames', 'Library')).toEqual(skillsShown('mystery_flames', undefined));
     });
 });

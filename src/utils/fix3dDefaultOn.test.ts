@@ -6,7 +6,9 @@ import { createEmptyCharacter, type Character } from '../types';
 import { recalculateCharacter } from './characterRecalculator';
 import { collectSituationalEffects } from './situationalEffects';
 import { isToggleOn, setSituationToggle } from './situationalToggles';
+import { getAllyOffers } from './allyOffers';
 import { getItemSelections } from './itemRuleChoices';
+import { getTactics } from '../data/tactics';
 
 const sheet = (extra: Record<string, unknown> = {}): Character => recalculateCharacter({ ...createEmptyCharacter(), level: 20, ...extra } as unknown as Character);
 const feat = (name: string, level = 1) => {
@@ -139,6 +141,48 @@ describe('aure continue: accese di partenza, con interruttore', () => {
     it('la riga del pannello è accesa', () => {
         expect(row(cases[1][1](), 'commanders-banner')?.on).toBe(true);
         expect(row(cases[3][1](), 'self:effect:eternal-blessing')?.on).toBe(true);
+    });
+
+    // Con la sola Dedizione lo stendardo dà l'aura di 9 m per le tattiche e nessun bonus (Battlecry!): la riga è il suo interruttore
+    describe('lo stendardo nel pannello situazionale', () => {
+        const rows = (c: Character) => collectSituationalEffects(c).groups.filter(g => g.toggle === 'commanders-banner');
+        const tacticsOnly = (c: Character) =>rows(c)[0]?.effects.filter(e => e.alterationProperty === 'banner-tactics-aura').length;
+        const dedication = () => feat('Commander Dedication', 2);
+        // Nel folio una tattica che chiede l'aura: senza, la riga non c'è (l'interruttore non cambierebbe niente)
+        const strikeHard = () => getTactics().find(t => t.name === 'Strike Hard!')!.id;
+        const fighterDedication = () => sheet({ classId: classId('Fighter'), feats: [dedication()], tactics: { known: [strikeHard()], prepared: [] } });
+
+        // Spegnerlo si vede sulle tattiche che chiedono l'aura (CommanderArchetype.test.tsx): non dà numeri né offerte agli alleati
+        it('con la sola Dedizione c’è la riga, accesa, con il raggio e senza bonus; si spegne e si riaccende', () => {
+            const c = fighterDedication();
+            expect(rows(c)).toHaveLength(1);
+            expect(rows(c)[0].on).toBe(true);
+            expect(tacticsOnly(c)).toBe(1);
+            expect(rows(c)[0].effects.filter(e => e.value !== undefined)).toEqual([]);
+            expect(getAllyOffers(c)).toEqual([]);
+            const off = recalculateCharacter(setSituationToggle(c, 'commanders-banner', false));
+            expect(rows(off)[0].on).toBe(false);
+            expect(rows(recalculateCharacter(setSituationToggle(off, 'commanders-banner', true)))[0].on).toBe(true);
+        });
+
+        it.each<[string, () => Character]>([
+            ['classe Comandante', () => sheet({ classId: classId('Commander') })],
+            ['classe Comandante e Dedizione', () => sheet({ classId: classId('Commander'), feats: [dedication()] })],
+            ['Comandante come seconda classe', () => sheet({ classId: classId('Fighter'), secondaryClassId: classId('Commander'), variantRules: { dualClass: true } })],
+            ['Comandante come seconda classe e Dedizione', () => sheet({ classId: classId('Fighter'), secondaryClassId: classId('Commander'), variantRules: { dualClass: true }, feats: [dedication()] })],
+        ])('%s: una sola riga, quella della classe con il bonus contro la paura', (_label, build) => {
+            expect(rows(build())).toHaveLength(1);
+            expect(rows(build())[0].on).toBe(true);
+            expect(tacticsOnly(build())).toBe(0);
+            expect(rows(build())[0].effects.some(e => e.value === 1 && e.source.name === "Commander's Banner")).toBe(true);
+        });
+
+        it('sotto il livello della Dedizione, o senza, non c’è', () => {
+            const low = sheet({ level: 1, classId: classId('Fighter'), feats: [dedication()] });
+            expect(isToggleOn(low, 'commanders-banner')).toBe(false);
+            expect(rows(low)).toEqual([]);
+            expect(rows(sheet({ classId: classId('Fighter') }))).toEqual([]);
+        });
     });
 
     it('sotto il livello del talento non c’è, e salendo torna (nessun dato salvato)', () => {

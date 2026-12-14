@@ -8,6 +8,7 @@
 import type { Character, Proficiency, SkillProficiency } from '../types';
 import { evaluateFormula } from './formulaEvaluator';
 import { canonicalLanguageName, languageSlug } from '../data/languages';
+import { englishLoreSubject } from '../data/translations';
 import { fixedGrantedLore } from './grantedLore';
 import { getActiveFeats } from './featSlotUsage';
 import { foundrySlug } from './foundrySlug';
@@ -224,12 +225,31 @@ export function computeLanguages(input: LanguageInput): { languages: string[]; f
 // ---------------------------------------------------------------------------
 
 export function normalizeLoreName(name: string): string {
-    const clean = name.replace(/\*+/g, '').replace(/\(.*?\)/g, '').replace(/^\s*or\s+/i, '').trim().replace(/\s+/g, ' ');
+    // «Conoscenza» in front says the subject is Italian, also for a word that is English too («Fate»)
+    const italian = /^\s*conoscenza\b/i.test(name);
+    // «Conoscenza (Guerra)», the label the sheet shows: the subject is what the brackets hold, not a note to drop
+    const written = name.replace(/\*+/g, '').replace(/^\s*conoscenza\s*\(([^()]*)\)(\s*lore)?\s*$/i, '$1');
+    const clean = written.replace(/\(.*?\)/g, '').replace(/^\s*or\s+/i, '').trim().replace(/\s+/g, ' ');
     if (!clean) return '';
-    // "Lore of the Sea" / "Lore del Gelato": the leading word is the skill's own name, not part of the subject
-    const subject = clean.replace(/^lore\s+(?:(?:of|della|dello|delle|degli|del|dei|di)\s+|d['’]\s*)?(?:the\s+)?(?=\S)/i, '').trim() || clean;
+    // A name the app knows as a whole («Conoscenza Esoterica»), else without the skill's own name in front of the subject
+    // ("Lore of the Sea" / "Lore del Gelato" / "Conoscenza dell'Inferno")
+    const bare = englishLoreSubject(clean, italian) ? clean
+        : clean.replace(/^(?:lore|conoscenza)\s+(?:(?:of|della|dello|delle|degli|del|dei|di)\s+|d(?:ell)?['’]\s*)?(?:the\s+)?(?=\S)/i, '').trim() || clean;
+    // Written in Italian («Spionaggio»): the same skill as its English name
+    const subject = englishLoreSubject(bare, italian) ?? bare;
     const titled = subject.replace(/\b\w/g, c => c.toUpperCase());
     return /\blore$/i.test(titled) ? titled.replace(/\blore$/i, 'Lore') : `${titled} Lore`;
+}
+
+/**
+ * A skill name as a sheet may have saved it: a Lore written in Italian («Spionaggio Lore») is the skill of its English name.
+ * Other names (base skills, the Kineticist's «Lore: X») stay as they are.
+ */
+export function savedSkillName(name: string): string {
+    if (!/\slore$/i.test(name)) return name;
+    const lore = normalizeLoreName(name);
+    // Only the capitals differ («Plane of Earth Lore»): an English name, shown as it was saved
+    return lore.toLowerCase() === name.toLowerCase() ? name : lore;
 }
 
 export const ADDITIONAL_LORE_FEAT_IDS = ['additional-lore', 'BocFD2KV0qgUC76x'];

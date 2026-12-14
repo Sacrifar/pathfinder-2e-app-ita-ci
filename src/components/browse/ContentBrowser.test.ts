@@ -13,8 +13,8 @@ describe('seguiti traduzione e /browse', () => {
         expect(bad).toEqual([]);
     });
     it('i sensi degli eidolon sono localizzati', () => {
-        const t = (k: string) => ({ 'senses.low-light-vision': 'Visione in penombra', 'senses.darkvision': 'Scurovisione', 'senses.motion-sense': 'Percezione del Movimento', 'senses.precise': 'preciso', 'unit.ft': 'ft' } as Record<string, string>)[k] ?? k;
-        expect(formatEidolonSense('low-light vision', t)).toBe('Visione in penombra');
+        const t = (k: string) => ({ 'senses.low-light-vision': 'Visione crepuscolare', 'senses.darkvision': 'Scurovisione', 'senses.motion-sense': 'Percezione del Movimento', 'senses.precise': 'preciso', 'unit.ft': 'ft' } as Record<string, string>)[k] ?? k;
+        expect(formatEidolonSense('low-light vision', t)).toBe('Visione crepuscolare');
         expect(formatEidolonSense('motion sense (precise) 60 ft', t)).toBe('Percezione del Movimento (preciso) 60 ft');
         expect(formatEidolonSense('motion sense (precise) 60 ft', t, 'it')).toBe('Percezione del Movimento (preciso) 18 m');
         expect(formatEidolonSense('boh', t)).toBe('boh');

@@ -30,7 +30,7 @@ import { metersToFeet } from '../utils/formatDistance';
 import { selectableEquipmentEntries } from '../utils/equipmentSelection';
 import { categoriaDaUsage, confrontaBasi, confrontaNumeri, movimentiDiversi, nomeDiCatalogo, offerteSenzaCatalogo, prezzoInOro, runeFuoriPosto, velocitaDaRighe, NESSUNA, type RunaDiCatalogo, type RunaDiTabella, type Velocita } from './tabelleManoLib';
 import { changedCases, ratchet } from './ruleFieldsLib';
-import { KNOWN_CASES, MATERIALI_GRATIS, MATERIALI_SENZA_PREZZO, RUNE_BASI_DIVERSE, RUNE_NUMERI_DIVERSI, RUNE_OFFERTE_SENZA_CATALOGO, RUNE_SENZA_CATALOGO, RUNE_TROVATE_PER_NOME, VELOCITA_DIVERSE } from './tabelleRicalcolo.known';
+import { KNOWN_CASES, MATERIALI_GRATIS, MATERIALI_SENZA_PREZZO, RUNE_BASI_DIVERSE, RUNE_NUMERI_DIVERSI, RUNE_OFFERTE_SENZA_CATALOGO, RUNE_SENZA_CATALOGO, RUNE_SENZA_PREZZO, RUNE_TROVATE_PER_NOME, VELOCITA_DIVERSE } from './tabelleRicalcolo.known';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const OUT = process.env.AUDIT_OUT ?? path.resolve('audit-out');
@@ -338,7 +338,11 @@ describe('basi dei nomi delle rune di proprietà: tabelle e catalogo (C14)', () 
         expect(result.confrontate).toBeGreaterThan(160);
         // le otto «Resistente a…» entrano nel confronto con la runa unica del catalogo
         expect(tables().filter(r => r.numeriDa).length).toBe(8);
-        expect(result.senzaNumero, 'oggetto del catalogo senza livello o prezzo: il confronto non c\'è').toEqual([]);
+        const senzaPrezzo = ratchet(result.senzaNumero, RUNE_SENZA_PREZZO);
+        expect(senzaPrezzo.unregistered, 'oggetto del catalogo senza livello o prezzo: il confronto non c\'è').toEqual([]);
+        expect(senzaPrezzo.stale, 'ora ha il suo prezzo (o non è più in vendita): togli la riga').toEqual([]);
+        // senza un prezzo nel catalogo la riga non ne inventa uno
+        expect(tables().filter(r => `${r.tabella}|${r.id}` in RUNE_SENZA_PREZZO).map(r => r.prezzo)).toEqual(Object.keys(RUNE_SENZA_PREZZO).map(() => 0));
         const { unregistered, stale } = ratchet(result.diverse, RUNE_NUMERI_DIVERSI);
         expect(unregistered, 'livello o prezzo diverso dal catalogo').toEqual([]);
         expect(stale, 'ora uguale (o cambiato): togli o aggiorna la riga').toEqual([]);
@@ -505,7 +509,7 @@ describe('Velocità della finestra del Mutaforma e Velocità della scheda (C7)',
 describe('elenchi noti delle tabelle a mano', () => {
     it('ogni motivo è scritto, e ogni riga con casi ha il suo numero', () => {
         for (const [key, why] of Object.entries({ ...MATERIALI_GRATIS, ...RUNE_BASI_DIVERSE, ...RUNE_NUMERI_DIVERSI, ...VELOCITA_DIVERSE })) expect(why, key).toMatch(/^da correggere \((alta|media|bassa)\): .{10,}$/);
-        for (const [key, why] of Object.entries({ ...MATERIALI_SENZA_PREZZO, ...RUNE_SENZA_CATALOGO })) expect(why.length, key).toBeGreaterThan(10);
+        for (const [key, why] of Object.entries({ ...MATERIALI_SENZA_PREZZO, ...RUNE_SENZA_CATALOGO, ...RUNE_SENZA_PREZZO })) expect(why.length, key).toBeGreaterThan(10);
         for (const [key, { motivo }] of Object.entries(RUNE_TROVATE_PER_NOME)) expect(motivo.length, key).toBeGreaterThan(10);
         for (const [key, why] of Object.entries(RUNE_OFFERTE_SENZA_CATALOGO)) expect(why, key).toMatch(/^(eccezione|da correggere \((alta|media|bassa)\)): .{10,}$/);
         // una riga sta in un solo elenco: fra le offerte o fra quelle non in vendita

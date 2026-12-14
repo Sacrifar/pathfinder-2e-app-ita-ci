@@ -16,6 +16,7 @@ import { petAttackerName } from '../../utils/petAttackerName';
 import { getPetPreyView } from '../../utils/rangerFeatEffects';
 import { formatDistance } from '../../utils/formatDistance';
 import { localizeTrait } from '../../utils/traitLabel';
+import { localizeDefenseType } from '../../utils/defenseTypeLabel';
 import {
     fullRestoreCompanion,
     hasCompanionFeat,
@@ -28,6 +29,11 @@ import {
 import { classCompanionPets } from '../../utils/classCompanionPets';
 import { CompanionSpecializations } from './pets/CompanionSpecializations';
 import { CompanionMountChoices, CompanionMountEvents } from './pets/CompanionMountControls';
+import { MinionEffects } from './MinionEffects';
+import { getMinionNumbers, getPetNature } from '../../utils/minionModifiers';
+import { companionView } from '../../utils/minionView';
+import { defenseText, mergeDefenses, parseOwnResistance, type MinionDefense } from '../../utils/minionDefenses';
+import { formatEidolonResistance } from '../../utils/eidolonResistances';
 
 interface ClassCompanionPanelProps {
     character: Character;
@@ -56,7 +62,20 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
     const card = classCompanionPets(character).find(pet => pet.id === `class-companion-${source}`);
     if (!companion || !card) return <div className="companion-tab">{typePicker}</div>;
 
-    const { combat, template, hitPoints } = companion;
+    const { template, hitPoints } = companion;
+    // Effects, conditions and auras on the companion, as in the Pets tab
+    const minionId = `class-companion-${source}`;
+    const nature = getPetNature(character, card);
+    const numbers = getMinionNumbers(character, minionId, nature);
+    const combat = companionView(companion.combat, numbers);
+    const gainedText = (d: MinionDefense) => defenseText(d, t, language);
+    const defenses = [
+        ...mergeDefenses((combat.weaknesses ?? []).map(w => ({ type: w.type, value: w.value, text: `${localizeDefenseType(w.type, t, language)} ${w.value}` })), numbers.defenses.weaknesses, gainedText)
+            .map(text => [t('defense.weakness'), text]),
+        ...mergeDefenses((combat.resistances ?? []).map(r => parseOwnResistance(r, formatEidolonResistance(r, t, language))), numbers.defenses.resistances, gainedText)
+            .map(text => [t('buff.resistanceLabel'), text]),
+        ...mergeDefenses([], numbers.defenses.immunities, gainedText).map(text => [t('pets.familiar.immunities'), text]),
+    ];
     const abilities = combat.attributes;
     // The Ranger's companion: Hunt Prey and the hunter's edge against the prey (Flurry attacks, Precision dice), from its own ranks, as in the Pets tab
     const prey = source === 'ranger' ? getPetPreyView(character, combat) : undefined;
@@ -70,6 +89,7 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
 
     return (
         <div className="companion-tab">
+            <MinionEffects character={character} onCharacterUpdate={onCharacterUpdate} minionId={minionId} nature={nature} name={card.name || localized(template)} />
             <div className="companion-stats">
                 <h4 className="subsection-title">
                     {localized(template)}
@@ -94,6 +114,12 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
                             <span className="stat-value">{combat.addedTraits.map(trait => localizeTrait(trait, language, t)).join(', ')}</span>
                         </div>
                     )}
+                    {defenses.map(([label, value]) => (
+                        <div className="stat-item" key={`${label}:${value}`}>
+                            <span className="stat-label">{label}</span>
+                            <span className="stat-value">{value}</span>
+                        </div>
+                    ))}
                     <div className="stat-item">
                         <span className="stat-label">{t('pets.hp')}</span>
                         <span className="stat-value">{hitPoints.current} / {hitPoints.max}</span>
@@ -161,7 +187,7 @@ export const ClassCompanionPanel: React.FC<ClassCompanionPanelProps> = ({ charac
                             <DamageTypeIcon type={attack.damageType} language={language} />
                             <PetAttackRolls pet={petAttackerName(card.name, template)} attack={attack} level={character.level}
                                 flurry={prey?.flurry} preyPrecision={prey?.precision}
-                                companion={{ key: petStrikeKey(character.id, card.id), abilities: companion.abilities }} />
+                                companion={{ key: petStrikeKey(character.id, card.id), abilities: companion.abilities, stage: companion.stage }} />
                         </div>
                     ))}
                 </div>

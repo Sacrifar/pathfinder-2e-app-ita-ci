@@ -413,16 +413,9 @@ export function canUseReactionOnTarget(character: Character, targetDistance: num
 /**
  * Import aura radius calculation (will be implemented in championAuraSystem.ts)
  */
-export function getChampionAuraRadius(character: Character): number {
-    // Base aura radius is 15 feet
-    let radius = 15;
-
-    // Expand Aura feat (Level 6) doubles the radius to 30 feet
-    if (hasExpandAura(character)) {
-        radius = 30;
-    }
-
-    return radius;
+export function getChampionAuraRadius(_character: Character): number {
+    // Base aura radius. Expand Aura is an action with a duration: owning the feat does not widen the aura
+    return 15;
 }
 
 /**

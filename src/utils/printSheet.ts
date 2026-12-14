@@ -12,7 +12,7 @@ import { getCharacterSize } from './recalcMovementSenses';
 import { calculateSavingThrow, getAbilityModifier, calculateProficiencyBonusWithVariant, getAcDexCap, ProficiencyRank } from './pf2e-math';
 import { calculateConditionPenalties, getACPenalty, getEffectiveConditions, getPerceptionPenalty, getSavePenalty } from './conditionModifiers';
 import { localizedClassDcName } from './classDcName';
-import { getConditionNameIt } from '../data/translations';
+import { getConditionNameIt, getSkillNameEn } from '../data/translations';
 import type { ConditionPenalties } from './conditionModifiers';
 import { getArmorPenalties } from './armorPenalties';
 import type { ArmorPenaltyResult } from './armorPenalties';
@@ -238,7 +238,7 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
     const calculated = calculateSkills(character, conditionPenalties, armorPenaltyInfo);
     const skills: PrintSkillRow[] = calculated.map(s => ({
         key: s.id,
-        name: localizedName(s, language),
+        name: localizedName({ name: getSkillNameEn(s.name), nameIt: s.nameIt }, language),
         abilityLabel: t(`ability.short.${s.ability}`),
         total: s.modifier,
         rank: s.proficiency,
@@ -262,13 +262,18 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
             const slug = getConditionSlug(c.id);
             const def = conditionData.find(d => d.id === c.id || d.id === slug || d.name.toLowerCase().replace(/\s+/g, '-') === slug);
             const name = (language === 'it' && getConditionNameIt(slug)) || (def ? localizedName(def, language) : c.id);
-            return c.value ? `${name} ${c.value}` : name;
+            // A granted condition carries value 1 even when it has none (Concealed): only valued ones print it. Persistent damage is not
+            // «valued» in the data, but the Oracle's curse of flames puts the amount of damage there
+            const showValue = c.value && ((def?.isValued ?? true) || slug === 'persistent-damage');
+            return showValue ? `${name} ${c.value}` : name;
         });
 
-    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[] }) => {
+    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[]; conditional?: boolean }) => {
         const exc = r.exceptions?.length ? ` (${r.exceptions.join(', ')})` : '';
         const double = doubleVsText(r, t, language);
-        return `${localizeDefenseType(r.type, t, language)} ${r.value}${exc}${double ? ` ${double}` : ''}`;
+        // Only in a situation (rage, stance, a sealed armor): on paper it must not read as always there
+        const situational = r.conditional ? ` (${t('defense.situational')})` : '';
+        return `${localizeDefenseType(r.type, t, language)} ${r.value}${exc}${double ? ` ${double}` : ''}${situational}`;
     };
 
     const senseSource = character.senseDetails?.length

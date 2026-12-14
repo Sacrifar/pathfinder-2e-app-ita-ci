@@ -12,17 +12,18 @@ import { aristocraticArmsOptions } from './aristocraticArms';
 import { getWeaponIkons, getSelectedIkons, getIkonById } from './exemplarIkons';
 import { DOMAINS, getDeityDomainIds, getSelectedDomains, getAlternateDomainOptions, getAdvancedDomainOptions } from './clericDomainSystem';
 import type { Character } from '../types';
-import { FeatChoice, FeatChoiceOption, parseFeatChoices, choiceSlug, getFeatChoiceValue, getEnhancementPicks } from './featChoiceParsing';
+import { FeatChoice, FeatChoiceOption, parseFeatChoices, choiceSlug, getFeatChoiceValue, getCharacterEnhancementPicks, isHeritageKeyed, unlistedHeritageOptions, fitsCantripChoice } from './featChoiceParsing';
 import { getDeities, getDeityById } from '../data/deities';
 import { getSyncretismBenefitOptions, SYNCRETISM_FAVORED_WEAPON } from './clericSyncretism';
 import { getOracleDomainOptions } from './archetypeChoiceOptions';
 import { getArchetypeDomainOptions, getDevoutMagicBlocked, DEVOUT_MAGIC_FLAG } from './archetypeDomainFeats';
 import { getHellknightOrder, HELLKNIGHT_CROSS_ORDER_FLAG } from './hellknightOrderBenefits';
 import { isArchetypeDedication, isFeatOfArchetype } from './archetypeDedication';
-import { getAdoptedAncestrySlugs } from './originGrants';
+import { getAdoptedAncestrySlugs, isSpriteCharacter } from './originGrants';
 import { getKineticistElements } from './kineticistElements';
 import { viewForClass } from './classFeatureOf';
 import { getCharacterValue, checkDefensePredicate, processRollOptions, type PredicateObject } from './featPredicates';
+import { foundrySlug } from './foundrySlug';
 
 /**
  * Evaluate predicate with access to previous choices
@@ -33,36 +34,43 @@ import { getCharacterValue, checkDefensePredicate, processRollOptions, type Pred
 function evaluatePredicateWithChoices(
     character: Character,
     predicate: unknown,
-    previousChoices?: Record<string, string>
+    previousChoices?: Record<string, string>,
+    slotLevel?: number
 ): boolean {
     if (!predicate) return true;
+    const sub = (p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices, slotLevel);
 
     // A predicate array means all entries must hold
     if (Array.isArray(predicate)) {
-        return predicate.every((p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices));
+        return predicate.every(sub);
     }
 
-    const pred = predicate as PredicateObject;
+    const pred = predicate as PredicateObject & { gte?: [string, number] };
 
     // Handle "or" predicate
     if (pred.or && Array.isArray(pred.or)) {
-        return pred.or.some((p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices));
+        return pred.or.some(sub);
     }
 
     // Handle "and" predicate
     if (pred.and && Array.isArray(pred.and)) {
-        return pred.and.every((p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices));
+        return pred.and.every(sub);
     }
 
     // Handle "not" predicate (a single statement in Foundry, an array in older data)
     if (pred.not !== undefined) {
         const list = Array.isArray(pred.not) ? pred.not : [pred.not];
-        return !list.some((p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices));
+        return !list.some(sub);
     }
 
     // Handle "nor" predicate (none of these)
     if (pred.nor && Array.isArray(pred.nor)) {
-        return !pred.nor.some((p: unknown) => evaluatePredicateWithChoices(character, p, previousChoices));
+        return !pred.nor.some(sub);
+    }
+
+    // «at least 13th level» (Precious Alloys): the level of the slot that took the feat
+    if (Array.isArray(pred.gte) && pred.gte[0] === 'self:level') {
+        return (slotLevel ?? character.level) >= pred.gte[1];
     }
 
     // Handle "lte" (less than or equal)
@@ -83,6 +91,15 @@ function evaluatePredicateWithChoices(
 
         const type = predicate.substring(0, colonIndex);
         const value = predicate.substring(colonIndex + 1);
+
+        // "self:heritage:frozen-wind-kitsune" (Foxfire, Sprite's Spark): same slug as the sheet facts (activeRules)
+        if (type === 'self' && value.startsWith('heritage:')) {
+            const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
+            return !!heritage && value === `heritage:${foundrySlug(heritage.name)}`;
+        }
+
+        // Second Blessing («different from your first one»): the first is the Champion's own pick
+        if (type === 'feature' && value.startsWith('blessed-')) return character.championData?.blessingSelections?.[0] === value;
 
         switch (type) {
             case 'defense':
@@ -229,11 +246,11 @@ export function getAutomatonEnhancementOptions(character: Character | undefined,
     const path = `flags.system.automaton.enhancements.${list}`;
     const taken = new Set<string>();
     const offered: string[] = [];
-    for (const cf of character ? getActiveFeats(character) : []) {
-        if (character && cf.level > character.level) continue;
+    const inPlay = character ? getActiveFeats(character).filter(cf => !(cf.level > character.level)) : [];
+    for (const picks of getCharacterEnhancementPicks(inPlay).values()) for (const slug of picks) taken.add(slug);
+    for (const cf of inPlay) {
         const feat = getFeatById(cf.featId);
         if (!feat) continue;
-        for (const slug of getEnhancementPicks(feat, cf.choices)) taken.add(slug);
         for (const r of (feat.rules || []) as Array<{ key?: string; path?: string; value?: { value?: unknown } }>) {
             if (r?.key === 'ActiveEffectLike' && r.path === path && typeof r.value?.value === 'string') offered.push(r.value.value);
         }
@@ -336,7 +353,7 @@ function getChoiceOptionsBase(
             : [];
 
         // Filter options based on predicates
-        return choice.options
+        const offered = choice.options
             .filter(option => !ownMuses.includes(option.value))
             .filter(option => !takenByCopies.includes(option.value))
             .filter(option => choice.flag !== DEVOUT_MAGIC_FLAG || !getDevoutMagicBlocked(character).includes(option.value))
@@ -344,9 +361,13 @@ function getChoiceOptionsBase(
             .filter(option => choice.flag !== HELLKNIGHT_CROSS_ORDER_FLAG || !character || option.value !== getHellknightOrder(character))
             .filter(option => {
                 if (!option.predicate) return true;
-                return evaluatePredicateWithChoices(character, option.predicate, previousChoices);
+                return evaluatePredicateWithChoices(character, option.predicate, previousChoices, halfLevelBasis);
             })
             .map(option => option.value);
+        if (offered.length === 0 && isHeritageKeyed(choice.options) && isSpriteCharacter(character)) {
+            return unlistedHeritageOptions(choice.options, previousChoices?.[choice.flag]).map(option => option.value);
+        }
+        return offered;
     }
 
     if (choice.optionsSource === 'exemplarIkons') {
@@ -527,10 +548,12 @@ function getChoiceOptionsBase(
                     });
                 }
 
-                // Filter by traits (OR logic - spell must have at least one of the traits)
-                if (choice.filter.traits && choice.filter.traits.length > 0) {
+                // Filter by traits (OR logic - spell must have at least one of the traits); «cantrip» is required, not an alternative
+                filteredSpells = filteredSpells.filter(s => fitsCantripChoice(choice, s.traits));
+                const anyOf = choice.filter.traits?.filter(t => t !== 'cantrip' || !choice.filter!.allTraits?.includes('cantrip'));
+                if (anyOf && anyOf.length > 0) {
                     filteredSpells = filteredSpells.filter(s =>
-                        choice.filter!.traits!.some(trait =>
+                        anyOf.some(trait =>
                             s.traits.some(t => t.toLowerCase() === trait.toLowerCase())
                         )
                     );

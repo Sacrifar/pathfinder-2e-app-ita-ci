@@ -191,6 +191,8 @@ export interface ArmorRunes {
     potencyRune?: number;        // +1, +2, +3, or +4 armor potency rune
     resilientRune?: ResilientRune; // Resilient through Mythic Resilient
     propertyRunes?: string[];    // Array of property rune IDs/names
+    /** Damage type chosen for an Energy-Resistant / Energy-Absorbing rune, by rune id */
+    energyTypes?: Record<string, string>;
 }
 
 export interface ShieldRunes {
@@ -657,6 +659,8 @@ export interface Buff {
     weaponTraits?: string[];
     /** Foundry `slug` of the FlatModifier that gave this buff (its own, else the item's): an AdjustModifier with the same slug changes the number (adjustModifierRules.ts) */
     slug?: string;
+    /** The proficiency buff of an effect that makes you trained in the skill of its selector (Cognitive Mutagen): the sheet shows the rank too */
+    grantsTrained?: boolean;
 }
 
 /** One switched-on effect of the effect library (src/data/effectLibrary.ts): the effect id plus the choices made when it was switched on */
@@ -667,6 +671,8 @@ export interface ManualAllyOffer {
     choices?: Record<string, string>;
     /** Round rimasti, scalati all'inizio del turno; assente = nessuna scadenza */
     rounds?: number;
+    /** Come `ActiveEffect.seenTurn` */
+    seenTurn?: boolean;
 }
 
 /** Battle form the character is in right now (state of the Form tab): which form, at which spell rank, with which picks, until when */
@@ -716,12 +722,38 @@ export interface ActiveEffect {
     /** Come `Buff.ownTurnEnded`: per un effetto a tempo acceso a mano (non `fromAlly`) un inizio turno conta solo dopo che una fine turno l'ha visto */
     ownTurnEnded?: boolean;
     /**
+     * Acceso durante almeno un proprio turno in iniziativa (inizio o fine, anche senza contatore). Solo allora la fine dello scontro chiude
+     * ciò che dura al massimo 1 minuto: quello acceso per preparare lo scontro dopo resta
+     */
+    seenTurn?: boolean;
+    /**
      * Come `Buff.expiry`: l'effetto finisce a fine turno. L'inizio turno porta `roundsRemaining` da 1 a 0 senza toglierlo, la fine turno
      * toglie quelli a 0 (0 = «fino alla fine di questo turno», 1 = «fino alla fine del prossimo»)
      */
     expiry?: 'turn-end';
     /** Il numero (`rank`) lo ha deciso un altro (il GM che applica l'effetto): non segue il livello della scheda anche se il personaggio ha il talento */
     rankFixed?: boolean;
+    /** Mutageno Persistente: niente contatore, dura fino alle prossime preparazioni giornaliere (mutagenDuration.ts) */
+    persistent?: boolean;
+    /** Elisir Eterno: durata indefinita, resta anche dopo il riposo; uno solo alla volta (mutagenDuration.ts) */
+    eternal?: boolean;
+    /** PF rimasti del Guardiano Spirituale (`EffectDef.spirit.hitPoints`); assente = pieni (spiritEffects.ts) */
+    hp?: number;
+}
+
+/** A condition card, in the same shape as the character's own `conditions` */
+export interface MinionCondition {
+    id: string;
+    value?: number;
+    duration?: number;
+}
+
+/** What one minion has on it (utils/minionStates.ts) */
+export interface MinionState {
+    effects?: ActiveEffect[];
+    conditions?: MinionCondition[];
+    /** Conditional bonuses the player has ticked on this minion's card (key of the modifier line, utils/minionModifiers.ts) */
+    ticks?: string[];
 }
 
 export interface CustomResource {
@@ -1037,6 +1069,7 @@ export interface Character {
     backgroundChoices?: Record<string, string>;
     classSkillChoice?: string; // Level 1 class skill choice (Fighter: Acrobatics/Athletics, Animist: Nature/Occultism)
     secondaryClassSkillChoice?: string; // Dual Class: the same level 1 skill choice of the second class (its view sees it as classSkillChoice)
+    deitySkillChoice?: string; // Cleric / Champion class: the divine skill picked when the deity has two (Shelyn: crafting/performance)
     backgroundSkillChoice?: string; // Skill picked from the background's skill ChoiceSet (e.g. Martial Disciple: acrobatics/athletics)
     psychicSubconsciousMind?: string; // Psychic subconscious mind slug (e.g. 'gathered-lore'); decides the key attribute
     // Automatic Bonus Progression skill potency picks per ABP level (3,6,9,13,15,17,20) - see utils/characterChoices.ts
@@ -1218,31 +1251,17 @@ export interface Character {
      * Their rules are read by `getActiveRules` (kind 'effect') on every recalculation; removing one removes its numbers.
      */
     activeEffects?: ActiveEffect[];
+    /**
+     * Effects and conditions of the minions (animal companion, familiar, construct, summoned creature), by minion id
+     * (`Pet.id`, `class-companion-<source>`, `construct`). They never touch the character's own numbers (utils/minionStates.ts).
+     */
+    minionStates?: Record<string, MinionState>;
     /** Buff degli alleati (fase 7): chiavi di catalogo delle aure che il giocatore ha sospeso (non vengono offerte agli alleati) */
     suspendedAuras?: string[];
     /** Buff degli alleati (fase 7): offerte esplicite (composizioni, incantesimi, capacita') che il giocatore ha scelto di concedere */
     manualAllyOffers?: ManualAllyOffer[];
     /** Custom buffs paused by the player, kept outside the active modifier list. */
     pausedBuffs?: Buff[];
-
-    // Active Compositions (Bard, etc.)
-    activeCompositions?: {
-        id: string;
-        name: string;
-        nameIt?: string;
-        duration: 'sustained' | '1 minute' | '1 round' | '10 minutes' | '1 hour' | 'until';
-        bonuses: {
-            attack?: number;
-            damage?: number;
-            savingThrows?: number;
-            perception?: number;
-            skills?: string[];
-            skillBonus?: number;
-        };
-        startedAt?: number;
-        /** Rounds left, ticked at the start of the owner's initiative turn; undefined = until stopped */
-        roundsRemaining?: number;
-    }[];
 
     // Active conditional damage for weapons (rune IDs that are currently active)
     activeConditionalDamage: string[];
@@ -1381,21 +1400,17 @@ export interface Character {
         };
     };
 
-    // Alchemist Mutagen Tracking
-    // Tracks active mutagen and its effects
-    activeMutagen?: {
-        mutagenType: string;  // The type of mutagen currently active (e.g., 'major', 'medium', 'lesser', 'perfected')
-        abilityBoost: AbilityName;  // Which ability gets the boost (str, dex, con, int, wis, cha)
-        abilityDrawback?: AbilityName;  // Which ability gets the drawback (for non-perfected mutagens)
-        boostValue: number;  // Amount of boost (typically +2 to +4)
-        drawbackValue: number;  // Amount of drawback (typically -1 to -2)
-        itemBonus: number;  // Item bonus to attacks (typically +1 or +2)
-        durationRemaining: number;  // Rounds remaining (or -1 for "until next daily preparations")
-        startedAt?: string;  // ISO timestamp when mutagen was activated
-    };
-
     /** Monk Immortal Techniques: already used this round (manual reset) */
     immortalTechniquesUsed?: boolean;
+
+    /** Alchemist Persistent Mutagen: the once-per-day extension was used (reset by a long rest) */
+    persistentMutagenUsed?: boolean;
+    /** Mutagenist field benefit: no new temporary Hit Points from a mutagen for 1 minute (rounds left) */
+    mutagenTempHpLock?: { roundsRemaining: number };
+    /** Mutagenist field vials drunk: the drawback of that mutagen (card id or `physical:…`) is suppressed for these rounds */
+    mutagenVials?: Record<string, number>;
+    /** Blazing Mutagen: the mutagens (card id or `physical:…`) with the additive still burning */
+    mutagenBlazing?: string[];
 
     // Barbarian Rage Tracking
     // Tracks active rage state and its effects
@@ -1413,8 +1428,12 @@ export interface Character {
         secondWind?: boolean;  // Second Wind took the temporary HP before the minute had passed: Fatigued when this Rage ends
     };
     // After a Rage, no temporary HP from the Rage action for 1 minute (counted at the start of the owner's turns; Revitalizing Rage:
-    // one full turn, counted at the end of them); cleared by hand, by a long rest and when the initiative is reset
+    // one full turn: 1 once a turn has started, gone at its end); cleared by hand, by a long rest and when the initiative is reset
     rageTempHpLock?: { roundsRemaining: number };
+    /** Where the temporary HP came from and how many of them are left: they end with that effect card, or (`until`, a source that
+     *  needs no card) at the start of your next turn / with the encounter, `rounds` turns at most; the long rest ends them all
+     *  (utils/tempHpFromEffect.ts). `seenTurn`: as `ActiveEffect.seenTurn`, for a share counted in rounds */
+    tempHpFromEffect?: { instanceId: string; effectId: string; left: number; until?: 'turn-start' | 'encounter'; rounds?: number; seenTurn?: boolean };
     /** Steal Death: uses of the reaction within the current minute; rider and apocalypse mount have fast healing 4 + this (stealDeath.ts) */
     stealDeathUses?: number;
     barbarianBreathUsed?: boolean; // Dragon's Rage Breath spent (once per 10 minutes; the player clears it)
@@ -1469,6 +1488,7 @@ export interface Character {
     clericDomains?: string[];  // Domain IDs selected through Domain Initiate feats
     divineFontChoice?: 'heal' | 'harm';  // Cleric font when the deity allows both
     sanctification?: 'holy' | 'unholy' | 'none';  // Chosen only when the deity's sanctification modal is 'can'
+    mindWeaponHealingUsed?: boolean;  // Holy rune on the Mind Smith's weapon (not an inventory entry): Holy Healing of the day, cleared by the daily preparations (utils/holyHealing.ts)
     championDevotionChoice?: 'heal' | 'harm' | 'shields';  // Champion devotion spell (Lay on Hands / Touch of the Void / Shields of the Spirit)
     monkQiTradition?: 'divine' | 'occult';  // Qi spells (Monk or from an archetype): tradition chosen with the first one (PC2); unset = divine
 
@@ -1664,7 +1684,8 @@ export interface Character {
     commanderTactics?: {
         preparedTactics: string[];  // IDs of the 3 prepared tactics (can be increased by feats)
         lastPreparationDate?: string;  // ISO date string of last daily preparation
-        bannerPlanted?: boolean;  // Whether the Commander's banner is currently planted
+        bannerPlanted?: boolean;  // Older saves: whether the banner is planted (read through utils/bannerPosition.ts)
+        bannerPosition?: 'held' | 'pack' | 'planted' | 'companion' | 'gone';  // Where the banner is (default: held)
         bannerLocation?: string;  // Location description if banner is planted
         squadmates?: string[];  // Names of the squadmates (up to 2 + Int modifier), free text
         drilledReactionsGiven?: number;  // Drilled Reactions: allies given an extra reaction this round (manual counter)
@@ -1856,19 +1877,6 @@ export interface Character {
         extraSkillIncreases?: string[];
     };
 
-    // Thaumaturge Exploit Vulnerability Tracking
-    // Tracks active exploitations and weakness discoveries
-    thaumaturgeExploitVulnerability?: {
-        exploitations: Array<{
-            creatureId: string;  // Creature name or identifier
-            weaknessType: string;  // Type of weakness discovered (e.g., 'silver', 'cold iron', 'personal antithesis')
-            weaknessValue: number;  // Weakness value to apply
-            exploitedRounds: number;  // Rounds remaining for this exploitation
-            personalAntithesis: boolean;  // Whether this is a Personal Antithesis weakness
-        }>;
-        lastUsedRound?: number;  // Round when last exploitation was used
-    };
-
     // Thaumaturge Esoterica Tracking
     // Tracks daily use of esoterica abilities (talismans, scrolls, etc.)
     thaumaturgeEsoterica?: {
@@ -1908,7 +1916,10 @@ export interface Character {
     /** Way of the Pistolero: the way skill, Deception or Intimidation (chosen in the Gunslinger modal) */
     pistoleroSkill?: 'deception' | 'intimidation';
     mastermindSkill?: 'arcana' | 'nature' | 'occultism' | 'religion';
-    // Rogue Debilitating Strike: debilitation ids chosen (max 1, 2 from level 15), see rogueDebilitations.ts
+    /** Oracle, Lore mystery: the Lore the player names (class or Dual Class second class); the Dedication keeps its own on the feat */
+    oracleMysteryLore?: string;
+    // Rogue Debilitating Strike: debilitation ids chosen, in priority order (max 1 in play, 2 from level 15; the others stay saved), '' = a place
+    // the player emptied. See rogueDebilitations.ts
     rogueDebilitations?: string[];
     // Rogue daily counters (rogueDailyResources.ts), all reset by a long rest
     roguePoisonWeaponUsed?: number;      // Poison Weapon: prepared poisons already spent (max = level)
@@ -1957,6 +1968,9 @@ export interface Character {
     // Spellshapes with a frequency (spellshapeBar.ts: Quickened Casting, Heraldic Proclamation 1/day; Seneschal Spell, Spiritual Secret 1/hour; Grasping Spirits Spell 1/10 minutes):
     // feat slug -> how many times the Cast that consumed it was counted. Counted, never blocking; the long rest clears it, «Available again» clears one slug. Absent = nothing spent
     spellshapeUses?: Record<string, number>;
+
+    // Commander tactics with a limited use already spent (tactic ids; utils/tacticUse.ts). Stays when the tactic is unprepared and prepared again
+    usedTactics?: string[];
 
     // Druid Wild Shape Tracking
     // Tracks the active wild shape form and its duration
@@ -2227,14 +2241,12 @@ export function createEmptyCharacter(): Character {
         conditions: [],
         buffs: [],
         activeConditionalDamage: [],
-        activeCompositions: [],
         resistances: [],
         immunities: [],
         customResources: [],
         pets: [],
         kineticistJunctions: {},
         variantRules: { ...DEFAULT_VARIANT_RULES },
-        activeMutagen: undefined,
         activeRage: undefined,
         wizardArcaneSchool: undefined,
         wizardArcaneThesis: undefined,
@@ -2482,6 +2494,62 @@ export function normalizeStoredFeatChoices(value: unknown): string[] | undefined
         : list.map(v => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : ''));
 }
 
+/** Feats (slug and Foundry `_id`) whose rank was a box and is now automatic (errataSystem, `dropRankChoices`), with how many boxes */
+const FORMER_RANK_BOXES: Record<string, number> = {
+    'linguist-dedication': 1, u6SDVWbzHnBBPNMo: 1, 'red-mantis-assassin-dedication': 1, UuPZ7drPBnSmI8Eo: 1,
+    'animal-actor': 1, pShjDoTqAdX1m3DK: 1, 'dandy-dedication': 2, '4M5zIlJ8EvjQDtg9': 2,
+};
+
+/** The entry without the picks of its removed rank boxes, which were the first ones: the other picks move up. */
+function withoutRankPick(entry: CharacterFeat): CharacterFeat {
+    const boxes = FORMER_RANK_BOXES[entry.featId] ?? 0;
+    if (boxes === 0) return entry;
+    const choices = entry.choices ?? [];
+    let picks = 0; // '1' trained, '2' expert, '' never picked
+    while (picks < boxes && picks < choices.length && ['1', '2', ''].includes(choices[picks])) picks++;
+    const isRank = (key: string) => /(^|_)(rank|deceptionRank|societyRank)(_\d+)?$/.test(key);
+    // An alias ends with the position of its box, which counted the rank boxes: it moves up too. None of these feats has
+    // more than one pick of its own, so on a sheet saved since then no position reaches `boxes` and nothing moves twice
+    const moved = (key: string) => key.replace(/_(\d+)$/, (suffix, n) => (Number(n) >= boxes ? `_${Number(n) - boxes}` : suffix));
+    // (the map can hold the rank with no pick saved at all)
+    if (picks === 0 && Object.keys(entry.choiceMap ?? {}).every(key => !isRank(key) && moved(key) === key)) return entry;
+    const choiceMap = entry.choiceMap && Object.fromEntries(Object.entries(entry.choiceMap).flatMap(([key, value]) => (isRank(key) ? [] : [[moved(key), value]])));
+    return { ...entry, choices: choices.slice(picks), ...(choiceMap ? { choiceMap } : {}) };
+}
+
+/**
+ * Dedications that showed a «skill of your choice» box their text does not give (featSkillGrants), with how many choices of their
+ * own they keep: the saved pick trains nothing, and its name would stay written under the feat.
+ */
+const FORMER_SKILL_BOXES: Record<string, number> = {
+    'linguist-dedication': 0, u6SDVWbzHnBBPNMo: 0, 'field-propagandist-dedication': 0, UFghSYXiBJIDV0jI: 0,
+    'shieldmarshal-dedication': 0, '3SGS0chf3SKosG5H': 0, 'runescarred-dedication': 0, luKAFJAvdbAgEwV7: 0,
+    'guerrilla-dedication': 1, EVgqBU9BsEdPlRxD: 1,
+    // Marshal (the skill) and Captivator (the skill and two cantrips): «trained or expert», no other skill
+    'marshal-dedication': 1, MYzRfNExDYp25rro: 1, 'captivator-dedication': 3, IrxtH1BFlUOS0DnQ: 3,
+};
+
+function withoutSkillPick(entry: CharacterFeat): CharacterFeat {
+    const own = FORMER_SKILL_BOXES[entry.featId];
+    // The box was saved as `grantPick_N`, and before the curated grants as `additionalSkill` / `conditionalSkill_…`
+    const stale = Object.keys(entry.choiceMap ?? {}).filter(key => /(^|_)(grantPick|additionalSkill|conditionalSkill)(_|$)/.test(key));
+    if (own === undefined || ((entry.choices?.length ?? 0) <= own && stale.length === 0)) return entry;
+    const choiceMap = entry.choiceMap && Object.fromEntries(Object.entries(entry.choiceMap).filter(([key]) => !stale.includes(key)));
+    return { ...entry, choices: (entry.choices ?? []).slice(0, own), ...(choiceMap ? { choiceMap } : {}) };
+}
+
+/** Marshal Dedication saved the data's typo for «Intimidation, trained» (errataSystem): the option now has the right value */
+function withoutMarshalTypo(entry: CharacterFeat): CharacterFeat {
+    if (entry.featId !== 'marshal-dedication' && entry.featId !== 'MYzRfNExDYp25rro') return entry;
+    const fix = (v: string) => (v === 'imtimidation-trained' ? 'intimidation-trained' : v);
+    if (![...(entry.choices ?? []), ...Object.values(entry.choiceMap ?? {})].includes('imtimidation-trained')) return entry;
+    return {
+        ...entry,
+        ...(entry.choices ? { choices: entry.choices.map(fix) } : {}),
+        ...(entry.choiceMap ? { choiceMap: Object.fromEntries(Object.entries(entry.choiceMap).map(([k, v]) => [k, fix(v)])) } : {}),
+    };
+}
+
 /** The character with every feat entry's `choices` normalized (normalizeStoredFeatChoices); the same object when nothing needs it. */
 export function normalizeFeatEntries(character: Character): Character {
     if (!Array.isArray(character.feats)) return character;
@@ -2489,9 +2557,10 @@ export function normalizeFeatEntries(character: Character): Character {
     const feats = character.feats.map(entry => {
         if (!entry || typeof entry !== 'object') return entry;
         const choices = normalizeStoredFeatChoices((entry as { choices?: unknown }).choices);
-        if (choices === entry.choices) return entry;
+        const migrated = withoutMarshalTypo(withoutSkillPick(withoutRankPick(choices === entry.choices ? entry : { ...entry, choices })));
+        if (migrated === entry) return entry;
         changed = true;
-        return { ...entry, choices };
+        return migrated;
     });
     return changed ? { ...character, feats } : character;
 }
@@ -2499,6 +2568,54 @@ export function normalizeFeatEntries(character: Character): Character {
 function storedNumber(value: unknown, fallback: number): number {
     const number = typeof value === 'string' && value.trim() ? Number(value) : value;
     return typeof number === 'number' && Number.isFinite(number) ? number : fallback;
+}
+
+/** Switched-on library effects from a save or an imported file: only entries with id and effect, only fields of the right type */
+function sanitizeActiveEffects(value: unknown): ActiveEffect[] {
+    if (!Array.isArray(value)) return [];
+    return (value as ActiveEffect[]).filter(effect => typeof effect?.id === 'string' && typeof effect?.effectId === 'string')
+        .map(effect => ({
+            id: effect.id,
+            // Un effetto accettato prima che la voce passasse a regole scritte a mano → libreria punta all'id nuovo (altrimenti non ha piu' definizione)
+            effectId: MIGRATED_EFFECT_IDS[effect.effectId] ?? effect.effectId,
+            ...(typeof effect.rank === 'number' && Number.isFinite(effect.rank) ? { rank: effect.rank } : {}),
+            ...(effect.choices && typeof effect.choices === 'object' ? { choices: Object.fromEntries(Object.entries(effect.choices).filter(([, v]) => typeof v === 'string')) } : {}),
+            ...(effect.fromAlly && typeof effect.fromAlly.uid === 'string' && typeof effect.fromAlly.key === 'string'
+                ? { fromAlly: {
+                    uid: effect.fromAlly.uid,
+                    name: typeof effect.fromAlly.name === 'string' ? effect.fromAlly.name : '',
+                    key: effect.fromAlly.key,
+                    ...(effect.fromAlly.unconfirmed === true ? { unconfirmed: true } : {}),
+                } }
+                : {}),
+            ...(typeof effect.roundsRemaining === 'number' && Number.isFinite(effect.roundsRemaining) ? { roundsRemaining: effect.roundsRemaining } : {}),
+            ...(effect.ownTurnEnded === true ? { ownTurnEnded: true } : {}),
+            ...(effect.seenTurn === true ? { seenTurn: true } : {}),
+            ...(effect.expiry === 'turn-end' ? { expiry: 'turn-end' as const } : {}),
+            ...(effect.rankFixed === true ? { rankFixed: true } : {}),
+            ...(effect.persistent === true ? { persistent: true } : {}), ...(effect.eternal === true ? { eternal: true } : {}),
+            ...(typeof effect.hp === 'number' && Number.isFinite(effect.hp) ? { hp: Math.max(0, Math.floor(effect.hp)) } : {}),
+        }));
+}
+
+/** `minionStates` from a save or an imported file; undefined when nothing is left (Firestore refuses `undefined` fields: none is written) */
+function sanitizeMinionStates(value: unknown): Character['minionStates'] {
+    const out: NonNullable<Character['minionStates']> = {};
+    for (const [id, raw] of Object.entries(storedRecord(value))) {
+        const state = storedRecord(raw);
+        const effects = sanitizeActiveEffects(state.effects);
+        const conditions = (Array.isArray(state.conditions) ? state.conditions as MinionCondition[] : [])
+            .filter(condition => typeof condition?.id === 'string')
+            .map(condition => ({
+                id: condition.id,
+                ...(typeof condition.value === 'number' && Number.isFinite(condition.value) ? { value: condition.value } : {}),
+                ...(typeof condition.duration === 'number' && Number.isFinite(condition.duration) ? { duration: condition.duration } : {}),
+            }));
+        const ticks = (Array.isArray(state.ticks) ? state.ticks : []).filter((tick): tick is string => typeof tick === 'string');
+        if (effects.length === 0 && conditions.length === 0 && ticks.length === 0) continue;
+        out[id] = { ...(effects.length ? { effects } : {}), ...(conditions.length ? { conditions } : {}), ...(ticks.length ? { ticks } : {}) };
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
 }
 
 /** Stato di un bastone (`EquippedItem.staff`) da un salvataggio o da un file importato: solo numeri interi non negativi, mai un oggetto con altra forma */
@@ -2699,29 +2816,11 @@ export function migrateCharacter(data: object | null | undefined): Character {
         })) : [];
     character.buffs = normalizeBuffs(character.buffs);
     if (character.pausedBuffs != null) character.pausedBuffs = normalizeBuffs(character.pausedBuffs);
-    if (character.activeEffects != null) {
-        character.activeEffects = Array.isArray(character.activeEffects)
-            ? character.activeEffects.filter(effect => typeof effect?.id === 'string' && typeof effect?.effectId === 'string')
-                .map(effect => ({
-                    id: effect.id,
-                    // Un effetto accettato prima che la voce passasse a regole scritte a mano → libreria punta all'id nuovo (altrimenti non ha piu' definizione)
-                    effectId: MIGRATED_EFFECT_IDS[effect.effectId] ?? effect.effectId,
-                    ...(typeof effect.rank === 'number' && Number.isFinite(effect.rank) ? { rank: effect.rank } : {}),
-                    ...(effect.choices && typeof effect.choices === 'object' ? { choices: Object.fromEntries(Object.entries(effect.choices).filter(([, v]) => typeof v === 'string')) } : {}),
-                    ...(effect.fromAlly && typeof effect.fromAlly.uid === 'string' && typeof effect.fromAlly.key === 'string'
-                        ? { fromAlly: {
-                            uid: effect.fromAlly.uid,
-                            name: typeof effect.fromAlly.name === 'string' ? effect.fromAlly.name : '',
-                            key: effect.fromAlly.key,
-                            ...(effect.fromAlly.unconfirmed === true ? { unconfirmed: true } : {}),
-                        } }
-                        : {}),
-                    ...(typeof effect.roundsRemaining === 'number' && Number.isFinite(effect.roundsRemaining) ? { roundsRemaining: effect.roundsRemaining } : {}),
-                    ...(effect.ownTurnEnded === true ? { ownTurnEnded: true } : {}),
-                    ...(effect.expiry === 'turn-end' ? { expiry: 'turn-end' as const } : {}),
-                    ...(effect.rankFixed === true ? { rankFixed: true } : {}),
-                }))
-            : [];
+    if (character.activeEffects != null) character.activeEffects = sanitizeActiveEffects(character.activeEffects);
+    if (character.minionStates != null) {
+        const states = sanitizeMinionStates(character.minionStates);
+        if (states) character.minionStates = states;
+        else delete character.minionStates;
     }
     // Buff degli alleati: stringhe e forme valide; la convalida contro il catalogo la fa getAllyOffers (il catalogo puo' cambiare)
     if (character.suspendedAuras != null) {
@@ -2740,6 +2839,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
                 ...(offer.choices && typeof offer.choices === 'object' && !Array.isArray(offer.choices)
                     ? { choices: Object.fromEntries(Object.entries(offer.choices).filter(([, v]) => typeof v === 'string')) } : {}),
                 ...(typeof offer.rounds === 'number' ? { rounds: offer.rounds } : {}),
+                ...(offer.seenTurn === true ? { seenTurn: true } : {}),
             })) : [];
         if (offers.length > 0) character.manualAllyOffers = offers;
         else delete character.manualAllyOffers;
@@ -3085,11 +3185,6 @@ export function migrateCharacter(data: object | null | undefined): Character {
         character.spellbook = {};
     }
 
-    // Migrate activeCompositions (added for Bard composition tracking)
-    if (!character.activeCompositions) {
-        character.activeCompositions = [];
-    }
-
     // Migrate dailyFeatUses (added for daily feat usage tracking)
     if (!character.dailyFeatUses) {
         character.dailyFeatUses = {};
@@ -3109,6 +3204,17 @@ export function migrateCharacter(data: object | null | undefined): Character {
         if (Object.keys(kept).length > 0) character.spellshapeUses = kept as Record<string, number>;
         else delete character.spellshapeUses;
     }
+
+    // Spent Commander tactics: a list of ids or nothing
+    if (character.usedTactics !== undefined) {
+        const raw = character.usedTactics as unknown;
+        const kept = Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+        if (kept.length > 0) character.usedTactics = kept;
+        else delete character.usedTactics;
+    }
+
+    // Oracle Lore mystery: a name or no field at all (the default of older sheets; a value that is not text would break the recalculation)
+    if (typeof character.oracleMysteryLore !== 'string' || !character.oracleMysteryLore) delete character.oracleMysteryLore;
 
     // Migrate championData (added for Champion class support)
     if (!character.championData) {

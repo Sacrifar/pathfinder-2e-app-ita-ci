@@ -8,8 +8,10 @@ import { classFeatureNamesIt } from '../data/classFeatureNamesIt';
 import { localizeSourceName } from '../utils/sourceNameLabel';
 import { actionQualifierIt, choiceLabelIt, featChoiceLabel } from '../utils/choiceLabel';
 import { localizeTrait, traitNameIt } from '../utils/traitLabel';
+import { getImplementName } from '../utils/thaumaturgeImplement';
 import { formatRollAtoms, prettifySlug } from '../utils/rollAtomLabel';
 import type { RollAtomEntity } from '../utils/rollAtomLabel';
+import type { RollAtomsJoin } from '../utils/rollAtomTree';
 
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -78,6 +80,7 @@ function resolveNamedEntity(slug: string, language: string): string | undefined 
 /** Localized name of the game entity an atom names (feat, action, weapon, skill, condition, trait), or undefined when unknown. */
 export function resolveAtomEntityName(kind: RollAtomEntity, slug: string, language: string, t: (key: string) => string): string | undefined {
     if (kind === 'named') return resolveNamedEntity(slug, language);
+    if (kind === 'implement') return getImplementName(slug, language === 'it' ? 'it' : 'en') || undefined;
     if (kind === 'trait') return localizeTrait(slug, language, t, true);
     // Only traits with an Italian name (bare roll options such as "necromancy"); English falls back to the prettified slug
     if (kind === 'knownTrait') return language === 'it' && traitNameIt(slug) ? localizeTrait(slug, language, t, true) : undefined;
@@ -122,11 +125,12 @@ export function resolveAtomEntityName(kind: RollAtomEntity, slug: string, langua
 }
 
 /** Formatter turning Foundry predicate atoms into localized, readable text. `shownName`: the row's label, when it is not the source's name. */
-export function useRollAtomFormatter(): (atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string) => string {
+export function useRollAtomFormatter(): (atoms: string[], sourceName?: string, join?: RollAtomsJoin, shownName?: string, selectors?: string[]) => string {
     const { t, language } = useLanguage();
-    return useCallback((atoms: string[], sourceName?: string, join?: 'or' | 'and', shownName?: string) => formatRollAtoms(atoms, {
+    return useCallback((atoms: string[], sourceName?: string, join?: RollAtomsJoin, shownName?: string, selectors?: string[]) => formatRollAtoms(atoms, {
         t,
         language,
+        selectors,
         entityName: (kind, slug) => resolveAtomEntityName(kind, slug, language, t),
         shownName: shownName ?? (sourceName ? localizeSourceName(sourceName, language) : undefined),
     }, sourceName, join), [t, language]);

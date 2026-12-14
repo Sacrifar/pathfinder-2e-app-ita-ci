@@ -18,7 +18,7 @@ const character = (cantrip?: string): Character => recalculateCharacter({
 const breath = (c: Character) => getInnateSpellList(c, id => getSpellById(id)).find(row => row.spell.name === 'Dragon Breath')!;
 
 describe('Dragon Prince: il soffio ha l\'energia di Dragon Spit', () => {
-    it.each([['acid-splash', 'acid'], ['electric-arc', 'electricity'], ['ignition', 'fire'], ['produce-flame', 'fire'], ['ray-of-frost', 'cold']])(
+    it.each([['acid-splash', 'acid'], ['electric-arc', 'electricity'], ['ignition', 'fire'], ['ray-of-frost', 'cold']])(
         '%s: danni %s, anche potenziati', (cantrip, type) => {
             const row = breath(character(cantrip));
             expect(row.spell.damage).toBe(`5d6 ${type}`);
@@ -31,6 +31,11 @@ describe('Dragon Prince: il soffio ha l\'energia di Dragon Spit', () => {
         expect(breath(character()).spell.damage).toBe('5d6 untyped');
         const row = breath(character('ignition'));
         expect(getSpellById(row.spellId)!.damage).toBe('5d6 untyped');
+    });
+
+    // Il trucchetto di prima del Remaster non è più nei dati: la casella lo segna non valido, e il soffio non ne prende l'energia
+    it('un «Produce Flame» salvato non vale: il tipo resta non detto', () => {
+        expect(breath(character('produce-flame')).spell.damage).toBe('5d6 untyped');
     });
 
     // La forma non si sceglie: il Dragon Breath rifatto è sempre un cono di 9 m (Player Core 2). Se i dati ne aggiungono un'altra, rivedere.

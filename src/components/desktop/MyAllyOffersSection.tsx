@@ -5,9 +5,13 @@ import type { EffectChoice, EffectDef } from '../../data/effectLibrary';
 import { ALLY_BUFF_CATALOG, buildAllyRulesEffectDef, getAllyBuffEntry } from '../../data/allyBuffCatalog';
 import { getFeatById } from '../../data/pf2e-loader';
 import { getContentNameIt } from '../../data/translations';
+import { getPreparedTacticByName } from '../../utils/commanderTactics';
+import { bannerStopsTactic } from '../../utils/tacticBannerAura';
 import { getClassFeatureNameIt } from '../../data/classFeatureNamesIt';
 import { addManualAllyOffer, getAllyOffers, meetsOfferRequirements, maxOfferRoundsFor, normalizeManualAllyOffer, removeManualAllyOffer, toggleSuspendedAura, type AllyAuraGrant, type AllyBuffEntry, type PublishedOffer } from '../../utils/allyOffers';
 import { getSuggestedEffects, ownedSpellNames, type EffectSourceType } from '../../utils/effectSuggestions';
+import { comesFromSelfHeighteningSpell } from '../../utils/effectPickerRank';
+import { keepsPreviousCompositions } from '../../utils/compositionLimit';
 import { normalizeEffectChoices, visibleEffectChoices } from '../../utils/effectInstances';
 import { allyDurationLabel } from '../../utils/allyDurationLabel';
 import { effectChoiceOptions, effectChoiceTitle } from '../../utils/effectChoiceLabels';
@@ -17,7 +21,7 @@ import { getActiveFeats } from '../../utils/featSlotUsage';
 export interface OfferableAllyBuff {
     entry: AllyBuffEntry;
     def: EffectDef;
-    sourceType: EffectSourceType;
+    sourceType: EffectSourceType | 'tactic';
     /** Nomi inglesi della fonte posseduta (incantesimo, talento, privilegio) */
     sourceNames: string[];
 }
@@ -43,6 +47,12 @@ export function getOfferableAllyBuffs(character: Character): OfferableAllyBuff[]
         const from = entry.ownedBy;
         const def = buildAllyRulesEffectDef(entry);
         if (!from || !def) continue;
+        if ('tactic' in from) {
+            // Preparata (lo chiede gia' meetsOfferRequirements); il segnale parte dallo stendardo: ad aura spenta non si offre
+            const tactic = getPreparedTacticByName(character, from.tactic);
+            if (tactic && !bannerStopsTactic(character, tactic)) out.push({ entry, def, sourceType: 'tactic', sourceNames: [from.tactic] });
+            continue;
+        }
         if ('spell' in from) {
             if (spells.has(normalizeName(from.spell))) out.push({ entry, def, sourceType: 'spell', sourceNames: [from.spell] });
             continue;
@@ -121,7 +131,8 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
     const asked = selected ? askedChoices(selected.entry, selected.def, choices) : [];
     // Composizione: una sola attiva per volta e grado imposto (vedi `addManualAllyOffer`)
     const composition = selected?.entry.category === 'composition' ? selected.entry : undefined;
-    const replaced = composition ? view.manual.find(m => m.entry.category === 'composition' && m.entry.key !== composition.key)?.entry : undefined;
+    const replaced = composition && !keepsPreviousCompositions(character)
+        ? view.manual.find(m => m.entry.category === 'composition' && m.entry.key !== composition.key)?.entry : undefined;
     const fixedRank = composition ? normalizeManualAllyOffer(character, composition, {})?.rank : undefined;
     // Lingering Composition (B466): il talento alza il tetto dei round delle composizioni da 1 a 4 (successo 3, successo critico 4)
     const lingerMax = selected ? maxOfferRoundsFor(character, selected.entry) : undefined;
@@ -138,7 +149,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
 
     const sourceText = (o: OfferableAllyBuff) => {
         // Nome della fonte in italiano come in `sourceName` del pannello (talento, privilegio, oggetto)
-        const itName = (n: string) => (o.sourceType === 'spell' ? getContentNameIt('spell', n) : getContentNameIt('feat', n) || getContentNameIt('equipment', n) || getClassFeatureNameIt(n));
+        const itName = (n: string) => (o.sourceType === 'spell' ? getContentNameIt('spell', n) : o.sourceType === 'tactic' ? getContentNameIt('action', n) : getContentNameIt('feat', n) || getContentNameIt('equipment', n) || getClassFeatureNameIt(n));
         const names = o.sourceNames.map(n => (language === 'it' ? itName(n) : undefined) || n).join(', ');
         return t('situational.offerSource').replace('{source}', names).replace('{kind}', t(`situational.offerSourceKind.${o.sourceType}`));
     };
@@ -154,7 +165,9 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
         setKey(next);
         setLingerRounds(1);
         if (!target) return;
-        setRank(allyOfferRanks(target.entry, character.level)[0]);
+        // Un trucchetto o un incantesimo di focalizzazione si potenzia da solo: si parte dal rango più alto, gli altri dal più basso
+        const offered = allyOfferRanks(target.entry, character.level);
+        setRank(comesFromSelfHeighteningSpell(target.def) ? offered[offered.length - 1] : offered[0]);
         setChoices(normalizeEffectChoices(target.def, undefined));
     };
     const changeChoice = (flag: string, value: string) => {

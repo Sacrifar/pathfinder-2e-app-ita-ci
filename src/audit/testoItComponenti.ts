@@ -18,7 +18,7 @@ import { encodeSharePayload } from '../utils/shareLink';
 import { chunkRecovery } from '../utils/chunkRecoveryRuntime';
 import { createEmptyCharacter } from '../types/character';
 import { ancestries, classes } from '../data';
-import { getFeats, getGear, getHeritages, getWeapons } from '../data/pf2e-loader';
+import { getConditions, getFeats, getGear, getHeritages, getWeapons } from '../data/pf2e-loader';
 import { getEffectLibrary } from '../data/effectLibrary';
 import { createActiveEffect } from '../utils/effectInstances';
 import { takeUntamedForm } from '../utils/druidWildShapeBattleForm';
@@ -32,6 +32,15 @@ import { fixtureCon, leggiFixture, nomiDelPacchetto, testiUtente } from './testo
 import { resolveCompanion } from '../utils/animalCompanion';
 import { classCompanionPets } from '../utils/classCompanionPets';
 import { it as testiIt } from '../i18n/it';
+import { setPhysicalMutagen } from '../utils/alchemistPhysicalMutagens';
+import { buildPrintPage5 } from '../utils/printCompanions';
+import { makePrintTranslator } from '../utils/printSheet';
+import { getClassFeatureByName } from '../data/classFeatures';
+import { acceptAllyOffer } from '../utils/allyEffects';
+import { getTactics } from '../data/tactics';
+import { _showTacticSignalForTests } from '../services/allyOffersStore';
+import { calculateConstructStats } from '../utils/inventorConstruct';
+import { CONSTRUCT_MODIFICATION_LIST } from '../data/inventorConstructMods';
 
 /** File dei componenti che l'audit non monta: [file, motivo]. «codice morto» si ricontrolla sui sorgenti a ogni corsa. */
 export const NON_MONTATI: Record<string, string> = {
@@ -248,6 +257,29 @@ function tesiDelMago(): Voce[] {
  * dell'eone di un Trovastrada (WayfinderStoneSelect.dom.test.tsx) e il campo numerico del mobile (PF massimi base, MobileCharacterSheet).
  */
 function componentiDelleUltimePr(): Voce[] {
+    // Le scelte delle modifiche Breakthrough e Revolutionary del costrutto: due personaggi, per disegnare ogni controllo e ogni testo
+    const costrutto = (variante: string, modifiche: string[], stato: Character['inventorConstruct'], selettore: string): Voce => ({
+        file: di('desktop/InventorConstructOptions'), nome: 'InventorConstructOptions', variante,
+        costruisci: () => personaggioDiProva({
+            level: 15, classId: classes.find(c => c.name === 'Inventor')!.id, classSpecializationId: getClassFeatureByName('Construct Innovation')!.id,
+            // Ogni modifica nello slot del suo rango: in uno più basso non varrebbe
+            inventorModifications: modifiche.map(name => ({ name, level: CONSTRUCT_MODIFICATION_LIST.find(m => m.name === name)!.level })), inventorConstruct: stato, languages: ['Common'],
+        }),
+        props: c => ({ character: c, stats: calculateConstructStats(c)!, onChange: noop }),
+        dopo: () => { if (!document.querySelector(selettore)) throw new Error(`InventorConstructOptions (${variante}): manca ${selettore}`); },
+    });
+    const opzioniCostrutto = (): Voce[] => [
+        costrutto('muro, incantesimi e Armamento Avanzato', ['Projectile Launcher', 'Wall Configuration', 'Antimagic Construction', 'Advanced Weaponry', 'Climbing Limbs', 'Durable Construction', 'Flight Chassis', 'Turret Configuration'],
+            { advancedWeaponry: { attack: 'slam', modification: 'Entangling Form' } }, '[data-construct-choice="advanced-mod"]'),
+        costrutto('Ingranaggi e runa', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Resistant Coating', 'Runic Keystone'],
+            { miracleSkills: ['Arcana'], runicRune: 'weapon:flaming' }, '[data-construct-choice="rune-damage"]'),
+        costrutto('runa con CD', ['Runic Keystone'], { runicRune: 'armor:rockBraced' }, '[data-construct-rune-dc]'),
+        ...['slick', 'antimagic', 'selfSealing'].map(id => costrutto(`runa a situazione: ${id}`, ['Runic Keystone', 'Resistant Coating'],
+            { runicRune: `armor:${id}`, runicSituational: true }, '[data-construct-choice="rune-situation"]')),
+        costrutto('runa a situazione: convincente', ['Wonder Gears', 'Marvelous Gears', 'Miracle Gears', 'Runic Keystone'],
+            { miracleSkills: ['Diplomacy'], runicRune: 'armor:convincing', runicSituational: true }, '[data-construct-choice="rune-situation"]'),
+        costrutto('runa di energia', ['Runic Keystone'], { runicRune: 'armor:energyResistant', runicEnergy: 'cold' }, '[data-construct-choice="rune-energy"]'),
+    ];
     const barbaro = (livello: number, talenti: Character['feats'] = []) => personaggioDiProva({
         level: livello, classId: classes.find(c => c.name === 'Barbarian')!.id, classSpecializationId: 'instinct_fury', feats: talenti,
     });
@@ -278,6 +310,7 @@ function componentiDelleUltimePr(): Voce[] {
         props: (c, a) => ({ character: c, spellheart: c.equipment.find(i => i.instanceId === 'cuore'), onCharacterUpdate: a }),
     });
     return [
+        ...opzioniCostrutto(),
         furia('attesa con Secondo Respiro', () => dopoLaFuria(8, secondoRespiro)),
         furia('attesa di un turno', () => dopoLaFuria(17)),
         furia('Furia senza PF temporanei', () => recalculateCharacter(startRaging(dopoLaFuria(8)))),
@@ -294,6 +327,54 @@ function componentiDelleUltimePr(): Voce[] {
         { file: di('mobile/MobileDraftNumberField'), nome: 'MobileDraftNumberField', props: () => ({
             label: testiIt['mobileSheet.baseMaxHP'], value: 40, min: 1, decreaseLabel: testiIt['mobileSheet.decrease'], increaseLabel: testiIt['mobileSheet.increase'], onChange: noop,
         }), dopo: deveEsserci('MobileDraftNumberField', 'PF massimi base', '.mobile-number-field') },
+    ];
+}
+
+/**
+ * I controlli dei mutageni (MutagenControls, PhysicalMutagenControls): le schede di prova non hanno un mutageno acceso. Il riquadro
+ * dell'Alchimista su un mutagenista col Bestiale acceso e i talenti che aggiungono un controllo, poi l'elenco di tutte le etichette
+ * (quelle che stanno solo sulla carta di un effetto comprese).
+ */
+function controlliDeiMutageni(): Voce[] {
+    const mutagenista = () => {
+        const c = personaggioDiProva({
+            level: 16, classId: classes.find(x => x.name === 'Alchemist')!.id, classSpecializationId: 'tvdb1jkjl2bRZjSp',
+            feats: ['Revivifying Mutagen', 'Regurgitate Mutagen', 'Blazing Mutagen'].map(nome => {
+                const f = getFeats().find(x => x.name === nome)!;
+                return { featId: f.rawId || f.id, level: f.level, source: 'class' as const, slotType: 'class' as const };
+            }),
+        });
+        return recalculateCharacter({ ...setPhysicalMutagen(c, 'bestial', true), mutagenTempHpLock: { roundsRemaining: 5 } });
+    };
+    const controlli = [
+        ...['persistentMutagen', 'persistentMutagenUsed', 'eternalElixir', 'mutagenBlazing']
+            .map(chiave => ({ action: chiave, kind: 'check', labelKey: `effects.${chiave}` })),
+        ...['mutagenTempHpLock', 'mutagenVial', 'mutagenVialNone', 'mutagenVialEnd', 'mutagenDiscovery', 'mutagenRevivify', 'mutagenRegurgitate']
+            .map(chiave => ({ action: chiave, kind: 'button', labelKey: `effects.${chiave}`, params: { n: 3, dc: 25 } })),
+    ];
+    return [
+        {
+            file: di('desktop/PhysicalMutagenControls'), nome: 'PhysicalMutagenControls', costruisci: mutagenista,
+            props: (c, a) => ({ character: c, mutagen: 'bestial', first: true, onCharacterUpdate: a }),
+            // come per le tesi del Mago: senza il controllo un riquadro vuoto sarebbe «montato» senza aver letto un testo
+            dopo: () => {
+                for (const azione of ['temphp-unlock', 'blazing', 'vial', 'discovery', 'revivify', 'regurgitate']) {
+                    if (!document.querySelector(`[data-testid="mutagen-${azione}"]`)) throw new Error(`PhysicalMutagenControls: manca mutagen-${azione}`);
+                }
+            },
+        },
+        { file: di('desktop/MutagenControls'), nome: 'MutagenControls', variante: 'tutte le etichette', props: () => ({ controls: controlli, onAction: noop }) },
+        // Il dettaglio di un'offerta a regole accettata, aperto: chiuso o senza un'offerta non mostrerebbe nessun testo
+        {
+            file: di('desktop/AllyEffectDescription'), nome: 'AllyEffectDescription',
+            costruisci: () => acceptAllyOffer(personaggioDiProva({ level: 5 }), { key: 'aura:champion:divine-health', kind: 'aura', fromUid: 'u-luisa', fromName: 'Luisa' }),
+            props: c => ({ effectId: c.activeEffects![0].effectId }),
+            dopo: () => {
+                const dettaglio = document.querySelector<HTMLDetailsElement>('details.ally-description');
+                if (!dettaglio) throw new Error('AllyEffectDescription: manca il dettaglio');
+                dettaglio.open = true;
+            },
+        },
     ];
 }
 
@@ -371,6 +452,15 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         // Ranger con il compagno di classe (carta ricavata dal campo) e il Vantaggio scelto: monta il blocco «Contro la preda cacciata»
         // (PetPreyBenefits). Qui e non fra i PANNELLI, che il campione non gira tutti: il campione deve raggiungere ogni componente
         { file: di('desktop/PetsPanel'), nome: 'PetsPanel', variante: 'Q18 compagno di classe', scheda: 'Q18-', nelCampione: true },
+        // Il compagno con una condizione e due carte (MinionEffects): nomi, round, scritte «solo se» e pulsanti
+        { file: di('desktop/PetsPanel'), nome: 'PetsPanel', variante: 'effetti sul compagno', scheda: 'Q18-', nelCampione: true, props: (c, a) => ({
+            character: { ...c, minionStates: c.minionStates ?? { 'class-companion-ranger': {
+                conditions: [{ id: getConditions().find(x => x.name === 'Frightened')!.id, value: 2 }],
+                effects: ['Heroism', 'Courageous Anthem'].flatMap((nome, n) => getEffectLibrary().filter(d => d.name === nome).slice(0, 1)
+                    .map(d => ({ ...createActiveEffect(d, `servitore${n}`, { rank: 3 }), roundsRemaining: 10 }))),
+            } } },
+            onCharacterUpdate: a,
+        }) },
         // Incantesimi di Q10q con la sotto-scheda Rituali (FL-A): monta RitualFacts (prove e costo del rito) anche nel campione
         { file: di('desktop/SpellsPanel'), nome: 'SpellsPanel', variante: 'Q10q rituali', scheda: 'Q10q-', nelCampione: true },
         // Cavaliere dell'Apocalisse con l'anima consumata: la riga dei bonus e il bottone che chiude il minuto
@@ -395,6 +485,16 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/pets/StealDeathControl'), nome: 'StealDeathControl', variante: 'cavaliere, in corso', scheda: 'AR5-', props: c => ({
             character: { ...c, stealDeathUses: 2 }, onCharacterUpdate: noop,
         }) },
+        // Guarigione Sacra sulla carta di un'arma sacra: il campo del livello della creatura, e l'uso del giorno già speso
+        ...([['', {}], ['già usata', { grantedSpellCasts: { 'holy-healing': 1 } }]] as const).map(([variante, uso]): Voce => ({
+            file: di('desktop/HolyHealingControl'), nome: 'HolyHealingControl', ...(variante ? { variante } : {}), nelCampione: true,
+            props: c => ({
+                character: { ...c, equipment: [{ id: 'arma', instanceId: 'arma', name: 'Longsword', bulk: 1, quantity: 1, ...uso }] },
+                strikeKey: 'arma', onCharacterUpdate: noop,
+            }),
+        })),
+        // I tasti di turno della scheda (fuori sessione, o in sessione senza un turno in corso)
+        { file: di('desktop/TurnControls'), nome: 'TurnControls', nelCampione: true },
         // L'involucro che carta e finestre di classe hanno in comune
         { file: di('desktop/pets/CompanionMountControls'), nome: 'CompanionMountChoices', scheda: 'AR5-', nelCampione: true, props: c => ({
             data: classCompanionPets(c)[0].data, character: c, maneuver: true, onChange: noop,
@@ -413,6 +513,17 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/LanguagePickerModal'), nome: 'LanguagePickerModal', props: () => ({ title: 'Lingue', fixed: ['common'], takenElsewhere: ['elven'], totalSlots: 2, current: '', onApply: noop, onClose: noop }) },
         { file: di('desktop/TacticBrowser'), nome: 'TacticBrowser', props: () => ({ onClose: noop, onSelect: noop, onRemove: noop, characterLevel: 19, knownTactics: [], maxSelections: 5 }) },
         { file: di('desktop/TacticsPanel'), nome: 'TacticsPanel', scheda: 'Q21a-' },
+        { file: di('desktop/TacticSignalNotices'), nome: 'TacticSignalNotices', props: () => ({}), dopo: () => {
+            _showTacticSignalForTests({ id: 'audit:1', fromUid: 'audit', fromName: 'Mara', tactic: getTactics().find(x => x.name === 'Strike Hard!')!.id });
+        } },
+        // La parte «al tavolo» di una tattica preparata: tiri e scelta dei compagni (Balista), carta di Cry Havoc!
+        ...['Insta-Ballista', 'Cry Havoc!'].map((nome): Voce => {
+            const tattica = getTactics().find(x => x.name === nome)!;
+            const comandante = recalculateCharacter({
+                ...createEmptyCharacter(), level: 17, classId: classes.find(x => x.name === 'Commander')!.id, tactics: { known: [tattica.id], prepared: [tattica.id] },
+            });
+            return { file: di('desktop/TacticUseBlock'), nome: 'TacticUseBlock', variante: nome, props: () => ({ character: comandante, tactic: tattica, onCharacterUpdate: noop }) };
+        }),
         { file: di('desktop/DistanceInput'), nome: 'DistanceInput', props: () => ({ feet: 30, onFeetChange: noop, ariaLabel: 'Portata' }) },
         { file: di('desktop/CustomPackModal'), nome: 'CustomPackModal', props: () => ({ onClose: noop, onChanged: noop }) },
         { file: di('desktop/CustomPackModal'), nome: 'CustomPackModal', variante: 'con un pacchetto', props: () => ({ onClose: noop }), prepara: conPacchetto },
@@ -477,7 +588,19 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/SessionPanel'), nome: 'SessionPanel', variante: 'GM', props: () => pannelloSessione(true) },
         { file: di('desktop/SessionPanel'), nome: 'SessionPanel', variante: 'giocatore', props: () => pannelloSessione(false) },
         { file: di('desktop/SharedInitiativeTable'), nome: 'SharedInitiativeTable', props: () => ({ code: 'ABC234', session: sessione, entries: voci, rolls: [tiroSessione], manualOrder: true, onMove: noop, onResetOrder: noop, run: noop }) },
+        // sessione senza GM: nella tabella condivisa compare solo lì; montato da solo, così i clic non chiamano il servizio di sessione
+        { file: di('desktop/ClearInitiativeControl'), nome: 'ClearInitiativeControl', props: () => ({ onClear: noop }) },
         { file: di('desktop/CombatantConditions'), nome: 'CombatantConditions', props: () => ({ name: 'Ratto Gigante', conditions: condizioni, onChange: noop, nextTurnReminder: true }) },
+        { file: di('desktop/InitiativeMinions'), nome: 'InitiativeMinions', props: () => ({
+            owner: 'Amiri', masterTurn: true,
+            minions: [
+                { id: 'c1', kind: 'companion', name: '', type: 'Wolf', typeIt: 'Lupo', hp: 30, maxHp: 36 },
+                { id: 'f1', kind: 'familiar', name: '', hp: 15, maxHp: 15 },
+                { id: 's1', kind: 'summon', name: 'Skeleton Guard', hp: 4, maxHp: 4, sustained: false },
+                { id: 'g1', kind: 'spirit', name: '', type: 'Spiritual Guardian', typeIt: 'Guardiano Spirituale', hp: 40, maxHp: 50 },
+                { id: 'more', kind: 'more', name: '', count: 2 },
+            ],
+        }) },
         ...(['unhurt', 'wounded', 'badly', 'critical', 'downed'] as const).map((band): Voce => ({ file: di('desktop/CombatantHealthBadge'), nome: 'CombatantHealthBadge', variante: band, props: () => ({ band }) })),
         { file: di('desktop/CombatantStatsEditor'), nome: 'CombatantStatsEditor', props: () => ({ name: 'Ratto Gigante', stats: voci[0].stats, onChange: noop, hpOpen: true, onHpToggle: noop }) },
         { file: di('desktop/InitiativeMoveButtons'), nome: 'InitiativeMoveButtons', props: () => ({ index: 1, count: 3, onMove: noop }) },
@@ -486,6 +609,11 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/StrikeEffectApply'), nome: 'StrikeEffectApply', props: () => ({ conditionIds: ['frightened', 'off-guard'], targets: { monsters: [{ id: 'm1', name: 'Ratto Gigante' }], players: [{ id: 'u1', name: 'Amiri' }], onMonsterCondition: si, onPlayerCondition: si }, initialOpen: true }) },
         { file: di('desktop/SummonCard'), nome: 'SummonCard', props: () => ({ pet: evocazione, onChange: noop, onDismiss: noop }) },
         { file: di('desktop/SummonModifiersPanel'), nome: 'SummonModifiersPanel', scheda: 'Q10o-', props: c => ({ pet: evocazione, character: c, onChange: noop }) },
+        // pagina dei compagni della stampa: eidolon col soffio, draghetto di classe, unicorno e rinoceronte (danni d'area, cura, supporto)
+        ...['DCP16-', 'DCP17-', 'DCP18-'].map((scheda): Voce => ({
+            file: di('print/PrintPage5'), nome: 'PrintPage5', variante: scheda, scheda, nelCampione: true,
+            props: c => ({ data: buildPrintPage5(c, 'it'), subtitle: '', t: makePrintTranslator('it') }),
+        })),
         // lotto 2D: le caselle di ogni abilità del famiglio con una scelta, e l'avviso delle scelte riservate
         ...['fam-skilled', 'fam-resistance', 'fam-fast-movement', 'fam-elemental', 'fam-damage-avoidance'].map((abilita): Voce => ({
             file: di('desktop/pets/FamiliarAbilityChoices'), nome: 'FamiliarAbilityChoices', variante: abilita, scheda: 'Q01-',
@@ -512,6 +640,7 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         ...scenariDelTavolo(),
         ...tesiDelMago(),
         ...componentiDelleUltimePr(),
+        ...controlliDeiMutageni(),
     ];
 
     for (const [pannello, fixtures] of PANNELLI) {

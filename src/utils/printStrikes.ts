@@ -4,8 +4,11 @@ import type { Character } from '../types';
 import { getWeapons } from '../data/pf2e-loader';
 import { en } from '../i18n/en';
 import { it as itDictionary } from '../i18n/it';
-import { isRangedWeapon } from './pf2e-math';
+import { getStrikingDice, isRangedWeapon } from './pf2e-math';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
+import { activeRunesOf } from './conditionalDamage';
+import { itemKey } from './equipmentInstance';
+import { runePersistentModifiers, runePersistentNotes } from './runePersistent';
 
 export interface PrintStrikeRow {
     /** Unique key for the list: the item's instanceId, else "<weapon id>-<index>" (two copies of the same weapon stay distinct), as the Weapons panel does. */
@@ -26,8 +29,10 @@ export interface PrintStrikeRow {
     critSpecEffect: string | null;
     /** True when a source applies the critical specialization automatically (same flag the Weapons panel uses). */
     critSpecEnabled: boolean;
-    /** Extra info (e.g. alloy names), empty when there is none. */
+    /** What the card shows at the end of the name (alloy names), empty when there is none. */
     notes: string[];
+    /** Persistent damage of the runes, not in `damage`: printed with the traits and notes, apart from them because it is not part of the name. */
+    persistentNotes: string[];
 }
 
 export interface PrintStrikeOptions {
@@ -54,6 +59,11 @@ export function getStrikeRows(character: Character, opts: PrintStrikeOptions): P
             critSpecEffect: line.critSpecEffect,
             critSpecEnabled: line.critSpecEnabled,
             notes: line.alloyNames ? [line.alloyNames.trim().replace(/^\(|\)$/g, '')] : [],
+            persistentNotes: runePersistentNotes(runePersistentModifiers(
+                line.weaponRunes?.propertyRunes ?? [], activeRunesOf(character.activeConditionalDamage, itemKey(item)),
+                // The weapon damage dice of the Strike: the weapon's own, the loaded ammunition's and the striking rune's
+                parseInt(/^(\d+)/.exec(String(line.weapon.damage))?.[1] ?? '1', 10) + (line.weapon.ammoExtraDice ?? 0) + getStrikingDice(character, line.weapon, line.weaponRunes?.strikingRune),
+            ), language, t),
         };
     });
 }

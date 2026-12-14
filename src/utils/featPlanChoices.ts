@@ -1,16 +1,20 @@
 import type { Character } from '../types';
 import { getWitchLesson } from './witchLessons';
 import { getActiveFeats } from './featSlotUsage';
-import { getFeatById, getSpellById, getSpells } from '../data/pf2e-loader';
+import { getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
+import { recordEnglishNames } from './planOptionOrder';
+import { englishOptionText } from './englishOptionText';
 import { skills } from '../data/skills';
 import {
-    getDraconicExemplarTradition, getInnateSpellSource, getSpellSelections,
+    getDraconicExemplarTradition, getDragonbloodLineageTradition, getInnateSpellSource, getSpellSelections,
     getPoolAnswer, getSavedSelection, getTraditionFromFeat, INNATE_TRADITION_KEY, INNATE_VARIANT_KEY, isPickInPool, isPickOnTradition, resolveInnateSourceKey, resolveSourceTradition, selectionSpellIds,
 } from '../data/innateSpellSources';
 import { getSpellBySlug } from './spellSlug';
-import { parseFeatChoices, parseGrantedItems, getFeatChoiceValue, LORE_SUBCATEGORY_PROMPT, FAVORED_TERRAINS, type FeatChoice } from './featChoiceParsing';
+import { choiceSlug, parseFeatChoices, parseGrantedItems, getFeatChoiceValue, pickBelowLevel, pickOutOfStyle, isHeritageKeyed, isUnpickedEnhancement, needsLesserAugmentation, getCharacterEnhancementPicks, luminousSpark, fitsCantripChoice, LORE_SUBCATEGORY_PROMPT, FAVORED_TERRAINS, type FeatChoice } from './featChoiceParsing';
 import { getChoiceOptions, prerequisitesNameSkill } from './featChoiceOptions';
-import { getChoiceOptionText, localizeFoundryOptionLabel } from './featChoiceLabels';
+import { getChoiceOptionText, localizeFoundryOptionLabel, removedSpellName } from './featChoiceLabels';
+import { namedOptionLabel } from './namedOptionLabel';
+import { spellQuestionIt } from './spellQuestionIt';
 import { DOMAINS } from './clericDomainSystem';
 import { WEAPON_GROUP_NAMES_IT, weaponGroupLabel } from './characterChoices';
 import { localizeTrait } from './traitLabel';
@@ -21,8 +25,11 @@ import { applyGrantedFeats, grantedChoiceFlag } from './featSelection';
 import { isDomainInitiateFromFeat } from './archetypeDomainFeats';
 import { reconcileDedicationTracking, localizeArchetypeName } from './archetypeDedication';
 import { classes } from '../data';
-import { fixedGrantedLore } from './grantedLore';
+import { fixedGrantedLore, isPresetGrantedLore } from './grantedLore';
 import { recalculateCharacter } from './characterRecalculator';
+import { DRACONIC_EXEMPLARS, getDedicationBloodlineKey, isSorcererClass } from './bloodlineSkills';
+import { getDedicationMystery } from './featSkillGrantWalk';
+import { getMysteryById } from './oracleMystery';
 import { checkPrerequisites } from './prereqValidator';
 import { planCharacterAtLevel, recalculateForPlan } from './planRecalc';
 import { isFeatTaken, isRepeatableFeat } from './featAvailability';
@@ -31,6 +38,7 @@ import { GUNSLINGER_WAYS } from './gunslingerWay';
 import { PSYCHIC_CONSCIOUS_MINDS } from './psychicConsciousMind';
 import { SWASHBUCKLER_STYLES } from './swashbucklerPanache';
 import { THAUMATURGE_IMPLEMENTS } from './thaumaturgeImplement';
+import { characterWithoutEntry, newSkillBaselines } from './recalcAbilitiesSkills';
 import { getGunslingerArchetype } from './gunslingerArchetype';
 import { getPsychicArchetype } from './psychicArchetype';
 import { getSwashbucklerArchetype } from './swashbucklerArchetype';
@@ -46,7 +54,11 @@ import { rememberedTypeName } from './aristocraticArmsPicks';
 import { CLASS_SPECIALIZATIONS_BY_NAME, getSpecializationById, getKineticistElementFromGateId } from '../data/classSpecializations';
 import { getLoreNameIt } from '../data/translations';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { getInventorSlotOptions, getUnfitModification, modificationName, withInventorModification } from './inventorModificationSlots';
+import { LIGHT_MORTAR_MODIFICATIONS } from './inventorLightMortar';
+import { getSelectedBlessings, blessingOfPick } from './championBlessingChoice';
 import { getArcaneSchoolName } from './wizardArcaneSchool';
+import { getVerdantWeaponOptions, isVerdantWeaponFeatId, legacyVerdantPick } from './druidGaps';
 import { getIkonById } from './exemplarIkons';
 import { getOriginFeatPreset } from './originFeatPresets';
 import { gateFixedChoice, heldByOtherCopies, isChoiceAsked, spellsPickedByOtherCopies } from './repeatableChoiceCopies';
@@ -110,10 +122,22 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     if (feat.id === 'psychic-dedication' && flag === 'psiCantrip') updated = { ...updated, psychicArchetype: { ...getPsychicArchetype(character), selectedPsiCantrips: [value] } };
     if (feat.id === 'swashbuckler-dedication' && flag === 'swashbucklersStyle') updated = { ...updated, swashbucklerArchetype: { ...getSwashbucklerArchetype(character), selectedStyle: value as keyof typeof SWASHBUCKLER_STYLES } };
     if (feat.id === 'thaumaturge-dedication' && flag === 'implement') updated = { ...updated, thaumaturgeArchetype: { ...getThaumaturgeArchetype(character), selectedImplement: value } };
+    // The second blessing also takes its place in the Champion window's list, once the first is there
+    const firstBlessing = character.championData?.blessingSelections?.[0];
+    if (feat.id === 'second-blessing' && flag === 'blessing' && firstBlessing) {
+        const second = value ? [blessingOfPick(value)] : [];
+        updated = { ...updated, championData: { ...character.championData, blessingSelections: [firstBlessing, ...second,
+            ...character.championData!.blessingSelections!.slice(2).filter(b => !second.includes(b))] } };
+    }
     // The choice is the type; the flags and the silver weakness saved with it are only a cache (getWerecreatureArchetype always derives them)
     if (feat.id === 'werecreature-dedication' && flag === 'werecreatureDedication') updated = { ...updated, werecreatureArchetype: { ...savedWerecreatureState(character), selectedType: value as NonNullable<Character['werecreatureArchetype']>['selectedType'] } };
     // A Dedication this choice grants (Multitalented picks one) must be tracked, or its archetype feats stay hidden
     return recalculateCharacter(reconcileDedicationTracking(updated));
+}
+
+/** An Inventor modification's name, as the Inventor window writes it */
+function modificationLabel(name: string, labels: PlanChoiceLabels): string {
+    return (labels.language === 'it' ? LIGHT_MORTAR_MODIFICATIONS.find(m => m.name === name)?.nameIt ?? getClassFeatureNameIt(name) : undefined) || name;
 }
 
 function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
@@ -160,7 +184,7 @@ function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
         const archetype = localizeArchetypeName(name.toLowerCase(), labels.getName, labels.language);
         return labels.t('featChoice.advancedArchetypeFeat').replace('{archetype}', archetype);
     }
-    if (!choice.prompt.startsWith('PF2E.')) return choice.prompt;
+    if (!choice.prompt.startsWith('PF2E.')) return (labels.language === 'it' && spellQuestionIt(choice.prompt)) || choice.prompt;
     // Foundry prompt keys that say WHAT is picked: the row already starts with the parent feat's name ("Assurance — Skill",
     // "General Training — General Feat"), so "Skill Training" (the name of another feat) or a bare "Feat" would mislead.
     const foundryKeys: Record<string, string> = {
@@ -208,13 +232,28 @@ export function proficiencyRankOptionLabel(
 const boxFacts = (character: Character) => ({ ...buildSheetFacts(character), featChoiceOptions: undefined });
 
 /**
+ * The level of the feat whose Enhancement a box picks for (`enhancement:automaton-lore` -> Automaton Lore's slot): a 1st-level
+ * feat can sit in a later slot than the Augmentation that enhances it, and its ranks are the ones the box reads.
+ */
+function enhancedFeatLevel(character: Character, rollOption: string | undefined): number | undefined {
+    const id = /^enhancement:([^:]+)$/.exec(rollOption ?? '')?.[1];
+    return id ? getActiveFeats(character).find(f => getFeatById(f.featId)?.id === id)?.level : undefined;
+}
+
+/**
  * All permanent feat choices, answered or unanswered. One ChoiceSet = one child slot.
  * `onlyEntryIndex` limits the work to one entry of `character.feats` (same slot ids and indexes): previews that only
  * ask about the feat being picked must not rebuild the choices of every feat the character owns.
  */
-export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabels, onlyEntryIndex?: number): PlanChoice[] {
+export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels, onlyEntryIndex?: number): PlanChoice[] {
+    const names = recordEnglishNames(shown);
+    const labels = names.labels;
+    // The sheets without a feat, shared by the recalculations below
+    const skillBaselines = newSkillBaselines();
     const slots: PlanChoice[] = [];
     const factsByLevel = new Map<number, ReturnType<typeof buildSheetFacts>>();
+    // What each Augmentation really gives (the planned feats count: the plan shows future levels too), built when first needed
+    let augmentationPicks: ReturnType<typeof getCharacterEnhancementPicks> | undefined;
     const describe =(entity?: { description?: string; descriptionIt?: string; rawDescription?: string; rawDescriptionIt?: string }) => labels.language === 'it' ? entity?.rawDescriptionIt || entity?.descriptionIt || entity?.rawDescription || entity?.description : entity?.rawDescription || entity?.description;
     character.feats.forEach((entry, entryIndex) => {
         if (onlyEntryIndex !== undefined && entryIndex !== onlyEntryIndex) return;
@@ -227,7 +266,7 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                 : feat.id === 'swashbuckler-dedication' && flag === 'swashbucklersStyle' ? Object.values(SWASHBUCKLER_STYLES)
                 : feat.id === 'thaumaturge-dedication' && flag === 'implement' ? THAUMATURGE_IMPLEMENTS
                 : feat.id === 'werecreature-dedication' && flag === 'werecreatureDedication' ? getAllWerecreatureTypes() : undefined;
-        const parsed = parseFeatChoices(feat).map(choice => {
+        const parsed = parseFeatChoices(feat).map((choice): FeatChoice => {
             const source = choiceSource(choice.flag);
             return source ? { ...choice, options: source.map(o => ({ value: o.id, label: labels.getName(o) })) } : choice;
         });
@@ -237,10 +276,8 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
         // Everything this feat's choices depend on (baseline, facts, ranks) is the build AT the slot's level, never the current
         // level (same bound as the offered feats below), so lowering and raising the level leaves options and saved picks unchanged.
         const slotLevel = Math.max(1, entry.level ?? 1);
-        const baseline = needsBaseline ? recalculateForPlan({ ...character, level: slotLevel,
-            feats: character.feats.filter((f, i) => i !== entryIndex && f.grantedBy !== feat.id && f.grantedBy !== feat.rawId),
-        }) : character;
-        const additional = calculateDedicationAdditionalChoices(feat, baseline);
+        const baseline = needsBaseline ? recalculateForPlan(characterWithoutEntry(character, entry), skillBaselines) : character;
+        const additional = calculateDedicationAdditionalChoices(feat, baseline, { ...character, level: slotLevel });
         const choices = [...parsed, ...additional.filter(c => !parsed.some(p => p.flag === c.flag))];
         const grantingFlags = new Set(parseGrantedItems(feat).filter(g => g.type === 'feat').map(g => grantedChoiceFlag(g.uuid)));
         const indexedValues = choices.map((c, i) => getFeatChoiceValue(entry, feat, c.flag, i) ?? entry.choices?.[i] ?? '');
@@ -255,19 +292,28 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             return found;
         };
         const originFixed = getOriginFeatPreset(character, entry).flags;
+        const enhancementPicks = () => (augmentationPicks ??= getCharacterEnhancementPicks(getActiveFeats(character))).get(entry) ?? [];
         choices.forEach((choice, index) => {
             // A heritage or background can fix the choice of the feat it grants («Assurance (Thievery)»): nothing to ask
             if (originFixed.includes(choice.flag)) return;
+            // Tactical Excellence / Expansion: their two tactics are picked in the «Tactics» row of the plan (they enlarge the folio); Foundry's
+            // ChoiceSets of actions have no list here and would stay as two empty rows that can never be filled
+            if ((feat.id === 'tactical-excellence' || feat.id === 'tactical-expansion') && (choice.flag === 'firstTactic' || choice.flag === 'secondTactic')) return;
             // Adopted Ancestry granted by a feat that fixes the ancestry (Elemental Existence: oread) on a sheet saved with no pick: the feat has decided, the box would offer 54
             // ancestries without it (and a pick there would hide the fixed one); getAdoptedAncestrySlugs reads the fixed value
             if (feat.name === 'Adopted Ancestry' && choice.flag === 'ancestry' && !getFeatChoiceValue(entry, feat, 'ancestry') && grantedAncestryPreset(entry)) return;
             // A gate can fix a granted feat's choice (Wood: Terrain Expertise, forest).
             if (gateFixedChoice(character, entry, feat, choice.flag)) return;
             // Additional Lore granted for a fixed Lore (Eagle Knight Dedication: Politics): nothing to ask
-            if (feat.id === 'additional-lore' && entry.source === 'bonus' && fixedGrantedLore(entry.grantedBy)) return;
+            if (feat.id === 'additional-lore' && entry.source === 'bonus' && (fixedGrantedLore(entry.grantedBy) || isPresetGrantedLore(entry.grantedBy, entry.choices?.[0]))) return;
             // First acquisition: one energy type. Second acquisition: two more (description, not level alone).
             if (!isChoiceAsked(character, entryIndex, feat, index)) return;
-            if (choice.predicate && feat.id !== 'versatile-mutation' && evaluateSheetPredicate(choice.predicate, getFacts()) === 'fail' && !indexedValues[index]) return;
+            if (isUnpickedEnhancement(choice.rollOption, enhancementPicks())) return;
+            // The lesser list of Greater Augmentation goes away with its first pick, saved value or not
+            if (needsLesserAugmentation(choice.predicate) && !enhancementPicks().includes('lesser-augmentation')) return;
+            // A sub-choice of an Enhancement is already decided above, with the planned feats: the enhanced feat can sit in a later slot than
+            // the Augmentation (reconfiguring takes it), and the facts of the Augmentation's level would not have it yet
+            if (choice.predicate && !choice.rollOption?.startsWith('enhancement:') && feat.id !== 'versatile-mutation' && evaluateSheetPredicate(choice.predicate, getFacts()) === 'fail' && !indexedValues[index]) return;
             if (innateSelections.some(s => s.key === choice.flag) || choice.flag === 'tradition' && innate?.traditionChoice?.length) return;
             if (choice.showWhen && values[choice.showWhen.flag] !== choice.showWhen.value) return;
             // "Trained in X or Y; if already trained in both, a skill of your choice" (Monk Dedication): once every listed
@@ -282,7 +328,35 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             if (feat.id === 'basic-dogma' && choice.flag === 'domainInitiate') return;
             // Dedication to the Five and the like pick the domain of the Domain Initiate they grant: no second menu on that copy
             if (isDomainInitiateFromFeat(entry)) return;
-            const raw = indexedValues[index];
+            // Manifold Modifications: the same slot as the Inventor window («modifica iniziale aggiuntiva»), saved in the same place
+            if (feat.id === 'manifold-modifications' && choice.flag === 'modification') {
+                // Armatura e arma: il valore è quello della ChoiceSet; costrutto e mortaio non ne hanno una, è il nome
+                const valueOf = (name: string) => choice.options?.find(o => modificationName(o.value) === name)?.value ?? name;
+                const taken = (character.inventorModifications || []).find(m => m.level === 8)?.name;
+                const offered = getInventorSlotOptions(character, 8);
+                // Cambiata innovazione: la modifica salvata non è di questa, resta salvata e la casella lo dice
+                const foreign = !!taken && !offered.some(o => o.name === taken);
+                slots.push({ ...common, id: `${parentId}-${choice.flag}`, level: entry.level, choiceIndex: index, prompt: choicePrompt(choice, labels),
+                    value: taken && !foreign ? valueOf(taken) : '',
+                    ...(getUnfitModification(character, 8) ? { stalePick: { label: modificationLabel(taken!, labels), reason: 'innovation' as const } } : {}),
+                    options: offered.map(({ name }) => ({ value: valueOf(name), label: modificationLabel(name, labels) })),
+                    select: (current, value) => recalculateCharacter(withInventorModification(current, 8, modificationName(value))),
+                });
+                return;
+            }
+            // A saved spell slug with no spell in the data grants nothing: the question is asked again
+            let stored = indexedValues[index];
+            // Second Blessing: the second of the Champion's blessings, wherever it was picked (this box or the Champion window)
+            let takenFirst = false;
+            if (feat.id === 'second-blessing' && choice.flag === 'blessing') {
+                const second = getSelectedBlessings(character)[1];
+                stored = choice.options?.find(o => blessingOfPick(o.value) === second)?.value ?? stored;
+                // La scelta di questa casella è diventata la prima (presa poi nella finestra a un livello più basso): non vale
+                takenFirst = !second && !!stored && blessingOfPick(stored) === character.championData?.blessingSelections?.[0];
+            }
+            // (the same for a 1st-rank spell saved where a cantrip is asked)
+            const storedSpell = choice.type === 'spell' && stored ? getSpellById(stored) ?? getSpellBySlug(stored) : undefined;
+            const raw = choice.type === 'spell' && stored && (storedSpell ? !fitsCantripChoice(choice, storedSpell.traits) : !!choice.filter?.slugs?.length) ? '' : stored;
             // "If already trained, a skill of your choice" (Spellshot Dedication...): offering an already-trained skill would waste the pick
             const untrainedOnly = choice.requireUntrained || /^conditionalSkill_/.test(choice.flag);
             let options = getChoiceOptions(untrainedOnly ? { ...choice, requireUntrained: true } : choice, untrainedOnly ? baseline : character, values, entry.level);
@@ -323,14 +397,33 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             // The same skill offered at two ranks, each gated by its own predicate (Aldori Duelist Dedication: untrained -> trained,
             // trained -> expert): only the options that apply to the build before this feat are offered
             const optionDefs: Array<{ value: string; label: string; predicate?: unknown }> = choice.options ?? [];
-            const rankGated = optionDefs.filter(o => o.predicate && optionDefs.some(p => p !== o && p.label === o.label));
+            // (not Sprite's Spark, whose options share a damage type's label and are decided by the heritage)
+            const rankGated = isHeritageKeyed(optionDefs) ? [] : optionDefs.filter(o => o.predicate && optionDefs.some(p => p !== o && p.label === o.label));
+            // A saved pick whose rank the skill is already past gives nothing: it stays in the box and is named so
+            let spentPick = '';
             if (rankGated.length) {
-                const baselineFacts = boxFacts({ ...baseline, level: slotLevel });
+                // Ranks are always read without this feat (Automaton Augmentation: the whole sheet already has the picked one)
+                const before = needsBaseline ? baseline : recalculateForPlan(
+                    characterWithoutEntry(character, entry, enhancedFeatLevel(character, choice.rollOption)), skillBaselines);
+                const atLeastFacts = boxFacts({ ...before, level: slotLevel });
+                // Exact rank: «trained» for who is untrained, «expert» for who is trained, neither past that
+                const exactFacts = { ...atLeastFacts, exactSkillRank: true };
+                const gatedBy = (v: unknown) => rankGated.find(o => o.value === v);
                 options = options.filter(v => {
-                    const gated = rankGated.find(o => o.value === v);
-                    return !gated || evaluateSheetPredicate(gated.predicate, baselineFacts) !== 'fail';
+                    const gated = gatedBy(v);
+                    return !gated || evaluateSheetPredicate(gated.predicate, exactFacts) !== 'fail';
                 });
+                const saved = gatedBy(raw);
+                if (saved && !options.includes(raw)) {
+                    // An Enhancement's pick only names the skill (its rank follows the skill): the saved one stands in the box for its twin
+                    if (choice.rollOption?.startsWith('enhancement:')) options = options.filter(v => gatedBy(v)?.label !== saved.label);
+                    else if (evaluateSheetPredicate(saved.predicate, atLeastFacts) !== 'fail') spentPick = raw;
+                }
+                // Both skills past every offered rank and nothing saved: nothing to ask
+                if (!raw && options.length === 0) return;
             }
+            // An Enhancement the character does not have, or one a lower Augmentation already gives: the pick stays, named as inactive
+            if (choice.rollOption === 'enhancement' && raw && !enhancementPicks().includes(raw)) spentPick = raw;
             // A repeatable feat takes something different each time: what the other copies hold is not offered
             const heldElsewhere = heldByOtherCopies(character, entryIndex, feat, choices, index);
             options = options.filter(o => !heldElsewhere(o));
@@ -339,12 +432,32 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             // Rank-gated skill and associated-feat picks with nothing to offer and nothing saved (no skill at the starting rank yet, or no skill
             // chosen above): no slot, not an empty menu
             if ((choice.baselineRank || choice.associatedSkillFlag) && !raw && options.length === 0) return;
+            // A choice the heritage decides (Foxfire, Sprite's Spark): the box says what the sheet does (grantedUnarmedStrikes, withHeritageDefault):
+            // a saved pick the heritage no longer allows is not shown as the value, and the only option left is the value with nothing picked
+            const byHeritage = optionDefs.some(o => JSON.stringify(o.predicate ?? '').includes('self:heritage:'));
+            // Same for a pick the slot level does not reach (Precious Alloys: adamantine below 13th)
+            const belowLevel = !!raw && pickBelowLevel(choice, raw, slotLevel);
+            const style = choices.some(c => c.flag === 'swashbucklersStyle') ? String(values.swashbucklersStyle ?? '') : undefined;
+            const outOfStyle = !!raw && pickOutOfStyle(choice, raw, style);
+            const stale = belowLevel || outOfStyle || takenFirst || (byHeritage && raw && !options.includes(raw)) ? raw : '';
+            // What the sheet does with nothing picked: the only option of the heritage, or luminous spark for a heritage outside the list
+            const heritageDefault = !byHeritage ? '' : options.length === 1 ? options[0]
+                : options.length > 1 && isHeritageKeyed(optionDefs) ? luminousSpark(choice.options ?? [])?.value ?? '' : '';
+            const shown = stale ? (outOfStyle || takenFirst ? '' : heritageDefault) : raw || heritageDefault;
+            if (outOfStyle || takenFirst) options = options.filter(o => o !== raw);
             // Keep saved values visible, including values no longer available after changing another build choice.
-            if (raw && !options.includes(raw)) options = [raw, ...options];
+            if (shown && !options.includes(shown)) options = [shown, ...options];
             const optionLabel = (rawValue: string) => {
                 const value = String(rawValue ?? '');
                 const entity = choice.type === 'feat' ? getFeatById(value) : choice.type === 'spell' ? getSpellById(value) : undefined;
                 if (entity) return labels.getName(entity);
+                const named = choice.options?.find(o => o.value === value);
+                if (named?.nameKind) return namedOptionLabel(named, labels.language, labels.t);
+                // Adopted Ancestry filled by another feat with a versatile heritage's trait (Elemental Existence: «oread»): its name
+                if (choice.options?.some(o => o.nameKind === 'ancestry')) {
+                    const heritage = getHeritages().find(h => !h.ancestrySlug && choiceSlug(h.name) === value);
+                    if (heritage) return namedOptionLabel({ label: heritage.name, value, nameKind: 'heritage' }, labels.language, labels.t);
+                }
                 // Feat options given as compendium uuids (Captain Dedication: Group Coercion / Group Impression)
                 const granted = value.startsWith('Compendium.') ? resolveGrantedFeat(value) : undefined;
                 if (granted) return labels.getName(granted);
@@ -370,6 +483,11 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                     // Aristocratic Arms keeps the weapon of a pick: with the copy gone the row still says which type is selected
                     const type = resolveDesignated(character, value) ? undefined : rememberedTypeName(entry, value, labels.language);
                     return type ? labels.t('designated.typeOnly').replace('{weapon}', type) : designatedLabel(character, value, labels.t('designated.none'), labels.language);
+                }
+                // Owned weapons: the value is the slug of a catalogue weapon (the raw label is its English name)
+                if (choice.optionsSource === 'ownedWeapons') {
+                    const weapon = getWeapons().find(w => choiceSlug(w.name) === value);
+                    if (weapon) return labels.getName(weapon);
                 }
                 // Advanced Weapon Training (ChoiceSet weaponGroups): the weapon group, as in the Fighter weapon-group picks
                 if (choice.flag === 'group' && value in WEAPON_GROUP_NAMES_IT) return weaponGroupLabel(value, labels.language);
@@ -435,6 +553,18 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                 const skill = skills.find(s => s.name?.toLowerCase() === value.toLowerCase() || s.id === value);
                 return skill ? labels.getName(skill) : getChoiceOptionText(value, choice, labels.t);
             };
+            // The menu order needs the English name too: the one the data lists the option by (of this pick: flags can repeat)
+            const sourceNames = new Map(choiceSource(choice.flag)?.map(o => [o.id, o.name]));
+            const listedLabels = new Map(choice.options?.map(o => [o.value, o.label]));
+            const englishNoted = (value: string, shown: string) => {
+                if (labels.language !== 'it') return shown;
+                const listed = listedLabels.get(value);
+                // A Foundry key («PF2E....») as the data label: its English words
+                names.note(shown, sourceNames.get(value)
+                    ?? localizeFoundryOptionLabel(listed, 'en', englishOptionText, entity => entity.name, choice.prompt)
+                    ?? (listed?.startsWith('PF2E.') ? getChoiceOptionText(value, choice, englishOptionText) : listed));
+                return shown;
+            };
             // Domain choices (Domain Initiate, Advanced Domain...): describe the picked domain and its initial focus spell, not the generic feat text
             const isDomainChoice = !!choice.optionsSource?.endsWith('Domains') || choice.optionsSource === 'syncretismBenefit';
             const domainDescription = (value: string): string | undefined => {
@@ -455,21 +585,44 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             const otherLores = !loreText ? [] : character.feats.filter((f, i) => i !== entryIndex && getFeatById(f.featId)?.id === feat.id)
                 .map(f => getFeatChoiceValue(f, feat, choice.flag, index)).filter((v): v is string => !!v?.trim()).map(v => normalizeLoreName(v).toLowerCase());
             const loreOptions = loreText ? getLoreSuggestions(character, labels.language, raw).filter(o => !otherLores.includes(o.value.toLowerCase()) && !heldElsewhere(o.value)) : [];
+            // A grant's closed menu with nothing left to pick (both already expert) is no box; a saved value keeps it in the list
+            // (the same when the other boxes of the grant have taken all of them: nothing saved here, nothing left to offer)
+            if (choice.flag.startsWith('grantPick_') && choice.options && !options.length && !raw) return;
             slots.push({ ...common, id: `${parentId}-${choice.flag}${repeated ? `-${index}` : ''}`, level: Math.max(entry.level, choice.minLevel ?? entry.level), choiceIndex: index,
                 // The Dedication's own prompt is generic ("Choice"): the summary would head the row with the feat's name
-                prompt: feat.id === 'thaumaturge-dedication' && choice.flag === 'implement' ? labels.t('featChoice.implement') : feat.id === 'swashbuckler-dedication' && choice.flag === 'swashbucklersStyle' ? labels.t('featChoice.style') : `${choicePrompt(choice, labels)}${number}`, value: raw, text: choice.type === 'text',
+                prompt: feat.id === 'thaumaturge-dedication' && choice.flag === 'implement' ? labels.t('featChoice.implement') : feat.id === 'swashbuckler-dedication' && choice.flag === 'swashbucklersStyle' ? labels.t('featChoice.style') : `${choicePrompt(choice, labels)}${number}`, value: shown, text: choice.type === 'text',
+                ...(stale ? { stalePick: { label: optionLabel(stale), reason: belowLevel ? 'level' as const : outOfStyle ? 'style' as const : takenFirst ? 'chosen' as const : 'heritage' as const } } : {}),
                 // Hellknight order: optional on its own, required when a feat gives a benefit of your order
                 ...(choice.optional && !(choice.flag === HELLKNIGHT_ORDER_FLAG && needsHellknightOrder(character)) ? { optional: true } : {}),
                 ...(duplicate ? { duplicate: true } : {}),
+                // A saved spell the data no longer has, or that this choice does not allow: the box is to pick again, the note says what was saved
+                ...(stored && !raw ? { stalePick: { label: storedSpell ? labels.getName(storedSpell) : removedSpellName(stored, labels.language), reason: 'unavailable' as const } } : {}),
                 ...(choice.type === 'feat' && grantingFlags.has(choice.flag) ? { grantsFeat: true } : {}),
-                options: loreText ? loreOptions : options.map(value => ({ value, label: optionLabel(value), description: isDomainChoice ? domainDescription(value) : describe(
+                options: loreText ? loreOptions : options.map(value => ({ value, label: englishNoted(value, optionLabel(value)), description:isDomainChoice ? domainDescription(value) : describe(
                     choice.type === 'feat' ? getFeatById(value) : choice.type === 'spell' ? getSpellById(value)
                         : choiceSource(choice.flag)?.find(o => o.id === value)) }))
-                    // Feat pickers: alphabetical by localized name, not data/level order.
-                    .sort((a, b) => choice.type !== 'feat' ? 0 : a.label.localeCompare(b.label, labels.language === 'it' ? 'it' : 'en', { sensitivity: 'base' })),
+                    .map(o => (spentPick && o.value === spentPick ? { ...o, label: labels.t('featChoice.inactivePick').replace('{name}', o.label) } : o))
+                    // Feat pickers and lists of content names: alphabetical by localized name, not data/level order.
+                    .sort((a, b) => choice.type !== 'feat' && !choice.options?.some(o => o.nameKind) ? 0 : a.label.localeCompare(b.label, labels.language === 'it' ? 'it' : 'en', { sensitivity: 'base' })),
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, choice.flag, value, index),
             });
         });
+        // Verdant Weapon: the one question of the feat, which weapon the seed is (saved apart from `choices`: druidGaps)
+        if (isVerdantWeaponFeatId(entry.featId)) {
+            // (an inactive entry is set aside by the recalculation, so its old answer is read here)
+            const value = character.druidVerdantWeapon ?? legacyVerdantPick(character) ?? '';
+            const weapons = getVerdantWeaponOptions(character);
+            // A saved weapon the list no longer offers (training lost) stays named in its box
+            const kept = value && !weapons.some(w => w.id === value) ? getWeapons().filter(w => w.id === value) : [];
+            const options = [...kept, ...weapons].map(w => ({ value: w.id, label: labels.getName(w) }))
+                .sort((a, b) => a.label.localeCompare(b.label, labels.language === 'it' ? 'it' : 'en', { sensitivity: 'base' }));
+            // «No seed» empties the box. Its value is a word, not '': an option matching an empty box would read as a pick
+            const noSeed = 'none';
+            slots.push({ ...common, id: `${parentId}-seed`, level: entry.level, prompt: labels.t('druid.verdantWeapon'), value,
+                options: value ? [{ value: noSeed, label: labels.t('druid.verdantNoSeed') }, ...options] : options,
+                select: (current, picked) => recalculateCharacter({ ...current, druidVerdantWeapon: picked === noSeed ? '' : picked }),
+            });
+        }
         if (feat.id === 'psychic-dedication') {
             const mind = PSYCHIC_CONSCIOUS_MINDS.find(m => m.id === values.consciousMind);
             slots.push({ ...common, id: `${parentId}-psiCantrip`, level: entry.level,
@@ -479,6 +632,28 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
                     return { value, label: labels.getName(spell || { name: value }), description: describe(spell) };
                 }),
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, 'psiCantrip', value),
+            });
+        }
+        // Lore mystery: «one Lore skill of your choice», kept apart from the replacement picks so that their slots never move
+        if (feat.id === 'oracle-dedication' && getMysteryById(getDedicationMystery(entry))?.loreOfChoice) {
+            const lore = entry.choiceMap?.mysteryLore || '';
+            slots.push({ ...common, id: `${parentId}-mysteryLore`, level: entry.level,
+                prompt: labels.t('featChoice.grantLore'), value: lore, text: true, options: getLoreSuggestions(character, labels.language, lore),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'mysteryLore', value),
+            });
+        }
+        // Draconic bloodline: the second trained skill and the spell tradition follow the dragon exemplar (a Sorcerer's is the class's)
+        if (feat.id === 'sorcerer-dedication' && !isSorcererClass(character) && getDedicationBloodlineKey(entry) === 'draconic') {
+            // As for the class's box (featurePlanChoices): a Dragonblood lineage binds the exemplar to its tradition
+            const lineage = getDragonbloodLineageTradition(character);
+            // The saved pick, not getDedicationExemplar: a forbidden one is not on the sheet, but the box must name it
+            const saved = DRACONIC_EXEMPLARS.find(value => value === entry.choiceMap?.draconicExemplar);
+            const forbidden = !!lineage && !!saved && saved !== lineage;
+            slots.push({ ...common, id: `${parentId}-exemplar`, level: entry.level,
+                prompt: labels.t('builder.draconicExemplar'), value: forbidden ? '' : saved ?? '',
+                options: DRACONIC_EXEMPLARS.filter(value => !lineage || value === lineage).map(value => ({ value, label: labels.t(`traditions.${value}`) })),
+                ...(forbidden ? { stalePick: { label: labels.t(`traditions.${saved}`), reason: 'heritage' as const } } : {}),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'draconicExemplar', value),
             });
         }
         if (!innate) return;
@@ -532,7 +707,7 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             if (saved && !options.includes(saved)) options.unshift(saved);
             slots.push({ ...common, id: `${parentId}-${selection.key}`, level: entry.level,
                 prompt: feat.id === 'methodical-magic' ? `${labels.t('featChoice.methodicalSpell')} ${selectionIndex + 1}`
-                    : labels.language === 'it' ? selection.labelIt || selection.label : selection.label,
+                    : labels.language === 'it' ? selection.labelIt || spellQuestionIt(selection.label) || selection.label : selection.label,
                 value, ...(offTradition && savedSpell ? { staleLabel: labels.getName(savedSpell) } : {}),
                 ...(value && copyPicks.includes(value) ? { duplicate: true } : {}),
                 options: options.map(s => ({ value: s.id, label: labels.getName(s), description: describe(s) })),
@@ -540,5 +715,5 @@ export function getFeatPlanChoices(character: Character, labels: PlanChoiceLabel
             });
         });
     });
-    return slots;
+    return names.order(slots);
 }

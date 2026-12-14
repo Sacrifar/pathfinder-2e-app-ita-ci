@@ -3,7 +3,8 @@
  * Split out of featChoices.ts (see the builder-mode notes there).
  */
 
-import { getWeapons, getHeritages, getAncestries, getFeats } from '../data/pf2e-loader';
+import { getWeapons, getHeritages, getAncestries, getFeats, getFeatById } from '../data/pf2e-loader';
+import type { CharacterFeat } from '../types';
 import { CLASS_SPECIALIZATIONS_BY_NAME } from '../data/classSpecializations';
 import { getClassFeatureById, getClassFeatureByName } from '../data/classFeatures';
 import { GUNSLINGER_WAYS } from './gunslingerWay';
@@ -15,7 +16,7 @@ import { getAllArcaneSchools } from './wizardArcaneSchool';
 import { getDruidOrderFeatures, getOracleMysteryFeatures, getHybridStudyOptions } from './archetypeChoiceOptions';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { hasSpellSelection } from '../data/innateSpellSources';
-import { SPELL_SLUG_LABEL_PREFIX } from './spellSlug';
+import { getSpellBySlug, SPELL_SLUG_LABEL_PREFIX } from './spellSlug';
 import { defaultChoiceFlag } from './choiceFlag';
 import { listWeaponGroups, weaponGroupLabel } from './characterChoices';
 import { eidolonTemplates } from '../data/eidolonTemplates';
@@ -76,6 +77,8 @@ export interface FeatChoiceOption {
     label: string;
     value: string;
     predicate?: unknown; // Predicate that must be true for this option to be available
+    /** The label is the English name of this kind of content: the menus show it in the sheet's language (namedOptionLabel) */
+    nameKind?: 'equipment' | 'heritage' | 'ancestry';
 }
 
 interface ChoiceSetConfig {
@@ -165,6 +168,9 @@ export function getFeatChoiceValue(
         if (choiceIndex !== undefined) {
             const exact = Object.keys(map).find(k => k.endsWith(`_${flag}_${choiceIndex}`));
             if (exact) return map[exact];
+            // A curated grant pick is read by position, as the sheet does: an alias with another position is an old save,
+            // when the two menus of a grant had the same name
+            if (flag.startsWith('grantPick_') && charFeat.choices?.[choiceIndex]) return charFeat.choices[choiceIndex];
         }
         if (repeated && choiceIndex !== undefined && choiceIndex !== parsed.findIndex(c => c.flag === flag)) return charFeat.choices?.[idx];
         if (typeof map[flag] === 'string') return map[flag];
@@ -172,6 +178,60 @@ export function getFeatChoiceValue(
         if (key) return map[key];
     }
     return idx >= 0 ? charFeat.choices?.[idx] : undefined;
+}
+
+/**
+ * A saved pick whose option needs a level the slot that took the feat does not reach (Precious Alloys: adamantine, `gte self:level 13`):
+ * the box flags it and the sheet does not read it; the pick stays saved.
+ */
+export function pickBelowLevel(choice: FeatChoice | undefined, value: string, slotLevel: number): boolean {
+    const predicate = choice?.options?.find(o => o.value === value)?.predicate;
+    if (!Array.isArray(predicate)) return false;
+    return predicate.some(p => {
+        const gte = (p as { gte?: unknown } | undefined)?.gte;
+        return Array.isArray(gte) && gte[0] === 'self:level' && slotLevel < Number(gte[1]);
+    });
+}
+
+/**
+ * Swashbuckler Dedication («the skill associated with your style»): a skill saved for a style changed or cleared since is kept but not
+ * read. `style` is '' for a feat that asks a style with none picked, undefined for a feat that asks none.
+ */
+export function pickOutOfStyle(choice: FeatChoice | undefined, value: string, style: string | undefined): boolean {
+    const predicate = choice?.options?.find(o => o.value === value)?.predicate;
+    if (style === undefined || !Array.isArray(predicate)) return false;
+    return predicate.some(p => typeof p === 'string' && p.startsWith('feature:') && p.slice(8) in SWASHBUCKLER_STYLES && p !== `feature:${style}`);
+}
+
+type GatedOption = { value?: unknown; predicate?: unknown };
+
+/** A ChoiceSet where every option belongs to one heritage (Sprite's Spark) */
+export function isHeritageKeyed(options: GatedOption[]): boolean {
+    return options.length > 0 && options.every(o => Array.isArray(o.predicate) && o.predicate.length === 1 && String(o.predicate[0]).startsWith('self:heritage:'));
+}
+
+/** `{ damageType, strikeLabel }` of a Sprite's Spark value, as stored (JSON) or as written in the rule */
+function sparkOf(value: unknown): { damageType?: string; strikeLabel?: string } {
+    if (typeof value !== 'string') return (value ?? {}) as { damageType?: string };
+    return value.startsWith('{') ? JSON.parse(value) : {};
+}
+
+/**
+ * A heritage none of the options names («most sprite heritages not presented in this book also use luminous spark»: a versatile heritage,
+ * or none): one option for each damage type, the saved pick standing for its own type.
+ */
+export function unlistedHeritageOptions<T extends GatedOption>(options: T[], picked?: string): T[] {
+    const byType = new Map<string | undefined, T>();
+    for (const o of options) {
+        const type = sparkOf(o.value).damageType;
+        if (!byType.has(type) || (!!picked && o.value === picked)) byType.set(type, o);
+    }
+    return [...byType.values()];
+}
+
+/** The default of such a heritage: luminous spark (the Firefly's) */
+export function luminousSpark<T extends GatedOption>(options: T[]): T | undefined {
+    return options.find(o => sparkOf(o.value).strikeLabel === 'Firefly');
 }
 
 /**
@@ -183,6 +243,12 @@ export function choiceOptionValue(option: { value?: unknown; skill?: unknown; la
     const raw = option.value ?? option.skill ?? option.label;
     if (raw === undefined || raw === null) return '';
     return typeof raw === 'object' ? JSON.stringify(raw) : String(raw);
+}
+
+/** An object option with no label of its own that decides a damage type (Sprite's Spark): its label is that damage type (featChoiceLabels) */
+function damageOptionLabel(value: unknown): string | undefined {
+    const type = (value as { damageType?: unknown } | undefined)?.damageType;
+    return typeof type === 'string' ? `PF2E.Damage.${type.charAt(0).toUpperCase()}${type.slice(1)}` : undefined;
 }
 
 /**
@@ -231,7 +297,7 @@ export function parseGrantedItems(feat: LoadedFeat): GrantedItem[] {
  * per set, e.g. 'magical-resistance'). A feat may pick several (Greater: its own list + the lesser list), so the
  * single-valued roll option map cannot hold them: sheet facts read this list instead.
  */
-export function getEnhancementPicks(feat: LoadedFeat, choices: unknown): string[] {
+export function getEnhancementPicks(feat: LoadedFeat, choices: unknown, available?: (slug: string) => boolean): string[] {
     if (!Array.isArray(choices) || choices.length === 0) return [];
     const rules = getRules(feat);
     if (!rules?.some(r => r.key === 'ChoiceSet' && r.rollOption === 'enhancement')) return [];
@@ -242,9 +308,46 @@ export function getEnhancementPicks(feat: LoadedFeat, choices: unknown): string[
         // A pick must come from the list its ChoiceSet reads: Lesser Augmentation only the lesser one (1st/5th-level feats), so a 9th-level
         // enhancement (Arcane Propulsion) stored there is ignored; Greater Augmentation's greater list also has the 9th/13th-level feats
         if (c.enhancementList && !enhancementSlugsOf(c.enhancementList).has(value)) return;
+        // Greater Augmentation: the lesser list counts only while its own pick is Lesser Augmentation
+        if (needsLesserAugmentation(c.predicate) && !picks.includes('lesser-augmentation')) return;
+        if (picks.includes(value) || (available && !available(value))) return;
         picks.push(value);
     });
     return picks;
+}
+
+/** The second ChoiceSet of Greater Augmentation, asked only while the first one picks Lesser Augmentation */
+export function needsLesserAugmentation(predicate: unknown): boolean {
+    return Array.isArray(predicate) && predicate.includes('enhancement:lesser-augmentation');
+}
+
+/**
+ * The Enhancements each Augmentation of `feats` really gives: of a feat among them, and once only (the Augmentation of the lower
+ * slot takes it; a later pick of the same one stays stored and gives nothing). `feats` is what the caller counts: the feats in
+ * effect for the sheet, the planned ones too for the plan boxes.
+ */
+export function getCharacterEnhancementPicks(feats: CharacterFeat[]): Map<CharacterFeat, string[]> {
+    const result = new Map<CharacterFeat, string[]>();
+    const defs = feats.map(entry => ({ entry, feat: getFeatById(entry.featId) }));
+    const augmentations = defs.filter(d => d.feat && getRules(d.feat)?.some(r => r.key === 'ChoiceSet' && r.rollOption === 'enhancement'));
+    if (augmentations.length === 0) return result;
+    const owned = new Set(defs.map(d => d.feat?.id));
+    const taken = new Set<string>();
+    for (const { entry, feat } of augmentations.sort((a, b) => (a.entry.level ?? 1) - (b.entry.level ?? 1))) {
+        const picks = getEnhancementPicks(feat!, entry.choices, slug => owned.has(slug) && !taken.has(slug));
+        for (const pick of picks) taken.add(pick);
+        result.set(entry, picks);
+    }
+    return result;
+}
+
+/**
+ * A sub-choice (`rollOption: enhancement:<feat>`) of an Enhancement this entry does not give (`picks`): the value stays stored (it
+ * comes back with its pick) but is neither read nor asked.
+ */
+export function isUnpickedEnhancement(rollOption: string | undefined, picks: string[]): boolean {
+    const id = /^enhancement:([^:]+)$/.exec(rollOption ?? '')?.[1];
+    return !!id && !picks.includes(id);
 }
 
 /** Slugs each `flags.system.automaton.enhancements.<list>` holds (the `ActiveEffectLike` adds of the Automaton feats), memoized per loaded feat list */
@@ -283,7 +386,7 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
         const advanced = getWeapons()
             .filter(w => w.category === 'advanced')
             .sort((a, b) => a.name.localeCompare(b.name))
-            .map(w => ({ label: w.name, value: w.name }));
+            .map(w => ({ label: w.name, value: w.name, nameKind: 'equipment' as const }));
         choices.push({ flag: 'advancedWeapon', prompt: 'Advanced weapon (only if you were already trained in all martial weapons)', type: 'string', options: advanced });
         return choices;
     }
@@ -291,10 +394,14 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
         const weaponOptions = getWeapons()
             .filter(w => w.rarity !== 'common' && (w.category === 'simple' || w.category === 'martial' || w.category === 'advanced'))
             .sort((a, b) => a.name.localeCompare(b.name))
-            .map(w => ({ label: `${w.name} (${w.category})`, value: w.name }));
+            .map(w => ({ label: `${w.name} (${w.category})`, value: w.name, nameKind: 'equipment' as const }));
         choices.push({ flag: 'weapon', prompt: 'Uncommon weapon (treated as simple, or martial if advanced)', type: 'string', options: weaponOptions });
         return choices;
     }
+
+    // Verdant Weapon: Foundry asks «new or existing item» and then the weapon, and neither answer reaches the sheet. The sheet asks
+    // once, which weapon the seed is (featPlanChoices, saved in druidVerdantWeapon: druidGaps)
+    if (feat.id === 'verdant-weapon' || feat.rawId === 'qPFWEyihvbWsCcUv') return choices;
 
     // Check if feat has rules array (from pf2e system data)
     const featRules = getRules(feat);
@@ -403,7 +510,7 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
                 // Check if choices is a direct array (like Champion Dedication armor choice)
                 if (Array.isArray(rule.choices)) {
                     choice.options = rule.choices.map((c) => ({
-                        label: c.label,
+                        label: c.label ?? damageOptionLabel(c.value),
                         value: choiceOptionValue(c),
                         predicate: c.predicate,
                     }));
@@ -426,7 +533,8 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
                     }
                     // Spells listed by slug (Arcane Tattoos, Dragon Spit...): the option values are slugs, labelled with the spell name
                     if (choice.filter.slugs?.length) {
-                        choice.options = choice.filter.slugs.map(slug => ({ value: slug, label: `${SPELL_SLUG_LABEL_PREFIX}${slug}` }));
+                        // A slug with no spell in the data (Dragon Spit's pre-Remaster Produce Flame, listed beside Ignition) would grant nothing
+                        choice.options = choice.filter.slugs.filter(slug => getSpellBySlug(slug)).map(slug => ({ value: slug, label: `${SPELL_SLUG_LABEL_PREFIX}${slug}` }));
                     }
                 } else if (choicesCfg?.itemType === 'heritage') {
                     // Elf Atavism, Late Awakener, Secondary Adaptation...: a heritage of the filtered ancestry
@@ -438,7 +546,7 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
                     choice.options = getAncestries()
                         .slice()
                         .sort((a, b) => a.name.localeCompare(b.name))
-                        .map(a => ({ label: a.name, value: choicesCfg.slugsAsValues ? choiceSlug(a.name) : a.id, predicate: { not: `ancestry:${choiceSlug(a.name)}` } }));
+                        .map(a => ({ label: a.name, value: choicesCfg.slugsAsValues ? choiceSlug(a.name) : a.id, predicate: { not: `ancestry:${choiceSlug(a.name)}` }, nameKind: 'ancestry' as const }));
                 } else if (choicesCfg?.config === 'weaponGroups') {
                     // Advanced Weapon Training: a weapon group (value = group slug, as read by the MartialProficiency definition)
                     choice.type = 'string';
@@ -704,7 +812,7 @@ function heritageOptions(cfg: ChoiceSetConfig): FeatChoiceOption[] {
     return getHeritages()
         .filter(h => ancestries.includes(h.ancestrySlug || ''))
         .sort((a, b) => a.name.localeCompare(b.name))
-        .map(h => ({ label: h.name, value: cfg.slugsAsValues ? choiceSlug(h.name) : h.id }));
+        .map(h => ({ label: h.name, value: cfg.slugsAsValues ? choiceSlug(h.name) : h.id, nameKind: 'heritage' as const }));
 }
 
 export function weaponOptions(cfg: ChoiceSetConfig): FeatChoiceOption[] {
@@ -720,7 +828,7 @@ export function weaponOptions(cfg: ChoiceSetConfig): FeatChoiceOption[] {
         .filter(w => !ranged || (w.range ?? 0) > 0)
         .filter(w => !excludedBases.includes(choiceSlug(w.name)))
         .sort((a, b) => a.name.localeCompare(b.name))
-        .map(w => ({ label: w.name, value: choiceSlug(w.name) }));
+        .map(w => ({ label: w.name, value: choiceSlug(w.name), nameKind: 'equipment' as const }));
 }
 
 /**
@@ -796,6 +904,14 @@ function parseFilterArray(filterArray: unknown[], choice: FeatChoice) {
             }
         }
     }
+}
+
+/**
+ * A spell that answers a choice asking for cantrips (`item:trait:cantrip`). The other trait atoms of a spell choice are alternatives
+ * («illusion or mental»), so this one is checked apart: a saved pick that fails it grants nothing and is asked again.
+ */
+export function fitsCantripChoice(choice: Pick<FeatChoice, 'filter'>, traits: readonly string[]): boolean {
+    return !choice.filter?.allTraits?.includes('cantrip') || traits.includes('cantrip');
 }
 
 /**

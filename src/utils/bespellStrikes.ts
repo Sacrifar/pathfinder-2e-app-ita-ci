@@ -5,6 +5,7 @@ import { getSorcererTraditionForBloodline } from '../data/spellSlotProgression';
 import { hasFeatNamed } from './grantedUnarmedStrikes';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
+import { getClassExemplarTradition, getDedicationExemplarTradition } from './bloodlineSkills';
 
 /**
  * Bespell Strikes (shared class feat 4, Oracle / Sorcerer / Wizard and their dedications) and Secrets of Steel (War Mage, 10) — lotto R5.
@@ -38,10 +39,12 @@ export function getBespellTradition(c: Character): string | undefined {
     const cls = getClassNameById(c.classId);
     if (cls === 'Wizard' || hasFeatNamed(c, 'Wizard Dedication')) return 'arcane';
     if (cls === 'Oracle' || hasFeatNamed(c, 'Oracle Dedication')) return 'divine';
-    if (cls === 'Sorcerer') return getSorcererTraditionForBloodline(c.classSpecializationId, c.sorcererExemplar);
+    if (cls === 'Sorcerer') return getSorcererTraditionForBloodline(c.classSpecializationId, getClassExemplarTradition(c));
     if (hasFeatNamed(c, 'Sorcerer Dedication')) {
         const owned = getEffectiveFeats(c).find(f => getFeatById(f.featId)?.name === 'Sorcerer Dedication');
-        return getSorcererTraditionForBloodline(owned?.choiceMap?.bloodline ?? owned?.choices?.[0], c.sorcererExemplar);
+        // The Dedication's own exemplar, saved on the feat: the class field means nothing for who is not a Sorcerer.
+        // (A bloodline kept only under a prefixed `choiceMap` key is in `choices[0]` after any recalculation: migrateFeatPlanChoices)
+        return getSorcererTraditionForBloodline(owned?.choiceMap?.bloodline ?? owned?.choices?.[0], owned && getDedicationExemplarTradition(c, owned));
     }
     return undefined;
 }

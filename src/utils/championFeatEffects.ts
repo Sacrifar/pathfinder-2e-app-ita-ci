@@ -7,7 +7,7 @@ import { getEquippedArmorEntry } from './equippedDefense';
 import { getFeats, getArmor } from '../data/pf2e-loader';
 import { ARMOR_FUNDAMENTAL_RUNES, ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
 import type { OptionalRollModifier } from './situationalEffects';
-import { getDeityById } from '../data/deities';
+import { getClassDeitySkills } from './classDeitySkill';
 import { getChampionSanctificationTrait } from './championSanctification';
 import { getActiveFeats } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
@@ -82,14 +82,7 @@ export function getChampionActorTraits(character: Character): string[] {
 
 /** Il campione e' trained nella abilita' divina del dio (se gia' trained altrove: scelta libera a tavolo). */
 export function applyChampionDivineSkill(character: Character): Character['skills'] {
-    const skills = character.skills || [];
-    if (!character.deityId) return skills;
-    const deity = getDeityById(character.deityId);
-    const names = new Set((deity?.skills ?? []).map(s => s.name.toLowerCase()));
-    if (names.size === 0) return skills;
-    return skills.map(s => names.has(s.name.toLowerCase()) && s.proficiency === 'untrained'
-        ? { ...s, proficiency: 'trained' as const }
-        : s);
+    return getClassDeitySkills(character);
 }
 
 /**

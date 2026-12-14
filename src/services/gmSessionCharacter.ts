@@ -6,6 +6,8 @@ import { getPublishedDefenseDCs, type DCNote, type PublishedDefenseDCs } from '.
 import { getAC, getClassDC, getPerceptionMod } from '../utils/sheetStats';
 import { hasInitiativeTiebreak } from '../utils/initiativeTiebreak';
 import { getAllyOffers, type PublishedOffer } from '../utils/allyOffers';
+import { getSessionMinions } from '../utils/sessionMinions';
+import type { PublishedMinion } from '../utils/sessionMinionsRead';
 
 export interface SessionCharacterStats {
     characterName: string;
@@ -29,6 +31,9 @@ export interface SessionCharacterStats {
     /** F7 L2: offerte di buff agli alleati (solo chiave di catalogo, grado e scelte: mai regole). `[]` = nessuna offerta, cosi' un'offerta
      *  ritirata sparisce dal documento; i membri pubblicati da versioni vecchie non hanno il campo (da leggere come `[]`). */
     offers?: PublishedOffer[];
+    /** Compagni, famiglio, costrutto ed evocazioni attive (righe sotto il PG nell'iniziativa). Come `offers`: `[]` = nessuno; assente
+     *  nei membri pubblicati da versioni vecchie. Si legge con `readSessionMinions`. */
+    minions?: PublishedMinion[];
 }
 
 /** Tetti delle offerte pubblicate (architettura buff alleati §4.1): voci per membro e lunghezza di ogni stringa */
@@ -57,6 +62,7 @@ export function getSessionCharacterStats(character: Character): SessionCharacter
     const penalties = calculateConditionPenalties(getEffectiveConditions(character));
     return {
         offers: limitPublishedOffers(getAllyOffers(character)),
+        minions: getSessionMinions(character),
         characterName: character.name?.trim() || '',
         level: character.level,
         dex: getAbilityModifier(character.abilityScores.dex),

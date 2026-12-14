@@ -34,11 +34,12 @@ afterEach(() => {
 
 describe('Inventore: tratti delle modifiche dell’arma in italiano', () => {
     it('Semplicità Complessa e Colpo Letale elencano i tratti coi nomi italiani', async () => {
-        const sword = getWeapons().find(w => w.name === 'Longsword')!;
+        // Semplicità Complessa vale solo su un'arma semplice
+        const sword = getWeapons().find(w => w.name === 'Mace')!;
         const c = recalculateCharacter({
-            ...createEmptyCharacter(), classId: classes.find(x => x.name === 'Inventor')!.id, level: 12,
+            ...createEmptyCharacter(), classId: classes.find(x => x.name === 'Inventor')!.id, level: 16,
             classSpecializationId: getClassFeatureByName('Weapon Innovation')!.id,
-            inventorModifications: [{ name: 'Complex Simplicity', level: 1 }, { name: 'Deadly Strike', level: 7 }],
+            inventorModifications: [{ name: 'Complex Simplicity', level: 1 }, { name: 'Deadly Strike', level: 15 }],
             equipment: [{ id: sword.id, instanceId: 'sw', name: sword.name, bulk: 1, invested: false, worn: false, wielded: { hands: 1 }, innovation: 'weapon' }],
         } as unknown as Character);
         await act(async () => { root.render(<InventorModal isOpen onClose={() => undefined} character={c} onCharacterUpdate={() => undefined} initialTab="innovation" />); });

@@ -11,6 +11,7 @@ import { getArmor } from '../data/pf2e-loader';
 import { getContentNameIt, heritageTranslations } from '../data/translations';
 import { calculateConditionPenalties, getEffectiveConditions, type ConditionPenalties } from './conditionModifiers';
 import { calculateSavingThrow } from './pf2e-math';
+import { armorRuneNameIt } from './sourceNameLabel';
 import { calculateSkills, getPerceptionMod } from './sheetStats';
 import { collectSituationalEffects, type SituationalEffect } from './situationalEffects';
 import { getArmorPenalties, type ArmorPenaltyResult } from './armorPenalties';
@@ -131,7 +132,7 @@ function activationOf(toggle: string | undefined, sourceSlug: string | undefined
 function sourceNameIt(name: string): string | undefined {
     const bare = name.replace(/^(Effect|Stance):\s*/, '');
     // Equipment, feats, then heritages (Stoutheart Centaur): the content lookup has no heritage category, the hand-written map does
-    return getContentNameIt('equipment', bare) ?? getContentNameIt('feat', bare) ?? heritageTranslations[bare]?.nameIt;
+    return getContentNameIt('equipment', bare) ?? getContentNameIt('feat', bare) ?? heritageTranslations[bare]?.nameIt ?? armorRuneNameIt(bare);
 }
 
 /**

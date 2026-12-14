@@ -26,6 +26,8 @@ export interface EidolonTemplate {
     speed: Speed;
     /** Custom Pack eidolon (utils/customPets.ts) */
     custom?: boolean;
+    /** Custom eidolon: the traits typed in the editor, shown on its card */
+    cardTraits?: string[];
     /** Custom eidolon: AC item bonus and Dexterity cap of the Dexterity key attribute (official types use +1 / cap 4) */
     dexDefense?: { acBonus: number; dexCap: number };
     /** Complete array for the default key attribute (Strength) */
@@ -284,7 +286,7 @@ export const eidolonTemplates: EidolonTemplate[] = [
         abilities: [
             ability('elemental-core', 'initial', 'Elemental Core', 'Nucleo Elementale', 'passive', undefined,
                 '+2 circumstance bonus to saves against poison, sleep and paralysis; flat check to end persistent bleed DC 10 (5 with aid). Choose air, earth, fire, metal, water or wood: the eidolon and its unarmed attacks gain that trait plus an element benefit (air: jumps twice as far and no fall damage; earth: +2 to Fort/Reflex DC vs Shove/Trip; fire: resistance fire half level, weakness cold/water, +1 fire damage; metal: one attack gains versatile; water: amphibious, land Speed 15 and swim 25; wood: regains double your level HP when you Refocus).',
-                'Bonus di circostanza di +2 ai tiri salvezza contro veleno, sonno e paralisi; la prova semplice per far cessare il sanguinamento persistente è CD 10 (5 con aiuto). Scegli aria, terra, fuoco, metallo, acqua o legno: l\'eidolon e i suoi attacchi senz\'armi ottengono quel tratto più un beneficio dell\'elemento (aria: salta il doppio e niente danni da caduta; terra: +2 alle CD su Tempra/Riflessi contro Spingere/Sgambettare; fuoco: resistenza fuoco pari a metà livello, debolezza freddo/acqua, +1 danno da fuoco; metallo: un attacco ottiene versatile; acqua: anfibio, Velocità a terra 4,5 m e nuoto 7,5 m; legno: recupera PF pari al doppio del tuo livello quando ti Rifocalizzi).'),
+                'Bonus di circostanza di +2 ai tiri salvezza contro veleno, sonno e paralisi; la prova semplice per far cessare il sanguinamento persistente è CD 10 (5 con aiuto). Scegli aria, terra, fuoco, metallo, acqua o legno: l\'eidolon e i suoi attacchi senz\'armi ottengono quel tratto più un beneficio dell\'elemento (aria: salta il doppio e niente danni da caduta; terra: +2 alle CD su Tempra/Riflessi contro Spingere/Sgambettare; fuoco: resistenza fuoco pari a metà livello, debolezza freddo/acqua, +1 danno da fuoco; metallo: un attacco ottiene versatile; acqua: anfibio, Velocità sul terreno 4,5 m e nuoto 7,5 m; legno: recupera PF pari al doppio del tuo livello quando ti Rifocalizzi).'),
             ability('elemental-burst', 'symbiosis', 'Elemental Burst', 'Scoppio Elementale', 'action', 2,
                 'Frequency once per 10 minutes. The eidolon loses HP equal to your level and hurls elemental matter: a 20 ft burst within 60 ft, damage d6s equal to your level - 1 (minimum 6), basic Reflex save against your spell DC. Fire for a fire elemental, otherwise the damage type of its primary unarmed attack.',
                 'Frequenza una volta ogni 10 minuti. L\'eidolon perde PF pari al tuo livello e scaglia materia elementale: esplosione di 6 m entro 18 m, danni d6 pari al tuo livello - 1 (minimo 6), tiro salvezza base su Riflessi contro la tua CD degli incantesimi. Fuoco per un elementale del fuoco, altrimenti il tipo di danno del suo attacco senz\'armi primario.'),

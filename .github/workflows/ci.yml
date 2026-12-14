@@ -22,14 +22,15 @@ jobs:
   verifica:
     name: Dati, tipi, lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 75 e non 40: con gli audit su 2 processi e K9/K10 da soli il run dura circa 45 minuti (2026-12-12)
+    timeout-minutes: 75
     env:
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Nessuna versione fissata nel progetto (.nvmrc / engines): stessa major in uso in locale.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -78,9 +79,19 @@ jobs:
         run: npm run test:isolated
 
       # Audit degli effetti (src/audit, KNOWN_BUGS): prima girava solo in locale con check:delegato --audit o di notte.
+      # k9Invariants e k10Matrix sono i due file più pesanti: insieme agli altri il runner perdeva i loro risultati per
+      # «Timeout calling onTaskUpdate» (2026-12-12, anche con 2 processi). Girano da soli, un processo ciascuno.
       - name: Audit degli effetti
         if: ${{ !cancelled() }}
-        run: npx vitest run --config vitest.audit.config.ts
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=2 --exclude "**/k9Invariants.audit.test.ts" --exclude "**/k10Matrix.audit.test.ts"
+
+      - name: Audit K9 (invarianti)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k9Invariants.audit.test.ts
+
+      - name: Audit K10 (matrice)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k10Matrix.audit.test.ts
 
       - name: Build
         if: ${{ !cancelled() }}

@@ -1,5 +1,6 @@
 import type { Character } from '../types';
 import { recalculateCharacter } from './characterRecalculator';
+import type { SkillBaselines } from './recalcAbilitiesSkills';
 import { getCustomGearRevision } from './customGear';
 import { getCustomPackRevision } from './customPack';
 
@@ -60,8 +61,9 @@ function sameSource(a: Character, b: Character): boolean {
  * `recalculateCharacter` for the hypothetical builds the feat plan asks about ("the character at level N", "without this feat"):
  * the same input source (apart from the derived fields) recalculated again, e.g. after a level change that touches none of
  * the levels asked about, returns the previous result instead of rebuilding the character. Results are shared: do not mutate them.
+ * `skillBaselines`: shared by the builds taken from ONE character (see recalcAbilitiesSkills); it saves work, not results.
  */
-export function recalculateForPlan(input: Character): Character {
+export function recalculateForPlan(input: Character, skillBaselines?: SkillBaselines): Character {
     const revision = libraryRevision();
     const index = memo.findIndex(entry => entry.revision === revision && sameSource(entry.input, input));
     if (index >= 0) {
@@ -69,7 +71,7 @@ export function recalculateForPlan(input: Character): Character {
         memo.unshift(hit);
         return hit.output;
     }
-    const output = recalculateCharacter(input);
+    const output = recalculateCharacter(input, { skillBaselines });
     memo.unshift({ input, output, revision });
     memo.length = Math.min(memo.length, MEMO_LIMIT);
     return output;

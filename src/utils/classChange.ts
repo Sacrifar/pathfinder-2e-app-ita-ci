@@ -17,6 +17,7 @@ export const CLASS_OWNED_FIELDS: Partial<Record<string, ReadonlyArray<keyof Char
         'wizardUmtSpell', 'wizardSpellBlending', 'wizardBondConservation', 'wizardArcaneThesis', 'wizardStaffNexus', 'wizardSpellSubstitution',
         'wizardDailySpellshape'],
     Sorcerer: ['sorcererExemplar'],
+    Oracle: ['oracleMysteryLore'],
     // The Psychic Dedication keeps its own conscious mind (psychicArchetype state), not these fields
     Psychic: ['psychicSubconsciousMind', 'psychicConsciousMind'],
 };

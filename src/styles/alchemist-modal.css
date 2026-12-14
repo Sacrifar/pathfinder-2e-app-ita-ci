@@ -6,6 +6,12 @@
     gap: 1rem;
     max-height: 70vh;
     overflow-y: auto;
+    /* Colore dei pulsanti dei mutageni (.effect-ally-renew-btn, situational-effects.css): senza, restavano senza bordo */
+    --ally-color: var(--desktop-accent-blue);
+}
+
+:where(.alchemist-modal-content) .effect-ally-renew-btn {
+    margin-right: 6px;
 }
 
 .alchemist-tabs {
@@ -827,7 +833,6 @@
 /* Feat badges for special abilities */
 .bomb-feat,
 .elixir-feat,
-.mutagen-feat,
 .poison-feat {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--desktop-border);
@@ -849,7 +854,6 @@
 
 .bomb-feat p,
 .elixir-feat p,
-.mutagen-feat p,
 .poison-feat p {
     margin: 0;
     font-size: 13px;

@@ -11,6 +11,7 @@ import type { BonusSelector, BonusType, Buff, Character } from '../types';
 import { type ActiveRule, buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules, resolveSelectionRef } from './activeRules';
 import { adjustEffectValue, listEffectAdjustments } from './featAdjustModifiers';
 import { DEFENSE_DC_SELECTORS, expandAbilityBasedSelector, getRuleSelectors, hasCriticalCondition, mapFlatModifierSelector } from './recalcModifiers';
+import { automaticInitiativeStatistic, initiativeSelector } from './initiativeStatistic';
 
 export const EFFECT_BUFF_PREFIX = 'effect:';
 
@@ -65,6 +66,17 @@ export const PROFICIENCY_BUFF_SUFFIX = 'proficiency';
 /** True for the buff of an effect's `proficiency` FlatModifier (see processEffectBonuses) */
 export const isEffectProficiencyBuff = (b: Buff): boolean => !!b.id?.startsWith(EFFECT_BUFF_PREFIX) && b.id.endsWith(`:${PROFICIENCY_BUFF_SUFFIX}`);
 
+/**
+ * A skill the effect makes you trained in (Cognitive Mutagen, errataSystem `cognitiveTrainedSkill`): the trained proficiency bonus of the sheet
+ * (level + 2, +2 without level). `undefined` for every other rule, which keeps its own value.
+ */
+export function trainedProficiencyValue(rule: object, character: Character): number | undefined {
+    return (rule as { trainedProficiency?: unknown }).trainedProficiency
+        // Trained: 2 + level, only 2 with Proficiency Without Level (same numbers as calculateProficiencyBonusWithVariant; pf2e-math imported here closes a cycle)
+        ? 2 + (character.variantRules?.proficiencyWithoutLevel ? 0 : character.level || 1)
+        : undefined;
+}
+
 const BONUS_TYPES: Record<string, BonusType> = { status: 'status', circumstance: 'circumstance', item: 'item', penalty: 'penalty' };
 
 export function processEffectBonuses(character: Character): Character {
@@ -77,11 +89,19 @@ export function processEffectBonuses(character: Character): Character {
         for (const activeRule of getActiveRules(character, ['FlatModifier'])) {
             const { rule, source, selections } = activeRule;
             if (source.kind !== 'effect' || isSingleRollModifier(activeRule) || isMeleeExtraDamageRule(rule)) continue;
+            // An initiative bonus whose only condition is the statistic rolled (Zerk, stage 1: Perception): on the selector of that statistic (initiativeStatistic.ts)
+            const statistic = automaticInitiativeStatistic(activeRule);
+            if (statistic && typeof rule.value === 'number') {
+                const type: BonusType = BONUS_TYPES[String(rule.type)] ?? 'penalty';
+                const selector = initiativeSelector(statistic);
+                buffs.push({ id: `${EFFECT_BUFF_PREFIX}${source.id}:${selector}:${type}`, name: source.name, bonus: rule.value, type, selector, source: `${EFFECT_BUFF_PREFIX}${source.name}` });
+                continue;
+            }
             // Only rules that hold on the sheet now: the ones that depend on the target or the roll are optional roll modifiers (situationalEffects.ts)
             if (evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
             if (hasCriticalCondition(rule)) continue;
             // The AdjustModifier of the character's feats / items that point at this modifier's slug (Scout Dedication: Scout +1 -> +2) come first
-            const value = adjustEffectValue(evaluateRuleNumber(rule.value, character, selections) ?? 0, rule, adjustments);
+            const value = trainedProficiencyValue(rule, character) ?? adjustEffectValue(evaluateRuleNumber(rule.value, character, selections) ?? 0, rule, adjustments);
             if (!value) continue;
             // Untyped modifiers (Stone Body Mutagen's -2 to Reflex) stack like the old 'penalty' kind
             const type: BonusType = BONUS_TYPES[String(rule.type)] ?? 'penalty';
@@ -98,7 +118,10 @@ export function processEffectBonuses(character: Character): Character {
                     // PROFICIENCY_BUFF_SUFFIX so calculateSkills takes the highest of it, Eclectic Skill and Untrained Improvisation
                     const id = `${EFFECT_BUFF_PREFIX}${source.id}:${selector}:${rule.type === 'proficiency' ? PROFICIENCY_BUFF_SUFFIX : type}`;
                     if (buffs.some(b => b.id === id)) continue;
-                    buffs.push({ id, name: source.name, bonus: value, type, selector: selector as BonusSelector, source: `${EFFECT_BUFF_PREFIX}${source.name}` });
+                    buffs.push({
+                        id, name: source.name, bonus: value, type, selector: selector as BonusSelector, source: `${EFFECT_BUFF_PREFIX}${source.name}`,
+                        ...(trainedProficiencyValue(rule, character) !== undefined ? { grantsTrained: true } : {}),
+                    });
                 }
             }
         }

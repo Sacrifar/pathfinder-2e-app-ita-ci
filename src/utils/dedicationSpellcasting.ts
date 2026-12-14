@@ -12,6 +12,7 @@ import { isSpellcasterClass } from '../data/spellSlotProgression';
 import { WITCH_PATRONS } from './witchPatron';
 import { getActiveFeats } from './featSlotUsage';
 import { getDedicationEidolon } from './summonerDedication';
+import { getDedicationExemplarTradition } from './bloodlineSkills';
 
 type Tradition = 'arcane' | 'divine' | 'occult' | 'primal';
 type Ability = 'int' | 'wis' | 'cha';
@@ -172,7 +173,8 @@ function choiceStrings(character: Character, rawIds: string[]): string[] {
     const out: string[] = [];
     for (const f of getActiveFeats(character)) {
         if (rawIds.includes(f.featId)) {
-            if (f.choices) out.push(...f.choices.map(c => String(c).toLowerCase()));
+            // `filter`: a box picked before the earlier ones leaves holes in `choices`
+            if (f.choices) out.push(...f.choices.filter(c => c != null).map(c => String(c).toLowerCase()));
             if (f.choiceMap) out.push(...Object.values(f.choiceMap).map(c => String(c).toLowerCase()));
         }
     }
@@ -208,7 +210,12 @@ export function getDedicationSpellcastingList(character: Character, excludeArche
             for (const c of choiceStrings(character, dedIds)) {
                 const norm = c.replace('celestial', 'angelic'); // legacy Celestial bloodline -> Angelic (divine)
                 const hit = BLOODLINE_TRADITIONS.find(([k]) => norm.includes(k));
-                if (hit) { tradition = hit[1]; break; }
+                if (!hit) continue;
+                tradition = hit[1];
+                // Draconic: the tradition is the exemplar's (arcane until chosen)
+                const entry = hit[0] === 'draconic' ? feats.find(f => dedIds.includes(f.featId)) : undefined;
+                if (entry) tradition = (getDedicationExemplarTradition(character, entry) as Tradition | undefined) ?? tradition;
+                break;
             }
         } else if (cfg.tradition === 'patron') {
             tradition = 'arcane';

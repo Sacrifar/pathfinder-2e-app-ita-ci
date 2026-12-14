@@ -9,6 +9,10 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     // Effetti sull'arma scelta (weaponChoiceEffects.ts) senza una voce propria nelle traduzioni
     '-2 circumstance penalty to attack rolls with this weapon': "Penalità di circostanza -2 ai tiri per colpire con quest'arma",
     '-2 circumstance penalty to attack rolls made with this attack until healed': 'Penalità di circostanza -2 ai tiri per colpire con questo attacco finché non guarisci',
+    // Incantesimi spirituali (custom-items/effects): nomi degli incantesimi, qui perché servono anche senza i dizionari di gioco
+    'Spiritual Armament': 'Armamento Spirituale',
+    'Spiritual Guardian': 'Guardiano Spirituale',
+    'Spiritual Weapon': 'Arma Spirituale',
     'Conduct Energy': "Condurre l'Energia",
     'Disarm (Success)': 'Disarmare (Successo)',
     'Lightning Armillary': 'Armilla di Fulmini',
@@ -35,6 +39,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     "Naiad Queen's Inspiration": 'Ispirazione della Regina delle Naiadi',
     'Lost Red Cap': 'Berretto Rosso Perduto',
     'Active Mutagen': 'Mutageno Attivo',
+    'Prey Mutagen': 'Mutageno della Preda (Superiore o Maggiore)',
     // --- fine tranche 2 l58-l60 ---
     // --- Tranche 2, lotti l49-l51 (avventure): nomi delle capacità già nei testi; senza queste voci il parser li lasciava in inglese ---
     "Devil's Cursed Breath": 'Soffio Maledetto del Diavolo',

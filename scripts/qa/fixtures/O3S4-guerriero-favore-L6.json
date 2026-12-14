@@ -129,6 +129,11 @@
       "name": "Scribing Lore",
       "ability": "int",
       "proficiency": "trained"
+    },
+    {
+      "name": "Hell Lore",
+      "ability": "int",
+      "proficiency": "expert"
     }
   ],
   "saves": {
@@ -193,7 +198,13 @@
       "level": 2,
       "source": "bonus",
       "slotType": "class",
-      "grantedBy": "hellknight-dedication"
+      "grantedBy": "hellknight-dedication",
+      "choices": [
+        "Hell"
+      ],
+      "choiceMap": {
+        "lore": "Hell"
+      }
     },
     {
       "featId": "student-of-the-canon",
@@ -223,7 +234,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:hellknight-dedication:Resistance:mental",

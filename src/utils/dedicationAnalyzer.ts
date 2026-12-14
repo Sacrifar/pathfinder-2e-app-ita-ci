@@ -308,10 +308,10 @@ function naturalSkillLoreChoices(): FeatChoice[] {
  * character's current skills: the "already trained -> a skill of your choice" picks exist only when they apply.
  * undefined = the feat has no curated grant.
  */
-export function getCuratedGrantChoices(feat: LoadedFeat, character: Character): FeatChoice[] | undefined {
+export function getCuratedGrantChoices(feat: LoadedFeat, character: Character, owner?: Character): FeatChoice[] | undefined {
     const grant = getFeatSkillGrantByName(feat.name);
     if (!grant) return undefined;
-    const ctx = buildWalkContext(character, character.skills || [], undefined, feat.rawId || feat.id);
+    const ctx = buildWalkContext(character, character.skills || [], undefined, feat.rawId || feat.id, owner);
     return walkSkillGrant(grant, ctx).slots.map(grantSlotToChoice);
 }
 
@@ -332,14 +332,16 @@ export function getCuratedGrantChoices(feat: LoadedFeat, character: Character): 
  */
 export function calculateDedicationAdditionalChoices(
     feat: LoadedFeat,
-    character: Character
+    character: Character,
+    /** The character holding the feat, when `character` is the build without it (level plan) */
+    owner?: Character
 ): FeatChoice[] {
     const additionalChoices: FeatChoice[] = [];
 
     if (feat.id === 'natural-skill') return naturalSkillLoreChoices();
 
     // Curated skill grants replace the generic text analysis
-    const curated = getCuratedGrantChoices(feat, character);
+    const curated = getCuratedGrantChoices(feat, character, owner);
     if (curated) return curated;
 
     // Only process archetype dedication feats

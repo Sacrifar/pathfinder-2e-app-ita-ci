@@ -43,7 +43,7 @@ async function openStrike(character: Character, equipped: EquippedItem): Promise
 }
 
 const button = (selector: string) => container.querySelector(selector) as HTMLButtonElement;
-const damageButton = () => button('button.damage-btn:not(.crit-btn):not(.triple-btn)');
+const damageButton = () => button('button.damage-btn:not(.crit-btn):not(.triple-btn):not(.persistent-strike-btn)');
 const critButton = () => button('button.crit-btn:not(.triple-btn)');
 const tripleButton = () => button('button.triple-btn');
 const last = () => api.rolls[api.rolls.length - 1];
@@ -81,6 +81,24 @@ describe('dadi di un altro tipo nel titolo e nel registro del tiro', () => {
         await act(async () => { damageButton().click(); });
         expect(last().formula.match(/1d6/g)).toHaveLength(2);
         expect(last().label).toContain('+1d6 fuoco +1d6 spirituale');
+        // Infuocata: il persistente sul critico (QA n264) è un tasto a parte della stessa finestra, e tira 1d10 di fuoco
+        const persistent = button('button.persistent-strike-btn');
+        expect(persistent.textContent).toContain('1d10');
+        await act(async () => { persistent.click(); });
+        expect(last().formula).toBe('1d10 persistent fire');
+    });
+
+    it('runa Ferente (nessuna spunta): il danno non ha il d6 della runa, i tre tasti del persistente sì', async () => {
+        const runes = { potencyRune: 1, propertyRunes: ['wounding'] };
+        const character = recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level: 10, equipment: [item(runes)] } as Character);
+        await openStrike(character, item(runes));
+        expect(damageButton().title).not.toContain('1d6');
+        await act(async () => { damageButton().click(); });
+        expect(last().formula).not.toContain('1d6');
+        const persistent = Array.from(container.querySelectorAll<HTMLButtonElement>('button.persistent-strike-btn'));
+        expect(persistent).toHaveLength(3);
+        await act(async () => { persistent[0].click(); });
+        expect(last().formula).toBe('1d6 persistent bleed');
     });
 
     it('runa spenta: nessuna nota', async () => {

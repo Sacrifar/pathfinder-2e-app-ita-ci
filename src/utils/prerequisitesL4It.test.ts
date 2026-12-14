@@ -75,7 +75,7 @@ describe('prerequisiti L4: decisioni del coordinatore', () => {
             .toBe('reazione del Campione che concede a un alleato resistenza al danno di un nemico (comprese le cause Grandiosità, Giustizia, Liberazione e Redenzione)');
     });
     it('velocità di volo e rango', () => {
-        expect(loc('fly Speed of at least 20 feet')).toBe('velocità di volo di almeno 6 m');
+        expect(loc('fly Speed of at least 20 feet')).toBe('Velocità di volo di almeno 6 m');
         expect(loc('can cast 3rd rank spells')).toBe('puoi lanciare incantesimi di 3° rango');
     });
     it('un termine senza resa lascia il testo inglese', () => {

@@ -548,7 +548,7 @@ Validates game data against official Pathfinder 2e rules.
 
 ✅ **Class ability progressions** match official rules
 ✅ **Proficiency arrays** have 20 elements
-✅ **Proficiency unlocks** follow level restrictions
+✅ **Proficiency ranks** stay 0-4 and never lower with the level
 ✅ **Progression sorting** (levels must be ascending)
 ✅ **Level ranges** (1-20)
 
@@ -592,9 +592,7 @@ export interface ValidationIssue {
 
 ❌ Game Rule Validation Errors:
   [progression] Sneak Attack level 5: Expected 2d6, got 3d6
-
-⚠️ Game Rule Validation Warnings:
-  [proficiency] Fighter: light armor reaches expert at level 5 (usually level 7+)
+  [proficiency] Fighter: armor:light rank lowers at level 9 (1)
 ```
 
 ### Validated Rules
@@ -619,11 +617,10 @@ export interface ValidationIssue {
 - Level 7: +3
 - Level 15: +4
 
-#### Proficiency Unlocks
+#### Proficiency Ranks
 
-- Expert: Level 7+
-- Master: Level 15+
-- Legendary: Level 15+
+- Every rank array of a class progression and of a specialization override: 0-4, never lowering with the level
+- No minimum level: class features give ranks early
 
 ### Auto-Validation in Dev Mode
 

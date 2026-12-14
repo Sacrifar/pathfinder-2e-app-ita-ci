@@ -126,7 +126,11 @@ export function applyGrantedFeats(
             : undefined;
         const grantedDomain = grantedDomainKey ? choices![grantedDomainKey] : undefined;
         let preset = grantedDomain ? { domain: grantedDomain } : fixedLore ? { lore: fixedLore } : granted.preselectChoices;
-        const reuse = pool.findIndex(f => f.featId === featId);
+        // Two grants of one feat with different fixed picks (Hellbreaker: two Additional Lore): each takes back its own copy,
+        // never the one the other fixes
+        const claimed = (f: CharacterFeat) => grantedItems.some(o => o !== granted && o.uuid === granted.uuid && !!o.preselectChoices && holdsChoices(f, featId, o.preselectChoices));
+        const mine = preset ? pool.findIndex(f => f.featId === featId && holdsChoices(f, featId, preset!)) : -1;
+        const reuse = mine >= 0 ? mine : pool.findIndex(f => f.featId === featId && !claimed(f));
 
         // Copies from other sources. A Domain Initiate tied to another feat's restricted domain does not count
         const elsewhere = base.filter(f => (f.featId === featId || f.featId === grantedFeat.rawId) && !isDomainInitiateFromFeat(f));
@@ -141,7 +145,9 @@ export function applyGrantedFeats(
 
         if (reuse >= 0) {
             const old = pool.splice(reuse, 1)[0];
-            added.push(fixedLore && !old.choices?.[0]?.trim() ? { ...old, choices: presetChoices(grantedFeat, { lore: fixedLore }), choiceMap: { lore: fixedLore } } : old);
+            // An old copy left empty takes the Lore this grant fixes (Eagle Knight, or Hellbreaker's two)
+            const lorePreset = featId === 'additional-lore' && !old.choices?.[0]?.trim() ? preset : undefined;
+            added.push(lorePreset ? { ...old, choices: presetChoices(grantedFeat, lorePreset), choiceMap: lorePreset } : old);
             continue;
         }
         added.push({

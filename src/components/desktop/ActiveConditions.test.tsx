@@ -9,6 +9,8 @@ type Mod = {
     ActiveConditions: React.FC<{ character: Character; onRemoveCondition: () => void; onUpdateConditionValue: () => void; onRemoveBuff: () => void; onUpdateBuffDuration: () => void }>;
     LanguageProvider: React.FC<{ children: React.ReactNode }>;
     conditionId: (name: string) => string;
+    classId: (name: string) => string;
+    gearRules: (name: string) => { id: string; rules: unknown[] };
     getConditionNameIt: (slug: string) => string | undefined;
     conditionNameTranslations: Record<string, string>;
 };
@@ -28,7 +30,13 @@ beforeAll(async () => {
     const conditions = await import('./ActiveConditions');
     const translations = await import('../../data/translations');
     await i18n.loadContentTranslations();
+    const loader = await import('../../data/pf2e-loader');
+    const classes = await import('../../data/classMetadata');
+    // Registers the conditions granted by items (the app does it from characterRecalculator)
+    await import('../../utils/grantedConditions');
     m = {
+        classId: (name: string) => classes.getClassIdByName(name)!,
+        gearRules: (name: string) => loader.getGear().find(g => g.name === name) as unknown as { id: string; rules: unknown[] },
         createEmptyCharacter: types.createEmptyCharacter as () => Character,
         ActiveConditions: conditions.ActiveConditions as Mod['ActiveConditions'],
         LanguageProvider: lang.LanguageProvider,
@@ -102,6 +110,43 @@ describe('ActiveConditions: condizioni concesse', () => {
 
     it('nessuna condizione: nessun elemento', () => {
         expect(render(<m.ActiveConditions character={m.createEmptyCharacter()} {...props} />)).not.toContain('active-effect-card');
+    });
+});
+
+describe('ActiveConditions: condizioni con lo slug al posto del _id', () => {
+    it('una condizione salvata con lo slug ha nome e controlli del valore (non "Unknown")', () => {
+        const html = render(<m.ActiveConditions character={{ ...m.createEmptyCharacter(), conditions: [{ id: 'clumsy', value: 2 }] } as Character} {...props} />);
+        expect(html).not.toContain('Unknown');
+        expect(html).toContain('<span class="effect-name">Clumsy</span>');
+        expect(html).toContain('condition-value-control');
+    });
+
+    it('il Condannato 2 del Guerriero Leggendario (salvato come slug) ha nome, valore e pulsanti', async () => {
+        const { applyCursedDamageDoomed } = await import('../../utils/fighterWarriorOfLegend');
+        const html = render(<m.ActiveConditions character={applyCursedDamageDoomed(m.createEmptyCharacter())} {...props} />);
+        expect(html).toContain('<span class="effect-name">Doomed</span>');
+        expect(html).toContain('condition-value-control');
+        expect(html).toContain('<span>2</span>');
+    });
+
+    it('la maledizione dell\'Oracolo mostra il valore della condizione (Maldestro 2)', () => {
+        context.language = 'it';
+        const oracle = { ...m.createEmptyCharacter(), classId: m.classId('Oracle'), classSpecializationId: 'ancestors', level: 5, oracleCurse: { curseboundValue: 2, maxCurseboundValue: 4 } } as Character;
+        expect(render(<m.ActiveConditions character={oracle} {...props} />)).toContain('<span class="effect-name">Maldestro</span><span class="effect-value negative">2</span>');
+    });
+
+    it('un Prono concesso (non salvato) elenca anche l\'Impreparato che porta, come quello messo a mano', () => {
+        const source = m.gearRules('Backpack');
+        const rule = { key: 'GrantItem', inMemoryOnly: true, uuid: 'Compendium.pf2e.conditionitems.Item.Prone' };
+        source.rules.push(rule);
+        try {
+            const character = { ...m.createEmptyCharacter(), equipment: [{ id: source.id, name: 'Backpack', bulk: 0, worn: true }] } as unknown as Character;
+            const html = render(<m.ActiveConditions character={character} {...props} />);
+            expect(html).toContain('Prone (from Backpack)');
+            expect(html).toContain('Off-Guard (from Prone)');
+        } finally {
+            source.rules.splice(source.rules.indexOf(rule), 1);
+        }
     });
 });
 

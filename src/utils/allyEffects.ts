@@ -12,6 +12,7 @@ import type { ActiveEffect, Character } from '../types';
 import { getEffectById } from '../data/effectLibrary';
 import { buildAllyRulesEffectDef, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { activateEffect, effectTempHp } from './effectActivation';
+import { claimTempHp, keepTempHpUntilTurnStart } from './tempHpFromEffect';
 import { createActiveEffect, MAX_EFFECT_RANK, normalizeEffectChoices } from './effectInstances';
 import { maxOfferRounds, resolveAllyBuff } from './allyOffers';
 import type { AllyBuffEntry, ReceivedOffer } from './allyOffers';
@@ -67,14 +68,19 @@ export function allyEffectRenewsTempHp(effect: Pick<ActiveEffect, 'fromAlly'>): 
  */
 export function renewAllyTempHp(character: Character, options: { effectId?: string; includeUnconfirmed?: boolean } = {}): Character {
     let best = character.hitPoints?.temporary ?? 0;
-    const start = best;
+    let source: ActiveEffect | undefined;
     for (const effect of character.activeEffects ?? []) {
         if (options.effectId !== undefined && effect.id !== options.effectId) continue;
         if (!allyEffectRenewsTempHp(effect)) continue;
         if (effect.fromAlly?.unconfirmed && !options.includeUnconfirmed) continue;
-        best = Math.max(best, effectTempHp(character, effect));
+        const value = effectTempHp(character, effect);
+        if (value > best) {
+            best = value;
+            source = effect;
+        }
     }
-    return best > start ? { ...character, hitPoints: { ...character.hitPoints, temporary: best } } : character;
+    // Every renewing aura says «until the start of its next turn»
+    return source ? claimTempHp({ ...character, hitPoints: { ...character.hitPoints, temporary: best } }, source, 'turn-start') : character;
 }
 
 /** Il pulsante «Rinnova PF temporanei» serve solo se rinnovare cambierebbe qualcosa (i PF attuali sono sotto il valore dell'effetto) */
@@ -116,7 +122,8 @@ export function acceptAllyEntry(character: Character, entry: AllyBuffEntry, offe
         fromAlly: { uid: offer.fromUid, name: offer.fromName, key: offer.key },
     };
     const rounds = safetyRounds(entry, offer.rounds);
-    return activateEffect(character, rounds !== undefined ? { ...effect, roundsRemaining: rounds } : effect);
+    const accepted = activateEffect(character, rounds !== undefined ? { ...effect, roundsRemaining: rounds } : effect);
+    return entry.renewTempHpEachTurn ? keepTempHpUntilTurnStart(accepted, effect.id) : accepted;
 }
 
 /**
@@ -170,9 +177,9 @@ export function reconcileAllyEffects(
                 if (clamped !== effect.rank) newRank = clamped;
             }
         }
-        // B729/B730: la scelta del concedente (tratto del giorno, santificazione) puo' cambiare: l'effetto la segue (le sole scelte che l'offerta porta e la voce prevede)
+        // B729/B730: la scelta del concedente (tratto del giorno, santificazione, quanti compagni aiutano) puo' cambiare: l'effetto la segue (le sole scelte che l'offerta porta e la voce prevede)
         let newChoices: Record<string, string> | undefined;
-        if (entry?.offerChoicesFrom && offer.choices) {
+        if ((entry?.offerChoicesFrom || entry?.choices) && offer.choices) {
             const def = buildAllyRulesEffectDef(entry);
             const normalized = def ? normalizeEffectChoices(def, offer.choices) : undefined;
             if (normalized && JSON.stringify(normalized) !== JSON.stringify(effect.choices ?? {})) newChoices = normalized;

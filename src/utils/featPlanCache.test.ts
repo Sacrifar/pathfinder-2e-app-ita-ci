@@ -103,6 +103,15 @@ describe('isSameFeatEntry', () => {
         expect(isSameFeatEntry(undefined, feat)).toBe(false);
         expect(isSameFeatEntry({ ...feat, choices: [] }, { ...feat, choices: undefined })).toBe(true);
     });
+
+    // Some picks are saved only in `choiceMap` (the Dedications' Lore and exemplar): a changed one is another entry
+    it('tells apart a pick saved only in choiceMap', () => {
+        const feat = { featId: 'oracle-dedication', level: 2, source: 'class' as const, choiceMap: { mysteryLore: 'Library' } };
+        expect(isSameFeatEntry({ ...feat, choiceMap: { mysteryLore: 'Library' } }, feat)).toBe(true);
+        expect(isSameFeatEntry({ ...feat, choiceMap: { mysteryLore: 'Warfare' } }, feat)).toBe(false);
+        expect(isSameFeatEntry({ ...feat, choiceMap: undefined }, feat)).toBe(false);
+        expect(isSameFeatEntry({ ...feat, choiceMap: {} }, { ...feat, choiceMap: undefined })).toBe(true);
+    });
 });
 
 describe('warmFeatPlanChoices', () => {

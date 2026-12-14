@@ -100,7 +100,7 @@ export interface ThrallStats {
     /** Velocita' a terra, comprese Ossa (+5 ft) */
     speed: number;
     flySpeed?: number;
-    /** Velocita' di scalare/nuoto concessa da Mobile Thralls (pari alla Velocita' a terra), scelta dal giocatore */
+    /** Velocita' di scalata/nuoto concessa da Mobile Thralls (pari alla Velocita' a terra), scelta dal giocatore */
     mobileSpeedOptions: Array<'climb' | 'swim' | 'fly'>;
     reach: number;
     immobile: boolean;

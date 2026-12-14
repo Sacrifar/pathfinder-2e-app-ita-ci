@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { hasClassFeatureOf } from '../utils/classFeatureOf';
 import { NotFoundPage } from './NotFoundPage';
 import { useLanguage, useLocalizedName } from '../hooks/useLanguage';
 import { useMediaQuery, SHEET_MOBILE_MEDIA_QUERY } from '../hooks/useMediaQuery';
@@ -46,7 +45,7 @@ import { getClassTrainedSkills } from '../utils/classTrainedSkills';
 import { getHeritagePickFeat, removeHeritagePickFeats } from '../utils/heritageFeatChoices';
 import { hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from '../utils/backgroundItemFeats';
 import { SESSION_GIFT_APPLIED } from '../services/sessionGiftDelivery';
-import { getMaxPreparedTactics, getTacticsFolioSize } from '../utils/commanderTactics';
+import { addTacticToFolio, getFolioTacticIds, getTacticsFolioSize, getTacticsPickerLimits, hasTactics } from '../utils/commanderTactics';
 import { scheduleWarmPrereqIndexes } from '../utils/prereqValidator';
 
 type LevelUpBoostLevel = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
@@ -887,39 +886,23 @@ const CharacterSheetPage: React.FC = () => {
 
 
 
-            {selectionType === 'tactics' && hasClassFeatureOf(character, 'Commander') && (() => {
+            {selectionType === 'tactics' && hasTactics(character) && (() => {
                 // Determine max selections based on level
                 const level = selectionLevel ?? character.level;
-                // Dimensione totale del folio (5 + 2 per tier + 2 per Tactical Expansion)
+                // Dimensione totale del folio (Comandante: 5 + 2 per tier; Dedizione: 2; + Tactical Expansion)
                 const maxSelections = getTacticsFolioSize(character, level);
+                const limits = getTacticsPickerLimits(character, level);
 
                 return (
                     <TacticBrowser
                         characterLevel={level}
-                        knownTactics={character.tactics?.known || []}
+                        allowedTiers={limits.tiers}
+                        maxExpert={limits.maxExpert}
+                        knownTactics={getFolioTacticIds(character, level)}
                         maxSelections={maxSelections}
                         onSelect={(tactic) => {
-                            if (character) {
-                                const currentTactics = character.tactics || { known: [], prepared: [] };
-                                const newKnown = [...currentTactics.known, tactic.id];
-
-                                // Auto-add to prepared if we have room
-                                const newPrepared = [...currentTactics.prepared];
-                                const maxPrepared = getMaxPreparedTactics(character, level);
-                                if (newPrepared.length < maxPrepared && !newPrepared.includes(tactic.id)) {
-                                    newPrepared.push(tactic.id);
-                                }
-
-                                handleCharacterUpdate({
-                                    ...character,
-                                    tactics: {
-                                        ...currentTactics,
-                                        known: newKnown,
-                                        prepared: newPrepared,
-                                    },
-                                });
-                            }
-                            // Don't close the browser - let user continue selecting
+                            // Prepared too when there is room. Don't close the browser - let user continue selecting
+                            if (character) handleCharacterUpdate(addTacticToFolio(character, tactic.id, level));
                         }}
                         onRemove={(tacticId) => {
                             if (character) {

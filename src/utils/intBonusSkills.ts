@@ -40,7 +40,7 @@ export function getIntBonusUnavailableSkills(character: Character, level: number
     const probe = recalculateSkills({ ...character, level: Math.max(character.level, level), intBonusSkills: others });
     const unavailable = new Set<string>(NON_PICKABLE);
     for (const s of probe.skills) if (s.proficiency !== 'untrained') unavailable.add(s.name.toLowerCase());
-    for (const picks of Object.values(others)) for (const p of picks) unavailable.add(p.toLowerCase());
+    for (const picks of Object.values(others)) for (const p of picks) unavailable.add(normalizeIntBonusPick(p).toLowerCase());
     return unavailable;
 }
 

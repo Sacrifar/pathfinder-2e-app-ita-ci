@@ -13,6 +13,10 @@ import {
 import type { Character } from '../../types/character';
 import { GMMonsterStatBlock } from './GMMonsterStatBlock';
 import { SummonModifiersPanel } from './SummonModifiersPanel';
+import { MinionEffects } from './MinionEffects';
+import { getMinionNumbers, getPetNature } from '../../utils/minionModifiers';
+import { statblockView } from '../../utils/minionView';
+import { getSummonModifiers } from '../../utils/summonModifiers';
 import '../../styles/summon-card.css';
 
 export interface SummonCardProps {
@@ -23,6 +27,8 @@ export interface SummonCardProps {
     onDismiss: () => void;
     /** Il personaggio che evoca: dalle sue fonti (oggetti, talenti) dipendono gli interruttori dei modificatori. Senza, nessun interruttore. */
     character?: Pick<Character, 'equipment' | 'feats' | 'level'>;
+    /** Il padrone, per effetti e condizioni sulla creatura: senza, la scheda mostra lo statblock com'e' salvato */
+    owner?: { character: Character; onCharacterUpdate: (character: Character) => void };
 }
 
 function parseAmount(text: string): number {
@@ -75,7 +81,7 @@ const ITEM_RULES_KEYS: Readonly<Record<string, string>> = {
 };
 
 /** Scheda di una creatura evocata (Pet `summon`): PF, round, Sostieni, regole del servitore e statblock completo. */
-export function SummonCard({ pet, onChange, onDismiss, character }: SummonCardProps) {
+export function SummonCard({ pet, onChange, onDismiss, character, owner }: SummonCardProps) {
     const { t, language } = useLanguage();
     useCreatureTexts(); // the Italian texts of abilities and descriptions load on demand: draw again when they arrive
     const getName = useLocalizedName();
@@ -87,6 +93,11 @@ export function SummonCard({ pet, onChange, onDismiss, character }: SummonCardPr
     const ended = status !== 'active';
     const amountValue = parseAmount(amount);
     const sourceSpell = findSourceSpell(data);
+    // The creature is a minion: effects, conditions and the summoner's auras change the numbers shown, not the saved statblock
+    const nature = owner ? getPetNature(owner.character, pet) : undefined;
+    const statblock = owner && nature
+        ? statblockView(data.statblock, getMinionNumbers(owner.character, pet.id, nature), !!getSummonModifiers(pet).remains)
+        : data.statblock;
     // Item and feat sources keep the English name they were summoned with: the Italian one is read at render time (translations load late)
     const nameCategory = data.sourceKind === 'item' ? 'equipment' : data.sourceKind === 'feat' ? 'feat' : null;
     const sourceLabel = sourceSpell
@@ -186,10 +197,11 @@ export function SummonCard({ pet, onChange, onDismiss, character }: SummonCardPr
             <p className="summon-card-rules">{t(rulesKey)}</p>
 
             {character && <SummonModifiersPanel pet={pet} character={character} onChange={onChange} />}
+            {owner && nature && <MinionEffects character={owner.character} onCharacterUpdate={owner.onCharacterUpdate} minionId={pet.id} nature={nature} name={shownName} />}
 
             <details className="summon-card-statblock" open>
                 <summary>{t('summon.card.statblock')}</summary>
-                <GMMonsterStatBlock monster={localizeMonsterForDisplay(data.statblock, language)} ownerRoll />
+                <GMMonsterStatBlock monster={localizeMonsterForDisplay(statblock, language)} ownerRoll />
             </details>
         </article>
     );

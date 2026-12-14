@@ -50,6 +50,7 @@ const SkillActionsModal = lazy(() => import('./SkillActionsModal').then(m => ({ 
 
 // ActiveConditions e CharacterTabs devono rimanere non-lazy per performance
 import { ActiveConditions } from './ActiveConditions';
+import { TurnControls } from './TurnControls';
 import { ClassModalHost } from './ClassModalHost';
 import { RageToggle } from './RageToggle';
 import { ArchetypeRageNotice } from './RageTempHpLockNotice';
@@ -67,7 +68,9 @@ import { getEffectiveArmorPenalties } from '../../utils/inventorArmor';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { Character, Proficiency, Buff, type ActiveEffect } from '../../types';
 import { removeLibraryEffect, setActiveEffectRounds } from '../../utils/compositionDuration';
-import { activateEffectFromItem } from '../../utils/itemEffectUse';
+import { setSpiritHp } from '../../utils/spiritEffects';
+import { useMutagenAction } from '../../hooks/useMutagenAction';
+import { activateDrunkEffect } from '../../utils/mutagenDrink';
 import { renewAllyTempHp } from '../../utils/allyEffects';
 import { setToughToKillUsed } from '../../utils/guardianToughToKill';
 import { ancestries, classes, backgrounds, heritages } from '../../data';
@@ -87,7 +90,7 @@ import { useChoiceSummary } from './CharacterChoiceModal';
 
 import { buildLevelSections, selectInlinePlanChoice } from './levelSections';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
-import { getMaxPreparedTactics } from '../../utils/commanderTactics';
+import { getMaxPreparedTactics, hasTactics } from '../../utils/commanderTactics';
 import { hasClassFeatureOf } from '../../utils/classFeatureOf';
 import { calculateSkills, getAC, getClassDC, getPerceptionMod } from '../../utils/sheetStats';
 
@@ -133,6 +136,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
     const choiceSummary = useChoiceSummary();
+    const handleMutagenAction = useMutagenAction(character, onCharacterUpdate);
     const [activeTab, setActiveTab] = useState<TabId>('weapons');
     const [columnRef, columnShort, backToTabStart] = useShortColumn();
     const [activeDetailsTab, setActiveDetailsTab] = useState<'biography' | 'notes'>('biography');
@@ -183,7 +187,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
     const selectedHeritage = heritages.find(h => h.id === character.heritageId);
     // Dual Class: the Rage switch belongs to the Barbarian, first or second class
     const hasBarbarian = useMemo(() => hasClassFeatureOf(character, 'Barbarian'), [character]);
-    const hasCommander = useMemo(() => hasClassFeatureOf(character, 'Commander'), [character]);
+    const showTacticsPanel = useMemo(() => hasTactics(character), [character]);
     // Size from ancestry / size choice / heritage and feat CreatureSize rules
     const acOptionalModifiers = useMemo(() => getOptionalRollModifiers(character, 'ac'), [character]);
     const characterSize = useMemo(() => getCharacterSize(character), [character]);
@@ -287,7 +291,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
 
     // Effect library: switched on from the buff browser, switched off only by its remove button
     const handleAddEffect = (effect: ActiveEffect) => {
-        onCharacterUpdate(activateEffectFromItem(character, effect));
+        onCharacterUpdate(activateDrunkEffect(character, effect));
         setShowBuffBrowser(false);
     };
 
@@ -298,6 +302,11 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
     const handleSetEffectRounds = (effectInstanceId: string, rounds: number) => {
         onCharacterUpdate(setActiveEffectRounds(character, effectInstanceId, rounds));
     };
+
+    const handleSetSpiritHp = (effectInstanceId: string, hp: number) => {
+        onCharacterUpdate(setSpiritHp(character, effectInstanceId, hp));
+    };
+
 
     // Applicati al personaggio completo: ActiveConditions puo' ricevere una copia ridotta (mobile: `buffs: []`)
     const handleRenewAllyTempHp = (effectInstanceId: string) => {
@@ -465,6 +474,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                             />
                         </>,
                         defense: <>
+                            <TurnControls character={character} onCharacterUpdate={onCharacterUpdate} />
                             <ActiveConditions
                                 character={{ ...character, buffs: [] }}
                                 onRemoveCondition={handleRemoveCondition}
@@ -475,6 +485,8 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                                 onToughToKillChange={handleToughToKillChange}
                                 onRenewAllyTempHp={handleRenewAllyTempHp}
                                 onSetEffectRounds={handleSetEffectRounds}
+                                onSetSpiritHp={handleSetSpiritHp}
+                                onMutagenAction={handleMutagenAction}
                             />
                             <SituationalEffectsPanel character={character} onCharacterUpdate={onCharacterUpdate} />
                             <DefensePanel character={character} ac={ac} onCharacterUpdate={onCharacterUpdate} />
@@ -518,7 +530,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                                 ? <RageToggle character={character} onCharacterUpdate={onCharacterUpdate} />
                                 : <ArchetypeRageNotice character={character} onCharacterUpdate={onCharacterUpdate} />}
                             <ActionsPanel character={character} onActionClick={setSelectedAction} onCharacterUpdate={onCharacterUpdate} />
-                            {hasCommander && <TacticsPanel character={character} onTogglePreparedTactic={handleTogglePreparedTactic} />}
+                            {showTacticsPanel && <TacticsPanel character={character} onTogglePreparedTactic={handleTogglePreparedTactic} onCharacterUpdate={onCharacterUpdate} />}
                         </>,
                     }}
                     onAddCondition={() => setShowConditionBrowser(true)}
@@ -631,6 +643,8 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                         onHPChange={handleHPChange}
                     />
 
+                    <TurnControls character={character} onCharacterUpdate={onCharacterUpdate} />
+
                     <ActiveConditions
                         character={character}
                         onRemoveCondition={handleRemoveCondition}
@@ -641,6 +655,8 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                         onToughToKillChange={handleToughToKillChange}
                         onRenewAllyTempHp={handleRenewAllyTempHp}
                         onSetEffectRounds={handleSetEffectRounds}
+                        onSetSpiritHp={handleSetSpiritHp}
+                        onMutagenAction={handleMutagenAction}
                     />
 
                     <SituationalEffectsPanel character={character} onCharacterUpdate={onCharacterUpdate} />

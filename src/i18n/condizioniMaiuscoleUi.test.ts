@@ -19,7 +19,8 @@ const minuscole = (entries: [string, string][], pattern: RegExp, comuni: Record<
 /** QA n254: nel materiale del GM valgono anche i nomi che fuori da lì sono spesso parole comuni. */
 const CONDIZIONI_GM = /(?<![\p{L}])(?:(?:afferrat|trattenut|nascost|rott|inosservat|individuat|amichevol|ostil|sanguinant)[oaie]|non individuat[oaie]|pron[oaie]|privo di sensi|priv[aie] di sensi)(?![\p{L}])/gu;
 /** «PNG non ostile»: indole del personaggio, non l'atteggiamento della condizione. */
-const SENSO_COMUNE_GM: Record<string, string[]> = { 'gm.npcFieldHint': ['ostili'], 'gm.npcToggleHint': ['ostile'] };
+/** «Mostra nascosti»: righe dell'elenco tolte dal GM, non creature con la condizione Nascosto. */
+const SENSO_COMUNE_GM: Record<string, string[]> = { 'gm.npcFieldHint': ['ostili'], 'gm.npcToggleHint': ['ostile'], 'gm.minion.showHidden': ['nascosti'] };
 const delGm = voci.filter(([k]) => k.startsWith('gm.') || k.startsWith('gmCheat.'));
 
 describe('condizioni maiuscole nel dizionario italiano', () => {

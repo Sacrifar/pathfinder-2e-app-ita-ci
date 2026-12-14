@@ -549,10 +549,13 @@ QA_SPECS_O3S4.push({
         const pick = boxes.find(b => b.id === 'feat-3-elementalExistence')!;
         expect([pick.label, pick.prompt, pick.value]).toEqual(['Esistenza Elementale', 'Talento di stirpe', '']);
         expect(pick.options.map(o => o.label)).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Commercio Elementale', 'Conoscenza Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Saldo sulla Pietra']);
-        // casella 2, sotto «Stirpe Adottata»: «Scelta», valore gia' «oread» (non vuota: prima del fix era vuota), prima delle altre 53 stirpi
+        // casella 2, sotto «Stirpe Adottata»: «Scelta», valore gia' «oread» (non vuota: prima del fix era vuota), insieme alle altre 53 stirpi
         const box = boxes.find(b => b.id === 'feat-4-ancestry')!;
         expect([box.label, box.prompt, box.value, box.options.length]).toEqual(['Stirpe Adottata', 'Scelta', 'oread', 54]);
-        expect(box.options[0]).toEqual({ value: 'oread', label: 'oread' });
+        // Decisione sui menu delle scelte (#755): gli elenchi di nomi sono in ordine alfabetico italiano e la voce salvata si legge col
+        // nome del retaggio, non col valore grezzo. Il valore salvato non cambia.
+        expect(box.options.find(o => o.value === 'oread')?.label).toBe('Oread');
+        expect(box.options.map(o => o.label)).toEqual(box.options.map(o => o.label).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
         // I talenti oread (tratto «oread») di livello 5 o meno sono ora fra quelli che lo slot di stirpe del 5° offre (FeatBrowser: tratto della stirpe, dell'eredita' o `getCountedAncestrySlugs`), con il nome italiano
         const oreadUpTo5 = getFeats().filter(x => x.traits.includes('oread') && x.level <= 5).map(x => x.nameIt ?? x.name).sort();
         expect(oreadUpTo5).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Coda Abile', 'Commercio Elementale', 'Conoscenza Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Risolutezza Nobile', 'Saldo sulla Pietra', 'Scudo Fortificato', 'Terra Infida', 'Virtuosismo con le Armi dei Genii']);

@@ -225,7 +225,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:warding-jewel:Resistance:piercing",

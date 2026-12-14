@@ -447,18 +447,27 @@ export function recalculateSenses(character: Character): Character {
  * ChoiceSet: Automaton, Fleshwarp, Awakened Animal), then `CreatureSize` rules of the
  * heritage (Towering Bugbear, Toy Poppet, ...) and active feats (Enlarged Chassis,
  * Jotun's Heart). Situational ones (Dire Form, Ceremony of Growth) are ignored.
+ * A numeric value («you grow one size larger», Applereed Mutagen) is that many steps on top; `ignoreSizeSteps` leaves them out, for the
+ * reach (the larger size «does not have any additional effects beyond the potential change in space»).
  */
-export function getCharacterSize(character: Character): CreatureSize {
+export function getCharacterSize(character: Character, { ignoreSizeSteps = false }: { ignoreSizeSteps?: boolean } = {}): CreatureSize {
     const ancestry = ancestries.find(a => a.id === character.ancestryId);
     let size: CreatureSize = normalizeSize(ancestry?.size) ?? 'medium';
+    let steps = 0;
     const facts = buildSheetFacts(character);
     for (const ar of getActiveRules(character, ['CreatureSize'])) {
         if (evaluateSheetPredicate(ar.rule.predicate, facts) !== 'pass') continue;
-        const v = normalizeSize(resolveSelectionRef(ar.rule.value, ar.selections));
+        const raw = resolveSelectionRef(ar.rule.value, ar.selections);
+        if (typeof raw === 'number') { steps += raw; continue; }
+        const v = normalizeSize(raw);
         if (v) size = v;
     }
-    return getCustomSize(character) ?? size; // Custom Pack: Size Change effect
+    size = getCustomSize(character) ?? size; // Custom Pack: Size Change effect
+    if (ignoreSizeSteps || !steps) return size;
+    return SIZE_STEPS[Math.max(0, Math.min(SIZE_STEPS.length - 1, SIZE_STEPS.indexOf(size) + steps))];
 }
+
+const SIZE_STEPS: readonly CreatureSize[] = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 
 /** Sizes the player can pick for the ancestry (empty when the ancestry has no size choice). */
 export function getAncestrySizeOptions(ancestryId: string | undefined): CreatureSize[] {

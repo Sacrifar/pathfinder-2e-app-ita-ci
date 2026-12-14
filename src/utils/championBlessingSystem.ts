@@ -19,7 +19,8 @@ import { FIST_WEAPON_ID, HANDWRAPS_ID } from './fistStrike';
 import { resolveDesignated } from './designatedItems';
 import { getChampionSanctificationTrait } from './championSanctification';
 // Possesso con effetto: attivo e di livello <= quello del PG (una voce presa sopra il livello attuale non dà nulla: invariante del builder)
-import { characterHasEffectiveFeatId as hasActiveFeat } from './featIdMatch';
+import { characterHasEffectiveFeatId as hasActiveFeat, featIdMatches } from './featIdMatch';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getBlessingSlots, getSelectedBlessings, type ChampionBlessingType } from './championBlessingChoice';
 
 export { getBlessingSlots, getSelectedBlessings, getBlessedShieldReinforcingValue, getBlessedShieldStats } from './championBlessingChoice';
@@ -51,7 +52,7 @@ export const CHAMPION_BLESSINGS: Record<ChampionBlessingType, ChampionBlessing> 
         name: 'Blessed Armament',
         nameIt: 'Armamento Benedetto',
         description: "Select one weapon or handwraps of mighty blows. You gain that armament's critical specialization effect, and you grant the armament a property rune of your choice from the following list: fearsome, ghost touch, returning, shifting or vitalizing. During your daily preparations, you can change the spirit to inhabit a different armament, grant a different rune, or both. This rune doesn't count toward the weapon's number of property runes.",
-        descriptionIt: "Scegli un'arma o delle fasciature dei colpi potenti. Ottieni l'effetto di specializzazione critica di quell'armamento e gli conferisci una runa di proprietà a tua scelta tra: spaventosa, tocco spettrale, ritornante, mutaforma o vitalizzante. Durante i preparativi giornalieri puoi far abitare lo spirito in un altro armamento, conferire un'altra runa, o entrambi. Questa runa non conta nel numero di rune di proprietà dell'arma.",
+        descriptionIt: "Scegli un'arma o delle fasciature dei colpi potenti. Ottieni l'effetto di specializzazione critica di quell'armamento e gli conferisci una runa di proprietà a tua scelta tra: Terrificante, Tocco Spettrale, Ritorno, Mutevolezza o Vitalizzante. Durante i preparativi giornalieri puoi far abitare lo spirito in un altro armamento, conferire un'altra runa, o entrambi. Questa runa non conta nel numero di rune di proprietà dell'arma.",
         benefits: [
             'Critical specialization effect of the chosen armament',
             'Property rune of your choice (not counted toward the weapon maximum)',
@@ -63,8 +64,8 @@ export const CHAMPION_BLESSINGS: Record<ChampionBlessingType, ChampionBlessing> 
             "Effetto di specializzazione critica dell'armamento scelto",
             "Runa di proprietà a tua scelta (non conta nel massimo dell'arma)",
             'Cambia armamento e/o runa durante i preparativi giornalieri',
-            "Armamento Radiante (Livello 10): aggiunge astrale, brillante e sacra/empia alla lista; cambio runa in un'attività di 10 minuti",
-            "Paragone dell'Armamento (Livello 20): aggiunge animata, spaventosa maggiore, straziante, affilata, vitalizzante maggiore (e astrale/brillante maggiori con Armamento Radiante); cambio runa con una sola azione",
+            "Armamento Radiante (Livello 10): aggiunge Astrale, Brillante e Sacro/Empio alla lista; cambio runa in un'attività di 10 minuti",
+            "Paragone dell'Armamento (Livello 20): aggiunge Animata, Terrificante (Superiore), Straziante, Affilata e Vitalizzante (Superiore) (più Astrale (Superiore) e Brillante (Superiore) con Armamento Radiante); cambio runa con una sola azione",
         ],
         level: 3,
     },
@@ -131,8 +132,8 @@ export const BLESSING_ENHANCEMENTS: BlessingEnhancement[] = [
         name: 'Radiant Armament',
         nameIt: 'Armamento Radiante',
         level: 10,
-        description: "Add the astral and brilliant property runes to the list for your blessed armament (and holy if you're holy, unholy if you're unholy). You can change the rune for the day in a 10-minute activity (concentrate, divine, exploration).",
-        descriptionIt: "Aggiungi le rune astrale e brillante alla lista per il tuo armamento benedetto (e sacra se sei sacro, empia se sei empio). Puoi cambiare la runa del giorno con un'attività di 10 minuti (concentrazione, divino, esplorazione).",
+        description: "Add the astral and brilliant property runes to the list for your blessed armament (and holy if you're holy, unholy if you're unholy). You can change the rune for the day in a 10-minute activity (concentrate, divine, exploration). Changing the rune doesn't restore abilities that can be used only a limited number of times.",
+        descriptionIt: "Aggiungi le rune Astrale e Brillante alla lista per il tuo armamento benedetto (e la runa Sacro se sei sacro, Empio se sei empio). Puoi cambiare la runa del giorno con un'attività di 10 minuti (concentrazione, divino, esplorazione). Cambiare runa non ripristina le capacità che si possono usare solo un numero limitato di volte.",
     },
     {
         blessingType: 'blessed-armament',
@@ -140,8 +141,8 @@ export const BLESSING_ENHANCEMENTS: BlessingEnhancement[] = [
         name: 'Armament Paragon',
         nameIt: "Paragone dell'Armamento",
         level: 20,
-        description: 'Add animated, greater fearsome, grievous, keen and greater vitalizing to the list (plus greater astral and greater brilliant with Radiant Armament). You can change the rune with a single action (concentrate, divine).',
-        descriptionIt: 'Aggiungi animata, spaventosa maggiore, straziante, affilata e vitalizzante maggiore alla lista (più astrale e brillante maggiori con Armamento Radiante). Puoi cambiare la runa con una sola azione (concentrazione, divino).',
+        description: "Add animated, greater fearsome, grievous, keen and greater vitalizing to the list (plus greater astral and greater brilliant with Radiant Armament). You can change the rune with a single action (concentrate, divine). Changing the rune doesn't restore abilities that can be used only a limited number of times.",
+        descriptionIt: 'Aggiungi alla lista le rune Animata, Terrificante (Superiore), Straziante, Affilata e Vitalizzante (Superiore) (più Astrale (Superiore) e Brillante (Superiore) con Armamento Radiante). Puoi cambiare la runa con una sola azione (concentrazione, divino). Cambiare runa non ripristina le capacità che si possono usare solo un numero limitato di volte.',
     },
     {
         blessingType: 'blessed-shield',
@@ -149,8 +150,8 @@ export const BLESSING_ENHANCEMENTS: BlessingEnhancement[] = [
         name: 'Shield of Reckoning',
         nameIt: 'Scudo del Giudizio',
         level: 10,
-        description: "Frequency once per round. Trigger: an enemy's attack against an ally matches the trigger for both your Shield Block reaction and your champion's reaction. You use Shield Block to prevent damage to the ally and also use your champion's reaction against the attacker.",
-        descriptionIt: "Frequenza una volta a round. Innesco: l'attacco di un nemico contro un alleato corrisponde all'innesco sia di Blocco con Scudo sia della reazione del campione. Usi Blocco con Scudo per prevenire il danno all'alleato e anche la reazione del campione contro l'attaccante.",
+        description: "Frequency once per round. Trigger: an enemy's attack against an ally matches the trigger for both your Shield Block reaction and your champion's reaction. You use Shield Block to prevent damage to the ally and also use your champion's reaction against the attacker. Special: if an ability gives you an additional reaction you can use to Shield Block or to use your champion's reaction, you can use it for Shield of Reckoning.",
+        descriptionIt: "Frequenza una volta a round. Innesco: l'attacco di un nemico contro un alleato corrisponde all'innesco sia di Blocco con Scudo sia della reazione del campione. Usi Blocco con Scudo per prevenire il danno all'alleato e anche la reazione del campione contro l'attaccante. Speciale: se una capacità ti dà una reazione aggiuntiva utilizzabile per Blocco con Scudo o per la reazione del campione, puoi usarla per lo Scudo del Giudizio.",
     },
     {
         blessingType: 'blessed-shield',
@@ -199,6 +200,25 @@ export function toggleBlessingSelection(character: Character, id: ChampionBlessi
     const hidden = stored.slice(slots);
     const shown = [...visible, id].slice(-Math.max(slots, 1));
     return [...shown, ...hidden.filter(b => b !== id && !shown.includes(b))];
+}
+
+/** L'interruttore di `id` nel modale del Campione */
+export function withToggledBlessing(character: Character, id: ChampionBlessingType): Character {
+    const stored = (character.championData?.blessingSelections ?? []) as ChampionBlessingType[];
+    const selected = getSelectedBlessings(character);
+    // The Second Blessing box's own pick joins the window's list and leaves the box: after a toggle there is one place to read from.
+    // Below 8th level the box's pick is not read, so it stays where it is.
+    // Only the entry `getSelectedBlessings` reads is emptied: a planned or inactive copy is not in the list, so its pick stays on it
+    const read = (character.level || 1) < 8 ? undefined : getEffectiveFeats(character).find(f => featIdMatches(f.featId, 'second-blessing'));
+    // feats-grezzo: la lista completa, per riscrivere solo la voce letta
+    const emptied = !read ? character.feats : character.feats.map(f => f === read
+        ? { ...f, choices: [], choiceMap: Object.fromEntries(Object.entries(f.choiceMap ?? {}).filter(([key]) => !key.includes('blessing_'))) }
+        : f);
+    const merged = {
+        ...character, feats: emptied,
+        championData: { ...character.championData, blessingSelections: [...selected, ...stored.filter(b => !selected.includes(b))] },
+    };
+    return { ...merged, championData: { ...merged.championData, blessingSelections: toggleBlessingSelection(merged, id) } };
 }
 
 /**

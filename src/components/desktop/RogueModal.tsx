@@ -39,7 +39,7 @@ import {
 import { RogueDailyResources } from './RogueDailyModal';
 import { addPrey, removePrey, getHuntedPrey, getMaxPrey } from '../../utils/rangerHuntPrey';
 import { ELDRITCH_TRICKSTER_ARCHETYPES } from '../../utils/rogueEldritchTrickster';
-import { getAvailableDebilitations, getMaxDebilitations, getActiveDebilitations, getMasterStrikeDC } from '../../utils/rogueDebilitations';
+import { getAvailableDebilitations, getMaxDebilitations, getActiveDebilitations, getMasterStrikeDC, toggleDebilitation } from '../../utils/rogueDebilitations';
 
 interface RogueModalProps {
     isOpen: boolean;
@@ -436,10 +436,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                                     checked={checked}
                                                     disabled={!checked && chosenDebilitations.length >= maxDebilitations}
                                                     onChange={() => {
-                                                        const next = checked
-                                                            ? chosenDebilitations.filter(x => x !== d.id)
-                                                            : [...chosenDebilitations, d.id];
-                                                        onCharacterUpdate({ ...character, rogueDebilitations: next });
+                                                        onCharacterUpdate({ ...character, rogueDebilitations: toggleDebilitation(character, d.id) });
                                                     }}
                                                 />{' '}
                                                 {language === 'it' ? d.it : d.en}

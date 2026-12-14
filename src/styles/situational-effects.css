@@ -19,6 +19,12 @@
 .situational-ally { border-left: 3px solid var(--ally-color); padding-left: 8px; }
 .situational-ally > strong { color: var(--ally-color); }
 .situational-ally-offer ul { margin: 2px 0 4px 26px; padding: 0; font-size: 0.85em; opacity: 0.85; }
+/* Testo completo di un'offerta (riga «Dagli alleati» e carta dell'effetto): chiuso di partenza, sommario da 44 px sotto i 768 */
+.ally-description > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ally-color); font-size: 0.85em; list-style: none; }
+.ally-description > summary::-webkit-details-marker { display: none; }
+.ally-description > summary::before { content: '▸'; }
+.ally-description[open] > summary::before { content: '▾'; }
+.ally-description > p { margin: 0 0 6px; font-size: 0.85em; overflow-wrap: anywhere; }
 /* «Le mie offerte» (L6b): stessa sezione blu, controlli di chi concede */
 .situational-my-offer { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .situational-my-offer-text { overflow-wrap: anywhere; }
@@ -48,13 +54,20 @@
    (con riga danno lunga, es. "+2 precision", finivano a destra tagliate). */
 .weapon-stats-section > .optional-ticks { grid-column: 1 / -1; }
 
+/* Campo del livello della creatura (Guarigione Sacra) */
+.holy-healing input { width: 4.5em; }
+
 /* Caselle non schiacciate dal flex; riga toggle con target touch comodo */
 .situational-toggle input[type="checkbox"], .optional-tick input[type="checkbox"] { flex: 0 0 auto; min-width: 16px; min-height: 16px; }
 @media (max-width: 767.98px) {
     .situational-toggle { min-height: 44px; }
     .situational-offer-btn { min-height: 44px; padding: 4px 14px; }
     .situational-offer-field select { min-height: 44px; }
+    .ally-description > summary { min-height: 44px; }
     .optional-tick { min-height: 44px; gap: 8px; }
     .optional-tick input[type="checkbox"] { width: 22px; height: 22px; }
     .situational-toggle input[type="checkbox"] { width: 22px; height: 22px; }
+    /* Guarigione Sacra sulla carta dell'arma: bersagli da 44 px; sotto i 16 px iOS ingrandisce la pagina toccando il campo */
+    .holy-healing .weapon-action-btn, .holy-healing input { min-height: 44px; }
+    .holy-healing input { font-size: 16px; }
 }

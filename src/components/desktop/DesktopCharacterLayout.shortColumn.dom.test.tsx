@@ -54,6 +54,9 @@ beforeEach(() => {
     root = createRoot(container);
 });
 afterEach(async () => {
+    // I pannelli chiesti a richiesta finiscono di caricare prima che il file chiuda: lasciati a metà, con `isolate: false`
+    // il file dopo non li riceve più («Timeout calling fetch»)
+    await act(async () => { await vi.dynamicImportSettled(); });
     await act(async () => { root.unmount(); });
     container.remove();
     localStorage.clear();

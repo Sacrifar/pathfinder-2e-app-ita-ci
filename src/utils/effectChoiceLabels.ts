@@ -2,7 +2,10 @@ import type { EffectChoice, EffectChoiceOption } from '../data/effectLibrary';
 import { formatDistance } from './formatDistance';
 import { localizeTrait, traitNameIt } from './traitLabel';
 import { getContentNameIt } from '../data/translations';
+import { skills } from '../data/skills';
 import type { ContentCategory } from '../data/i18n';
+import { inShownOrder } from './planOptionOrder';
+import { englishOptionText } from './englishOptionText';
 
 type T = (key: string) => string;
 
@@ -66,6 +69,12 @@ function valueText(c: EffectChoice, value: string, t: T, language: string): stri
         const v = t(key);
         if (v !== key) return v;
     }
+    // L'abilità in cui il Mutageno Cognitivo ti addestra (errataSystem): i nomi delle abilità della scheda
+    if (c.flag === 'mutagen-skill') {
+        // `mutagen-lore`: la riga «Conoscenza» che dà il mutageno
+        const skill = skills.find(s => s.id === (value === 'mutagen-lore' ? 'lore' : value));
+        if (skill) return language === 'it' ? skill.nameIt || skill.name : skill.name;
+    }
     // Valore che è un tratto (Giuramento del Difensore, Aura di Fede): etichetta dei tratti; in inglese il nome con l'iniziale maiuscola
     if (c.flag === 'trait' || (language === 'it' && traitNameIt(value))) return localizeTrait(value, language, t, true);
     return value;
@@ -77,6 +86,14 @@ function valueText(c: EffectChoice, value: string, t: T, language: string): stri
  * (Tempest Touch: -10 on a failure and on a critical failure) are one entry, since the pick stores only the value.
  */
 export function effectChoiceOptions(c: EffectChoice, t: T, language: string): Array<{ value: string; label: string }> {
+    const shown = listedEffectChoiceOptions(c, t, language);
+    if (language !== 'it') return shown;
+    const english = new Map(listedEffectChoiceOptions(c, englishOptionText, 'en').map(o => [o.value, o.label]));
+    return inShownOrder(shown, shown.map(o => english.get(o.value) ?? o.value), language);
+}
+
+/** The options in the order of the data */
+function listedEffectChoiceOptions(c: EffectChoice, t: T, language: string): Array<{ value: string; label: string }> {
     // A weapon pick: the options carry the name of the inventory object (weaponChoiceEffects.ts `withWeaponOptions`)
     if (c.weapon) return c.options.map(o => ({ value: o.value, label: o.label ?? o.value }));
     const out: Array<{ value: string; degrees: string[]; text: string }> = [];

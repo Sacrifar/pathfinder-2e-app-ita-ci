@@ -10,6 +10,7 @@
 
 import type { AllyBuffEntry } from '../utils/allyOffers';
 import type { EffectDef } from './effectLibrary';
+import { ALLY_BUFF_DESCRIPTIONS_IT } from './allyBuffDescriptionsIt';
 
 // Condividi Cacciatore (Share Hunter's Edge): Shared Prey (Ranger 14), Warden's Boon (8) e Triple Threat (20) danno a un alleato «i benefici di Hunt Prey e il tuo hunter's edge».
 // Il bersaglio marcato e' un atomo del tiro (`target:mark:share-hunters-edge`): la scheda non ha bersagli, la spunta sul tiro e' la conferma «e' la preda condivisa».
@@ -58,6 +59,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Courageous Anthem (trucchetto di composizione del Bardo): «You and all allies in the area gain a +1 status bonus to attack rolls, damage rolls, and saves against fear effects.»
         key: 'composition:courageous-anthem',
+        traits: ['mental'],
         name: 'Courageous Anthem',
         nameIt: 'Inno Coraggioso',
         category: 'composition',
@@ -70,10 +72,12 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Bless: «You and your allies gain a +1 status bonus to attack rolls while within the emanation.»
         key: 'spell:bless',
+        traits: ['mental'],
         name: 'Bless',
         nameIt: 'Benedire',
         category: 'spell',
         source: { type: 'library', effectId: 'Gqy7K6FnbLtwGpud' },
+        includesSelf: true,
         range: '15-foot emanation',
         rangeIt: 'emanazione di 4,5 m',
         rounds: 10,
@@ -88,6 +92,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-life', featRawId: 'YawVDUc9uzREIAnO' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Righteousness: «You and all allies in your champion's aura gain resistance 5 to unholy spells, unholy Strikes, and other unholy effects.»
@@ -99,6 +104,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-righteousness', featRawId: 'erCOcFZJPT2O3gwC' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Determination: «You and all allies in your champion's aura gain a +1 status bonus to saving throws against mental, morph, and polymorph effects.»
@@ -112,11 +118,13 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-determination', featRawId: 'z7kwVNaCB4oJs3Fe' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Divine Health (Champion 2): l'effetto «Granted by» dice «You gain a +1 status bonus to saves against diseases and poisons»; la regola Aura ha includesSelf falso,
         // quindi vale solo per gli alleati (il campione ha gia' il suo +1 dal privilegio) e non compare mai sulla scheda di chi la emana.
         key: 'aura:champion:divine-health',
+        noteKeys: ['effects.note.divineHealthFlat'],
         name: 'Divine Health',
         nameIt: 'Salute Divina',
         category: 'aura',
@@ -125,6 +133,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'divine-health', featRawId: 'GNMy7NYfF3AQwHpN' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         key: 'aura:champion:oath-of-the-defender',
@@ -143,6 +152,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'oath-of-the-defender', featRawId: 'imBsp1Tg7KMut4Lf' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // B730, Aura di Fede (Champion 12): «Each willing ally in your champion's aura adds the holy trait to their Strikes if you're holy or adds the unholy trait to their Strikes if you're unholy.»
@@ -162,10 +172,12 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedBy: { featSlug: 'aura-of-faith', featRawId: '7sFhBYoz5GSBFNbY' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Aura of Confidence (archetipo Cavaliere Aquila, 12): «You gain a +2 status bonus to saving throws against mental effects.» a te e agli alleati entro 15 ft.
         key: 'aura:eagle-knight:aura-of-confidence',
+        traits: ['mental'],
         name: 'Aura of Confidence',
         nameIt: 'Aura di Fiducia',
         category: 'aura',
@@ -180,6 +192,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Enlightened Presence (Monaco 16): «You and allies within 15 feet of you gain a +2 status bonus to Will saving throws against mental effects.»
         key: 'aura:monk:enlightened-presence',
+        traits: ['mental'],
         name: 'Enlightened Presence',
         nameIt: 'Presenza Illuminata',
         description: 'You and allies within 15 feet of you gain a +2 status bonus to Will saving throws against mental effects.',
@@ -228,10 +241,12 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         range: "champion's aura (15 feet; 30 feet with Expand Aura)",
         rangeIt: "aura del campione (4,5 m; 9 m con Espandere l'Aura)",
         grantedByFeature: { blessing: 'blessed-swiftness' },
+        requiresToggle: 'self:effect:champions-aura',
     },
     {
         // Hopeful Athamaru (retaggio): «a 10-foot aura that grants any ally in it a +1 circumstance bonus to saving throws against fear» (aura solo alleati: per Player Core non sei alleato di te stesso).
         key: 'aura:heritage:hopeful-athamaru',
+        traits: ['mental'],
         name: 'Hopeful Athamaru',
         nameIt: 'Athamaru Speranzoso',
         description: 'Any ally in the 10-foot aura gains a +1 circumstance bonus to saving throws against fear (an emotion and mental effect).',
@@ -309,6 +324,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Difesa a Tappeto (Guardiano 14, impeto): «Raise a Shield. Until the start of your next turn or until you no longer have your shield raised, each ally that ends their turn adjacent to you gains the benefits of your raised shield.»
         key: 'ability:guardian:blanket-defense',
+        noteKeys: ['effects.note.allyShieldBlock'],
         name: 'Blanket Defense',
         nameIt: 'Difesa a Tappeto',
         description: "You gain the circumstance bonus to AC of the guardian's raised shield, if you ended your turn adjacent to the guardian. The guardian can Shield Block a hit against you.",
@@ -339,6 +355,117 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         requiresShield: 'raised',
         rounds: 1,
     },
+    // ── Tattiche del Comandante che cambiano un numero sulla scheda del compagno (le altre danno solo azioni o reazioni: niente offerta).
+    //    Si offrono se la tattica e' preparata e, se il testo la chiede, con l'aura dello stendardo accesa. «Fino alla fine del tuo prossimo turno» = due round:
+    //    l'offerta perde un round a inizio turno, quindi resta per tutto il turno dopo e cade all'inizio di quello seguente (con 1 cadrebbe prima del turno utile).
+    //    `includesSelf` solo dove il segnale va a TUTTI i compagni (il comandante e' uno di loro): spegnere la propria carta ritira l'offerta.
+    {
+        key: 'ability:commander:mountaineering-training',
+        name: 'Mountaineering Training',
+        nameIt: 'Addestramento Alpinistico',
+        description: 'You have a climb Speed of 20 feet until the end of the commander\'s next turn.',
+        category: 'ability',
+        source: { type: 'rules', level: 1, rules: [{ key: 'BaseSpeed', selector: 'climb', value: 20 }] },
+        range: 'all squadmates of the commander',
+        rangeIt: 'tutti i compagni di squadra del comandante',
+        ownedBy: { tactic: 'Mountaineering Training' },
+        includesSelf: true,
+        rounds: 2,
+    },
+    {
+        key: 'ability:commander:naval-training',
+        name: 'Naval Training',
+        nameIt: 'Addestramento Navale',
+        description: 'You have a swim Speed of 20 feet until the end of the commander\'s next turn.',
+        category: 'ability',
+        source: { type: 'rules', level: 1, rules: [{ key: 'BaseSpeed', selector: 'swim', value: 20 }] },
+        range: 'all squadmates of the commander',
+        rangeIt: 'tutti i compagni di squadra del comandante',
+        ownedBy: { tactic: 'Naval Training' },
+        includesSelf: true,
+        rounds: 2,
+    },
+    {
+        // «until the end of your next turn, you and each ally count as Following the Expert for any checks to hide or sneak and can ignore the noisy trait»: facoltativo sul tiro (solo
+        // Nascondersi e Muoversi Furtivamente). Il testo non dice chi è l'esperto: il grado lo sceglie chi offre. Come l'effetto Seguire l'Esperto: +2/+3/+4, +1 con Keen Follower
+        // a esperto e maestro, e il proprio livello per chi non è addestrato. La scelta ha un rollOption suo: quello di Seguire l'Esperto si sovrascriverebbe.
+        key: 'ability:commander:shadows-in-the-moonlight',
+        name: 'Shadows in the Moonlight',
+        nameIt: 'Ombre al Chiaro di Luna',
+        description: 'You are Following the Expert for checks to Hide and Sneak until the end of the commander\'s next turn: add the bonus on the roll (if you are untrained in Stealth, also add your level) and ignore the noisy trait of your armor.',
+        category: 'ability',
+        source: {
+            type: 'rules', level: 1,
+            rules: [
+                ...([['expert', 2], ['master', 3], ['legendary', 4]] as const).flatMap(([rank, bonus]) => {
+                    const rule = (value: number, ...keen: unknown[]) => ({
+                        key: 'FlatModifier', selector: 'stealth', type: 'circumstance', value,
+                        predicate: [`shadows-in-the-moonlight:proficiency:rank:fte-${rank}`, { or: ['action:hide', 'action:sneak'] }, ...keen],
+                    });
+                    return rank === 'legendary' ? [rule(bonus)] : [rule(bonus, { not: 'feat:keen-follower' }), rule(bonus + 1, 'feat:keen-follower')];
+                }),
+                { key: 'FlatModifier', selector: 'stealth', type: 'proficiency', value: '@actor.level', predicate: [{ not: 'skill:stealth:rank:1' }, { or: ['action:hide', 'action:sneak'] }] },
+            ],
+        },
+        noteKeys: ['effects.note.shadowsInTheMoonlight'],
+        choices: [{ flag: 'followTheExpertProficiency', rollOption: 'shadows-in-the-moonlight:proficiency:rank', options: [{ value: 'fte-expert' }, { value: 'fte-master' }, { value: 'fte-legendary' }] }],
+        range: 'all squadmates in the banner aura',
+        rangeIt: 'tutti i compagni nell\'aura dello stendardo',
+        ownedBy: { tactic: 'Shadows in the Moonlight' },
+        includesSelf: true,
+        rounds: 2,
+    },
+    {
+        // «While Delaying or Readying, they gain a +1 circumstance bonus to AC and saving throws until the end of your next turn»
+        key: 'ability:commander:wait-for-it',
+        name: 'Wait For It...',
+        nameIt: 'Aspetta...',
+        description: 'While you are Delaying or have an action Readied, you gain a +1 circumstance bonus to AC and saving throws. Remove this effect when you stop Delaying or use the Readied action.',
+        category: 'ability',
+        source: { type: 'rules', level: 1, rules: [{ key: 'FlatModifier', selector: ['ac', 'fortitude', 'reflex', 'will'], type: 'circumstance', value: 1 }] },
+        range: 'up to two squadmates in the banner aura who are Delaying or Readying',
+        rangeIt: 'fino a due compagni nell\'aura dello stendardo che stanno Ritardando o hanno Preparato un\'azione',
+        ownedBy: { tactic: 'Wait For It...' },
+        rounds: 2,
+    },
+    {
+        // «a circumstance bonus to their check equal to the number of squadmates that used their reaction to assist (maximum +4)»
+        key: 'ability:commander:the-bigger-they-are',
+        name: 'The Bigger They Are',
+        nameIt: 'Più Grandi Sono',
+        description: 'A circumstance bonus to your check to Reposition, Shove or Trip, equal to the number of squadmates assisting (maximum +4).',
+        category: 'ability',
+        source: {
+            type: 'rules',
+            level: 1,
+            rules: [1, 2, 3, 4].map(n => ({
+                key: 'FlatModifier', selector: 'athletics', type: 'circumstance', value: n,
+                predicate: [`assisting:${n}`, { or: ['action:reposition', 'action:shove', 'action:trip'] }],
+            })),
+        },
+        choices: [{ flag: 'assisting', rollOption: 'assisting', options: [{ value: '1' }, { value: '2' }, { value: '3' }, { value: '4' }] }],
+        range: 'one squadmate in the banner aura',
+        rangeIt: 'un compagno nell\'aura dello stendardo',
+        ownedBy: { tactic: 'The Bigger They Are' },
+        rounds: 1,
+    },
+    {
+        // «a bonus to precision damage equal to half your level on their next successful Strike before the end of your next turn»: facoltativo sul tiro (solo contro la creatura appena scoperta)
+        key: 'ability:commander:seek-and-destroy',
+        name: 'Seek and Destroy',
+        nameIt: 'Cercare e Distruggere',
+        description: 'Precision damage equal to half the commander\'s level on your next successful Strike against a creature newly observed with Seek and Destroy.',
+        category: 'ability',
+        source: { type: 'rules', level: 1, rules: [{ key: 'FlatModifier', selector: 'damage', type: 'untyped', damageCategory: 'precision', value: 'floor(@item.level/2)', predicate: ['seek-and-destroy-target'] }] },
+        rankFrom: 'level',
+        rankIsLevel: true,
+        minRank: 1,
+        maxRank: 20,
+        range: 'up to two squadmates in the banner aura',
+        rangeIt: 'fino a due compagni nell\'aura dello stendardo',
+        ownedBy: { tactic: 'Seek and Destroy' },
+        rounds: 2,
+    },
     {
         // Recupero Schermato (Comandante 4): «When you use Battle Medicine on an ally while wielding a shield, they gain a +1 circumstance bonus to AC and Reflex saves that lasts until the start of your next turn or until they are no longer adjacent to you.»
         // Basta lo scudo in mano (rotto non vale) quando si usa Medicina da Battaglia; dopo, riporlo o romperlo non toglie nulla (`shieldOnlyToOffer`).
@@ -359,6 +486,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Scudi dello Spirito (focalizzazione del Campione): «While one of your allies is in your champion's aura, the shields grant them a +1 status bonus to AC, and each time an enemy makes an attack against the ally, the enemy takes 1d4 spirit damage.»
         // Il danno e' contro il nemico: riga di promemoria sulla carta, nessuna regola.
         key: 'spell:shields-of-the-spirit',
+        areaAllies: true,
         name: 'Shields of the Spirit',
         nameIt: 'Scudi dello Spirito',
         description: "You gain a +1 status bonus to AC while in the champion's aura. Each time an enemy attacks you, it takes spirit damage.",
@@ -388,6 +516,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Sicurezza Superiore (Campione 8): «While the companion shield is in effect, if your shield is raised, the ally with the companion shield gets the same bonus to AC your shield grants, and you can trigger Shield Block if that ally would meet the trigger.»
         key: 'ability:champion:greater-security',
+        noteKeys: ['effects.note.allyShieldBlock'],
         name: 'Greater Security',
         nameIt: 'Sicurezza Superiore',
         description: "While the champion's shield is raised, you get the same bonus to AC it grants, and the champion can Shield Block for you.",
@@ -408,6 +537,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Beneficio Paragone (Scudo), Taumaturgo 17: «When you have your shield implement raised, the circumstance bonuses from your shield (both to AC and to saves against spells and other magic effects) also apply to all your allies within 15 feet.»
         // Ai tiri salvezza il bonus e' di stato, come il beneficio da adepto del Taumaturgo stesso e l'effetto Foundry; contro la magia: spunta sul tiro.
         key: 'aura:thaumaturge:shield-paragon',
+        noteKeys: ['effects.note.allyShieldBlock'],
         name: 'Paragon Benefit (Shield)',
         nameIt: 'Beneficio Paragone (Scudo)',
         description: "You gain the thaumaturge's shield bonus to AC and, against spells and other magic effects, to saving throws. The thaumaturge can Shield Block for you.",
@@ -443,6 +573,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Standard of the Primeval Howl (oggetto 10): «Creatures in a 20-foot emanation gain a +1 item bonus to initiative checks.» Chi lo regge non la riceve (includesSelf falso).
         key: 'aura:item:standard-of-the-primeval-howl',
+        traits: ['mental'],
         name: 'Standard of the Primeval Howl',
         nameIt: "Stendardo dell'Ululato Primevo",
         description: 'Creatures in a 20-foot emanation gain a +1 item bonus to initiative checks.',
@@ -494,6 +625,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Hexwise Banner (10): «You and allies within the banner's aura gain resistance 5 to damage from spells» (la Maggiore, 20, 10): voce per grado, ognuna con l'oggetto suo.
         key: 'aura:item:hexwise-banner',
+        noteKeys: ['effects.note.hexwiseFirstInstance'],
         name: 'Hexwise Banner',
         nameIt: 'Stendardo delle Fatture',
         description: "You and allies within the banner's aura gain resistance 5 to damage from spells; for spells that apply multiple instances of damage this applies only to the first instance.",
@@ -505,6 +637,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     },
     {
         key: 'aura:item:hexwise-banner-major',
+        noteKeys: ['effects.note.hexwiseFirstInstance'],
         name: 'Hexwise Banner (Major)',
         nameIt: 'Stendardo delle Fatture (Maggiore)',
         description: "You and allies within the banner's aura gain resistance 10 to damage from spells; for spells that apply multiple instances of damage this applies only to the first instance.",
@@ -568,6 +701,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // e in tuo possesso (o piantato: l'origine passa allo stendardo, vale lo stesso). Si offre con la spunta `commanders-banner` accesa («sospendi/riprendi» del testo, o stendardo tolto dal nemico).
         // Con Glorious Banner (20) la voce cede il posto a quella del talento.
         key: 'aura:commander:commanders-banner',
+        traits: ['mental'],
         name: "Commander's Banner",
         nameIt: 'Stendardo del Comandante',
         description: "A +1 status bonus to Will saves and DCs against fear effects, while your banner is visible and in the commander's possession (or planted).",
@@ -582,6 +716,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Glorious Banner (20): «+2 status bonus to Will saves and DCs against fear effects [...] you and affected allies gain a +1 status bonus to AC, Fortitude saves, and Reflex saves» (emanazione di 60 ft, 80 ft piantato).
         key: 'aura:commander:glorious-banner',
+        traits: ['mental'],
         name: 'Glorious Banner',
         nameIt: 'Stendardo Glorioso',
         description: "A +2 status bonus to Will saves and DCs against fear effects, and a +1 status bonus to AC, Fortitude saves and Reflex saves.",
@@ -599,6 +734,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Marshal Dedication: «you're surrounded by a marshal's aura in a 15-foot emanation. [...] grants you and allies within the aura a +1 status bonus to saving throws against fear.»
         key: 'aura:marshal:marshals-aura',
+        traits: ['mental'],
         name: "Marshal's Aura",
         nameIt: 'Aura del Maresciallo',
         category: 'aura',
@@ -612,10 +748,12 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Non e' un'aura derivata dal possesso: serve lo stendardo issato dalla cavalcatura (e un giuramento), e se lo stendardo
         // e' perso gli alleati diventano spaventati 1. Si offre solo con un gesto esplicito («Offri agli alleati», lotto L6).
         key: 'ability:cavalier:cavaliers-banner',
+        traits: ['mental'],
         name: "Cavalier's Banner",
         nameIt: 'Stendardo del Cavaliere',
         category: 'ability',
         source: { type: 'library', effectId: 'xDT10fUWp8UStSZR' },
+        includesSelf: true,
         range: 'within 30 feet',
         rangeIt: 'entro 9 m',
     },
@@ -625,6 +763,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Call to Arms (focus dell'Oracolo, pre-remaster): «Each ally in the area gains a +2 status bonus to their initiative roll and gains temporary Hit Points equal to the spell's rank; these temporary Hit Points last for the spell's duration. Heightened (6th) The bonus increases to +3. Heightened (9th) The bonus increases to +4.»
         // I PF temporanei = grado vengono impostati una volta all'accettazione (activateEffect), il bonus all'iniziativa segue il grado.
         key: 'spell:call-to-arms',
+        areaAllies: true,
+        traits: ['mental'],
         name: 'Call to Arms',
         nameIt: 'Chiamata alle Armi',
         category: 'spell',
@@ -659,6 +799,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         nameIt: 'Benedizione della Sfida',
         category: 'spell',
         source: { type: 'library', effectId: 'FD9Ce5pqcZYstcMI' },
+        includesSelf: true,
         range: 'within 30 feet (3 actions: you and all willing allies)',
         rangeIt: 'entro 9 m (3 azioni: te e tutti gli alleati consenzienti)',
         rounds: 1,
@@ -668,6 +809,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Zealous Conviction: «The targets each gain 12 temporary Hit Points and a +2 status bonus to Will saves against mental effects [...] Heightened (9th) The temporary Hit Points increase to 18, and the status bonus to Will saves increases to +3.»
         // Il +2/+3 ai TS su Volonta' contro gli effetti mentali e' un modificatore opzionale sul tiro; i PF temporanei si impostano all'accettazione.
         key: 'spell:zealous-conviction',
+        traits: ['mental'],
         name: 'Zealous Conviction',
         nameIt: 'Convinzione Zelante',
         category: 'spell',
@@ -712,6 +854,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Rallying Anthem (trucchetto di composizione del Bardo, focus): «You and all allies in the area gain a +1 status bonus to AC and saving throws, as well as resistance equal to half the spell's rank to physical damage.»
         // Trucchetto: si potenzia da solo al grado ceil(livello/2); il talento si prende al 4° livello, quindi il grado parte da 2. Resistenza = meta' del grado (arrotondata per difetto, come l'effetto Foundry).
         key: 'composition:rallying-anthem',
+        traits: ['mental'],
         ownedBy: { spell: 'Rallying Anthem' },
         name: 'Rallying Anthem',
         nameIt: 'Inno di Raccolta',
@@ -735,6 +878,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Song of Strength (trucchetto di composizione del Bardo): «You and your allies gain a +1 status bonus to Athletics checks and to their DCs against Athletics skill actions such as Disarm, Reposition, Shove, and Trip.»
         key: 'composition:song-of-strength',
+        traits: ['mental'],
         ownedBy: { spell: 'Song of Strength' },
         name: 'Song of Strength',
         nameIt: 'Canto della Forza',
@@ -757,6 +901,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Triple Time (trucchetto di composizione del Bardo): «You and all allies in the area gain a +10-foot status bonus to all Speeds for 1 round.»
         key: 'composition:triple-time',
+        traits: ['mental'],
         ownedBy: { spell: 'Triple Time' },
         name: 'Triple Time',
         nameIt: 'Tempo Triplo',
@@ -772,6 +917,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Valiant Anthem (incantesimo di focalizzazione, tratti auditory/emotion/mental, SENZA il tratto composition): «Your allies in the area gain a +10-foot status bonus to all Speeds and a +1 status bonus to attack rolls.»
         // Non e' una composizione: non ne condivide il limite di una sola attiva.
         key: 'spell:valiant-anthem',
+        areaAllies: true,
+        traits: ['mental'],
         ownedBy: { spell: 'Valiant Anthem' },
         name: 'Valiant Anthem',
         nameIt: 'Inno Valoroso',
@@ -793,6 +940,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Benediction: «You and your allies gain a +1 status bonus to AC while within the emanation. Once per round on subsequent turns, you can Sustain the spell to increase the emanation's radius by 10 feet.»
         // Il raggio (15 ft, +10 ft per ogni Sostenere) e' solo testo; durata 1 minuto = 10 round.
         key: 'spell:benediction',
+        traits: ['mental'],
+        includesSelf: true,
         ownedBy: { spell: 'Benediction' },
         name: 'Benediction',
         nameIt: 'Benedizione',
@@ -832,6 +981,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Dal Lotto 3 degli impulsi e' una voce di libreria (stessa chiave: viaggia in rete): il +1 di circostanza alla CA e' l'effetto «Shattershields»; la Durezza delle lastre
         // (si consumano) non e' un modificatore di scheda. Postura: nessuna durata. Il possesso lo decide la fonte dell'effetto (il talento), come per ogni voce di libreria.
         key: 'ability:kineticist:shattershields',
+        areaAllies: true,
         name: 'Shattershields',
         nameIt: 'Scudi Frantumati',
         category: 'ability',
@@ -859,6 +1009,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Water Gate, Aura Junction: «creatures in the aura gain fire resistance equal to half your level» (i fuochi non magici spenti non sono un modificatore).
         // Il livello del cineticista supera il tetto dei gradi (10): il grado pubblicato e' meta' del livello, quindi `@item.level` e' gia' la resistenza.
         key: 'aura:kineticist:water-aura-junction',
+        noteKeys: ['effects.note.waterJunctionFires'],
         name: 'Aura Junction (Water)',
         nameIt: "Giunzione dell'acqua (aura)",
         description: "Creatures in the kinetic aura gain fire resistance equal to half the kineticist's level (the rank of this effect is that value). Non-magical fires in the aura are extinguished.",
@@ -890,7 +1041,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Ectoplasmic Aura (Necromante, 18° livello): «For the next 10 minutes, you and all allies in a 30-foot emanation from you gain a +1 circumstance bonus to AC [...]» (il tiro salvezza su Tempra dei nemici non riguarda gli alleati).
         key: 'ability:necromancer:ectoplasmic-aura',
-        ownedBy: { featSlug: 'ectoplasmic-aura', featRawId: 'uBBQtYDIsVxnUJsZ' },
+        includesSelf: true,
+        ownedBy:{ featSlug: 'ectoplasmic-aura', featRawId: 'uBBQtYDIsVxnUJsZ' },
         name: 'Ectoplasmic Aura',
         nameIt: 'Aura Ectoplasmatica',
         description: 'For the next 10 minutes, you and all allies in a 30-foot emanation from you gain a +1 circumstance bonus to AC.',
@@ -976,6 +1128,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Kindle Inner Flames (postura): «You shed faint, glowing embers, as do your allies while they're in your kinetic aura. Anyone shedding these embers gains a +1 status bonus to Reflex saves and Acrobatics checks [...] Level (12th) The status bonus [...] is +2»
         // Il Passo gratuito e il danno da fuoco extra dei Colpi restano testo.
         key: 'ability:kineticist:kindle-inner-flames',
+        areaAllies: true,
         name: 'Kindle Inner Flames',
         nameIt: 'Accendere le Fiamme Interiori',
         category: 'ability',
@@ -990,6 +1143,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Ghosts in the Storm (postura): «Fast-moving gray clouds surround you, as well as your allies while they're in your kinetic aura. Anyone surrounded by these clouds gains a +2 status bonus to Reflex saves and Acrobatics checks.»
         // Occultato e runa del fulmine al movimento restano testo.
         key: 'ability:kineticist:ghosts-in-the-storm',
+        areaAllies: true,
         name: 'Ghosts in the Storm',
         nameIt: 'Spettri nella Tempesta',
         category: 'ability',
@@ -1000,6 +1154,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     {
         // Sea Glass Guardians (postura): «They attempt to intercept all dangers, granting you and your allies within your kinetic aura a +1 status bonus to AC and saving throws.» (la cura sul colpo critico e' testo)
         key: 'ability:kineticist:sea-glass-guardians',
+        areaAllies: true,
         name: 'Sea Glass Guardians',
         nameIt: 'Guardiani del Vetro Marino',
         category: 'ability',
@@ -1011,6 +1166,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Orchard's Endurance (postura): «You and your allies in your kinetic aura gain resistance 5 to bludgeoning and piercing damage. [...] Level (+4) The resistance increases by 2.»
         // Il tiro doppio sulle prove semplici per il danno persistente (RollTwice) non e' applicato dalla scheda (KNOWN_GAPS dell'audit di fedelta').
         key: 'ability:kineticist:orchards-endurance',
+        areaAllies: true,
         name: "Orchard's Endurance",
         nameIt: 'Resistenza del Frutteto',
         category: 'ability',
@@ -1025,6 +1181,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Thermal Nimbus (postura): «Choose cold or fire. You and allies in your kinetic aura gain resistance equal to your level to damage of that type.»
         // Il tipo (freddo/fuoco) lo sceglie chi concede e viaggia nell'offerta; il danno agli altri che iniziano il turno nell'aura non e' un modificatore.
         key: 'ability:kineticist:thermal-nimbus',
+        areaAllies: true,
         name: 'Thermal Nimbus',
         nameIt: 'Nimbo Termico',
         category: 'ability',
@@ -1138,6 +1295,7 @@ export function buildAllyRulesEffectDef(entry: AllyBuffEntry): EffectDef | undef
         level: entry.source.level ?? 1,
         rules,
         description: entry.description ?? '',
+        ...(ALLY_BUFF_DESCRIPTIONS_IT[entry.key] ? { descriptionIt: ALLY_BUFF_DESCRIPTIONS_IT[entry.key] } : {}),
         choices: entry.choices ? entry.choices.map(c => ({ ...c, options: c.options.map(o => ({ ...o })) })) : [],
         rankable: entry.maxRank !== undefined && JSON.stringify(rules).includes('@item.level'),
         // Solo le voci con `extraRuleKeys` (Condividi Cacciatore): il numero e' il livello del concedente (fino a 20), non un grado; le altre voci `rules` restano come prima
@@ -1148,6 +1306,12 @@ export function buildAllyRulesEffectDef(entry: AllyBuffEntry): EffectDef | undef
         sources: [],
     };
 }
+
+/**
+ * Il nome italiano dell'effetto di una voce `rules`, dal nome inglese (la fonte delle sue regole sulla scheda). Un talento o un'azione
+ * con lo stesso nome inglese possono chiamarsi diversamente: The Bigger They Are e' la tattica «Più Grandi Sono» e il talento «Più Sono Grandi».
+ */
+export const allyRulesEffectNameIt = (name: string): string | undefined => ALLY_BUFF_CATALOG.find(e => e.source.type === 'rules' && e.name === name)?.nameIt;
 
 const rulesEffectDefs = new Map<string, EffectDef | undefined>();
 

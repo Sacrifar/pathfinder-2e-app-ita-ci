@@ -17,6 +17,8 @@ export interface RogueDebilitation {
     it: string;
     /** slug e _id Foundry del talento che la sblocca; assente = sempre disponibile */
     feat?: { slug: string; rawId: string };
+    /** un secondo talento che da' la stessa debilitazione */
+    orFeat?: { slug: string; rawId: string };
     minLevel?: number;
     /** dadi di precisione/danno aggiunti al tiro (solo se presenti) */
     dice?: string;
@@ -35,7 +37,7 @@ export const ROGUE_DEBILITATIONS: RogueDebilitation[] = [
     { id: 'frightened', en: 'Frightened 1', it: 'Spaventato 1', feat: { slug: 'heartless-debilitations', rawId: '30iI5riJ2E2UHyhL' } },
     { id: 'weakness-heartless', en: 'Weakness 5 to bleed and poison', it: 'Debolezza 5 a sanguinamento e veleno', feat: { slug: 'heartless-debilitations', rawId: '30iI5riJ2E2UHyhL' } },
     { id: 'prevent-reactions', en: "Can't use reactions", it: 'Non può usare reazioni', feat: { slug: 'tactical-debilitations', rawId: 'Xdmz09kzLjIxWz9C' } },
-    { id: 'prevent-flanking', en: "Can't flank or contribute to flanking", it: 'Non può fiancheggiare né contribuire al fiancheggiamento', feat: { slug: 'tactical-debilitations', rawId: 'Xdmz09kzLjIxWz9C' } },
+    { id: 'prevent-flanking', en: "Can't flank or contribute to flanking", it: 'Non può fiancheggiare né contribuire al fiancheggiamento', feat: { slug: 'tactical-debilitations', rawId: 'Xdmz09kzLjIxWz9C' }, orFeat: { slug: 'methodical-debilitations', rawId: 'CkK7WwaWnrLXK9sW' } },
     { id: 'reduce-cover', en: 'No AC bonus from Raise a Shield or lesser/standard cover', it: 'Niente bonus CA da Alzare lo Scudo o copertura lieve/standard', feat: { slug: 'methodical-debilitations', rawId: 'CkK7WwaWnrLXK9sW' } },
     { id: 'clumsy', en: 'Clumsy 1', it: 'Maldestro 1', feat: { slug: 'vicious-debilitations', rawId: 'zt5CWn3UrPViwaB3' } },
     { id: 'weakness-vicious', en: 'Weakness 5 to bludgeoning, piercing or slashing (your choice)', it: 'Debolezza 5 a contundente, perforante o tagliente (a scelta)', feat: { slug: 'vicious-debilitations', rawId: 'zt5CWn3UrPViwaB3' } },
@@ -62,14 +64,45 @@ export function getMaxDebilitations(character: Character): number {
 
 export function getAvailableDebilitations(character: Character): RogueDebilitation[] {
     if (!hasDebilitatingStrike(character)) return [];
-    return ROGUE_DEBILITATIONS.filter(d => (!d.feat || hasFeat(character, d.feat)) && (d.minLevel ?? 0) <= character.level);
+    return ROGUE_DEBILITATIONS.filter(d => (!d.feat || hasFeat(character, d.feat) || (!!d.orFeat && hasFeat(character, d.orFeat)))
+        && (d.minLevel ?? 0) <= character.level);
 }
+
+/**
+ * In `character.rogueDebilitations` l'ordine conta: valgono le prime disponibili fino al massimo del livello, le altre restano salvate. La stringa
+ * vuota e' un posto che il giocatore ha liberato: lo tiene occupato, cosi' la scelta salvata per un livello piu' alto non scivola li'.
+ */
+const EMPTY_PLACE = '';
+
+/** I posti che valgono a questo livello: id disponibili o posti vuoti */
+const placesAtLevel = (character: Character, saved: string[]): string[] => {
+    const available = getAvailableDebilitations(character);
+    return saved.filter(id => id === EMPTY_PLACE || available.some(d => d.id === id)).slice(0, getMaxDebilitations(character));
+};
 
 /** Debilitazioni scelte e ancora valide (talento posseduto, limite rispettato). */
 export function getActiveDebilitations(character: Character): RogueDebilitation[] {
     const available = getAvailableDebilitations(character);
-    const chosen = character.rogueDebilitations ?? [];
-    return chosen.map(id => available.find(d => d.id === id)).filter((d): d is RogueDebilitation => !!d).slice(0, getMaxDebilitations(character));
+    return placesAtLevel(character, character.rogueDebilitations ?? [])
+        .map(id => available.find(d => d.id === id)).filter((d): d is RogueDebilitation => !!d);
+}
+
+/**
+ * L'elenco da salvare dopo un clic sulla spunta. Si parte da tutto il salvato e cambia solo la voce cliccata: le scelte che a questo livello non
+ * valgono restano (builder: abbassare il livello non cancella niente).
+ */
+export function toggleDebilitation(character: Character, id: string): string[] {
+    const saved = character.rogueDebilitations ?? [];
+    let next: string[];
+    if (getActiveDebilitations(character).some(d => d.id === id)) {
+        next = saved.map(x => (x === id ? EMPTY_PLACE : x));
+    } else {
+        next = saved.filter(x => x !== id);
+        if (placesAtLevel(character, next).includes(EMPTY_PLACE)) next[next.indexOf(EMPTY_PLACE)] = id;
+        else next.push(id);
+    }
+    while (next.length > 0 && next[next.length - 1] === EMPTY_PLACE) next.pop();
+    return next;
 }
 
 /** CD di classe del Ladro (Des), per il promemoria di Critical Debilitation / Master Strike. */

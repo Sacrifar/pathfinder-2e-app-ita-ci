@@ -9,6 +9,7 @@ import { getFeats } from '../../data/pf2e-loader';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { hasInspiredStratagem, hasPoisonSupply } from '../../utils/rogueDailyResources';
+import { hasDedicationTactics } from '../../utils/commanderTactics';
 import { getActiveSecondaryClassId, secondaryClassModalView } from '../../utils/secondaryClassView';
 import { applySecondaryClassModalChange } from '../../utils/secondaryClassModalChange';
 import * as Lazy from './lazyComponents';
@@ -64,6 +65,8 @@ const ARCHETYPE_MODALS: Array<Entry & { dedication: string }> = [
     { key: 'dragon-disciple', dedication: 'Dragon Disciple Dedication', label: 'Dragon Disciple', labelIt: 'Discepolo del Drago', Component: Lazy.DragonDiscipleModal },
     { key: 'beast-lord', dedication: 'Beast Lord Dedication', label: 'Beast Lord', labelIt: 'Signore delle Bestie', Component: Lazy.BeastLordModal },
     { key: 'ghost', dedication: 'Ghost Dedication', label: 'Ghost', labelIt: 'Fantasma', Component: Lazy.GhostModal },
+    // The Commander's own modal, in its archetype form (tactics and banner of the Dedication)
+    { key: 'commander-arch', dedication: 'Commander Dedication', label: 'Commander Archetype', labelIt: 'Archetipo Comandante', Component: Lazy.CommanderModal },
 ];
 
 /** Modals available for a character: class modal(s) plus archetype modals whose dedication is taken. */
@@ -84,6 +87,8 @@ export function getAvailableClassModals(character: Character): Entry[] {
     if (owned.size > 0) {
         const all = getFeats();
         for (const a of ARCHETYPE_MODALS) {
+            // A Commander (first or second class) has the class modal
+            if (a.key === 'commander-arch' && !hasDedicationTactics(character)) continue;
             const feat = all.find(f => f.name === a.dedication);
             if (feat && (owned.has(feat.id) || (feat.rawId && owned.has(feat.rawId)))) result.push(a);
         }

@@ -51,6 +51,7 @@ import { setCompanionSupport } from '../companionSupportState';
 import { getWeaponOptionalModifiers } from '../weaponOptionalModifiers';
 import { getPetAreaDamage } from '../petAreaDamage';
 import { classCompanionPets } from '../classCompanionPets';
+import { getTactics } from '../../data/tactics';
 
 const tIt = (k: string) => (itDict as Record<string, string>)[k] ?? k;
 const labels = (language: 'en' | 'it'): PlanChoiceLabels => ({
@@ -159,16 +160,17 @@ export const QA_SPECS_O3S2: QaSpec[] = [
         // 3D5: Campione con talento d'aura (Aura of Determination) e Dedizione del Comandante: le righe delle aure partono accese
         file: 'O3S2-campione-aure-L14', no: 453, name: 'QA3 Campione Aure L14', cls: 'Champion', level: 14, specialization: 'peEXunfbSD8WcMFk', freeArchetype: true,
         feats: [{ feat: 'Aura of Determination', level: 14 }, { feat: 'Commander Dedication', slot: 'archetype', level: 2 }],
-        note: '3D5: Campione 14° con Aura of Determination e Commander Dedication (Archetipo Gratuito acceso): aura del Campione accesa nel pannello situazionale, stendardo del Comandante acceso ma senza riga',
+        note: '3D5: Campione 14° con Aura of Determination e Commander Dedication (Archetipo Gratuito acceso): aura del Campione accesa nel pannello situazionale, stendardo del Comandante (Dedizione) acceso; la sua riga compare con una tattica nel folio che chiede l\'aura',
         effective: ['Aura of Determination', 'Commander Dedication'],
         check: c => {
             // l'aura del Campione ha la sua riga, accesa di partenza; «Allievo del Canone» (student-of-the-canon) è una riga che c'è sempre, spenta
             const groups = collectSituationalEffects(c).groups.map(g => [g.toggle, g.on]);
             expect(groups).toEqual([['self:effect:champions-aura', true], ['student-of-the-canon', false]]);
             expect(situationalRowName('self:effect:champions-aura', 'it', tIt)).toBe('Aura del campione');
-            // lo stendardo della Dedizione parte acceso ma non ha riga (non cambia numeri): senza la classe Comandante il pannello non lo mostra
+            // lo stendardo della Dedizione parte acceso; la sua riga (che ferma le tattiche con l'aura) c'è solo con una di quelle nel folio
             expect(isToggleOn(c, 'commanders-banner')).toBe(true);
-            expect(row(c, 'commanders-banner')).toBeUndefined();
+            const strikeHard = getTactics().find(t => t.name === 'Strike Hard!')!.id;
+            expect(row({ ...c, tactics: { known: [strikeHard], prepared: [] } }, 'commanders-banner')?.on).toBe(true);
             // spenta dalla riga: `off:` salvato e l'aura (con l'opzione dei dati) si spegne; riaccesa torna
             const off = recalculateCharacter(setSituationToggle(c, 'self:effect:champions-aura', false));
             expect(off.activeToggles).toContain('off:self:effect:champions-aura');

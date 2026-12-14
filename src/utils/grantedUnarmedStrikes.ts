@@ -11,7 +11,9 @@
 
 import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
-import { getAncestries, getFeatById } from '../data/pf2e-loader';
+import { getFeatById } from '../data/pf2e-loader';
+import { isHeritageKeyed, luminousSpark } from './featChoiceParsing';
+import { isSpriteCharacter } from './originGrants';
 import { hasThrowingShieldFitted } from './throwingShield';
 import { getUnarmedStrikes as getWerecreatureUnarmedStrikes } from './werecreatureArchetype';
 import { getActiveFeats } from './featSlotUsage';
@@ -373,7 +375,7 @@ function applyDeadlyHair(character: Character, strikes: LoadedWeapon[]): LoadedW
  * and counts again if the heritage comes back. When several options hold (Foxfire: electricity or fire) the player's pick is the only one read, as long as
  * it is one of them: a saved pick whose own predicate fails (Foxfire «cold» on Earthly Wilds) is discarded before the valid options are counted.
  */
-function withHeritageDefault(selections: Record<string, unknown>, rule: Record<string, unknown>, featId: string, facts: ReturnType<typeof buildSheetFacts>): Record<string, unknown> {
+function withHeritageDefault(selections: Record<string, unknown>, rule: Record<string, unknown>, featId: string, facts: ReturnType<typeof buildSheetFacts>, sprite: () => boolean): Record<string, unknown> {
     const damage = (rule.damage as { base?: { damageType?: unknown } } | undefined)?.base?.damageType;
     // `rulesSelections.spriteSpark.damageType` (an object pick) or `rulesSelections.damage` (a plain value: Foxfire)
     const flag = typeof damage === 'string' ? /rulesSelections\.(\w+)/.exec(damage)?.[1] : undefined;
@@ -384,9 +386,14 @@ function withHeritageDefault(selections: Record<string, unknown>, rule: Record<s
     const holding = choices.filter(c => c.value !== undefined && (c.predicate === undefined || evaluateSheetPredicate(c.predicate as never, facts) === 'pass'));
     const picked = selections[flag];
     const made = typeof picked === 'string' ? picked !== '' : typeof picked === 'object' && picked !== null && 'damageType' in picked;
-    // A saved pick whose option no longer holds (Foxfire «cold» on Earthly Wilds Kitsune, a Draxie pick on a heritage outside the list) is discarded BEFORE counting
+    // A saved pick whose option no longer holds (Foxfire «cold» on Earthly Wilds Kitsune, a Draxie pick on a Firefly Sprite) is discarded BEFORE counting
     // the valid options, so it is never read; the saved character is left untouched
     const pickHolds = made && holding.some(c => JSON.stringify(c.value) === JSON.stringify(picked));
+    // A heritage none of the options names (Sprite's Spark with a versatile heritage, or none): any spark can be picked, luminous by default
+    if (holding.length === 0 && isHeritageKeyed(choices) && sprite()) {
+        const known = made && choices.some(c => JSON.stringify(c.value) === JSON.stringify(picked));
+        return known ? selections : { ...selections, [flag]: luminousSpark(choices)?.value };
+    }
     if (made && !pickHolds) {
         const { [flag]: _stale, ...rest } = selections;
         if (holding.length !== 1) return rest;
@@ -396,18 +403,6 @@ function withHeritageDefault(selections: Record<string, unknown>, rule: Record<s
     // A pick that still holds for this heritage stays (it is the one default); one that no longer holds (Draxie, then Firefly) is kept saved but not read
     if (made && JSON.stringify(picked) === JSON.stringify(holding[0].value)) return selections;
     return { ...selections, [flag]: holding[0].value };
-}
-
-/**
- * A sheet of the feat's own ancestry whose heritage fits none of the options of the box (a Sprite with a versatile heritage and Sprite's
- * Spark): there is nothing to pick, so the Strike does not wait for the box and stays as it is. The books name sprite heritages only.
- */
-function boxOffersNothing(character: Character, featId: string, facts: ReturnType<typeof buildSheetFacts>): boolean {
-    const feat = getFeatById(featId);
-    const ancestry = getAncestries().find(a => a.id === character.ancestryId)?.name.toLowerCase();
-    if (!feat || !ancestry || !feat.traits.includes(ancestry)) return false;
-    return ((feat.rules ?? []) as Array<{ key?: string; choices?: unknown }>).some(r => r.key === 'ChoiceSet' && Array.isArray(r.choices)
-        && (r.choices as Array<{ predicate?: unknown }>).every(c => c.predicate !== undefined && evaluateSheetPredicate(c.predicate as never, facts) !== 'pass'));
 }
 
 /**
@@ -503,10 +498,9 @@ export function getRuleGrantedStrikes(character: Character): LoadedWeapon[] {
         if (rule.predicate !== undefined && evaluateSheetPredicate(rule.predicate, factsForRule(facts, ar)) !== 'pass') continue;
         // The Throwing Shield is a strap-on adjustment (worn): its thrown Strike is the shield, so it exists only with a shield in hand that is not a tower shield
         if (source.kind === 'item' && source.slug === THROWING_SHIELD_SLUG && !hasThrowingShieldFitted(character)) continue;
-        const picks = withHeritageDefault(selections, rule as Record<string, unknown>, source.id, factsForRule(facts, ar));
+        const picks = withHeritageDefault(selections, rule as Record<string, unknown>, source.id, factsForRule(facts, ar), () => isSpriteCharacter(character));
         // No Strike before the damage type of the feat's own box is known (neither picked nor decided by the heritage): it would deal «untyped» damage
-        if (source.kind === 'feat' && featRuleAwaitsPick(rule.damage, getFeatById(source.id), picks)
-            && !boxOffersNothing(character, source.id, factsForRule(facts, ar))) continue;
+        if (source.kind === 'feat' && featRuleAwaitsPick(rule.damage, getFeatById(source.id), picks)) continue;
         const base = ruleToWeapon(rule as Record<string, unknown>, source.slug, picks, character.level);
         if (!base || seen.has(base.id)) continue;
         // the Strike carries its rule's `slug` (`ruleSlug`): the alterations and the modifiers' `item:slug:` predicates (weaponPredicateFilter) read it

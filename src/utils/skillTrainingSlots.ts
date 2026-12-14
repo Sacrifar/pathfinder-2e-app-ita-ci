@@ -21,11 +21,12 @@ type SkillSourceCharacter = Pick<Character, 'classId' | 'backgroundId' | 'classS
 
 /**
  * Specialization (Swashbuckler style, Rogue racket...) and bloodline skills: trained for free by the class. With Dual Class also
- * every skill the second class trains for free (secondClassSkills).
+ * every skill the second class trains for free (secondClassSkills). Not the Sorcerer Dedication's: it replaces its own
+ * already-trained skills under the feat, so it neither frees a level-1 pick nor makes one redundant.
  */
 function getSpecializationGrants(character: SkillSourceCharacter): string[] {
     const c = character as Character;
-    return [...getSpecializationTrainedSkills(c), ...getBloodlineTrainedSkills(c), ...getEpithetTrainedSkills(c), ...getSecondClassTrainedSkills(c)];
+    return [...getSpecializationTrainedSkills(c), ...getBloodlineTrainedSkills(c, { classOnly: true }), ...getEpithetTrainedSkills(c), ...getSecondClassTrainedSkills(c)];
 }
 
 /**

@@ -156,7 +156,7 @@ describe('etichette e dettagli bilingui delle modali', () => {
         }
     });
 
-    it.each(['alchemist.itemBonus', 'beastLord.appliesWhen', 'beastLord.packDesc', 'dragonDisciple.currentType'])('%s è disponibile in entrambe le lingue', (key) => {
+    it.each(['beastLord.appliesWhen','beastLord.packDesc', 'dragonDisciple.currentType'])('%s è disponibile in entrambe le lingue', (key) => {
         expect(english[key]).toBeTruthy();
         expect(translated[key]).toBeTruthy();
     });

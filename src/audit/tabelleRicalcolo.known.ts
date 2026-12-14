@@ -25,6 +25,11 @@ export const RUNE_BASI_DIVERSE: Readonly<Record<string, string>> = {};
 /** `tabella|id: <campo> <app>, catalogo <vero>` per ogni runa offerta con livello o prezzo diverso dal catalogo (oggi nessuna) */
 export const RUNE_NUMERI_DIVERSI: Readonly<Record<string, string>> = {};
 
+/** `tabella|id` di una runa offerta il cui oggetto del catalogo non ha un prezzo -> perché (la riga scrive 0, il livello si confronta lo stesso) */
+export const RUNE_SENZA_PREZZO: Readonly<Record<string, string>> = {
+    'armature|forgefathersSeal': 'artefatto (GM Core): non ha un prezzo, lo assegna il GM',
+};
+
 /**
  * `tabella|id` OFFERTA senza una runa del catalogo con lo stesso nome inglese -> «eccezione: …» col motivo, oppure il difetto
  * «da correggere (gravità): …» (con la riga in KNOWN_CASES). Una runa offerta che non sta qui è rossa

@@ -1,7 +1,8 @@
 /** Etichette dei valori che compaiono nelle scelte e nelle righe delle abilità del famiglio */
 import { getDamageType, OTHER_DAMAGE_TYPE_IT } from '../../../data/damageTypes';
 import { skills } from '../../../data/skills';
-import type { FamiliarChoice, FamiliarResistance } from '../../../utils/familiarEffects';
+import type { FamiliarChoice, FamiliarEffects, FamiliarResistance } from '../../../utils/familiarEffects';
+import { defenseText, mergeDefenses, type MinionDefense, type MinionDefenses } from '../../../utils/minionDefenses';
 
 type Translate = (key: string) => string;
 type Language = 'en' | 'it';
@@ -34,4 +35,16 @@ export function familiarImmunityLabel(slug: string, language: Language, t: Trans
 export function familiarResistanceLabel(resistance: FamiliarResistance, language: Language, t: Translate): string {
     const label = `${damageLabel(resistance.type, language)} ${resistance.value}`;
     return resistance.qualifier ? `${label} (${t(`pets.familiar.resistance.${resistance.qualifier}`)})` : label;
+}
+
+/** The familiar's own defenses with what the effects give: for the same type the highest (a qualified own one is another thing) */
+export function familiarDefenseTexts(effects: Pick<FamiliarEffects, 'resistances' | 'immunities'>, gained: MinionDefenses, language: Language, t: Translate) {
+    const gainedText = (d: MinionDefense) => defenseText(d, t, language);
+    return {
+        resistances: mergeDefenses(effects.resistances.map(r => ({
+            type: r.qualifier ? `${r.type}|${r.qualifier}` : r.type, value: r.value, text: familiarResistanceLabel(r, language, t),
+        })), gained.resistances, gainedText),
+        weaknesses: mergeDefenses([], gained.weaknesses, gainedText),
+        immunities: mergeDefenses(effects.immunities.map(i => ({ type: i, text: familiarImmunityLabel(i, language, t) })), gained.immunities, gainedText),
+    };
 }

@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import type { Character, Proficiency } from '../../types';
 import type { LevelSidebar } from '../desktop/LevelSidebar';
 import type { SkillDisplay } from '../../types/skill';
+import { getSkillNameEn } from '../../data/translations';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { formatDistance } from '../../utils/formatDistance';
 import { OTHER_SPEED_TYPES, formatTypedSpeed } from '../../utils/speedLabel';
@@ -442,9 +443,11 @@ export function MobileCharacterSheet({ character, onCharacterUpdate, onLevelChan
         {tab === 'skills' && <>
             {skills.map(skill => {
                 const breakdown = skill.breakdown;
+                const nameEn = getSkillNameEn(skill.name);
+                const label = getName({ name: nameEn, nameIt: skill.nameIt });
                 return <div className="mobile-skill-row" key={skill.id}>
-                    <button type="button" className="mobile-skill-roll" aria-label={`${t('dice.roll')} ${getName(skill)}`} onClick={() => roll(`skill-${skill.name.toLowerCase().replace(/\s+/g, '-')}`, skill.modifier, language === 'it' ? `Prova di ${getName(skill)}` : `${getName(skill)} Check`, [{ en: '', it: 'Prova di ' }, { en: skill.name, it: skill.nameIt || skill.name }, { en: ' Check', it: '' }], skill.ability)}><Icon name="dice-d20" size={20} /></button>
-                    <button type="button" onClick={() => onSkillClick(skill)}>{getName(skill)} <strong>{signed(skill.modifier)}</strong></button>
+                    <button type="button" className="mobile-skill-roll" aria-label={`${t('dice.roll')} ${label}`} onClick={() => roll(`skill-${skill.name.toLowerCase().replace(/\s+/g, '-')}`, skill.modifier, language === 'it' ? `Prova di ${label}` : `${label} Check`, [{ en: '', it: 'Prova di ' }, { en: nameEn, it: skill.nameIt || skill.name }, { en: ' Check', it: '' }], skill.ability)}><Icon name="dice-d20" size={20} /></button>
+                    <button type="button" onClick={() => onSkillClick(skill)}>{label} <strong>{signed(skill.modifier)}</strong></button>
                     {dots(skill.proficiency)}
                     {(character.skills.find(entry => entry.name.toLowerCase() === skill.name.toLowerCase())?.assuranceRanks ?? 0) > 0 && <small className="mobile-assurance">{t('mobileSheet.assurance')} {10 + (breakdown?.proficiency ?? proficiency(skill.proficiency))}</small>}
                     {breakdown && <small className="mobile-skill-breakdown">

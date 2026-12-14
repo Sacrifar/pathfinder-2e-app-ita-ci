@@ -45,12 +45,12 @@ describe('Feats tab choice labels', () => {
         expect(getFeatChoiceDisplayLabels(character, labels('en')).get(0)).toEqual(['Arcane']);
     });
 
-    it('Red Mantis Assassin: rank and sanctification options read in Italian', () => {
-        const character = withFeat('red-mantis-assassin-dedication', ['1', 'unholy']);
+    it('Red Mantis Assassin: sanctification options read in Italian', () => {
+        const character = withFeat('red-mantis-assassin-dedication', ['unholy']);
         const slots = getFeatPlanChoices(character, labels('it')).filter(s => s.parentId === 'feat-0');
         const sanct = slots.find(s => s.options.some(o => o.value === 'none'))!;
         expect(sanct.options.map(o => o.label)).toEqual(['Empio', 'Nessuna']);
-        expect(getFeatChoiceDisplayLabels(character, labels('it')).get(0)).toEqual(['Furtività: Addestrato', 'Empio']);
+        expect(getFeatChoiceDisplayLabels(character, labels('it')).get(0)).toEqual(['Empio']);
     });
 
     it('fallback never prints raw lowercase tokens', () => {

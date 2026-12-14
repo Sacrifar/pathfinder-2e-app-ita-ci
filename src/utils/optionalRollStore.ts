@@ -13,7 +13,7 @@ import { DAMAGE_TYPE_IT_MAP } from '../data/damageTypes';
 /** Bonuses already in the rolled value (the character's buffs); typed optional bonuses don't stack with them */
 export type ExistingBonuses = (Pick<Buff, 'type' | 'bonus' | 'selector'> & Partial<Pick<Buff, 'condition'>>)[];
 
-const STACKING_TYPES = ['circumstance', 'status', 'item'];
+const STACKING_TYPES = ['circumstance', 'status', 'item', 'proficiency'];
 
 /** The number a tick gives to a roll that asks with these selectors: its `bonusBySelector` entry when the roll matches one, else `bonus`. */
 export function optionalBonusFor(m: OptionalRollModifier, bonusSelector: string | string[]): number {
@@ -399,7 +399,7 @@ export function sumArmedModifiers(bonusSelector: string | string[], existing: Ex
  * apart (`criticalExtra`, "+1d6+2") to be added AFTER the doubling; `critical: false` ones are skipped on a critical hit.
  * Skipped modifiers stay armed.
  */
-export function applyArmedToFormula(bonusSelector: string, formula: string, existing: ExistingBonuses = [], scope?: string, critical = false, extraAccept?: (m: OptionalRollModifier) => boolean, consume = true, ownType?: string): { formula: string; labelSuffix: string; criticalExtra: string; typedExtras: TypedExtra[] } {
+export function applyArmedToFormula(bonusSelector: string, formula: string, existing: ExistingBonuses = [], scope?: string, critical = false, extraAccept?: (m: OptionalRollModifier) => boolean, consume = true, ownType?: string, wouldArm: OptionalRollModifier[] = []): { formula: string; labelSuffix: string; criticalExtra: string; typedExtras: TypedExtra[] } {
     // `ownType` (the damage type of the spell or of the Strike being rolled): a flat damage bonus of ANOTHER type (Oath of the Slayer: +3 spirit on a vitality spell; Smithing
     // Weapons: +1 fire on a Strike) is not part of the formula nor of the total: weaknesses, resistances and immunities work per type, so it comes back apart in `typedExtras`
     // Only the plain flat ticks that apply on every hit: one «only on a critical hit» (`critical`), «never doubled» (`undoubled`) or that only counts when the Strike fails keeps its own branch below
@@ -407,8 +407,9 @@ export function applyArmedToFormula(bonusSelector: string, formula: string, exis
         && m.selectors.some(s => selectorMatches(s, bonusSelector)) && !m.damageType.includes('{') && m.damageType !== ownType;
     const part = (accept0: (m: OptionalRollModifier) => boolean) => {
         const accept = (m: OptionalRollModifier) => accept0(m) && (!extraAccept || extraAccept(m));
-        const dice = getArmedForScope(scope).filter(m => accept(m) && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)) && !sharedAlreadyUsedHere(m, [bonusSelector])).map(m => `+${m.dice}`).join('');
-        const res = applyArmedModifiers(bonusSelector, 0, existing, scope, accept, consume);
+        const armedNow = getArmedForScope(scope);
+        const dice = [...armedNow, ...wouldArm.filter(m => !armedNow.some(a => a.id === m.id))].filter(m => accept(m) && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)) && !sharedAlreadyUsedHere(m, [bonusSelector])).map(m => `+${m.dice}`).join('');
+        const res = applyArmedModifiers(bonusSelector, 0, existing, scope, accept, consume, wouldArm);
         if (!res.labelSuffix) return { suffix: '', labelSuffix: '' };
         return { suffix: `${dice}${res.modifier === 0 ? '' : `${res.modifier > 0 ? '+' : '-'}${Math.abs(res.modifier)}`}`, labelSuffix: res.labelSuffix };
     };
@@ -422,9 +423,9 @@ export function applyArmedToFormula(bonusSelector: string, formula: string, exis
     const typedExtras: TypedExtra[] = [];
     let typedLabel = '';
     if (ownType) {
-        const types = [...new Set(getArmedForScope(scope).filter(m => isTyped(m) && (!extraAccept || extraAccept(m))).map(m => m.damageType as string))];
+        const types = [...new Set([...getArmedForScope(scope), ...wouldArm].filter(m => isTyped(m) && (!extraAccept || extraAccept(m))).map(m => m.damageType as string))];
         for (const damageType of types) {
-            const res = applyArmedModifiers(bonusSelector, 0, existing, scope, m => isTyped(m) && m.damageType === damageType && (!extraAccept || extraAccept(m)), consume);
+            const res = applyArmedModifiers(bonusSelector, 0, existing, scope, m => isTyped(m) && m.damageType === damageType && (!extraAccept || extraAccept(m)), consume, wouldArm);
             if (res.modifier !== 0) typedExtras.push({ damageType, value: res.modifier });
             typedLabel += res.labelSuffix;
         }
@@ -444,20 +445,22 @@ export interface TypedExtra { damageType: string; value: number }
  * Preview of `applyArmedToFormula` (same logic, `sharedAcross` and `extraAccept` included) that does NOT consume the armed
  * modifiers nor notify listeners: for button titles, which are redrawn while the roll is the one that spends the ticks.
  */
-export function previewArmedToFormula(bonusSelector: string, formula: string, existing: ExistingBonuses = [], scope?: string, critical = false, extraAccept?: (m: OptionalRollModifier) => boolean, ownType?: string): { formula: string; labelSuffix: string; criticalExtra: string; typedExtras: TypedExtra[] } {
-    return applyArmedToFormula(bonusSelector, formula, existing, scope, critical, extraAccept, false, ownType);
+export function previewArmedToFormula(bonusSelector: string, formula: string, existing: ExistingBonuses = [], scope?: string, critical = false, extraAccept?: (m: OptionalRollModifier) => boolean, ownType?: string, wouldArm: OptionalRollModifier[] = []): { formula: string; labelSuffix: string; criticalExtra: string; typedExtras: TypedExtra[] } {
+    return applyArmedToFormula(bonusSelector, formula, existing, scope, critical, extraAccept, false, ownType, wouldArm);
 }
 
 /**
  * A ticked "miss" modifier (Certain Stratagem) for a damage roll: consumed and returned. The roll is then just its
  * dice, halved, instead of the weapon damage.
  */
-export function takeHalfOnMissModifier(bonusSelector: string, scope?: string, spendAll = false): OptionalRollModifier | undefined {
+export function takeHalfOnMissModifier(bonusSelector: string, scope?: string, spendAll = false, criticalFailure = false): OptionalRollModifier | undefined {
     const matching = getArmedForScope(scope).filter(m => (m.halfOnMiss || m.fullOnMiss) && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)));
-    const found = matching[0];
-    if (!found) return undefined;
+    // A Strike known to be a critical failure: the effects «on a failure» (`onFailureOnly`) are spent and give nothing; a «miss» one (Certain Stratagem) still does
+    const lost = criticalFailure ? matching.filter(m => m.onFailureOnly) : [];
+    const found = matching.find(m => !lost.includes(m));
     // `spendAll`: the Strike is resolved (a known hit) and every on-miss tick armed for it is spent, not only the first (Certain Stratagem + Precise Finisher)
-    const taken = spendAll ? matching : [found];
+    const taken = spendAll ? matching : found ? [...lost, found] : lost;
+    if (taken.length === 0) return undefined;
     armed = armed.filter(m => !taken.includes(m));
     emit();
     consumeListeners.forEach(l => l(taken));

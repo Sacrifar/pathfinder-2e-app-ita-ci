@@ -50,9 +50,11 @@ describe('famiglio: CA e tiri salvezza del padrone', () => {
 
     it('un bonus di oggetto più alto delle rune passa al famiglio', () => {
         const master = buildReference(fighterSpec, 7);
-        const boosted = withBuffs(master, buff('item', 'ac', 5), buff('item', 'will', 5));
+        // Alla CA l'armatura con la sua runa è già un bonus di oggetto (qui cotta di maglia +4 e runa +1 = 5), e due bonus di
+        // oggetto non si sommano: per contare, il buff deve superare 5. Con +7 la CA sale di 2
+        const boosted = withBuffs(master, buff('item', 'ac', 7), buff('item', 'will', 5));
         expect(defences(boosted).ac).toBe(readSheet(boosted).ac);
-        expect(defences(boosted).ac).toBeGreaterThan(defences(master).ac);
+        expect(defences(boosted).ac).toBe(defences(master).ac + 2);
         expect(defences(boosted).will).toBe(readSheet(boosted).will);
         expect(defences(boosted).will).toBeGreaterThan(defences(master).will);
     });

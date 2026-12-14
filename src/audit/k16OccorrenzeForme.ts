@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import library from '../data/battle-form-library.json';
+import effectLibrary from '../data/effect-library.json';
 import { getBattleForms, type BattleFormDef } from '../data/battleForms';
 import { computeBattleFormView } from '../utils/battleFormView';
 import { getBattleFormSaveModifiers } from '../utils/battleFormRollModifiers';
@@ -35,10 +36,26 @@ const PARSED: Record<string, { list: (def: BattleFormDef) => unknown[]; accepts:
 
 export const PARSED_KEYS = Object.keys(PARSED);
 
-/** Le chiavi di regola delle forme che i lettori dell'app NOMINANO tra apici nei loro sorgenti: devono essere quelle di PARSED */
-export function keysNamedByFormReaders(keys: string[]): string[] {
-    const sources = ['../data/battleForms.ts', '../utils/battleFormView.ts'].map(file => fs.readFileSync(path.resolve(__dirname, file), 'utf8')).join('\n');
+/**
+ * Chiavi che battleFormView nomina per le regole degli EFFETTI accesi sul personaggio (`source.kind === 'effect'`), non per quelle della forma: le forme
+ * non stanno nella libreria degli effetti, quindi le loro regole non arrivano a quel lettore.
+ * ItemAlteration: il tipo di danno che One with the Spirits dà anche ai Colpi della forma (effectStrikeAlterations).
+ */
+export const NAMED_FOR_EFFECTS = ['ItemAlteration'];
+
+/** Il sorgente che analizza la definizione delle forme */
+export const FORM_PARSER = '../data/battleForms.ts';
+
+/** Le chiavi di regola delle forme che i lettori dell'app NOMINANO tra apici nei loro sorgenti: devono essere quelle di PARSED più NAMED_FOR_EFFECTS */
+export function keysNamedByFormReaders(keys: string[], files: string[] = [FORM_PARSER, '../utils/battleFormView.ts']): string[] {
+    const sources = files.map(file => fs.readFileSync(path.resolve(__dirname, file), 'utf8')).join('\n');
     return keys.filter(key => new RegExp(`['"\`]${key}['"\`]`).test(sources));
+}
+
+/** Le forme che stanno anche nella libreria degli effetti: le loro regole arriverebbero ai lettori degli effetti (devono essere zero) */
+export function formsInEffectLibrary(): string[] {
+    const effects = new Set((effectLibrary as Array<{ path: string }>).map(e => e.path));
+    return (library as Array<{ path: string }>).map(f => f.path).filter(file => effects.has(file));
 }
 
 export function formOccurrences(ruleForm: (rule: Record<string, unknown>) => string): FormOccurrence[] {

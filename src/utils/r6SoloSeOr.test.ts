@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat } from '../types';
-import { getFeats, getWeapons } from '../data/pf2e-loader';
+import { getFeats, getHeritages, getWeapons } from '../data/pf2e-loader';
 import { en } from '../i18n/en';
 import { it as itDict } from '../i18n/it';
 import { getClassIdByName } from '../data/classMetadata';
@@ -41,8 +41,10 @@ describe('albero degli atomi del predicato', () => {
     it('un or accanto a un atomo che non si mostra più (un interruttore, un atomo tolto) resta un or', () => {
         expect(rollAtomsJoinOf(['self:effect:rage', { or: [A, B] }], keepAll)).toBe('or');
         expect(rollAtomsJoinOf([C, { or: [A, B] }], a => a !== C)).toBe('or');
-        // un misto di and e or non si può dire con un solo connettivo: elenco semplice come prima
-        expect(rollAtomsJoinOf([C, { or: [A, B] }], keepAll)).toBeUndefined();
+        // Un misto di and e or non si dice con un solo connettivo: resta l'albero, che l'etichetta scrive con le parentesi.
+        // Prima tornava undefined (elenco con le virgole, che si legge «tutte»): decisione del coordinatore del lotto condizioni
+        // (2026-12-13), «il testo deve rispettare la struttura logica».
+        expect(rollAtomsJoinOf([C, { or: [A, B] }], keepAll)).toEqual({ op: 'and', children: [{ atom: C }, { op: 'or', children: [{ atom: A }, { atom: B }] }] });
     });
     it('not, nor e nand: gli atomi portano «not:» e il connettivo giusto (De Morgan)', () => {
         expect(collectRollAtoms({ not: A })).toEqual([`not:${A}`]);
@@ -79,6 +81,41 @@ describe('etichetta «solo se»: formatRollAtoms con il connettivo', () => {
         expect(three.split(', ')).toHaveLength(2);
         expect(three).toMatch(/ o /);
         expect(formatRollAtoms(['target:trait:earth'], ctx('it'), undefined, 'or')).not.toMatch(/ o /);
+    });
+});
+
+/** Decisione del coordinatore (lotto condizioni, 2026-12-13): un misto di «e» e «o» si scrive con le parentesi, non come elenco con le virgole */
+describe('condizioni miste «e/o»: la struttura si legge', () => {
+    const lie = 'action:lie';
+    const sense = 'action:sense-motive';
+    const elf = 'target:trait:elf';
+    const fire = 'target:trait:fire';
+    const write = (atoms: string[], predicate: unknown, language: 'en' | 'it' = 'it') =>
+        formatRollAtoms(atoms, ctx(language), undefined, rollAtomsJoinOf(predicate, keepAll));
+
+    it('Kanchil: «(Mentire o Intuire le Intenzioni) e il pericolo» dalla spunta vera del retaggio', () => {
+        const heritageId = getHeritages().find(h => h.name === 'Kanchil')!.id;
+        const c = build('Fighter', 1, [], { heritageId });
+        const mod = listOptionalRollModifiers(c).find(m => m.conditions.includes(lie))!;
+        expect(mod, 'la spunta di Kanchil su Raggirare').toBeDefined();
+        expect(formatRollAtoms(mod.conditions, ctx('it'), mod.source, mod.conditionsJoin)).toMatch(/^\([^()]+ o [^()]+\) e [^()]+$/);
+        expect(formatRollAtoms(mod.conditions, ctx('en'), mod.source, mod.conditionsJoin)).toMatch(/^\([^()]+ or [^()]+\) and [^()]+$/);
+    });
+    it('un or di and: ogni gruppo ha le sue parentesi', () => {
+        const predicate = { or: [{ and: [lie, elf] }, { and: [sense, fire] }] };
+        expect(write([lie, elf, sense, fire], predicate)).toMatch(/^\([^()]+ e [^()]+\) o \([^()]+ e [^()]+\)$/);
+    });
+    it('una condizione che non si mostra più esce dall\'albero senza lasciare parentesi vuote o di troppo', () => {
+        const predicate = [{ or: [lie, sense] }, fire];
+        expect(write([lie, fire], predicate)).toMatch(/^[^(),]+ e [^(),]+$/);
+        expect(write([lie, sense], predicate)).toMatch(/^[^(),]+ o [^(),]+$/);
+        expect(write([lie], predicate)).not.toMatch(/[(),]| [oe] /);
+    });
+    it('una condizione fuori dall\'albero: elenco semplice come prima, nessuna struttura inventata', () => {
+        const predicate = [{ or: [lie, sense] }, fire];
+        const text = write([lie, sense, fire, elf], predicate);
+        expect(text.split(', ')).toHaveLength(4);
+        expect(text).not.toMatch(/[()]| [oe] /);
     });
 });
 

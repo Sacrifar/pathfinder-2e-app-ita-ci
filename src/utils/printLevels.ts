@@ -5,6 +5,8 @@ import type { Character } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
 import { ancestries, classes, skills as skillsData } from '../data';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { getLoreLabel } from './knownLore';
+import { savedSkillName } from './ancestryBackgroundEffects';
 import { COMBAT_FLEXIBILITY_SOURCE } from './fighterCombatFlexibility';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from './levelingSchedule';
 import { getFeatSlotRows, getFeatSlotsByLevel, getGrantedClassFeatures, isFeatWithoutSlot } from './featSlotRows';
@@ -69,7 +71,7 @@ export function getFeatsByLevel(character: Character, language: 'en' | 'it'): Pr
     const grantedClassFeatures = getGrantedClassFeatures(character, new Set((selectedClass?.features || []).map(f => f.name)));
     const skillName = (raw: string): string => {
         const def = skillsData.find(s => s.name.toLowerCase() === raw.toLowerCase());
-        return def ? (language === 'it' && def.nameIt ? def.nameIt : def.name) : raw;
+        return def ? (language === 'it' && def.nameIt ? def.nameIt : def.name) : getLoreLabel(savedSkillName(raw), language);
     };
 
     return Array.from({ length: 20 }, (_, i) => i + 1).map(level => {

@@ -149,8 +149,11 @@ const WITH_SPELLS = new Set(['G-chierico-L5.json', 'utente-test1-investigator-L5
   // la cineticista non incanta, ma indossa oggetti che concedono incantesimi (Vischio Primevo, Attenuatore del Portale): pagina 4 solo con la sezione oggetti
   'G-cineta-scudi-frantumati-L12.json', 'stampa-biografia-azioni-L5.json']);
 
+// PG con compagni (animale, famiglio, eidolon, costrutto, evocazioni): una pagina in piu', la 5 (utils/printCompanions.ts)
+const WITH_COMPANIONS = new Set(['D-strega-famiglio-L5.json']);
+
 async function runRouteMode() {
-  const pagesFor = fx => (process.env.PRINT_PAGES ? Number(process.env.PRINT_PAGES) : WITH_SPELLS.has(fx) ? 4 : 3);
+  const pagesFor = fx => (process.env.PRINT_PAGES ? Number(process.env.PRINT_PAGES) : (WITH_SPELLS.has(fx) ? 4 : 3) + (WITH_COMPANIONS.has(fx) ? 1 : 0));
   const { ctx, page, logs } = await launch({ profile: `print-route-profile-${process.pid}`, fresh: true });
   const rows = [];
   try {

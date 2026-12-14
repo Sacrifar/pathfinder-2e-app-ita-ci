@@ -10,7 +10,7 @@ import {
     gainedConditionValue, getConditionSlug, loseDyingCondition, removeConditionWithGrants, restoreHitPoints, updateConditionValue,
 } from './conditionModifiers';
 import { getGeneralFeatStats } from './generalFeatEffects';
-import { getMaxPreparedTactics } from './commanderTactics';
+import { getMaxPreparedTactics, getPreparedTacticIds } from './commanderTactics';
 import { generateInstanceId } from './equipmentInstance';
 import { deductCurrency } from './currency';
 import { withBaseRunes } from './baseRunes';
@@ -80,13 +80,15 @@ export function removeBuffFromCharacter(character: Character, buffId: string): C
 /** Prepares / unprepares a Commander tactic; null when the prepared list is already full */
 export function togglePreparedTacticOnCharacter(character: Character, tacticId: string): Character | null {
     const currentTactics = character.tactics || { known: [], prepared: [] };
-    const isPrepared = currentTactics.prepared.includes(tacticId);
+    const usable = getPreparedTacticIds(character);
+    const isPrepared = usable.includes(tacticId);
+    // The list is rewritten from the prepared tactics on screen: one hidden by the maximum (level lowered) must not come back and take the slot
     let newPrepared: string[];
     if (isPrepared) {
-        newPrepared = currentTactics.prepared.filter(id => id !== tacticId);
+        newPrepared = usable.filter(id => id !== tacticId);
     } else {
-        if (currentTactics.prepared.length >= getMaxPreparedTactics(character)) return null;
-        newPrepared = [...currentTactics.prepared, tacticId];
+        if (usable.length >= getMaxPreparedTactics(character)) return null;
+        newPrepared = [...usable, tacticId];
     }
     return { ...character, tactics: { ...currentTactics, prepared: newPrepared } };
 }

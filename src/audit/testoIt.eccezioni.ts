@@ -33,6 +33,7 @@ const OMOGRAFE: Array<[string, string]> = [
     ['medicine', 'plurale di «medicina» («Medicine Meravigliose»)'],
     ['multiple', 'plurale femminile di «multiplo» («Modifiche Multiple»)'],
     ['complete', 'plurale femminile di «completo»'],
+    ['appropriate', 'plurale femminile di «appropriato» («le qualità soprannaturali appropriate», Sfruttare la Vulnerabilità)'],
     ['offensive', 'plurale femminile di «offensivo»'],
     ['concentrate', 'plurale femminile di «concentrato»'],
     ['prone', 'plurale femminile di «prono»'],
@@ -75,9 +76,8 @@ const GLOSSE_VOLUTE: Array<[italiano: string, inglese: string, motivo: string]> 
     ['muovi', 'Stride', RICONOSCE('l\'azione')],
     ['muoversi', 'Stride', RICONOSCE('l\'azione')],
     ['Muoversi', 'Stride', RICONOSCE('l\'azione')],
-    ['evocazione', 'summon', RICONOSCE('il tratto')],
-    ['incarnazione', 'incarnate', RICONOSCE('il tratto')],
     ['plasmare gli incantesimi', 'spellshaping', RICONOSCE('il termine di gioco')],
+    ['Artigli di Drago', 'Dragon Claws', 'distingue il vecchio incantesimo dal talento «Artigli del Drago» (decisione dell\'utente 2026-12-08)'],
 ];
 
 /** Gravità fissata da una decisione, che vale anche sulle righe già scritte. */
@@ -176,8 +176,8 @@ export const CASI: Caso[] = [
         motivo: 'BrowsePage mostra apposta il nome originale sotto quello italiano di stirpi, classi e background (anche «Ratfolk» sotto «Rattoide»: la regola del glossario non vale per il nome originale)',
     },
     {
-        id: 'bigino-nome-tra-parentesi', componente: 'GMCheatSheetContent', testo: /^[^()]+ \([A-Z][A-Za-z' -]+\)$/, regole: ['inglese'],
-        motivo: 'il Bigino del GM scrive «Italiano (English)» per ritrovare la capacità nello statblock',
+        id: 'bigino-nome-tra-parentesi', componente: 'GMCheatSheetContent', selettore: '.gm-cheat-card-name', testo: /^[^()]+ \([A-Z][A-Za-z' -]+\)$/, regole: ['inglese', 'glossario'],
+        motivo: 'il Bigino del GM intitola le abilità dei mostri «Italiano (English)» per ritrovare la capacità nello statblock (scelta scritta in GLOSSARIO-IT.md, «Nomi delle voci del glossario delle abilità dei mostri»): vale anche per le parentesi che le regole del glossario segnano, come «(Reactive Strike)» o «(Lifesense)». Il nome italiano è controllato in it.ts da glossarioVietati.test.ts',
     },
     {
         id: 'archivio-titolo-manuale', componente: 'GMCreatureBrowser', testo: /^(Pathfinder\b|Paizo Blog: )/, regole: ['inglese', 'piedi', 'glossario'],

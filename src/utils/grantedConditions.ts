@@ -10,11 +10,13 @@
  * Quickened permanente dei talenti di fine carriera, Invisible, Immobilized, Persistent Damage (nessun tipo di danno né formula nelle condizioni della scheda).
  * Si registra da sola in conditionModifiers (nessuna importazione diretta: evita il ciclo con activeRules).
  */
-import type { Character } from '../types/character';
+import type { Character, WeaponRunes } from '../types/character';
+import { PROPERTY_RUNES } from '../data/weaponRunes';
 import { buildSheetFacts, evaluateSheetPredicate, getActiveRules } from './activeRules';
+import { getMindWeapon, getMindWeaponRunes } from './mindSmithWeapon';
 import { getConditionSlug, registerDerivedConditions } from './conditionModifiers';
 import { getContentNameIt } from '../data/translations';
-import { REMINDER_ONLY_CONDITIONS } from './reminderConditions';
+import { REMINDER_ONLY_CONDITIONS, isLastingConditionGrant } from './reminderConditions';
 import { getEffectLibrary, effectNameIt } from '../data/effectLibrary';
 
 /** Conditions that change no number of the sheet: the rule stays a text reminder of the feat / item description (reminderConditions.ts) */
@@ -47,7 +49,8 @@ export function getItemGrantedConditions(character: Character): ItemGrantedCondi
             const facts = buildSheetFacts(character);
             for (const { rule, source } of rules) {
                 const id = getConditionSlug((rule.uuid as string).replace(/^.*Item\./, '').toLowerCase().replace(/\s+/g, '-'));
-                if (REMINDER_ONLY_CONDITIONS.has(id)) continue;
+                // A lasting grant of an effect is already stored on the sheet when the effect is switched on (effectActivation.ts)
+                if (REMINDER_ONLY_CONDITIONS.has(id) || (source.kind === 'effect' && isLastingConditionGrant(rule))) continue;
                 if (rule.predicate !== undefined && evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
                 // An item with no predicate (Giant Catch Pole: «while wielding it») counts only while it is in use: the Gear toggle `worn` (in hand or on the body)
                 const noPredicate = rule.predicate === undefined || (Array.isArray(rule.predicate) && rule.predicate.length === 0);
@@ -62,11 +65,44 @@ export function getItemGrantedConditions(character: Character): ItemGrantedCondi
                 out.push({ id, value, source: source.name, sourceIt: italianName(source.kind, source.name) });
             }
         }
+        addSanctifiedRuneConditions(character, out);
         cache.set(character, out);
         return out;
     } finally {
         computing = false;
     }
+}
+
+/** The trait a wielder must NOT have for each sanctified weapon rune */
+const OPPOSED_TRAIT: Record<string, string> = { holy: 'unholy', unholy: 'holy' };
+
+/**
+ * Holy / unholy weapon runes (GM Core): «If you are unholy, you are enfeebled 2 while carrying or wielding this weapon» (and the other way round). A rune is not an item,
+ * so no rule grants it: every carried entry with the rune etched counts, wielded or not, and so does the rune of the day on the Mind Smith's mind weapon. The trait
+ * is the sheet's `self:trait:*` one, as for the Holy Chain.
+ */
+function addSanctifiedRuneConditions(character: Character, out: ItemGrantedCondition[]): void {
+    const runed = (character.equipment ?? []).flatMap(entry => {
+        if (entry.grantedInactive) return [];
+        const custom = entry.customization?.customName;
+        return ((entry.runes as WeaponRunes | undefined)?.propertyRunes ?? []).filter(rune => rune in OPPOSED_TRAIT)
+            .map(rune => ({ rune, weapon: custom ?? entry.name, weaponIt: custom ?? getContentNameIt('equipment', entry.name) ?? entry.name }));
+    });
+    // The Mind Smith's mind weapon is not an inventory entry: carried like its Strikes, which are always on the sheet
+    const mindRunes = (getMindWeaponRunes(character)?.propertyRunes ?? []).filter(rune => rune in OPPOSED_TRAIT);
+    if (mindRunes.length > 0) {
+        const { name, nameIt } = getMindWeapon(character)!;
+        runed.push(...mindRunes.map(rune => ({ rune, weapon: name, weaponIt: nameIt ?? name })));
+    }
+    if (runed.length === 0) return;
+    const traits = buildSheetFacts(character).ancestryTraits;
+    const found = runed.find(({ rune }) => traits.has(OPPOSED_TRAIT[rune]));
+    if (!found || out.some(c => c.id === 'enfeebled' && c.value >= 2)) return;
+    const { name, nameIt } = PROPERTY_RUNES[found.rune];
+    const granted = { id: 'enfeebled', value: 2, source: `${name} (${found.weapon})`, sourceIt: `${nameIt ?? name} (${found.weaponIt})` };
+    const weaker = out.findIndex(c => c.id === 'enfeebled');
+    if (weaker >= 0) out[weaker] = granted;
+    else out.push(granted);
 }
 
 function italianName(kind: string, name: string): string | undefined {

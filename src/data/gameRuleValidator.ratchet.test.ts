@@ -25,8 +25,6 @@ interface Baseline { _motivi?: Record<string, string>; gameRules: Counts; dataVa
 
 /** Perché una categoria con baseline > 0 è accettata (verificato sui dati il 2026-11-13). Senza motivo la categoria deve stare a 0. */
 const MOTIVI: Record<string, string> = {
-    'gameRules.proficiency': '228 avvisi "raggiunge expert/master al livello N (di solito N+)": soglie generiche del validatore (livello 7/13), ma le classi marziali '
-        + '(Barbaro, Guerriero, Campione, Guardiano…) ottengono la competenza prima per regola (es. Barbaro: armi esperto al 5): falsi positivi del validatore, non dati sbagliati',
     'gameRules.spells': 'info "Spell slot validation not yet implemented": il controllo degli slot degli incantesimi non esiste ancora (segnaposto del validatore)',
 };
 

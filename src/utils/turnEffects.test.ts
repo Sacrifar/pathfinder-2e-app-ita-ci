@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { tickTurnEffects, endedTurnKey, applyTurnStartEffects, applyCombatResetEffects, isEncounterEndTransition } from './turnEffects';
 import { createEmptyCharacter } from '../types';
+import { migrateCharacter } from '../types/character';
+import { recalculateCharacter } from './characterRecalculator';
 import { startRaging, RAGE_DURATION_ROUNDS } from './barbarianRage';
-import { addLingeringCompositionEffect, addInspireCourage } from './activeCompositions';
 import { getClassIdByName } from '../data/classMetadata';
 import type { Character } from '../types/character';
 
@@ -23,7 +24,6 @@ const lastRound = (): Partial<Character> => ({
     activeRage: { roundsRemaining: 1, damageBonus: 2, tempHP: 7, acPenalty: 0 },
     battleForm: { formId: 'x', rank: 3, source: 'spell', roundsRemaining: 1 } as Character['battleForm'],
     druidWildShape: { isActive: true, currentFormId: 'animal', durationRemaining: 1 } as Character['druidWildShape'],
-    activeMutagen: { mutagenType: 'lesser', abilityBoost: 'str', boostValue: 1, drawbackValue: 1, itemBonus: 1, durationRemaining: 1 } as Character['activeMutagen'],
     psychicUnleashPsyche: { isActive: true, roundsRemaining: 1, roundsUntilRecover: 0 },
     pets: [{ id: 'p1', name: 'Wolf', type: 'summon', data: { roundsRemaining: 1, requiresSustain: false, sustained: true, hp: { current: 5, max: 5 } } }] as unknown as Character['pets'],
 });
@@ -103,13 +103,18 @@ describe('tickTurnEffects', () => {
         expect(tickTurnEffects(c)).toBe(c);
     });
 
-    it('mutagen 600 → 599 at the turn start, persistent mutagen untouched', () => {
-        const mutagen = { mutagenType: 'lesser', abilityBoost: 'str', boostValue: 1, drawbackValue: 1, itemBonus: 1, durationRemaining: 600 };
-        const c = mk({ activeMutagen: mutagen as Character['activeMutagen'] });
-        expect(tickTurnEffects(c)).toBe(c);
-        expect(applyTurnStartEffects(c).activeMutagen?.durationRemaining).toBe(599);
-        const persistent = mk({ activeMutagen: { ...mutagen, durationRemaining: -1 } as Character['activeMutagen'] });
-        expect(applyTurnStartEffects(persistent).activeMutagen?.durationRemaining).toBe(-1);
+    // Campi di versioni precedenti (`activeMutagen`, `activeCompositions`): nessuno li legge più, una scheda che li ha si apre lo stesso
+    it('una scheda salvata coi vecchi campi di mutageno e composizioni si carica e il turno li ignora', () => {
+        const old = {
+            ...createEmptyCharacter(), id: 'pg-vecchio', level: 5,
+            activeMutagen: { mutagenType: 'lesser', durationRemaining: 1 },
+            activeCompositions: [{ id: 'c', name: 'Inspire Courage', duration: '1 round', bonuses: { attack: 1 }, roundsRemaining: 1 }],
+        } as unknown as Character;
+        const loaded = recalculateCharacter(migrateCharacter(old));
+        expect(loaded.buffs).toEqual([]);
+        expect(applyTurnStartEffects(loaded)).toBe(loaded);
+        expect(tickTurnEffects(loaded)).toBe(loaded);
+        expect(applyCombatResetEffects(loaded)).toBe(loaded);
     });
 
     it('wild shape counts down at the turn start and ends; untimed forms are left alone', () => {
@@ -137,14 +142,6 @@ describe('tickTurnEffects', () => {
         expect(starts(c, 4).psychicUnleashPsyche).toMatchObject({ isActive: false, roundsUntilRecover: 0 });
     });
 
-    // Exploit Vulnerability: «You gain the following effects until you Exploit Vulnerabilities again», no duration in rounds
-    it('an exploited vulnerability has no round duration: turns do not touch it', () => {
-        const exp = { creatureId: 'troll', weaknessType: 'fire', weaknessValue: 5, personalAntithesis: false };
-        const c = mk({ thaumaturgeExploitVulnerability: { exploitations: [{ ...exp, exploitedRounds: 1 }] } as Character['thaumaturgeExploitVulnerability'] });
-        expect(tickTurnEffects(c)).toBe(c);
-        expect(applyTurnStartEffects(c)).toBe(c);
-    });
-
     // Sustained up to 1 minute: not sustaining ends it at the END of the turn, the rounds of the minute drop at the START
     it('summons: the sustain check stays at the turn end, the rounds drop at the turn start', () => {
         const summon = { id: 'p1', name: 'Wolf', type: 'summon', data: { roundsRemaining: 10, requiresSustain: true, sustained: false, hp: { current: 5, max: 5 } } };
@@ -153,15 +150,6 @@ describe('tickTurnEffects', () => {
         expect(data(tickTurnEffects(c))).toMatchObject({ lapsed: true, roundsRemaining: 10 });
         expect(data(applyTurnStartEffects(c))).toMatchObject({ roundsRemaining: 9, sustained: false });
         expect(data(applyTurnStartEffects(c)).lapsed).toBeUndefined();
-    });
-
-    it('timed compositions count down in rounds, sustained ones stay', () => {
-        const courage = addInspireCourage(mk());
-        const base = courage.activeCompositions![0];
-        const c = addLingeringCompositionEffect(courage, base, 3);
-        expect(tickTurnEffects(c).activeCompositions?.map(x => x.roundsRemaining)).toEqual([undefined, 3]);
-        expect(applyTurnStartEffects(c).activeCompositions?.map(x => x.roundsRemaining)).toEqual([undefined, 2]);
-        expect(applyTurnStartEffects(applyTurnStartEffects(applyTurnStartEffects(c))).activeCompositions).toHaveLength(1);
     });
 });
 
@@ -223,12 +211,11 @@ describe('durate in round: inizio o fine del proprio turno', () => {
         expect(applyCombatResetEffects(longOnly)).toBe(longOnly);
     });
 
-    it('combattimento finito: anche Furia, forme, mutageno, Psiche ed evocazioni all\'ultimo round finiscono', () => {
+    it('combattimento finito: anche Furia, forme, Psiche ed evocazioni all\'ultimo round finiscono', () => {
         const reset = applyCombatResetEffects(mk(lastRound()));
         expect(reset.activeRage).toBeUndefined();
         expect(reset.battleForm).toBeUndefined();
         expect(reset.druidWildShape?.isActive).toBe(false);
-        expect(reset.activeMutagen).toBeUndefined();
         expect(reset.psychicUnleashPsyche?.isActive).toBe(false);
         expect((reset.pets![0] as unknown as { data: { roundsRemaining: number } }).data.roundsRemaining).toBe(0);
     });

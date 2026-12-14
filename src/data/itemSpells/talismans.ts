@@ -14,7 +14,7 @@ const talisman = (id: string, name: string, spellId: string, rank: number, note:
 const badger = (id: string, name: string, rank: number): CastItemDef => talisman(
     id, name, SPELLS.heroism, rank,
     'Free action when you lose the dying condition, while you are wounded: Heroism on you. It ends as soon as you lose the wounded condition.',
-    'Azione gratuita quando perdi la condizione morente, se sei ferito: Eroismo su di te. Finisce appena perdi la condizione ferito.',
+    'Azione gratuita quando perdi la condizione Morente, se sei Ferito: Eroismo su di te. Finisce appena perdi la condizione Ferito.',
 );
 
 const vial = (id: string, name: string, note: string, noteIt: string): CastItemDef => talisman(id, name, SPELLS.dropDead, 5, note, noteIt);
@@ -34,10 +34,10 @@ export const TALISMANS: ItemSpellCategory = {
             'Reazione quando un attacco ti manca (devi essere addestrato in Furtività): Invisibilità su di te.'),
         vial('RtU28UqJuqJQMJym', 'False Death Vial',
             'Free action when damage would reduce you to 0 Hit Points (unarmored): you stay at 1 Hit Point, wounded increases by 1, Drop Dead on you and you move to a clear space within 30 feet.',
-            'Azione gratuita quando un danno ti porterebbe a 0 Punti Ferita (senza armatura): resti a 1 Punto Ferita, ferito aumenta di 1, Stramazzare su di te e ti sposti in uno spazio libero entro 9 m.'),
+            'Azione gratuita quando un danno ti porterebbe a 0 Punti Ferita (senza armatura): resti a 1 Punto Ferita, Ferito aumenta di 1, Stramazzare su di te e ti sposti in uno spazio libero entro 9 m.'),
         vial('FZxrYMcH0uH617EQ', 'False Death Vial (Greater)',
             'Free action when damage would reduce you to 0 Hit Points (unarmored): you stay at 1 Hit Point, wounded increases by 1, Drop Dead on you and you teleport to a space you see within 120 feet, with up to one creature in contact.',
-            'Azione gratuita quando un danno ti porterebbe a 0 Punti Ferita (senza armatura): resti a 1 Punto Ferita, ferito aumenta di 1, Stramazzare su di te e ti teletrasporti in uno spazio che vedi entro 36 m, con al massimo una creatura a contatto.'),
+            'Azione gratuita quando un danno ti porterebbe a 0 Punti Ferita (senza armatura): resti a 1 Punto Ferita, Ferito aumenta di 1, Stramazzare su di te e ti teletrasporti in uno spazio che vedi entro 36 m, con al massimo una creatura a contatto.'),
         talisman('dmQAN56aMro0gecx', 'Ghost Dust', SPELLS.invisibility, 4,
             '1 action (you must be trained in Stealth): Invisibility on you, then you can Stride or Step.',
             '1 azione (devi essere addestrato in Furtività): Invisibilità su di te, poi puoi Muoverti o fare un Passo.'),

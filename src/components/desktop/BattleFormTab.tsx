@@ -14,7 +14,7 @@ import { battleFormRangePenalty, computeBattleFormView, type BattleFormView, typ
 import { getSacredFormWeaponOptions, getSacredFormWeaponPick, setSacredFormWeapon } from '../../utils/battleFormSacredWeapon';
 import { MAX_RANGE_INCREMENTS } from '../../utils/weaponRange';
 import {
-    canActivateBattleForm, getBattleFormChoiceOptionLabel, getBattleFormChoices, getBattleFormChoiceTitleKey, getBattleFormDamageRollFormula, getBattleFormFamilyOptions,
+    canActivateBattleForm, getBattleFormChoiceOptions,getBattleFormChoices, getBattleFormChoiceTitleKey, getBattleFormDamageRollFormula, getBattleFormFamilyOptions,
     getBattleFormFrequency, getBattleFormGrantName, innateFormConditions,
     getBattleFormRankOptions, getBattleFormStrikeName, getBattleFormTargetAtomLabel, getBattleFormTypeLabel, getSwitchedOn, battleFormSwitchKey, toggleSwitch,
     type BattleFormPickSource, type BattleFormSwitchState,
@@ -115,7 +115,6 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
     const damageLabel = (type: string) => getBattleFormTypeLabel(type, language, t);
     const skillName = (id: string) => { const s = skillDefinitions.find(x => x.id === id); return s ? (language === 'it' ? s.nameIt : s.name) : id; };
     const senseName = (key: string) => { const v = t(`senses.${key}`); return v === `senses.${key}` ? key : v; };
-    const optionLabel = (key: string, label?: string) => getBattleFormChoiceOptionLabel(key, label, language, t);
     const weaponName = (w: { name: string; nameIt?: string }) => (language === 'it' ? w.nameIt ?? w.name : w.name);
     const strikeName = (s: BattleFormViewStrike) => s.weapon
         ? `${weaponName(s.weapon)}${s.weapon.thrown ? ` (${t('battleForm.armamentThrown')})` : ''}`
@@ -152,6 +151,17 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
         const note = localizeSpellDamage(formatTypedDiceNote(typed), language);
         const labelParts = weaponDamageLabelParts({ nameParts: [{ s: name }], damageType, suffix: note ? ` (${note})` : '' });
         rollDice(formula, renderRollLabel(labelParts, t, language), { labelParts });
+    };
+    // The extra damage rolled on its own (persistent, only on a critical hit): the same label, with the type of the extra (else the Strike's), named once
+    const rollExtra = (name: string, extra: BattleFormViewExtra, strikeType?: string) => {
+        const type = extra.damageType ?? strikeType;
+        const persistent = extra.kind === 'persistent' || extra.category === 'persistent';
+        const labelParts = weaponDamageLabelParts({
+            nameParts: [{ s: name }],
+            damageType: persistent && type ? `persistent ${type}` : type,
+            suffix: extra.category === 'precision' ? ` (${damageLabel('precision')})` : '',
+        });
+        rollDice(extra.formula, renderRollLabel(labelParts, t, language), { labelParts });
     };
     const rollSkill = (id: string, total: number) => rollDice(`1d20${total >= 0 ? '+' : ''}${total}`, skillName(id));
 
@@ -320,8 +330,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                             {v.strikes.map(s => {
                                 const name = strikeName(s);
                                 const agile = s.traits.includes('agile');
-                                const extraText = (e: BattleFormViewExtra) => `${e.formula} ${[e.damageType ? damageLabel(e.damageType) : '', e.category === 'precision' ? damageLabel('precision') : '', e.kind === 'persistent' || e.category === 'persistent' ? t('battleForm.persistent') : ''].filter(Boolean).join(' ')}`.trim();
-                                // Come extraText, ma con i tipi di danno come icone (solo resa visiva; extraText resta il testo per etichette dei tiri)
+                                // Il danno extra a schermo, con i tipi di danno come icone (le etichette dei tiri le fa rollExtra)
                                 const extraNode = (e: BattleFormViewExtra) => (
                                     <>
                                         {e.formula}
@@ -396,7 +405,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                                                     <>
                                                         <span>{e.kind === 'critical' ? `${t('battleForm.criticalOnly')}: +` : '+'}{extraNode(e)}{e.kind === 'recoil' ? ` ${t('battleForm.recoil')}` : ''}{e.kind === 'persistent' || e.kind === 'recoil' ? ` (${t('battleForm.persistentCrit')})` : ''}</span>
                                                         {/* A flat amount (1 persistent bleed) has nothing to roll */}
-                                                        {e.dice > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollDamage(`${name} (${extraText(e)})`, e.formula)}>{t('battleForm.extraRoll')} {e.formula}</button>}
+                                                        {e.dice > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => rollExtra(name, e, s.damage.damageType)}>{t('battleForm.extraRoll')} {e.formula}</button>}
                                                     </>
                                                 )}
                                             </div>
@@ -540,7 +549,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                                 <label key={choice.flag}>
                                     <span>{t(getBattleFormChoiceTitleKey(choice.flag))}</span>
                                     <select value={key} onChange={e => setPicks({ ...picks, [choice.flag]: e.target.value })}>
-                                        {choice.options.map(o => <option key={o.key} value={o.key}>{optionLabel(o.key, o.label)}</option>)}
+                                        {getBattleFormChoiceOptions(choice.options, language, t).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                     </select>
                                 </label>
                             ))}

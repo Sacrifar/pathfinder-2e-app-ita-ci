@@ -53,7 +53,7 @@ import { processClassSpellExtras } from './classSpellExtras';
 import { applyReanimatorRitual } from './reanimator';
 import { applySorcererFreeCasts, applyAncestralMage, applySorcererEvolutionSpells } from './sorcererEvolutions';
 import { applyDeepLoreEffects } from './deepLore';
-import { recalculateAbilityScores, recalculateSkills } from './recalcAbilitiesSkills';
+import { recalculateAbilityScores, recalculateSkills, type SkillBaselines } from './recalcAbilitiesSkills';
 import { applyExemplarImmanenceBuffs, ensureExemplarShieldBlock, ensureExemplarLeapFeats } from './exemplarImmanence';
 import { recalculateHP, recalculateResistances, recalculateClassDC, recalculateSpellcastingProficiency, recalculateSavesAndPerception, initializeArmorProficiency, syncArmorClassProficiency, initializeWeaponProficiency } from './recalcDefenses';
 import { applyGeneralFeatEffects } from './generalFeatEffects';
@@ -77,7 +77,7 @@ import { processSpellGrantingItems, migratePreparedSlotsStep, processDedicationS
 import { ensureCommanderShieldBlock } from './commanderSimpleFeats';
 import { applyCustomAbilityModifiers, applyCustomProficiencies, applyCustomBuffs, applyCustomDefenseAndSenses, applyCustomSpellEffects, applyCustomSpellProficiency } from './customEffects';
 import { applyExtraAbilityIncreases } from './customSlots';
-import { ensureDruidGrants } from './druidGaps';
+import { ensureDruidGrants, ensureVerdantSeed } from './druidGaps';
 import { ensureClassFeatureFeats } from './classFeatureGrantedFeats';
 import { syncTemporaryFeats } from './fighterCombatFlexibility';
 import { ensureThaumaturgeShieldBlock } from './thaumaturgeImplement';
@@ -90,6 +90,7 @@ import { activeEquipment, applyGrantedArmorAlterations, syncGrantedItems } from 
 import './grantedConditions'; // registers the conditions granted by GrantItem rules in getEffectiveConditions (lotto F3)
 import { getRedundantFeats, isInactiveArchetypeFeat } from './featSlotUsage';
 import { reconcileRageTempHp } from './rageTempHp';
+import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { hasActiveRageState, isKnockedOut, stopRaging } from './barbarianRage';
 
 // Recalculation steps live in per-step modules, re-exported so importers are unchanged
@@ -104,7 +105,7 @@ export * from './recalcEffects';
  * Recalculate ALL character data from scratch
  * This is the main entry point for character recalculation
  */
-export function recalculateCharacter(rawCharacter: Character): Character {
+export function recalculateCharacter(rawCharacter: Character, { skillBaselines }: { skillBaselines?: SkillBaselines } = {}): Character {
     // Dual Class: a projection of the second class (its class modal, its spells tab) is not recalculated as a character; the host
     // recalculates the character after writing the projection back (projectionMark.ts)
     if (isProjection(rawCharacter)) return rawCharacter;
@@ -145,7 +146,7 @@ export function recalculateCharacter(rawCharacter: Character): Character {
     const view: Character = inactiveItems.length > 0 ? { ...character, equipment: activeEquipment(character.equipment) } : character;
     if (invalidFeats.length > 0) {
         const effectiveFeats = (view.feats || []).filter(f => !invalidFeats.includes(f));
-        const result = recalculateCharacterInner({ ...view, feats: effectiveFeats });
+        const result = recalculateCharacterInner({ ...view, feats: effectiveFeats }, skillBaselines);
         // The set-aside entries go back where they were (original index), not at the tail: slot order is positional
         const mergedFeats = [...(result.feats || [])];
         (view.feats || []).forEach((f, index) => { if (invalidFeats.includes(f)) mergedFeats.splice(Math.min(index, mergedFeats.length), 0, f); });
@@ -154,7 +155,7 @@ export function recalculateCharacter(rawCharacter: Character): Character {
             feats: result.feats === effectiveFeats ? view.feats : mergedFeats,
         });
     }
-    return restoreInactive(recalculateCharacterInner(view));
+    return restoreInactive(recalculateCharacterInner(view, skillBaselines));
 }
 
 /**
@@ -173,7 +174,7 @@ export function getInactiveArchetypeFeats(character: Character): NonNullable<Cha
     return character.feats.filter(f => isInactiveArchetypeFeat(character, f));
 }
 
-function recalculateCharacterInner(character: Character): Character {
+function recalculateCharacterInner(character: Character, skillBaselines?: SkillBaselines): Character {
     let updated = ensureDruidGrants(ensureThaumaturgeShieldBlock(ensureCommanderShieldBlock(ensureExemplarLeapFeats(ensureExemplarShieldBlock({ ...character })))));
     // «Rage lasts for 1 minute, until you fall unconscious…»: Unconscious or Dying ends it, before any rule reads the Rage
     if (hasActiveRageState(updated) && isKnockedOut(updated)) updated = stopRaging(updated);
@@ -196,7 +197,7 @@ function recalculateCharacterInner(character: Character): Character {
 
     // Recalculate in dependency order
     updated = applyCustomAbilityModifiers(applyExtraAbilityIncreases(recalculateAbilityScores(updated))); // Custom slots: manual modifier increases; Custom Pack: Ability Modifier effects
-    updated = recalculateSkills(updated);
+    updated = recalculateSkills(updated, { baselines: skillBaselines });
     // Dual Class (GMG p. 192): saves, Perception, armor and weapons also from the second class, the higher rank of each (secondClassStats)
     updated = withSecondClass(updated, recalculateSavesAndPerception, mergeSavesAndPerception); // Recalculate saves and perception from feats and class
     updated = withSecondClass(updated, initializeArmorProficiency, mergeArmorProficiencies); // Initialize base class armor proficiencies
@@ -208,6 +209,7 @@ function recalculateCharacterInner(character: Character): Character {
     updated.classDCs = secondClassDCEntries(updated, recalculateClassDC);
     updated = applySubfeaturesProficiencies(updated); // Apply feat proficiencies (armor, weapons, class DC)
     updated = applyCustomProficiencies(updated); // Custom Pack: Set Proficiency / trained skill effects
+    updated = ensureVerdantSeed(updated); // Verdant Weapon: il seme nell'inventario (dopo le competenze sulle armi, mai quelle in ingresso)
     updated = syncArmorClassProficiency(updated); // B385: la CA usa anche i gradi di armatura concessi da dediche/talenti/effetti custom
     updated = recalculateHP(updated);
     updated = recalculateOracleCurse(applyOracleCurseBuffs(updated)); // Oracle: curse buffs (penalties, Speed) from the Cursebound value; state kept in range
@@ -256,6 +258,7 @@ function recalculateCharacterInner(character: Character): Character {
     updated = applyPsychicMindKeyAbility(updated); // Spellcasting may be created/overwritten by the steps above
     updated = pruneHarvestBloodToggle(updated); // Harvest Blood: spento se il repertorio Bloodrager non c'e' piu' (cambio istinto)
     updated = pruneBloodragerDrained(updated); // Drained dei lanci Bloodrager: tolto se il repertorio non c'e' piu'
+    updated = reconcileEffectTempHp(updated); // PF temporanei di un effetto: finiscono con lui (in qualunque modo sia uscito dalla scheda)
     updated = reconcileRageTempHp(updated); // Furia: quanti PF temporanei restano suoi (danni subiti, o un'altra fonte che li ha superati)
 
     return updated;

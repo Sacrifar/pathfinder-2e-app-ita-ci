@@ -128,6 +128,10 @@ interface PublishedOffer {
 - Chi riceve: gli effetti già accettati sono locali, funzionano senza rete e senza sessione; senza sessione la sezione blu non c'è.
 - Uscita dalla sessione (`leaveSession`, `gmSession.ts:511`): gli effetti `fromAlly` restano finché il giocatore non li rimuove (nessun ritiro automatico se non conferma da una sessione attiva); proposta: alla disconnessione si marcano «non confermato».
 
+### 4.9 Avviso di tattica segnalata (`tacticSignal`)
+
+Campo opzionale sul proprio `members/{uid}`: `{ tactic: <id Foundry>, n: <numero d'invio> }`, scritto da `sendTacticSignal` (`gmSession.ts`) quando il Comandante preme «Avvisa gli alleati» su una tattica che dà una reazione (`utils/tacticSignal.ts`, `SIGNAL_TACTIC_IDS`). È un evento, non uno stato della scheda. Si legge con lo stesso ascolto delle offerte (`allyOffersStore`): il primo segnale visto di ogni membro fa da punto di partenza, poi ogni `n` nuovo è un avviso (`TacticSignalNotices`, montato da `SessionQueue`). Nessuna modifica a `firestore.rules`.
+
 ---
 
 ## 5. Lotti di implementazione (2-3 punti, stessa area di file)

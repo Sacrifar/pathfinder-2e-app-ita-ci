@@ -10,7 +10,7 @@ import type { OptionalRollModifier } from './situationalEffects';
 import { camelFlag, getItemSelections } from './itemRuleChoices';
 import { isPersistentWeaponRule, usesWeaponFormula } from './weaponFormula';
 import { STRIKE_TRAIT_TOGGLES } from './strikeTraitToggles';
-import { rollAtomsJoinOf } from './rollAtomTree';
+import { hpThresholdAtom, rollAtomsJoinOf } from './rollAtomTree';
 
 type Rule = Record<string, unknown>;
 
@@ -123,7 +123,9 @@ export function predicateConditions(predicate: unknown, out: string[] = []): str
     else if (Array.isArray(predicate)) predicate.forEach(p => predicateConditions(p, out));
     else if (predicate && typeof predicate === 'object') {
         for (const [k, v] of Object.entries(predicate)) {
-            if (k === 'not' && typeof v === 'string') out.push(`not:${v}`);
+            const hp = hpThresholdAtom(k, v);
+            if (hp) out.push(hp);
+            else if (k === 'not' && typeof v === 'string') out.push(`not:${v}`);
             // "nor": none of the atoms may hold, so each is a negated confirmation (never a positive one)
             else if (k === 'nor' && Array.isArray(v)) v.forEach(a => { if (typeof a === 'string') out.push(`not:${a}`); });
             else predicateConditions(v, out);
@@ -228,13 +230,15 @@ export function getWeaponOwnRuleModifiers(
         let otherMode = false;
         // A piece whose predicate the weapon's own switch settled: the switch is the player's confirmation, so the Strike arms the tick by itself (the player can still switch it off in the window)
         let bySwitch = false;
+        // ... and that switch says «damages», not «hits»: its dice also go with the damage of a missed Strike (StrikeTraitToggle.onAnyDamage)
+        let onAnyDamage = false;
         // `or` that names the weapon's own switch (Hunter's Bow: the switch OR hidden / undetected / unnoticed / a blinded target): the switch on settles it; off, the real conditions are
         // what is left to confirm, never the switch itself
         const orAtoms = orAtomsOf(rule.predicate);
         const orOwn = orAtoms?.some(a => ownToggles.has(a)) === true;
         const conditions = (orOwn ? (orAtoms!.some(a => toggles.has(a) && ownToggles.has(a)) ? [] : orAtoms!.filter(a => !ownToggles.has(a))) : predicateConditions(rule.predicate)).filter(atom => {
             if (orOwn) return true;
-            if (ownToggles.has(atom)) { if (!toggles.has(atom)) otherMode = true; else if (isSingleUseSwitch(atom)) bySwitch = true; return false; }
+            if (ownToggles.has(atom)) { if (!toggles.has(atom)) otherMode = true; else if (isSingleUseSwitch(atom)) { bySwitch = true; onAnyDamage ||= STRIKE_TRAIT_TOGGLES.some(d => d.slug === atom && d.onAnyDamage === true); } return false; }
             // «not X» (or a `nor` atom) with X a switch of the weapon itself (Glacier Hammer: 1 cold damage instead of 1d6 once Grow Icicles is on): settled by the switch too, never a «only if not X» to confirm
             if (atom.startsWith('not:') && ownToggles.has(atom.slice(4))) { if (toggles.has(atom.slice(4))) otherMode = true; return false; }
             const sep = atom.lastIndexOf(':');
@@ -279,7 +283,7 @@ export function getWeaponOwnRuleModifiers(
                 out.push({ ...base(i), bonus: 0, persistent: true, persistentDice: `${dice}${dieSize}`, ...(damageType ? { damageType } : {}), ...critical, conditions });
                 return;
             }
-            out.push({ ...base(i), bonus: 0, dice: `${dice}${dieSize}`, ...(damageType ? { diceType: damageType } : {}), ...critical, conditions, ...(bySwitch && conditions.length === 0 ? { armOnAttack: true } : {}) });
+            out.push({ ...base(i), bonus: 0, dice: `${dice}${dieSize}`, ...(damageType ? { diceType: damageType } : {}), ...critical, conditions, ...(bySwitch && conditions.length === 0 ? { armOnAttack: true, ...(onAnyDamage ? { onAnyDamage } : {}) } : {}) });
         } else if (rule.key === 'FlatModifier' && typeof rule.value === 'number' && rule.value !== 0) {
             // A flat bonus whose only conditions are the weapon's own switches is in the Strike's damage (weaponToggledFlatDamage), not a tick as well
             if (rule.value > 0 && !isPersistentWeaponRule(rule) && typeof rule.critical !== 'boolean' && rule.predicate !== undefined) {

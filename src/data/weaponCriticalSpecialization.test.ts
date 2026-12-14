@@ -10,8 +10,9 @@ describe('weapon critical specialization', () => {
     });
     it('picks the language and ignores unknown groups', () => {
         expect(getWeaponCritSpec('Sword', 'en')).toContain('off-guard');
-        expect(getWeaponCritSpec('sword', 'it')).toContain('contropiede');
-        expect(getWeaponCritSpec('firearm', 'en')).toBeUndefined();
+        expect(getWeaponCritSpec('sword', 'it')).toContain('Impreparato');
+        expect(getWeaponCritSpec('firearm', 'en')).toContain('stunned 1');
+        expect(getWeaponCritSpec('lasso', 'en')).toBeUndefined();
         expect(getWeaponCritSpec(null, 'en')).toBeUndefined();
     });
 });

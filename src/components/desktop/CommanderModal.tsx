@@ -21,6 +21,9 @@ import {
     formatTacticActions,
     getMaxPreparedTactics,
     getTacticsSummary,
+    getPreparedTacticIds,
+    hasDedicationTactics,
+    getAllowedTacticTiers,
 } from '../../utils/commanderTactics';
 
 import {
@@ -35,12 +38,16 @@ import {
     applyPennantOfVictory,
     PENNANT_OF_VICTORY_TEMP_HP,
 } from '../../utils/commanderSimpleFeats';
+import { getBannerPosition, getBannerPositions, setBannerPosition, type BannerPosition } from '../../utils/bannerPosition';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
 
 interface CommanderModalProps {
     isOpen: boolean;
     onClose: () => void;
     character: Character;
     onCharacterUpdate: (character: Character) => void;
+    /** Tab open at the start (default: the overview) */
+    initialTab?: ModalTab;
 }
 
 type ModalTab = 'overview' | 'tactics' | 'banner' | 'companion' | 'feats';
@@ -50,13 +57,19 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
     onClose,
     character,
     onCharacterUpdate,
+    initialTab = 'overview',
 }) => {
     const { language, t } = useLanguage();
     const fn = useLocalizedFeatName();
-    const [activeTab, setActiveTab] = useState<ModalTab>('overview');
+    const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
     const [selectedTactics, setSelectedTactics] = useState<string[]>(() => {
-        return [...(character.tactics?.prepared || [])];
+        return [...getPreparedTacticIds(character)];
     });
+    // Commander Dedication without the class: tactics and a banner that only serves them (no fear bonus, no Drilled Reactions)
+    const archetype = hasDedicationTactics(character);
+    const tiers = archetype ? getAllowedTacticTiers(character) : undefined;
+    const hasTier = (tier: 'basic' | 'expert' | 'master' | 'legendary') => !tiers || tiers.includes(tier);
+    const bannerPosition = getBannerPosition(character);
     const [filterTier, setFilterTier] = useState<'all' | 'basic' | 'expert' | 'master' | 'legendary'>('all');
     const [filterCategory, setFilterCategory] = useState<'all' | 'mobility' | 'offensive'>('all');
 
@@ -131,8 +144,8 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
     // Get category label
     const getCategoryLabel = (category: string): string => {
         switch (category) {
-            case 'mobility': return language === 'it' ? 'Mobilità' : 'Mobility';
-            case 'offensive': return language === 'it' ? 'Offensivo' : 'Offensive';
+            case 'mobility': return t('commander.mobility');
+            case 'offensive': return t('commander.offensive');
             default: return category;
         }
     };
@@ -141,7 +154,7 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Gestione Comandante' : 'Commander Management'}
+            title={archetype ? t('commander.archetype.title') : language === 'it' ? 'Gestione Comandante' : 'Commander Management'}
             subtitle={
                 activeTab === 'overview'
                     ? (language === 'it' ? 'Panoramica' : 'Overview')
@@ -158,7 +171,7 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                             <button
                                 className="btn-secondary"
                                 onClick={() => {
-                                    setSelectedTactics(character.tactics?.prepared || []);
+                                    setSelectedTactics(getPreparedTacticIds(character));
                                 }}
                             >
                                 {language === 'it' ? 'Annulla' : 'Cancel'}
@@ -219,10 +232,12 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                 {activeTab === 'overview' && (
                     <div className="class-info">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Comandante' : 'Commander'}
+                            {archetype ? t('commander.archetype.title') : language === 'it' ? 'Comandante' : 'Commander'}
                         </h2>
                         <p className="class-description">
-                            {language === 'it'
+                            {archetype
+                                ? t('commander.archetype.overview').replace('{max}', String(getMaxSquadmates(character)))
+                                : language === 'it'
                                 ? 'Affronti la battaglia sapendo che tattica e strategia contano quanto la forza bruta o il numero. Forse hai studiato le teorie classiche della guerra e della strategia in un\'accademia militare, oppure hai affinato le tue tecniche con un\'esperienza conquistata a caro prezzo in un esercito o in una compagnia mercenaria. Comunque tu abbia acquisito le tue conoscenze, hai il dono di fare segnali agli alleati da un capo all\'altro del campo di battaglia e di impartire ordini capaci di sbaragliare l\'avversario anche negli scontri più disperati, spingendo la tua squadra a superare i propri limiti e a conquistare la vittoria.'
                                 : 'You approach battle with the knowledge that tactics and strategy are every bit as crucial as brute strength or numbers. You might have trained in classical theories of warfare and strategy at a military academy, or you might have refined your techniques through hard-won experience as part of an army or mercenary company. Regardless of how you came by your knowledge, you have a gift for signaling your allies from across the battlefield and deploying commands to rout even the most desperate conflicts, empowering your squad to exceed their limits and claim victory.'
                             }
@@ -265,15 +280,11 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                             <h3 className="subsection-title">
                                 {language === 'it' ? "Stato dello Stendardo" : 'Banner Status'}
                             </h3>
-                            <div className={`banner-status ${character.commanderTactics?.bannerPlanted ? 'planted' : 'not-planted'}`}>
+                            <div className={`banner-status ${bannerPosition === 'gone' ? 'aura-off' : 'aura-on'}`}>
                                 <span className="banner-indicator">
-                                    {character.commanderTactics?.bannerPlanted ? <Icon name="banner-planted" /> : <Icon name="banner" />}
+                                    <Icon name={bannerPosition === 'planted' ? 'banner-planted' : 'banner'} />
                                 </span>
-                                <span className="banner-text">
-                                    {character.commanderTactics?.bannerPlanted
-                                        ? (language === 'it' ? 'Piantato' : 'Planted')
-                                        : (language === 'it' ? 'Non Piantato' : 'Not Planted')}
-                                </span>
+                                <span className="banner-text">{t(`commander.bannerPosition.${bannerPosition}`)}</span>
                             </div>
                         </div>
                     </div>
@@ -291,10 +302,10 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                                     onChange={(e) => setFilterTier(e.target.value as typeof filterTier)}
                                 >
                                     <option value="all">{language === 'it' ? 'Tutti' : 'All'}</option>
-                                    <option value="basic">{language === 'it' ? 'Base' : 'Basic'} ({t('ui.levelAbbr')} 1+)</option>
-                                    <option value="expert">{language === 'it' ? 'Esperto' : 'Expert'} ({t('ui.levelAbbr')} 7+)</option>
-                                    <option value="master">{language === 'it' ? 'Maestro' : 'Master'} ({t('ui.levelAbbr')} 15+)</option>
-                                    <option value="legendary">{language === 'it' ? 'Leggendario' : 'Legendary'} ({t('ui.levelAbbr')} 19+)</option>
+                                    {hasTier('basic') && <option value="basic">{language === 'it' ? 'Base' : 'Basic'}{!archetype && ` (${t('ui.levelAbbr')} 1+)`}</option>}
+                                    {hasTier('expert') && <option value="expert">{language === 'it' ? 'Esperto' : 'Expert'}{!archetype && ` (${t('ui.levelAbbr')} 7+)`}</option>}
+                                    {hasTier('master') && <option value="master">{language === 'it' ? 'Maestro' : 'Master'} ({t('ui.levelAbbr')} 15+)</option>}
+                                    {hasTier('legendary') && <option value="legendary">{language === 'it' ? 'Leggendario' : 'Legendary'} ({t('ui.levelAbbr')} 19+)</option>}
                                 </select>
                             </div>
                             <div className="filter-group">
@@ -304,8 +315,8 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                                     onChange={(e) => setFilterCategory(e.target.value as typeof filterCategory)}
                                 >
                                     <option value="all">{language === 'it' ? 'Tutte' : 'All'}</option>
-                                    <option value="mobility">{language === 'it' ? 'Mobilità' : 'Mobility'}</option>
-                                    <option value="offensive">{language === 'it' ? 'Offensivo' : 'Offensive'}</option>
+                                    <option value="mobility">{t('commander.mobility')}</option>
+                                    <option value="offensive">{t('commander.offensive')}</option>
                                 </select>
                             </div>
                         </div>
@@ -365,39 +376,24 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                             {language === 'it' ? "Stendardo del Comandante" : "Commander's Banner"}
                         </h3>
                         <p className="banner-description">
-                            {language === 'it'
-                                ? 'Il tuo stendardo è un simbolo del tuo comando e ispira i tuoi alleati. Quando pianti il tuo stendardo, crea un\'aura che conferisce benefici a tutti gli alleati entro il suo raggio. L\'aura base è di 9 m, ma può essere estesa da certi talenti.'
-                                : 'Your banner is a symbol of your command and inspires your allies. When you plant your banner, it creates an aura that grants benefits to all allies within its range. The base aura is 30 feet, but can be extended by certain feats.'
+                            {archetype
+                                ? t('commander.archetype.bannerNote')
+                                : language === 'it'
+                                ? 'Il tuo stendardo è un segno del tuo comando. Finché è visibile e in tuo possesso, portato addosso o piantato, emana un\'aura di 9 m per te e i tuoi alleati. Certi talenti la estendono.'
+                                : 'Your banner is a sign of your command. As long as it is visible and in your possession, carried or planted, it gives you and your allies a 30-foot aura. Some feats extend it.'
                             }
                         </p>
 
                         <div className="banner-status-card">
-                            <h4>{language === 'it' ? 'Stato Attuale' : 'Current Status'}</h4>
-                            <div className={`banner-status-large ${character.commanderTactics?.bannerPlanted ? 'planted' : 'not-planted'}`}>
-                                <span className="banner-icon">
-                                    {character.commanderTactics?.bannerPlanted ? <Icon name="banner-planted" /> : <Icon name="banner" />}
-                                </span>
-                                <span className="banner-status-text">
-                                    {character.commanderTactics?.bannerPlanted
-                                        ? (language === 'it' ? 'Piantato' : 'Planted')
-                                        : (language === 'it' ? 'Non Piantato' : 'Not Planted')}
-                                </span>
-                            </div>
-                            <button
-                                className="btn-secondary"
-                                onClick={() => onCharacterUpdate({
-                                    ...character,
-                                    commanderTactics: {
-                                        preparedTactics: character.commanderTactics?.preparedTactics || [],
-                                        ...character.commanderTactics,
-                                        bannerPlanted: !character.commanderTactics?.bannerPlanted,
-                                    },
-                                })}
-                            >
-                                {character.commanderTactics?.bannerPlanted
-                                    ? (language === 'it' ? 'Ritira lo stendardo' : 'Retrieve banner')
-                                    : (language === 'it' ? 'Pianta lo stendardo' : 'Plant banner')}
-                            </button>
+                            <label className="banner-position">
+                                <span>{t('commander.bannerPosition')}</span>
+                                <select
+                                    value={bannerPosition}
+                                    onChange={e => onCharacterUpdate(recalculateCharacter(setBannerPosition(character, e.target.value as BannerPosition)))}
+                                >
+                                    {getBannerPositions(character).map(p => <option key={p} value={p}>{t(`commander.bannerPosition.${p}`)}</option>)}
+                                </select>
+                            </label>
                             {character.commanderTactics?.bannerLocation && (
                                 <p className="banner-location">
                                     {language === 'it' ? 'Posizione:' : 'Location:'} {character.commanderTactics.bannerLocation}
@@ -430,11 +426,12 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                             <div className="banner-benefits">
                                 <h4>{t('commander.pennant.title')}</h4>
                                 <p>{t('commander.pennant.desc').replace('{hp}', String(PENNANT_OF_VICTORY_TEMP_HP))}</p>
-                                <button className="btn-secondary" onClick={() => onCharacterUpdate(applyPennantOfVictory(character))}>{t('commander.pennant.apply')}</button>
+                                <button className="btn-secondary" disabled={bannerPosition !== 'held'} onClick={() => onCharacterUpdate(applyPennantOfVictory(character))}>{t('commander.pennant.apply')}</button>
+                                {bannerPosition !== 'held' && <p className="tactic-banner-off">{t(bannerPosition === 'gone' ? 'commander.bannerGoneTactic' : 'commander.bannerNotHeld')}</p>}
                             </div>
                         )}
 
-                        <div className="banner-benefits">
+                        {!archetype && <div className="banner-benefits">
                             <h4>{t('commander.drilled.title')}</h4>
                             <p>{t('commander.drilled.desc').replace('{max}', String(getDrilledReactionsMaxTargets(character)))}</p>
                             <div>
@@ -443,9 +440,9 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                                 <button className="btn-secondary" onClick={() => onCharacterUpdate(setDrilledReactionsGiven(character, (character.commanderTactics?.drilledReactionsGiven ?? 0) + 1))}>+</button>
                                 <button className="btn-secondary" style={{ marginLeft: 8 }} onClick={() => onCharacterUpdate(setDrilledReactionsGiven(character, 0))}>{t('commander.drilled.reset')}</button>
                             </div>
-                        </div>
+                        </div>}
 
-                        <div className="banner-benefits">
+                        {!archetype && <div className="banner-benefits">
                             <h4>{language === 'it' ? 'Benefici dell\'Aura' : 'Aura Benefits'}</h4>
                             <ul>
                                 <li>{language === 'it' ? 'Emanazione di 9 m' : '30-foot emanation'}</li>
@@ -453,7 +450,7 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                                     ? "Tu e gli alleati nell'aura avete bonus di stato +1 ai tiri salvezza su Volontà e alle CD contro gli effetti di paura (modificatore opzionale sul tiro, attivo con l'interruttore dello stendardo nel pannello situazionale)"
                                     : 'You and allies in the aura get a +1 status bonus to Will saves and DCs against fear effects (optional roll modifier, enabled by the banner toggle in the situational panel)'}</li>
                             </ul>
-                        </div>
+                        </div>}
 
                         <div className="banner-feats">
                             <h4>{language === 'it' ? 'Talenti Relativi allo Stendardo' : 'Banner-Related Feats'}</h4>

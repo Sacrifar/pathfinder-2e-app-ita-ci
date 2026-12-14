@@ -18,7 +18,8 @@ import { COMPANION_FEAT_IDS } from '../../utils/animalCompanion';
 import { PetsPanel } from './PetsPanel';
 import { ClassCompanionPanel } from './ClassCompanionPanel';
 
-vi.mock('../../services/gmSession', () => ({ shareSessionRoll: vi.fn() }));
+// The minion cards list the allies' offers, which read the session: here there is none
+vi.mock('../../services/gmSession', () => ({ shareSessionRoll: vi.fn(), activeSession: () => null }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

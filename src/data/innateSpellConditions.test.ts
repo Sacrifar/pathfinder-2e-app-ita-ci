@@ -84,6 +84,11 @@ describe('innati: condizioni di lancio', () => {
         expect(wrong).toEqual([]);
     });
 
+    // Il tratto Mindless in italiano è «Privo di mente» (docs/GLOSSARIO-IT.md)
+    it('la condizione sui non morti usa il termine del glossario', () => {
+        expect(itStrings['spells.innate.condition.mindlessUndead']).toBe('solo su non morti privi di mente');
+    });
+
     // Un effetto assente dalla libreria non si può accendere: il «Lancia» resterebbe sempre libero
     it('ogni effetto richiesto da una voce è nella libreria degli effetti', () => {
         const ids = Object.values(INNATE_CONDITIONS).flat().flatMap(c => c.effectId ?? []);

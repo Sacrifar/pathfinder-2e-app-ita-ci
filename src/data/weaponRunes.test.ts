@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { PROPERTY_RUNES, getPropertyRunePrice } from './weaponRunes';
 import { parseNamedLoresFromDescription, getBackgrounds, getGear } from './pf2e-loader';
+import equipmentIt from './i18n/equipment.it.json';
+import { it as it_ } from '../i18n/it';
 
 describe('completed weapon property rune catalog', () => {
     const ids = ['animated', 'bloodthirsty', 'crushing', 'crushingGreater', 'cunning', 'deflecting',
@@ -65,8 +67,47 @@ describe('weapon property runes from the pf2e data', () => {
         expect(PROPERTY_RUNES.decaying.damage).toMatchObject({ type: 'void', dice: '1d4' });
         expect(PROPERTY_RUNES.giantKillingGreater.damage?.dice).toBe('2d6');
         expect(PROPERTY_RUNES.brilliant.damage).toMatchObject({ type: 'fire', dice: '1d4' });
-        expect(PROPERTY_RUNES.ashenGreater.damage).toMatchObject({ type: 'fire', dice: '1d8', persistent: true });
+        // tutto persistente: non è tra i dadi del danno del Colpo
+        expect(PROPERTY_RUNES.ashenGreater.damage).toBeUndefined();
+        expect(PROPERTY_RUNES.ashenGreater.persistentDamage).toEqual({ type: 'fire', dice: '1d8' });
         expect(PROPERTY_RUNES.fearsome.damage).toBeUndefined();
+    });
+});
+
+/** The 16 weapon groups as the app names them, in the order of the books */
+const weaponGroupsIt = ['axe', 'bow', 'brawling', 'club', 'crossbow', 'dart', 'firearm', 'flail', 'hammer', 'knife', 'pick', 'polearm', 'shield', 'sling', 'spear', 'sword']
+    .map(group => it_[`situational.weaponGroup.${group}`]);
+
+describe('testi delle rune allineati alla description di Foundry', () => {
+    it('Straziante (Remaster): un beneficio alla specializzazione critica per gruppo d\'arma, non sanguinamento a ogni colpo', () => {
+        const { description, descriptionIt } = PROPERTY_RUNES.grievous;
+        expect(description).toContain('gains the critical specialization effect');
+        for (const group of ['Axe', 'Bow', 'Brawling', 'Club', 'Crossbow', 'Dart', 'Firearm', 'Flail', 'Hammer', 'Knife', 'Pick', 'Polearm', 'Shield', 'Sling', 'Spear', 'Sword']) {
+            expect(description, group).toContain(`${group}: `);
+        }
+        for (const group of weaponGroupsIt) expect(descriptionIt, group).toContain(`${group}: `);
+        expect(`${description} ${descriptionIt}`).not.toContain('−');
+    });
+
+    it('oggetto Straziante: i gruppi d\'arma hanno i nomi dell\'app, i malus il trattino come altrove', () => {
+        const text = equipmentIt.descriptions.qUnDHEXteUQGE8yp;
+        expect([...text.matchAll(/<strong>(.*?)<\/strong>/g)].map(m => m[1])).toEqual(weaponGroupsIt);
+        expect(text).not.toMatch(/[−–]\d/);
+    });
+
+    it('nessuna descrizione di runa mostra riferimenti grezzi (Tremolante: «Disarm or Steal it»)', () => {
+        for (const [id, rune] of Object.entries(PROPERTY_RUNES)) expect(`${rune.description} ${rune.descriptionIt}`, id).not.toMatch(/Compendium\.|@UUID|@Damage|@Check|\[\[/);
+        expect(PROPERTY_RUNES.flickering.description).toContain('against attempts to Disarm or Steal it.');
+    });
+
+    it('oggetto Straziante, Flagello: il bersaglio non si può allontanare da sé («You can\'t move it away from you»)', () => {
+        const text = equipmentIt.descriptions.qUnDHEXteUQGE8yp;
+        expect(text).toContain('<strong>Flagelli</strong> Sposti il bersaglio di 1,5 m. Non puoi allontanarlo da te, ma puoi spostarlo in un\'altra direzione a tua scelta.');
+    });
+
+    it('Conduzione: la frase del persistente sul critico c\'è anche in inglese, senza riferimenti grezzi', () => {
+        expect(PROPERTY_RUNES.conducting.description).toContain('On a critical hit, the weapon deals 1d8 persistent damage of the same type.');
+        expect(PROPERTY_RUNES.conducting.description).not.toContain('Compendium.');
     });
 });
 

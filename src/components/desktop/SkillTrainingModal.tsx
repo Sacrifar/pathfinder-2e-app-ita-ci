@@ -53,7 +53,7 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
 
     // Skills trained for free by the specialization (e.g. Swashbuckler style) or sorcerer bloodline, and by the second class (Dual Class)
     const specializationSkills = useMemo(
-        () => getSpecializationTrainedSkills(character).concat(getBloodlineTrainedSkills(character), getSecondClassTrainedSkills(character))
+        () => getSpecializationTrainedSkills(character).concat(getBloodlineTrainedSkills(character, { classOnly: true }), getSecondClassTrainedSkills(character))
             .map(s => s.toLowerCase()),
         [character]
     );

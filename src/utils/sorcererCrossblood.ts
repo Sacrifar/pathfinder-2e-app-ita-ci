@@ -13,6 +13,7 @@ import { getFeatById } from '../data/pf2e-loader';
 import { SORCERER_BLOODLINE_SLUGS } from './sorcererBloodline';
 import { getGiftSpellsForBloodline } from './sorcererBloodlineSpells';
 import { getActiveFeats } from './featSlotUsage';
+import { getDragonbloodLineageTradition } from './bloodlineSkills';
 
 export const CROSSBLOOD_GIFT_SLOTS = 3;
 export const EXEMPLAR_BLOODLINES = ['draconic', 'genie', 'elemental'] as const;
@@ -61,7 +62,10 @@ export function getSecondaryExemplar(character: Character): string | undefined {
     const slug = getSecondaryBloodline(character);
     const found = findFeat(character, 'crossblooded-evolution');
     const v = found?.entry.choiceMap?.secondaryExemplar;
-    return slug && v && exemplarValuesFor(slug).includes(v) ? v : undefined;
+    if (!slug || !v || !exemplarValuesFor(slug).includes(v)) return undefined;
+    // A Dragonblood lineage binds this draconic exemplar too: a forbidden one stays saved and counts as not chosen
+    const lineage = slug === 'draconic' ? getDragonbloodLineageTradition(character) : undefined;
+    return lineage && lineage !== v ? undefined : v;
 }
 
 /** Indice (in character.feats) di Crossblooded / Greater Crossblooded, per agganciare le scelte del planner. */

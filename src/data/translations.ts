@@ -4,6 +4,7 @@
  */
 
 import { contentTranslationFiles, getContentTranslationsVersion, type ContentCategory } from './i18n';
+import { foundrySlug } from '../utils/foundrySlug';
 
 // Ancestry name translations
 export const ancestryTranslations: Record<string, { nameIt: string; descriptionIt?: string }> = {
@@ -958,7 +959,7 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?: 
     'Demolition Charge': { nameIt: 'Carica Esplosiva', descriptionIt: 'Le tue bombe hanno un effetto a grappolo maggiore. Quando lanci una bomba alchemica con il tratto schizzo e il tratto grappolo, incrementi i danni del grappolo.' },
     'Improvise Admixture': { nameIt: 'Miscela Improvvisata', descriptionIt: 'Puoi improvvisare componenti alchemici usando materiali grezzi. Quando usi Alchimia Rapida, puoi creare un oggetto alchemico comune il cui livello è fino a 2 livelli inferiore al tuo livello invece che del tuo livello.' },
     'Pernicious Poison': { nameIt: 'Veleno Pernicioso', descriptionIt: 'I tuoi veleni sono particolarmente ostici. Quando una creatura fallisce il suo tiro salvezza contro un tuo veleno infuso, è ammalata (ammalata 2 su un fallimento critico).' },
-    'Revivifying Mutagen': { nameIt: 'Mutageno Rivitalizzante', descriptionIt: 'Il tuo mutageno rivitalizza chi lo beve. Quando una creatura beve uno dei tuoi mutageni infusi, quella creatura può fare un tiro salvezza contro l\'effetto di un altro mutageno che la sta affliggendo.' },
+    'Revivifying Mutagen': { nameIt: 'Mutageno Rivitalizzante', descriptionIt: 'Requisiti: sei sotto gli effetti di un mutageno. Metabolizzi un mutageno per curarti: recuperi 1d6 Punti Ferita ogni 2 livelli che hai, ma la durata del mutageno termina immediatamente.' },
     'Smoke Bomb': { nameIt: 'Bomba di Fumo', descriptionIt: 'Le tue bombe creano una cortina di fumo. Quando lanci una bomba che crea una nuvola di fumo, puoi scegliere di far sì che la nuvola si blocchi e non si disperda.' },
 
     // Level 4 Feats
@@ -3435,11 +3436,11 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Fire Lung': { nameIt: 'Polmoni di Fuoco', descriptionIt: 'Le tue origini leggendarie ti permettono di respirare in ambienti che soffoccherebbero gli altri. Puoi trattenere il respiro due volte più a lungo in fumo, nebbia o altri gas soffocanti.' },
     'Leshy Familiar': { nameIt: 'Famiglio Leshy', descriptionIt: 'Hai creato un piccolo e leale essenza che assume la forma di un famiglio leshy. Questo famiglio leale ti serve e può aiutarti.' },
     'Plant Empathy': { nameIt: 'Empatia Vegetale', descriptionIt: 'La tua connessione con il regno vegetale ti permette di comunicare con piante e funghi. Ottieni un bonus di circostanza +1 ai tiri di Natura per identificare piante e funghi.' },
-    'Shore Step': { nameIt: 'Passo del Lido', descriptionIt: 'Puoi camminare sull\'acqua come se fosse terra solida. Puoi attraversare acqua profonda fino alla tua velocità di terra.' },
+    'Shore Step': { nameIt: 'Passo del Lido', descriptionIt: 'Puoi camminare sull\'acqua come se fosse terra solida. Puoi attraversare acqua profonda fino alla tua Velocità sul terreno.' },
     'Steadying Stone': { nameIt: 'Pietra Stabilizzatrice', descriptionIt: 'La tua connessione con la terra ti protegge dai poteri elementali. Guadagni resistenza ai danni da terra del tuo livello.' },
     'Storm Born': { nameIt: 'Nato dalla Tempesta', descriptionIt: 'Sei a tuo agio out negli elementi, godendo del potere della natura scatenata. Non subisci penalità circostanziali ai tiri per incantesimi a distanza o Percezione causati dal meteo.' },
     'Untamed Form': { nameIt: 'Forma Selvaggia', descriptionIt: 'Sei uno con la natura selvaggia, cambiando e adattandoti per affrontare qualsiasi sfida. Ottieni l\'incantesimo focale Forma Selvaggia che ti permette di trasformarti in una varietà di forme.' },
-    'Verdant Weapon': { nameIt: 'Arma Verdeante', descriptionIt: 'Coltivi un seme che può germogliare in un bastone di legno, una frusta di liana o un\'altra arma. Trascorri 10 minuti concentrando energia primordiale in un seme.' },
+    'Verdant Weapon': { nameIt: 'Arma Verdeggiante', descriptionIt: 'Coltivi un seme che può germogliare in un bastone di legno, una frusta di liana o un\'altra arma. Trascorri 10 minuti concentrando energia primordiale in un seme.' },
 
     // ============================================
     // LEVEL 2 FEATS
@@ -3458,7 +3459,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Form Control': { nameIt: 'Controllo della Forma', descriptionIt: 'Puoi cambiare forma più rapidamente. La durata della tua Forma Selvaggia è raddoppiata.' },
     'Leshy Familiar Secrets': { nameIt: 'Segreti del Famiglio Leshy', descriptionIt: 'Il tuo famiglio leshy impara abilità speciali. Il famiglio guadagna abilità aggiuntive.' },
     'Mature Animal Companion (Druid)': { nameIt: 'Compagno Animale Maturo (Druido)', descriptionIt: 'Il tuo compagno animale è cresciuto durante le avventure, diventando un compagno maturo con capacità aggiuntive.' },
-    'Natural Swimmer': { nameIt: 'Nuotatore Naturale', descriptionIt: 'Sei a tuo agio in acqua come sulla terra. La tua velocità di nuoto aumenta.' },
+    'Natural Swimmer': { nameIt: 'Nuotatore Naturale', descriptionIt: 'Sei a tuo agio in acqua come sulla terra. La tua Velocità di nuoto aumenta.' },
     'Order Magic': { nameIt: 'Magia dell\'Ordine', descriptionIt: 'Puoi lanciare incantesimi del tuo ordine. Ottieni accesso a incantesimi speciali del tuo ordine.' },
     'Sheltering Cave': { nameIt: 'Grotta Rifugio', descriptionIt: 'Puoi creare un rifugio temporaneo nella roccia. Puoi lanciare Grotta Rifugio come incantesimo innato.' },
     'Snowdrift Spell': { nameIt: 'Incantesimo Nevicata', descriptionIt: 'I tuoi incantesimi di ghiaccio sono più potenti. I tuoi incantesimi di freddo ottengono benefici.' },
@@ -3474,7 +3475,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Hedge Prison': { nameIt: 'Prigione di Siepe', descriptionIt: 'Puoi imprigionare i nemici in una prigione di siepe vivente. Il bersaglio è intrappolato ma può tentare di liberarsi.' },
     'Insect Shape': { nameIt: 'Forma di Insetto', descriptionIt: 'La tua comprensione della vita si espande, permettendoti di imitare una gamma più ampia di creature. Aggiungi le forme dell\'Incantesimo Forma di Insetto alla tua lista di Forma Selvaggia.' },
     'Instinctive Support': { nameIt: 'Sostegno Istintivo', descriptionIt: 'Il tuo compagno animale può agire in modo più indipendente. Anche senza il comando, può usare un\'azione per Muoversi o Colpire.' },
-    'Misty Transformation': { nameIt: 'Trasformazione Nebbiosa', descriptionIt: 'Puoi trasformarti in una nebbia vivente. Diventi incorporea con velocità di volo.' },
+    'Misty Transformation': { nameIt: 'Trasformazione Nebbiosa', descriptionIt: 'Puoi trasformarti in una nebbia vivente. Diventi incorporea con Velocità di volo.' },
     'Storm Retribution': { nameIt: 'Retribuzione della Tempesta', descriptionIt: 'Quando subisci danni da fulmini o tuoni, puoi infliggire danni elementali in risposta.' },
     'Toppling Transformation': { nameIt: 'Trasformazione Abbattente', descriptionIt: 'Quando lasci la forma selaggia, puoi far cadere i nemici intorno a te.' },
     'Wild Empathy': { nameIt: 'Empatia Selvaggia', descriptionIt: 'La tua connessione con gli animali è profonda. Ottieni un bonus ai tiri di Natura con gli animali.' },
@@ -3502,7 +3503,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Healing Transformation': { nameIt: 'Trasformazione Guaritrice', descriptionIt: 'Quando usi Forma Selvaggia, puoi guarire te stesso o un alleato.' },
     'Plant Shape': { nameIt: 'Forma Vegetale', descriptionIt: 'Puoi assumere la forma di piante e funghi massicci. Aggiungi le forme dell\'Incantesimo Forma Vegetale alla tua lista di Forma Selvaggia.' },
     'Primal Howl': { nameIt: 'Urlo Primordiale', descriptionIt: 'Il tuo urlo primordiale incute paura nei nemici. I nemici nel rango devono superare un tiro salvezza o fuggire.' },
-    'Pristine Weapon': { nameIt: 'Arma Purificata', descriptionIt: 'Il tuo seme verdeante diventa più potente. L\'Arma Verdeante guadagna +1 al danno e bonus speciali.' },
+    'Pristine Weapon': { nameIt: 'Arma Purificata', descriptionIt: 'La tua Arma Verdeggiante supera le resistenze delle creature magiche: conta come ferro freddo e argento. Un colpo critico contro una creatura con debolezza a ferro freddo o argento aggiunge 1d6 sanguinamento.' },
     'Side by Side (Druid)': { nameIt: 'Fianco a Fianco (Druido)', descriptionIt: 'Tu e il tuo compagno animale combattete fianco a fianco. Guadagni bonus quando combatti vicino al compagno.' },
 
     // ============================================
@@ -3529,7 +3530,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Sow Spell': { nameIt: 'Seminare Incantesimo', descriptionIt: 'I tuoi incantesimi vegetali lasciano semi che germogliano in effetti. Gli effetti persistono per round.' },
     'Specialized Companion (Druid)': { nameIt: 'Compagno Specializzato (Druido)', descriptionIt: 'Il tuo compagno animale sviluppa capacità specializzate. Il compagno guadagna benefici unici.' },
     'Timeless Nature': { nameIt: 'Natura Senza Tempo', descriptionIt: 'Il tuo legame con la natura ti protegge dall\'invecchiamento. Non subisci gli effetti dell\'età.' },
-    'Verdant Metamorphosis': { nameIt: 'Metamorfosi Verdeante', descriptionIt: 'La tua forma vegetale è più potente. Guadagni benefici quando sei in forma vegetale.' },
+    'Verdant Metamorphosis': { nameIt: 'Metamorfosi Verdeggiante', descriptionIt: 'La tua forma vegetale è più potente. Guadagni benefici quando sei in forma vegetale.' },
 
     // ============================================
     // LEVEL 16 FEATS
@@ -3553,7 +3554,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     "Hierophant's Power": { nameIt: "Potere dell'Ierofante", descriptionIt: 'Sei un maestro della magia primordiale. Tutti i tuoi incantesimi primordiali sono potenziati al massimo.' },
     'Ley Line Conduit': { nameIt: 'Condotto di Linea Ley', descriptionIt: 'Sei un canale per le linee ley. Puoi attingere energia dalle linee ley per potenziare i tuoi incantesimi.' },
     'True Shapeshifter': { nameIt: 'Vero Mutaforma' },
-    'Verdant Presence': { nameIt: 'Presenza Verdeante', descriptionIt: 'La tua aura vegetale è onnipresente. Tutti intorno beneficiano della tua presenza guariente.' },
+    'Verdant Presence': { nameIt: 'Presenza Verdeggiante', descriptionIt: 'La tua aura vegetale è onnipresente. Tutti intorno beneficiano della tua presenza guariente.' },
 };
 
 // Ranger feat translations
@@ -3610,7 +3611,7 @@ export const rangerFeatTranslations: Record<string, { nameIt: string; descriptio
     // ============================================
     'Deadly Aim': { nameIt: 'Mira Mortale', descriptionIt: 'Il tuo tiro è più preciso e danneggioso. Dedichi più tempo alla mira.' },
     'Enlarge Companion': { nameIt: 'Ingrandisci Compagno', descriptionIt: 'Il tuo compagno animale diventa più grande. Aumenta la sua taglia.' },
-    'Hamstringing Strike': { nameIt: 'Colpo al Tendine', descriptionIt: 'Il tuo attacco colpisce le gambe del nemico, riducendo la sua velocità.' },
+    'Hamstringing Strike': { nameIt: 'Colpo al Tendine', descriptionIt: 'Il tuo attacco colpisce le gambe del nemico, riducendo la sua Velocità.' },
     'Hazard Finder': { nameIt: 'Cerca Pericoli', descriptionIt: 'Sei esperto nel rilevare i pericoli. Ottieni bonus alla Percezione.' },
     'Powerful Snares': { nameIt: 'Trappole Potenti', descriptionIt: 'Le tue trappole sono più difficili da evitare.' },
     'Terrain Master': { nameIt: 'Maestro del Terreno', descriptionIt: 'Sei un maestro dei terreni. Ottieni bonus multipli in tutti i tipi di terreno.' },
@@ -3729,7 +3730,7 @@ export const thaumaturgeFeatTranslations: Record<string, { nameIt: string; descr
     'Trespass Teleportation': { nameIt: 'Intrusione Teletrasporto', descriptionIt: 'Teletrasportati verso i nemici che si teletrasportano vicino a te.' },
 
     // Level 16 Feats
-    "Implement's Flight": { nameIt: 'Volo dell\'Implemento', descriptionIt: 'Mentre impugni un implemento taumaturgo, guadagni Velocità di Volo pari alla tua Velocità di Terra.' },
+    "Implement's Flight": { nameIt: 'Volo dell\'Implemento', descriptionIt: 'Mentre impugni un implemento taumaturgo, guadagni Velocità di Volo pari alla tua Velocità sul terreno.' },
     'Seven-Part Link': { nameIt: 'Legame in Sette Parti', descriptionIt: 'Usa i tuoi implementi per estendere la portata delle tue abilità a 18 m.' },
     'Sever Magic': { nameIt: 'Recidere Magia', descriptionIt: 'Controbilancia incantesimi con un tiro per colpire riuscito.' },
 
@@ -3831,7 +3832,12 @@ export const investigatorFeatTranslations: Record<string, { nameIt: string; desc
 export const skillTranslations: Record<string, { nameIt: string; descriptionIt?: string }> = {
     'Bardic Lore': { nameIt: 'Tradizione Bardica', descriptionIt: 'Una speciale abilità di Conoscenza utilizzabile solo per Ricordare Conoscenza, ma su qualsiasi argomento.' },
     'Esoteric Lore': { nameIt: 'Conoscenza Esoterica' },
+    // The row the Cognitive Mutagen adds with «Lore» picked: the app asks no subject, so the glossary form «Conoscenza (Argomento)» names the mutagen
+    'Mutagen Lore': { nameIt: 'Conoscenza (Mutageno)' },
 };
+
+/** English name of a skill as the screen writes it: the Lore row of the Cognitive Mutagen keeps `Mutagen Lore` as its internal name */
+export const getSkillNameEn = (name: string): string => (name === 'Mutagen Lore' ? 'Lore (Mutagen)' : name);
 
 // Vishkanya venom debilitations (Debilitating / Stronger Debilitating Venom): id -> Italian name (user decision 2026-11-15). The ONE place
 // to change them: the ChoiceSet label (below) and the Envenom card (utils/vishkanyaVenom.ts) both read it.
@@ -4065,8 +4071,7 @@ export const foundryOptionLabelTranslationsIt: Record<string, string> = {
     'PF2E.TraitPersonaScoundrel': 'Canaglia',
     'PF2E.TraitPersonaUnderdog': 'Sfavorito',
     'PF2E.TraitPersonaWarrior': 'Guerriero',
-    'PF2E.TraitPersonaWildcard': 'Jolly',
-    'PF2E.SpecificRule.AncientElf.Prompt': 'Dedizione multiclasse',
+    'PF2E.TraitPersonaWildcard': 'Jolly',    'PF2E.SpecificRule.AncientElf.Prompt': 'Dedizione multiclasse',
     'PF2E.SpecificRule.Fetchling.DeepFetchling.Prompt': 'Resistenza',
     'PF2E.SpecificRule.Dwarf.ElementalHeart.Prompt': 'Tipo di danno',
     'PF2E.SpecificRule.Automaton.AutomatonArmament.Prompt': 'Attacco',
@@ -4351,6 +4356,47 @@ export function getLoreNameIt(skillName: string): string | undefined {
     return `Conoscenza (${loreSubtypeTranslations[subtype] ?? loreSubtypeByLowercase.get(subtype.toLowerCase()) ?? lowercaseItalianParticles(subtype)})`;
 }
 
+/**
+ * Keys never given back by the reverse lookup: a misspelling, a placeholder, or a twin (same Italian) of the key the sheet saves
+ * more («Cavern Lore» is the one of the terrain Lores)
+ */
+const NOT_CANONICAL_LORE_SUBTYPES = new Set(['Gladatorial', 'Mountains', 'The Void', 'One Terrain', 'Any One', 'Cave']);
+
+/** Italian names that are common English words too: read as Italian only when the name says «Conoscenza» */
+const ALSO_ENGLISH_WORDS = new Set(['fate']);
+
+let loreSubjectByItalian: Map<string, string> | undefined;
+
+/**
+ * English subject of a Lore the player wrote in Italian («Spionaggio», «Guerra Lore» -> «Espionage», «Warfare»): the same skill as
+ * its English name. Undefined for an English subject and for a free one. Of two English keys with one Italian name, the first in
+ * the table wins (NOT_CANONICAL_LORE_SUBTYPES apart). `italian`: the name is known to be Italian («Conoscenza (Fate)»).
+ */
+export function englishLoreSubject(name: string, italian = /^\s*conoscenza\b/i.test(name)): string | undefined {
+    const keyOf = (value: string) => value.replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!loreSubjectByItalian) {
+        const english = new Set(Object.keys(loreSubtypeTranslations).map(keyOf));
+        loreSubjectByItalian = new Map();
+        const add = (italian: string, subject: string) => {
+            const key = keyOf(italian);
+            if (!english.has(key) && !loreSubjectByItalian!.has(key)) loreSubjectByItalian!.set(key, subject);
+        };
+        for (const [subject, italian] of Object.entries(loreSubtypeTranslations)) {
+            if (!NOT_CANONICAL_LORE_SUBTYPES.has(subject)) add(italian, subject);
+        }
+        // The Lores with a name of their own («Tradizione Bardica»)
+        for (const [skill, { nameIt }] of Object.entries(skillTranslations)) {
+            if (!/ Lore$/.test(skill)) continue;
+            add(nameIt, skill.replace(/ Lore$/, ''));
+            // «Conoscenza (Mutageno)» is looked up by what the brackets hold
+            const inner = /^Conoscenza \((.*)\)$/.exec(nameIt)?.[1];
+            if (inner) add(inner, skill.replace(/ Lore$/, ''));
+        }
+    }
+    const key = keyOf(name).replace(/ ?\blore$/, '');
+    return !italian && ALSO_ENGLISH_WORDS.has(key) ? undefined : loreSubjectByItalian.get(key);
+}
+
 let loreSubjectById: Map<string, string> | undefined;
 
 /** Proper names with a hyphen that stay untranslated, so they are not keys of loreSubtypeTranslations */
@@ -4381,7 +4427,7 @@ export function getLoreNameFromId(id: string): string {
  */
 export function getLoreSpellings(id: string): string[] {
     const name = getLoreNameFromId(id);
-    return [name, name.replace(/['’]/g, '').replace(/-/g, ' ')].flatMap(spelling => [spelling, getLoreNameIt(spelling) ?? spelling]);
+    return [name, name.replace(/['’]/g, '').replace(/-/g, ' ')].flatMap(spelling => [spelling, getSkillNameEn(spelling), getLoreNameIt(spelling) ?? spelling]);
 }
 
 /** Italian prepositions and articulated prepositions that a free Lore name writes in lowercase («Scuola di Prova», «Storia della Magia») */
@@ -4506,6 +4552,21 @@ export function getContentNameIt(category: ContentCategory, name: string): strin
         case 'condition': curated = getConditionNameIt(toSlug(name)); break;
     }
     return curated || contentTranslationFiles[category].names[name] || undefined;
+}
+
+const slugNameIndex = new Map<ContentCategory, { version: number; bySlug: Map<string, string> }>();
+
+/** Italian name of the entity whose Foundry slug is `slug` («knaves-standard-greater» → «Knave's Standard (Greater)»): the choice values are slugs. */
+export function getContentNameItBySlug(category: ContentCategory, slug: string): string | undefined {
+    let index = slugNameIndex.get(category);
+    if (!index || index.version !== getContentTranslationsVersion()) {
+        const names = contentTranslationFiles[category].names;
+        const bySlug = new Map<string, string>();
+        for (const name in names) bySlug.set(foundrySlug(name), names[name]);
+        index = { version: getContentTranslationsVersion(), bySlug };
+        slugNameIndex.set(category, index);
+    }
+    return index.bySlug.get(slug) || undefined;
 }
 
 const baseNameIndex = new Map<ContentCategory, { version: number; byBase: Map<string, string> }>();

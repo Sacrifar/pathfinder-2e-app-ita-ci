@@ -10,6 +10,15 @@ Playbook per le sessioni che fanno QA dell'app guidando un browser reale. Gli sc
 ## Regole di ingaggio
 - Playwright serve solo per il QA: **il repo non ha la dipendenza** e non va aggiunta al `package.json`. Si installa in una cartella di lavoro esterna (scratchpad della sessione).
 - Una **porta propria per sessione** (`QA_PORT`) e **un solo Chromium** per sessione.
+- **Porte fisse** (decisione utente 2026-12-13, legate alle restrizioni della chiave Firebase): nessun'altra porta, nemmeno «una libera a caso».
+
+  | Porta | Uso |
+  |---|---|
+  | 5173 | `npm run dev` dell'utente |
+  | 5181 | QA con login, GM |
+  | 5182 | QA con login, giocatore |
+  | 5191-5196 | QA senza login delle riserve, una per sessione, assegnata dal coordinatore nel brief |
+  | 5310-5390 | `vite preview` di `qa:lingua-layout` e `qa:flussi` (scelta automatica, sessione finta senza cloud) |
 - Al massimo **3 sessioni QA in parallelo**, ciascuna su classi o viewport diversi, ciascuna con il proprio file di report e la propria cartella di lavoro.
 - Le sessioni QA fanno **solo report**: nessun fix al codice dell'app.
 - Chi avvia un dev server lo ferma a fine lavoro; `done()` chiude Chromium.
@@ -27,7 +36,7 @@ Playbook per le sessioni che fanno QA dell'app guidando un browser reale. Gli sc
    ```bash
    NODE_OPTIONS=--max-old-space-size=6144 npx vite --port 5181 --strictPort
    ```
-   Non usare 5173. Il primo caricamento richiede 10-150 s (JSON enormi): `ready()` e `sheet()` aspettano da soli. Dopo modifiche ai JSON in `src/data/pf2e` o `src/data/custom-items` il server va riavviato. Se Vite muore da solo a metà (stacktrace nativo) e arriva `ERR_CONNECTION_REFUSED`, riavvialo.
+   5181 è della sessione con login: le altre sessioni usano la porta del brief (tabella «Porte fisse»). Non usare 5173. Il primo caricamento richiede 10-150 s (JSON enormi): `ready()` e `sheet()` aspettano da soli. Dopo modifiche ai JSON in `src/data/pf2e` o `src/data/custom-items` il server va riavviato. Se Vite muore da solo a metà (stacktrace nativo) e arriva `ERR_CONNECTION_REFUSED`, riavvialo.
    **Dopo ogni merge o cambio di branch nel worktree** (dati e codice cambiano sotto Vite): `npm run generate:pf2e-data` e poi **riavvia Vite**. Senza, la prova gira su codice o dati del branch di prima e dà falsi KO (giro H: l'effetto «Ingrandire» mancava in +Bonus → Effetti perché il blob `src/data/generated/pf2e-data.generated.js` era del branch precedente; il pulsante «Danno da schizzo» mancava perché Vite continuava a servire il file di prima: `fetch('/src/utils/weaponOptionalModifiers.ts')` non conteneva `mergeSplashRolls` mentre il file su disco sì). Lo stesso vale per i test di Vitest che leggono il blob (es. `getEffectByName('Enlarge')` restituisce `undefined`). Controllo rapido prima di dare un KO: la funzione o il dato nuovo c'è nel file servito?
    **Le icone dei tipi di danno non hanno testo.** `DamageLabel` / `DamageFormula` (finestra dadi, registro del GM, cronologia) mostrano il tipo con un'icona: con `innerText` la riga si legge «Spada Lunga ()» e sembra una parentesi vuota (falso KO del QA del giro H, riga 4). Il controllo si fa sull'`aria-label` o sul `title` dell'icona (`page.locator('[aria-label], [title]')`), non sul testo.
 6. **Lancio di uno script** (esempio):
@@ -370,7 +379,7 @@ QA_PLAYWRIGHT_DIR="<scratchpad>/qa" npm run smoke:build              # build di 
 QA_PLAYWRIGHT_DIR="<scratchpad>/qa" npm run smoke:build -- --react-dev   # stesso chunking ma React in sviluppo (~55 s)
 ```
 - Playwright si installa fuori dal repo come in "Preparazione"; porta e preview sono gestiti dallo script (porta libera, `--port N` per forzarla), che a fine corsa chiude Chromium e termina il preview.
-- `--skip-build` riusa `dist/`. `--react-dev` costruisce in `<tmp>/pf2e-smoke-dev` con `NODE_ENV=development`: **solo così** compaiono i warning di React sulle chiavi duplicate (B173/B242), perché il build di produzione non li emette. Lancia entrambe le varianti per il controllo completo. In `--react-dev` i validatori dei dati scrivono centinaia di warning `[proficiency]`: sono note non fatali, riassunte per forma.
+- `--skip-build` riusa `dist/`. `--react-dev` costruisce in `<tmp>/pf2e-smoke-dev` con `NODE_ENV=development`: **solo così** compaiono i warning di React sulle chiavi duplicate (B173/B242), perché il build di produzione non li emette. Lancia entrambe le varianti per il controllo completo. Gli altri warning di console sono note non fatali, raggruppate per forma.
 - Errori attesi e innocui (risorse esterne offline) stanno in `IGNORED_CONSOLE` in cima allo script, ognuno con il motivo.
 - Come provare il rosso (non committare): aggiungi in `src/main.tsx` `import { A } from './utils/zzProbeA'` con due file `zzProbeA.ts`/`zzProbeB.ts` che si importano a vicenda e usano il valore dell'altro all'inizializzazione → pagina bianca e `ReferenceError`. Per le chiavi: `{[1, 1].map(k => <i key={k} />)}` nel ritorno di `CharacterListPage` con `--react-dev`.
 - Cicli di import: non servono il browser. Il test `src/utils/importCycles.test.ts` (baseline `importCycles.baseline.json`) è rosso su un ciclo nuovo; dopo aver tolto un ciclo, `UPDATE_CYCLE_BASELINE=1 npx vitest run src/utils/importCycles.test.ts` aggiorna la baseline.
@@ -389,6 +398,15 @@ Il report è un file della sessione, scritto **percorso per percorso mentre lavo
 - Gravità: bloccante | alta | media | bassa | cosmetica
 ```
 In testa al report: porta usata, viewport, fixture o PG usati. In fondo: anomalie fuori lista (una riga l'una) e cosa non è stato verificato.
+
+### Scala delle gravità
+Vale per i QA, le revisioni delle PR (revisore Claude e seconda revisione con Gemini) e i rilievi fuori lista (decisione utente 2026-12-13). Contesto: l'app è una scheda da usare al tavolo; i dadi si tirano dall'app o a mano, e il giocatore si fida dei numeri a schermo. Si giudica dal danno al tavolo, non dalla frequenza da sola: un numero sbagliato raro pesa più di un testo brutto frequente.
+- **Bloccante**: l'app o una schermata non si apre, dati persi o salvati male, sessione GM inutilizzabile.
+- **Alta**: numero o regola sbagliati nel caso comune (tiro, CD, danno, PF, condizione), azione principale impossibile, testo in inglese o sbagliato in un punto che si usa sempre.
+- **Media**: numero o regola sbagliati in un caso raro ma possibile al tavolo (combinazione di spunte, una sola arma o classe), testo sbagliato sempre visibile, comando importante inutilizzabile a 375.
+- **Bassa**: aspetto (bordi, allineamenti, altezze sotto i 44 px), testo raro, caso teorico o latente che oggi nessun dato attiva.
+- **Cosmetica**: gusto o leggibilità, senza errore.
+In ogni caso merge, QA e deploy vogliono zero rilievi di ogni gravità: la gravità decide l'ordine dei lavori e quanto pesa il controllo nel QA, non se si corregge.
 
 ## Chiusura del QA
 Salva il report su file, ferma il dev server che hai avviato, verifica che non resti Chromium aperto (`done()` chiude il contesto) e scrivi nel report porta usata e stato. Dopo i fix nati da un report si fa un secondo giro di QA (desktop + mobile) per verificarli.

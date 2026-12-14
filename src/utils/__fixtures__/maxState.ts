@@ -85,10 +85,6 @@ function otherClassState(): Partial<Character> {
         barbarianBreathUsed: true,
         rageTempHpLock: { roundsRemaining: 4 },
         stealDeathUses: 2,
-        activeMutagen: {
-            mutagenType: 'lesser', abilityBoost: 'str', abilityDrawback: 'dex', boostValue: 2, drawbackValue: -1,
-            itemBonus: 1, durationRemaining: 42, startedAt: '2026-11-13T10:00:00.000Z',
-        },
         thaumaturgeEsoterica: { dailyTalismansUsed: 2, dailyScrollsUsed: 1 },
         psychicAmpTracking: { focusPointsSpent: 1 },
         druidWildShape: { isActive: true, currentFormId: 'wild-shape-form-x', durationRemaining: 30, extendedDuration: false },
@@ -267,7 +263,6 @@ export const STATE_FIELDS: StateField[] = [
     { id: 'barbarianBreathUsed', label: 'Soffio del drago usato', get: c => c.barbarianBreathUsed },
     { id: 'rageTempHpLock', label: 'Furia: attesa dei PF temporanei', get: c => c.rageTempHpLock },
     { id: 'stealDeathUses', label: 'Rubare la Morte: usi nel minuto in corso', get: c => c.stealDeathUses },
-    { id: 'activeMutagen', label: 'Mutageno attivo (durata)', get: c => c.activeMutagen && { type: c.activeMutagen.mutagenType, durationRemaining: c.activeMutagen.durationRemaining } },
     { id: 'thaumaturgeEsoterica', label: 'Esoterica: talismani e pergamene usati', get: c => c.thaumaturgeEsoterica && { dailyTalismansUsed: c.thaumaturgeEsoterica.dailyTalismansUsed, dailyScrollsUsed: c.thaumaturgeEsoterica.dailyScrollsUsed } },
     { id: 'psychicAmpTracking', label: 'Psichico: punti focus spesi sugli amp', get: c => c.psychicAmpTracking?.focusPointsSpent },
     { id: 'druidWildShape', label: 'Druido: forma selvatica (id forma, durata)', get: c => c.druidWildShape && { currentFormId: c.druidWildShape.currentFormId, durationRemaining: c.druidWildShape.durationRemaining } },

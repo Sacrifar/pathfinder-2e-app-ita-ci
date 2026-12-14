@@ -19,6 +19,7 @@ import { hasCompanionFeat } from './animalCompanion';
 import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
 import { classViewOf, classViews, viewForClass } from './classFeatureOf';
 import { blessingOfTheFiveRoll } from './hellknightOrderBenefits';
+import { getPreparedTacticIds } from './commanderTactics';
 
 export type ActionCost = 'free' | 'reaction' | '1' | '2' | '3';
 export type ActionSource = 'basic' | 'feat' | 'skill' | 'pet';
@@ -282,6 +283,7 @@ export function getCharacterActions(character: Character, language: string): Cha
     // Track which action IDs we've already included
     const includedActionIds = new Set<string>();
 
+    const preparedTactics = new Set(getPreparedTacticIds(character));
     const swingCenser = getSwingTheCenserInfo(viewForClass(character, 'Thaumaturge'));
     // Envenom: the debilitations chosen with Debilitating / Stronger Debilitating Venom, listed under the action text
     const envenomHtml = getEnvenomDebilitationsHtml(character, language as Parameters<typeof getEnvenomDebilitationsHtml>[1]);
@@ -289,12 +291,19 @@ export function getCharacterActions(character: Character, language: string): Cha
         // Swing the Censer needs the Censer implement (class actions are otherwise listed for every Thaumaturge)
         if (a.name === 'Swing the Censer' && !swingCenser.available) continue;
         if (investigator && !isInvestigatorActionAvailable(investigator, a.name)) continue;
+        // Commander tactics (class or Dedication): only the prepared ones can be used, so only those are listed (and printed)
+        const isTactic = a.traits.includes('commander') && a.traits.includes('tactic');
+        if (isTactic && !preparedTactics.has(a.id)) continue;
         let source: ActionSource = 'basic';
         let skill: string | undefined;
         let shouldInclude = false;
 
+        if (isTactic) {
+            shouldInclude = true;
+            source = 'feat';
+        }
         // 1. Basic actions - always include
-        if (BASIC_ACTION_NAMES.includes(a.name)) {
+        else if (BASIC_ACTION_NAMES.includes(a.name)) {
             shouldInclude = true;
             source = 'basic';
         }

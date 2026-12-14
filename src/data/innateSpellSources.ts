@@ -75,6 +75,9 @@ import { getFeatById, getHeritageById, getSpellById, getSpells } from './pf2e-lo
 import { FEAT_INNATE_SPELL_SOURCES } from './innateSpellSourcesFeats';
 import type { InnateSpellPool } from './innateSpellPools';
 import { getSpellBySlug } from '../utils/spellSlug';
+import { getDedicationBloodlineKey, getDedicationExemplar, getDragonbloodLineageTradition, isSorcererClass } from '../utils/bloodlineSkills';
+import { getClassIdByName } from './classMetadata';
+import { normalizeBloodlineId } from './spellSlotProgression';
 
 /**
  * Frequency of use for innate spells
@@ -310,25 +313,47 @@ function meetsFeatChoiceRequirement(
 /** choiceMap key holding the chosen tradition of a source with `traditionChoice` */
 export const INNATE_TRADITION_KEY = 'tradition';
 
-const DRAGONBLOOD_LINEAGE_TRADITIONS: Record<string, InnateTradition> = {
-    'oqWclVuvEOh7R5og': 'arcane',   // arcane-dragonblood
-    'axDwTLGN32Qfv0SD': 'divine',   // divine-dragonblood
-    '4xP7rC0gmEb66bAY': 'occult',   // occult-dragonblood
-    'XAsPe0mfxfQpgvCR': 'primal',   // primal-dragonblood
-    'arcane-dragonblood': 'arcane',
-    'divine-dragonblood': 'divine',
-    'occult-dragonblood': 'occult',
-    'primal-dragonblood': 'primal',
-};
 const INNATE_TRADITIONS: readonly string[] = ['arcane', 'divine', 'occult', 'primal'];
 
-/** Tradition of the character's draconic exemplar, if it can be told (Dragonblood lineage feat, else Draconic sorcerer exemplar) */
-export function getDraconicExemplarTradition(character: { variantRules?: Character['variantRules']; feats?: Array<{ featId: string; slotType?: CharacterFeat['slotType']; grantedBy?: string }>; sorcererExemplar?: string }): InnateTradition | undefined {
-    for (const f of activeInnateFeats(character)) {
-        const t = DRAGONBLOOD_LINEAGE_TRADITIONS[f.featId];
-        if (t) return t;
+/** What the draconic exemplar is read from (a whole Character, or the part of it a caller has) */
+type ExemplarBuild = Partial<Pick<Character, 'level' | 'classId' | 'secondaryClassId' | 'variantRules' | 'sorcererExemplar'
+    | 'classSpecializationId' | 'secondaryClassSpecializationId'>>
+    & { feats?: Array<{ featId: string; level?: number; choices?: string[]; choiceMap?: Record<string, string>; slotType?: CharacterFeat['slotType']; grantedBy?: string }> };
+
+/** The active feats the character has at its level */
+const exemplarFeats = (character: ExemplarBuild) => activeInnateFeats(character)
+    .filter(f => character.level === undefined || f.level === undefined || f.level <= character.level);
+
+export { getDragonbloodLineageTradition };
+
+/**
+ * The class field of the exemplar is left over on who is not a Draconic sorcerer now (Dual Class switched off, another
+ * bloodline). A partial build with no class cannot tell, and keeps the field.
+ */
+function classExemplarCounts(build: Character): boolean {
+    if (!build.classId) return true;
+    if (!isSorcererClass(build)) return false;
+    const specialization = build.classId === getClassIdByName('Sorcerer') ? build.classSpecializationId : build.secondaryClassSpecializationId;
+    // normalizeBloodlineId also reads the bare slug of old saves
+    return !specialization || normalizeBloodlineId(specialization) === 'bloodline_draconic';
+}
+
+/**
+ * Tradition of the character's draconic exemplar, if it can be told: the Dragonblood lineage feat, else the Draconic sorcerer's
+ * exemplar (the class's, or for a non-Sorcerer the one chosen on the Sorcerer Dedication).
+ */
+export function getDraconicExemplarTradition(character: ExemplarBuild): InnateTradition | undefined {
+    const lineage = getDragonbloodLineageTradition(character);
+    if (lineage) return lineage;
+    // bloodlineSkills reads the classes, the variant rules and the entry's choices only
+    const build = character as Character;
+    if (!isSorcererClass(build)) {
+        const dedication = exemplarFeats(character).find(f => getFeatById(f.featId)?.id === 'sorcerer-dedication'
+            && getDedicationBloodlineKey(f) === 'draconic');
+        // With the Dedication the class field does not count, even before an exemplar is chosen on the feat
+        if (dedication) return getDedicationExemplar(build, dedication) as InnateTradition | undefined;
     }
-    const ex = character.sorcererExemplar;
+    const ex = classExemplarCounts(build) ? character.sorcererExemplar : undefined;
     return ex && INNATE_TRADITIONS.includes(ex) ? ex as InnateTradition : undefined;
 }
 
@@ -1383,6 +1408,8 @@ export function getAllInnateSpellsForCharacter(character: {
     backgroundId?: string;
     backgroundChoice?: string;
     level?: number;
+    classId?: string;
+    secondaryClassId?: string;
     sorcererExemplar?: string;
     variantRules?: Character['variantRules'];
     feats?: Array<{ featId: string; level?: number; choices?: string[]; choiceMap?: Record<string, string>; slotType?: CharacterFeat['slotType']; grantedBy?: string }>;

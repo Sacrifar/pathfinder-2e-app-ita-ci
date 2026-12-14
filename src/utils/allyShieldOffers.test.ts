@@ -154,6 +154,8 @@ describe('the numbers of the QA recipes (docs/report/fix-scudi-effetti.md)', () 
             const got = receive(offering(from, key), key, sheet(receiverFixture, false));
             return describeActiveEffect(got, got.activeEffects![0], k => (itDict as Record<string, string>)[k] ?? k, 'it');
         };
+        // La riga «a mano» del Blocco con lo Scudo concesso (noteKeys) sta sulle carte che lo danno
+        const BLOCK_NOTE = (itDict as Record<string, string>)['effects.note.allyShieldBlock'];
         expect({
             blanket: card(sheet(guardianFixture), BLANKET),
             arrows: card(sheet(guardianFixture), ARROWS),
@@ -163,13 +165,13 @@ describe('the numbers of the QA recipes (docs/report/fix-scudi-effetti.md)', () 
             greater: card(sheet(championFixture), GREATER),
             paragon: card(sheet(thaumaturgeFixture), PARAGON),
         }).toEqual({
-            blanket: ['+2 Circostanza Classe armatura (CA)'],
+            blanket: ['+2 Circostanza Classe armatura (CA)', BLOCK_NOTE],
             arrows: ['+4 Circostanza Classe armatura (CA) (situazionale)'],
             recovery: ['+1 Circostanza Classe armatura (CA)', '+1 Circostanza Tiro riflessi'],
             spirits: ['+1 Stato Classe armatura (CA)', SPIRIT_NOTE],
             security: ['+1 Stato Classe armatura (CA)', SPIRIT_NOTE],
-            greater: ['+2 Circostanza Classe armatura (CA)'],
-            paragon: ['+2 Circostanza Classe armatura (CA)', '+2 Stato Tutti i tiri salvezza (situazionale)'],
+            greater: ['+2 Circostanza Classe armatura (CA)', BLOCK_NOTE],
+            paragon: ['+2 Circostanza Classe armatura (CA)', '+2 Stato Tutti i tiri salvezza (situazionale)', BLOCK_NOTE],
         });
     });
 

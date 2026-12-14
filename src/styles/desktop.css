@@ -3429,6 +3429,15 @@
     margin-bottom: 4px;
 }
 
+/* stendardo spento: la tattica chiede la sua aura */
+.commander-tactics-section .tactic-banner-off {
+    color: var(--desktop-text-secondary);
+    font-size: 11px;
+    font-style: italic;
+    margin: 0;
+    padding-right: 20px;
+}
+
 .commander-tactics-section .tactic-slot-status {
     position: absolute;
     bottom: 8px;
@@ -5481,6 +5490,12 @@ label.spell-row-signature {
     color: var(--desktop-text-secondary);
 }
 
+/* A saved pick the sheet does not use now (its note says so) */
+.feat-choice-off {
+    opacity: 0.55;
+    font-style: italic;
+}
+
 /* ===== Actions Panel ===== */
 .actions-panel {
     padding: 16px;
@@ -6712,6 +6727,21 @@ label.spell-row-signature {
 .duration-control span {
     font-size: 12px;
     color: var(--desktop-text-secondary);
+}
+
+/* PF del Guardiano Spirituale: i tasti portano un numero («-10»), non stanno nei 20 px; al telefono sono da toccare */
+.duration-control.spirit-hp-control button {
+    width: auto;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+}
+
+@media (max-width: 767.98px) {
+    .duration-control.spirit-hp-control button {
+        min-width: 44px;
+        height: 44px;
+    }
 }
 
 /* Legacy support for old class names */

@@ -27,6 +27,12 @@ export const CHOICE_LABEL_I18N: Record<string, string> = {
     'PF2E.PreciousMaterialSilver': 'materials.silver',
 };
 
+/** i18n key of a Foundry option label: the table above, or the damage type of a label made from it (Sprite's Spark, featChoiceParsing) */
+function choiceLabelKey(label: string): string | undefined {
+    const damage = /^PF2E\.Damage\.(\w+)$/.exec(label)?.[1];
+    return damage ? `damage.${damage.toLowerCase()}` : CHOICE_LABEL_I18N[label];
+}
+
 /** English text of the hand-written Foundry-style option labels (the data has no PF2E.* string for them; the Italian ones are in foundryOptionLabelTranslationsIt) */
 const foundryOptionLabelEn: Record<string, string> = {
     // Potent Nectar (Ardande): «Select one of the following benefits»
@@ -150,6 +156,15 @@ const ENHANCEMENT_OPTION_LABEL_KEYS: Record<string, string> = {
  * `prompt` is the question of the choice: when it asks for a damage type, a trait that is also a damage type reads as the damage.
  * Undefined for any other label.
  */
+/** Italian names of spells the data no longer has, which old saves still hold */
+const REMOVED_SPELL_NAMES_IT: Record<string, string> = { 'produce-flame': 'Produrre Fiamma' };
+
+/** Name of a saved spell slug with no spell in the data: the Italian one if known, else the readable slug */
+export function removedSpellName(slug: string, language: string): string {
+    const italian = language === 'it' ? REMOVED_SPELL_NAMES_IT[slug] : undefined;
+    return italian ?? slug.split(/[-\s]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
 export function localizeFoundryOptionLabel(
     label: string | undefined,
     language: 'en' | 'it',
@@ -194,8 +209,8 @@ export function localizeFoundryOptionLabel(
         const slug = label.slice(SPELL_SLUG_LABEL_PREFIX.length);
         const spell = getSpellBySlug(slug);
         if (spell) return getName(spell);
-        // A spell the data no longer has (Dragon Spit's pre-remaster Produce Flame): the readable slug
-        return slug.split(/[-\s]+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        // A spell the data no longer has (Dragon Spit's pre-remaster Produce Flame)
+        return removedSpellName(slug, language);
     }
     return localizeFoundryKeyFamily(label, language, t, getName);
 }
@@ -238,7 +253,7 @@ export function knownFoundryChoiceLabel(
     getName: (entity: { name: string; nameIt?: string }) => string,
     prompt?: string,
 ): string | undefined {
-    const i18nKey = CHOICE_LABEL_I18N[label];
+    const i18nKey = choiceLabelKey(label);
     return i18nKey ? t(i18nKey) : localizeFoundryOptionLabel(label, language, t, getName, prompt);
 }
 
@@ -265,6 +280,6 @@ export function foundryChoiceLabel(
 /** Display text of a feat sub-choice option, translated when its label is a known Foundry key. */
 export function getChoiceOptionText(option: string, choice: FeatChoice, t: (key: string) => string): string {
     const label = choice.options?.find(o => o.value === option)?.label;
-    const i18nKey = label ? CHOICE_LABEL_I18N[label] : undefined;
+    const i18nKey = label ? choiceLabelKey(label) : undefined;
     return i18nKey ? t(i18nKey) : getChoiceDisplayValue(option, choice);
 }

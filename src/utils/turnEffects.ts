@@ -1,10 +1,9 @@
 /**
  * Turn effects, driven by the owner's initiative turn in the remote session (see useTurnEffects in CharacterSheetPage).
  * Durations in rounds or minutes drop at the START of the turn (Player Core p. 435, «Start Your Turn»): offers to allies, effects,
- * buffs, compositions, Rage, battle forms, Wild Shape, mutagens, Unleashed Psyche, summons (`applyTurnStartEffects`).
+ * buffs, compositions, Rage, battle forms, Wild Shape, Unleashed Psyche, summons (`applyTurnStartEffects`).
  * At the END (`tickTurnEffects`): what lasts «until the end of the turn» or «of your next turn» (panache, weapon activations),
  * conditions (frightened), the Sustain check of summons, rotting Rage damage and Revitalizing Rage's full turn out of Rage.
- * Exploit Vulnerability has no duration in rounds (it lasts until the next one): no turn touches it.
  * Players can still edit or remove each effect by hand; this only counts rounds down.
  */
 
@@ -14,16 +13,18 @@ import { hasGuardiansTechniques, resetEverReady, setEverReadyUsed } from './guar
 import { isToggleOn, setSituationToggle } from './situationalToggles';
 import type { ActiveEffect, Buff, Character } from '../types/character';
 import { dropOrphanedParts } from './effectActivation';
-import { decreaseMutagenDuration } from './alchemistMutagens';
+import { getEffectById } from '../data/effectLibrary';
 import { advanceWildShapeDuration } from './druidWildShape';
 import { tickBattleForm } from './battleFormState';
 import { decrementUnleashPsyche, restUnleashPsyche } from './psychicUnleashPsyche';
-import { tickCompositions } from './activeCompositions';
 import { countSummonRounds, endOneRoundSummons, tickSummons } from './summonedCreatures';
 import { endOneRoundAllyOffers, tickManualAllyOffers } from './allyOffers';
 import { renewAllyTempHp } from './allyEffects';
 import { hasRevitalizingRage, stopRaging } from './barbarianRage';
 import { clearRageTempHpLock, tickRageTempHpLock } from './rageTempHp';
+import { expireTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
+import { endEncounterEffects } from './compositionDuration';
+import { resetTenMinuteTactics } from './tacticUse';
 import { getRottingRageDamage } from './barbarianFeatEffects';
 
 /** Damage that hits temporary Hit Points first, then Hit Points (never below 0). */
@@ -33,6 +34,9 @@ function applyDamage(character: Character, amount: number): Character {
     return { ...character, hitPoints: { ...character.hitPoints, temporary: temp - fromTemp, current: Math.max(0, character.hitPoints.current - (amount - fromTemp)) } };
 }
 import { losePanache } from './swashbucklerPanache';
+import { endMutagenTimersWithEncounter, tickMutagenTimers } from './mutagenTimers';
+import { mapMinionStates } from './minionStates';
+import { getConditionSlug } from './conditionModifiers';
 
 /** Frightened drops by 1; other timed conditions lose 1 round and end at 0 */
 function tickConditions(character: Character): Character {
@@ -40,7 +44,8 @@ function tickConditions(character: Character): Character {
     let changed = false;
     const next = conditions
         .map(c => {
-            if (c.id === 'frightened' && c.value) {
+            // The condition browser stores the id of the data, the older saves and the GM the slug
+            if (getConditionSlug(c.id) === 'frightened' && c.value) {
                 changed = true;
                 return c.value > 1 ? { ...c, value: c.value - 1 } : null;
             }
@@ -140,9 +145,17 @@ function tickRage(character: Character): Character {
     return { ...character, activeRage: { ...character.activeRage!, roundsRemaining: left } };
 }
 
-/** The wait after a Rage: the 1 minute counts at the turn start; Revitalizing Rage asks for a full turn, which closes at the turn end */
-const tickRageMinuteLock = (character: Character): Character => (hasRevitalizingRage(character) ? character : tickRageTempHpLock(character));
-const tickRageFullTurnLock = (character: Character): Character => (hasRevitalizingRage(character) ? tickRageTempHpLock(character) : character);
+/**
+ * The wait after a Rage: the 1 minute counts at the turn start. Revitalizing Rage asks for «at least one full turn not in a Rage»:
+ * a turn start with the wait on marks it (1 round left, whatever was left), and the end of that turn closes it. So a Rage ended
+ * during your turn waits for the whole next one, and a Rage ended outside your turn does not wait for a second one.
+ */
+function tickRageWaitAtTurnStart(character: Character): Character {
+    if (!hasRevitalizingRage(character)) return tickRageTempHpLock(character);
+    return (character.rageTempHpLock?.roundsRemaining ?? 0) > 1 ? { ...character, rageTempHpLock: { roundsRemaining: 1 } } : character;
+}
+const tickRageFullTurnLock = (character: Character): Character =>
+    (hasRevitalizingRage(character) && character.rageTempHpLock?.roundsRemaining === 1 ? clearRageTempHpLock(character) : character);
 
 /** Panache "until the end of your next turn" ends after its turns; encounter panache stays */
 function tickPanache(character: Character): Character {
@@ -164,13 +177,12 @@ function tickUnleashPsyche(character: Character): Character {
     return character.psychicUnleashPsyche ? decrementUnleashPsyche(character) : character;
 }
 
-/** A finished combat has no next turn start: the Rage, forms and mutagen with a single round left end */
+/** A finished combat has no next turn start: the Rage and forms with a single round left end */
 function endOneRoundTimers(character: Character): Character {
     const steps: [boolean, (c: Character) => Character][] = [
         [character.activeRage?.roundsRemaining === 1, stopRaging],
         [character.druidWildShape?.durationRemaining === 1, tickWildShape],
         [character.battleForm?.roundsRemaining === 1, tickBattleForm],
-        [character.activeMutagen?.durationRemaining === 1, decreaseMutagenDuration],
     ];
     return endOneRoundSummons(steps.reduce((c, [due, step]) => (due ? step(c) : c), character));
 }
@@ -207,6 +219,36 @@ export function startedTurnKey(prev: TurnSnapshot, next: TurnSnapshot, uid: stri
     if (next.round < prev.round) return null;
     return `${next.round}:${uid}`;
 }
+
+/** The turn that was running in `prev` is over: someone else's turn, or the next round; going back to an earlier round does not count */
+export function hasTurnPassed(prev: TurnSnapshot, next: TurnSnapshot): boolean {
+    return !!prev.currentTurn && next.round >= prev.round && (next.currentTurn !== prev.currentTurn || next.round > prev.round);
+}
+
+/**
+ * Effects that last until the end of the turn of whoever puts them on another creature (Chatterer of Follies: «Until the end of
+ * your turn, that creature takes…», the wielder's). The card is on the target's sheet: in a session it falls when the turn it was
+ * lit in passes; without one, at the holder's next turn button (TurnControls) or by hand.
+ */
+const ENDS_WITH_THE_PASSING_TURN: readonly string[] = ['Chatterer of Follies'];
+
+export function endPassingTurnEffects(character: Character): Character {
+    return mapMinionStates(endOwnPassingTurnEffects(character), endOwnPassingTurnEffects);
+}
+
+function endOwnPassingTurnEffects(character: Character): Character {
+    const effects = character.activeEffects ?? [];
+    const kept = effects.filter(e => !ENDS_WITH_THE_PASSING_TURN.includes(getEffectById(e.effectId)?.name ?? ''));
+    return kept.length === effects.length ? character : { ...character, activeEffects: dropOrphanedParts(effects, kept) };
+}
+
+/**
+ * The minions act in their master's turn (Player Core p. 301): what they have on them counts down with the same steps, at the same
+ * moments. «Until the end of your next turn» put on a minion is tied to the master's turn too (user decision).
+ */
+const minionTurnStart = (c: Character): Character => mapMinionStates(c, v => tickActiveEffects(markSeenTurn(v)));
+const minionTurnEnd = (c: Character): Character => mapMinionStates(c, v => endActiveEffects(tickConditions(markSeenTurn(v))));
+const minionEncounterEnd = (c: Character): Character => mapMinionStates(c, v => endEncounterEffects(endOneRoundActiveEffects(v)));
 
 /**
  * Anti-duplicate marks for the turn hook (one localStorage entry per character and kind, shared by every tab). A mark is
@@ -260,6 +302,27 @@ export function _resetTurnMarksForTests(): void {
 }
 
 /**
+ * A turn of yours has gone by with these on (own cards, offers to the allies, temporary HP): only then does the end of the encounter
+ * close what lasts 1 minute at most (`endEncounterEffects`, `expireTimedTempHp`). Same object when everything is already marked.
+ */
+function markSeenTurn(character: Character): Character {
+    const effects = character.activeEffects ?? [];
+    const offers = character.manualAllyOffers ?? [];
+    const share = character.tempHpFromEffect;
+    const unseen = (e: ActiveEffect) => !e.fromAlly && !e.seenTurn;
+    const cards = effects.some(unseen);
+    const offered = offers.some(o => !o.seenTurn);
+    const pool = !!share && !share.seenTurn;
+    if (!cards && !offered && !pool) return character;
+    return {
+        ...character,
+        ...(cards ? { activeEffects: effects.map(e => unseen(e) ? { ...e, seenTurn: true } : e) } : {}),
+        ...(offered ? { manualAllyOffers: offers.map(o => o.seenTurn ? o : { ...o, seenTurn: true }) } : {}),
+        ...(pool ? { tempHpFromEffect: { ...share, seenTurn: true } } : {}),
+    };
+}
+
+/**
  * Start-of-turn effects. Durations in rounds lose one round here (Player Core, «Durations»: «the number of rounds remaining
  * decreases by 1 at the start of each of the spellcaster's turns»): a 1-round offer or buff covers the enemies' turns and ends now.
  * Magus Inexorable Iron: in Arcane Cascade with a melee weapon wielded in two hands (1H/2H toggle of
@@ -270,12 +333,16 @@ export function applyTurnStartEffects(character: Character): Character {
     // Guardian Ever Ready: the initiative reaction only lasts until the first turn starts
     const afterEverReady = hasGuardiansTechniques(character) && !character.guardianEverReadyUsed ? setEverReadyUsed(character, true) : character;
     const afterRounds = [
-        tickManualAllyOffers, tickActiveEffects, tickBuffsAtTurnStart, tickCompositions,
+        markSeenTurn, tickManualAllyOffers, tickActiveEffects, tickBuffsAtTurnStart,
         // Before tickRage: the wait a Rage leaves when it ends now starts counting from the next turn
-        tickRageMinuteLock, tickRage,
-        tickWildShape, tickBattleForm, decreaseMutagenDuration, tickUnleashPsyche, countSummonRounds,
+        tickRageWaitAtTurnStart, tickRage, tickMutagenTimers,
+        tickWildShape, tickBattleForm, tickUnleashPsyche, countSummonRounds, minionTurnStart,
         // An animal companion's Support lasts «until the start of your next turn» (Player Core, Support)
         endCompanionSupport,
+        endUntilTurnStartToggles,
+        // Before the renewals below: the temporary HP of an effect that has just ended no longer count, nor do those kept «until
+        // the start of your next turn» (an aura that has left, a feat or class ability)
+        (c: Character) => expireTimedTempHp(c, 'turn-start'),
     ].reduce((c, tick) => tick(c), afterEverReady);
     // Aura del Legno ricevuta da un alleato: i PF temporanei si rinnovano all'inizio del proprio turno (mai sommati)
     const afterAlly = renewAllyTempHp(afterRounds);
@@ -287,16 +354,20 @@ export function applyTurnStartEffects(character: Character): Character {
 /**
  * Combat reset: Guardian Ever Ready comes back for the next combat, the wait for the Rage's temporary HP is over (rounds are
  * counted only in initiative), the Unleashed Psyche and its recovery are over, and what has a single round left ends (offers to
- * allies, buffs, library effects, Rage, forms, mutagen, summons). Same object when nothing applies.
+ * allies, buffs, library effects, Rage, forms, summons), what lasted for the encounter, and, once a turn of yours has gone by with
+ * them on (`markSeenTurn`), the library effects, offers and temporary HP of 1 minute at most. Same object when nothing applies.
  */
 export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
-    return endCompanionSupport(restUnleashPsyche(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character))))))));
+    const ended = endEncounterEffects(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character)))))));
+    // Temporary HP waiting for a turn start that will not come
+    return minionEncounterEnd(endMutagenTimersWithEncounter(endCompanionSupport(restUnleashPsyche(endUntilTurnStartToggles(expireTimedTempHp(ended, 'encounter-end'))))));
 }
 
 /** The encounter is over: the Rage ends with it, then the combat reset (which also drops the wait that ending would start). */
 export function applyEncounterEndEffects(character: Character): Character {
-    return applyCombatResetEffects(stopRaging(character));
+    // The Commander's «once per 10 minutes» tactics come back between encounters: not every Commander has a Refocus
+    return resetTenMinuteTactics(applyCombatResetEffects(stopRaging(character)));
 }
 
 /** Activations of a weapon that last «until the end of your turn» (Glacier Hammer Grow Icicles, Smoking Sword Stoke Flames, Storm Hammer Electrify): their switch goes off with the turn */
@@ -306,16 +377,27 @@ function tickItemToggles(character: Character): Character {
     return UNTIL_END_OF_TURN_ITEM_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
 }
 
+/** Switches that last «until the beginning of your next turn» (Thaumaturge, Intensify Vulnerability: one for each implement) */
+const UNTIL_START_OF_TURN_TOGGLES: readonly string[] = ['amulet', 'censer', 'lantern', 'weapon'].map(id => `self:effect:intensify-${id}`);
+
+export function endUntilTurnStartToggles(character: Character): Character {
+    return UNTIL_START_OF_TURN_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
+}
+
 /** End-of-turn effects. Returns the same object when nothing ticks, so callers can skip saving. */
 export function tickTurnEffects(character: Character): Character {
     return [
+        markSeenTurn,
         tickItemToggles,
         tickConditions,
         tickBuffsAtTurnEnd,
         endActiveEffects,
+        // Before the rot damage: the temporary HP of an effect that has just ended do not soak it
+        reconcileEffectTempHp,
         tickRageFullTurnLock,
         tickRottingRage,
         tickPanache,
         tickSummons,
+        minionTurnEnd,
     ].reduce((c, tick) => tick(c), character);
 }

@@ -28,6 +28,7 @@ import { allCharacterSpellIds, hasSpellOutsideInnates } from './characterSpellId
 import { maxBattleFormRank } from './battleFormState';
 import { getContentNameIt, getItTranslation } from '../data/translations';
 import { localizeTrait } from './traitLabel';
+import { inShownOrder } from './planOptionOrder';
 import { DRAGON_TYPES, getDragonDiscipleType } from './dragonDisciple';
 import { DISCIPLE_DRAGON_FORM, EXEMPLAR_DRAGON_FORM } from './innateRows';
 import { getDraconicExemplarDragon } from './dragonbloodRef';
@@ -385,6 +386,24 @@ const BATTLE_FORM_CHOICE_LABEL_IT: Record<string, string> = {
     'PF2E.NPCAbility.ChangeShape.Form.CaveWorm': 'Verme delle Caverne',
     // As the spell's Italian text names it (spells.it.json); the kaiju keeps its name
     'PF2E.BattleForm.NatureIncarnate.GreenMan': 'Uomo Verde',
+    // Creatures with an Italian name: the ones of the creature names (data/i18n/creature-names); daemons, demons, devils and the other proper names stay
+    'PF2E.BattleForm.FeyForm.ChoiceSet.Dryad': 'Driade',
+    'PF2E.BattleForm.FeyForm.ChoiceSet.Naiad': 'Naiade',
+    'PF2E.BattleForm.FeyForm.ChoiceSet.Unicorn': 'Unicorno',
+    'PF2E.BattleForm.MonstrosityForm.ChoiceSet.Phoenix': 'Fenice',
+    'PF2E.BattleForm.MonstrosityForm.ChoiceSet.SeaSerpent': 'Serpente di Mare',
+    'PF2E.NPCAbility.ChangeShape.Form.SeaSerpent': 'Serpente di Mare',
+    'PF2E.BattleForm.OozeForm.ChoiceSet.BlackPudding': 'Budino Nero',
+    'PF2E.BattleForm.OozeForm.ChoiceSet.GelatinousCube': 'Cubo Gelatinoso',
+    'PF2E.BattleForm.OozeForm.ChoiceSet.GrayOoze': 'Melma Grigia',
+    'PF2E.BattleForm.OozeForm.ChoiceSet.OchreJelly': 'Gelatina Ocra',
+    'PF2E.BattleForm.WormForm.PurpleWorm': 'Verme Purpureo',
+    'PF2E.BattleForm.WormForm.Hybrid': 'Ibrido',
+    'PF2E.BattleForm.CosmicForm.Moon': 'Luna',
+    'PF2E.BattleForm.CosmicForm.Sun': 'Sole',
+    'PF2E.BattleForm.Attack.Tentacle': 'Tentacolo',
+    'PF2E.NPCAbility.ChangeShape.Form.Shark': 'Squalo',
+    'PF2E.NPCAbility.ChangeShape.Form.Elemental.Water.Elemental': 'Elementale',
 };
 
 /** English fallback label: `black-pudding` / `BlackPudding` -> "Black pudding" */
@@ -399,6 +418,18 @@ function humanizeChoiceKey(raw: string): string {
  * any other label (creature, dragon) is shown in English, humanized.
  */
 export function getBattleFormChoiceOptionLabel(key: string, label: string | undefined, language: string, t?: (key: string) => string): string {
+    return battleFormChoiceOptionText(key, label, language, t);
+}
+
+/** The options of a form's pick as its menu lists them: in Italian, by the shown name when the English list is alphabetical */
+export function getBattleFormChoiceOptions(
+    options: ReadonlyArray<{ key: string; label?: string }>, language: string, t?: (key: string) => string,
+): Array<{ value: string; label: string }> {
+    const shown = options.map(o => ({ value: o.key, label: battleFormChoiceOptionText(o.key, o.label, language, t) }));
+    return inShownOrder(shown, options.map(o => battleFormChoiceOptionText(o.key, o.label, 'en')), language);
+}
+
+function battleFormChoiceOptionText(key: string, label: string | undefined, language: string, t?: (key: string) => string): string {
     // Options of the pick "tradition the spell was cast with" (data/battleForms.ts SPELL_TRADITION_FLAG)
     if (key === NO_SPELL_TRADITION) return t ? t('battleForm.noTradition') : 'None';
     if (!label && ['arcane', 'divine', 'occult', 'primal'].includes(key)) return t ? t(`traditions.${key}`) : humanizeChoiceKey(key);

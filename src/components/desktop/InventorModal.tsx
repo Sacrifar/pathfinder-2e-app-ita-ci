@@ -15,12 +15,11 @@ import '../../styles/inventor-modal.css';
 import { DetailModal } from './DetailModal';
 import { Character } from '../../types/character';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
-import { getInventorModificationOptions, modSlug, type InventorModificationOption } from '../../data/classFeatures';
+import { getActiveInventorModifications, getInventorSlotOptions, getUnfitModification, withInventorModification } from '../../utils/inventorModificationSlots';
 import { featIdMatches } from '../../utils/featIdMatch';
 import { hasBoostModulation, hasFullAutomation } from '../../utils/inventorSimpleFeats';
 import { getFeatDisplayName } from '../../utils/featDisplayName';
 import { localizeTrait, traitNameIt } from '../../utils/traitLabel';
-import { skills as skillDefs } from '../../data/skills';
 import { getInventorActionDamage } from '../../utils/inventorActionDamage';
 import { LIGHT_MORTAR_MODIFICATIONS, getLightMortarStats, isLightMortarInnovation } from '../../utils/inventorLightMortar';
 import {
@@ -60,21 +59,17 @@ import {
 } from '../../utils/inventorWeapon';
 import { generateInstanceId, itemKey } from '../../utils/equipmentInstance';
 import { getRecomposedItemName } from '../../utils/inventoryData';
-import { calculateConstructStats, getConstructCondition, type InventorConstructState } from '../../utils/inventorConstruct';
+import { calculateConstructStats, constructRollDamage, getConstructCondition, type InventorConstructState } from '../../utils/inventorConstruct';
 
-/** Italian text of the construct's senses (inventorConstruct.ts keeps them in English) */
-const CONSTRUCT_SENSE_IT: Record<string, string> = {
-    'precise vision': 'vista precisa', 'imprecise hearing': 'udito impreciso', 'vague touch': 'tatto vago',
-    'low-light vision': 'visione crepuscolare', darkvision: 'scurovisione', 'imprecise tremorsense 30 ft': 'percezione tellurica imprecisa 9 m',
-};
-
-/** The construct's stage («prototype»…) as in the names of the companion feats («Compagno Prototipo», «Compagno Costrutto Avanzato») */
-const CONSTRUCT_STAGE_IT: Record<string, string> = { prototype: 'prototipo', advanced: 'avanzato', incredible: 'incredibile', paragon: 'paragon' };
-const CONSTRUCT_ATTACK_IT: Record<string, string> = { Slam: 'Schianto', Blade: 'Lama', Spike: 'Spunzone', Launcher: 'Lanciatore' };
-const CONSTRUCT_COMPANION_NAME = { name: 'Construct companion', nameIt: 'Compagno costrutto' };
-
-const skillName = (name: string, language: string): string =>
-    (language === 'it' && skillDefs.find(skill => skill.name === name)?.nameIt) || name;
+// The construct's names in Italian (senses, stage, attacks): shared with the printed sheet
+import { CONSTRUCT_ATTACK_IT, CONSTRUCT_COMPANION_NAME, CONSTRUCT_SENSE_IT, CONSTRUCT_STAGE_IT, constructImmunityTexts, constructSkillName, ownConstructResistances } from '../../utils/inventorConstructLabels';
+import { InventorConstructOptions } from './InventorConstructOptions';
+import { MinionEffects } from './MinionEffects';
+import { getConstructNature, getMinionNumbers } from '../../utils/minionModifiers';
+import { constructView } from '../../utils/minionView';
+import { defenseText, mergeDefenses, noDefenses, type MinionDefense } from '../../utils/minionDefenses';
+import { PersistentStrikeButtons } from '../common/PersistentStrikeButtons';
+import { parsePetDamage } from '../../utils/petDamageRoll';
 
 interface InventorModalProps {
     isOpen: boolean;
@@ -130,11 +125,6 @@ export const InventorModal: React.FC<InventorModalProps> = ({
             ? [{ level: 8, label: language === 'it' ? 'Modifica iniziale aggiuntiva (Modifiche Multiple)' : 'Extra initial modification (Manifold Modifications)' }]
             : []),
     ];
-    const modOptions = useMemo(() => {
-        if (!modKind) return [];
-        if (modKind === 'light-mortar') return LIGHT_MORTAR_MODIFICATIONS.map((m): InventorModificationOption => ({ name: m.name, level: m.level, suit: null }));
-        return getInventorModificationOptions(modKind, 15);
-    }, [modKind]);
     const innovationSuit = useMemo(() => getInnovationSuit(character), [character]);
     const actionDamage = useMemo(() => getInventorActionDamage(character), [character]);
     const lightMortar = isLightMortarInnovation(character);
@@ -143,9 +133,7 @@ export const InventorModal: React.FC<InventorModalProps> = ({
     const modName = (name: string) => (language === 'it' ? LIGHT_MORTAR_MODIFICATIONS.find(m => m.name === name)?.nameIt ?? getClassFeatureNameIt(name) : undefined) || name;
 
     const handleModificationChange = (slotLevel: number, name: string) => {
-        const others = (character.inventorModifications || []).filter(m => m.level !== slotLevel);
-        const next = name ? [...others, { name, level: slotLevel }] : others;
-        onCharacterUpdate(recalculateCharacter({ ...character, inventorModifications: next }));
+        onCharacterUpdate(recalculateCharacter(withInventorModification(character, slotLevel, name)));
     };
 
     const weaponInnovation = isWeaponInnovation(character);
@@ -172,6 +160,21 @@ export const InventorModal: React.FC<InventorModalProps> = ({
     const traitLabel = (slug: string) => localizeTrait(slug, language, t);
     const constructStats = useMemo(() => calculateConstructStats(character), [character]);
     const constructCondition = constructStats ? getConstructCondition(character.inventorConstruct, constructStats.hp) : 'ok';
+    // The construct is a minion: effects, conditions and the inventor's auras change the numbers shown
+    const constructNature = constructStats ? getConstructNature(character, constructStats) : undefined;
+    const constructNumbers = constructNature ? getMinionNumbers(character, 'construct', constructNature) : undefined;
+    const shownConstruct = constructStats && constructNumbers ? constructView(constructStats, constructNumbers) : constructStats;
+    // Resistances, weaknesses and immunities the effects give it, joined to its own: for the same type the highest
+    const constructDefenses = (): string[] => {
+        const gained = constructNumbers?.defenses ?? noDefenses();
+        const text = (label: string) => (d: MinionDefense) => `${label} ${defenseText(d, t, language)}`;
+        const immunities = constructImmunityTexts(constructStats?.immunities ?? [], gained.immunities, t, language);
+        return [
+            ...mergeDefenses(ownConstructResistances(constructStats?.resistances ?? [], t), gained.resistances, text(t('buff.resistanceLabel'))),
+            ...mergeDefenses([], gained.weaknesses, text(t('defense.weakness'))),
+            ...(immunities.length ? [`${t('defense.immunityTo')} ${immunities.join(', ')}`] : []),
+        ];
+    };
     const handleConstructChange = (patch: Partial<InventorConstructState>) => {
         onCharacterUpdate(recalculateCharacter({ ...character, inventorConstruct: { ...(character.inventorConstruct || {}), ...patch } }));
     };
@@ -339,14 +342,8 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                     {modSlots.map(slot => {
                                         const locked = slot.level > character.level;
                                         const current = (character.inventorModifications || []).find(m => m.level === slot.level)?.name || '';
-                                        // Not taken in another slot, prerequisites met by the other slots, suit of the worn innovation armor
-                                        const takenElsewhere = (character.inventorModifications || []).filter(m => m.level !== slot.level);
-                                        const takenSlugs = new Set(takenElsewhere.map(m => modSlug(m.name)));
-                                        const options = modOptions.filter(o => (slot.level === 8 ? o.level === 1 : o.level <= slot.level) && (o.name === current || (
-                                            !takenSlugs.has(modSlug(o.name))
-                                            && (!o.requires || o.requires.some(r => takenSlugs.has(r)))
-                                            && (!o.suit || !innovationSuit || o.suit === innovationSuit)
-                                        )));
+                                        const options = getInventorSlotOptions(character, slot.level);
+                                        const unfit = getUnfitModification(character, slot.level);
                                         return (
                                             <label key={slot.level} className={`inventor-mod-slot ${locked ? 'locked' : ''}`}>
                                                 <span className="inventor-mod-slot-label">{slot.label}</span>
@@ -370,6 +367,7 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                                         {language === 'it' ? `Sbloccato al livello ${slot.level}` : `Unlocks at level ${slot.level}`}
                                                     </span>
                                                 )}
+                                                {unfit && <span className="inventor-mod-slot-note">{t('featChoice.staleInnovation').replace('{name}', modName(unfit))}</span>}
                                             </label>
                                         );
                                     })}
@@ -522,14 +520,14 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                         <p className="inventor-mod-slot-note">{t('lightMortar.overdrive')}</p>
                                         <p className="inventor-mod-slot-note">{hasMunitionsMaster ? t('lightMortar.dedicationOk') : t('lightMortar.dedication')}</p>
                                         <ul>
-                                            {LIGHT_MORTAR_MODIFICATIONS.filter(m => (character.inventorModifications || []).some(c => c.name === m.name && c.level <= character.level)).map(m => (
+                                            {LIGHT_MORTAR_MODIFICATIONS.filter(m => getActiveInventorModifications(character).some(c => c.name === m.name)).map(m => (
                                                 <li key={m.name}><strong>{modName(m.name)}</strong>: {language === 'it' ? m.summaryIt : m.summary}</li>
                                             ))}
                                         </ul>
                                     </div>
                                 )}
 
-                                {constructStats && (
+                                {constructStats && shownConstruct && constructNature && (
                                     <div className="inventor-construct">
                                         <h5>{language === 'it' ? 'Compagno costrutto' : 'Construct companion'} ({(language === 'it' && CONSTRUCT_STAGE_IT[constructStats.stage]) || constructStats.stage})</h5>
                                         <div className="inventor-mod-slot">
@@ -562,6 +560,14 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                                 </label>
                                             )}
                                         </div>
+                                        {constructStats.turret && (
+                                            <label className="inventor-mod-slot">
+                                                <input type="checkbox" data-construct-choice="turret" checked={constructStats.turret.active}
+                                                    onChange={e => handleConstructChange({ turretMode: e.target.checked, ...(e.target.checked ? { wallMode: false } : {}) })} />
+                                                <span className="inventor-mod-slot-label">{t('invConstruct.turretMode')}</span>
+                                            </label>
+                                        )}
+                                        <InventorConstructOptions character={character} stats={constructStats} onChange={handleConstructChange} />
                                         <ul>
                                             <li className="inventor-mod-slot-note">{t('invConstruct.command')}</li>
                                             <li>
@@ -585,19 +591,27 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                                 <button type="button" onClick={() => handleConstructChange({ currentHp: constructStats.hp, brokenCount: 0 })}>{t('invConstruct.repaired')}</button>
                                             </li>
                                             {constructCondition !== 'ok' && <li className="inventor-mod-slot-note">{t('invConstruct.repairNote')}</li>}
-                                            <li>{t('stats.hpShort')} {constructStats.hp} · {t('stats.acShort')} {constructStats.ac} ·{language === 'it' ? 'Percezione' : 'Perception'} {sgn(constructStats.perception)}</li>
-                                            <li>{language === 'it' ? 'Tempra' : 'Fort'} {sgn(constructStats.saves.fortitude)} · {language === 'it' ? 'Riflessi' : 'Ref'} {sgn(constructStats.saves.reflex)} · {language === 'it' ? 'Volontà' : 'Will'} {sgn(constructStats.saves.will)}</li>
-                                            <li>{language === 'it' ? 'Velocità' : 'Speed'} {formatDistance(constructStats.speeds.land, language)}{constructStats.speeds.swim ? `, ${language === 'it' ? 'nuoto' : 'swim'} ${formatDistance(constructStats.speeds.swim, language)}` : ''}</li>
+                                            <li>{t('stats.hpShort')} {constructStats.hp} · {t('stats.acShort')} {shownConstruct.ac} · {language === 'it' ? 'Percezione' : 'Perception'} {sgn(shownConstruct.perception)}</li>
+                                            <li>{language === 'it' ? 'Tempra' : 'Fort'} {sgn(shownConstruct.saves.fortitude)} · {language === 'it' ? 'Riflessi' : 'Ref'} {sgn(shownConstruct.saves.reflex)} · {language === 'it' ? 'Volontà' : 'Will'} {sgn(shownConstruct.saves.will)}</li>
+                                            <li>{language === 'it' ? 'Velocità' : 'Speed'} {formatDistance(constructStats.speeds.land, language)}{(['climb', 'fly', 'swim'] as const).filter(kind => constructStats.speeds[kind] !== undefined).map(kind => `, ${t(`pets.speed.${kind}`)} ${formatDistance(constructStats.speeds[kind]!, language)}`).join('')}{constructStats.immobilized ? ` (${t('invConstruct.immobilized')})` : constructStats.wall?.active ? ` (${t('invConstruct.wallSpeed')})` : ''}</li>
+                                            {constructDefenses().map(line => <li key={line}>{line}</li>)}
+                                            {constructStats.wall?.active && <li className="inventor-mod-slot-note">{t('invConstruct.wallNote')}</li>}
                                             <li>{(['str', 'dex', 'con', 'int', 'wis', 'cha'] as const).map(a => `${t(`stats.${a}`)} ${sgn(constructStats.modifiers[a])}`).join(' ')}</li>
-                                            {/* the rules util keeps English names: the card writes traits, skills and senses in the sheet language */}
-                                            {constructStats.attacks.map(a => (
-                                                <li key={a.name}>{(language === 'it' && CONSTRUCT_ATTACK_IT[a.name]) || a.name} {sgn(a.attackBonus)} ({a.traits.map(trait => localizeTrait(trait, language, t)).join(', ') || '—'}{a.range ? `, ${formatDistance(a.range, language)}` : ''}) {a.damage} <DamageTypeIcon type={a.damageType} language={language} label={runeDamageTypeLabel(t, a.damageType)} />{a.boost ? <> + {a.boost.dice} <DamageTypeIcon type={a.boost.damageType} language={language} label={runeDamageTypeLabel(t, a.boost.damageType)} /></> : ''}{constructStats.magical ? ` (${localizeTrait('magical', language, t).toLocaleLowerCase(language)})` : ''}
-                                                    <PetAttackRolls pet={CONSTRUCT_COMPANION_NAME} attack={{ ...a, nameIt: CONSTRUCT_ATTACK_IT[a.name] }} level={character.level} />
+                                            {/* the rules util keeps English names: the card writes traits, skills and senses in the sheet language.
+                                                As a wall the construct takes no action but turning back: it cannot Strike, so it lists no Strike */}
+                                            {!constructStats.wall?.active && shownConstruct.attacks.map(a => (
+                                                <li key={a.name}>{(language === 'it' && CONSTRUCT_ATTACK_IT[a.name]) || a.name} {sgn(a.attackBonus)} ({a.traits.map(trait => localizeTrait(trait, language, t)).join(', ') || '—'}{a.range ? `, ${localizeTrait(`range-increment-${a.range}`, language, t, true)}` : ''}) {parsePetDamage(a.damage)?.base ?? a.damage} <DamageTypeIcon type={a.damageType} language={language} label={runeDamageTypeLabel(t, a.damageType)} />{parsePetDamage(a.damage)?.extras.map((x, i) => <React.Fragment key={i}> + {x.dice} <DamageTypeIcon type={x.damageType} language={language} label={runeDamageTypeLabel(t, x.damageType)} /></React.Fragment>)}{a.boost ? <> + {a.boost.dice} <DamageTypeIcon type={a.boost.damageType} language={language} label={runeDamageTypeLabel(t, a.boost.damageType)} /></> : ''}{constructStats.magical ? ` (${localizeTrait('magical', language, t).toLocaleLowerCase(language)})` : ''}
+                                                    <PetAttackRolls pet={CONSTRUCT_COMPANION_NAME} outcomeNotes={constructStats.runeStrikeNotes} attack={{ ...a, damage: constructRollDamage(a), nameIt: CONSTRUCT_ATTACK_IT[a.name] }} level={character.level} />
+                                                    {/* Runic Keystone: the rune's persistent damage on a critical hit, a roll of its own like on the character's weapons */}
+                                                    <PersistentStrikeButtons compact mods={constructStats.runeStrikeModifiers ?? []}
+                                                        strikeName={`${language === 'it' ? CONSTRUCT_COMPANION_NAME.nameIt : CONSTRUCT_COMPANION_NAME.name} - ${(language === 'it' && CONSTRUCT_ATTACK_IT[a.name]) || a.name}`} />
                                                 </li>
                                             ))}
-                                            <li>{constructStats.skills.filter(sk => sk.rank !== 'untrained').map(sk => `${skillName(sk.name, language)} ${sgn(sk.bonus)}`).join(', ')}</li>
+                                            <li>{shownConstruct.skills.filter(sk => sk.rank !== 'untrained').map(sk => `${constructSkillName(sk.name, language)} ${sgn(sk.bonus)}`).join(', ')}</li>
                                             <li>{constructStats.senses.map(sense => (language === 'it' && CONSTRUCT_SENSE_IT[sense]) || sense).join(', ')}</li>
                                         </ul>
+                                        <MinionEffects character={character} onCharacterUpdate={onCharacterUpdate} minionId="construct" nature={constructNature}
+                                            name={language === 'it' ? 'Compagno costrutto' : 'Construct companion'} />
                                     </div>
                                 )}
 

@@ -35,6 +35,14 @@ describe('attackDamageRolls', () => {
         expect(attackDamageRolls('3d12+14 piercing plus 3d6 persistent bleed')).toEqual({ initial: '3d12+14', persistent: '3d6', splash: '' });
         expect(attackDamageRolls('1d6+2 fire plus 1d4 splash fire plus 2d6 persistent fire')).toEqual({ initial: '1d6+2', persistent: '2d6', splash: '1d4' });
     });
+    it('il danno fisso di un altro tipo accanto ai dadi si tira con loro, anche se scritto per primo', () => {
+        expect(attackDamageRolls('1d8 piercing plus 1 spirit').initial).toBe('1d8+1');
+        expect(attackDamageRolls('2d10+4 piercing plus 1 bleed plus grab').initial).toBe('2d10+4+1');
+        expect(attackDamageRolls('1 spirit plus 1d8 slashing').initial).toBe('1d8+1');
+        // una distanza o un effetto senza dadi non e' danno; il fisso persistente resta fuori dal colpo
+        expect(attackDamageRolls('1d6 bludgeoning plus 1 persistent bleed plus push 10 feet').initial).toBe('1d6');
+        expect(attackDamageRolls('1d6 bludgeoning plus 2 rounds of slowed').initial).toBe('1d6');
+    });
     it('danni multipli normali si sommano; senza dadi la formula e vuota', () => {
         expect(attackDamageRolls('1d8+4 slashing plus 1d6 fire plus grab')).toEqual({ initial: '1d8+4+1d6', persistent: '', splash: '' });
         expect(attackDamageRolls('5 bludgeoning')).toEqual({ initial: '', persistent: '', splash: '' });

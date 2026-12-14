@@ -13,6 +13,8 @@ import { getMaxPreparedTactics, getTacticsFolioSize } from './commanderTactics';
 import { getCommanderFeats, getMaxSquadmates } from './commanderSimpleFeats';
 import { secondaryClassModalView } from './secondaryClassView';
 import { getInitiativeSkills } from './initiativeSkill';
+import { getAllyOffers } from './allyOffers';
+import { setSituationToggle } from './situationalToggles';
 
 const classFeat = (name: string, level: number, slotType: 'class' | 'secondClass'): CharacterFeat => {
     const feat = getFeats().find(f => f.name === name)!;
@@ -67,6 +69,14 @@ describe('Comandante come seconda classe', () => {
     it('Guerriero + Comandante: Shield Block una volta sola', () => {
         expect(shieldBlocks(dual('Fighter', 1))).toBe(1);
         expect(shieldBlocks(dual('Wizard', 1, {}, false))).toBe(0);
+    });
+
+    it('lo stendardo si offre agli alleati anche da seconda classe; spento, o con la variante spenta, no', () => {
+        const offers = (c: Character) => getAllyOffers(c).map(o => o.key).filter(k => k === 'aura:commander:commanders-banner');
+        expect(offers(solo(1))).toHaveLength(1);
+        expect(offers(dual('Fighter', 1))).toHaveLength(1);
+        expect(offers(recalculateCharacter(setSituationToggle(dual('Fighter', 1), 'commanders-banner', false)))).toEqual([]);
+        expect(offers(dual('Fighter', 1, {}, false))).toEqual([]);
     });
 
     it('dal 3° l\'iniziativa può usare la Conoscenza Bellica; con la variante spenta no', () => {

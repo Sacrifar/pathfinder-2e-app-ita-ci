@@ -29,11 +29,16 @@ import { resetToughToKill } from '../../utils/guardianToughToKill';
 import { resetEverReady } from '../../utils/guardianTechniques';
 import { dismissSummonsOnRest, getSummons } from '../../utils/summonedCreatures';
 import { endTimedEffectsOnRest } from '../../utils/compositionDuration';
+import { mapMinionStates } from '../../utils/minionStates';
+import { endUntilTurnStartToggles } from '../../utils/turnEffects';
+import { endTimedFormsOnRest } from '../../utils/druidWildShapeBattleForm';
 import { endSoulSurgesOnRest } from '../../utils/soulVesselMount';
+import { endMutagensOnRest } from '../../utils/mutagenDuration';
 import { resetShieldSalvation } from '../../utils/guardianTaunt';
 import { resetPreparedSlots } from '../../utils/preparedSlots';
 import { resetSpellstrikeOnRest } from '../../utils/magusSpellstrikeStrike';
 import { resetSpellshapeUsesOnRest } from '../../utils/spellshapeBar';
+import { resetTacticUsesOnRest, resetTenMinuteTactics } from '../../utils/tacticUse';
 import { restoreAllSlotUses } from '../../utils/dormantSlots';
 import { restoreSecondarySpellSlots } from '../../utils/secondaryClassView';
 import { applyTreatWounds, getTreatWoundsDCs, getTreatWoundsRoll } from '../../utils/treatWounds';
@@ -124,14 +129,19 @@ export const RestModal: React.FC<RestModalProps> = ({
         : 0;
 
     const handleLongRest = () => {
-        // The Rage ends first, as when it is stopped: its remaining temporary HP and its form (Animal Rage, Dragon Transformation) go
-        const rested = clearRageTempHpLock(stopRaging(character));
+        // The Rage ends first, as when it is stopped: its remaining temporary HP and its form (Animal Rage, Dragon Transformation) go;
+        // then every other timed form (spell, item, Untamed Form)
+        const ended = endUntilTurnStartToggles(endTimedFormsOnRest(clearRageTempHpLock(stopRaging(character))));
+        // The minions rest too: their conditions drop like the character's (their timed effects go with endTimedEffectsOnRest)
+        const rested = mapMinionStates(ended, view => ({ ...view, conditions: applyLongRestToConditions(view.conditions) }));
         // Conditions first (Drained/Doomed -1, Fatigued removed) so max HP reflects the new Drained value
         const updatedConditions = applyLongRestToConditions(rested.conditions || [], getGeneralFeatStats(rested).restHealingMultiplier > 1 ? 2 : 1);
 
         // Recalculate to ensure max values are correct
         // Godling: the Claim Cardinal Domains overcharge ends with the daily preparations (before the recalculation, so the domain spells follow)
-        const updated = recalculateCharacter(resetGodlingOverchargeOnRest({ ...rested, conditions: updatedConditions }));
+        // The effects the night outlasts go here too, before the recalculation: it takes their temporary HP with them
+        // (mutagens first: an extended or eternal one is decided there, before the generic pass)
+        const updated = recalculateCharacter(endTimedEffectsOnRest(endMutagensOnRest(resetGodlingOverchargeOnRest({ ...rested, conditions: updatedConditions }))));
 
         // Remaster: regain Con mod x level HP (min 1 x level); temporary HP last for their own duration, so keep them
         const updatedHP = applyLongRestToHitPoints(updated.hitPoints, updated.abilityScores.con, updated.level, getGeneralFeatStats(updated).restHealingMultiplier, getGeneralFeatStats(updated).restHealingAddend ?? 0);
@@ -171,12 +181,11 @@ export const RestModal: React.FC<RestModalProps> = ({
         );
 
         // Spellshapes with a frequency (spellshapeBar.ts): a long rest brings back all of them (per day, per hour and per 10 minutes: 8 hours pass)
-        onCharacterUpdate(resetSpellshapeUsesOnRest(resetItemGrantedSpellsOnRest(resetCustomItemSpellsOnRest(resetSpellstrikeOnRest({
+        onCharacterUpdate(resetTacticUsesOnRest(resetSpellshapeUsesOnRest(resetItemGrantedSpellsOnRest(resetCustomItemSpellsOnRest(resetSpellstrikeOnRest({
             // Guardian: Tough to Kill and Shield Salvation come back with the daily preparations
-            // Summoned creatures last 1 minute at most: a long rest ends them (familiar, companion and eidolon stay); so do the effects
-            // and offers that count in rounds
+            // Summoned creatures last 1 minute at most: a long rest ends them (familiar, companion and eidolon stay)
             // Dual Class: the second class's slots and preparations come back too (restoreSecondarySpellSlots)
-            ...restoreSecondarySpellSlots(resetRogueOnRest(resetShieldSalvation(resetEverReady(resetToughToKill(resetAllInvokedDiacritics(dismissSummonsOnRest(endSoulSurgesOnRest(endTimedEffectsOnRest(updated))))))))), // Runesmith: invoked-diacritic lockout ends
+            ...restoreSecondarySpellSlots(resetRogueOnRest(resetShieldSalvation(resetEverReady(resetToughToKill(resetAllInvokedDiacritics(dismissSummonsOnRest(endSoulSurgesOnRest(updated)))))))), // Runesmith: invoked-diacritic lockout ends
             hitPoints: updatedHP,
             spellcasting: updatedSpellcasting,
             customResources: updatedResources,
@@ -187,13 +196,14 @@ export const RestModal: React.FC<RestModalProps> = ({
             ...(updated.pausedBuffs ? { pausedBuffs: expireTemporaryBuffs(updated.pausedBuffs) } : {}),
             // Swashbuckler: panache is a temporary state, a long rest ends it
             ...(updated.swashbucklerPanache?.hasPanache ? losePanache(updated) : {}),
-        }), Date.now(), weekPassed), weekPassed)));
+        }), Date.now(), weekPassed), weekPassed))));
         onClose();
     };
 
     const handleTreatWounds = () => {
         if (isTreatWoundsOnCooldown || !allowedDCs.length || !validRoll) return;
-        onCharacterUpdate(applyTreatWounds(character, selectedDC, selectedDegree, Number(rolledTotal)));
+        // 10 minutes: the Commander's «once per 10 minutes» tactics are available again
+        onCharacterUpdate(resetTenMinuteTactics(applyTreatWounds(character, selectedDC, selectedDegree, Number(rolledTotal))));
         onClose();
     };
 
@@ -244,7 +254,8 @@ export const RestModal: React.FC<RestModalProps> = ({
         const focusPool = updated.spellcasting.focusPool;
 
         onCharacterUpdate({
-            ...resetEnergyPolarity(updated),
+            // Refocus takes 10 minutes: the Commander's «once per 10 minutes» tactics are available again
+            ...resetTenMinuteTactics(resetEnergyPolarity(updated)),
             spellcasting: {
                 ...updated.spellcasting,
                 focusPool: withFocusCurrent(focusPool, focusAfterRefocus(updated)),

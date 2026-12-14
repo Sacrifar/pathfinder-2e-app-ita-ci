@@ -53,13 +53,14 @@ const DESCRIPTIVE: Readonly<Record<string, number>> = {
     'incantesimo ostile': 1, 'incantesimi ostili': 1, 'fa ostile': 1, 'azione ostile': 1,
 };
 
-/** Testi italiani scritti a mano nei .ts: file → minuscole ammesse (usi comuni; in gmCheatSheet un messaggio interno). */
+/** Testi italiani scritti a mano nei .ts: file → minuscole ammesse (usi comuni; in gmCheatSheet un messaggio interno).
+ *  rollAtomWordsItSlugs: «criminale condannato» (il «convicted criminal» di Ex-Con Token Guard), non la condizione. */
 const TS_COMMON_USES: Readonly<Record<string, number>> = {
     'data/ancestryDescriptionsIt.ts': 2, 'data/classFeatureDescriptionsIt/animist.ts': 1, 'data/classFeatureDescriptionsIt/druid.ts': 1,
     'data/classFeatureDescriptionsIt/swashbuckler.ts': 1, 'data/classFeatureDescriptionsIt/witch.ts': 1,
     'data/classSpecializationDescriptionsIt.ts': 1, 'data/gmCheatSheet.ts': 1, 'data/heritageDescriptionsItParts/part4.ts': 1,
     'data/translations.ts': 1, 'utils/animistApparitions.ts': 1, 'utils/druidOrderSystem.ts': 1, 'utils/monkStances.ts': 1,
-    'utils/strikeActionTicks.ts': 1, 'utils/witchPatron.ts': 1,
+    'utils/strikeActionTicks.ts': 1, 'utils/witchPatron.ts': 1, 'utils/rollAtomWordsItSlugs.ts': 1,
 };
 const NOT_HAND_WRITTEN = ['pf2e', 'i18n', 'generated', 'custom-items', 'module', 'scripts', 'util', '__fixtures__'];
 

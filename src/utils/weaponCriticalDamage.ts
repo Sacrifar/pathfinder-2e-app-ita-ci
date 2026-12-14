@@ -5,9 +5,10 @@
  * Tiro: il danno normale (dadi e bonus piatti, spunte armate incluse) tirato UNA volta, col totale poi moltiplicato (×2, ×3);
  * gli extra del critico (`criticalExtra`: modificatori Foundry `critical: true`, dadi non moltiplicati) e i dadi del tratto
  * letale/critico (`criticalDice`) si tirano in coda e si sommano dopo la moltiplicazione.
- * Title: la stessa cosa in forma leggibile, `(1d8+4+1)×2 + 1d10`: il raddoppio riguarda solo la parte tra parentesi.
+ * Title: la stessa cosa in forma leggibile, coi numeri fissi sommati, `(1d8+5)×2 + 1d10` per il tiro `1d8+4+1+1d10`: il raddoppio
+ * riguarda solo la parte tra parentesi.
  */
-import { planMultipliedRoll, type DamageFactor, type MultipliedRollPlan } from './diceFormula';
+import { planMultipliedRoll, sumFlatTerms, type DamageFactor, type MultipliedRollPlan } from './diceFormula';
 
 export interface WeaponCriticalInput {
     /** Formula di danno col bonus delle spunte, prima del raddoppio (`applyArmedToFormula(..., critical=true).formula`). */
@@ -45,7 +46,7 @@ export function formatCriticalTitle(body: string, ...extras: string[]): string {
 
 /** Come `formatCriticalTitle` con fattore 2 o 3 (`(<corpo>)×3 + <extra>`). */
 export function formatMultipliedTitle(factor: DamageFactor, body: string, ...extras: string[]): string {
-    return `(${body})×${factor}${extras.filter(Boolean).map(spacedTerm).join('')}`;
+    return `(${sumFlatTerms(body)})×${factor}${extras.filter(Boolean).map(extra => spacedTerm(sumFlatTerms(extra))).join('')}`;
 }
 
 /**

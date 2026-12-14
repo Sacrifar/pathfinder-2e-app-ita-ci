@@ -7,8 +7,9 @@ import { localizeSourceByKind } from '../../utils/sourceNameLabel';
 import { conditionNameTranslations, getContentNameIt, getLoreNameFromId, getLoreNameIt } from '../../data/translations';
 import { skills as skillsData } from '../../data';
 import { formatSelectors } from '../../utils/selectorLabel';
-import { strikeTraitText, traitNameIt } from '../../utils/traitLabel';
+import { strikeTraitText } from '../../utils/traitLabel';
 import { situationalRowName, titleCase } from './situationalRowName';
+import { formatDistance } from '../../utils/formatDistance';
 import { FUNDAMENTAL_RUNES, PROPERTY_RUNES } from '../../data/weaponRunes';
 import { strikeRuneId } from '../../utils/strikePropertyRules';
 import { situationalTypeText } from '../../utils/situationalTypeText';
@@ -19,6 +20,7 @@ import { getRageBlocker } from '../../utils/barbarianRage';
 import { describeDegreeWhen } from '../../utils/degreeOfSuccess';
 import { rollTwiceNote } from '../../utils/rollTwice';
 import { listFeatDailyPicks, setFeatDailyPick } from '../../utils/featDailyPicks';
+import { dailyPickOptions } from '../../utils/dailyPickOptionLabel';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { getArmedModifiers, setArmedModifier, subscribeArmedModifiers } from '../../utils/optionalRollStore';
 import { generalPanelModifiers } from '../../utils/weaponOptionalModifiers';
@@ -27,6 +29,7 @@ import { describeActiveEffect } from '../../utils/effectDescribe';
 import { acceptAllyOffer, findAllyEffect } from '../../utils/allyEffects';
 import type { ReceivedOffer } from '../../utils/allyOffers';
 import { getAllyBuffEntry } from '../../data/allyBuffCatalog';
+import { AllyEffectDescription } from './AllyEffectDescription';
 import { useAllyOffers } from '../../hooks/useAllyOffers';
 import { countLabel } from '../../utils/gmEnclibLabels';
 import { MyAllyOffersSection, buildMyAllyOffersView, hasMyAllyOffers } from './MyAllyOffersSection';
@@ -58,14 +61,14 @@ export const AllyOffersSection: React.FC<{ character: Character; offers: readonl
         const entry = getAllyBuffEntry(offer.key)!;
         const accepted = acceptAllyOffer(character, offer);
         const effect = findAllyEffect(accepted, offer.fromUid, offer.key);
-        return { offer, entry, lines: effect ? describeActiveEffect(accepted, effect, t, language) : [] };
+        return { offer, entry, effectId: effect?.effectId, lines: effect ? describeActiveEffect(accepted, effect, t, language) : [] };
     }), [pending, character, t, language]);
     if (rows.length === 0) return null;
     return (
         <div className="situational-group situational-ally">
             <strong>{t('situational.fromAllies')}</strong>
             <div className="situational-hint">{t('situational.fromAlliesHint')}</div>
-            {rows.map(({ offer, entry, lines }) => {
+            {rows.map(({ offer, entry, effectId, lines }) => {
                 const name = language === 'it' ? entry.nameIt : entry.name;
                 const line = t('situational.allyOfferLine').replace('{name}', name).replace('{ally}', offer.fromName || t('character.unnamed')).replace('{range}', language === 'it' ? entry.rangeIt : entry.range);
                 return (
@@ -75,6 +78,7 @@ export const AllyOffersSection: React.FC<{ character: Character; offers: readonl
                             <span>{line}</span>
                         </label>
                         {lines.length > 0 && <ul>{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+                        {effectId && <AllyEffectDescription effectId={effectId} />}
                     </div>
                 );
             })}
@@ -89,7 +93,10 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
     const { t, language } = useLanguage();
     const fmtAtoms = useRollAtomFormatter();
     const [open, setOpen] = useState(true);
-    const effects = useMemo(() => { const e = collectSituationalEffects(character); return { ...e, groups: groupsForPanel(e.groups), unresolved: e.unresolved.filter(u => !isDefenseDCOnlyEffect(u)) }; }, [character]);
+    // In a player session the sheet also gives to the allies (auras): some switches change something only there
+    const sessionRole = useSessionCharacterRole(character);
+    const inPlayerSession = sessionRole === 'self';
+    const effects = useMemo(() => { const e = collectSituationalEffects(character, { inPlayerSession }); return { ...e, groups: groupsForPanel(e.groups), unresolved: e.unresolved.filter(u => !isDefenseDCOnlyEffect(u)) }; }, [character, inPlayerSession]);
     const optional = useMemo(() => generalPanelModifiers(listOptionalRollModifiers(character)), [character]);
     const optionalIds = useMemo(() => new Set(optional.map(m => m.id)), [optional]);
     const armed = useSyncExternalStore(subscribeArmedModifiers, getArmedModifiers, getArmedModifiers);
@@ -100,14 +107,12 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
 
     // Buff degli alleati: ritiro / «non confermato» degli effetti gia' accettati e offerte nuove da accettare
     // N2: in una sessione da giocatore solo il personaggio con cui si e' entrati parla con gli alleati; sulle altre schede niente offerte
-    const sessionRole = useSessionCharacterRole(character);
     const { offers: receivedOffers } = useAllyOffers();
     const allyOffers = sessionRole === 'none' || sessionRole === 'self' ? receivedOffers : NO_OFFERS;
     const pendingOfferCount = useMemo(() => pendingAllyOffers(character, allyOffers).length, [character, allyOffers]);
     const hasAllyOffers = pendingOfferCount > 0;
 
     // «Le mie offerte» (L6b): solo in una sessione da giocatore e solo se c'e' qualcosa da fare (aura, offerta attiva, voce offribile)
-    const inPlayerSession = sessionRole === 'self';
     const myOffers = useMemo(() => (inPlayerSession ? buildMyAllyOffersView(character) : null), [inPlayerSession, character]);
     const hasMyOffers = !!myOffers && hasMyAllyOffers(myOffers);
 
@@ -130,8 +135,6 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
     };
 
     const label = (key: string, fallback: string) => { const v = t(key); return v === key ? fallback : v; };
-    // Un valore che è un tratto (Giuramento del Difensore: aberration/dragon/fiend/undead) esce con l'etichetta dei tratti, tradotta in italiano
-    const pickOptionLabel = (o: string) => label(`situational.pickOption.${o}`, (language === 'it' && traitNameIt(o)) || titleCase(o));
 
     // Resistance / weakness / immunity / damage-alteration type: a damage type ("slashing"), a tradition or other trait ("arcane"), else prettified
     const typeText = (type: string): string => situationalTypeText(type, t, language);
@@ -157,9 +160,18 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
         if (e.kind === 'damage-alteration' && e.alterationProperty === 'shield-grip') {
             return label('situational.kind.damage-alteration-shield-grip', 'Shield boss and shield spikes: damage die d4, agile trait');
         }
+        // Commander Dedication: the banner's aura serves the tactics only (fixed text, with the radius)
+        if (e.kind === 'damage-alteration' && e.alterationProperty === 'banner-tactics-aura') {
+            return label('situational.kind.damage-alteration-banner-tactics-aura', '30-foot aura for your tactics, without the banner bonus against fear');
+        }
         // Overwhelming Harm, Folding Drums: the area of the spell grows (the rows of the spells show it: spellAreaRules.ts)
         if (e.kind === 'damage-alteration' && e.alterationProperty === 'spell-area') {
             return label('situational.kind.damage-alteration-spell-area', 'Wider area for the spells it applies to (shown in the Area column)');
+        }
+        // Champion's aura: the radius of the emanation (15 feet; 30 with Expand Aura)
+        if (e.kind === 'damage-alteration' && e.alterationProperty?.startsWith('champion-aura')) {
+            return label(`situational.kind.damage-alteration-${e.alterationProperty}`, 'Emanation of {radius} around you')
+                .replace('{radius}', formatDistance(15, language)).replace('{expanded}', formatDistance(30, language));
         }
         // Scalding Spit: the Strike the feat gives while the situation holds (the toggle is the confirmation)
         if (e.kind === 'damage-alteration' && e.alterationProperty === 'strike-grant') {
@@ -320,10 +332,11 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                                 {g.linked && <span className="situational-linked" title={t('situational.managedHere')}><Icon name="swap" label={t('situational.managedHere')} /></span>}
                             </label>
                             {g.toggle === 'self:effect:rage' && !g.on && rageBlocker && <div className="situational-hint">{t(rageBlocker)}</div>}
-                            {/* B728: con la spunta accesa un effetto «serve un tiro» ha gia' la sua riga opzionale piu' sotto: qui non si ripete (spenta resta, dice cosa darebbe); se non resta nulla niente lista vuota */}
-                            {g.effects.some(e => !(g.on && optionalIds.has(e.id))) && (
+                            {/* B728: con la spunta accesa un effetto «serve un tiro» ha gia' la sua riga opzionale piu' sotto: qui non si ripete (spenta resta, dice cosa darebbe); se non resta nulla niente lista vuota.
+                                Con la spunta accesa non si elenca nemmeno cio' che aspetta un'altra spunta (awaitsToggle: implemento impugnato + Intensificare) */}
+                            {g.effects.some(e => !(g.on && (optionalIds.has(e.id) || e.awaitsToggle))) && (
                                 <ul>
-                                    {g.effects.filter(e => !(g.on && optionalIds.has(e.id))).map(e => (
+                                    {g.effects.filter(e => !(g.on && (optionalIds.has(e.id) || e.awaitsToggle))).map(e => (
                                         <li key={e.id}>
                                             {describeEffect(e)} <em>({sourceName(e.source.kind, e.source.name)}{e.needsRoll ? `, ${t('situational.needsRoll')}` : ''})</em>
                                         </li>
@@ -344,14 +357,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                                         onChange={ev => onCharacterUpdate(recalculateCharacter(setFeatDailyPick(character, p.featId, p.flag, ev.target.value)))}
                                     >
                                         {!p.noPickIsDefault && <option value="">{t('situational.noPick')}</option>}
-                                        {p.options.map(o => {
-                                            const own = p.optionLabels?.[o];
-                                            if (own) return <option key={o} value={o}>{language === 'it' ? own.it : own.en}</option>;
-                                            const key = `damage.${o.toLowerCase()}`;
-                                            const label = t(key);
-                                            const named = label !== key ? label : skillName(o);
-                                            return <option key={o} value={o}>{named ?? pickOptionLabel(o)}</option>;
-                                        })}
+                                        {dailyPickOptions(p, language, t, skillName).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                     </select>
                                 </label>
                             ))}
@@ -363,7 +369,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                             <div className="situational-hint">{t('situational.unresolvedHint')}</div>
                             {effects.unresolved.map(e => {
                                 const from = sourceName(e.source.kind, e.source.name);
-                                const when = fmtAtoms(e.rollAtoms, e.source.name, e.rollAtomsJoin, from);
+                                const when = fmtAtoms(e.rollAtoms, e.source.name, e.rollAtomsJoin, from, e.selectors);
                                 const text = (
                                     <>
                                         {describeEffect(e)} <em>({from}{when ? `; ${t('situational.onlyIf')}: ${when}` : ''}{e.needsChoice ? `; ${t('situational.needsChoice')}` : ''})</em>
@@ -390,7 +396,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                             <div className="situational-hint">{t('situational.rollHint')}</div>
                             {optional.map(m => {
                                 const shownName = language === 'it' && m.sourceIt ? m.sourceIt : sourceName('feat', m.source);
-                                const conditions = fmtAtoms(m.conditions, m.source, m.conditionsJoin, shownName);
+                                const conditions = fmtAtoms(m.conditions, m.source, m.conditionsJoin, shownName, m.selectors);
                                 const body = (
                                     <>
                                         <span>{m.degreeNote ? (language === 'it' && m.degreeNoteIt ? m.degreeNoteIt : m.degreeNote) : m.dice ? `+${m.dice}` : m.bonus === 0 ? bonusTypeText(m.bonusType) : `${signedModifierValue(m.bonus, m.selectors, language)} ${bonusTypeText(m.bonusType)}`} – {selectorsText(m.selectors)}</span>

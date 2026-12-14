@@ -283,7 +283,8 @@ export function getMutagenistTemporaryHP(character: Character): number {
 
     const intMod = Math.floor((character.abilityScores.int - 10) / 2);
     const halfLevel = Math.floor(character.level / 2);
-    return Math.max(0, intMod + halfLevel);
+    // «Intelligence modifier (minimum 0) plus half your level»: the minimum is the modifier's, not the sum's
+    return Math.max(0, intMod) + halfLevel;
 }
 
 // ============================================

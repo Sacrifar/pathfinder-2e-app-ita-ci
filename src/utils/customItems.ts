@@ -14,8 +14,8 @@ import { sanitizeCustomEffect } from './customPack';
 import { resetCustomMaterialUsesOnRest } from './customMaterials';
 import { frequencyToDailyUses } from '../data/innateSpellSources';
 import { formatBulk } from './bulk';
-import { getLoreLabel, getKnownLoreNames } from './knownLore';
-import { getLoreNameIt } from '../data/translations';
+import { getLoreLabel } from './knownLore';
+import { normalizeLoreName } from './ancestryBackgroundEffects';
 import { generateId } from './uuid';
 import { generateInstanceId, itemKey } from './equipmentInstance';
 
@@ -304,32 +304,12 @@ export function resetCustomItemUsesOnRest(equipment: EquippedItem[], now = Date.
     });
 }
 
-let italianLoreIndex: Map<string, string> | undefined;
-/** Italian Lore names the app knows ("navigazione", "conoscenza (navigazione)") -> English subject ("Sailing"). */
-function getItalianLoreIndex(): Map<string, string> {
-    if (italianLoreIndex) return italianLoreIndex;
-    const index = new Map<string, string>();
-    for (const lore of getKnownLoreNames()) {
-        const subject = lore.replace(/\s*lore$/i, '').trim();
-        const label = getLoreNameIt(lore);
-        const inner = label?.match(/^Conoscenza\s*\((.*)\)$/i)?.[1]?.trim();
-        for (const key of [label, inner]) {
-            if (key && !index.has(key.toLowerCase())) index.set(key.toLowerCase(), subject);
-        }
-    }
-    italianLoreIndex = index;
-    return index;
-}
-
 /**
- * The Lore name the skill table is matched with: a known Italian name ("Navigazione", "Conoscenza (Navigazione)") becomes its
- * English subject ("Sailing"), anything else (English or free text) is kept. The bonus is matched on `skill-<english slug>-lore`.
+ * The Lore name the skill table is matched with, as the sheet names its rows (normalizeLoreName): a known Italian name
+ * ("Navigazione", "Conoscenza (Navigazione)") becomes its English subject ("Sailing"). The bonus is matched on `skill-<english slug>-lore`.
  */
 export function canonicalLoreSubject(name: string): string {
-    const raw = name.trim();
-    const lower = raw.toLowerCase();
-    const englishKnown = getKnownLoreNames().some(n => n.replace(/\s*lore$/i, '').trim().toLowerCase() === lower.replace(/\s*lore$/i, ''));
-    return (!englishKnown && getItalianLoreIndex().get(lower)) || raw;
+    return normalizeLoreName(name).replace(/ ?\bLore$/i, '');
 }
 
 /** True when a Lore bonus has no Lore name yet (`skill-lore` matches no skill): such an item can't be saved. */

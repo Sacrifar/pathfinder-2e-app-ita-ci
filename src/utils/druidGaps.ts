@@ -18,6 +18,7 @@ import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import { getActiveFeats, isInactiveArchetypeFeat } from './featSlotUsage';
 import { hasClassFeatureOf } from './classFeatureOf';
+import { choiceSlug } from './featChoiceParsing';
 
 export const DRUID_SHIELD_BLOCK_GRANT = 'class:druid:shield-block';
 export const DRUID_VOICE_GRANT = 'class:druid:voice-of-nature';
@@ -66,10 +67,6 @@ function explorerGrantFeatId(ref: string | undefined, character: Character): str
  * Order Explorer. Idempotente: stesso oggetto se nulla cambia; le voci concesse spariscono con la loro fonte.
  */
 export function ensureDruidGrants(character: Character): Character {
-    return ensureVerdantWeapon(ensureDruidFeatGrants(character));
-}
-
-function ensureDruidFeatGrants(character: Character): Character {
     const druid = isDruid(character);
     // `level` is the level of whatever grants the feat (class feature: 1; Order Explorer: the level it was taken at), so the granted
     // feat's own sub-choices are bounded by it (B599)
@@ -217,8 +214,46 @@ export function armDruidSpellshape(character: Character, id: string | undefined)
 // ---------------------------------------------------------------------------------------------
 
 export const VERDANT_WEAPON_INSTANCE = 'druid:verdant-weapon';
-const VERDANT_WEAPON_IDS = ['verdant-weapon'];
-export const hasVerdantWeaponFeat = (c: Character) => isDruid(c) && hasActive(c, VERDANT_WEAPON_IDS);
+const VERDANT_WEAPON_IDS = ['verdant-weapon', 'qPFWEyihvbWsCcUv'];
+export const isVerdantWeaponFeatId = (featId: string) => VERDANT_WEAPON_IDS.includes(featId);
+/** A Druid feat: whoever has it has the seed, whether the Druid is the class, the second class (Dual Class) or an archetype */
+const hasVerdantWeaponFeat = (c: Character) => hasActive(c, VERDANT_WEAPON_IDS);
+
+/**
+ * A sheet saved while the feat asked Foundry's own questions keeps the answer in the entry («granted»/«existing» in the first
+ * choice, then the weapon's slug). Gives the weapon id that answer means for the seed, when the character is trained with it.
+ * '' = «existing» with the weapon already in the inventory: the seed stays empty, a second copy would leave the runes on the
+ * first. undefined = no answer the rules allow.
+ */
+export function legacyVerdantPick(character: Character): string | undefined {
+    // feats-grezzo: la risposta vale anche su una voce inattiva (il nome resta accanto al talento); il seme lo concede solo quella attiva
+    const entry = (character.feats || []).find(f => isVerdantWeaponFeatId(f.featId));
+    if (!entry) return undefined;
+    const saved = (flag: string, index: number) =>
+        Object.entries(entry.choiceMap ?? {}).find(([key]) => key === flag || key.endsWith(`_${flag}`) || key.endsWith(`_${flag}_${index}`))?.[1]
+        || entry.choices?.[index];
+    const origin = saved('verdantWeapon', 0);
+    const granted = saved('grantedVerdantWeapon', 1);
+    const existing = saved('existingVerdantWeapon', 2);
+    const slug = origin === 'existing' ? existing : origin === 'granted' ? granted : existing || granted;
+    const weapon = slug ? getVerdantWeaponOptions(character).find(w => choiceSlug(w.name) === slug) : undefined;
+    if (!weapon) return undefined;
+    const owned = origin !== 'granted' && slug === existing
+        && (character.equipment || []).some(e => e.id === weapon.id && e.instanceId !== VERDANT_WEAPON_INSTANCE);
+    return owned ? '' : weapon.id;
+}
+
+/** La risposta vecchia si prende una volta, in `druidVerdantWeapon`: poi vale come una scelta della casella. */
+function adoptLegacyVerdantPick(character: Character): Character {
+    if (character.druidVerdantWeapon !== undefined) return character;
+    const pick = legacyVerdantPick(character);
+    return pick === undefined ? character : { ...character, druidVerdantWeapon: pick };
+}
+
+/** Il seme nell'inventario. Va chiamata DOPO il ricalcolo delle competenze: una risposta vecchia vale solo se ci si e' addestrati. */
+export function ensureVerdantSeed(character: Character): Character {
+    return ensureVerdantWeapon(adoptLegacyVerdantPick(character));
+}
 
 /** Armi di livello 0, non magiche, non consumabili, non da fuoco, in cui sei addestrato (il materiale senza parti meccaniche/metalliche lo giudica il giocatore). */
 export function getVerdantWeaponOptions(character: Character): LoadedWeapon[] {
@@ -233,8 +268,8 @@ export function getVerdantWeaponOptions(character: Character): LoadedWeapon[] {
 export function ensureVerdantWeapon(character: Character): Character {
     const equipment = character.equipment || [];
     const current = equipment.find(e => e.instanceId === VERDANT_WEAPON_INSTANCE);
-    const wanted = hasVerdantWeaponFeat(character) && character.druidVerdantWeapon
-        ? getWeapons().find(w => w.id === character.druidVerdantWeapon) : undefined;
+    const seed = hasVerdantWeaponFeat(character) ? character.druidVerdantWeapon : undefined;
+    const wanted = seed ? getWeapons().find(w => w.id === seed) : undefined;
     if (!wanted) return current ? { ...character, equipment: equipment.filter(e => e !== current) } : character;
     if (current?.id === wanted.id) return character;
     const item = {
@@ -265,13 +300,13 @@ export const DRUID_FEAT_REMINDERS: DruidFeatReminder[] = [
         textIt: 'Aggiungi Illusory Disguise, Illusory Object e Illusory Scene alla tua lista primordiale (aggiungili a mano al tuo repertorio).' },
     { featIds: ['uplifting-winds'], name: 'Uplifting Winds', nameIt: 'Venti Ascensionali',
         text: 'While flying, when you Cast a Spell with the air or electricity trait: +10 status bonus to your fly Speed and you may Fly up to half your Speed.',
-        textIt: 'Mentre voli, quando lanci un incantesimo con tratto aria o elettricità: +10 stato alla velocità di volo e puoi Volare fino a metà velocità.' },
+        textIt: 'Mentre voli, quando lanci un incantesimo con tratto aria o elettricità: +10 stato alla Velocità di volo e puoi Volare fino a metà Velocità.' },
     { featIds: ['pristine-weapon'], name: 'Pristine Weapon', nameIt: 'Arma Incontaminata',
         text: 'Your verdant weapon counts as cold iron and silver; a critical hit on a creature weak to cold iron or silver adds 1d6 bleed damage.',
-        textIt: 'La tua Arma Verdeante conta come ferro freddo e argento; un colpo critico contro una creatura con debolezza a ferro freddo o argento aggiunge 1d6 sanguinamento.' },
+        textIt: 'La tua Arma Verdeggiante conta come ferro freddo e argento; un colpo critico contro una creatura con debolezza a ferro freddo o argento aggiunge 1d6 sanguinamento.' },
     { featIds: ['verdant-metamorphosis'], name: 'Verdant Metamorphosis', nameIt: 'Metamorfosi Verdeggiante',
         text: 'You gain the plant trait and lose traits unfit for a plant (typically humanoid); you gain the Verdant Rest action.',
-        textIt: 'Ottieni il tratto pianta e perdi i tratti non adatti (di norma umanoide); ottieni l\'azione Verdant Rest.' },
+        textIt: 'Ottieni il tratto pianta e perdi i tratti non adatti (di norma umanoide); ottieni l\'azione Riposo Verdeggiante.' },
 ];
 
 /** Promemoria dei talenti posseduti (livello <= attuale) + Wildsong, sempre presente nel Druido. */

@@ -17,6 +17,7 @@ import { getStrikePrecisionFlat, mergeTypedDamage } from './classFeatureStrikes'
 import { getStrikeDamageSources } from './strikeDamageSources';
 import { criticalNaturalOf, getWeaponDegreeStatics, getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import { getStrikeOutcomeNotes } from './strikeOutcomeTicks';
+import { runeOutcomeNotes } from './runePersistent';
 import { getSupportStrikeNotes } from './companionSupport';
 import { staticCheckDegreeRules } from './checkRollDegree';
 import { getExemplarCritThreshold } from './exemplarImmanence';
@@ -81,7 +82,7 @@ export function buildWeaponStrikeView(
     const weaponDegreeStatics = getWeaponDegreeStatics(character, baseWeapon, weaponCustomization, ranged, equippedItem.instanceId);
     const outcomeNotes = getStrikeOutcomeNotes(character, baseWeapon);
     // La stessa nota può già arrivare dall'effetto di libreria acceso su quest'arma (Maniglia Fantasmagorica - Arma): resta una
-    const strikeNotes = [...outcomeNotes, ...getSpellheartStrikeNotes(character, equippedItem).filter(n => !outcomeNotes.some(o => o.text === n.text)), ...getSupportStrikeNotes(character)];
+    const strikeNotes = [...outcomeNotes, ...getSpellheartStrikeNotes(character, equippedItem).filter(n => !outcomeNotes.some(o => o.text === n.text)), ...getSupportStrikeNotes(character), ...runeOutcomeNotes(weaponRunes?.propertyRunes ?? [])];
     const exemplarCritNatural = getExemplarCritThreshold(character, { id: baseWeapon.id, instanceId: equippedItem.instanceId ?? baseWeapon.instanceId, damageType: baseWeapon.damageType });
     const exemplarCritRules: DegreeAdjustmentRule[] = exemplarCritNatural === undefined ? [] : [{ label: 'Branched Tree of Pain', adjustments: { success: 'to-critical-success' }, when: { natural: exemplarCritNatural } }];
     // Keen rune (GM Core): «a critical hit on a 19 on the die as long as that result is a success». Foundry has no rule for it (empty

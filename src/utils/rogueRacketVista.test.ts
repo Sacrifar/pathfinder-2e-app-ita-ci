@@ -45,8 +45,9 @@ describe.each(CASI)('racket del Ladro letto dalla vista del Ladro (%s)', (_nome,
     it('descrizione dell\'Attacco Furtivo: Rissoso e Ladro, in italiano e in inglese', () => {
         expect(getSneakAttackDescription(build('racket_ruffian'), 'it')).toContain('Rissoso');
         expect(getSneakAttackDescription(build('racket_ruffian'), 'en')).toContain('Ruffian');
-        expect(getSneakAttackDescription(build('racket_thief'), 'it')).toContain('Des ai danni');
-        expect(getSneakAttackDescription(build('racket_thief'), 'en')).toContain('Thief: Dex to damage');
+        expect(getSneakAttackDescription(build('racket_thief'), 'it')).toContain('Des ai danni con armi accurate');
+        expect(getSneakAttackDescription(build('racket_thief'), 'it')).not.toMatch(/finesse/i);
+        expect(getSneakAttackDescription(build('racket_thief'), 'en')).toContain('Thief: Dex to damage with finesse weapons');
     });
 
     it('suggerimento dell\'Attacco Furtivo: Rissoso e Ladro', () => {

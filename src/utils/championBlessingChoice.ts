@@ -29,9 +29,14 @@ export function getSelectedBlessings(character: Character): ChampionBlessingType
     // (class-features/blessing-of-the-devoted.json), never an entry of `feats` (no code ever wrote one): its choice is `blessingSelections`.
     const activeFeats = getEffectiveFeats(character);
     if ((character.level || 1) >= 8) {
-        for (const c of activeFeats.find(f => featIdMatches(f.featId, 'second-blessing'))?.choices ?? []) add(c);
+        for (const c of activeFeats.find(f => featIdMatches(f.featId, 'second-blessing'))?.choices ?? []) add(blessingOfPick(c));
     }
-    return blessings;
+    return blessings.slice(0, getBlessingSlots(character));
+}
+
+/** The plan box saves the class feature's compendium reference («…Item.Blessed Shield»), older sheets the slug */
+export function blessingOfPick(value: string): string {
+    return value.startsWith('Compendium.') ? value.slice(value.lastIndexOf('.') + 1).toLowerCase().replace(/ /g, '-') : value;
 }
 
 /** Blessing slots: Blessing of the Devoted (3rd level) + Second Blessing (feat, 8th level). */

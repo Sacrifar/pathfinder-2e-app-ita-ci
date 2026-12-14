@@ -9,7 +9,7 @@ export const PERCORSI: ReadonlyArray<readonly [scenario: string, percorso: reado
     ["componente GearPanel (Q10o)", ["GearPanel|DIV|gear-item|Amuleto QA Cura-−#+IndossatoInvestito"]],
     ["componente ImpulsePanel (G-cineta-scudi)", ["BaseActionCard|DIV|impulse-card clickable|Cinesi di BaseImpulsoCineticistaPrimordiale"]],
     ["componente PetsPanel (A-guerriero-unicorn-rider)", []],
-    ["componente PetsPanel (D-evocatore)", ["PetsPanel|BUTTON|btn btn-primary btn-sm|+ Aggiungi famiglio"]],
+    ["componente PetsPanel (D-evocatore)", ["PetsPanel|BUTTON|btn btn-primary btn-sm|+ Aggiungi famiglio o compagno"]],
     ["componente PetsPanel (D-strega)", ["PetsPanel|BUTTON|btn-icon|Modifica"]],
     ["componente SpellsPanel (C-mago-incantesimo)", ["SpellsPanel|BUTTON|subtab-btn|Incantesimi di focalizzazione"]],
     ["componente SpellsPanel (C-mago-incantesimo)", ["SpellsPanel|BUTTON|subtab-btn|Rituali"]],

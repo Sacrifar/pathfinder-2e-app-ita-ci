@@ -14,6 +14,7 @@ import { getClassFeatureFiles, topLevelFiles } from '../data/classFeatureFiles';
 import { getSpellsKnown } from '../data/spellSlotProgression';
 import { getFeats, getSpells } from '../data/pf2e-loader';
 import { getActiveFeats } from './featSlotUsage';
+import { getClassExemplar } from './bloodlineSkills';
 
 /** Partial shape of a Foundry class-feature JSON (only the fields read here) */
 interface RawClassFeature {
@@ -140,7 +141,8 @@ export function getSorcererGiftSpells(character: Character): Array<{ spellId: st
     const out: Array<{ spellId: string; rank: number }> = [];
     // The exemplar / genie type only matters for those two bloodlines; a stale value is ignored for the others
     const usesExemplar = key!.kind === 'sorcerer' && (key!.slug === 'draconic' || key!.slug === 'genie' || key!.slug === 'elemental');
-    const variant = usesExemplar && character.sorcererExemplar ? parsed.variants[character.sorcererExemplar.toLowerCase()] : undefined;
+    const exemplar = usesExemplar ? getClassExemplar(character) : undefined;
+    const variant = exemplar ? parsed.variants[exemplar.toLowerCase()] : undefined;
     for (const [rank, name] of Object.entries({ ...parsed.gifts, ...(variant || {}) })) {
         const r = Number(rank);
         if (r > maxRank) continue;

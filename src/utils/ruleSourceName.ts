@@ -6,6 +6,7 @@
 import { getAncestries, getArmor, getBackgrounds, getFeatById, getGear, getHeritages, getShields, getWeapons } from '../data/pf2e-loader';
 import { effectNameIt, getEffectById } from '../data/effectLibrary';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { armorRuneNameIt, localizeSourceByKind } from './sourceNameLabel';
 import type { Character } from '../types';
 import type { RuleSource } from './activeRules';
 
@@ -17,10 +18,16 @@ export function localizedRuleSourceName(source: Pick<RuleSource, 'kind' | 'id' |
     switch (source.kind) {
         case 'feat': return getFeatById(source.id)?.nameIt || source.name;
         case 'heritage': return byId(getHeritages())?.nameIt || source.name;
-        case 'ancestry': return byId(getAncestries())?.nameIt || source.name;
+        // The ids below that name no entity are the ones activeRules.ts builds itself: an ancestry feature, an armor property rune, Aquatic Combat
+        case 'ancestry': return source.id.startsWith('ancestry-feature:')
+            ? localizeSourceByKind('ancestry', source.name, language)
+            : byId(getAncestries())?.nameIt || source.name;
         case 'background': return byId(getBackgrounds())?.nameIt || source.name;
-        case 'item': return byId([...getGear(), ...getArmor(), ...getShields(), ...getWeapons()] as Named[])?.nameIt || source.name;
+        case 'item': return source.id.includes('#rune:')
+            ? armorRuneNameIt(source.name) || source.name
+            : byId([...getGear(), ...getArmor(), ...getShields(), ...getWeapons()] as Named[])?.nameIt || source.name;
         case 'effect': {
+            if (source.id === 'aquatic-combat') return localizeSourceByKind('effect', source.name, language);
             const instance = character?.activeEffects?.find(e => e.id === source.id);
             const def = instance ? getEffectById(instance.effectId) : undefined;
             return (def && effectNameIt(def)) || source.name;

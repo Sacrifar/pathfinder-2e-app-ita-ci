@@ -37,7 +37,7 @@ import { officialMaterialPrice } from '../../data/materialPrices';
 import { getEnhancedWeaponName } from '../../utils/weaponName';
 import { weaponRunesBeyondBase, withoutBombRunes } from '../../utils/baseRunes';
 import { getItemDefaultPicks, getItemRuleChoices } from '../../utils/itemRuleChoices';
-import { itemChoiceFlagLabel, localizeChoiceValue } from '../../utils/choiceLabel';
+import { itemChoiceFlagLabel, itemChoiceOptions } from '../../utils/choiceLabel';
 import { DamageFormula } from '../common/DamageFormula';
 import { RuneCardCheck } from './RuneCardCheck';
 
@@ -105,7 +105,6 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
     const modeDefaults = useMemo(() => getItemDefaultPicks(weapon.rules), [weapon.rules]);
     const [ruleChoices, setRuleChoices] = useState<Record<string, string>>(equippedWeapon.ruleChoices ?? {});
     useEffect(() => { setRuleChoices(equippedWeapon.ruleChoices ?? {}); }, [equippedWeapon.ruleChoices]);
-    const modeOptionLabel = (value: string) => localizeChoiceValue(value, language, t);
     const modeFlagLabel = (flag: string) => itemChoiceFlagLabel(flag, t);
 
     // Sync state with props when equippedWeapon changes
@@ -378,8 +377,8 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                 className="option-select"
                                             >
                                                 {!modeDefaults[choice.flag] && <option value="">{t('ui.selectPlaceholder')}</option>}
-                                                {choice.options.map(option => (
-                                                    <option key={option} value={option}>{modeOptionLabel(option)}</option>
+                                                {itemChoiceOptions(choice.options, language, t).map(option => (
+                                                    <option key={option.value} value={option.value}>{option.label}</option>
                                                 ))}
                                             </select>
                                         </div>
@@ -792,6 +791,7 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                         <span className="rune-meta">
                                                             {runeLevelLabel(t, rune.level)} • {rune.price} {gp} • {runeRarityLabel(t, rune.rarity)}
                                                             {rune.damage && ` • ${rune.damage.dice} ${runeDamageTypeLabel(t, rune.damage.type)}`}
+                                                            {rune.persistentDamage && ` • ${rune.persistentDamage.dice} ${runeDamageTypeLabel(t, rune.persistentDamage.type)} (${t('spell.persistentDamage').toLowerCase()})`}
                                                         </span>
                                                     </div>
                                                 </div>

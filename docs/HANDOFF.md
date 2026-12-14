@@ -4,7 +4,7 @@ Stato operativo della fase in corso, non regole (regole: [COORDINATORE.md](COORD
 
 ## Testata
 - **Coordinatore**: unico, `local_e3ea4b1e-069b-44fb-88bc-5516cb20e34d` (dal 2026-11-27), worktree `great-spence-460804`. Obsidian: lo mantiene il coordinatore (utente 2026-11-28): `obsidian:esporta` dopo ogni merge e deploy.
-- **Fase**: fix dei difetti degli audit a ondate (piano #359); ondate 1 (#379), 2 (#403) e 3 (#463) online; ora traduzioni delle creature (piano-creature.md, P2). **Branch di lavoro**: `lavoro/migliorie-6` (= `main` al deploy #379).
+- **Fase**: fix dei QA a giri (QA, fix, ricontrollo, deploy). **Branch di lavoro**: `lavoro/migliorie-6`.
 - **Controlli** (utente 2026-12-06): a ogni unione giro mirato (solo testi: dati, guardie, testoIt/En, build); giro completo, QA e deploy una volta per gruppo di PR; fuori lista nel lotto dopo. Basse meccaniche verificate sul diff.
 - **Revisioni**: in una sessione revisore separata (opus), mai subagenti nel coordinatore. Merge solo a zero rilievi; deploy autonomo a zero rilievi dopo il QA.
 
@@ -12,16 +12,23 @@ Stato operativo della fase in corso, non regole (regole: [COORDINATORE.md](COORD
 Progetto: **100%** delle fasi di [OBIETTIVI.md](OBIETTIVI.md). Regole Foundry non coperte (K16): 0. Ultimo deploy: cead6a986 (2026-12-07, #573, vedi Diario); prima e4de468d2.
 
 ## Al lavoro
-Fisse: revisore `local_10c3c9af` (dal 2026-12-03), QA con login `local_2d1ab1b2` (5181 GM / 5182 giocatore, mai archiviarla).
-- Residui creature 4 (`local_6f7ae08a`, claude/residui-creature-4): TS di Skarja a metà inglese, condizioni minuscole nei testi delle creature (Dreshkan).
-- QA n252 riga 4 (PNG dall'archivio nell'incontro) non fatta: login GM/giocatore scaduti su 5181/5182, serve il login dell'utente.
-- Seguiti residui UI 2 (residui-ui-2.md): ~115 nomi di incantesimo minuscoli in equipment.it.json da classificare a mano; ~40 flag di «Talenti concessi» ancora grezzi (termini nuovi).
-- Seguiti: «sovralimentazione» minuscola in prosa; regola comune per l'altezza delle finestre di classe; Special Rules del mazzo lette ma non applicate.
-- Seguiti QA finale ancora aperti: tratti nel piano dei livelli; «Pistolero delle Bestie»/«Cannoniere Bestiale» (gli altri 5 corretti in #464).
-- Seguiti ondata 3: altre funzioni di classe col nome inglese nel dettaglio del danno (es. Precise Strike, labelIt = f.name).
-- Fix a ondate (piano #359: numeri; testo e K9/K10; basse e triage), deploy a fine ondata. Seguito: 5 errori di tipo in src/audit.
+<!-- Tabella aggiornata a ogni passaggio (utente 2026-12-13): lo stato sopravvive alla compattazione. -->
+Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 giocatore; 5 personaggi «QA n264 …» da cancellare dopo il ricontrollo). Porte fisse: QA-PLAYBOOK.md.
+Note per l'utente al deploy: #766 cambia l'ordine delle concessioni «se già» (schede reali possono chiedere un'altra abilità); nomi decisi da me in docs/report/revisione-765.md (D1) e nei report.
+
+| Lotto | Riserva | PR | Revisione | CI | Unita |
+|---|---|---|---|---|---|
+| Unite: #744-#776, #777-#782 (ultima 45c46e69f) | S T U V W | — | ok | verde | sì |
+| QA n265: 283 righe, 5 KO, 11 fuori lista, tutti corretti (voci B in $SP/voci-b-qa265.md) | tutte | — | — | — | — |
+| Giro 61a3a4644 verde tranne audit (6 rossi) | — | — | — | — | — |
+| audit-A: C20, iniziativa | T | — | — | — | no |
+| audit-B: K16, K10 | U | — | — | — | no |
+| audit-C: testoIt 10 voci | V | — | — | — | no |
+| Poi: giro, deploy, QA fisso | — | — | — | — | — |
 
 ## Coda
+- Dopo il deploy (utente 2026-12-14): lotto «guardie dai rilievi» delle ultime ~60 PR, una guardia per classe, provata rossa su un caso storico.
+- Seguiti fino al 2026-12-07, da verificare: incantesimi minuscoli in equipment.it.json e flag di «Talenti concessi» (residui-ui-2.md); altezza delle finestre di classe; Special Rules del mazzo; nomi inglesi nel danno; errori di tipo in src/audit.
 - In EN Sfoglia mostra i tratti come slug grezzi («entrench-ranged»): da decidere (prerequisiti a 5 voluti dopo T2, Occhio Onniveggente tradotto in R2).
 - Seguiti QA8-9 chiusi (#540, seguiti-qa8-9.md); il tipo dell'arma personalizzato resta ignorato dalle regole (voluto; proposta nel report se l'utente la vuole).
 - Seguiti E1 (C12/C13 nel lotto da fare): «Colpitore» → «Colpo Potente»; rune «Colpo Potente (Mitico)», «+4»; basi delle rune di proprietà diverse dal catalogo; armi salvano il nome composto nella lingua dell'interfaccia.
@@ -39,7 +46,6 @@ Fisse: revisore `local_10c3c9af` (dal 2026-12-03), QA con login `local_2d1ab1b2`
 - Candidato hook (1F): avviso quando un Edit ha old_string che finisce con uno spazio (lezione in docs/lezioni/modificare-file.md).
 - Layout: stampa a 375, `.ps-act-head` ad altezza fissa taglia 2 px (voce nota da #363, lotto di layout dell'ondata 3).
 - Nota QA #310 (non dimostrata): GM a 375, Esc con la barra PF fuori schermo riporta la pagina in cima (closeField → barRef.focus()).
-- Dati di prova cancellati il 2026-11-30 (utente): 5182 solo Taren, Shamal, Horatio; 5181 vuoto; 5 sessioni GM chiuse (eliminarle solo dalla console Firebase).
 
 ## Decisioni da riportare all'utente
 - Termini approvati dall'utente il 2026-11-23: Esalare Veleno, Interdizione del Protettore, Tiro Accidentale, Tossina della Coda, Retribuzione Divina, Strumento in uso.

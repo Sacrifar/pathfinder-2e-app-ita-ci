@@ -17,7 +17,7 @@ import { getCustomPackRevision } from '../../utils/customPack';
 import { getUnmetDedicationFeats } from '../../utils/unmetFeatPrereqs';
 import { getContentNameIt } from '../../data/translations';
 import { FeatActionIcon } from '../../utils/actionIcons';
-import { getFeatChoiceDisplayLabels } from '../../utils/featChoiceDisplay';
+import { getFeatChoiceDisplayLabels, hasShownFeatChoices } from '../../utils/featChoiceDisplay';
 import { inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
 import { getFeatPlanChoicesCached, isSameFeatEntry } from '../../utils/featPlanCache';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
@@ -149,13 +149,15 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
     // Stored choices shown with the same localized labels as the plan summary. The plan costs hundreds of ms: after a level
     // change or a pick it is computed in slices on the side (shared with the level plan) and the labels of the previous
     // character stay until it is ready, instead of freezing the first render.
-    const hasChoices = character.feats.some(f => f.choices && f.choices.length > 0);
+    const hasChoices = hasShownFeatChoices(character);
     const planCharacter = useWarmPlanCharacter(character, { t, language, getName: ln }, hasChoices);
-    const choiceLabels = useMemo(
+    const [choiceLabels, inactivePicks] = useMemo(
         () => {
             const labels = { t, language, getName: ln };
+            const inactive = new Set<string>();
             // Same plan the level sidebar already built for this character (cached)
-            return getFeatChoiceDisplayLabels(planCharacter, labels, planCharacter.feats.some(f => f.choices && f.choices.length > 0) ? getFeatPlanChoicesCached(planCharacter, labels) : undefined);
+            const plan = hasShownFeatChoices(planCharacter) ? getFeatPlanChoicesCached(planCharacter, labels) : undefined;
+            return [getFeatChoiceDisplayLabels(planCharacter, labels, plan, inactive), inactive] as const;
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [planCharacter, language],
@@ -328,7 +330,12 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                                                     const readableChoices = getChoiceLabels(feat);
                                                     return readableChoices.length > 0 ? (
                                                         <span className="feat-choices">
-                                                            ({readableChoices.join(', ')})
+                                                            ({readableChoices.map((choice, i) => (
+                                                                <React.Fragment key={i}>
+                                                                    {i > 0 && ', '}
+                                                                    {inactivePicks.has(choice) ? <span className="feat-choice-off">{choice}</span> : choice}
+                                                                </React.Fragment>
+                                                            ))})
                                                         </span>
                                                     ) : null;
                                                 })()}

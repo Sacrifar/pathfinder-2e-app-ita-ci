@@ -7,6 +7,8 @@ import type { WeaponRollData } from '../../types/dice';
 import { localizeSpellDamage } from '../../utils/spellText';
 import { persistentStrikeButtons, type PersistentStrikeButton } from '../../utils/persistentStrikeRolls';
 import { DamageFormula, DamageTypeIcon } from './DamageFormula';
+// The `.optional-ticks` row (also where the buttons are shown without any tick: the construct's Strikes)
+import '../../styles/situational-effects.css';
 
 interface Props {
     mods: OptionalRollModifier[];

@@ -8,10 +8,11 @@
  */
 import type { Character, EquippedItem } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
-import { getClassFeatureByName } from '../data/classFeatures';
+import { alterWeapon } from './inventorWeaponAlterations';
 import { getWeapons } from '../data/pf2e-loader';
 import { getInventorInnovation } from './inventorInnovation';
 import { characterHasEffectiveFeatId } from './featIdMatch';
+import { getActiveInventorModifications } from './inventorModificationSlots';
 import { itemKey } from './equipmentInstance';
 
 /** The character has the feat (by slug or Foundry `_id`) among its effective feats (named `hasEffectiveFeat` so the audit scanners recognise it). */
@@ -39,30 +40,9 @@ export interface InventorWeaponChoices {
 
 export const WEAPON_TOGGLES = ['nonlethal-modular-head', 'nonlethal-pacification-tools', 'innovation-collapsed'] as const;
 
-/** Evaluates a (simple) ItemAlteration predicate against the weapon as altered so far and the manual toggles. */
-function predicateHolds(predicate: unknown[] | undefined, traits: string[], bulk: number, toggles: Record<string, boolean>): boolean {
-    if (!predicate?.length) return true;
-    return predicate.every(p => {
-        if (typeof p !== 'string') return false;
-        if (p.startsWith('item:trait:')) return traits.includes(p.slice('item:trait:'.length));
-        if (p === 'item:bulk:light') return bulk > 0 && bulk < 1;
-        return !!toggles[p];
-    });
-}
-
 export const COMPLEX_SIMPLICITY_TRAITS = ['razing', 'versatile-b', 'versatile-p', 'versatile-s'] as const;
 export const DEADLY_STRIKE_TRAITS = ['deadly-d8', 'deadly-d10', 'deadly-d12'] as const;
 export const OFFENSIVE_BOOST_TYPES = ['cold', 'fire', 'electricity', 'bludgeoning', 'slashing', 'piercing', 'acid'] as const;
-
-const DICE_FACES = [4, 6, 8, 10, 12];
-
-interface AlterationRule {
-    key?: string;
-    property?: string;
-    mode?: string;
-    value?: unknown;
-    predicate?: unknown[];
-}
 
 /**
  * Modifications taken at a slot the character level has reached. Also reached from recalculateCharacter (armor Speed penalty:
@@ -72,7 +52,8 @@ interface AlterationRule {
  * the second initial modification and raising it back restores it). Test on the recalculation path: inventorArmor.test.ts.
  */
 export function getActiveWeaponModifications(character: Character): string[] {
-    return (character.inventorModifications || []).filter(m => m.level <= character.level && (m.level !== 8 || hasEffectiveFeat(character, 'manifold-modifications'))).map(m => m.name);
+    // Solo quelle che hanno effetto: una salvata che oggi non si potrebbe prendere (o ripetuta) non conta
+    return getActiveInventorModifications(character).map(m => m.name);
 }
 
 export function isWeaponInnovation(character: Character): boolean {
@@ -100,72 +81,9 @@ export function getInnovationWeaponOptions(character: Character): LoadedWeapon[]
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function stepDie(damage: string, steps: number): string {
-    const m = damage.match(/^(\d+)d(\d+)$/);
-    if (!m) return damage;
-    const i = DICE_FACES.indexOf(Number(m[2]));
-    if (i < 0) return damage;
-    return `${m[1]}d${DICE_FACES[Math.min(DICE_FACES.length - 1, i + steps)]}`;
-}
-
-function addTrait(traits: string[], trait: unknown): void {
-    if (typeof trait !== 'string' || !trait || trait.includes('{') || traits.includes(trait)) return;
-    traits.push(trait);
-}
-
-/** Deadly Strike: deadly d8 when there is none; an existing deadly die is replaced by the chosen larger one. */
-function deadlyUpgrade(traits: string[], chosen: string | undefined): void {
-    if (!chosen) return;
-    const idx = traits.findIndex(t => /^deadly-d\d+$/.test(t));
-    if (idx >= 0) traits.splice(idx, 1);
-    addTrait(traits, chosen);
-}
-
 /** The weapon as the Strike uses it once the weapon modifications are applied. */
 export function applyWeaponInnovation(character: Character, weapon: LoadedWeapon): LoadedWeapon {
-    const choices = character.inventorWeaponChoices || {};
-    const mods = getActiveWeaponModifications(character);
-    const out: LoadedWeapon = { ...weapon, traits: [...weapon.traits], rarity: 'unique', innovation: true };
-    if (mods.includes('Advanced Design') && out.category === 'advanced') out.category = 'martial';
-
-    let dieSteps = 0;
-    for (const name of mods) {
-        const rules = (getClassFeatureByName(name)?.rules || []) as unknown as AlterationRule[];
-        for (const rule of rules) {
-            if (rule.key !== 'ItemAlteration') continue;
-            if (rule.property === 'damage-dice-faces') { dieSteps += 1; continue; }
-            if (rule.property === 'range-increment' && typeof rule.value === 'number' && out.range != null) {
-                out.range += rule.value;
-                continue;
-            }
-            if (rule.property !== 'traits' || !predicateHolds(rule.predicate, out.traits, Number(weapon.bulk) || 0, choices.toggles || {})) continue;
-            // Complex Simplicity / Deadly Strike take their traits from the player's choices
-            if (typeof rule.value === 'string' && rule.value.includes('{')) continue;
-            addTrait(out.traits, rule.value);
-        }
-        if (name === 'Complex Simplicity') (choices.complexSimplicity || []).forEach(t => addTrait(out.traits, t));
-        if (name === 'Deadly Strike') deadlyUpgrade(out.traits, choices.deadlyStrike);
-    }
-    out.damage = stepDie(out.damage, dieSteps);
-
-    // Manifold Alloy: the weapon is cold iron and silver
-    if (mods.includes('Manifold Alloy')) out.innovationMaterials = ['cold-iron', 'silver'];
-
-    // Omnirange Stabilizers (ranged only): drop volley, otherwise +50 ft or the weapon's own range increment if larger
-    if (mods.includes('Omnirange Stabilizers') && out.range != null && out.range > 0) {
-        if (out.traits.some(t => t === 'volley' || t.startsWith('volley-'))) out.traits = out.traits.filter(t => t !== 'volley' && !t.startsWith('volley-'));
-        else out.range += Math.max(50, weapon.range || 0);
-    }
-
-    // Dynamic Weighting: two-hand die follows the (possibly raised) damage die
-    if (mods.includes('Dynamic Weighting')) {
-        const faces = Number(out.damage.match(/d(\d+)/)?.[1]);
-        const idx = DICE_FACES.indexOf(faces);
-        const twoHand = idx >= 0 && idx < DICE_FACES.length - 1 ? `two-hand-d${DICE_FACES[idx + 1]}` : undefined;
-        out.traits = out.traits.filter(t => !t.startsWith('two-hand-d'));
-        if (twoHand) addTrait(out.traits, twoHand);
-    }
-    return out;
+    return alterWeapon(character, weapon, getActiveWeaponModifications(character));
 }
 
 /** Offensive Boost: 1d6 extra damage on the innovation weapon, typed by the player's choice. */

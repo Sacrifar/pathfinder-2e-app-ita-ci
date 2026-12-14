@@ -12,13 +12,14 @@ const anthem: OptionalRollModifier = {
 describe('weaponCriticalDamage: tiro e title del critico dalla stessa costruzione', () => {
     afterEach(() => clearArmedModifiers());
 
-    it('arma letale d10 con Inno +1: il raddoppio copre 1d8+4+1, il d10 resta fuori e title e tiro coincidono', () => {
+    it('arma letale d10 con Inno +1: il raddoppio copre 1d8+4+1 (nel titolo «1d8+5»), il d10 resta fuori e title e tiro coincidono', () => {
         const criticalDice = deadlyCriticalDice(['deadly-d10'], '1d8+4');
         expect(criticalDice).toBe('+1d10');
         setArmedModifier(anthem, true);
         const preview = previewArmedToFormula('damage', '1d8+4', [], 'sword', true);
         const { rollFormula, title } = weaponCriticalDamage({ formula: preview.formula, criticalExtra: preview.criticalExtra, criticalDice });
-        expect(title).toBe('(1d8+4+1)×2 + 1d10');
+        // QA n264: a title adds up its flat numbers; the formula thrown keeps every term
+        expect(title).toBe('(1d8+5)×2 + 1d10');
         expect(rollFormula).toBe('1d8+4+1+1d10');
         // il tiro vero (che consuma la spunta) costruisce la stessa formula
         const real = applyArmedToFormula('damage', '1d8+4', [], 'sword', true);

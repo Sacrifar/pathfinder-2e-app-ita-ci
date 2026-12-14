@@ -3,11 +3,11 @@ import { getActiveFeats } from './featSlotUsage';
 import type { DiceRoll } from '../types/dice';
 import { getClassIdByName } from '../data/classMetadata';
 import { skills as skillDefinitions } from '../data/skills';
-import { getLoreNameFromId, getLoreNameIt } from '../data/translations';
+import { getLoreNameFromId, getLoreNameIt, getSkillNameEn } from '../data/translations';
 import type { ExistingBonuses } from './optionalRollStore';
 import { computeAbpSkillPotency } from './characterChoices';
 import { getABPBonuses } from './pf2e-math';
-import { NO_CONDITION_PENALTY, calculateConditionPenalties, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
+import { NO_CONDITION_PENALTY, calculateConditionPenalties, getConditionSlug, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
 import { hasParagonBenefit } from './thaumaturgeImplement';
 import { hasAvengerRacket } from './rogueAvenger';
 import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
@@ -136,11 +136,11 @@ export function getInitiativeSkillName(id: string | undefined, language: string)
     const definition = skillDefinitions.find(s => s.id === id || s.id === id.toLowerCase());
     if (definition) return language === 'it' ? definition.nameIt : definition.name;
     const name = getLoreNameFromId(id);
-    return language === 'it' ? getLoreNameIt(name) ?? name : name;
+    return language === 'it' ? getLoreNameIt(name) ?? name : getSkillNameEn(name);
 }
 
 /** Prefixes of the buffs the recalculation derives from a source of the sheet (never the ones added by hand). */
-const DERIVED_BUFF_SOURCE = /^(effect|feat|classFeature|equipment|customPack):/;
+const DERIVED_BUFF_SOURCE = /^(effect|feat|classFeature|equipment|customPack):|^alchemist:physical-mutagen$/;
 
 /**
  * One modifier that names both the statistic and initiative (Daydream Trance: «Perception checks and initiative rolls») becomes one buff per
@@ -178,6 +178,10 @@ export function getInitiativeCheck(character: Character, perception: number, ski
         && !isTwinOf(b, baseBuffs));
     if (id === 'esoteric-lore' && character.initiativeContext !== 'gm' && character.initiativeRequirementsMet && canChooseParagonTome(character)) {
         initiativeBuffs.push({ id: 'initiative:paragon-tome', name: 'Paragon Benefit (Tome)', source: 'initiative:paragon-tome', type: 'circumstance', selector: 'initiative', bonus: 3 });
+    }
+    // Deafened: «You take a –2 status penalty to Perception checks for initiative» (Player Core): always, so it is in the number and not a tick
+    if (id === 'perception' && getEffectiveConditions(character).some(c => getConditionSlug(c.id) === 'deafened')) {
+        initiativeBuffs.push({ id: 'initiative:deafened', name: 'Deafened', source: 'initiative:deafened', type: 'status', selector: 'initiative', bonus: -2 });
     }
     const abpItem = character.variantRules?.automaticBonusProgression
         ? id === 'perception' ? getABPBonuses(character.level).perception : computeAbpSkillPotency(character.level, character.abpSkillChoices)[skill!.id.toLowerCase()] ?? 0

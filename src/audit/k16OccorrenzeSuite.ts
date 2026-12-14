@@ -30,7 +30,8 @@ import { getAncestryFeatures } from '../data/pf2e-loader';
 import { getBattleForms } from '../data/battleForms';
 import { buildReference } from '../utils/__reference__/buildReference';
 import { KNOWN_CASES, KNOWN_SPLIT } from './k16Occorrenze.known';
-import { createFormRunner, formOccurrences, keysNamedByFormReaders, PARSED_KEYS, type FormOccurrence } from './k16OccorrenzeForme';
+import { createFormRunner, FORM_PARSER, formOccurrences, formsInEffectLibrary, keysNamedByFormReaders, NAMED_FOR_EFFECTS, PARSED_KEYS, type FormOccurrence } from './k16OccorrenzeForme';
+import { itemAlterationDamageType } from '../utils/strikePropertyRules';
 import { GROUPS, groupOf, isVerified, unverifiedKind, type Row } from './k16OccorrenzeGruppi';
 import { snapshotFailures } from './k16OccorrenzeLib';
 import { OTHER_PARTS, PART_COUNT, partFile, partOfUnit, unitOf } from './k16OccorrenzeParti';
@@ -200,8 +201,14 @@ export function defineK16Occorrenze(part: number): void {
         });
 
         it('i lettori delle forme nominano solo le chiavi che l\'audit toglie dalla definizione (una chiave nuova letta va aggiunta a PARSED)', () => {
-            const keys = [...new Set(formOccurrences(ruleForm).map(o => String(o.rule.key)))];
-            expect(keysNamedByFormReaders(keys).sort()).toEqual([...PARSED_KEYS].sort());
+            const occurrences = formOccurrences(ruleForm);
+            const keys = [...new Set(occurrences.map(o => String(o.rule.key)))];
+            expect(keysNamedByFormReaders(keys).sort()).toEqual([...PARSED_KEYS, ...NAMED_FOR_EFFECTS].sort());
+            // l'eccezione vale finche' quelle chiavi leggono solo effetti: la definizione non le analizza, nessuna forma e' un effetto della libreria e
+            // nessuna regola di una forma e' di quelle che il lettore degli effetti saprebbe applicare
+            expect(keysNamedByFormReaders(NAMED_FOR_EFFECTS, [FORM_PARSER])).toEqual([]);
+            expect(formsInEffectLibrary()).toEqual([]);
+            expect(occurrences.filter(o => itemAlterationDamageType(o.rule)).map(o => o.id)).toEqual([]);
         });
 
         it('cricchetto: ogni regola senza effetto sta in un gruppo, con il numero di casi di KNOWN_CASES', () => {

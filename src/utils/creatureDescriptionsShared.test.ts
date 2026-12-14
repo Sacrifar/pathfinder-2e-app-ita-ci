@@ -44,6 +44,14 @@ describe('frasi condivise fra descrizioni (T22)', () => {
         const over = Object.entries(byLot).filter(([, n]) => n > MAX_UNALIGNED_PER_LOT).map(([lot, n]) => `${lot}: ${n}`);
         expect(over, `Voci non allineabili con frasi condivise oltre ${MAX_UNALIGNED_PER_LOT} per sotto-lotto (totale con frasi condivise ${unalignedWithSharedSentences(files).length}, totale non allineabili ${unalignedEntries(files).length}; ritraduci tenendo una frase italiana per ogni frase inglese; elenco: npx vite-node scripts/allinea-creature-lot.mjs -- --verifica)`).toEqual([]);
     });
+
+    it('nelle descrizioni lunghe non c’è un paragrafo in più né uno mancante (lunghezza italiana fra 0,75 e 1,4 volte l’inglese)', () => {
+        // Le voci non allineabili non si confrontano frase per frase: questa è la rete per un paragrafo copiato da un'altra creatura o saltato.
+        const off = loadFiles().flatMap(f => f.entries
+            .filter(e => e.it && e.en.length >= 400 && (e.it.length > e.en.length * 1.4 || e.it.length < e.en.length * 0.75))
+            .map(e => `${f.name}/${e.id}: ${(e.it.length / e.en.length).toFixed(2)}`));
+        expect(off).toEqual([]);
+    });
 });
 
 describe('creatureSentences', () => {

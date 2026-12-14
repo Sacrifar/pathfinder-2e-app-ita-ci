@@ -12,6 +12,7 @@ import type { ActiveEffect, Character } from '../types';
 import { getEffectByName } from '../data/effectLibrary';
 import { recalculateCharacter } from './characterRecalculator';
 import { activateEffect, deactivateEffect } from './effectActivation';
+import { timedLibraryEffect } from './compositionDuration';
 import { createActiveEffect, defaultEffectRank } from './effectInstances';
 import { isToggleOn, setSituationToggle } from './situationalToggles';
 
@@ -55,5 +56,5 @@ export function toggleImpulseLibraryEffect(character: Character, effectName: str
     if (!def) return character;
     const active = findActiveImpulseEffect(character, effectName);
     if (active) return recalculateCharacter(deactivateEffect(character, active.id));
-    return recalculateCharacter(activateEffect(character, createActiveEffect(def, newId, { rank: defaultEffectRank(def) })));
+    return recalculateCharacter(activateEffect(character, timedLibraryEffect(character, createActiveEffect(def, newId, { rank: defaultEffectRank(def) }))));
 }

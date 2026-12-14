@@ -227,7 +227,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:heritage:kHT9dFJt5yTjeYoB:Resistance:cold",

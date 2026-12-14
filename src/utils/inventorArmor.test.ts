@@ -7,6 +7,7 @@ import { getClassFeatureByName } from '../data/classFeatures';
 import { recalculateCharacter } from './characterRecalculator';
 import { armorCheckPenaltyForSkill } from './armorPenalties';
 import { getReachedClassFeatures } from './activeRules';
+import { getUnfitModification } from './inventorModificationSlots';
 import {
     applyHeavyConstruction, getEffectiveArmorPenalties, getEffectiveEquippedArmor, hasActiveHeavyConstruction,
     hasBattleFormSource, isInBattleForm, isManualBattleFormRowOn, setManualBattleForm, showManualBattleFormToggle,
@@ -206,11 +207,12 @@ describe('Heavy Construction (Power Suit)', () => {
     });
 });
 
-describe('Heavy Construction in the level 8 slot (Manifold Modifications), recalculation path', () => {
-    // recalculateCharacter reads the modification through recalcMovementSenses (armor Speed penalty) -> getEffectiveArmorPenalties
+describe('the level 8 slot (Manifold Modifications), recalculation path', () => {
+    // recalculateCharacter reads the modifications through recalcMovementSenses (armor Speed penalty) -> getEffectiveArmorPenalties
     // -> applyHeavyConstruction -> getActiveWeaponModifications -> getEffectiveFeats: the level 8 slot counts only while the
     // Manifold Modifications entry is active AND already taken at the character level (builder invariant).
-    const MM_SLOT = [{ name: 'Heavy Construction', level: 8 }];
+    // The slot gives an INITIAL modification: Speed Boosters (+5 status Speed)
+    const MM_SLOT = [{ name: 'Speed Boosters', level: 8 }];
     const manifold = (featLevel: number, slotType = 'class') =>
         [{ featId: 'manifold-modifications', level: featLevel, source: slotType, slotType }] as unknown as Character['feats'];
     const recalculated = (mods: Array<{ name: string; level: number }>, level: number, feats?: Character['feats']): Character =>
@@ -220,37 +222,49 @@ describe('Heavy Construction in the level 8 slot (Manifold Modifications), recal
             classSpecializationId: armorInnovation, inventorModifications: mods, equippedArmor: powerSuit.id, equipment: [worn], feats: feats ?? [],
         } as Partial<Character> as Character);
 
-    it('the level 8 modification counts for the armor Speed penalty only with the Manifold Modifications entry', () => {
+    // Generic rules pipeline (rules, roll options, armor specialization...): getReachedClassFeatures must follow the same gate
+    const reached = (c: Character) => getReachedClassFeatures(c).some(f => f.slug === 'speed-boosters');
+
+    it('the level 8 modification counts for the Speed only with the Manifold Modifications entry', () => {
         const without = recalculated(MM_SLOT, 8);
         const withFeat = recalculated(MM_SLOT, 8, manifold(8));
-        expect(hasActiveHeavyConstruction(without)).toBe(false);
-        expect(hasActiveHeavyConstruction(withFeat)).toBe(true);
-        expect(withFeat.speed.land).toBe(without.speed.land - 5);
+        expect(reached(without)).toBe(false);
+        expect(reached(withFeat)).toBe(true);
+        expect(withFeat.speed.land).toBe(without.speed.land + 5);
     });
 
     it('a Manifold Modifications entry above the character level gives nothing, and counts again once the level is reached', () => {
         const lateFeat = recalculated(MM_SLOT, 8, manifold(10));
-        expect(hasActiveHeavyConstruction(lateFeat)).toBe(false);
+        expect(reached(lateFeat)).toBe(false);
         expect(lateFeat.speed.land).toBe(recalculated(MM_SLOT, 8).speed.land);
-        expect(hasActiveHeavyConstruction(recalculated(MM_SLOT, 10, manifold(10)))).toBe(true);
+        expect(reached(recalculated(MM_SLOT, 10, manifold(10)))).toBe(true);
     });
 
     it('an inactive archetype-slot entry (Free Archetype off) does not count', () => {
-        expect(hasActiveHeavyConstruction(recalculated(MM_SLOT, 8, manifold(8, 'archetype')))).toBe(false);
-    });
-
-    // Generic rules pipeline (rules, roll options, armor specialization...): getReachedClassFeatures must follow the same gate
-    const reachedHC = (c: Character) => getReachedClassFeatures(c).some(f => f.slug === 'heavy-construction');
-    it('the generic class-feature pipeline ignores the level 8 slot while the Manifold Modifications entry is above the character level', () => {
-        expect(reachedHC(recalculated(MM_SLOT, 8, manifold(10)))).toBe(false);
-        expect(reachedHC(recalculated(MM_SLOT, 10, manifold(10)))).toBe(true);
-        expect(reachedHC(recalculated(MM_SLOT, 8))).toBe(false);
-        expect(reachedHC(recalculated(MM_SLOT, 8, manifold(8)))).toBe(true);
+        expect(reached(recalculated(MM_SLOT, 8, manifold(8, 'archetype')))).toBe(false);
     });
 
     it('the entry saved with the Foundry _id of Manifold Modifications counts like the slug one', () => {
         const byRawId = (featLevel: number) => manifold(featLevel).map(f => ({ ...f, featId: '4osf0dNeZ19KBoTb' })) as Character['feats'];
-        expect(reachedHC(recalculated(MM_SLOT, 8, byRawId(8)))).toBe(true);
-        expect(reachedHC(recalculated(MM_SLOT, 8, byRawId(10)))).toBe(false);
+        expect(reached(recalculated(MM_SLOT, 8, byRawId(8)))).toBe(true);
+        expect(reached(recalculated(MM_SLOT, 8, byRawId(10)))).toBe(false);
+    });
+
+    it('a breakthrough modification is not valid in the level 1 slot either, and is valid in the level 15 one', () => {
+        const at = (level: number) => recalculated([{ name: 'Heavy Construction', level }], 15);
+        expect(hasActiveHeavyConstruction(at(1))).toBe(false);
+        expect(getUnfitModification(at(1), 1)).toBe('Heavy Construction');
+        expect(hasActiveHeavyConstruction(at(15))).toBe(true);
+        expect(getUnfitModification(at(15), 15)).toBeUndefined();
+    });
+
+    it('a breakthrough modification saved in this slot is not valid: kept and ignored, even with the entry', () => {
+        const heavy = [{ name: 'Heavy Construction', level: 8 }];
+        const c = recalculated(heavy, 10, manifold(8));
+        expect(hasActiveHeavyConstruction(c)).toBe(false);
+        expect(getReachedClassFeatures(c).some(f => f.slug === 'heavy-construction')).toBe(false);
+        expect(c.speed.land).toBe(recalculated([], 10, manifold(8)).speed.land);
+        expect(getUnfitModification(c, 8)).toBe('Heavy Construction');
+        expect(c.inventorModifications).toEqual(heavy);
     });
 });

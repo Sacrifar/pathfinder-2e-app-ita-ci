@@ -13,6 +13,9 @@ import { recalculateCharacter } from '../utils/characterRecalculator';
 import { hasActiveRageState, startRaging } from '../utils/barbarianRage';
 import * as authContext from '../contexts/AuthContext';
 import * as gmSession from '../services/gmSession';
+import { getEffectByName } from '../data/effectLibrary';
+import { activateLibraryEffect } from '../utils/compositionDuration';
+import { createActiveEffect, defaultEffectChoices, defaultEffectRank } from '../utils/effectInstances';
 import { sessionMemberSlot } from '../utils/sessionMemberStorage';
 import { useTurnEffects } from './useTurnEffects';
 
@@ -85,6 +88,28 @@ describe('«Svuota iniziativa»: la Furia finisce', () => {
         await snapshot('', 1);
         await snapshot('', 1, 1000);
         expect(hasActiveRageState(sheet)).toBe(false);
+    });
+
+    const prepared = () => (['Bless', 'Heroism'] as const).reduce((character, name) => {
+        const def = getEffectByName(name)!;
+        return recalculateCharacter(activateLibraryEffect(character, createActiveEffect(def, `card-${name}`, { rank: defaultEffectRank(def), choices: defaultEffectChoices(def) })));
+    }, raging());
+
+    it('le carte accese: dopo un proprio turno quella da 1 minuto finisce, quella da 10 minuti resta', async () => {
+        await open(prepared());
+        await snapshot('altro', 1);
+        await snapshot('me', 1);
+        await snapshot('altro', 2);
+        expect(sheet.activeEffects?.map(e => e.id)).toEqual(['card-Bless', 'card-Heroism']);
+        await snapshot('', 1, 1000);
+        expect(sheet.activeEffects?.map(e => e.id)).toEqual(['card-Heroism']);
+    });
+
+    it('le carte accese prima di un proprio turno (scontro non ancora cominciato) restano', async () => {
+        await open(prepared());
+        await snapshot('', 1);
+        await snapshot('', 1, 1000);
+        expect(sheet.activeEffects?.map(e => e.id)).toEqual(['card-Bless', 'card-Heroism']);
     });
 
     it('turno vuoto senza «Svuota iniziativa» (esce il giocatore di turno): la Furia resta', async () => {

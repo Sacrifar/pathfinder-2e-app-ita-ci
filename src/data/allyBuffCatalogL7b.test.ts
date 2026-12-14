@@ -52,7 +52,9 @@ describe('catalogo L7b: forma delle voci', () => {
         }
         // (le tre giunzioni d'aura del lotto L7c sono voci `rules` come queste: le prova allyBuffCatalogL7c.test.ts; i bonus di scudo: utils/allyShieldOffers.test.ts)
         const shieldLot = ['ability:guardian:blanket-defense', 'ability:guardian:shield-from-arrows', 'ability:commander:shielded-recovery', 'spell:shields-of-the-spirit', 'ability:champion:security', 'ability:champion:greater-security'];
-        expect(ALLY_BUFF_CATALOG.filter(e => e.source.type === 'rules' && !e.grantedByJunction && !e.grantedBy && !e.grantedByItem && !e.grantedByClass && !e.grantedByHeritage && !e.grantedByFeature && !e.grantedByParagon && !e.extraRuleKeys && !shieldLot.includes(e.key)).map(e => e.key)).toEqual(L7B_KEYS);
+        // le tattiche del Comandante (`ownedBy.tactic`) le prova utils/tacticOffers.test.ts
+        const tactic = (e: (typeof ALLY_BUFF_CATALOG)[number]) => !!e.ownedBy && 'tactic' in e.ownedBy;
+        expect(ALLY_BUFF_CATALOG.filter(e => !tactic(e) && e.source.type === 'rules' && !e.grantedByJunction && !e.grantedBy && !e.grantedByItem && !e.grantedByClass && !e.grantedByHeritage && !e.grantedByFeature && !e.grantedByParagon && !e.extraRuleKeys && !shieldLot.includes(e.key)).map(e => e.key)).toEqual(L7B_KEYS);
     });
 
     it('round come nelle descrizioni (1 round = 1, 1 minuto = 10, 10 minuti = 100); le posture non hanno durata', () => {

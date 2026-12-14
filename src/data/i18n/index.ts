@@ -18,7 +18,13 @@ export interface ContentTranslationFile {
 
 const emptyFile = (): ContentTranslationFile => ({ names: {}, descriptions: {} });
 
-export const contentTranslationFiles: Record<ContentCategory, ContentTranslationFile> = {
+// Le mappe stanno su globalThis (Symbol.for), come i dati di gioco (gameDataStore.ts) e i dizionari (i18n/dictionaries.ts): una copia
+// rivalutata del modulo (`vi.resetModules()` nei test, HMR in dev) le trova gia' piene, quindi un loader rivalutato non costruisce cache
+// solo inglesi. `loaded`/`loadPromise` restano di modulo: la copia nuova rifa' il giro (serve a `loadSummonNames` sulla nuova summonTexts).
+const FILES_KEY = Symbol.for('pf2e-app.contentTranslations');
+const filesHolder = globalThis as unknown as Record<symbol, Record<ContentCategory, ContentTranslationFile> | undefined>;
+
+export const contentTranslationFiles: Record<ContentCategory, ContentTranslationFile> = filesHolder[FILES_KEY] ??= {
     feat: emptyFile(),
     spell: emptyFile(),
     equipment: emptyFile(),

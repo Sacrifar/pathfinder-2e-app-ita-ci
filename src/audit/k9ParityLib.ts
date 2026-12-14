@@ -56,7 +56,7 @@ export function pureSubjects(all: Subject[]): Subject[] {
 
 // ─────────────────────────────────────────── findings e cricchetto ───────────────────────────────────────────
 
-export type K9Family = 'strikes' | 'spells' | 'impulses' | 'shield' | 'stats' | 'physical' | 'typed' | 'names' | 'invariants';
+export type K9Family = 'strikes' | 'spells' | 'impulses' | 'shield' | 'stats' | 'physical' | 'typed' | 'names' | 'invariants' | 'minions';
 
 export interface Finding {
     family: K9Family;

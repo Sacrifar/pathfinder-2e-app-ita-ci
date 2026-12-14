@@ -7,7 +7,8 @@
 
 import type { Character } from '../types/character';
 import { getClassFeatureFiles } from './classFeatureFiles';
-import { fixKnownClassFeatureDescription } from './errataSystem';
+import { fixKnownClassFeatureDescription, fixKnownClassFeatureRules } from './errataSystem';
+import { CONSTRUCT_MODIFICATION_LIST } from './inventorConstructMods';
 
 /** Subset of Foundry rule fields used by the junction helpers. */
 export interface ClassFeatureRule {
@@ -75,7 +76,7 @@ export function loadClassFeatures(): Map<string, ClassFeature> {
                 name: raw.name,
                 type: raw.type || 'classfeature',
                 description: fixKnownClassFeatureDescription(raw.name, raw.system?.description?.value || raw.description || ''),
-                rules: raw.system?.rules,
+                rules: fixKnownClassFeatureRules(raw.name, raw.system?.rules),
                 traits: raw.system?.traits?.value || [],
                 otherTags: raw.system?.traits?.otherTags || [],
                 level: raw.system?.level?.value,
@@ -510,6 +511,10 @@ function parseModificationPrerequisites(description: string): string[] | undefin
     return names.length ? names.map(modSlug) : undefined;
 }
 
+/** Construct modifications have no class-feature file: the list is in data/inventorConstructMods.ts */
+const CONSTRUCT_MODIFICATIONS: InventorModificationOption[] = CONSTRUCT_MODIFICATION_LIST
+    .map(({ name, level, requires }): InventorModificationOption => ({ name, level, suit: null, ...(requires ? { requires } : {}) }));
+
 /**
  * Lists the innovation modifications available for an innovation type, up to `maxLevel`
  * (slot level: 1 initial, 7 breakthrough, 15 revolutionary). Sorted by level then name.
@@ -518,18 +523,21 @@ export function getInventorModificationOptions(
     kind: InventorModificationKind,
     maxLevel: number
 ): InventorModificationOption[] {
+    if (kind === 'construct') return CONSTRUCT_MODIFICATIONS.filter(o => o.level <= maxLevel);
     const tag = `${kind}-innovation-modification`;
     const seen = new Set<string>();
     const out: InventorModificationOption[] = [];
     for (const feature of loadClassFeatures().values()) {
         if (seen.has(feature.id)) continue;
         seen.add(feature.id);
-        if (!feature.otherTags?.includes(tag)) continue;
+        // Refuso del dato: Tensile Absorption e' nelle liste di Innovazione Radicale e Rivoluzionaria ma non ha il tag dell'armatura
+        const untagged = kind === 'armor' && feature.name === 'Tensile Absorption';
+        if (!untagged && !feature.otherTags?.includes(tag)) continue;
         const level = feature.level ?? 1;
         if (level > maxLevel) continue;
-        const suit: InventorSuitRestriction = feature.otherTags.includes('power-suit-modification')
+        const suit: InventorSuitRestriction = feature.otherTags?.includes('power-suit-modification')
             ? 'power'
-            : feature.otherTags.includes('subterfuge-suit-modification')
+            : feature.otherTags?.includes('subterfuge-suit-modification')
                 ? 'subterfuge'
                 : null;
         const requires = parseModificationPrerequisites(feature.description || '');

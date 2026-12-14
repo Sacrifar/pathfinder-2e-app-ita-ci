@@ -3,7 +3,10 @@
  *
  * Il Commander ha un folio di tattiche (5 al livello 1, +2 ai livelli 7/15/19 e +2 per ogni
  * Tactical Expansion) e ne prepara 3 (4/5/6 ai livelli 7/15/19, +1 con Efficient Preparation).
- * Le tattiche sono dati Foundry (data/tactics.ts); lo stato (known/prepared) sta in character.tactics.
+ * Con la sola Dedizione (Battlecry! p. 52): 2 nel folio e 1 preparata, +2 e +1 per ogni Eccellenza Tattica (la seconda apre
+ * fino a 2 esperte), senza crescita ai livelli 7/15/19. Tactical Expansion ed Efficient Preparation valgono per entrambi.
+ * Le tattiche sono dati Foundry (data/tactics.ts); lo stato (known/prepared) sta in character.tactics: quello che il personaggio
+ * non può usare ora non si cancella, si nasconde (getFolioTacticIds / getPreparedTacticIds).
  */
 
 import type { Character } from '../types/character';
@@ -87,6 +90,8 @@ export function getCommanderTactics(): CommanderTactic[] {
 
 const TACTICAL_EXPANSION_IDS = ['tactical-expansion', '7CbjQCIEiGRp9Q2n'];
 const EFFICIENT_PREPARATION_IDS = ['efficient-preparation', 'UvQjCHNAQVhKvTWb'];
+const DEDICATION_IDS = ['commander-dedication', 'e9iVLfL7KIfUG3NV'];
+const TACTICAL_EXCELLENCE_IDS = ['tactical-excellence', 'a7sCZ2ehfsLQutvO'];
 
 function countFeat(character: Character, ids: string[], maxLevel?: number): number {
     return getActiveFeats(character).filter(
@@ -131,36 +136,132 @@ export function isCommander(character: Character): boolean {
  */
 export function getTacticsFolioSize(character: Character, level: number = character.level): number {
     let size = 5;
-    if (level >= 7) size += 2;
-    if (level >= 15) size += 2;
-    if (level >= 19) size += 2;
+    if (hasDedicationTactics(character)) {
+        size = 2 + 2 * countFeat(character, TACTICAL_EXCELLENCE_IDS, level);
+    } else {
+        if (level >= 7) size += 2;
+        if (level >= 15) size += 2;
+        if (level >= 19) size += 2;
+    }
     size += 2 * countFeat(character, TACTICAL_EXPANSION_IDS, level);
     return size;
 }
 
 /**
  * Tattiche preparabili: 3 (4/5/6 con Expert/Master/Legendary Tactician ai liv. 7/15/19),
- * +1 con Efficient Preparation.
+ * +1 con Efficient Preparation. Con la sola Dedizione: 1, +1 per ogni Eccellenza Tattica.
  */
 export function getMaxPreparedTactics(character: Character, level: number = character.level): number {
     let max = 3;
-    if (level >= 7) max += 1;
-    if (level >= 15) max += 1;
-    if (level >= 19) max += 1;
+    if (hasDedicationTactics(character)) {
+        max = 1 + countFeat(character, TACTICAL_EXCELLENCE_IDS, level);
+    } else {
+        if (level >= 7) max += 1;
+        if (level >= 15) max += 1;
+        if (level >= 19) max += 1;
+    }
     if (countFeat(character, EFFICIENT_PREPARATION_IDS, level) > 0) max += 1;
     return max;
+}
+
+// ============================================
+// DEDICATION (Commander archetype)
+// ============================================
+
+/** Expert tactics the second Tactical Excellence can put in the folio */
+const DEDICATION_MAX_EXPERT = 2;
+
+/** Tactics from the Commander Dedication alone: no class features, and the dedication taken at a level up to the character's */
+export function hasDedicationTactics(character: Character): boolean {
+    return !isCommander(character) && countFeat(character, DEDICATION_IDS, character.level) > 0;
+}
+
+/** Whether the character has a folio of tactics: Commander (first or second class) or Commander Dedication */
+export function hasTactics(character: Character): boolean {
+    return isCommander(character) || hasDedicationTactics(character);
+}
+
+/** Whether the folio of the Dedication grows with a feat taken at `level` (the dedication, a Tactical Excellence or a Tactical Expansion) */
+export function dedicationFolioGrowsAt(character: Character, level: number): boolean {
+    const ids = [...DEDICATION_IDS, ...TACTICAL_EXCELLENCE_IDS, ...TACTICAL_EXPANSION_IDS];
+    return hasDedicationTactics(character) && getActiveFeats(character).some(f => f.level === level && ids.includes(f.featId));
+}
+
+/** Tiers open at `level` */
+export function getAllowedTacticTiers(character: Character, level: number = character.level): TacticTier[] {
+    if (hasDedicationTactics(character)) {
+        return countFeat(character, TACTICAL_EXCELLENCE_IDS, level) >= 2 ? ['basic', 'expert'] : ['basic'];
+    }
+    return (Object.keys(TACTIC_TIER_MIN_LEVEL) as TacticTier[]).filter(tier => level >= TACTIC_TIER_MIN_LEVEL[tier]);
+}
+
+/** What the folio picker offers at `level`: the tiers and, for the Dedication, how many expert tactics */
+export function getTacticsPickerLimits(character: Character, level: number = character.level): { tiers: TacticTier[]; maxExpert?: number } {
+    const tiers = getAllowedTacticTiers(character, level);
+    return hasDedicationTactics(character) ? { tiers, maxExpert: tiers.includes('expert') ? DEDICATION_MAX_EXPERT : 0 } : { tiers };
+}
+
+/**
+ * The tactics of the folio at `level` (by default, the ones the character can use now): all of them for a Commander, those the
+ * Dedication allows otherwise. The rows of the plan ask for their own level
+ */
+export function getFolioTacticIds(character: Character, level: number = character.level): string[] {
+    const known = character.tactics?.known || [];
+    if (isCommander(character)) return known;
+    if (!hasDedicationTactics(character)) return [];
+    const tiers = getAllowedTacticTiers(character, level);
+    let expert = 0;
+    return known.filter(id => {
+        const tier = getTacticById(id)?.tier;
+        if (!tier || !tiers.includes(tier)) return false;
+        return tier !== 'expert' || ++expert <= DEDICATION_MAX_EXPERT;
+    }).slice(0, getTacticsFolioSize(character, level));
+}
+
+/** i18n key of a tier's label: the Dedication opens the expert tactics at 8th level, the class at 7th */
+export function tacticTierKey(dedication: boolean, tier: string): string {
+    return dedication && tier === 'expert' ? 'commander.expertArchetype' : `commander.${tier}`;
+}
+
+/** The prepared tactics that hold now: those of the folio, up to the maximum. The others stay saved and come back with the level */
+export function getPreparedTacticIds(character: Character): string[] {
+    const prepared = character.tactics?.prepared || [];
+    const folio = getFolioTacticIds(character);
+    const usable = isCommander(character) ? prepared : prepared.filter(id => folio.includes(id));
+    return usable.slice(0, getMaxPreparedTactics(character));
+}
+
+/** The tactic with that English name, when the character has it prepared */
+export function getPreparedTacticByName(character: Character, name: string) {
+    const prepared = getPreparedTacticIds(character);
+    return getTactics().find(t => t.name === name && prepared.includes(t.id));
+}
+
+/** Adds a tactic to the folio from the choice of `level`; it is prepared too when it can be used now and there is room now */
+export function addTacticToFolio(character: Character, tacticId: string, level: number = character.level): Character {
+    const current = character.tactics || { known: [], prepared: [] };
+    // The new one goes right after the ones of that folio: what is hidden (a dropped Tactical Excellence) must not push it out
+    const folio = getFolioTacticIds(character, level);
+    // A full folio takes nothing more (the Commander's folio is not cut, so nothing to guard there)
+    if (!isCommander(character) && folio.length >= getTacticsFolioSize(character, level)) return character;
+    const known = [...new Set([...folio, tacticId, ...current.known])];
+    const prepared = [...current.prepared];
+    const updated = { ...character, tactics: { ...current, known, prepared } };
+    if (!prepared.includes(tacticId) && getFolioTacticIds(updated).includes(tacticId)
+        && getPreparedTacticIds(character).length < getMaxPreparedTactics(character)) prepared.push(tacticId);
+    return updated;
 }
 
 /**
  * Tattiche preparate (character.tactics.prepared, la stessa lista usata da scheda e WeaponsPanel)
  */
 export function getPreparedTactics(character: Character): CommanderTactic[] {
-    return getTacticsByIds(character.tactics?.prepared || []);
+    return getTacticsByIds(getPreparedTacticIds(character));
 }
 
 /** Tattiche del folio (character.tactics.known) */
 export function getKnownTactics(character: Character): CommanderTactic[] {
-    return getTacticsByIds(character.tactics?.known || []);
+    return getTacticsByIds(getFolioTacticIds(character));
 }
 
 export function getTacticName(tactic: CommanderTactic, language: string): string {
@@ -186,13 +287,13 @@ export function formatTacticActions(tactic: CommanderTactic, language: string): 
  * Imposta le tattiche preparate (nel limite consentito, solo tra quelle del folio)
  */
 export function setPreparedTactics(character: Character, tacticIds: string[]): Character {
-    const known = character.tactics?.known || [];
-    const limitedIds = tacticIds.filter(id => known.includes(id)).slice(0, getMaxPreparedTactics(character));
+    const folio = getFolioTacticIds(character);
+    const limitedIds = tacticIds.filter(id => folio.includes(id)).slice(0, getMaxPreparedTactics(character));
     return {
         ...character,
         tactics: {
             ...character.tactics,
-            known,
+            known: character.tactics?.known || [],
             prepared: limitedIds,
         },
     };

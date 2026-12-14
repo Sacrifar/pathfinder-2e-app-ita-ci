@@ -23,6 +23,8 @@ const ENTITY_WORD = /(feat|action|spell|item|tactic|ability|condition|effect|tra
 
 /** `file:espressione` → motivo. «dato dell'utente» = testo scritto a mano, mai tradotto; «da correggere» = da localizzare in un lotto a parte. */
 const KNOWN: Record<string, string> = {
+    'components/print/PrintPage5.tsx:ability.name': 'già localizzato a monte: `name` è calcolato in utils/printCompanions.ts nella lingua della stampa',
+    'components/print/PrintPage5.tsx:effect.name': 'già localizzato a monte: `name` di danni d\'area e cura è scelto in utils/printCompanions.ts nella lingua della stampa',
     'components/desktop/ActiveConditions.tsx:effect.name': 'già localizzato a monte: `name` è calcolato con `effectNameIt(def)` in libraryEffects',
     'components/desktop/RangerModal.tsx:edgeInfo.description': 'già localizzato a monte: `description` è scelto con `language === \'it\'` in edgeInfo',
     'components/desktop/GMItemLibrary.tsx:entry.item.name': 'dato dell\'utente: la libreria del GM contiene solo oggetti personalizzati (createCustomEquippedItem), il nome lo scrive il GM e non ha traduzione',

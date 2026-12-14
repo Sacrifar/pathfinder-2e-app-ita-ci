@@ -33,16 +33,10 @@ export function getSecondClassTrainedSkills(character: Partial<Character>): stri
         ...getClassTrainedSkills(classData, view),
         validClassSkillChoice(classData, view.classSkillChoice),
         ...getSpecializationTrainedSkills(view),
-        ...getBloodlineTrainedSkills(view),
+        ...getBloodlineTrainedSkills(view, { classOnly: true }),
         ...getEpithetTrainedSkills(view),
         ...getWarriorOfLegendSkills(view),
     ].filter((s): s is string => !!s);
-}
-
-/** The fixed Lore the active second class trains (Commander: Warfare Lore, Thaumaturge: Esoteric Lore), if any. */
-export function getSecondClassLore(character: Character): string | undefined {
-    const view = secondClassView(character);
-    return view ? classes.find(c => c.id === view.classId)?.classLore : undefined;
 }
 
 /** Additional skills of a class (the Rogue Avenger has 3 instead of the Rogue's 7). */

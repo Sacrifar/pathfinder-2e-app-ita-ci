@@ -272,6 +272,11 @@ describe('Finalizzatore Rivitalizzante: terzo finalizzatore del Colpo', () => {
         expect(tickOf(dataOf(swash([]), 'Rapier'), 'swashbuckler:revitalizing-finisher')).toBeUndefined();
         expect(tickOf(dataOf(swash(['Revitalizing Finisher']), 'Longsword'), 'swashbuckler:revitalizing-finisher')).toBeUndefined();
     });
+    it('il fallimento del Finalizzatore Sicuro e Preciso non vale sul fallimento critico (onFailureOnly)', () => {
+        for (const feats of [[], ['Precise Finisher']]) {
+            expect(tickOf(dataOf(swash(feats), 'Rapier'), 'swashbuckler:confident-finisher:failure')!.onFailureOnly).toBe(true);
+        }
+    });
     it('i tre finalizzatori sono azioni diverse: armare uno spegne gli altri', () => {
         const d = dataOf(swash(['Revitalizing Finisher', 'Retreating Finisher']), 'Rapier');
         const ids = ['swashbuckler:confident-finisher:failure', 'swashbuckler:retreating-finisher', 'swashbuckler:revitalizing-finisher'];

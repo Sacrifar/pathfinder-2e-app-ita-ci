@@ -384,6 +384,11 @@ export function countSpentWeeklyItemUses(equipment: Character['equipment'] | und
 
 /** Long rest: official item-granted spells are available again; the weekly ones only when a week has passed; a one-time use never. */
 export function resetItemGrantedSpellsOnRest(character: Character, weekPassed = false): Character {
+    // Holy Healing of the Mind Smith's mind weapon, which is not an inventory entry (utils/holyHealing.ts)
+    if (character.mindWeaponHealingUsed) {
+        const { mindWeaponHealingUsed: _used, ...rested } = character;
+        return resetItemGrantedSpellsOnRest(rested as Character, weekPassed);
+    }
     if (!character.equipment?.some(item => item.grantedSpellCasts || item.wand?.overcharged || item.wand?.checkPending || item.staff || item.trick)) return character;
     // A wand overcharged «that day» is fresh again (only the rest clears it: a repaired wand is still overcharged that day); a broken or destroyed one stays so
     // A staff's preparation is the daily preparation (GM Core, «Preparing a Staff»): its charges, the extra ones, the charges put by someone else and the «prepared» flag are lost with the rest (utils/staves.ts)

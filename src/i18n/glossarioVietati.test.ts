@@ -7,6 +7,8 @@ import { it as itDict } from './it';
 import { CLASS_FEATURE_DESCRIPTIONS_IT } from '../data/classFeatureDescriptionsIt';
 import { heritageDescriptionsIt } from '../data/heritageDescriptionsIt';
 import { FOUNDRY_SPEC_DESCRIPTIONS_IT } from '../data/classSpecializationDescriptionsIt';
+import { ancestryDescriptionsIt } from '../data/ancestryDescriptionsIt';
+import { ALLY_BUFF_DESCRIPTIONS_IT } from '../data/allyBuffDescriptionsIt';
 import { convertFeetInItalianText } from '../utils/formatDistance';
 import glossary from './glossario-vietati.json';
 import whitelistFile from './glossario-whitelist.json';
@@ -394,6 +396,96 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('@UUID[Compendium.pf2e.equipment-srd.Item.Dawnsilver Tree]')).toEqual([]);
     });
 
+    it('Low-light vision = «visione crepuscolare»: «visione in penombra» è vietato, la penombra come luce fioca no', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        expect(rules('Visione in penombra')).toEqual(['visione-in-penombra']);
+        expect(rules('Ottieni visione nella penombra')).toEqual(['visione-in-penombra']);
+        expect(rules('Visione crepuscolare; vede nella penombra come se fosse luce intensa; in luce intensa o in penombra')).toEqual([]);
+    });
+
+    it('Darkvision = «scurovisione»: «visione al buio» è vietato, «vedere al buio» resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        expect(rules('Ottieni visione al buio')).toEqual(['visione-al-buio']);
+        expect(rules('Visione al buio superiore')).toEqual(['visione-al-buio']);
+        expect(rules('Ottieni scurovisione; puoi vedere al buio; visione crepuscolare')).toEqual([]);
+    });
+
+    it('un tratto si chiama col suo nome, non col verbo dell\'azione («tratto spinta», mai «tratto spingere»)', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, vigorosa, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-col-verbo']);
+        }
+        expect(rules('il tratto spinta per questo tentativo di Spingere; un tratto di catena, che aiuta a disarmare; può usare Afferrare')).toEqual([]);
+    });
+
+    it('backswing è «colpo di ritorno» e forceful «vigorosa»; contraccolpo (kickback) e le parole comuni restano', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['il tratto controcolpo o poderoso', 'i tratti contraccolpo, impetuoso, portata', 'ottiene il tratto potente', 'ha il tratto parata all\'indietro', 'i tratti agile e forzante', 'i tratti backswing e forceful', 'i tratti agile, accurato, vigoroso', 'falcione (impetuosa, portata 4,5 m)', 'Fauci (poderoso)']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratto-colpo-di-ritorno-vigorosa']);
+        }
+        expect(rules('il tratto contraccolpo; i tratti colpo di ritorno e vigorosa; colpi poderosi; la Mano Potente; un bracciale di quarzo vigoroso')).toEqual([]);
+    });
+
+    it('tremorsense è «percezione tellurica»; il talento «Senso delle Vibrazioni» resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['hai senso del tremore', 'percezione del tremore come senso impreciso', 'un senso tellurico impreciso', 'Percezione delle Vibrazioni (terra)', 'percezione tremorica imprecisa', 'il tremorsenso diventa preciso', 'il senso del tremito', 'la sensibilità alle vibrazioni', 'il tuo percepire le vibrazioni diventa preciso', 'Percepire le Vibrazioni 18 m']) {
+            expect(rules(vecchio), vecchio).toEqual(['percezione-tellurica']);
+        }
+        expect(rules('percezione tellurica (imprecisa); Senso delle Vibrazioni; puoi percepire le vibrazioni del terreno')).toEqual([]);
+    });
+
+    it('lifesense è «senso vitale»; il talento «Percezione Vitale Necromantica» resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['ottieni percezione della vita imprecisa', 'Percezione vitale', 'per ingannare il senso della vita']) {
+            expect(rules(vecchio), vecchio).toEqual(['senso-vitale']);
+        }
+        expect(rules('senso vitale (impreciso); Percezione Vitale Necromantica; la percezione degli spiriti')).toEqual([]);
+    });
+
+    it('il tratto finesse è «accurata», mai «finezza»; la parola comune resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un\'arma agile o a finezza', 'con armi agili o finezza', 'tratti agile e finezza', 'il tratto finezza', 'hanno i tratti agile, disarmo, finezza, non letale', 'artiglio (agile, finezza)']) {
+            expect(rules(vecchio), vecchio).toEqual(['finezza-tratto']);
+        }
+        expect(rules('la loro naturale finezza, i vishkanya; richiede finezza e astuzia; inganno magistrale, finezza fisica')).toEqual([]);
+    });
+
+    it('il tratto finesse non resta in inglese in una frase italiana', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['Des ai danni con armi finesse', 'un\'arma finesse o un\'asta', 'un\'arma da mischia non finesse a due mani', 'un attacco finesse', 'armi agili o finesse']) {
+            expect(rules(vecchio), vecchio).toEqual(['finesse-in-italiano']);
+        }
+        expect(rules('un\'arma accurata o un attacco senz\'armi accurato; Dex to damage with finesse weapons; non-finesse melee weapon')).toEqual([]);
+    });
+
+    it('Mindless = «privo di mente»: «senza mente» è vietato, «privo/a/i/e di mente» e «senza anima né mente» no', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['una creatura senza mente', 'Pur senza mente, i globster', 'predatori Senza Mente.', 'il tratto @UUID[x]{senza mente}', 'creature senza menti']) {
+            expect(rules(vecchio), vecchio).toEqual(['senza-mente']);
+        }
+        expect(rules('privo di mente, priva di mente, privi di mente, prive di mente; senza anima né mente; senza mentire')).toEqual([]);
+    });
+
+    it('anche le descrizioni delle stirpi sono scansionate', () => {
+        expect(ancestryStrings().length).toBeGreaterThan(20);
+        const prova = ancestryStrings().slice(0, 1).map((s) => ({ ...s, text: `${s.text} Creature senza mente.` }));
+        expect(findViolations(prova, TERMS).map((x) => x.rule)).toContain('senza-mente');
+    });
+
+    it('le glosse volute da una decisione restano: «(Dragon Claws)» (utente 2026-12-08) e «yo-yo (bandalore)»', () => {
+        expect(findViolations(sample('sostituisce il vecchio Artigli di Drago (Dragon Claws); uno yo-yo (bandalore)'), TERMS)).toEqual([]);
+    });
+
+    it('l\'inglese di un termine di gioco tra parentesi è vietato («robusto (tough)»); i nomi propri e l\'italiano tra parentesi restano', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {
+            expect(rules(vecchio), vecchio).toEqual(['glossa-inglese-tra-parentesi']);
+        }
+        expect(rules('Conoscenza (Katapesh); Conoscenza (Mercantile); Piastre (Moderate); Ladro (Arbiter); la Caduta della Terra (Earthfall); Manette (Discrete); Martelli (For); (concentrazione, trasformazione)')).toEqual([]);
+        // glosse volute (src/audit/testoIt.eccezioni.ts, decisione del coordinatore 2026-11-27): restano ammesse
+        expect(rules('Ti muovi (Stride), poi sei Veloce (Quickened) e usi il Vantaggio Superare in Astuzia (Outwit)')).toEqual([]);
+    });
+
     it('Thievery = «Furto»: «Latrocinio» è vietato (revisione della PR #472, 2026-12-04)', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         expect(rules('tenta una prova di Latrocinio')).toEqual(['latrocinio']);
@@ -459,6 +551,41 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules("la @UUID[Compendium.pf2e.equipment-srd.Item.Reinforcing Rune (Minor)]{Runa di Rinforzo (Minore)}; la runa di rinforzo del tuo livello (inferiore al 7° livello); Scudo d'Acciaio (Rinforzo Moderato)")).toEqual([]);
         // le altre regole continuano a non leggere il testo dei collegamenti
         expect(rules('@UUID[Compendium.pf2e.spell-effects.Item.Spell Effect: Prova]{Il Negromante}')).toEqual([]);
+    });
+
+    it('«Velocità» maiuscola nei tipi di Velocità e «daemon» per il nome della creatura (lotto tratti-cavalcature)', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['una velocità di volo di 9 m', 'velocità di nuoto', 'velocità di scalata', 'velocità di scavo', 'la tua velocità terrestre', 'pari alla velocità sul terreno', 'la sua velocità a terra']) {
+            expect(rules(vecchio), vecchio).toEqual(['velocita-tipi-maiuscola']);
+        }
+        expect(rules('Velocità di volo, Velocità sul terreno; la velocità di viaggio; a metà velocità; uno scatto di velocità')).toEqual([]);
+        // Land Speed ha una forma sola (lotto compagni-testi)
+        for (const vecchio of ['la tua Velocità terrestre', 'le Velocità terrestri', 'Velocità di terra', 'Velocità di Terra', 'Velocità a terra 4,5 m', 'la Velocità sulla terraferma']) {
+            expect(rules(vecchio), vecchio).toEqual(['velocita-sul-terreno']);
+        }
+        expect(rules('Corre a gran velocità sulla terraferma.')).toEqual([]);
+        for (const vecchio of ['i daimon organizzano', 'una forma di daimonion Grande', 'scegli lacridaimon', 'un Leucodaimon', 'due daimoni']) {
+            expect(rules(vecchio), vecchio).toEqual(['daemon-non-daimon']);
+        }
+        expect(rules('i daemon organizzano; lacridaemon; Patto Daimonico; Energie daimoniche; aura daimonica; spiriti daimonici')).toEqual([]);
+    });
+
+    it('il riflessivo si scrive «sé stesso», senza toccare il verbo «come se stessi usando» (lotto compagni-testi)', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['protegge se stesso', 'Donare Se Stessi', 'una parte di se stessa', 'mettere in pericolo se stesse e la loro prole', 'curano solo se stessi.']) {
+            expect(rules(vecchio), vecchio).toEqual(['se-stesso-accento']);
+        }
+        for (const giusto of [
+            'sé stesso, sé stessa, sé stessi e sé stesse',
+            'come se stesse usando l’azione Impersonare',
+            'come se stesse sempre usando un incantesimo',
+            'Determina il dado come se stessi attaccando con l’arma',
+            'Per esempio, se stessi costruendo una mazzastella',
+            'quindi, se stessi lanciando questo rituale',
+            'mentre se stessi per colpire un bersaglio',
+        ]) {
+            expect(rules(giusto), giusto).toEqual([]);
+        }
     });
 
     it('le parole italiane corrette non scattano (Necromante, necromanzia, grado di competenza/successo)', () => {
@@ -537,6 +664,14 @@ const heritageStrings = (): ItalianString[] => Object.entries(heritageDescriptio
 /** Descrizioni italiane delle specializzazioni (eidolon, stirpi, misteri…): stesso caso delle eredità, chiavi senza `*It`. */
 const specializationStrings = (): ItalianString[] => Object.entries(FOUNDRY_SPEC_DESCRIPTIONS_IT)
     .map(([key, text]) => ({ file: 'src/data/classSpecializationDescriptionsIt.ts', key, text: convertFeetInItalianText(text) }));
+
+/** Descrizioni italiane delle stirpi: chiavi con l'id della stirpe, anche loro fuori dalla scansione dei moduli. */
+const ancestryStrings = (): ItalianString[] => Object.entries(ancestryDescriptionsIt)
+    .map(([key, text]) => ({ file: 'src/data/ancestryDescriptionsIt.ts', key, text: convertFeetInItalianText(text) }));
+
+/** Descrizioni italiane delle offerte agli alleati: chiavi con l'id della voce, fuori dalla scansione dei moduli (le misure sono già in metri). */
+const allyBuffStrings = (): ItalianString[] => Object.entries(ALLY_BUFF_DESCRIPTIONS_IT)
+    .map(([key, text]) => ({ file: 'src/data/allyBuffDescriptionsIt.ts', key, text }));
 
 /**
  * Stringhe italiane dei moduli di codice: valori delle chiavi `*It` (stringa o array di stringhe) in src/utils, src/data, src/components
@@ -689,7 +824,7 @@ describe('glossario: scritte composte nei componenti', () => {
 });
 
 describe('glossario: termini vietati nei testi attuali', () => {
-    const violations = findViolations([...loadJsonStrings(), ...dictionaryStrings(itDict), ...classFeatureStrings(), ...heritageStrings(), ...specializationStrings(), ...moduleItStrings(), ...bilingualStrings()], TERMS);
+    const violations = findViolations([...loadJsonStrings(), ...dictionaryStrings(itDict), ...classFeatureStrings(), ...heritageStrings(), ...specializationStrings(), ...ancestryStrings(), ...allyBuffStrings(), ...moduleItStrings(), ...bilingualStrings()], TERMS);
     const { unexpected, obsolete } = applyWhitelist(violations, WHITELIST);
 
     it('la scansione legge davvero i dati (JSON, it.ts e descrizioni dei privilegi non vuoti)', () => {
@@ -697,6 +832,7 @@ describe('glossario: termini vietati nei testi attuali', () => {
         expect(Object.keys(itDict).length).toBeGreaterThan(3000);
         expect(loadJsonStrings().some((s) => s.file.includes('/deities/'))).toBe(true);
         expect(classFeatureStrings().length).toBeGreaterThan(800);
+        expect(allyBuffStrings().length).toBeGreaterThan(50);
         expect(moduleItStrings().length).toBeGreaterThan(1500);
         expect(bilingualStrings().some(s => s.file === 'src/utils/sorcererEvolutions.ts' && s.text.includes('forma da battaglia'))).toBe(true);
     });

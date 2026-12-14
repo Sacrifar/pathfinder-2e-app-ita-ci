@@ -9,29 +9,32 @@ import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { getEpithetTrainedSkills } from './exemplarEpithets';
 import { getSpecializationTrainedSkills } from './specializationSkills';
 import { getClassTrainedSkills, hasBackgroundClassOverlap } from './classTrainedSkills';
-import { Character, SkillProficiency, AbilityName } from '../types';
+import { Character, CharacterFeat, SkillProficiency, AbilityName } from '../types';
 import { ancestries, backgrounds, classes, skills } from '../data';
 import { applyChampionDivineSkill } from './championFeatEffects';
-import { recalculateSkillsFromFeats, applyDeitySkillsFromDedications } from './featChoices';
+import { recalculateSkillsFromFeats, type SheetWithout, type SkillTraining } from './featChoices';
 import { getHeritageById, getFeatById } from '../data/pf2e-loader';
 import { getActiveFeats } from './featSlotUsage';
-import { resolveHeritageSkillRanks, resolveLoreSkills, normalizeLoreName, classLoreRank, backgroundHasFreeLoreChoice, rankToProficiency, maxProficiency, ADDITIONAL_LORE_FEAT_IDS, type FoundryRule } from './ancestryBackgroundEffects';
+import { resolveHeritageSkillRanks, resolveLoreSkills, normalizeLoreName, savedSkillName, classLoreRank, rankToProficiency, maxProficiency, type FoundryRule } from './ancestryBackgroundEffects';
 import { getAllKineticistJunctionSkills } from '../data/classFeatures';
 import { resolveBackgroundSkillChoice } from './characterChoices';
-import { getBackgroundPickedSkills, getBackgroundPickedLore, getBackgroundRuleLores, getBackgroundPersonaLore, getHeritageSkillPick } from './backgroundPickedSkills';
+import { getBackgroundPickedSkills, getHeritageSkillPick } from './backgroundPickedSkills';
+import { getLoreContext, getSecondClassLore } from './loreSources';
 import { getCharacterSkillIncreaseLevels } from './levelingSchedule';
 import { getApparitionLoreProficiencies } from './animistApparitionCasting';
 import { initializeBardicLore, hasBardicLoreFeat } from './bardicLore';
 import { applyApexItem } from './equipmentRules';
-import { getTomeSkillRanks, getThaumaturgicSkillIncreases } from './thaumaturgeImplement';
-import { applyMagicalKnowledgeRanks } from './magicalKnowledge';
+import { getTomeSkillRanks, getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
+import { applyMagicalKnowledgeRanks, isMagicalKnowledge } from './magicalKnowledge';
 import { getStylishTricksIncreases, getStylishTricksPicksBefore } from './swashbucklerStylishTricks';
 import { hasOfficersMedicalTraining } from './commanderSimpleFeats';
 import { KINETICIST_GATES_THRESHOLD_LEVELS } from '../data/classSpecializationRules';
 import { applyClericDivineSkill } from './clericDivineFont';
 import { getWarriorOfLegendSkills } from './fighterWarriorOfLegend';
-import { getSecondClassLore, getSecondClassTrainedSkills } from './secondClassSkills';
+import { getSecondClassTrainedSkills } from './secondClassSkills';
 import { hasClassFeatureOf } from './classFeatureOf';
+import { getFeatSkillGrantByName, grantRankReading } from '../data/featSkillGrants';
+import { applyCustomProficiencies } from './customEffects';
 
 /** Training before this junction: later choices must never consume its replacement grant. */
 export function getKineticistJunctionSkillTraining(character: Character, level: number) {
@@ -187,13 +190,90 @@ function applyAbilityBoost(currentScore: number): number {
  * - Feat effects
  * - Skill increases from level-ups
  */
-export function recalculateSkills(character: Character): Character {
+/*
+ * «Already trained», ONE criterion for the sheet and the level plan: a feat of level L is judged on the sheet WITHOUT it (and
+ * without what it grants), at level L, before the skill increase of L (after it for Magical Knowledge). Whatever else arrives
+ * at L or below counts, in any order; what comes later does not.
+ * One exception, or two feats of a level would each find a skill «already trained» thanks to the other: the feats of one level
+ * with a curated grant are judged in a fixed order, and none sees the ones after it. First those that only give fixed ranks,
+ * then those whose rank depends on the one the character has («trained, or expert if already trained»), last those that give a
+ * pick instead («if already trained, another skill»); in the list order within each group.
+ */
+
+/** The group of a feat's curated grant in that order. Without a grant only a Dedication whose text says «already trained» has
+ * one, that of the picks: two of them at one level would each see the other. The test is on those words only: it expects a
+ * replacement («another skill») and would also take «or expert if already trained». Captivator and Marshal, which say that, have
+ * a grant with no steps marked `readsRank` (second group): their menu offers the rank that follows from the sheet. */
+function judgingGroup(entry: CharacterFeat): number | undefined {
+    const feat = getFeatById(entry.featId);
+    const grant = getFeatSkillGrantByName(feat?.name);
+    if (grant) return grantRankReading(grant);
+    return feat?.traits.includes('dedication') && /already trained/i.test(feat.description ?? '') ? 2 : undefined;
+}
+
+/**
+ * The build that criterion judges the feat `entry` on (the level plan recalculates it too). `atLeast` raises that level when
+ * what the feat reads comes later than its slot (an Augmentation of a feat taken higher up).
+ */
+export function characterWithoutEntry(character: Character, entry: CharacterFeat, atLeast = 1): Character {
+    const feat = getFeatById(entry.featId);
+    const level = Math.max(atLeast, entry.level ?? 1);
+    const increasesBelow = feat && isMagicalKnowledge(feat) ? level + 1 : level;
+    const before = <T,>(byLevel?: Record<number, T>) => byLevel && Object.fromEntries(Object.entries(byLevel).filter(([l]) => Number(l) < increasesBelow)) as Record<number, T>;
+    const feats = character.feats ?? []; // feats-grezzo: build ipotetica, la filtra il ricalcolo
+    const group = judgingGroup(entry);
+    const index = feats.indexOf(entry);
+    const judgedLater = (f: CharacterFeat, i: number) => {
+        const other = Math.max(1, f.level ?? 1) === level ? judgingGroup(f) : undefined;
+        return group !== undefined && other !== undefined && (other > group || (other === group && i > index));
+    };
+    // feats-grezzo: build ipotetica, l'indice conta sull'elenco intero
+    const gone = new Set([entry, ...feats.filter(judgedLater)]);
+    const ids = [...gone].flatMap(f => { const def = getFeatById(f.featId); return def ? [def.id, def.rawId] : []; });
+    // Only what is there at this level: so the build is the same from any build it is asked from
+    // feats-grezzo: build ipotetica, la filtra il ricalcolo
+    const rest = feats.filter(f => !gone.has(f) && Math.max(1, f.level ?? 1) <= level && !(f.grantedBy && ids.includes(f.grantedBy)));
+    return {
+        ...character, level,
+        skillIncreases: before(character.skillIncreases) ?? {}, extraSkillIncreaseChoices: before(character.extraSkillIncreaseChoices),
+        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow), thaumaturgeImplements: getThaumaturgicPicksBefore(character, increasesBelow),
+        // (a feat without _id must not take away the entries without grantedBy)
+        feats: rest,
+    };
+}
+
+/** The same for the heritage's own picks: given at 1st level, before the feats and the increases (the overlap bonus stays) */
+export function characterBeforeHeritage(character: Character): Character {
+    const bonusSkill = character.skillIncreases?.[0];
+    return { ...character, level: 1, heritageId: '', heritageGrantPicks: undefined, feats: [],
+        skillIncreases: bonusSkill ? { 0: bonusSkill } : {}, extraSkillIncreaseChoices: {} };
+}
+
+/**
+ * The sheets without each feat (and before the heritage), shared by the nested recalculations and by those the level plan makes
+ * of one character; a sheet serves only a request for a build with the same feats (sameFeats), so a feat has one for each
+ * such build. Without sharing, every grant feat would double the work. Never keep one beyond the character it was made for.
+ */
+export type SkillBaselines = Pick<Map<CharacterFeat | 'heritage', SheetWithout[]>, 'get' | 'set'>;
+export const newSkillBaselines = (): SkillBaselines => new Map();
+/** Same entries, same order: what a build taken from one character can differ in (level and increases follow the judged feat) */
+// feats-grezzo: confronta due build ipotetiche voce per voce, non decide se un talento è posseduto
+const sameFeats = (a: Character, b: Character) => a.feats.length === b.feats.length && a.feats.every((f, i) => f === b.feats[i]);
+
+export function recalculateSkills(character: Character, { beforeIncreasesOf, baselines = newSkillBaselines() }: { beforeIncreasesOf?: number; baselines?: SkillBaselines } = {}): Character {
     let updated = { ...character };
     const classData = classes.find((c) => c.id === character.classId);
     const backgroundData = backgrounds.find((b) => b.id === character.backgroundId);
 
     // Start with all skills as untrained
     const skillMap = new Map<string, SkillProficiency>();
+    // Ranks that arrive at a given level (Intelligence, kinetic gate, heritage): given by the level-by-level pass below, so
+    // that neither the feats nor the skill increases of earlier levels see them
+    const trainings: SkillTraining[] = [];
+    /** A Lore the character does not have yet takes its place on the sheet now, untrained until its level */
+    const addLore = (name: string) => {
+        if (!skillMap.has(name.toLowerCase())) skillMap.set(name.toLowerCase(), { name, ability: 'int', proficiency: 'untrained' });
+    };
 
     for (const skill of skills) {
         // Lore is a choice/category label; only named Lore grants are character skills.
@@ -225,7 +305,9 @@ export function recalculateSkills(character: Character): Character {
 
     // Skills trained by the class specialization (Swashbuckler style, Rogue racket, Investigator methodology); with Dual Class also every
     // skill the second class trains for free (GMG p. 192: «apply the skills automatically granted by each class»)
-    for (const skillName of [...getSpecializationTrainedSkills(character), ...getBloodlineTrainedSkills(character), ...getEpithetTrainedSkills(character), ...getWarriorOfLegendSkills(character), ...getSecondClassTrainedSkills(character)]) {
+    for (const skillName of [...getSpecializationTrainedSkills(character), ...getBloodlineTrainedSkills(character, { classOnly: true }), ...getEpithetTrainedSkills(character), ...getWarriorOfLegendSkills(character), ...getSecondClassTrainedSkills(character)]) {
+        // A named Lore (Oracle's Lore mystery) is not in the base list: it takes its place, once for all its sources
+        if (/\slore$/i.test(skillName)) addLore(skillName);
         const skill = skillMap.get(skillName.toLowerCase());
         if (skill && skill.proficiency === 'untrained') skill.proficiency = 'trained';
     }
@@ -295,14 +377,14 @@ export function recalculateSkills(character: Character): Character {
                 for (const skillName of skillNames.slice(0, getIntBonusSkillSlots(character, level))) {
                     const skillKey = skillName.toLowerCase();
                     const skill = skillMap.get(skillKey);
-                    // Set to trained if currently untrained
-                    if (skill && skill.proficiency === 'untrained') {
-                        skill.proficiency = 'trained';
-                    } else if (!skill && skillKey !== 'lore') {
-                        // A named Lore ("Terrain Lore"): not in the base skill list, created trained
+                    if (skill) {
+                        trainings.push({ skill: skill.name, level });
+                    } else if (skillKey !== 'lore') {
+                        // A named Lore ("Terrain Lore"): not in the base skill list
                         const lore = normalizeLoreName(skillName);
-                        if (lore && lore.toLowerCase() !== 'lore' && !skillMap.has(lore.toLowerCase())) {
-                            skillMap.set(lore.toLowerCase(), { name: lore, ability: 'int', proficiency: 'trained' });
+                        if (lore && lore.toLowerCase() !== 'lore') {
+                            addLore(lore);
+                            trainings.push({ skill: lore, level });
                         }
                     }
                 }
@@ -317,35 +399,21 @@ export function recalculateSkills(character: Character): Character {
         const chosen = character.kineticistJunctions?.[level]?.skillChoice;
         const lore = chosen?.startsWith('Lore: ') && chosen.slice(6).trim() && !training.trainedSkills.includes(chosen.toLowerCase()) ? chosen : undefined;
         const name = training.overlap ? training.options.find(s => s.name === chosen)?.name || lore : training.skill;
-        if (name && lore === name && !skillMap.has(name.toLowerCase())) {
-            skillMap.set(name.toLowerCase(), { name, ability: 'int', proficiency: 'untrained' });
-        }
+        if (name && lore === name) addLore(name);
         const skill = name ? skillMap.get(name.toLowerCase()) : undefined;
-        if (skill && skill.proficiency === 'untrained') skill.proficiency = 'trained';
+        if (skill) trainings.push({ skill: skill.name, level });
     }
 
-    // Heritage skill effects (e.g. Skilled Human: chosen skill trained, expert at level 5)
+    // Heritage skill effects (e.g. Skilled Human: chosen skill trained, expert at level 5), each rank from its level
     const heritageRules = (character.heritageId ? getHeritageById(character.heritageId)?.rules : undefined) as FoundryRule[] | undefined;
-    for (const { skill: skillKey, rank } of resolveHeritageSkillRanks(heritageRules, character.level, getHeritageSkillPick(character))) {
-        const skill = skillMap.get(skillKey);
-        if (skill) skill.proficiency = maxProficiency(skill.proficiency, rankToProficiency(rank));
+    for (let level = 1; level <= Math.max(1, character.level); level++) {
+        for (const { skill: skillKey, rank } of resolveHeritageSkillRanks(heritageRules, level, getHeritageSkillPick(character))) {
+            if (skillMap.has(skillKey)) trainings.push({ skill: skillKey, level, rank });
+        }
     }
 
     // Lore skills: background lore + Additional Lore feats
-    const bgFeatIds: string[] = (backgroundData as { featIds?: string[] } | undefined)?.featIds || [];
-    // Brevic Noble, Child Of Notoriety: the choice decides the Lore (none while it is not made)
-    const pickedLore = getBackgroundPickedLore(character);
-    for (const lore of resolveLoreSkills(character, {
-        backgroundPickedLore: pickedLore,
-        backgroundRuleLores: getBackgroundRuleLores(character),
-        backgroundExtraLore: getBackgroundPersonaLore(character),
-        backgroundLoreOptions: (backgroundData as { loreOptions?: string[] } | undefined)?.loreOptions,
-        backgroundFreeLore: backgroundHasFreeLoreChoice(
-            (backgroundData as { description?: string } | undefined)?.description,
-            (backgroundData as { loreOptions?: string[] } | undefined)?.loreOptions),
-        classLore: classData?.classLore,
-        backgroundGrantsAdditionalLore: bgFeatIds.some(id => ADDITIONAL_LORE_FEAT_IDS.includes(id)),
-    })) {
+    for (const lore of resolveLoreSkills(character, getLoreContext(character))) {
         const key = lore.name.toLowerCase();
         const existing = skillMap.get(key);
         if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
@@ -373,39 +441,30 @@ export function recalculateSkills(character: Character): Character {
     // Convert map back to array
     updated.skills = Array.from(skillMap.values());
 
-    // Apply feat effects (this may upgrade skills, e.g., Herbalism Dedication -> Nature Expert)
-    updated.skills = recalculateSkillsFromFeats(updated);
-
-    // Commander - Officer's Medical Training: «can use your Intelligence modifier in place of your Wisdom modifier» for Medicine: the
-    // better of the two (Wisdom when Intelligence is not higher), never worse than the normal Wisdom check
-    if (hasOfficersMedicalTraining(updated) && updated.abilityScores.int > updated.abilityScores.wis) {
-        updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
-    }
-
-    // Apply deity skills from archetype dedication feats (Cleric, Champion, etc.)
-    updated.skills = applyDeitySkillsFromDedications(updated);
     // Cleric class: the deity's divine skill is trained
     // (also as the second class: «the skills automatically granted by each class», GMG p. 192)
+    // Before the feats, so that «already trained, pick another one» (Champion / Cleric Dedication) sees it
     updated.skills = applyClericDivineSkill(updated, hasClassFeatureOf(updated, 'Cleric'));
 
     // Champion class: the deity's divine skill is trained
     if (hasClassFeatureOf(updated, 'Champion')) updated.skills = applyChampionDivineSkill(updated);
 
-    // Apply Bardic Lore feat (adds special Lore skill usable only for Recall Knowledge)
-    if (hasBardicLoreFeat(updated)) {
-        updated = initializeBardicLore(updated);
-    }
-
-    // NOW apply skill increases from level-ups (levels 3, 5, 7, 9, 11, 13, 15, 17, 19)
-    // This runs AFTER feat effects so we see the correct current proficiency
+    // Skill increases from level-ups, spent level by level together with the feat effects (below), so that a feat reads the
+    // ranks of its own level and an earlier increase does not add up on top of the rank a later feat gives
     const PROFICIENCY_ORDER = ['untrained', 'trained', 'expert', 'master', 'legendary'] as const;
     const skillIncreaseLevels = getCharacterSkillIncreaseLevels(character);
 
-    const increaseSkill = (skillName: string | undefined, level: number) => {
-        if (!skillName || level > character.level) return;
+    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
+        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
+        const skillName = savedSkillName(saved);
         const skillKey = skillName.toLowerCase();
-        const skill = updated.skills.find(s => s.name.toLowerCase() === skillKey);
-        if (!skill) return;
+        let skill = list.find(s => s.name.toLowerCase() === skillKey);
+        if (!skill) {
+            // An increase can train a new Lore: it is there from this level, and a later feat finds it trained
+            if (!/\slore$/.test(skillKey)) return;
+            skill = { name: skillName, ability: 'int', proficiency: 'untrained' };
+            list.push(skill);
+        }
         const currentIdx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
         // PF2e Remaster: Skill increases can be used to become Trained or to upgrade Trained → Expert → Master → Legendary
         let maxIdx = 2; // expert by default
@@ -416,30 +475,58 @@ export function recalculateSkills(character: Character): Character {
         }
     };
 
-    // Chronological: the level's standard increase first, then its Custom ones (extra increases, same rank limits)
-    for (let level = 1; level <= 20; level++) {
-        if (skillIncreaseLevels.includes(level)) increaseSkill(character.skillIncreases?.[level], level);
-        const extraCount = character.extraSkillIncreases?.[level] ?? 0;
-        for (let i = 0; i < extraCount; i++) increaseSkill(character.extraSkillIncreaseChoices?.[level]?.[i], level);
-    }
-
     // Thaumaturgic Expertise / Mastery: one extra skill increase each (Arcana, Nature, Occultism, Religion), same limits as a normal increase
     // Swashbuckler Stylish Tricks (3rd / 7th / 15th): one extra skill increase each, Acrobatics or the style skill, same limits as a normal increase
-    for (const { skill: name, level } of [...getThaumaturgicSkillIncreases(updated), ...getStylishTricksIncreases(updated)]) {
-        const skill = updated.skills.find(s => s.name.toLowerCase() === name.toLowerCase());
-        if (!skill) continue;
-        const idx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
-        const maxIdx = level >= 15 ? 4 : level >= 7 ? 3 : 2;
-        if (idx < maxIdx) skill.proficiency = PROFICIENCY_ORDER[idx + 1];
-    }
+    const bonusIncreases = [...getThaumaturgicSkillIncreases(updated), ...getStylishTricksIncreases(updated)];
+    const spendIncreases = (list: SkillProficiency[], level: number) => {
+        const extraCount = character.extraSkillIncreases?.[level] ?? 0;
+        // Chronological: the level's standard increase first, then its Custom ones (extra increases, same rank limits)
+        const names = [
+            ...(skillIncreaseLevels.includes(level) ? [character.skillIncreases?.[level]] : []),
+            ...Array.from({ length: extraCount }, (_, i) => character.extraSkillIncreaseChoices?.[level]?.[i]),
+            ...bonusIncreases.filter(b => b.level === level).map(b => b.skill),
+        ];
+        for (const name of names) if (name) increaseSkill(list, name, level);
+        // Magical Knowledge (expert -> master, trained -> expert) reads the ranks reached after the increases of its level
+        if (beforeIncreasesOf === undefined || level < beforeIncreasesOf) applyMagicalKnowledgeRanks(updated, list, level);
+    };
 
-    // Magical Knowledge: one skill expert -> master and another trained -> expert, judged on the ranks reached after the increases
-    applyMagicalKnowledgeRanks(updated, updated.skills);
+    // Apply feat effects (this may upgrade skills, e.g., Herbalism Dedication -> Nature Expert), level by level with the increases
+    const sheetWithout = (key: CharacterFeat | 'heritage', hypothetical: () => Character): SheetWithout => {
+        // Reused only for the very same feats: the plan also asks from builds without a feat that has no curated grant, and
+        // those lack a feat of the level that the build asked from the whole sheet keeps
+        const build = hypothetical();
+        const known = baselines.get(key) ?? [];
+        let sheet = known.find(s => sameFeats(s.build, build));
+        if (!sheet) {
+            // With the Custom Pack's trained skills, as the level plan (a full recalculation) sees the same build
+            sheet = { build, skills: applyCustomProficiencies({ ...build, skills: recalculateSkills(build, { baselines }).skills }).skills };
+            baselines.set(key, [...known, sheet]);
+        }
+        return sheet;
+    };
+    updated.skills = recalculateSkillsFromFeats(updated, {
+        spend: spendIncreases, trainings,
+        without: entry => sheetWithout(entry, () => characterWithoutEntry(character, entry)),
+        beforeHeritage: () => sheetWithout('heritage', () => characterBeforeHeritage(character)),
+    });
+
+    // Commander - Officer's Medical Training: «can use your Intelligence modifier in place of your Wisdom modifier» for Medicine: the
+    // better of the two (Wisdom when Intelligence is not higher), never worse than the normal Wisdom check
+    if (hasOfficersMedicalTraining(updated) && updated.abilityScores.int > updated.abilityScores.wis) {
+        updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
+    }
 
     // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)
     for (const { skill: name, proficiency } of getTomeSkillRanks(updated)) {
         const skill = updated.skills.find(s => s.name.toLowerCase() === name.toLowerCase());
         if (skill) skill.proficiency = maxProficiency(skill.proficiency, proficiency);
+    }
+
+    // Apply Bardic Lore feat (adds special Lore skill usable only for Recall Knowledge): last, expert only for who is
+    // legendary in Occultism, whether by increases, feats or the above
+    if (hasBardicLoreFeat(updated)) {
+        updated = initializeBardicLore(updated);
     }
 
     return updated;
@@ -464,5 +551,7 @@ export function getSkillProficienciesBeforeIncrease(character: Character, level:
         if (Number(lvl) < level) extraChoices[Number(lvl)] = names;
         else if (isExtra && Number(lvl) === level) extraChoices[Number(lvl)] = names.slice(0, extraIndex);
     }
-    return recalculateSkills({ ...character, level: Math.min(level, character.level), skillIncreases: earlier, extraSkillIncreaseChoices: extraChoices, swashbucklerStylishTricks: getStylishTricksPicksBefore(character, level) }).skills;
+    return recalculateSkills({ ...character, level: Math.min(level, character.level), skillIncreases: earlier, extraSkillIncreaseChoices: extraChoices,
+        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, level), thaumaturgeImplements: getThaumaturgicPicksBefore(character, level) },
+        { beforeIncreasesOf: level }).skills;
 }

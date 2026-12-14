@@ -78,6 +78,8 @@ export interface EffectDef {
     rules: EffectRule[];
     /** Description text (plain) */
     description: string;
+    /** Italian description, only for the hand-written ally catalog `rules` entries (allyBuffDescriptionsIt.ts) */
+    descriptionIt?: string;
     /** i18n keys of rules texts the Foundry effect omits (errataSystem EFFECT_EXTRA_NOTES): shown among the effect lines */
     noteKeys?: string[];
     choices: EffectChoice[];
@@ -108,6 +110,11 @@ export interface EffectDef {
     countdown?: boolean;
     /** Name of the library effect it lasts as long as (the Invocations: «for the duration of your spirit trance»): same counter, ends with it */
     partOf?: string;
+    /** Stages of one affliction (a drug): only one card at a time, reaching another stage replaces it (effectActivation.ts) */
+    affliction?: string;
+    /** A sustained spirit spell shown as a reminder row in the initiative (not a creature, not a minion: no buffs). `hitPoints`:
+     *  only the Spiritual Guardian, max = base + perTwoRanks for every two ranks above the spell's own (spiritEffects.ts) */
+    spirit?: { hitPoints?: { base: number; perTwoRanks: number } };
 }
 
 interface RawEffect {
@@ -135,7 +142,7 @@ const EFFECT_SUFFIX_IT: Record<string, string> = {
     Ally: 'Alleato',
     Target: 'Bersaglio',
     Targets: 'Bersagli',
-    Self: 'Se stessi',
+    Self: 'Sé stessi',
     Aura: 'Aura',
     // Gradi di successo (GLOSSARIO-IT) e qualificatori delle varianti degli effetti (L-E5b-2 ritocchi)
     'Critical Success': 'Successo critico',
@@ -313,6 +320,9 @@ interface LibraryEntry {
     received?: boolean;
     countdown?: boolean;
     partOf?: string;
+    affliction?: string;
+    /** A sustained spirit spell (not a creature): see `EffectDef.spirit` */
+    spirit?: EffectDef['spirit'];
     /** The same Foundry item under another identity (see getEffectLibrary) */
     variant?: { name: string; idSuffix: string; description?: string; duration?: string; sources?: EffectSourceRef[] };
 }
@@ -336,7 +346,9 @@ export function getEffectLibrary(): EffectDef[] {
         // with `level` as the lowest rank (the Foundry item says 2, a rank-1 spell gives 1). The impulse effects of the kineticist use
         // `@item.origin.level` (the kineticist's level), a `rankIsLevel` effect
         const ruleText = JSON.stringify(rules);
-        const rankable = (entry.category === 'spell' || entry.rankable === true) && (ruleText.includes('@item.level') || ruleText.includes('@item.origin.level'));
+        // The Spiritual Guardian has no rule, but its Hit Points scale with the rank
+        const rankable = !!entry.spirit?.hitPoints
+            || ((entry.category === 'spell' || entry.rankable === true) && (ruleText.includes('@item.level') || ruleText.includes('@item.origin.level')));
         out.push({
             id: variant?.idSuffix ? `${raw._id}:${variant.idSuffix}` : raw._id,
             name,
@@ -357,6 +369,8 @@ export function getEffectLibrary(): EffectDef[] {
             ...(entry.received ? { received: true } : {}),
             ...(entry.countdown ? { countdown: true } : {}),
             ...(entry.partOf ? { partOf: entry.partOf } : {}),
+            ...(entry.affliction ? { affliction: entry.affliction } : {}),
+            ...(entry.spirit ? { spirit: entry.spirit } : {}),
         });
     }
     cache = out;

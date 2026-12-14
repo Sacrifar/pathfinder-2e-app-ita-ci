@@ -8,7 +8,7 @@
 // `npm run test:guardie` rigenera prima i dati di gioco (`pretest:guardie` = generate:pf2e-data, come `pretest`: vitest da solo non lo fa).
 // Uso: npm run test:guardie             tutte e tre
 //      npm run test:guardie -- --skip-audit   salta la corsa audit (la più lenta)
-// Quando aggiungi una nuova scansione/ratchet di tutta la base, aggiungila qui e tienila nell'elenco di docs/DELEGA.md.
+// Quando aggiungi una nuova scansione/ratchet di tutta la base, aggiungila agli elenchi qui sotto: l'elenco sta solo in questo script.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -43,6 +43,7 @@ export const GUARDIE_MAIN = [
   'src/data/i18n/loadSites.test.ts',
   'src/data/heritageDescriptionsIt.test.ts',
   'src/utils/foundryChoiceLabelGuard.test.ts',
+  'src/utils/rollAtomEnglish.test.ts',
   'src/utils/originChoiceVariants.test.ts',
   'src/components/desktop/backgroundToggleNames.test.tsx',
   // tutte le righe con interruttore del pannello, una scheda per fonte (~45 s)

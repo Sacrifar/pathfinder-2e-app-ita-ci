@@ -19,6 +19,7 @@ import { getEffectiveToggles } from './situationalToggles';
 import { revitalizingFinisherNotes } from './strikeOutcomeNotes';
 import { getProgressionValue } from '../data/classAbilityProgressions';
 import { rollTwiceNote } from './rollTwice';
+import { grantTimedTempHp } from './tempHpFromEffect';
 
 function isSwashbuckler(character: Character): boolean {
     return hasClassFeatureOf(character, 'Swashbuckler');
@@ -164,6 +165,8 @@ function getFinisherFailureModifiers(character: Character, kind: 'melee' | 'thro
         conditions: finisherConditions(kind, 'attack-failure'), source: 'Confident Finisher', sourceIt: precise ? 'Finalizzatore Preciso' : 'Finalizzatore Sicuro',
         ...(others(CONFIDENT).length ? { exclusiveWith: others(CONFIDENT) } : {}),
         ...(precise ? { fullOnMiss: true } : { halfOnMiss: true }),
+        // Finisher trait (Player Core 2): «Effects added on a failure don't apply on a critical failure»
+        onFailureOnly: true,
         reminderText: precise
             ? `Failure: you deal your full Precise Strike damage (${dice}d6) of the weapon's damage type (Precise Finisher)`
             : `Failure: you deal half your Precise Strike damage: roll ${dice}d6 and halve it, of the weapon's damage type`,
@@ -213,9 +216,8 @@ export function getRevitalizingFinisherTempHp(character: Character): number {
     return Math.max(0, Math.floor(character.level / 2));
 }
 
-/** Gain temporary HP: they do not stack, the higher value stays. */
-export function gainTempHp(character: Character, amount: number): Character {
-    return { ...character, hitPoints: { ...character.hitPoints, temporary: Math.max(character.hitPoints?.temporary || 0, amount) } };
+/** The temporary HP of Revitalizing Finisher last for the encounter (the duration of its Foundry effect) */
+export function applyRevitalizingFinisher(character: Character): Character {
+    return grantTimedTempHp(character, getRevitalizingFinisherTempHp(character), 'revitalizing-finisher', 'encounter');
 }
-
 export const hasSwashbucklerFeat = hasFeat;

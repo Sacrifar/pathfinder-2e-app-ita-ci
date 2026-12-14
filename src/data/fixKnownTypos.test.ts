@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { fixKnownTypos, fixKnownRuleTypos, fixKnownEffectRules } from './errataSystem';
-import { getWeapons } from './pf2e-loader';
+import { getHeritages, getSpells, getWeapons } from './pf2e-loader';
+import { getClassFeatureByName } from './classFeatures';
+import { foundrySlug } from '../utils/foundrySlug';
 import { createEmptyCharacter } from '../types';
 import { evaluateRuleNumber } from '../utils/ruleValues';
 
@@ -67,6 +69,24 @@ describe('fixKnownEffectRules', () => {
         const out = fixKnownEffectRules('Soothing Tonic', rules);
         expect(out[0].choices).toEqual([{ value: 'soothing-tonic-lesser', label: 'Soothing Tonic (Lesser)' }, { value: 'soothing-tonic-major', label: 'Soothing Tonic (Major)' }]);
         expect(fixKnownEffectRules('Soothing Tonic', out)).toEqual(out);
+    });
+});
+
+describe('refusi nei nomi citati dalle regole dei privilegi di classe', () => {
+    it('L\'Onda Oscillante: ogni incantesimo nella regola sul tipo di danno esiste (Falling Stars, non «falling-star»)', () => {
+        const rule = getClassFeatureByName('The Oscillating Wave')?.rules?.find(r => r.key === 'DamageAlteration' && JSON.stringify(r.predicate).includes('item:slug:fireball'));
+        const named = [...JSON.stringify(rule?.predicate).matchAll(/item:slug:([a-z-]+)/g)].map(m => m[1]);
+        expect(named).toContain('falling-stars');
+        const spells = new Set(getSpells().map(s => foundrySlug(s.name)));
+        expect(named.filter(slug => !spells.has(slug))).toEqual([]);
+    });
+});
+
+describe('refusi nei tratti dei predicati di Foundry', () => {
+    it('Chrysanthemum Leshy: il +1 ai tiri salvezza vale contro il veleno (i dati scrivono «posion», un tratto che non esiste)', () => {
+        const heritage = getHeritages().find(h => h.name === 'Chrysanthemum Leshy')!;
+        const rule = heritage.rules!.find(r => r.key === 'FlatModifier')!;
+        expect(rule.predicate).toEqual(['item:trait:poison']);
     });
 });
 

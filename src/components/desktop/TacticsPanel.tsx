@@ -4,17 +4,22 @@ import { useLanguage, useLocalizedDescription, useLocalizedName } from '../../ho
 import { Icon } from '../common/Icon';
 import { Character } from '../../types';
 import { getTactics, type LoadedTactic } from '../../data/tactics';
+import { getFolioTacticIds, getMaxPreparedTactics, getPreparedTacticIds, hasDedicationTactics, tacticTierKey } from '../../utils/commanderTactics';
+import { BANNER_STOP_KEY, bannerStop } from '../../utils/tacticBannerAura';
 import { ActionIcon } from '../../utils/actionIcons';
+import { TacticUseBlock } from './TacticUseBlock';
 import '../../styles/tactics-panel.css';
 
 interface TacticsPanelProps {
     character: Character;
     onTogglePreparedTactic?: (tacticId: string) => void;
+    onCharacterUpdate?: (character: Character) => void;
 }
 
 export const TacticsPanel: React.FC<TacticsPanelProps> = ({
     character,
     onTogglePreparedTactic,
+    onCharacterUpdate,
 }) => {
     const { t } = useLanguage();
     // The tactics are actions: name and description come in Italian from the data (nameIt, descriptionIt), like the rest of the sheet
@@ -25,18 +30,18 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
 
     const [filter, setFilter] = useState<'all' | 'prepared' | 'known'>('all');
 
-    // Get all known and prepared tactics
+    // Get all known and prepared tactics (only those the character can use now)
     const knownTactics = useMemo(() => {
-        const knownIds = character.tactics?.known || [];
+        const knownIds = getFolioTacticIds(character);
         const allTactics = getTactics();
         return allTactics.filter(t => knownIds.includes(t.id));
-    }, [character.tactics?.known]);
+    }, [character]);
 
     const preparedTactics = useMemo(() => {
-        const preparedIds = character.tactics?.prepared || [];
+        const preparedIds = getPreparedTacticIds(character);
         const allTactics = getTactics();
         return allTactics.filter(t => preparedIds.includes(t.id));
-    }, [character.tactics?.prepared]);
+    }, [character]);
 
     // Filter tactics based on current filter
     const filteredTactics = useMemo(() => {
@@ -69,9 +74,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
         }
     };
 
-    const isPrepared = (tacticId: string): boolean => {
-        return (character.tactics?.prepared || []).includes(tacticId);
-    };
+    const isPrepared = (tacticId: string): boolean => preparedTactics.some(p => p.id === tacticId);
 
     return (
         <div className="tactics-panel">
@@ -88,7 +91,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                         className={`filter-btn ${filter === 'prepared' ? 'active' : ''}`}
                         onClick={() => setFilter('prepared')}
                     >
-                        {t('commander.prepared') || 'Prepared'} ({preparedTactics.length}/3)
+                        {t('commander.prepared') || 'Prepared'} ({preparedTactics.length}/{getMaxPreparedTactics(character)})
                     </button>
                     <button
                         className={`filter-btn ${filter === 'known' ? 'active' : ''}`}
@@ -100,6 +103,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
             </div>
 
             <div className="tactics-content">
+                {hasDedicationTactics(character) && <p className="tactics-banner-note">{t('commander.archetype.bannerNote')}</p>}
                 {filteredTactics.length === 0 ? (
                     <div className="no-tactics">
                         {filter === 'prepared'
@@ -108,12 +112,15 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                     </div>
                 ) : (
                     <div className="tactics-grid">
-                        {filteredTactics.map(tactic => (
+                        {filteredTactics.map(tactic => {
+                            const stop = bannerStop(character, tactic);
+                            return (
                             <div
                                 key={tactic.id}
                                 className={`tactic-card ${isPrepared(tactic.id) ? 'prepared' : ''}`}
                                 onClick={() => setSelectedTactic(tactic)}
                             >
+                                {stop && <p className="tactic-banner-off">{t(BANNER_STOP_KEY[stop])}</p>}
                                 <div className="tactic-header">
                                     <div className="tactic-actions">
                                         <ActionIcon cost={tactic.cost} />
@@ -143,7 +150,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                                         className="tag tier-tag"
                                         style={{ backgroundColor: getTierColor(tactic.tacticTier) }}
                                     >
-                                        {t(`commander.${tactic.tacticTier}`) || tactic.tacticTier}
+                                        {t(tacticTierKey(hasDedicationTactics(character), tactic.tacticTier)) || tactic.tacticTier}
                                     </span>
                                     <span
                                         className="tag category-tag"
@@ -153,12 +160,15 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                                     </span>
                                 </div>
 
+                                {isPrepared(tactic.id) && <TacticUseBlock character={character} tactic={tactic} onCharacterUpdate={onCharacterUpdate} />}
+
                                 <div
                                     className="tactic-description"
                                     dangerouslySetInnerHTML={{ __html: getDescription(tactic) }}
                                 />
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>
@@ -180,7 +190,7 @@ export const TacticsPanel: React.FC<TacticsPanelProps> = ({
                                         className="tag"
                                         style={{ backgroundColor: getTierColor(selectedTactic.tacticTier) }}
                                     >
-                                        {t(`commander.${selectedTactic.tacticTier}`) || selectedTactic.tacticTier}
+                                        {t(tacticTierKey(hasDedicationTactics(character), selectedTactic.tacticTier)) || selectedTactic.tacticTier}
                                     </span>
                                 </div>
 

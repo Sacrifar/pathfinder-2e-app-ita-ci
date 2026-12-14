@@ -15,6 +15,8 @@ import type { DegreeAdjustmentRule } from './degreeOfSuccess';
 import { filterOptionalModifiers, scopedModifierId } from './optionalRollStore';
 import { isRangedWeapon, getStrikingDice, getStrikingGrade, getABPBonuses, getWeaponAbilityDamageParts } from './pf2e-math';
 import { getStrikeTraits } from './championSanctification';
+import { activeRunesOf } from './conditionalDamage';
+import { dealtByWeapon, runePersistentModifiers } from './runePersistent';
 import { getStratagemStrikeModifiers } from './investigatorDeviseStratagem';
 import { getDebilitatingStrikeModifiers } from './rogueDebilitations';
 import { viewForClass } from './classFeatureOf';
@@ -30,6 +32,7 @@ import { getShatteringSpellstrikeModifiers, getSurfaceTensionModifiers } from '.
 import { getBombOwnModifiers } from './bombOwnDamage';
 import { getBespellStrikesModifiers } from './bespellStrikes';
 import { getCourageousAnthemModifiers } from './bardComposition';
+import { getBlazingMutagenModifiers } from './mutagenRules';
 import { getSpellstrikeStrikeModifiers } from './magusSpellstrikeStrike';
 import { getSwashbucklerStrikeModifiers } from './swashbucklerStrike';
 import { getFighterStrikeModifiers } from './fighterStrikeModifiers';
@@ -305,6 +308,8 @@ export function getWeaponOptionalModifiers(
         ...getPoisonWeaponModifiers(character, baseWeapon),
         ...getRogueManualStrikeModifiers(rogue),
         ...classStrike.optional,
+        // The persistent damage of the property runes (flaming, wounding…): a roll of its own
+        ...runePersistentModifiers(weaponRunes?.propertyRunes ?? [], activeRunesOf(character.activeConditionalDamage, scopeKey), baseDice + striking),
         ...getStrikeMapModifiers(character, weapon),
         ...getEnchantingShotModifiers(character, weapon, weaponRunes),
         ...getEldritchShotStrikeModifiers(character, weapon),
@@ -325,6 +330,7 @@ export function getWeaponOptionalModifiers(
         ...getRangeIncrementTicks(character, weapon),
         ...(ignoresAquaticPenalty(character, baseWeapon) ? [] : getAquaticCombatTicks(character, baseWeapon.damageType, weaponRunes)),
         ...getCourageousAnthemModifiers(character),
+        ...getBlazingMutagenModifiers(character, ranged),
         ...getMonkActionStrikeModifiers(character, gripWeapon),
         // Cutthroat Grapple, Aerial Piledriver: the feat's action is a Strike with extra damage (strikeActionTicks.ts)
         ...getStrikeActionTicks(character, baseWeapon, { ranged, weaponDice: baseDice + striking }),
@@ -380,7 +386,9 @@ export function getWeaponOptionalModifiers(
     });
     // Outcome notes (strikeOutcomeNotes.ts): Final Shot's tick carries its note, and the ticks that only carry notes (Loose Cannon, Five-Gods Ram...) join the list
     const withNotes = [...attachOutcomeNotes(resolved), ...getStrikeOutcomeNoteTicks(character, baseWeapon, { weaponDice: baseDice + striking, existing: resolved })];
-    return mergeSplashRolls(mergePersistentReminders(withNotes, String(baseWeapon.damageType ?? '')), String(baseWeapon.damageType ?? '')).filter(m => !(options.excludeMap && m.mapPenalty !== undefined)).map(m => ({
+    // A merciful weapon: no persistent piece of any source (filtered before the merge, which would keep a reminder without an amount)
+    const dealt = dealtByWeapon(withNotes, weaponRunes?.propertyRunes ?? []);
+    return mergeSplashRolls(mergePersistentReminders(dealt, String(baseWeapon.damageType ?? '')), String(baseWeapon.damageType ?? '')).filter(m => !(options.excludeMap && m.mapPenalty !== undefined)).map(m => ({
         // Burn It!: +1 status to persistent fire damage, in the dice of the persistent roll (the critical / triple buttons multiply the total, bonus included)
         ...forRoll(m.persistentRoll && !m.persistentRoll.splash && !m.persistentRoll.fromCompanion ? { ...m, persistentRoll: { ...m.persistentRoll, base: addPersistentBonus(m.persistentRoll.base, getPersistentDamageBonus(character, m.persistentRoll.damageType)) } } : m),
         id: scopedModifierId(scopeKey, m.id),

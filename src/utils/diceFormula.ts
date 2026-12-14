@@ -46,6 +46,27 @@ export function multipliedBreakdown(roll: { doubled?: boolean; formula: string; 
     return `(${body.replace(/(\d)[a-z]{2,}/g, '$1')}) ×${roll.damageFactor ?? 2}${extra} = ${roll.total}`;
 }
 
+/**
+ * A formula as a button title shows it: no spaces, the flat numbers added up («1d4 + 6+2» -> «1d4+8», the armed ticks append their bonus
+ * to the weapon's or the spell's own; «1d4 + 6» -> «1d4+6», so that a title reads the same with and without a tick). The dice keep their
+ * order and the sum goes last. With a damage type in the text, only the first block without spaces is touched (where the bonuses of the ticks
+ * go): the terms after it may be of another type, so no number moves across them. A leading sign stays (the extras of a critical hit:
+ * «+1d10+5+2» -> «+1d10+7»). Only for what is SHOWN: the roll keeps its own formula.
+ */
+export function sumFlatTerms(formula: string): string {
+    const onlyTerms = /^\s*[+-]?\s*(?:\d+d\d+|\d+)(?:\s*[+-]\s*(?:\d+d\d+|\d+))*\s*$/.test(formula);
+    const head = onlyTerms ? formula : /^[+-]?(?:\d+d\d+|\d+)(?:[+-](?:\d+d\d+|\d+))*(?=\s|$)/.exec(formula)?.[0];
+    if (!head) return formula;
+    const text = head.replace(/\s+/g, '');
+    const terms = text.match(/[+-]?[^+-]+/g) ?? [];
+    const dice = terms.filter(t => t.includes('d')).join('');
+    const sum = terms.filter(t => !t.includes('d')).reduce((total, n) => total + parseInt(n, 10), 0);
+    const body = !dice ? String(sum) : sum === 0 ? dice : `${dice}${sum > 0 ? '+' : ''}${sum}`;
+    const bare = body.replace(/^\+/, '');
+    const signed = /^[+-]/.test(text) && !bare.startsWith('-') ? `+${bare}` : bare;
+    return signed + formula.slice(head.length);
+}
+
 /** Fatal trait (`fatal-d12`): the die size of the trait, undefined when the weapon is not fatal (the `fatal-aim-dN` trait is a different one). */
 export function fatalDieOf(traits: string[]): number | undefined {
     const m = traits.map(t => /^fatal-d(\d+)$/.exec(t)).find(Boolean);

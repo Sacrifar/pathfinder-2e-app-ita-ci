@@ -54,6 +54,40 @@ describe('Devise a Stratagem condition atom (weapons panel, QA v4 C-L3)', () => 
     });
 });
 
+// Decisione del 2026-12-13 (coordinatore): in un gruppo «o»/«e» l'etichetta comune si scrive una volta, non a ogni voce
+describe('condizioni con la stessa etichetta', () => {
+    const inLanguage = (language: 'it' | 'en') => {
+        const d = (language === 'it' ? itDict : enDict) as Record<string, string>;
+        return { t: (k: string) => d[k] ?? k, language, entityName: (_k: string, s: string) => ({ lie: language === 'it' ? 'Mentire' : 'Lie', 'sense-motive': language === 'it' ? 'Intuire le Intenzioni' : 'Sense Motive', hide: language === 'it' ? 'Nascondersi' : 'Hide', fey: language === 'it' ? 'Folletto' : 'Fey' })[s] };
+    };
+    const both = ['action:lie', 'action:sense-motive'];
+
+    it('in un «o» e in un «e», in italiano e in inglese', () => {
+        expect(formatRollAtoms(both, inLanguage('it'), undefined, 'or')).toBe('Azione: Mentire o Intuire le Intenzioni');
+        expect(formatRollAtoms(both, inLanguage('en'), undefined, 'or')).toBe('Action: Lie or Sense Motive');
+        expect(formatRollAtoms(both, inLanguage('it'), undefined, 'and')).toBe('Azione: Mentire e Intuire le Intenzioni');
+    });
+
+    it('con voci di un\'altra etichetta o senza: quelle senza vanno per prime, per non sembrare una della serie', () => {
+        expect(formatRollAtoms(['action:lie', 'target:trait:fey', 'action:hide'], inLanguage('it'), undefined, 'or'))
+            .toBe('Azione: Mentire, Nascondersi o Tratto bersaglio: Folletto');
+        expect(formatRollAtoms(['action:lie', 'finisher', 'action:hide'], inLanguage('it'), undefined, 'or'))
+            .toBe('Finalizzatore, Azione: Mentire o Nascondersi');
+    });
+
+    it('nei gruppi interni, e non tra gruppi diversi', () => {
+        const join = { op: 'and' as const, children: [{ op: 'or' as const, children: both.map(atom => ({ atom })) }, { atom: 'action:hide' }] };
+        expect(formatRollAtoms([...both, 'action:hide'], inLanguage('it'), undefined, join))
+            .toBe('(Azione: Mentire o Intuire le Intenzioni) e Azione: Nascondersi');
+    });
+
+    it('le negazioni e gli elenchi senza «o»/«e» restano voce per voce', () => {
+        expect(formatRollAtoms(['not:action:lie', 'not:action:hide'], inLanguage('it'), undefined, 'and'))
+            .toBe('non: Azione: Mentire e non: Azione: Nascondersi');
+        expect(formatRollAtoms(both, inLanguage('it'))).toBe('Azione: Mentire, Azione: Intuire le Intenzioni');
+    });
+});
+
 describe('Savage Critical style atoms (natural d20 and weapon proficiency)', () => {
     const itCtx = { t: (k: string) => itDict[k] ?? k, language: 'it' };
     it('are readable, never bare numbers', () => {

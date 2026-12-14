@@ -449,7 +449,8 @@ export function getStrikeLine(character: Character, item: EquippedStrikeItem, ct
     const critSpecGroup = getAlternateCritSpecGroup(character, predicateWeapon) ?? weapon.group;
     const grantedCritSpec = !!getWeaponCritSpec(critSpecGroup, language) && hasGrantedCriticalSpecialization(character, predicateWeapon);
     const critSpecEffect = (grantedCritSpec || isRangerPreyCritSpecOn(character) || hasBrutalityCritSpec(character, weapon) || hasMilitaryExpertiseCritSpec(character, weapon) || hasBlessedArmamentCritSpec(character, item) || isBardCompositionOn(character) || isUnderseaPrivateerCritSpecOn(character, weapon) || hasInnovationCritSpec(character, weapon) || weapon.effectCritSpec || customCritSpec)
-        ? getWeaponCritSpec(critSpecGroup, language) || null
+        // A grievous weapon (etched, or through Blessed Armament: the resolved runes) has its own numbers
+        ? getWeaponCritSpec(critSpecGroup, language, weaponRunes?.propertyRunes?.includes('grievous')) || null
         : null;
     const critSpecEnabled = !!(grantedCritSpec || weapon.effectCritSpec || customCritSpec ||hasAutoCriticalSpecialization(character, weapon) || hasMilitaryExpertiseCritSpec(character, weapon) || hasInnovationCritSpec(character, weapon));
 

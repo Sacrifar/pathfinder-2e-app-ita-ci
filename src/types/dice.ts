@@ -191,6 +191,8 @@ export interface DiceRoll {
     landed?: boolean;
     /** The total is half the dice (rounded down): damage of a missed Strike with Certain Stratagem */
     halved?: boolean;
+    /** With `halved`: how many of the LAST dice groups of the formula are added whole (an activation that asks only for damage, on the damage of a missed Strike) */
+    unhalvedDice?: number;
     /** The total is twice the dice (critical hit of a stat block creature, rolled normally and doubled): kept when the 3D dice correct the roll */
     doubled?: boolean;
     /** With `doubled`: how many of the LAST dice groups of the formula are added after the doubling (the deadly / fatal die of a critical hit) */

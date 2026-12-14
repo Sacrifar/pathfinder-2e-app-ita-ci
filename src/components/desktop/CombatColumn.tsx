@@ -12,6 +12,7 @@ import { applyArmedModifiers, type ExistingBonuses } from '../../utils/optionalR
 import { buildCheckRollDegree, staticCheckDegreeRules } from '../../utils/checkRollDegree';
 import { getSkillConditionExisting } from '../../utils/conditionModifiers';
 import { isMythicCharacter } from '../../utils/mythic';
+import { getSkillNameEn } from '../../data/translations';
 
 interface ClassDCDisplay {
     classType: string;
@@ -62,7 +63,7 @@ export const HeroPointDots: React.FC<{
 );
 
 const getLocalizedSkillName =(skill: SkillDisplay, language: string): string =>
-    language === 'it' && skill.nameIt ? skill.nameIt : skill.name;
+    language === 'it' && skill.nameIt ? skill.nameIt : getSkillNameEn(skill.name);
 
 // Componente memoizzato per render singolo skill
 const SkillItem = React.memo<{
@@ -194,7 +195,7 @@ export const CombatColumn: React.FC<CombatColumnProps> = React.memo(({
         const skillName = getLocalizedSkillName(skill, language);
         // Italian puts the skill after the noun ("Prova di Acrobazia"): bilingual parts with an empty side keep the order per viewer
         const label = language === 'it' ? `Prova di ${skillName}` : `${skillName} Check`;
-        rollDice(formula, `${label}${armed.labelSuffix}`, { labelParts: [{ en: '', it: 'Prova di ' }, { en: skill.name, it: skill.nameIt || getLocalizedSkillName(skill, 'it') }, { en: ' Check', it: '' }, { s: armed.labelSuffix }], degreeRoll: buildCheckRollDegree(armed.used, 'dc', staticCheckDegreeRules(character, rollSelector)) });
+        rollDice(formula, `${label}${armed.labelSuffix}`, { labelParts: [{ en: '', it: 'Prova di ' }, { en: getSkillNameEn(skill.name), it: skill.nameIt || getLocalizedSkillName(skill, 'it') }, { en: ' Check', it: '' }, { s: armed.labelSuffix }], degreeRoll: buildCheckRollDegree(armed.used, 'dc', staticCheckDegreeRules(character, rollSelector)) });
     };
 
     const getProficiencyIcon = useMemo(() => (proficiency: string) => {

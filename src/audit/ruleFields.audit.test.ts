@@ -13,6 +13,7 @@ import { getCharacterActions } from '../utils/characterActions';
 import { pickedActionDamageType } from '../utils/featInlineDamage';
 import { getCryHavoc } from '../utils/cryHavoc';
 import { loadClassFeatures } from '../data/classFeatures';
+import { getTactics } from '../data/tactics';
 import { createEmptyCharacter, type Character } from '../types';
 import { getItemDefaultOnToggles } from '../utils/itemToggleStats';
 import { collectRuleOccurrences, isPartiallyReadRule, itemsWithStrike, type CoverageItem, type RuleClassification, type RuleOccurrence } from './ruleCoverage';
@@ -82,7 +83,8 @@ function startsOnOutsideItems(toggle: DefaultOnToggle): boolean {
     }
     // Cry Havoc!: il Comandante ha la riga dell'azione (sotto cui sta la carta) e il numero di partecipanti parte dalla sotto-opzione dei dati
     if (toggle.source !== 'actions/Cry Havoc!|cry-havoc') return false;
-    const commander = { ...base, classId: getClasses().find(c => c.name === 'Commander')!.id } as Character;
+    const havoc = getTactics().find(x => x.name === 'Cry Havoc!')!.id; // only a prepared tactic is listed among the actions
+    const commander = { ...base, classId: getClasses().find(c => c.name === 'Commander')!.id, tactics: { known: [havoc], prepared: [havoc] } } as Character;
     const start = occurrences.find(o => o.key === 'RollOption' && o.item === toggle.item && o.rule.option === toggle.option)?.rule.selection;
     return getCharacterActions(commander, 'en').some(a => a.name === toggle.item) && String(getCryHavoc(commander).squadmates) === start;
 }

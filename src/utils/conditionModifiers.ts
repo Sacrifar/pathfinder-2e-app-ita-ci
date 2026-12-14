@@ -5,7 +5,7 @@
  * bonus and the worst penalty apply; untyped penalties stack.
  */
 
-import { getConditions } from '../data/pf2e-loader';
+import { getConditions, type LoadedCondition } from '../data/pf2e-loader';
 import { AbilityName, BonusType, BonusSelector } from '../types';
 import type { Character } from '../types/character';
 import { getOracleCurseConditions } from './oracleCurseEffects';
@@ -140,6 +140,15 @@ export function getConditionSlug(id: string): string {
     return id;
 }
 
+/**
+ * Data of a condition from either id format: the Foundry `_id` (added by hand on the sheet) or the slug (derived and granted
+ * conditions, Oracle's curse). Every reader of the condition data goes through here: an `_id`-only lookup drops the rules of the others.
+ */
+export function findConditionData(id: string): LoadedCondition | undefined {
+    const all = getConditions();
+    return all.find(c => c.id === id) ?? all.find(c => c.name.toLowerCase().replace(/\s+/g, '-') === id);
+}
+
 function resolveConditionSlug(id: string): string | null {
     if (STATUS_CONDITIONS.has(id)) return id;
     const slug = getConditionSlug(id);
@@ -243,8 +252,24 @@ export function getEffectiveConditions(character: { conditions?: { id: string; v
         }
     }
     list = withDerivedConditions(character as Character, list);
+    list = withOtherPreciseSense(list, character as Character);
     const withEncumbered = !character.encumberedByBulk || list.some(c => getConditionSlug(c.id) === 'encumbered') ? list : [...list, { id: 'encumbered' }];
     return withPenaltyRelief(withEncumbered, (character as Character).conditionPenaltyRelief);
+}
+
+const NON_VISUAL_SENSES = new Set(['echolocation', 'tremorsense', 'scent', 'lifesense', 'wavesense', 'thoughtsense', 'spiritsense', 'motion-sense', 'hearing']);
+
+/** Senses that work by sound: lost while Deafened */
+const HEARING_SENSES = new Set(['echolocation', 'hearing']);
+
+/**
+ * Blinded: «if vision is your only precise sense, you take a -4 status penalty to Perception checks». With another precise sense
+ * (the echolocation of the Pallesthetic Mutagen, unless Deafened) the entry is marked and the calculator leaves the penalty out.
+ */
+function withOtherPreciseSense<C extends { id: string }>(list: C[], character: Character): Array<C & { otherPreciseSense?: boolean }> {
+    const deafened = list.some(c => getConditionSlug(c.id) === 'deafened');
+    if (!character.senseDetails?.some(s => s.acuity === 'precise' && !s.conditional && NON_VISUAL_SENSES.has(s.type) && !(deafened && HEARING_SENSES.has(s.type)))) return list;
+    return list.map(c => (getConditionSlug(c.id) === 'blinded' ? { ...c, otherPreciseSense: true } : c));
 }
 
 /**
@@ -268,7 +293,7 @@ export interface PenaltyRelief { all?: number; fortitude?: number }
  * duplicates. A granted condition is never stored on the character: it disappears with the condition that grants it.
  * Encumbered's Clumsy is skipped (the status conditions are modelled explicitly in `calculateConditionPenalties`).
  */
-function withGrantedConditions(active: { id: string; value?: number; penaltyRelief?: PenaltyRelief }[]): { id: string; value?: number; penaltyRelief?: PenaltyRelief }[] {
+function withGrantedConditions(active: { id: string; value?: number; penaltyRelief?: PenaltyRelief; otherPreciseSense?: boolean }[]): { id: string; value?: number; penaltyRelief?: PenaltyRelief; otherPreciseSense?: boolean }[] {
     return [...active, ...getGrantedConditions(active).map(g => ({ id: g.id }))];
 }
 
@@ -284,7 +309,7 @@ export function getGrantedConditions(active: { id: string; value?: number }[]): 
     for (let i = 0; i < queue.length; i++) {
         const slug = getConditionSlug(queue[i]);
         if (STATUS_CONDITIONS.has(slug)) continue;
-        const data = all.find(c => c.id === queue[i]);
+        const data = findConditionData(queue[i]);
         for (const grantedSlug of data?.grants ?? []) {
             if (seen.has(grantedSlug) || STATUS_CONDITIONS.has(grantedSlug)) continue;
             const granted = all.find(c => getConditionSlug(c.id) === grantedSlug);
@@ -311,7 +336,7 @@ export function removeConditionWithGrants<T extends { id: string; value?: number
     const queue = [conditionId];
     const visited = new Set<string>();
     for (let i = 0; i < queue.length; i++) {
-        const data = all.find(c => c.id === queue[i]);
+        const data = findConditionData(queue[i]);
         for (const grantedSlug of data?.grants ?? []) {
             const granted = all.find(c => getConditionSlug(c.id) === grantedSlug);
             if (!granted || visited.has(grantedSlug)) continue;
@@ -462,7 +487,7 @@ export function restoreHitPoints<T extends { id: string; value?: number }>(condi
  * Calculate all penalties from active conditions
  */
 export function calculateConditionPenalties(
-    activeConditions: { id: string; value?: number; penaltyRelief?: PenaltyRelief }[]
+    activeConditions: { id: string; value?: number; penaltyRelief?: PenaltyRelief; otherPreciseSense?: boolean }[]
 ): ConditionPenalties {
     if (!activeConditions || activeConditions.length === 0) {
         return { ...EMPTY_PENALTIES };
@@ -513,7 +538,7 @@ export function calculateConditionPenalties(
             continue;
         }
 
-        const conditionData = getConditions().find(c => c.id === active.id);
+        const conditionData = findConditionData(active.id);
         if (!conditionData) continue;
 
         const conditionValue = active.value ?? conditionData.value ?? 1;
@@ -521,6 +546,7 @@ export function calculateConditionPenalties(
         for (const rule of conditionData.rules) {
             // Rules with a predicate (Deafened: initiative/auditory checks) are situational, never always-on
             if (rule.conditional) continue;
+            if (rule.selector === 'perception' && active.otherPreciseSense) continue; // Blinded with another precise sense
             // If rule.value is -1, it's a formula using the condition value
             const penaltyValue = rule.value === -1 ? -conditionValue : rule.value;
 

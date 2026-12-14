@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from './gmSession';
 import type { DiceRoll } from '../types/dice';
 import { createGMMonster } from '../data/gmMonsters';
+import { setSessionTurn } from '../utils/sessionTurnStore';
 import type { StatsOp } from './gmCombatantStats';
 
 const firebase = vi.hoisted(() => ({
@@ -30,6 +31,7 @@ vi.mock('firebase/firestore', () => ({
     FieldPath: class { parts: string[]; constructor(...parts: string[]) { this.parts = parts; } },
     collection: vi.fn(), getDoc: firebase.getDoc, getDocs: firebase.getDocs, onSnapshot: firebase.onSnapshot, query: vi.fn(), orderBy: vi.fn(),
     serverTimestamp: () => 'server-time', updateDoc: firebase.updateDoc, writeBatch: firebase.writeBatch,
+    arrayUnion: (...items: unknown[]) => ({ union: items }), arrayRemove: (...items: unknown[]) => ({ remove: items }),
     doc: (_db: unknown, ...path: string[]) => path.join('/'),
     setDoc: firebase.setDoc,
     // Like the real SDK for the stats document: the stats write is held until the work ends and is applied only if the document is the one the work read
@@ -78,7 +80,8 @@ import {
     activateSession, rollSessionMonster, shareSessionRoll, addSessionMonsterCopies, addSessionMonsterBatch, renameSessionMonster,
     updateSessionMonsterInitiative, updateSessionMonsterStats, tickCooldownsOnTurn, updateSessionMonsterConditions, updateSessionPlayerConditions,
     setSessionMonsterHealthVisibility, setSessionCombatantHealthHidden, seedStatblockHealthBands, addSessionMonster, removeSessionMonster,
-    changeSession, watchSession, clearSessionInitiative, withoutTurnEndMarks, flushSessionRolls, monsterStatsLocalOnly,
+    changeSession, watchSession, clearSessionInitiative, setSessionMinionsHidden,withoutTurnEndMarks, flushSessionRolls, monsterStatsLocalOnly,
+    sendTacticSignal,
 } from './gmSession';
 import { applyPlayerConditionOp } from './gmCombatantConditions';
 import { prepareMonsterRoll } from './gmSessionMonsterRolls';
@@ -350,6 +353,25 @@ describe('GM monster dice and session publishing', () => {
             firebase.state = { gmUid: '', gmless: true, monsters: [], playerConditions: { u1: [{ id: 'frightened', value: 2, droppedAt: '1:u1' }] } } as unknown as Session;
             await clearSessionInitiative('1234ABCD');
             expect('playerConditions' in written[1]).toBe(false);
+        });
+        it('«Svuota iniziativa» rimostra le righe nascoste (i mostri che le doppiavano spariscono); in gmless il campo non si scrive', async () => {
+            firebase.state = { gmUid: 'gm', monsters: [], hiddenMinions: ['u1:summon:a'] } as unknown as Session;
+            const written = recordBatchUpdates();
+            await clearSessionInitiative('1234ABCD');
+            expect(written[0].hiddenMinions).toEqual([]);
+            // le regole delle sessioni senza GM non ammettono il campo: scriverlo farebbe rifiutare tutto lo svuotamento
+            firebase.state = { gmUid: '', gmless: true, monsters: [], hiddenMinions: ['u1:summon:a'] } as unknown as Session;
+            await clearSessionInitiative('1234ABCD');
+            expect('hiddenMinions' in written[1]).toBe(false);
+        });
+        it('«Nascondi» e «Mostra nascosti»: aggiunge e toglie le chiavi in un colpo solo, con updatedAt (le regole lo pretendono)', async () => {
+            firebase.updateDoc.mockClear();
+            await setSessionMinionsHidden('1234ABCD', ['u1:summon:a'], true);
+            await setSessionMinionsHidden('1234ABCD', ['u1:summon:a', 'u1:companion:b'], false);
+            expect(firebase.updateDoc.mock.calls.map(call => call[1])).toEqual([
+                { hiddenMinions: { union: ['u1:summon:a'] }, updatedAt: 'server-time' },
+                { hiddenMinions: { remove: ['u1:summon:a', 'u1:companion:b'] }, updatedAt: 'server-time' },
+            ]);
         });
         it('B475: withoutTurnEndMarks — null senza marcatori, altrimenti la mappa ripulita', () => {
             expect(withoutTurnEndMarks(undefined)).toBeNull();
@@ -969,6 +991,32 @@ describe('GM monster dice and session publishing', () => {
         expect(firebase.setDoc).toHaveBeenCalledTimes(1);
         expect(firebase.setDoc).toHaveBeenCalledWith('gmSessions/1234ABCD/rolls/pers-1', expect.objectContaining({ visibility: 'public', total: 23 }));
         expect(firebase.setDoc).not.toHaveBeenCalledWith(expect.stringContaining('/gmRolls/'), expect.anything());
+    });
+    it('a tactic signal is written on the player\'s own member document, with a new number at every send; the GM writes nothing', () => {
+        firebase.updateDoc.mockResolvedValue(undefined);
+        sendTacticSignal('tattica');
+        expect(firebase.updateDoc).not.toHaveBeenCalled();
+        activateSession({ code: '1234ABCD', uid: 'gm', gm: false });
+        sendTacticSignal('tattica');
+        sendTacticSignal('tattica');
+        const [first, second] = firebase.updateDoc.mock.calls as [string, { tacticSignal: { tactic: string; n: string } }][];
+        expect(first[0]).toBe('gmSessions/1234ABCD/members/gm');
+        expect(first[1]).toMatchObject({ tacticSignal: { tactic: 'tattica' }, updatedAt: 'server-time' });
+        expect(second[1].tacticSignal.n).not.toBe(first[1].tacticSignal.n);
+        // Il turno in cui parte, letto da quello che la scheda sta seguendo (useTurnEffects); solo per la stessa sessione
+        expect(first[1].tacticSignal).not.toHaveProperty('turn');
+        for (const code of ['1234ABCD', 'ALTRA']) {
+            setSessionTurn({ code, uid: 'gm', characterId: 'c', round: 3, currentTurn: 'gm', running: true });
+            sendTacticSignal('tattica');
+        }
+        // Nessun turno in corso, o ascolto caduto (useTurnEffects pubblica 1, '', false): il turno non si sa e non si manda
+        setSessionTurn({ code: '1234ABCD', uid: 'gm', characterId: 'c', round: 1, currentTurn: '', running: false });
+        sendTacticSignal('tattica');
+        setSessionTurn(null);
+        const [, , third, fourth, fifth] = firebase.updateDoc.mock.calls as [string, { tacticSignal: { turn?: string } }][];
+        expect(third[1].tacticSignal.turn).toBe('3|gm');
+        expect(fourth[1].tacticSignal).not.toHaveProperty('turn');
+        expect(fifth[1].tacticSignal).not.toHaveProperty('turn');
     });
     it('B6: the GM keeps the secret roll: the same GM-only roll goes to gmRolls', async () => {
         shareSessionRoll({ ...die, id: 'pers-2', visibility: 'gm' } as DiceRoll);

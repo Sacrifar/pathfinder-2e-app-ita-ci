@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { getTactics } from '../../data/tactics';
 import { loadContentTranslations } from '../../data/i18n';
+import { getClassIdByName } from '../../data/classMetadata';
 import { createEmptyCharacter, type Character } from '../../types/character';
 import { TacticsPanel } from './TacticsPanel';
 
@@ -22,7 +23,7 @@ afterEach(() => { act(() => root.unmount()); container.remove(); localStorage.cl
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const tactic = () => getTactics().find(x => x.name === 'Coordinating Maneuvers')!;
-const commander = (): Character => ({ ...createEmptyCharacter(), level: 1, tactics: { known: [tactic().id], prepared: [tactic().id] } } as unknown as Character);
+const commander = (): Character => ({ ...createEmptyCharacter(), level: 1, classId: getClassIdByName('Commander'), tactics: { known: [tactic().id], prepared: [tactic().id] } } as unknown as Character);
 
 const mount = async (language: 'en' | 'it') => {
     localStorage.setItem('pf2e-language', language);

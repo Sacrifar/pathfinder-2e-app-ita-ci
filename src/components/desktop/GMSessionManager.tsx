@@ -48,6 +48,8 @@ import {
 } from '../../services/gmSession';
 import type { Session, Member, SessionRoll } from '../../services/gmSession';
 import { shownEntryName, writtenMonsterName } from '../../utils/sessionNames';
+import { sessionMinionsByUid } from '../../utils/sessionMinionsRead';
+import { gmMinionHiding } from '../../utils/gmMinionHiding';
 import { defaultGroupSkill, groupInitiativeModifier, groupInitiativeSkillOptions, monsterCheckFormula, normalizeGroupSkill } from '../../services/gmSessionMonsterRolls';
 import { dcNoteText } from '../../utils/defenseDCNoteText';
 import { isStealthInitiative, memberPerceptionDc, perceptionDc, stealthOutcomes, type StealthCombatant } from '../../services/gmStealthDetection';
@@ -770,6 +772,8 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                             onStats={(id, op) => updateSessionMonsterStats(active.code, id, op, statblockStats(monsters.find(m => m.id === (session.monsters || []).find(x => x.id === id)?.monsterId)))}
                             onConditions={(id, op) => run(updateSessionMonsterConditions(active.code, id, op))}
                             playerConditions={readPlayerConditions(session, members.map(m => m.uid))}
+                            minions={sessionMinionsByUid(members)}
+                            minionHiding={gmMinionHiding(true, active.code, session, run)}
                             onPlayerConditions={session.gmless ? undefined : (uid, op) => run(updateSessionPlayerConditions(active.code, uid, op))}
                             onHealthHidden={(id, hidden) => run(setSessionCombatantHealthHidden(active.code, id, hidden))}
                             onNpc={(id, isNpc) => run(setSessionCombatantNpc(active.code, id, isNpc))}

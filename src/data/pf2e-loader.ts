@@ -362,6 +362,8 @@ export interface LoadedWeapon extends LocalizedContentFields {
     ruleExtraDamage?: Array<{ amount: string; damageType: string }>;
     /** Extra WEAPON damage dice the loaded ammunition gives this Strike (Magnetic Shot: 2 / 3 / 4): more dice of the weapon's own die, on top of the striking rune's. Set only on the Strike's copy (loadedAmmo.ts), read by getWeaponDamageParts */
     ammoExtraDice?: number;
+    /** The Strike comes with weapon specialization, greater when the character already has it (major Bestial Mutagen's claw and jaws); read by getWeaponDamageParts */
+    grantsWeaponSpecialization?: boolean;
     /** Attack / damage bonuses and penalties of the active effects on THIS weapon (weaponChoiceEffects.ts): they stack with the sheet's buffs by type. Set only on the Strike's copy (getEquippedStrikeItems) */
     effectBuffs?: Buff[];
     /** An active effect on THIS weapon grants its critical specialization (Celestial Armaments). Set only on the Strike's copy, like `effectBuffs` */
@@ -2856,7 +2858,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
             name: 'Flier',
             nameIt: 'Volatore',
             description: 'Your familiar gains a fly Speed of 20 feet.',
-            descriptionIt: 'Il tuo famiglio guadagna una velocità di volo di 6 m.',
+            descriptionIt: 'Il tuo famiglio guadagna una Velocità di volo di 6 m.',
             type: 'passive',
             source: 'Player Core',
         },
@@ -2892,7 +2894,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
             name: 'Mobility',
             nameIt: 'Mobilità',
             description: 'Your familiar gains a +10-foot status bonus to all its Speeds.',
-            descriptionIt: 'Il tuo famiglio guadagna un bonus di stato di +3 m a tutte le sue velocità.',
+            descriptionIt: 'Il tuo famiglio guadagna un bonus di stato di +3 m a tutte le sue Velocità.',
             type: 'passive',
             source: 'Player Core',
         },
@@ -2910,7 +2912,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
             name: 'Swimmer',
             nameIt: 'Nuotatore',
             description: 'Your familiar gains a swim Speed of 20 feet.',
-            descriptionIt: 'Il tuo famiglio guadagna una velocità di nuoto di 6 m.',
+            descriptionIt: 'Il tuo famiglio guadagna una Velocità di nuoto di 6 m.',
             type: 'passive',
             source: 'Player Core',
         },

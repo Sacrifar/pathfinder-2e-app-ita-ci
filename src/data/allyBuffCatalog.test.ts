@@ -13,8 +13,8 @@ describe('catalogo dei buff agli alleati', () => {
     // le traduzioni italiane di massa si caricano a richiesta: effectNameIt le legge
     beforeAll(async () => { await loadContentTranslations(); });
 
-    it('ha 69 voci (2 di Giuramento del Difensore e Aura di Fede del C2, 1 di Demon\'s Knot del C2,6 del lotto L1, 6 del L7a, 8 del L7b, 3 del L7c, 10 degli impulsi del Lotto 3, 4 di Condividi Cacciatore, 3 aure del lotto C1, 10 del C1b, 3 stendardi del C1c, 2 aure del C1d, 2 stendardi del Comandante, 6 di danno sul critico, 3 del Riposo, 7 bonus di scudo) con chiavi uniche e prefisso uguale alla categoria', () => {
-        expect(ALLY_BUFF_CATALOG).toHaveLength(76);
+    it('ha 82 voci (6 tattiche del Comandante,2 di Giuramento del Difensore e Aura di Fede del C2, 1 di Demon\'s Knot del C2,6 del lotto L1, 6 del L7a, 8 del L7b, 3 del L7c, 10 degli impulsi del Lotto 3, 4 di Condividi Cacciatore, 3 aure del lotto C1, 10 del C1b, 3 stendardi del C1c, 2 aure del C1d, 2 stendardi del Comandante, 6 di danno sul critico, 3 del Riposo, 7 bonus di scudo) con chiavi uniche e prefisso uguale alla categoria', () => {
+        expect(ALLY_BUFF_CATALOG).toHaveLength(82);
         const keys = ALLY_BUFF_CATALOG.map(e => e.key);
         expect(new Set(keys).size).toBe(keys.length);
         for (const e of ALLY_BUFF_CATALOG) expect(e.key.startsWith(`${e.category}:`)).toBe(true);

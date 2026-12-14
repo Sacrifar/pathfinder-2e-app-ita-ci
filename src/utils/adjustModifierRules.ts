@@ -22,6 +22,7 @@ import { buildSheetFacts, evaluateSheetPredicate, getActiveRules, getAppliedClas
 import { adjustmentNumber, listFeatAdjustments, ruleSelectors } from './featAdjustModifiers';
 import { mapFlatModifierSelector } from './recalcModifiers';
 import { classifyAtom } from './situationalToggles';
+import { hpThresholdAtom } from './rollAtomTree';
 import { evaluateRuleNumber } from './ruleValues';
 import { featRulePickState } from './featDailyPicks';
 import { foundrySlug } from './foundrySlug';
@@ -224,7 +225,9 @@ function rollAtomsOf(predicate: unknown, out: string[] = []): string[] {
     } else if (Array.isArray(predicate)) predicate.forEach(p => rollAtomsOf(p, out));
     else if (predicate && typeof predicate === 'object') {
         for (const [key, value] of Object.entries(predicate)) {
-            if (key === 'not' && typeof value === 'string') out.push(...rollAtomsOf(value).map(a => `not:${a}`));
+            const hp = hpThresholdAtom(key, value);
+            if (hp) rollAtomsOf(hp, out);
+            else if (key === 'not' && typeof value === 'string') out.push(...rollAtomsOf(value).map(a => `not:${a}`));
             else rollAtomsOf(value, out);
         }
     }

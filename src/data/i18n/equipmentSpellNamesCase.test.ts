@@ -36,7 +36,9 @@ const COMMON_NOUNS: Record<string, number> = {
     'invisibilità': 2, levitazione: 1, luce: 55, messaggio: 9, 'muro di pietra': 3, 'muro di spine': 1, nebbia: 9,
     'oscurità': 9, 'palla di fuoco': 15, 'parlare con le piante': 1, paura: 1, ragnatela: 8, resurrezione: 3, rimpicciolire: 2,
     riparazione: 1, 'scambio mentale': 1, scrutamento: 17, scudo: 4, 'servitore fantasmatico': 1, sonno: 1, strazio: 3, suggestione: 2,
-    teletrasporto: 12, turbine: 1, 'untuosità': 1, "vedere l'invisibile": 1, volo: 1,
+    teletrasporto: 12, turbine: 1, 'untuosità': 1, "vedere l'invisibile": 1,
+    // «la Velocità di volo» e «terminare il volo»: la capacità di volare, non l'incantesimo Volo
+    volo: 2,
 };
 
 describe('nomi di incantesimo nelle descrizioni degli oggetti', () => {

@@ -48,6 +48,23 @@ afterEach(() => {
     container.remove();
 });
 
+describe('TacticBrowser: tetto di 2 esperte della Dedizione', () => {
+    it('con due esperte nel folio, la terza ha «Seleziona» spento e la nota che dice perché', async () => {
+        lang.value = 'en';
+        const experts = getTactics().filter(t => t.tacticTier === 'expert');
+        await act(async () => {
+            root.render(<TacticBrowser onClose={() => undefined} onSelect={() => undefined} characterLevel={8} allowedTiers={['basic', 'expert']}
+                maxExpert={2} maxSelections={6} knownTactics={[experts[0].id, experts[1].id]} />);
+        });
+        const pick = async (name: string) => click(Array.from(container.querySelectorAll('.browser-item')).find(i => i.textContent?.includes(name))!);
+        await pick(experts[2].name);
+        expect((container.querySelector('.modal-footer .modal-btn-primary') as HTMLButtonElement).disabled).toBe(true);
+        expect(container.textContent).toContain(en['commander.expertCap']);
+        await pick(getTactics().find(t => t.tacticTier === 'basic')!.name);
+        expect(container.textContent).not.toContain(en['commander.expertCap']);
+    });
+});
+
 describe('TacticBrowser: lingua di nomi e descrizioni', () => {
     const known = () => ['Coordinating Maneuvers', 'Defensive Retreat'].map(n => getTactics().find(t => t.name === n)!);
 

@@ -2,9 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import { SessionPanel } from './SessionPanel';
+import { ClearInitiativeControl } from './ClearInitiativeControl';
 import {
     addSessionMonster,
     changeSession,
+    clearSessionInitiative,
     removeSessionMonster,
     setSessionCombatantNpc,
     updateSessionMonsterConditions,
@@ -14,6 +16,7 @@ import {
     type Session,
     type SessionRoll
 } from '../../services/gmSession';
+import type { PublishedMinion } from '../../utils/sessionMinionsRead';
 
 interface SharedInitiativeTableProps {
     code: string;
@@ -24,10 +27,12 @@ interface SharedInitiativeTableProps {
     onMove: (id: string, delta: -1 | 1) => void;
     onResetOrder: () => void;
     run: (work: Promise<unknown>) => void;
+    /** Come `SessionPanel.minions` */
+    minions?: ReadonlyMap<string, PublishedMinion[]>;
 }
 
 /** Initiative table for everyone in a gmless session: members add monsters by hand, set initiative, advance turns and remove the dead. In a session with a GM it is read-only. */
-export function SharedInitiativeTable({ code, session, entries, rolls, manualOrder, onMove, onResetOrder, run }: SharedInitiativeTableProps) {
+export function SharedInitiativeTable({ code, session, entries, rolls, manualOrder, onMove, onResetOrder, run, minions }: SharedInitiativeTableProps) {
     const { t } = useLanguage();
     const [quickName, setQuickName] = useState('');
     const [quickInit, setQuickInit] = useState<number | ''>('');
@@ -71,6 +76,7 @@ export function SharedInitiativeTable({ code, session, entries, rolls, manualOrd
                 key={code}
                 initiativeClearedAt={session.initiativeClearedAt}
                 entries={entries}
+                minions={minions}
                 currentTurn={session.currentTurn}
                 round={session.round || 1}
                 gm={manage}
@@ -87,6 +93,9 @@ export function SharedInitiativeTable({ code, session, entries, rolls, manualOrd
                 onNpc={manage ? (id, isNpc) => run(setSessionCombatantNpc(code, id, isNpc)) : undefined}
                 onUpdateCombatantInitiative={manage ? updateInitiative : undefined}
             />
+            {manage && (entries.length > 0 || (session.round || 1) > 1) && (
+                <ClearInitiativeControl onClear={() => run(clearSessionInitiative(code))} />
+            )}
         </>
     );
 }

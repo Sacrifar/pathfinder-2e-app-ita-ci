@@ -121,12 +121,16 @@ export function pickBox(character: Character, boxId: string, value: string, base
     return box ? box.select(character, value) : character;
 }
 
-/** Takes the first option of every empty box, also the ones that appear after a pick (`keepEmpty`: boxes left without a pick) */
+/**
+ * Takes the first option in DATA order of every empty box, also the ones that appear after a pick (`keepEmpty`: boxes left without a pick):
+ * the menu on screen is sorted by the shown name, and its first entry would be another pick.
+ */
 export function pickFirsts(character: Character, baseIds: ReadonlySet<string>, keepEmpty: ReadonlySet<string> = new Set()): Character {
     let current = character;
     const tried = new Set<string>(keepEmpty);
     for (let round = 0; round < 8; round++) {
-        const box = sourceBoxes(current, baseIds).find(b => !b.value && !b.optional && b.options.length > 0 && !tried.has(b.id));
+        const box = getFeaturePlanChoices(current, { ...planLabels('it'), dataOrder: true })
+            .find(b => !baseIds.has(b.id) && !b.value && !b.optional && b.options.length > 0 && !tried.has(b.id));
         if (!box) break;
         tried.add(box.id);
         current = box.select(current, box.options[0].value);

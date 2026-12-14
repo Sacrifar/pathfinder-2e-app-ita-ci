@@ -14,6 +14,7 @@ import { DetailModal } from './DetailModal';
 import { Character } from '../../types/character';
 import { ClassCompanionPanel } from './ClassCompanionPanel';
 import { getFavoredTerrain } from '../../utils/rangerSimpleFeats';
+import { getInventoryEntryOptions } from '../../utils/inventoryData';
 import {
     ALTERNATE_EDGES,
     getAnimalStrengthRuneSources,
@@ -442,8 +443,8 @@ export const RangerModal: React.FC<RangerModalProps> = ({
                                             onChange={e => onCharacterUpdate(setAnimalStrengthWeapon(character, e.target.value || undefined))}
                                         >
                                             <option value="">{t('ranger.animalFeature.noRunes')}</option>
-                                            {getAnimalStrengthRuneSources(character).map(src => (
-                                                <option key={src.key} value={src.key}>{src.name}</option>
+                                            {getInventoryEntryOptions(getAnimalStrengthRuneSources(character).map(src => src.item), language).map(o => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
                                             ))}
                                         </select>
                                     </label>

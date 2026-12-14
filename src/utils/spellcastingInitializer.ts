@@ -29,6 +29,7 @@ import {
 } from '../data/devotionSpellSources';
 import { getDedicationSpellcasting } from './dedicationSpellcasting';
 import { resetPreparedSlots } from './preparedSlots';
+import { getClassExemplarTradition } from './bloodlineSkills';
 import { getSecondaryCasterClassId, restoreSecondarySpellSlots } from './secondaryClassView';
 
 type SpellcastingBlock = NonNullable<Character['spellcasting']>;
@@ -235,7 +236,7 @@ export function initializeSpellcastingForClass(character: Character): Character 
     // For Sorcerers, check if a bloodline is selected and use its tradition
     if (className === 'Sorcerer' && character.classSpecializationId) {
         const bloodlineId = character.classSpecializationId;
-        const bloodlineTradition = getSorcererTraditionForBloodline(bloodlineId, character.sorcererExemplar);
+        const bloodlineTradition = getSorcererTraditionForBloodline(bloodlineId, getClassExemplarTradition(character));
         if (bloodlineTradition) {
             tradition = bloodlineTradition;
         }
@@ -310,7 +311,7 @@ export function updateSpellSlotsForLevel(character: Character): Character {
 
     if (className === 'Sorcerer' && character.classSpecializationId) {
         const bloodlineId = character.classSpecializationId;
-        const bloodlineTradition = getSorcererTraditionForBloodline(bloodlineId, character.sorcererExemplar);
+        const bloodlineTradition = getSorcererTraditionForBloodline(bloodlineId, getClassExemplarTradition(character));
         if (bloodlineTradition) {
             tradition = bloodlineTradition;
         }

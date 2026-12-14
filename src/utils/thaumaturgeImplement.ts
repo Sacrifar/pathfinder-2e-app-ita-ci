@@ -584,6 +584,14 @@ export function getThaumaturgicSkillIncreases(character: Character): Array<{ ski
     return out;
 }
 
+/** The implements without the extra increases of `level` or above: what the sheet had before the increases of that level */
+export function getThaumaturgicPicksBefore(character: Character, level: number): Character['thaumaturgeImplements'] {
+    const implement = character.thaumaturgeImplements;
+    if (!implement?.extraSkillIncreases) return implement;
+    const levels = getThaumaturgicIncreaseLevels();
+    return { ...implement, extraSkillIncreases: implement.extraSkillIncreases.map((s, i) => (levels[i] !== undefined && levels[i] < level ? s : '')) };
+}
+
 /** Choose the extra skill increase of a slot (0 = Thaumaturgic Expertise, 1 = Thaumaturgic Mastery); empty clears it. */
 export function setThaumaturgicSkillIncrease(character: Character, slot: 0 | 1, skill: string | undefined): Character {
     const chosen = [...(character.thaumaturgeImplements?.extraSkillIncreases || ['', ''])];

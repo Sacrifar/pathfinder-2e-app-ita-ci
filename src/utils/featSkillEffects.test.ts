@@ -41,14 +41,13 @@ describe('skill ranks from feat rules', () => {
         expect(rankOf(recalculateCharacter(make(7, feats)), 'Performance')).toBe('master');
     });
 
-    it('"trained, or expert if already trained" uses the chosen rank (Linguist: Society)', () => {
-        const feats = [{ featId: featId('Linguist Dedication'), level: 2, source: 'class', choices: ['2'] } as never];
-        const ch = make(2, feats, 'Wizard');
-        const out = recalculateCharacter(ch);
+    it('"trained, or expert if already trained" is automatic (Linguist: Society), whatever a saved sheet picked', () => {
+        const linguist = (choices: string[], extra: Partial<Character> = {}) => recalculateCharacter({
+            ...make(2, [{ featId: featId('Linguist Dedication'), level: 2, source: 'class', choices } as never], 'Fighter'), ...extra,
+        });
 
-        expect(['expert']).toContain(rankOf(out, 'Society'));
-        const trainedChoice = recalculateCharacter(make(2, [{ featId: featId('Linguist Dedication'), level: 2, source: 'class', choices: ['1'] } as never], 'Fighter'));
-        expect(rankOf(trainedChoice, 'Society')).toBe('trained');
+        expect(rankOf(linguist(['2']), 'Society')).toBe('trained');
+        expect(rankOf(linguist([], { manualSkillTraining: ['Society'] }), 'Society')).toBe('expert');
     });
 });
 

@@ -16,6 +16,7 @@ import { normalizeBloodlineId } from '../../data/spellSlotProgression';
 import { getBloodMagic, getBloodlineTradition, getBloodlineSkillIds } from '../../utils/sorcererBloodlineInfo';
 import { getSorcererGiftSpells, getSorcererBloodlineFocusSpells } from '../../utils/sorcererBloodlineSpells';
 import { hasArcaneSchoolSpell } from '../../utils/sorcererSimpleFeats';
+import { getClassExemplar, getClassExemplarTradition } from '../../utils/bloodlineSkills';
 import { getKnownBloodMagicEffects, getChosenBloodMagicEffect, setBloodMagicChoice, canUseSecondBloodMagic, hasBloodAscendancy, getSecondBloodMagicEffect, setSecondBloodMagicChoice } from '../../utils/sorcererBloodMagicEffects';
 import { Icon } from '../common/Icon';
 
@@ -58,9 +59,9 @@ export const SorcererModal: React.FC<SorcererModalProps> = ({
     }, [character]);
 
     const TRADITION_IT: Record<string, string> = { arcane: 'Arcana', divine: 'Divina', occult: 'Occulta', primal: 'Primordiale' };
-    const tradition = bloodline ? getBloodlineTradition(bloodline, character.sorcererExemplar) : undefined;
+    const tradition = bloodline ? getBloodlineTradition(bloodline, getClassExemplarTradition(character)) : undefined;
     const bloodlineSkillLabels = bloodline
-        ? getBloodlineSkillIds(bloodline, character.sorcererExemplar).map(id => {
+        ? getBloodlineSkillIds(bloodline, getClassExemplar(character)).map(id => {
             const sk = skillData.find(x => x.id === id);
             return sk ? (language === 'it' ? sk.nameIt : sk.name) : id;
         })

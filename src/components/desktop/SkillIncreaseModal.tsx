@@ -9,6 +9,7 @@ import '../../styles/desktop.css';
 import '../../styles/skill-increase.css';
 
 import { getLoreNameIt } from '../../data/translations';
+import { savedSkillName } from '../../utils/ancestryBackgroundEffects';
 
 interface SkillIncreaseModalProps {
     character: Character;
@@ -53,7 +54,11 @@ export const SkillIncreaseModal: React.FC<SkillIncreaseModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
     // Pre-select the skill already picked for this slot (re-opening an earlier increase)
-    const [selectedSkill, setSelectedSkill] = useState<string | null>((extraIndex !== undefined ? character.extraSkillIncreaseChoices?.[level]?.[extraIndex] : character.skillIncreases?.[level]) || null);
+    const [selectedSkill, setSelectedSkill] = useState<string | null>(() => {
+        const saved = (extraIndex !== undefined ? character.extraSkillIncreaseChoices?.[level]?.[extraIndex] : character.skillIncreases?.[level]) || null;
+        // A Lore saved with its Italian name («Spionaggio Lore») is the row of its English name
+        return saved && savedSkillName(saved);
+    });
 
     // Ranks as of just before THIS slot's increase (not the character's final state)
     const ranksBefore = useMemo(

@@ -8,6 +8,7 @@ import { buildQaFixture, qaFeatIs } from './qaFixtureBuilder';
 import { getAC } from '../sheetStats';
 import { wearsInnovationArmor } from '../classFeatureChoices';
 import { hasActiveHeavyConstruction } from '../inventorArmor';
+import { getUnfitModification } from '../inventorModificationSlots';
 import { getBodyIkons, getUsableIkonIds, getWeaponIkons, getWornIkons } from '../exemplarIkons';
 import { getBattleFormFamilyOptions, hasBattleFormTab } from '../battleFormTab';
 import { hasUntamedForm, getAvailableWildShapeForms } from '../druidWildShape';
@@ -129,9 +130,10 @@ export const QA_SPECS_C: QaSpec[] = [
         },
     },
     {
-        // 17-07: Heavy Construction (modifica d'armatura «breakthrough», solo Power Suit) presa a L10 su una scheda L8: inattiva a L8, attiva a L10
+        // 17-07: Heavy Construction (modifica d'armatura «breakthrough») salvata nello slot di Manifold Modifications, che dà solo una
+        // modifica INIZIALE: non valida, resta salvata e non ha effetto né a L8 né a L10
         file: 'Q17d-inventore-heavy-construction-L8', no: 152, name: 'Inventore Heavy QA L8', cls: 'Inventor', level: 8, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'], specialization: 'Armor Innovation',
-        note: '17-07: Inventore L8 con Innovazione Armatura (Power Suit) e Manifold Modifications + Heavy Construction presi a L10 (inattivi a L8: niente Heavy Construction; a L10 sì)',
+        note: '17-07: Inventore L8 con Innovazione Armatura (Power Suit), Manifold Modifications a L10 e Heavy Construction nel suo slot (modifica non valida lì: nessun effetto; a L10 la finestra lo scrive)',
         feats: [{ feat: 'Manifold Modifications', level: 10 }],
         items: [{ name: 'Power Suit', kind: 'armor', equip: true }],
         // la modifica «di livello 8» sta nello slot di Manifold Modifications: `getActiveWeaponModifications` la conta solo se la voce del talento e' effettiva (inventorWeapon.ts)
@@ -140,8 +142,9 @@ export const QA_SPECS_C: QaSpec[] = [
         check: c => {
             expect(wearsInnovationArmor(c)).toEqual({ worn: true, suit: 'power-suit' });
             expect(hasActiveHeavyConstruction(c), 'a L8 (talento preso a L10, inattivo) Heavy Construction non e\' attiva').toBe(false);
-            expect(hasActiveHeavyConstruction({ ...c, level: 10 }), 'a L10 il talento e\' effettivo: Heavy Construction e\' attiva').toBe(true);
-            expect(hasActiveHeavyConstruction({ ...c, level: 10, feats: c.feats.filter(f => !qaFeatIs(f, 'Manifold Modifications')) }), 'senza la voce del talento (L10) non e\' attiva').toBe(false);
+            expect(hasActiveHeavyConstruction({ ...c, level: 10 }), 'a L10 lo slot e\' aperto, ma vuole una modifica iniziale').toBe(false);
+            expect(getUnfitModification({ ...c, level: 10 }, 8), 'a L10 e\' segnata non valida').toBe('Heavy Construction');
+            expect(c.inventorModifications, 'resta salvata').toEqual([{ name: 'Heavy Construction', level: 8 }]);
         },
     },
     {

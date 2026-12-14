@@ -6,15 +6,17 @@
  * initiative rolls if you roll Acrobatics, Intimidation, or Performance for initiative» (su un palco, in un'arena o al centro di una folla).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { createEmptyCharacter, type Character, type CharacterFeat } from '../types';
+import { createEmptyCharacter, type Character, type CharacterFeat, type EquippedItem } from '../types';
 import { ancestries } from '../data';
-import { getBackgrounds, getFeats, getHeritages } from '../data/pf2e-loader';
+import { getBackgrounds, getFeats, getGear, getHeritages } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
+import { getEffectByName } from '../data/effectLibrary';
+import { createActiveEffect } from './effectInstances';
 import { en } from '../i18n/en';
 import { it as itDict } from '../i18n/it';
 import { recalculateCharacter } from './characterRecalculator';
-import { listOptionalRollModifiers } from './situationalEffects';
-import { applyArmedModifiers, clearArmedModifiers, setArmedModifier } from './optionalRollStore';
+import { listOptionalRollModifiers, modifierAppliesToRoll } from './situationalEffects';
+import { applyArmedModifiers, clearArmedModifiers, getArmedModifiers, setArmedModifier } from './optionalRollStore';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { calculateSkills, getPerceptionMod } from './sheetStats';
 import { getInitiativeCheck, getInitiativeReadiness, getInitiativeSkills } from './initiativeSkill';
@@ -72,6 +74,31 @@ describe('bonus sempre validi con la loro statistica: automatici', () => {
         expect(bonus(build(kholo('Great Kholo')), 'deception')).toBe(0);
     });
 
+    // «+1 circumstance bonus to Deception checks to Lie when specifically claiming innocence»: un tiro d'iniziativa non è un Mentire, e lì c'è già il +1 automatico
+    it('Ant Kholo: la spunta sul Mentire resta sul tiro di Inganno e non compare sul tiro d\'iniziativa con Inganno', () => {
+        const ant = build(kholo('Ant Kholo'));
+        const lie = listOptionalRollModifiers(ant).filter(m => m.name === 'Ant Kholo' && m.conditions.includes('action:lie'));
+        expect(lie).toHaveLength(1);
+        expect(modifierAppliesToRoll(lie[0], ['skill-deception'])).toBe(true);
+        expect(modifierAppliesToRoll(lie[0], check(ant, 'deception').selectors)).toBe(false);
+        // Spuntata: il tiro d'iniziativa non la nomina e non la consuma
+        const roll = check(ant, 'deception');
+        clearArmedModifiers();
+        setArmedModifier(lie[0], true);
+        expect(applyArmedModifiers(roll.selectors, roll.modifier, roll.existingBonuses)).toMatchObject({ modifier: roll.modifier, labelSuffix: '' });
+        expect(getArmedModifiers().map(m => m.id)).toEqual([lie[0].id]);
+        clearArmedModifiers();
+    });
+
+    it('Kanchil: +1 solo con Inganno, senza spunte; la spunta sul Mentire per scampare a un pericolo resta sulla prova', () => {
+        const kanchil = build({ ancestryId: ancestries.find(a => a.name === 'Sprite')!.id, heritageId: getHeritages().find(h => h.name === 'Kanchil')!.id });
+        expect([bonus(kanchil, 'deception'), bonus(kanchil, 'perception'), bonus(kanchil, 'stealth'), ticks(kanchil, 'Kanchil')]).toEqual([1, 0, 0, []]);
+        const lie = listOptionalRollModifiers(kanchil).filter(m => m.name === 'Kanchil');
+        expect(lie.map(m => [m.bonus, m.selectors, m.conditions])).toEqual([[1, ['skill-deception'], ['action:lie', 'action:sense-motive', 'to-avoid-danger']]]);
+        expect(modifierAppliesToRoll(lie[0], ['skill-deception'])).toBe(true);
+        expect(modifierAppliesToRoll(lie[0], check(kanchil, 'deception').selectors)).toBe(false);
+    });
+
     it('Escaped from Time: +2 solo con Occultismo, senza spunte', () => {
         const c = build(fromTime());
         expect([bonus(c, 'occultism'), bonus(c, 'perception'), bonus(c, 'stealth'), ticks(c, 'Escaped from Time')]).toEqual([2, 0, 0, []]);
@@ -118,6 +145,51 @@ describe('bonus sempre validi con la loro statistica: automatici', () => {
         const c = recalculateCharacter(recalculateCharacter(build({ feats: [entry(feat('Proximity Alert').id, 1)] })));
         expect(bonus(c, 'perception')).toBe(2);
         expect(bonus(recalculateCharacter({ ...c, feats: [] }), 'perception')).toBe(0);
+    });
+});
+
+// Tirare l'iniziativa non è un'azione (Mentire, Fintare, Cercare...): la spunta di un bonus legato a un'azione non la tocca, salvo che il testo nomini l'iniziativa
+describe('spunte legate a un\'azione', () => {
+    const held = (name: string): EquippedItem => {
+        const item = getGear().find(g => g.name === name)!;
+        return { id: item.id, instanceId: `i-${item.id}`, name: item.name, bulk: 0, quantity: 1, worn: true, invested: true, wielded: { hands: 1 } } as unknown as EquippedItem;
+    };
+    /** Le spunte di quella fonte e se ciascuna vale per il tiro d'iniziativa / per la prova di quella statistica */
+    const reach = (c: Character, name: string, stat: string) => listOptionalRollModifiers(c).filter(m => m.name === name)
+        .map(m => [modifierAppliesToRoll(m, check(c, stat).selectors), modifierAppliesToRoll(m, [stat === 'perception' ? 'perception' : `skill-${stat}`])]);
+
+    it.each([
+        ['Razmiri Mask', 'deception'], // «Deception checks to Lie or Feint»
+        ["Liar's Lexicon", 'deception'], // «Deception checks to Lie»
+        ['Umbral Wings', 'perception'], // «+1 item bonus to Seek creatures»
+    ])('%s: fuori dal tiro d\'iniziativa, sulla prova resta', (name, stat) => {
+        const c = build({ equipment: [held(name)], initiativeContext: 'duel' }); // il duello apre l'iniziativa con Inganno
+        const found = reach(c, name, stat);
+        expect(found.length, name).toBeGreaterThan(0);
+        for (const [initiative, checkRoll] of found) expect([initiative, checkRoll], name).toEqual([false, true]);
+    });
+
+    it('anche le spunte scritte a mano, con l\'azione detta a parole (Maestro Cacciatore di Mostri: Rievocare Conoscenze)', () => {
+        const c = build({ classId: getClassIdByName('Ranger')!, feats: [entry(feat('Master Monster Hunter').id, 10)], initiativeContext: 'gm' });
+        expect(reach(c, 'Master Monster Hunter', 'nature')).toEqual([[false, true]]);
+    });
+
+    it('Copertura: «Stealth checks to Hide, Sneak, or Avoid Notice» — Evitare di Farsi Notare è il tiro d\'iniziativa con Furtività, la spunta resta', () => {
+        const def = getEffectByName('Cover')!;
+        const c = build({ activeEffects: [createActiveEffect(def, 'inst-cover', { choices: { cover: 'cover-standard' } })] });
+        const onInitiative = listOptionalRollModifiers(c).filter(m => m.selectors.includes('initiative'));
+        expect(onInitiative).toHaveLength(1);
+        expect(modifierAppliesToRoll(onInitiative[0], check(c, 'stealth').selectors)).toBe(true);
+    });
+
+    it.each([
+        ['feat', "Medium's Awareness", 'perception'], // «to Seek and when using Perception for your initiative roll»
+        ['item', 'Whispering Veil', 'perception'], // «Perception checks for initiative and to Seek, Search, or Sense Motive»
+    ])('il testo nomina l\'iniziativa (%s %s): la spunta resta sul tiro d\'iniziativa', (kind, name, stat) => {
+        const c = build(kind === 'feat' ? { feats: [entry(feat(name).id, 6)] } : { equipment: [held(name)] });
+        const found = reach(c, name, stat);
+        expect(found.length, name).toBeGreaterThan(0);
+        for (const [initiative] of found) expect(initiative, name).toBe(true);
     });
 });
 

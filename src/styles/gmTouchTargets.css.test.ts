@@ -41,6 +41,28 @@ describe('L01: comandi delle condizioni nel tracker', () => {
     });
 });
 
+/** Le dichiarazioni che i blocchi del telefono (max-width: 767.98px) di gm-session.css danno a quel selettore */
+const sulTelefono = (selettore: string) => {
+    const senzaCommenti = sessione.replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocchi = [...senzaCommenti.matchAll(/@media \(max-width: 767\.98px\)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
+    return [...blocchi.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(m => m[1].split(',').some(s => s.trim() === selettore)).map(m => m[2]).join(' ');
+};
+
+describe('QA n264: conferma di «Svuota iniziativa» sul telefono', () => {
+    it.each([
+        // Il menu «⋯» del GM: la conferma era alta 32 px
+        '.gm-tools-panel .gm-confirm-btn',
+        // Sessione senza GM: pulsante e conferma di ClearInitiativeControl (anche sulla scheda, fuori da .gm-session)
+        '.session-clear-initiative .btn',
+        // Revisione PR #744: il cestino «Svuota iniziativa» del menu «⋯» (36 px) e la conferma «svuota tiri» di SessionPanel
+        '.gm-tools-panel .gm-clear-init-btn',
+        '.gm-session-tracker-panel .gm-confirm-btn',
+    ])('%s è alto almeno 44 px', selettore => {
+        expect(sulTelefono(selettore)).toContain('min-height: 44px');
+    });
+});
+
 describe('L01: altezza della riga dell\'archivio creature', () => {
     it('desktop: --gm-creature-row coincide con ROW_HEIGHT', () => {
         const base = /\.gm-creatures\s*\{\s*--gm-creature-row:\s*(\d+)px/.exec(css)?.[1];

@@ -47,8 +47,9 @@ describe('le spunte senza traduzione dell\'etichetta Foundry (rese dai nomi già
         });
     }
     it('oggetti con lo stesso atomo e un nome per grado: il nome dell\'oggetto senza il grado', () => {
-        expect(rollOptionToggleName('expanded-buckler', 'it')).toBe('Scudo di Virgulto');
-        expect(rollOptionToggleName('expanded-buckler', 'en')).toBe('Sapling Shield');
+        // Lo Scudo di Virgulto ha la forma «oggetto – attivazione» (revisione #754): l'oggetto resta senza il grado, e la condizione «solo se» prende l'attivazione
+        expect(rollOptionToggleName('expanded-buckler', 'it')).toBe('Scudo di Virgulto – Brocchiere Espanso');
+        expect(rollOptionToggleName('expanded-buckler', 'en')).toBe('Sapling Shield - Expanded Buckler');
         expect(rollOptionToggleName('wand-of-widening', 'it')).toBe('Bacchetta dell\'Ampliamento');
         expect(rollOptionToggleName('wand-of-widening', 'en')).toBe('Wand of Widening');
     });

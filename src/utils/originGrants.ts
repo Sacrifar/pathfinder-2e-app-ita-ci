@@ -77,6 +77,12 @@ export function getAdoptedAncestrySlugs(character: Character): string[] {
     return out;
 }
 
+/** A sprite, by ancestry or by Adopted Ancestry: whose unlisted heritage still has a spark (Sprite's Spark) */
+export function isSpriteCharacter(character: Character): boolean {
+    const ancestry = getAncestries().find(a => a.id === character.ancestryId);
+    return (!!ancestry && foundrySlug(ancestry.name) === 'sprite') || getAdoptedAncestrySlugs(character).includes('sprite');
+}
+
 /**
  * Ancestries the character counts as: the adopted one (Adopted Ancestry) and the ones a versatile heritage says it counts as (`ActiveEffectLike
  * system.details.ancestry.countsAs`: Aiuvarin counts as an elf, Dromaar as an orc). Their ancestry feats are available too (lotto F3).

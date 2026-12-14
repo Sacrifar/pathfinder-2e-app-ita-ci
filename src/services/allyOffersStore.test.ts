@@ -19,7 +19,7 @@ vi.mock('./gmSession', () => ({
 
 // Import statico dopo il vi.mock (sollevato da vitest): con isolate:false src/testSetup.ts rivaluta allyOffersStore prima di un file con
 // mock, quindi vede il finto gmSession senza vi.resetModules() (che svuoterebbe anche il dataset di gioco: B558).
-import { getAllyOffersReady, getAllyOffersSnapshot, resetAllyOffersStore, subscribeAllyOffers } from './allyOffersStore';
+import { dismissTacticSignal, getAllyOffersReady, getAllyOffersSnapshot, getTacticSignalNotices, resetAllyOffersStore, subscribeAllyOffers } from './allyOffersStore';
 
 const NOW = new Date('2026-11-15T12:00:00Z').getTime();
 const ANTHEM = { key: 'composition:courageous-anthem', kind: 'composition' };
@@ -46,6 +46,25 @@ afterEach(() => {
 });
 
 describe('allyOffersStore', () => {
+    it('un segnale di tattica nuovo avvisa anche se le offerte non cambiano; chiuso l’avviso non torna', () => {
+        gm.active = { code: 'ABC', uid: 'io', gm: false };
+        const listener = vi.fn();
+        const unsubscribe = subscribeAllyOffers(listener);
+        const com = (n: string) => member('com', { tacticSignal: { tactic: '73W3mBLXRPfeVl3G', n } });
+        gm.emit?.([com('1')]);
+        expect(getTacticSignalNotices()).toEqual([]);
+        listener.mockClear();
+        gm.emit?.([com('2')]);
+        expect(listener).toHaveBeenCalled();
+        expect(getTacticSignalNotices().map(x => x.id)).toEqual(['com:2']);
+        gm.emit?.([com('3')]);
+        expect(getTacticSignalNotices().map(x => x.id)).toEqual(['com:3']);
+        dismissTacticSignal('com:3');
+        gm.emit?.([com('3')]);
+        expect(getTacticSignalNotices()).toEqual([]);
+        unsubscribe();
+    });
+
     it('members finti → solo le 2 offerte valide del membro fresco; la propria non compare', () => {
         gm.active = { code: 'ABC', uid: 'io', gm: false };
         const unsubscribe = subscribeAllyOffers(() => {});

@@ -4,6 +4,9 @@ import type { Character } from '../types';
 import { actionNameTranslations } from '../data/translations';
 import { getCharacterActions, type ActionCost } from './characterActions';
 import { getActionTraits } from './actionAlterations';
+import { getTacticLines } from './tacticDC';
+import { en } from '../i18n/en';
+import { it } from '../i18n/it';
 
 /** One printed action box: name, cost, traits, trigger and the effect text trimmed to the box. */
 export interface PrintActionRow {
@@ -50,7 +53,10 @@ export function getPrintActions(character: Character, language: 'en' | 'it', max
         .map(a => {
             const name = language === 'it' ? (actionNameTranslations[a.name] || a.nameIt || a.name) : a.name;
             const trigger = extractActionTrigger(a.description);
-            const body = (trigger ? a.description.replace(TRIGGER_LINE, '') : a.description).replace(/\s+/g, ' ').trim();
+            const text = (trigger ? a.description.replace(TRIGGER_LINE, '') : a.description).replace(/\s+/g, ' ').trim();
+            // A Commander tactic: the DC the enemy faces and the numbers of this character come before the rules text
+            const numbers = a.traits.includes('tactic') ? getTacticLines(character, a.name, key => (language === 'it' ? it : en)[key] ?? key) : [];
+            const body = [...numbers.map(line => `${line}.`), text].join(' ');
             return {
                 id: a.id,
                 name,

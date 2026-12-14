@@ -1,4 +1,4 @@
-import { FieldPath, collection, deleteDoc, deleteField, doc, getDoc, getDocs, onSnapshot, query, orderBy, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { FieldPath, arrayRemove, arrayUnion, collection,deleteDoc, deleteField, doc, getDoc, getDocs, onSnapshot, query, orderBy, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from './firebase';
 import type { DiceRoll } from '../types/dice';
@@ -15,6 +15,7 @@ import { applyStatsOp, publishedHealthBand, reconcileStats, withHealthBands, typ
 import { applyConditionOp, applyPlayerConditionOp, samePlayerConditions, sanitizePlayerConditions, type ConditionOp, type PlayerConditions } from './gmCombatantConditions';
 import type { InitiativeEntry, SessionRoll } from './gmSessionLogic';
 import { getFailedCustomKeys, safeSetItem } from '../utils/safeStorage';
+import { getSessionTurn } from '../utils/sessionTurnStore';
 import { activeSessionSlot, lastSessionCodeSlot, sessionMemberSlot } from '../utils/sessionMemberStorage';
 import { SESSION_ROLL_NOT_SENT } from './sessionRollNotSent';
 export type { SessionRoll, InitiativeEntry } from './gmSessionLogic';
@@ -23,7 +24,9 @@ export interface Session { gmUid: string; gmless?: boolean;
     /** The GM closed the table (UX-01): players see it as closed; roster and initiative stay. Reopened when the GM joins again with the code. */
     closed?: boolean; showRolls: boolean; hiddenPlayers: string[]; currentTurn: string; round?: number; monsters: InitiativeEntry[]; showMonsterHealth?: boolean; secretRollIds?: string[]; manualPlayerInitiatives?: Record<string, number>; rollsClearedAt?: number; initiativeClearedAt?: number;
     /** F6 L17-10: informative conditions on the player rows (member uid -> list). Public, written only by the GM; absent in gmless sessions. Read it with `readPlayerConditions`. */
-    playerConditions?: PlayerConditions }
+    playerConditions?: PlayerConditions;
+    /** Servant rows the GM hid because the creature is already among the monsters (`minionKey`). Only the GM views read it; absent in gmless sessions (the rules refuse the field). */
+    hiddenMinions?: string[] }
 export interface Member extends SessionCharacterStats { uid: string; rollerName: string; characterId: string; connected: boolean; lastSeen?: number; left?: boolean }
 export interface ActiveSession { code: string; uid: string; gm: boolean }
 // B606: the active session, the last code and the local member survive a full or blocked localStorage in memory (see sessionStorageSlot):
@@ -713,18 +716,27 @@ export function withoutTurnEndMarks(stored: unknown): PlayerConditions | null {
 export function clearSessionInitiative(code: string): Promise<void> {
     return serializedTableWrite(code, async () => {
         let playerConditions: PlayerConditions | null = null;
+        let showHiddenMinions = false;
         try {
             const snap = await getDoc(sessionRef(code));
             const data = snap.exists() ? snap.data() as Session : undefined;
             // A gmless session ignores the field (nobody to manage it): nothing to strip
-            if (data && data.gmless !== true) playerConditions = withoutTurnEndMarks(data.playerConditions);
+            if (data && data.gmless !== true) {
+                playerConditions = withoutTurnEndMarks(data.playerConditions);
+                // The monsters that doubled those rows are gone with the fight: the rows come back
+                showHiddenMinions = !!data.hiddenMinions?.length;
+            }
         } catch (e) {
             console.warn('Could not read the player conditions to reset the turn markers:', e);
         }
-        await clearInitiativeFields(code, playerConditions);
+        await clearInitiativeFields(code, playerConditions, showHiddenMinions);
     });
 }
-async function clearInitiativeFields(code: string, playerConditions: PlayerConditions | null) {
+/** GM only: hides (or shows again) servant rows already played as monsters. One atomic write, the GM views of every device follow it. */
+export function setSessionMinionsHidden(code: string, keys: string[], hidden: boolean): Promise<void> {
+    return updateDoc(sessionRef(code), { hiddenMinions: hidden ? arrayUnion(...keys) : arrayRemove(...keys), updatedAt: serverTimestamp() });
+}
+async function clearInitiativeFields(code: string, playerConditions: PlayerConditions | null, showHiddenMinions: boolean) {
     await changeSession(code, {
         monsters: [],
         currentTurn: '',
@@ -732,7 +744,8 @@ async function clearInitiativeFields(code: string, playerConditions: PlayerCondi
         secretRollIds: [],
         manualPlayerInitiatives: {},
         initiativeClearedAt: Date.now(),
-        ...(playerConditions ? { playerConditions } : {})
+        ...(playerConditions ? { playerConditions } : {}),
+        ...(showHiddenMinions ? { hiddenMinions: [] } : {})
     });
     try {
         await saveManualOrder(code, []);
@@ -940,13 +953,26 @@ export function heartbeatSession() {
     void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { connected: true, updatedAt: serverTimestamp() }).catch(e => console.error('Session presence unavailable', e));
 }
 
+/**
+ * The Commander signals a tactic that gives allies a reaction (utils/tacticSignal.ts): written on the player's OWN member document, which the
+ * other members read. `n` changes at every send so the same tactic signaled twice is two notices.
+ */
+export function sendTacticSignal(tacticId: string) {
+    const s = activeSession(); if (!s || s.gm) return;
+    // Il turno che la scheda sta seguendo: chi riceve chiude l'avviso quando la sessione lo lascia
+    const now = getSessionTurn();
+    const turn = now?.code === s.code && now.running ? { turn: `${now.round}|${now.currentTurn}` } : {};
+    void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { tacticSignal: { tactic: tacticId, n: crypto.randomUUID().slice(0, 13), ...turn }, updatedAt: serverTimestamp() })
+        .catch(e => { console.error('Tactic signal failed', e); reportSessionWriteError(s.code, e); });
+}
+
 /** Publish the selected sheet's current values without replacing presence or creation time. */
 export function publishSessionCharacter(stats: SessionCharacterStats) {
     const s = activeSession(); if (!s || s.gm) return;
     const member = readSessionMember();
     if (!member || member.uid !== s.uid) return;
-    // F7 L2: `offers` sempre presente (anche `[]`), cosi' un'offerta ritirata sparisce dal documento del membro
-    const payload = { ...stats, offers: stats.offers ?? [] };
+    // F7 L2: `offers` sempre presente (anche `[]`), cosi' un'offerta ritirata sparisce dal documento del membro; lo stesso per `minions`
+    const payload = { ...stats, offers: stats.offers ?? [], minions: stats.minions ?? [] };
     // CD difensive opzionali (perceptionDC, skillDCs, dcNotes): presenti solo se una regola `*-dc` le tocca; se non servono piu' si cancellano dal documento
     // (updateDoc non toglie da solo i campi assenti). Solo quelli che questo dispositivo aveva pubblicato: `deleteField` si legge solo allora.
     const removed = (['perceptionDC', 'skillDCs', 'skillDCsNoArmor', 'dcNotes'] as const).filter(k => k in member && !(k in stats));

@@ -11,17 +11,28 @@
  *  - `already`: the character already has `atLeast` (1 trained, 2 expert) in that skill -> an extra pick
  *    (usually "a skill/Lore of your choice") is offered through the feat choices.
  *  - `pick`: the player chooses the skill (`options`, or any skill / a free-text Lore). `untrainedFirst`
- *    offers only untrained options while there are any ("trained in X or Y"), `ifAllTrained` is the extra pick
- *    when every option is already trained.
+ *    offers only the options the pick would still raise while there are any ("trained in X or Y"; "expert in two
+ *    of …"), `ifAllTrained` is the extra pick when none is left.
  *  - `whenAll` + `extra`: extra pick when every listed skill is already at `atLeast` (before the feat).
+ *  - `whenAny` + `extra`: one extra pick when at least one of them is («one or both of those Lore skills»).
+ *  - `skill: '@witchPatronSkill'`, `'@eidolonSkillN'`, `'@druidOrderSkill'`, `'@mysterySkill'`, `'@bloodlineSkillN'`: the skill of
+ *    what was picked on the dedication itself (patron, eidolon, order, mystery, bloodline).
+ *  - `skill: '@mysteryLore'`: the Lore named for the Lore mystery (`choiceMap.mysteryLore`).
  *  - `after`: ranks reached at levels (Lorekeeper Shisk: expert at 5).
  *  - `granted`: the same feat also grants the Lore as an Additional Lore bonus feat; "already trained" ignores that.
  *  - `skill: '@gunslingerWay'`: resolved by the consumer (the way chosen in Gunslinger Dedication).
  *  - `skill: '@witchPatronSkill'`: the skill of the patron's tradition picked in Witch Dedication (Arcana / Nature / Occultism / Religion).
  *  - `skill: '@eidolonSkill0'` / `'@eidolonSkill1'`: the listed skills of the eidolon picked in Summoner Dedication.
+ *  - `skill: '@deitySkill'`: the divine skill of the character's deity (Cleric / Champion Dedication); with two of them (Shelyn) the
+ *    player picks one, and the `already` pick replaces it if either is trained.
+ *  - `excludeGranted`: the "a skill of your choice" picks do not list the skills the grant itself gives.
+ *  - `skill: '@ownSkill'`: the skill picked in the feat's own choice («trained in your choice of X or Y; if already trained, expert»).
+ *    Its ActiveEffectLike rule only trains: the grant runs first and reaches expert.
+ *  - `steps: []`: the feat's rules already do everything; the entry only keeps the text analysis from adding a skill of your choice.
  */
 
-export type GrantRank = 'trained' | 'expert' | 'upgrade';
+/** 'upgrade' = trained, or expert if already trained; 'raise' = one rank up, to master at most (Officer's Mastery) */
+export type GrantRank = 'trained' | 'expert' | 'master' | 'upgrade' | 'raise';
 
 export interface ExtraPick {
     kind: 'skill' | 'lore';
@@ -33,7 +44,7 @@ export interface ExtraPick {
 export interface GrantStep {
     skill?: string;
     rank?: GrantRank;
-    already?: { atLeast: 1 | 2; pick: ExtraPick };
+    already?: { atLeast: 1 | 2 | 3; pick: ExtraPick };
     pick?: {
         kind: 'skill' | 'lore';
         options?: string[];
@@ -44,8 +55,11 @@ export interface GrantStep {
         optionRanks?: Record<string, GrantRank>;
         /** Recorded for the eidolon only (Dual Studies): offered, never applied to the character */
         eidolon?: boolean;
+        /** The choice also decides something else: the skills the pick would not raise stay on the menu */
+        offerRaised?: boolean;
     };
     whenAll?: { skills: string[]; atLeast: 1 | 2 };
+    whenAny?: { skills: string[]; atLeast: 1 | 2 };
     extra?: ExtraPick;
     after?: Array<[number, 'expert' | 'master' | 'legendary']>;
     granted?: boolean;
@@ -53,6 +67,9 @@ export interface GrantStep {
 
 export interface FeatSkillGrant {
     steps: GrantStep[];
+    excludeGranted?: boolean;
+    /** The feat's own choice and rules give a rank that depends on the one the character has (no step says so) */
+    readsRank?: boolean;
 }
 
 const FREE_SKILL: ExtraPick = { kind: 'skill', rank: 'trained' };
@@ -67,19 +84,75 @@ const loreFeat = (lore: string): GrantStep => trained(lore);
 
 const INT_WIS_SKILLS = ['Arcana', 'Crafting', 'Medicine', 'Nature', 'Occultism', 'Religion', 'Society', 'Survival'];
 
+/**
+ * «You become trained in Religion and your deity's associated skill; for each of these skills in which you were already trained, you
+ * instead become trained in a skill of your choice» (Cleric and Champion Dedication). Religion stays first: its pick is the one sheets
+ * saved before these entries.
+ */
+const DEITY_DEDICATION: FeatSkillGrant = {
+    steps: [
+        trained('Religion', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('@deitySkill', { already: { atLeast: 1, pick: FREE_SKILL } }),
+    ],
+    excludeGranted: true,
+};
+
 /** Feats (names lowercase). Foundry ids in the comments. */
 const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
     // ---- 9.1 dedications --------------------------------------------------------------------------
+    'aldori duelist dedication': { steps: [loreOrFree('Dueling Lore', true)] }, // pI97a5xSg4LbBY1g: Acrobatics or Athletics is its own ChoiceSet
+    'hellbreaker dedication': { steps: [{ whenAny: { skills: ['Devil Lore', 'Hellknight Lore'], atLeast: 1 }, extra: FREE_LORE }] }, // the two Lores are ActiveEffectLike rules
+    'hellknight dedication': { steps: [up('Intimidation'), loreOrFree('Hell Lore', true)] }, // qhs0mWbaLKsdckZX
+    'lion blade dedication': { steps: [up('@ownSkill'), loreOrFree('Espionage Lore', true)] }, // zNxbsYgQgPVxdTLV: Deception or Stealth is its own ChoiceSet
+    'alkenstar agent dedication': { steps: [{ rank: 'upgrade', pick: { kind: 'lore', options: ['Underworld Lore', 'Legal Lore'] } }] }, // 8qawcaQAZMD7pC6Y
+    'bright lion dedication': { steps: [up('@ownSkill'), up('Mzali Lore')] }, // rJ1XxUEACaQA9Lyo
+    'magic warrior dedication': { steps: [up('@ownSkill'), trained('Magic Warrior Lore')] }, // 5FOqVC9Q0eEKEf3w: expert «in the skill», not in the Lore
+    'student of perfection dedication': { steps: [up('@ownSkill'), up('Warfare Lore')] }, // eHjqNXgylSuvA887
+    'lastwall sentry dedication': { steps: [up('Athletics'), up('Undead Lore')] }, // bWYnjNa2RknMoibg
+    'oozemorph dedication': { steps: [up('Occultism'), up('Ooze Lore')] }, // 20jNBiIIxaiOVyi0
+    'red mantis assassin dedication': { steps: [up('Stealth'), up('Assassin Lore')] }, // UuPZ7drPBnSmI8Eo
+    'dandy dedication': { steps: [up('Deception'), up('Society')] }, // 4M5zIlJ8EvjQDtg9
+    'field propagandist dedication': { steps: [up('Society')] },
+    'linguist dedication': { steps: [up('Society')] },
+    'shieldmarshal dedication': { steps: [] },
+    'guerrilla dedication': { steps: [] },
+    'runescarred dedication': { steps: [up('Thassilon Lore')] }, // luKAFJAvdbAgEwV7: expert in Arcana is its rule
+    'harrower dedication': { steps: [ // 0i4zOM1p0rFxnc5m
+        trained('Occultism', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('Fortune-Telling Lore'),
+    ] },
+    'stellar dancer dedication': { steps: [expert('Performance', { // GWuNyc0Ad22mqHsI
+        already: { atLeast: 2, pick: { kind: 'skill', options: ['Nature', 'Fey Lore'], rank: 'trained' } },
+    })] },
+    'sister of the golden erinys dedication': { steps: [trained('Devil Lore', { granted: true })] }, // UChWjUmCHLTny5QA
     'blackjacket dedication': { steps: [up('Intimidation'), loreOrFree('Warfare Lore', true)] }, // PWKHlkSx7baAcPw4
     'butterfly blade dedication': { steps: [up('Deception'), up('Stealth')] }, // txo0xFYUfAjdmyjt
     'campfire chronicler dedication': { steps: [ // MFsCCVgU0z4N9bmY
         trained('Religion', { already: { atLeast: 1, pick: FREE_SKILL } }),
         trained('Survival', { already: { atLeast: 1, pick: FREE_SKILL } }),
-    ] },
+    ], excludeGranted: true },
+    'druid dedication': { steps: [
+        trained('Nature', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('@druidOrderSkill', { already: { atLeast: 1, pick: FREE_SKILL } }),
+    ], excludeGranted: true },
+    'oracle dedication': { steps: [
+        trained('Religion', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('@mysterySkill', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('@mysteryLore'), // Lore mystery only: the Lore named under the dedication; no pick, so the replacements keep their slots
+    ], excludeGranted: true },
+    'sorcerer dedication': { steps: [
+        trained('@bloodlineSkill0', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        trained('@bloodlineSkill1', { already: { atLeast: 1, pick: FREE_SKILL } }),
+    ], excludeGranted: true },
+    'champion dedication': DEITY_DEDICATION, // 0YjetnLVIUz9zQt5
+    'cleric dedication': DEITY_DEDICATION, // smCDaPlpRDA47xjK
     'commander dedication': { steps: [loreOrFree('Warfare Lore', false)] }, // e9iVLfL7KIfUG3NV
+    // «If you're already an expert / a master in Warfare Lore», the rank goes to another Lore instead (Battlecry! p. 52)
+    'officer\'s expertise': { steps: [expert('Warfare Lore', { already: { atLeast: 2, pick: { kind: 'lore', rank: 'upgrade' } } })] }, // 1rsWyxs5xQV2FvEV
+    'officer\'s mastery': { steps: [{ skill: 'Warfare Lore', rank: 'master', already: { atLeast: 3, pick: { kind: 'lore', rank: 'raise' } } }] }, // mEY7ezGTjoVOH5Q4
     'demolitionist dedication': { steps: [up('Engineering Lore')] }, // M0D2CQgASNfdZBrl
     'draconic acolyte dedication': { steps: [loreOrFree('Dragon Lore', true)] }, // uhfn5IuLPekAYCDf
-    'wild hunter dedication': { steps: [loreOrFree('Hunting Lore', true)] }, // 3urmaBBJ1obyU90b (Feybound, 8.7.0): Additional Lore for Hunting Lore
+    'wild hunter dedication': { steps: [trained('Hunting Lore', { granted: true })] }, // 3urmaBBJ1obyU90b (Feybound p. 30): Additional Lore for Hunting Lore, no replacement
     'eagle knight dedication': { steps: [loreOrFree('Politics Lore', true)] }, // 2shqQYK6l3RUEqiQ
     'edgewatch detective dedication': { steps: [{ // 6b8DiNx4c1zPZ7RP
         rank: 'trained',
@@ -91,11 +164,21 @@ const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
         pick: { kind: 'lore', options: ['Spirit Lore', 'Haunt Lore'], untrainedFirst: true, ifAllTrained: FREE_LORE },
     }] },
     'gladiator dedication': { steps: [loreOrFree('Gladiatorial Lore', false)] }, // Dm0YMEvSY0qg0jA0
-    'golden league xun dedication': { steps: [{ // jTOxxy19o2VRJTbH
+    'golden league xun dedication': { steps: [{ // jTOxxy19o2VRJTbH: «or in two other skills … in which you're trained, if you were already an expert in the listed skills»
         rank: 'expert',
-        pick: { kind: 'skill', options: ['Athletics', 'Deception', 'Intimidation', 'Stealth'], count: 2 },
+        pick: { kind: 'skill', options: ['Athletics', 'Deception', 'Intimidation', 'Stealth'], count: 2,
+            untrainedFirst: true, ifAllTrained: { kind: 'skill', options: 'trained', rank: 'expert' } },
     }] },
     'golden legionnaire dedication': { steps: [loreOrFree('Warfare Lore', true)] }, // 2z583cNP2e585eJC
+    // «Trained in Society and another skill of your choice; if already trained in Society, an additional skill»: the free skill is
+    // always due. Society comes first, so that the free pick cannot list it and then open its own replacement
+    'investigator dedication': { steps: [ // CZXhJS55rG5H6PpB
+        trained('Society', { already: { atLeast: 1, pick: FREE_SKILL } }),
+        { rank: 'trained', pick: { kind: 'skill' } },
+    ] },
+    // «Trained, or expert if already trained»: the feat's own choice and rules do it, no other skill
+    'captivator dedication': { steps: [], readsRank: true }, // IrxtH1BFlUOS0DnQ
+    'marshal dedication': { steps: [], readsRank: true }, // MYzRfNExDYp25rro
     'ice crafter': { steps: [up('Crafting')] }, // 0evTnx67DYsxWtg3 (Pactbound Initiate): trained in Crafting, expert if already trained (Magical Crafting is a GrantItem)
     'know the beat': { steps: [{ // 9lyFxaoZjF1ZjVN9 (Zephyr Guard)
         rank: 'trained', pick: { kind: 'lore', options: ['Guild Lore', 'Legal Lore', 'Mercantile Lore', 'Underworld Lore'] },
@@ -106,9 +189,10 @@ const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
     'summoner dedication': { steps: [ // SwzPqEsLzZpNufvm: the two listed skills of the eidolon picked on the feat
         trained('@eidolonSkill0', { already: { atLeast: 1, pick: FREE_SKILL } }),
         trained('@eidolonSkill1', { already: { atLeast: 1, pick: FREE_SKILL } }),
-    ] },
+    ], excludeGranted: true },
     'hedge mage dedication': { steps: [{ // R8yrfP6GDYT7gb0z
-        rank: 'upgrade', pick: { kind: 'skill', options: ['Arcana', 'Nature', 'Occultism', 'Religion'] },
+        // The chosen skill also decides the tradition of the archetype's spells (Impossible Magic): a skill already expert stays on offer
+        rank: 'upgrade', pick: { kind: 'skill', options: ['Arcana', 'Nature', 'Occultism', 'Religion'], offerRaised: true },
     }] },
     'jalmeri heavenseeker dedication': { steps: [{ // Ze9vb0wlRmWWqnXC
         rank: 'trained',
@@ -165,6 +249,7 @@ const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
         { rank: 'upgrade', pick: { kind: 'lore', count: 2 } },
     ] },
     'vehicle mechanic dedication': { steps: [expert('Crafting')] }, // fL5lO5Odp7iJPkan
+    'animal actor': { steps: [up('Nature'), { rank: 'upgrade', pick: { kind: 'lore', count: 1 } }] }, // pShjDoTqAdX1m3DK
     'war mage dedication': { steps: [loreOrFree('Warfare Lore', true)] }, // OlGO7dCLaghUXlQb
     'viking dedication': { steps: [loreFeat('Sailing Lore'), loreFeat('Warfare Lore')] }, // JuEUNrvsxOYdXeYL (PC2): Additional Lore for both
     'wylderheart dedication': { steps: [loreOrFree('Demon Lore', true)] }, // pwiUuuUtifbAkaHl
@@ -211,6 +296,15 @@ export const ESOTERIC_LORE_PROGRESSION: Array<[number, 'expert' | 'master' | 'le
 
 /** Necromancer: Undead Lore is trained at 1st level (Int), expert 3, master 7, legendary 15 (same steps as Esoteric Lore) */
 export const UNDEAD_LORE_NAME = 'Undead Lore';
+
+/**
+ * How a grant depends on the ranks the character already has: 0 it does not (fixed ranks and picks), 1 the rank it gives does
+ * («trained, or expert if already trained»), 2 it can give a pick instead («if already trained, another skill»).
+ */
+export function grantRankReading({ steps, readsRank }: FeatSkillGrant): 0 | 1 | 2 {
+    if (steps.some(s => s.already || s.extra || s.whenAll || s.whenAny || s.pick?.untrainedFirst || s.pick?.ifAllTrained)) return 2;
+    return readsRank || steps.some(s => [s.rank, ...Object.values(s.pick?.optionRanks ?? {})].some(r => r === 'upgrade' || r === 'raise')) ? 1 : 0;
+}
 
 export function getFeatSkillGrantByName(name: string | undefined): FeatSkillGrant | undefined {
     return name ? FEAT_GRANTS[name.toLowerCase()] : undefined;

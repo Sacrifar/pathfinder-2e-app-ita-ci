@@ -7,6 +7,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../../hooks/useLanguage';
+import { getTactics } from '../../data/tactics';
+import { getClassIdByName } from '../../data/classMetadata';
 import { createEmptyCharacter } from '../../types';
 import type { Character } from '../../types';
 import { CommanderModal } from './CommanderModal';
@@ -44,5 +46,26 @@ describe('QA n261: testi italiani della finestra del Comandante', () => {
         const text = document.body.querySelector('.banner-management')!.textContent!;
         expect(text).toContain('Compagni di squadra (0 / ');
         expect(text).not.toMatch(/squadmate/i);
+    });
+
+    // La categoria e' quella del resto dell'app (commander.offensive: «Offensiva», come «tattica offensiva»)
+    it.each([['it', 'Tattiche', 'Offensiva', 'Mobilità'], ['en', 'Tactics', 'Offensive', 'Mobility']] as const)('%s: filtro e riga della tattica dicono la categoria come il resto dell’app', (language, tabName, offensive, mobility) => {
+        localStorage.setItem('pf2e-language', language);
+        const ids = ['Strike Hard!', 'Gather to Me!'].map(name => getTactics().find(t => t.name === name)!.id);
+        const character = { ...createEmptyCharacter(), level: 8, classId: getClassIdByName('Commander')!, tactics: { known: ids, prepared: ids } } as Character;
+        const texts = (selector: string) => Array.from(document.body.querySelectorAll(selector), e => e.textContent);
+        container = document.createElement('div');
+        document.body.appendChild(container);
+        root = createRoot(container);
+        act(() => { root!.render(<LanguageProvider><CommanderModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} /></LanguageProvider>); });
+
+        // Panoramica: le tattiche preparate
+        expect(texts('.tactic-category')).toEqual([offensive, mobility]);
+
+        const tab = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.commander-tab')).find(b => b.textContent!.includes(tabName))!;
+        act(() => { tab.click(); });
+        expect(texts('option[value="offensive"]')).toEqual([offensive]);
+        expect(texts('option[value="mobility"]')).toEqual([mobility]);
+        expect(texts('.tactic-category-badge')).toEqual([offensive, mobility]);
     });
 });

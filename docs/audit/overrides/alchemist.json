@@ -30,9 +30,9 @@
   "note": "non e' una class feature Remaster del Player Core (e' legacy): rimossa la risorsa inventata 'Reagenti Infusi'; sostituita da 'Fiale Versatili' (2+Int)"
  },
  "Mutagenist": {
-  "status": "C",
+  "status": "P",
   "priority": "M",
-  "note": "scelta campo; temp HP (Int + meta' livello) solo testo: getMutagenistTemporaryHP e' codice morto; vial che sopprimono il difetto non implementate"
+  "note": "scelta campo; bevendo un mutageno i PF temporanei (Int minimo 0 + meta' livello) con l'attesa di 1 minuto, e la fiala di campo che toglie lo svantaggio per 1 minuto spendendo una Fiala Versatile (test); i PF scaduti li abbassa il giocatore"
  },
  "Quick Alchemy": {
   "status": "P",
@@ -70,9 +70,9 @@
   "note": "+temp HP pari a Int agli elisir curativi solo testo"
  },
  "Field Discovery (Mutagenist)": {
-  "status": "B",
+  "status": "A",
   "priority": "L",
-  "note": "ritiro del TS Tempra terminando il mutageno solo testo"
+  "note": "pulsante sul mutageno acceso: ritira il TS su Tempra e lo chiude (test)"
  },
  "Field Discovery (Toxicologist)": {
   "status": "A",
@@ -155,9 +155,9 @@
   "note": "solo testo"
  },
  "Advanced Vials (Mutagenist)": {
-  "status": "B",
+  "status": "A",
   "priority": "M",
-  "note": "resistenza fisica = meta' livello bevendo il vial: solo testo"
+  "note": "resistenza fisica = meta' livello finche' dura la fiala di campo (test)"
  },
  "Chemical Hardiness": {
   "status": "A",
@@ -210,9 +210,9 @@
   "note": "massimo PF dall'elisir della vita non applicato (FlatModifier/DamageAlteration non letti)"
  },
  "Greater Field Discovery (Mutagenist)": {
-  "status": "B",
+  "status": "P",
   "priority": "L",
-  "note": "due mutageni insieme: non implementato (activeMutagen e' uno solo)"
+  "note": "due mutageni insieme contano entrambi (libreria e modale, test); senza la scoperta le carte ricordano che il secondo tenta di controbilanciare il primo, con la scoperta il terzo fa perdere i benefici di uno (solo promemoria: si toglie a mano); fiala di campo sul mutageno scelto (un pulsante per mutageno)"
  },
  "Greater Field Discovery (Toxicologist)": {
   "status": "B",
@@ -335,9 +335,9 @@
   "note": "flag nel modale (azione gratuita inventata: il talento infligge danno pari al livello del veleno), danno non calcolato"
  },
  "Revivifying Mutagen": {
-  "status": "C",
+  "status": "P",
   "priority": "M",
-  "note": "pulsante nel modale; cura corretta a 1d6 ogni 2 livelli del personaggio (test); tiro/cura non applicata ai PF automaticamente"
+  "note": "pulsante sul mutageno acceso: tira 1d6 ogni 2 livelli e lo chiude (test); i PF li aggiorna il giocatore"
  },
  "Smoke Bomb": {
   "status": "B",
@@ -390,9 +390,9 @@
   "note": "solo testo"
  },
  "Regurgitate Mutagen": {
-  "status": "B",
+  "status": "A",
   "priority": "L",
-  "note": "solo testo; codice (azione gratuita) inventato, danno 1d6 ogni 2 livelli non calcolato"
+  "note": "pulsante sul mutageno acceso: tira l'acido (1d6 ogni 2 livelli) con la CD di classe per i Riflessi e lo chiude (test)"
  },
  "Tenacious Toxins": {
   "status": "B",
@@ -440,9 +440,9 @@
   "note": "solo testo"
  },
  "Blazing Mutagen": {
-  "status": "B",
+  "status": "P",
   "priority": "L",
-  "note": "solo testo"
+  "note": "spunta sul mutageno acceso: 1d4 persistenti da fuoco sui Colpi in mischia e tiro dei 2d4 su di se' (test); il danno su di se' lo applica il giocatore"
  },
  "Glitter Crystals": {
   "status": "B",
@@ -457,7 +457,7 @@
  "Mutant Physique": {
   "status": "P",
   "priority": "M",
-  "note": "tre toggle manuali nel modale (Mutageno Bestiale, Juggernaut, Argento Vivo) con scelta della qualita' (inferiore/moderato/superiore/maggiore, limitata dal livello): bonus di oggetto e malus -2 di ciascun mutageno come buff ricalcolati (Atletica e attacchi senz'armi, Riflessi/Acrobazia/Furtivita', Tempra, Volonta'/Percezione/iniziativa, Velocita'); con la feat: Intimidire, artiglio/fauci con dado maggiorato e deadly d10, resistenza fisica meta' livello, Passo/spazi stretti come testo (test; dati pf2e + Player Core 2). Non tracciati: PF temporanei e miglioramento gradi Tempra del Juggernaut, perdita PF e bonus agli attacchi Des dell'Argento Vivo, durata"
+  "note": "tre toggle manuali nel modale (Mutageno Bestiale, Juggernaut, Argento Vivo) con scelta della qualita' (inferiore/moderato/superiore/maggiore, limitata dal livello): bonus di oggetto e malus -2 di ciascun mutageno come buff ricalcolati (Atletica e attacchi senz'armi, Riflessi/Acrobazia/Furtivita', Tempra, Volonta'/Percezione/iniziativa, Velocita'); con la feat: Intimidire, artiglio/fauci con dado maggiorato e deadly d10, resistenza fisica meta' livello, Passo/spazi stretti come testo (test; dati pf2e + Player Core 2). I tre mutageni sono anche carte della libreria (artigli/fauci dalla carta, una bevuta sola col toggle); PF temporanei e gradi Tempra del Juggernaut, perdita PF e bonus agli attacchi Des dell'Argento Vivo sono applicati. Non tracciati: durata dei toggle del modale, recupero dei PF persi o temporanei"
  },
  "Perpetual Breadth": {
   "status": "B",
@@ -525,9 +525,9 @@
   "note": "solo testo"
  },
  "Extend Elixir": {
-  "status": "C",
+  "status": "P",
   "priority": "L",
-  "note": "durata raddoppiata come moltiplicatore nel modale (getElixirDurationModifier), non applicata a effetti attivi"
+  "note": "durata e contatore dei mutageni accesi raddoppiati (test); gli altri elisir restano solo nel moltiplicatore del modale"
  },
  "Shaped Contaminant": {
   "status": "B",
@@ -565,9 +565,9 @@
   "note": "elenco esteso con infiacchito 2, stupefatto 2, -15 ft; applicazione non calcolata"
  },
  "Eternal Elixir": {
-  "status": "C",
+  "status": "P",
   "priority": "L",
-  "note": "helper isElixirEternal nel modale; durata indefinita non applicata"
+  "note": "spunta sulla carta di un mutageno di livello al massimo meta' del tuo: indefinito, uno solo, resta col riposo (test); gli altri elisir non sono seguiti"
  },
  "Exploitive Bomb": {
   "status": "B",
@@ -575,9 +575,9 @@
   "note": "ignora resistenza pari al livello: solo testo, non nei tiri"
  },
  "Persistent Mutagen": {
-  "status": "C",
+  "status": "A",
   "priority": "L",
-  "note": "durata -1 in applyMutagen (vero: una volta al giorno), activeMutagen non letto dal ricalcolo"
+  "note": "spunta 'una volta al giorno' sulla carta del mutageno della libreria: niente contatore, dura fino alle preparazioni; il riposo lungo lo chiude e ridà l'uso (test); i mutageni fisici del modale non hanno durata"
  },
  "Improbable Elixirs": {
   "status": "C",
@@ -620,9 +620,9 @@
   "note": "hasMegaBombAvailable: descrizione INVENTATA (due bombe); vero: attivita' 2 azioni, esplosione 60 ft con TS"
  },
  "Perfect Mutagen": {
-  "status": "C",
+  "status": "A",
   "priority": "L",
-  "note": "isMutagenPerfect azzera il difetto in applyMutagen, ma activeMutagen non e' letto da nessun calcolo"
+  "note": "toglie lo svantaggio dai mutageni accesi da te (libreria e interruttori fisici, PF dell'Argentovivo compresi), non da quelli ricevuti da un alleato (test per famiglia); il sanguinamento del Sanguigno e la prova piatta del Sangue di Guerra sono solo testo"
  },
  "Plum Deluge": {
   "status": "C",

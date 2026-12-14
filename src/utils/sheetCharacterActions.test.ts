@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Character } from '../types';
+import { getClassIdByName } from '../data/classMetadata';
 import {
     applyHpChange, addBuffToCharacter, setBuffDuration, removeBuffFromCharacter, togglePreparedTacticOnCharacter,
     buyGearForCharacter, addGearToCharacter, addCustomItemToCharacter,
@@ -35,7 +36,8 @@ describe('sheetCharacterActions', () => {
     });
 
     it('togglePreparedTacticOnCharacter removes a prepared tactic and adds an unprepared one', () => {
-        const withTactic = base({ tactics: { known: ['a'], prepared: ['a'] } } as Partial<Character>);
+        // Only who has a folio prepares tactics: the Commander here
+        const withTactic = base({ classId: getClassIdByName('Commander'), tactics: { known: ['a'], prepared: ['a'] } } as Partial<Character>);
         expect(togglePreparedTacticOnCharacter(withTactic, 'a')?.tactics?.prepared).toEqual([]);
     });
 

@@ -67,9 +67,13 @@ describe('BE-04: il testo fa scegliere tra più Conoscenze', () => {
         let c = sheet('Concordance Researcher');
         expect(lores(c)).toEqual([]);
         expect(boxes(c).map(b => b.id)).toEqual(['background-lore', 'background-lore-2', 'background-lore-3', 'background-lore-4']);
-        expect(boxes(c)[0].options.map(o => o.value)).toEqual(planes);
+        // Il menu segue il nome italiano: conta che ci siano tutti
+        expect(boxes(c)[0].options.map(o => o.value).sort()).toEqual([...planes].sort());
+        const byName = ['del Fuoco', 'del Legno', 'del Metallo', "dell'Acqua", "dell'Aria", 'della Terra'].map(p => `Conoscenza (Piano ${p})`);
+        expect(boxes(c)[0].options.map(o => o.label)).toEqual(byName);
         c = pick(c, 'background-lore', planes[0]);
-        expect(boxes(c)[1].options.map(o => o.value)).toEqual(planes.slice(1));
+        expect(boxes(c)[1].options.map(o => o.label)).toEqual(byName.filter(l => !l.includes('Aria')));
+        expect(boxes(c)[1].options.map(o => o.value).sort()).toEqual(planes.slice(1).sort());
         c = pick(c, 'background-lore-2', planes[1]);
         c = pick(c, 'background-lore-3', planes[2]);
         c = pick(c, 'background-lore-4', planes[3]);

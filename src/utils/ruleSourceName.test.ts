@@ -3,9 +3,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, type Character } from '../types';
-import { getFeats, getGear, getHeritages } from '../data/pf2e-loader';
+import { getArmor, getFeats, getGear, getHeritages } from '../data/pf2e-loader';
 import { getEffectLibrary, effectNameIt } from '../data/effectLibrary';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { armorRuneRules } from '../data/armorRuneEffects';
+import { persistentRecoveryDC } from './persistentRecovery';
 import { localizedRuleSourceName } from './ruleSourceName';
 
 describe('localizedRuleSourceName', () => {
@@ -26,6 +29,35 @@ describe('localizedRuleSourceName', () => {
         expect(localizedRuleSourceName({ kind: 'heritage', id: h.id, name: h.name }, 'it')).toBe((h as { nameIt?: string }).nameIt || h.name);
         const g = getGear().find(x => x.name === 'Phantom Shroud')!;
         expect(localizedRuleSourceName({ kind: 'item', id: g.id, name: g.name }, 'it')).toBe(g.nameIt || g.name);
+    });
+
+    it('runa dell\'armatura: il nome italiano della runa (id «armatura#rune:runa», che non e\' un oggetto)', () => {
+        const runes = Object.values(ARMOR_PROPERTY_RUNES).filter(r => armorRuneRules(r.id).length > 0);
+        expect(runes.map(r => r.id)).toContain('quenching');
+        for (const rune of runes) {
+            expect(localizedRuleSourceName({ kind: 'item', id: `leather-armor#rune:${rune.id}`, name: rune.name }, 'it'), rune.id).toBe(rune.nameIt);
+        }
+        expect(localizedRuleSourceName({ kind: 'item', id: 'leather-armor#rune:quenching', name: 'Quenching' }, 'it')).toBe('Estinzione');
+    });
+
+    it('condizione Danni Persistenti: la runa Estinzione indossata e\' nominata in italiano (QA n264)', () => {
+        const armor = getArmor().find(a => a.name === 'Leather Armor')!;
+        const character = {
+            ...createEmptyCharacter(), level: 10, equippedArmor: armor.id,
+            equipment: [{ id: armor.id, name: armor.name, quantity: 1, worn: true, invested: true, runes: { potencyRune: 1, propertyRunes: ['quenching'] } }],
+        } as unknown as Character;
+        const recovery = persistentRecoveryDC(character, 'fire');
+        expect(recovery.dc).toBeLessThan(15);
+        expect(recovery.sourceRefs.map(s => localizedRuleSourceName(s, 'it', character))).toEqual(['Estinzione']);
+    });
+
+    it('privilegio di stirpe (id «ancestry-feature:…»): il suo nome italiano, anche con il suffisso della regola', () => {
+        expect(localizedRuleSourceName({ kind: 'ancestry', id: 'ancestry-feature:flammable', name: 'Flammable' }, 'it')).toBe('Infiammabile');
+        expect(localizedRuleSourceName({ kind: 'ancestry', id: 'ancestry-feature:fangs:strike', name: 'Fangs' }, 'it')).toBe('Zanne');
+    });
+
+    it('combattimento acquatico, che non e\' un effetto della libreria: nome italiano', () => {
+        expect(localizedRuleSourceName({ kind: 'effect', id: 'aquatic-combat', name: 'Aquatic Combat' }, 'it')).toBe('Combattimento Acquatico');
     });
 
     it('capacita\' di classe: il nome italiano se esiste', () => {

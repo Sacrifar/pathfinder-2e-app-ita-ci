@@ -61,6 +61,12 @@ describe('updateLastRollWith3DResults - ricalcolo dopo i dadi 3D (recomputeRollF
         expect(result.total).toBe((3 + 9 + 4) * 2 + 11);
     });
 
+    it('halved con `unhalvedDice`: gli ultimi gruppi di dadi restano interi', () => {
+        const roll = { ...base, formula: '3d6+2d8', halved: true, unhalvedDice: 1 };
+        const result = recomputeRollFrom3DResults(roll, [...box([6, [5, 4, 4]]), ...box([8, [7, 2]])], parsed([[3, 6], [2, 8]], 0))!;
+        expect(result.total).toBe(6 + 9);
+    });
+
     it('halved resta com\'era; un risultato 3D di forma inattesa non cambia il tiro (null)', () => {
         const half = recomputeRollFrom3DResults({ ...base, halved: true }, box([8, [5, 6]]), parsed([[2, 8]], 4))!;
         expect(half.total).toBe(7);

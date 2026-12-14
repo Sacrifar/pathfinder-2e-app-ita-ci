@@ -6,6 +6,7 @@ import { getEffectByName, getEffectLibrary, getReceivedEffects, effectNameIt, ty
 import { getFeats, getGear } from '../data/pf2e-loader';
 import { getRuleGrantedStrikes } from './grantedUnarmedStrikes';
 import { setSituationToggle, getEffectiveToggles } from './situationalToggles';
+import { rollOptionToggleName } from './rollOptionToggleName';
 import { loadContentTranslations } from '../data/i18n';
 import { en as en_ } from '../i18n/en';
 import { it as it_ } from '../i18n/it';
@@ -20,6 +21,8 @@ import { describeActiveEffect } from './effectDescribe';
 import { stackOptionalBonus } from './optionalRollStore';
 import { createActiveEffect, defaultEffectChoices, defaultEffectRank, effectChoicesComplete, normalizeEffectChoices, visibleEffectChoices } from './effectInstances';
 import { hasWeaponChoice } from './weaponChoiceEffects';
+import { isLastingConditionGrant } from './reminderConditions';
+import { getSpiritRows } from './spiritEffects';
 
 const fighter = classes.find(c => c.name === 'Fighter')!;
 const build = (level: number, effects: ActiveEffect[] = [], extra: Partial<Character> = {}): Character =>
@@ -42,7 +45,8 @@ describe('effect library', () => {
         const lib = getEffectLibrary();
         expect(lib.length).toBeGreaterThanOrEqual(60);
         // 500: la libreria è cresciuta di 24 voci con gli effetti di fortuna e sfortuna (379 -> 403) e di 47 con gli effetti sull'arma scelta
-        expect(lib.length).toBeLessThanOrEqual(500);
+        // 600: i 16 gradi di Cognitivo, Argento Vivo, Bestiale e Cuore di Drake hanno portato la libreria a 504 voci
+        expect(lib.length).toBeLessThanOrEqual(600);
         expect(new Set(lib.map(e => e.id)).size).toBe(lib.length);
     });
 
@@ -70,7 +74,14 @@ describe('effect library', () => {
                 const owner = { feats: [{ featId: feat.rawId || feat.id, level: Number(feat.level) || 1, source: 'ancestry', slotType: 'ancestry' }] } as unknown as Partial<Character>;
                 return getRuleGrantedStrikes(build(20, [activate(def, 20)], owner)).length > getRuleGrantedStrikes(build(20, [], owner)).length;
             });
-            if (!defense && !buffs && !speed && !optional && !situational && !tempHp && !gives) inert.push(def.name);
+            // A stage that only leaves a condition on the sheet when it is switched on (Zerk, stage 2: Drained): proved in zerkEffects.test.ts
+            const lasting = def.rules.some(isLastingConditionGrant);
+            // Spiritual spells (`def.spirit`: Armament, Guardian, Weapon) are not creatures: no number on the sheet changes (no buffs
+            // by rule). Switching the card on adds the reminder row under the PC in the initiative, with Hit Points for the Guardian:
+            // that row is checked here, so an entry that stops producing it is inert again
+            const reminder = def.spirit !== undefined && getSpiritRows(on).some(row =>
+                row.id === `inst-${def.id}` && (def.spirit?.hitPoints === undefined || (row.maxHp ?? 0) > 0));
+            if (!defense && !buffs && !speed && !optional && !situational && !tempHp && !gives && !lasting && !reminder) inert.push(def.name);
         }
         expect(inert).toEqual([]);
     });
@@ -334,13 +345,13 @@ describe('temporary Hit Points of an effect (set once, on activation)', () => {
         expect(tempOf(activateEffect(low, activate(effect("Heroes' Call"), 10)))).toBe(20);
     });
 
-    it('recalculation does not regenerate spent temporary HP, and removing the effect leaves them as they are', () => {
+    it('recalculation does not regenerate spent temporary HP, and removing the effect takes away what is left of them', () => {
         const on = recalculateCharacter(activateEffect(build(10), activate(effect("Heroes' Call"), 10)));
         const damaged = recalculateCharacter({ ...on, hitPoints: { ...on.hitPoints, temporary: 4 } });
         expect(tempOf(damaged)).toBe(4);
         const removed = recalculateCharacter(deactivateEffect(damaged, damaged.activeEffects![0].id));
         expect(removed.activeEffects).toHaveLength(0);
-        expect(tempOf(removed)).toBe(4);
+        expect(tempOf(removed)).toBe(0);
     });
 
     it('an effect with temporary HP and a modifier applies both (Juggernaut Mutagen: +1 Fortitude, 5 temp HP, -2 Will)', () => {
@@ -688,7 +699,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         const lines = (lang: 'it' | 'en') => describeActiveEffect(build(10, [eff]), eff, k => (lang === 'it' ? it_ : en_)[k] ?? k, lang);
         const joined = (lang: 'it' | 'en') => lines(lang).join(' | ');
         expect(joined('it')).not.toContain('all-speeds');
-        expect(joined('it')).toContain('tutte le velocità');
+        expect(joined('it')).toContain('tutte le Velocità');
         expect(joined('it')).toContain('-3 m');
         expect(joined('en')).not.toContain('all-speeds');
         expect(joined('en')).toContain('all speeds');
@@ -701,8 +712,8 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         }
     });
 
-    it('Energetico (Moderato) resta fuori (DamageDice non applicabili dalla libreria); Lingua d\'Argento e gli altri effetti con regola di grado (L-K16-3b-2) ci sono', () => {
-        expect(getEffectByName('Energy Mutagen (Moderate)')).toBeUndefined();
+    it('Energetico (Moderato) porta i suoi dadi; Lingua d\'Argento e gli altri effetti con regola di grado (L-K16-3b-2) ci sono', () => {
+        expect(getEffectByName('Energy Mutagen (Moderate)')!.rules.some(r => r.key === 'DamageDice')).toBe(true);
         for (const name of ['Silvertongue Mutagen (Lesser)', 'Silvertongue Mutagen (Moderate)', 'Silvertongue Mutagen (Greater)', 'Silvertongue Mutagen (Major)', 'Orchestral Brooch', 'Discord Fulu', 'Reckless Abandon (Goblin)', 'Tempt Fate']) {
             const def = getEffectByName(name);
             expect(def, name).toBeDefined();
@@ -717,6 +728,9 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
             'Serene Mutagen (Lesser)': 'Mutageno Sereno (Inferiore)', 'Serene Mutagen (Moderate)': 'Mutageno Sereno (Moderato)',
             'Theatrical Mutagen (Lesser)': 'Mutageno Teatrale (Inferiore)', 'Theatrical Mutagen (Moderate)': 'Mutageno Teatrale (Moderato)',
             'Energy Mutagen (Lesser)': 'Mutageno Energetico (Inferiore)',
+            'Juggernaut Mutagen (Major)': 'Mutageno Juggernaut (Maggiore)','Sanguine Mutagen (Greater)': 'Mutageno Sanguigno (Superiore)',
+            'Serene Mutagen (Major)': 'Mutageno Sereno (Maggiore)', 'Theatrical Mutagen (Greater)': 'Mutageno Teatrale (Superiore)',
+            'Energy Mutagen (Moderate)': 'Mutageno Energetico (Moderato)', 'Energy Mutagen (Major)': 'Mutageno Energetico (Maggiore)',
             'Soothing Tonic': 'Tonico Lenitivo',
             'Silvertongue Mutagen (Lesser)': "Mutageno Lingua d'Argento (Inferiore)", 'Silvertongue Mutagen (Major)': "Mutageno Lingua d'Argento (Maggiore)",
             'Orchestral Brooch': 'Spilla Orchestrale', 'Discord Fulu': 'Fulu della Discordia',
@@ -874,7 +888,8 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
     it('Copertura: tre gradi (minore +1, standard +2, maggiore +4) di circostanza alla CA, il resto solo da standard in su', () => {
         const def = effect('Cover');
         expect(def.choices).toHaveLength(1);
-        expect(def.choices[0].options.map(o => o.value)).toEqual(['cover-lesser', 'cover-standard', 'cover-greater']);
+        // la quarta voce è la variante da prono (Take Cover: «greater cover against ranged attacks»), provata qui sotto
+        expect(def.choices[0].options.map(o => o.value)).toEqual(['cover-lesser', 'cover-standard', 'cover-greater', 'cover-greater-prone']);
         const base = build(10);
         for (const [level, bonus] of [['lesser', 1], ['standard', 2], ['greater', 4]] as const) {
             const on = cover(level);
@@ -898,6 +913,20 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
             expect(buff(cover(level), 'reflex')).toBe(0);
             expect(buff(cover(level), 'skill-stealth')).toBe(0);
         }
+    });
+
+    // Take Cover (AoN, Actions 2307): «If you're prone, you gain greater cover against ranged attacks»
+    it('Copertura maggiore da prono: +4 alla CA solo contro attacchi a distanza, con la sua spunta nel pannello', () => {
+        const toggle = 'self:effect:cover-vs-ranged';
+        const base = build(10);
+        const prone = cover('greater-prone');
+        expect(ac(prone)).toBe(ac(base));
+        expect(collectSituationalEffects(prone).groups.some(g => g.toggle === toggle)).toBe(true);
+        expect(ac(recalculateCharacter(setSituationToggle(prone, toggle, true)))).toBe(ac(base) + 4);
+        // né Riflessi né Furtività, e gli altri gradi non chiedono la spunta
+        expect(optFor(prone, 'Cover')).toHaveLength(0);
+        expect(collectSituationalEffects(cover('greater')).groups.some(g => g.toggle === toggle)).toBe(false);
+        expect(rollOptionToggleName(toggle, 'it')).toBe('Contro attacchi a distanza');
     });
 
     it('Copertura + altro bonus di circostanza alla CA: vale il più alto, non la somma', () => {

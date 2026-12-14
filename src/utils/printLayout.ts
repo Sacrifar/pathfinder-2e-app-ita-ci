@@ -29,6 +29,8 @@ const LINE_MM = 3.5;
 const SKILL_NAME_CHARS = 24;
 const STRIKE_NAME_CHARS = 27;
 const STRIKE_TRAIT_CHARS = 70;
+/** «Specializzazione critica: », l'etichetta più lunga delle due lingue davanti al testo stampato */
+const CRIT_LABEL_CHARS = 26;
 const LINE_CHARS = 62;
 
 export interface ClippedList<T> { items: T[]; hidden: number }
@@ -58,9 +60,11 @@ function skillRowHeight(row: PrintSkillRow): number {
 
 export function strikeRowHeight(row: PrintStrikeRow): number {
     const nameLines = Math.max(1, Math.ceil(row.name.length / STRIKE_NAME_CHARS));
-    const traitText = [...row.traits, ...row.notes].join(', ');
+    const traitText = [...row.traits, ...row.notes, ...row.persistentNotes].join(', ');
     const traitLines = traitText ? Math.ceil(traitText.length / STRIKE_TRAIT_CHARS) : 0;
-    return Math.max(STRIKE_ROW_MM, 1.4 + nameLines * 3.5 + traitLines * 3.2);
+    // la specializzazione critica è un blocco a sé sotto i tratti
+    const critLines = row.critSpecEffect ? Math.ceil((row.critSpecEffect.length + CRIT_LABEL_CHARS) / STRIKE_TRAIT_CHARS) : 0;
+    return Math.max(STRIKE_ROW_MM, 1.4 + nameLines * 3.5 + (traitLines + critLines) * 3.2);
 }
 
 function textLineHeight(chars: number): number {
@@ -162,7 +166,9 @@ export function layoutPage1(data: PrintPage1, labelChars = { prof: 5 }): PrintPa
     ];
     const otherMm = SECTION_CHROME_MM + otherLines.reduce((s, c) => s + textLineHeight(c), 0);
     const strikeFixed = SECTION_CHROME_MM + 2 * STRIKE_HEAD_MM + STRIKE_GAP_MM;
-    const strikesMinMm = strikeFixed + 2 * STRIKE_ROW_MM;
+    // il minimo e' la prima riga di ogni tipo alla sua altezza vera (col testo del critico supera i 7 mm), piu' il suo «+N altri»
+    const firstStrikeMm = (list: PrintStrikeRow[]) => list.length === 0 ? STRIKE_ROW_MM : strikeRowHeight(list[0]) + (list.length > 1 ? PRINT_MORE_LINE_MM : 0);
+    const strikesMinMm = strikeFixed + firstStrikeMm(data.strikes.melee) + firstStrikeMm(data.strikes.ranged);
     const colFixed = 2 * COL_GAP_MM + otherMm;
 
     // abilita': tutte, salvo che lascino meno del minimo ai Colpi; le Sapienze stanno in fondo e sono le prime a cadere

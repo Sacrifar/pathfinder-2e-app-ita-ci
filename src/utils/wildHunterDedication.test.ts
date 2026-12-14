@@ -26,6 +26,15 @@ describe('Wild Hunter Dedication', () => {
         expect(getFeatPlanChoices(ch, { language: 'en', t: k => k, getName: e => e.name }).filter(s => s.id.startsWith(`feat-${childIndex}-`))).toEqual([]);
     });
 
+    // The text has no «if you were already trained» sentence (Feybound p. 30)
+    it('con la Lore di caccia già addestrata non apre nessuna scelta', () => {
+        const known = { ...fighter(), feats: [{ featId: 'additional-lore', level: 2, source: 'skill', slotType: 'skill', choices: ['Hunting Lore'] }] } as Character;
+        const ch = takeDedication(recalculateCharacter(known));
+        const at = ch.feats.findIndex(f => f.featId === getFeats().find(x => x.name === 'Wild Hunter Dedication')!.rawId);
+        expect(at).toBeGreaterThanOrEqual(0);
+        expect(getFeatPlanChoices(ch, { language: 'en', t: k => k, getName: e => e.name }).filter(s => s.parentId === `feat-${at}`)).toEqual([]);
+    });
+
     it('concede darkvision e la lingua Fey', () => {
         const ch = takeDedication(fighter());
         expect((ch.senses ?? []).map(s => s.toLowerCase())).toContain('darkvision');

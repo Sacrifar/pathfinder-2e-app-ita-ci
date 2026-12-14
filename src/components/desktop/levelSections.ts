@@ -1,6 +1,6 @@
 import { showActionNotice } from '../../utils/actionNotice';
 import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
-import { getTacticsFolioSize } from '../../utils/commanderTactics';
+import { dedicationFolioGrowsAt, getFolioTacticIds, getTacticsFolioSize } from '../../utils/commanderTactics';
 import { getFeatById } from '../../data/pf2e-loader';
 import { isPlanChoiceRequired } from '../../utils/planChoiceRequired';
 import { stripTrailingPunctuation } from '../../utils/planChoiceSummaryLabel';
@@ -31,10 +31,12 @@ import {
 } from '../../utils/levelingSchedule';
 import { getLevelOneBoostProgress } from '../../utils/levelOneBoosts';
 import { getClassIdByName, getClassNameById } from '../../data/classMetadata';
+
 import { hasClassFeatureOf } from '../../utils/classFeatureOf';
 import { filterSharedClassParagraphs } from '../../utils/sharedFeatureClassFilter';
-import { normalizeLoreName } from '../../utils/ancestryBackgroundEffects';
+import { normalizeLoreName, savedSkillName } from '../../utils/ancestryBackgroundEffects';
 import { getLoreNameIt } from '../../data/translations';
+import { savedLoreLabel } from '../../utils/knownLore';
 import { ABP_SKILL_SLOTS, LANGUAGE_NAMES_IT } from '../../utils/characterChoices';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { tallyLanguages } from '../../utils/languagePicker';
@@ -69,6 +71,13 @@ export interface LevelSectionsContext {
     onOpenPlanChoice?: (choice: PlanChoice) => void;
     openChoiceModal: (modal: { kind: CharacterChoiceKind; level?: number; slotIndex?: number }) => void;
 }
+
+/** La nota di una scelta salvata che non vale più, per motivo */
+const STALE_PICK_NOTES: Record<NonNullable<PlanChoice['stalePick']>['reason'], string> = {
+    heritage: 'featChoice.staleHeritage', level: 'featChoice.staleLevel', style: 'featChoice.staleStyle',
+    bloodline: 'featChoice.staleBloodline', chosen: 'featChoice.staleChosen', innovation: 'featChoice.staleInnovation',
+    unavailable: 'featChoice.staleUnavailable',
+};
 
 /** Catalog icon of a plan row, shared by the desktop sidebar and the mobile build tab (same information on both layouts). */
 export function getPlannerIconName(type: string, id = ''): IconName {
@@ -265,13 +274,16 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         return feat ? getName(feat) : featId;
     };
 
+    // A saved skill name as the plan shows it: the app's skills, and the Lores (saved in English, or in Italian on old sheets)
+    const getSkillLabel = (skillName: string) => {
+        const skillDef = skillsData.find(s => s.name.toLowerCase() === skillName.toLowerCase());
+        return skillDef ? getName(skillDef) : savedLoreLabel(savedSkillName(skillName), language);
+    };
+
     // Helper to get skill increase display name
     const getSkillIncreaseName = (level: number) => {
         const skillName = character.skillIncreases?.[level];
-        if (!skillName) return '';
-        const skillDef = skillsData.find(s => s.name.toLowerCase() === skillName.toLowerCase());
-        if (!skillDef) return skillName;
-        return getName(skillDef);
+        return skillName ? getSkillLabel(skillName) : '';
     };
 
     // Calculate INT-based skill bonuses (Remastered rule)
@@ -426,10 +438,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         if (level > 1 && intSlotsAtLevel > 0) {
             // Show skills selected at this specific level
             const selectedSkillsAtLevel = character.intBonusSkills?.[level] || [];
-            const skillNames = selectedSkillsAtLevel.map(skillName => {
-                const skillDef = skillsData.find(s => s.name.toLowerCase() === skillName.toLowerCase());
-                return skillDef ? getName(skillDef) : skillName;
-            }).join(', ');
+            const skillNames = selectedSkillsAtLevel.map(getSkillLabel).join(', ');
 
             const intBoostsAtLevel = intSlotsAtLevel;
 
@@ -464,12 +473,11 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         const extraSkillCount = character.extraSkillIncreases?.[level] ?? 0;
         for (let i = 0; i < extraSkillCount; i++) {
             const name = character.extraSkillIncreaseChoices?.[level]?.[i] ?? '';
-            const def = name ? skillsData.find(s => s.name.toLowerCase() === name.toLowerCase()) : undefined;
             choices.push({
                 id: `extraSkillIncrease${level}-${i}`,
                 type: 'skill',
                 label: 'builder.skillIncreaseCustom',
-                value: def ? getName(def) : name,
+                value: name ? getSkillLabel(name) : '',
                 currentCount: name ? 1 : 0,
                 maxValue: 1,
                 required: true,
@@ -580,29 +588,26 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
             );
             const tacticsInfo = tacticsLevels.find(t => t.level === level)
                 ?? (expansionHere ? { level, tier: 'basic', count: 2 } : undefined);
-            if (tacticsInfo) {
-                const knownTactics = character.tactics?.known || [];
-                const _tierTactics = knownTactics.filter(_id => {
-                    // This would require loading tactic data to check tier
-                    // For now, we'll just count total known tactics
-                    return true;
-                });
-
-                const folioSize = getTacticsFolioSize(character, level);
-                choices.push({
-                    id: `tactics${level}`,
-                    type: 'tactics',
-                    label: `commander.tactics${tacticsInfo.tier.charAt(0).toUpperCase() + tacticsInfo.tier.slice(1)}`,
-                    // «known/folio»: language-neutral and the same text the desktop sidebar shows for a half-filled folio
-                    // (it used to be the English «N tactics» on both layouts, whatever the language)
-                    value: `${knownTactics.length}/${folioSize}`,
-                    // The folio at this level holds getTacticsFolioSize() tactics: fewer known = still to choose (counted by the badge)
-                    currentCount: knownTactics.length,
-                    maxValue: folioSize,
-                    required: true,
-                    onClick: () => onOpenSelection('tactics', level),
-                });
-            }
+            if (tacticsInfo) addTacticsChoice(`commander.tactics${tacticsInfo.tier.charAt(0).toUpperCase() + tacticsInfo.tier.slice(1)}`);
+        } else if (dedicationFolioGrowsAt(character, level)) {
+            addTacticsChoice('commander.tactics');
+        }
+        function addTacticsChoice(label: string) {
+            const known = getFolioTacticIds(character, level).length;
+            const folioSize = getTacticsFolioSize(character, level);
+            choices.push({
+                id: `tactics${level}`,
+                type: 'tactics',
+                label,
+                // «known/folio»: language-neutral and the same text the desktop sidebar shows for a half-filled folio
+                // (it used to be the English «N tactics» on both layouts, whatever the language)
+                value: `${known}/${folioSize}`,
+                // The folio at this level holds getTacticsFolioSize() tactics: fewer known = still to choose (counted by the badge)
+                currentCount: known,
+                maxValue: folioSize,
+                required: true,
+                onClick: () => onOpenSelection('tactics', level),
+            });
         }
 
         // Class / build choices that have no feat slot: fighter weapon group, monk path, psychic mind,
@@ -732,6 +737,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 choiceRequired: !(feats[entryIndex] && isInactiveArchetypeFeat(character, feats[entryIndex])) && isPlanChoiceRequired(slot, character.level || 1),
                 featAction: slot.value ? featActionOf(slot.value) : undefined,
                 ...(slot.staleLabel ? { staleNote: t('featChoice.staleSpell').replace('{name}', slot.staleLabel) }
+                    : slot.stalePick ? { staleNote: t(STALE_PICK_NOTES[slot.stalePick.reason]).replace('{name}', slot.stalePick.label) }
                     : slot.duplicate ? { staleNote: t('featChoice.alreadyChosen') }
                     : grantedPick ? { staleNote: grantedPick } : {}),
                 ...(isInlinePlanChoice(slot) ? { inlineChoice: slot } : {}),

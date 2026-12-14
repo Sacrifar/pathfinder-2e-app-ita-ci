@@ -43,6 +43,12 @@ export function parseDiceFormula(formula: string): { dice: Array<{ count: number
     return { dice, modifier };
 }
 
+/** Half the total, rounded down; the last `unhalved` dice groups of the formula are added whole after the halving */
+export function halvedTotal(total: number, rolls: ReadonlyArray<{ total: number }>, unhalved = 0): number {
+    const whole = unhalved > 0 ? rolls.slice(-unhalved).reduce((sum, die) => sum + die.total, 0) : 0;
+    return Math.floor((total - whole) / 2) + whole;
+}
+
 /**
  * True when the DiceBox groups hold, for every die size of the formula, exactly as many landed dice (integer value 1..sides) as the formula asks.
  * DiceBox `roll()` clears the board and `onRollComplete` returns whatever is on the board at that moment: a late completion of a
@@ -154,7 +160,7 @@ export function recomputeRollFrom3DResults(
     }
 
     total += modifier;
-    if (lastRoll.halved) total = Math.floor(total / 2);
+    if (lastRoll.halved) total = halvedTotal(total, rollsWithTotal, lastRoll.unhalvedDice);
     if (lastRoll.doubled) {
         const undoubled = lastRoll.undoubledDice ?? 0;
         const extra = undoubled > 0 ? rollsWithTotal.slice(-undoubled).reduce((sum, die) => sum + die.total, 0) : 0;

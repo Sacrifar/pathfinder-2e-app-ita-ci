@@ -2,6 +2,7 @@ import type { ActiveEffect, Character, EquippedItem } from '../types/character';
 import { getEffectById, type EffectDef } from '../data/effectLibrary';
 import { addCoins, cpToCoins } from './coinPurse';
 import { activateEffect } from './effectActivation';
+import { timedLibraryEffect } from './compositionDuration';
 import { createActiveEffect, defaultEffectRank, effectMaxRank, normalizeEffectChoices } from './effectInstances';
 
 /** Largest coin gift a member may send in one go, in copper (1,000,000 gp). Mirrored by firestore.rules. */
@@ -109,11 +110,14 @@ const sameChoices = (a: Record<string, string> | undefined, b: Record<string, st
 
 /**
  * Switches on the gifted effect without ever stacking two cards of the same effect: one already active with the same picks and rank is
- * left as it is (the gift is consumed all the same); one with different picks or rank is replaced by the new one.
+ * left as it is (the gift is consumed all the same), unless it has fewer rounds left than a new casting; one with different picks or
+ * rank is replaced by the new one.
  */
-function activateGiftedEffect(character: Character, effect: ActiveEffect): Character {
+function activateGiftedEffect(character: Character, gifted: ActiveEffect): Character {
+    const effect = timedLibraryEffect(character, gifted);
     const same = (character.activeEffects ?? []).filter(e => e.effectId === effect.effectId);
-    if (same.some(e => e.rank === effect.rank && sameChoices(e.choices, effect.choices))) return character;
+    if (same.some(e => e.rank === effect.rank && sameChoices(e.choices, effect.choices)
+        && (!!e.fromAlly || (e.roundsRemaining ?? Infinity) >= (effect.roundsRemaining ?? 0)))) return character;
     if (same.length === 0) return activateEffect(character, effect);
     const without = { ...character, activeEffects: (character.activeEffects ?? []).filter(e => e.effectId !== effect.effectId) };
     return activateEffect(without, effect);

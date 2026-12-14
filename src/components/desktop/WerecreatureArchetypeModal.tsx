@@ -7,7 +7,7 @@ import { PlanChoiceSummary } from './PlanChoiceSummary';
 
 import React, { useState, useMemo } from 'react';
 import { Icon } from '../common/Icon';
-import { useLanguage, useLocalizedFeatName, useLocalizedName, capitalizeFirst, useLocalizedDescription } from '../../hooks/useLanguage';
+import { useLanguage, useLocalizedFeatName, useLocalizedName, useLocalizedDescription } from '../../hooks/useLanguage';
 import { formatDistance } from '../../utils/formatDistance';
 import '../../styles/werecreature-archetype-modal.css';
 import { DetailModal } from './DetailModal';
@@ -398,7 +398,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                                     </h3>
                                     <p>
                                         {language === 'it'
-                                            ? 'Usando Cambiare Forma, puoi trasformarti tra umanoide, animale e forma ibrida. Nella forma animale e ibrida, guadagni velocità, attacchi a mani nude e altri benefici del tuo tipo di creatura mutaforma.'
+                                            ? 'Usando Cambiare Forma, puoi trasformarti tra umanoide, animale e forma ibrida. Nella forma animale e ibrida, guadagni Velocità, attacchi a mani nude e altri benefici del tuo tipo di creatura mutaforma.'
                                             : 'Using Change Shape, you can transform between humanoid, animal, and hybrid forms. In animal and hybrid forms, you gain speed, unarmed attacks, and other benefits of your werecreature type.'
                                         }
                                     </p>
@@ -478,7 +478,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Guadagni velocità di volo nella tua forma ibrida durante la notte.'
+                                                ? 'Guadagni Velocità di volo nella tua forma ibrida durante la notte.'
                                                 : 'Gain fly speed in your hybrid form during the night.'
                                             }
                                         </p>

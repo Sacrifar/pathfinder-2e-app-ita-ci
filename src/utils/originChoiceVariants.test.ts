@@ -99,7 +99,7 @@ describe('Season of Ghosts: le tre scelte convivono', () => {
     });
 
     it.each([
-        [labelsIt, ['Origine', 'La tua famiglia'], ['Famiglia', 'Trovatello', 'Nessuna modifica'], ['Litigiosa', 'Molto unita', 'Nella norma'], 'Da trovatello', ['Rancoroso', 'Misterioso', 'Estroverso']],
+        [labelsIt, ['Origine', 'La tua famiglia'], ['Famiglia', 'Trovatello', 'Nessuna modifica'], ['Litigiosa', 'Molto unita', 'Nella norma'], 'Da trovatello', ['Estroverso', 'Misterioso', 'Rancoroso']],
         [labelsEn, null, ['Family', 'Foundling', 'No Adjustment'], ['Bickering', 'Close-Knit', 'Typical'], null, ['Bitter', 'Mysterious', 'Outgoing']],
     ])('piano livelli: due caselle distinte, domande e opzioni leggibili', (labels, prompts, origins, family, foundlingPrompt, foundling) => {
         for (const [origin, flag, expected] of [['family', 'variantFamily', family], ['foundling', 'variantFoundling', foundling]] as const) {
@@ -263,7 +263,7 @@ describe('Magical Experiment: stesso difetto, la scelta del senso cancellava la 
             expect(prepareStoredCharacter(JSON.parse(JSON.stringify(loaded)) as Character).backgroundChoices).toEqual(loaded.backgroundChoices);
         });
 
-        it('la sola visione in penombra spuntata diventa «Sensi Potenziati» senza inventare il senso', () => {
+        it('la sola visione crepuscolare spuntata diventa «Sensi Potenziati» senza inventare il senso', () => {
             const loaded = load([rowKey('background:magical-experiment:enhanced-senses', 'Sense', 1)]);
             expect(loaded.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses' });
             expect(senses(loaded)).toContain('low-light');

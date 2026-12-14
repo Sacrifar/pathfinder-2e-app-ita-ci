@@ -129,7 +129,7 @@ export const TRAIT_IT: Record<string, string> = {
     // Nuovi (thrall = «Schiavo», come il glossario; hex = «Maleficio»; ikon invariato come negli Esemplari):
     evolution: 'Evoluzione', 'awakened-animal': 'Animale Risvegliato', modification: 'Modifica', apparition: 'Apparizione', reincarnated: 'Reincarnato',
     invocation: 'Invocazione', 'true-name': 'Nome Vero', ikon: 'Ikon', deviant: 'Deviante', 'pervasive-magic': 'Magia Pervasiva', oath: 'Giuramento',
-    psyche: 'Psiche', circus: 'Circo', composite: 'Composito', brandish: 'Sfoggio', social: 'Sociale', reckless: 'Temerario', wandering: 'Errante',
+    psyche: 'Psiche', circus: 'Circo', composite: 'Composito', brandish: 'Brandire', social: 'Sociale', reckless: 'Temerario', wandering: 'Errante',
     thrall: 'Schiavo', transcendence: 'Trascendenza', composition: 'Composizione', hex: 'Maleficio', trial: 'Prova', incarnate: 'Incarnato',
     // Tratti delle creature evocabili (lotto N1, approvati dall'utente 2026-12-02 in blocco; «boggard» e «xulgath» restano in originale: creatures-original.json)
     dinosaur: 'Dinosauro', minion: 'Tirapiedi', troop: 'Truppa', astral: 'Astrale',

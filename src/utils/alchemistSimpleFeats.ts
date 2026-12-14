@@ -283,6 +283,13 @@ export function hasUnstableConcoction(character: Character): boolean {
 // LEVEL 12 FEATS
 // ============================================
 
+/** Level 8 */
+export function hasBlazingMutagen(character: Character): boolean {
+    return getEffectiveFeats(character).some(feat =>
+        feat.featId === 'blazing-mutagen' || feat.featId === 'pp04AVdROQXSeaA8'
+    );
+}
+
 export function hasExtendElixir(character: Character): boolean {
     return getEffectiveFeats(character).some(feat =>
         feat.featId === 'extend-elixir' || feat.featId === 'asRbkgW59DZUpvAq'

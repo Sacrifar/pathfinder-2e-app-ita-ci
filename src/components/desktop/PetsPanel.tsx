@@ -17,6 +17,7 @@ import {
     type PetCheck,
 } from '../../data/pets';
 import { localizeTrait } from '../../utils/traitLabel';
+import { localizeDefenseType } from '../../utils/defenseTypeLabel';
 import { getLoreNameIt } from '../../data/translations';
 import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
 import { getPetPreyView, type PetPreyView } from '../../utils/rangerFeatEffects';
@@ -39,6 +40,7 @@ import { chooseIncredibleAdvancement, healCompanion, updateClassCompanion } from
 import { classCompanionPets, markCompanionsSeparate } from '../../utils/classCompanionPets';
 import { getFamiliarAbilityLimit, getFixedFamiliarAbilities } from '../../utils/runesmithFamiliar';
 import { FamiliarSheetLines, FamiliarUnrecognized } from './pets/FamiliarSheetLines';
+import { getCustomFamiliarTraits } from '../../utils/customPets';
 import { familiarSkillLabel } from './pets/familiarLabels';
 import { canToggleAbility } from '../../utils/leshyFamiliar';
 
@@ -49,6 +51,11 @@ import { PetAreaDamageRolls } from '../common/PetAreaDamageRolls';
 import { PetHealingRoll } from '../common/PetHealingRoll';
 import { getEidolonType } from '../../utils/summonerEidolon';
 import { getSummons, removeSummon, updateSummon } from '../../utils/summonedCreatures';
+import { removeMinionState } from '../../utils/minionStates';
+import { getMinionNumbers, getPetNature } from '../../utils/minionModifiers';
+import { defenseText, mergeDefenses, noDefenses, parseOwnResistance, type MinionDefense, type MinionDefenses } from '../../utils/minionDefenses';
+import { companionView, familiarView } from '../../utils/minionView';
+import { MinionEffects } from './MinionEffects';
 import { getSummonSpellSources, getVisiblePets } from '../../utils/summonSources';
 import { SummonCard } from './SummonCard';
 import { getBondedUndeadSummons, sustainBondedUndead } from '../../utils/reanimatorBonds';
@@ -131,10 +138,10 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
     const handleDeletePet = (petId: string) => {
         const updatedPets = pets.filter(p => p.id !== petId);
         console.log('Deleting pet:', petId, 'Remaining pets:', updatedPets.length);
-        onCharacterUpdate({
+        onCharacterUpdate(removeMinionState({
             ...character,
             pets: updatedPets,
-        });
+        }, petId));
     };
 
     const handleEditPet = (pet: Pet) => {
@@ -368,7 +375,13 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
     // `prey`: Hunt Prey and the hunter's edge of the Ranger's animal companion, against the prey only (PetPreyBenefits.tsx)
     // `attacker`: who signs the Strike rolls (utils/petAttackerName.ts: the given name, else the kind)
     // `petKey`: the pet's id, under which the ticks of its abilities on the roll are kept (utils/petStrikeTicks.ts)
-    const renderCombatDetails = (attacker: BilingualName | undefined, petKey: string, stats: PetCombatStats, showAC: boolean, prey?: PetPreyView) => (
+    const renderCombatDetails = (attacker: BilingualName | undefined, petKey: string, stats: PetCombatStats, showAC: boolean, prey?: PetPreyView, gained: MinionDefenses = noDefenses()) => {
+        // What the effects give joins the companion's own: for the same type the highest
+        const gainedText = (d: MinionDefense) => defenseText(d, t, language);
+        const weaknesses = mergeDefenses((stats.weaknesses ?? []).map(w => ({ type: w.type, value: w.value, text: `${localizeDefenseType(w.type, t, language)} ${w.value}` })), gained.weaknesses, gainedText);
+        const resistances = mergeDefenses((stats.resistances ?? []).map(r => parseOwnResistance(r, formatEidolonResistance(r, t, language))), gained.resistances, gainedText);
+        const immunities = mergeDefenses([], gained.immunities, gainedText);
+        return (
         <>
             {/* Stats */}
             <div style={{
@@ -392,6 +405,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             {t('ui.traits')}: {stats.addedTraits.map(trait => localizeTrait(trait, language, t)).join(', ')}
                         </div>
                     )}
+                    {weaknesses.map(weakness => (
+                        <div className="pet-stat-line pet-stat-wide" key={weakness}>
+                            {t('defense.weakness')} {weakness}
+                        </div>
+                    ))}
                     {showAC && (
                         <div className="pet-stat-line">
                             {t('pets.ac')}: {stats.armorClass}
@@ -428,9 +446,14 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             {t('eidolon.senses')}: {stats.senses.map(s => formatEidolonSense(s, t, language)).join(', ')}
                         </div>
                     )}
-                    {stats.resistances && stats.resistances.length > 0 && (
+                    {resistances.length > 0 && (
                         <div className="pet-stat-line pet-stat-wide">
-                            {t('eidolon.resistances')}: {stats.resistances.map(r => formatEidolonResistance(r, t, language)).join(', ')}
+                            {t('eidolon.resistances')}: {resistances.join(', ')}
+                        </div>
+                    )}
+                    {immunities.length > 0 && (
+                        <div className="pet-stat-line pet-stat-wide">
+                            {t('pets.familiar.immunities')}: {immunities.join(', ')}
                         </div>
                     )}
                     {stats.notes && stats.notes.length > 0 && (
@@ -496,7 +519,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             </div>
                         )}
                         <PetAttackRolls pet={attacker} attack={attack} flurry={prey?.flurry} preyPrecision={prey?.precision} level={character.level}
-                            companion={{ key: petStrikeKey(character.id, petKey), abilities: stats.abilities, notes: stats.notes }} />
+                            companion={{ key: petStrikeKey(character.id, petKey), abilities: stats.abilities, notes: stats.notes, stage: stats.stage }} />
                     </div>
                 ))}
             </div>
@@ -510,7 +533,8 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
 
             {stats.abilities.length > 0 && renderAbilities(stats.abilities)}
         </>
-    );
+        );
+    };
 
     const eidolonTypeName = (typeId: string): string | undefined => {
         const template = getEidolonById(typeId);
@@ -522,10 +546,16 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
         const isAnimalCompanion = pet.type === 'animal-companion';
         const isEidolon = pet.type === 'eidolon';
 
-        // Calculate stats dynamically based on master's stats
-        const familiarStats = isFamiliarPet(pet) ? calculateFamiliarStats(pet, character) : null;
+        // Effects, conditions and auras on the minion (not the eidolon, which is not one): the numbers shown include them
+        const nature = isEidolon ? undefined : getPetNature(character, pet);
+        const minionNumbers = nature ? getMinionNumbers(character, pet.id, nature) : undefined;
 
-        const companionStats = isAnimalCompanionPet(pet) ? calculateCompanionStats(pet, character) : null;
+        // Calculate stats dynamically based on master's stats
+        const baseFamiliarStats = isFamiliarPet(pet) ? calculateFamiliarStats(pet, character) : null;
+        const familiarStats = baseFamiliarStats && minionNumbers ? familiarView(baseFamiliarStats, minionNumbers) : baseFamiliarStats;
+
+        const baseCompanionStats = isAnimalCompanionPet(pet) ? calculateCompanionStats(pet, character) : null;
+        const companionStats = baseCompanionStats && minionNumbers ? companionView(baseCompanionStats, minionNumbers) : baseCompanionStats;
         // The Ranger's animal companion (the first animal companion of the sheet): Hunt Prey and the hunter's edge against the prey, from its own ranks
         const preyView = companionStats && visiblePets.find(p => p.type === 'animal-companion')?.id === pet.id ? getPetPreyView(character, companionStats) : undefined;
         const classSource = classSourceOf(pet.id);
@@ -631,6 +661,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                     </div>
                 </div>
 
+                {nature && (
+                    <MinionEffects character={character} onCharacterUpdate={onCharacterUpdate} minionId={pet.id} nature={nature}
+                        name={pet.name || typeName || (pet.type === 'familiar' ? t('pets.familiar') : t('pets.animalCompanion'))} />
+                )}
+
                 {/* Familiar View */}
                 {isFamiliar && familiarStats && (
                     <div className="familiar-view">
@@ -687,6 +722,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             color: 'var(--text-secondary, #888)',
                             lineHeight: '1.5',
                         }}>
+                            {(() => {
+                                // Traits typed for a Custom Pack familiar (the others have none to show)
+                                const traits = getCustomFamiliarTraits((pet.data as FamiliarData).customFamiliarId);
+                                return traits.length > 0 && <div>{t('ui.traits')}: {traits.map(trait => localizeTrait(trait, language, t)).join(', ')}</div>;
+                            })()}
                             <div><Icon name="target" /> {t('pets.perception') || 'Perception'}: {familiarStats.perception}</div>
                             <div><Icon name="shield" /> {t('pets.ac') || 'AC'}: {familiarStats.ac}</div>
                             <div className="familiar-hp">
@@ -709,7 +749,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             <div><Icon name="eye" /> {t('pets.stealth') || 'Stealth'}: {familiarStats.stealth}</div>
                             <div><Icon name="run" /> {familiarSkillLabel('acrobatics', language)}: {familiarStats.acrobatics}</div>
                             <div><Icon name="target" /> {t('pets.familiar.otherSkills')}: {formatModifier(familiarStats.otherSkills)}</div>
-                            <FamiliarSheetLines data={pet.data as FamiliarData} master={character} />
+                            <FamiliarSheetLines data={pet.data as FamiliarData} master={character} numbers={minionNumbers} />
                         </div>
                     </div>
                 )}
@@ -727,7 +767,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                         character={character}
                         companionStats={companionStats}
                         preyView={preyView}
-                        renderCombatDetails={(stats, showAC, prey) => renderCombatDetails(attacker, pet.id, stats, showAC, prey)}
+                        renderCombatDetails={(stats, showAC, prey) => renderCombatDetails(attacker, pet.id, stats, showAC, prey, minionNumbers?.defenses)}
                         onHpChange={handlePetHPChange}
                         onChoice={handleCompanionChoice}
                         onSpecializationToggle={handleSpecializationToggle}
@@ -795,6 +835,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             key={summon.id}
                             pet={summon}
                             character={character}
+                            owner={{ character, onCharacterUpdate }}
                             onChange={update => onCharacterUpdate(updateSummon(character, summon.id, update))}
                             onDismiss={() => onCharacterUpdate(removeSummon(character, summon.id))}
                         />

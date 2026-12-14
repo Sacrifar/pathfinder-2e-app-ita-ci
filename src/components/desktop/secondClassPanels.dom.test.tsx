@@ -45,6 +45,7 @@ import { getInventorInnovation } from '../../utils/inventorInnovation';
 import { getOracleCurseKey } from '../../utils/oracleCurseEffects';
 import { getAdvancedAlchemyRemainingSlots } from '../../utils/alchemistQuickAlchemy';
 import { characterHasImpulses } from './DesktopCharacterLayout';
+import { getTactics } from '../../data/tactics';
 import { en } from '../../i18n/en';
 import { it as itDict } from '../../i18n/it';
 
@@ -97,8 +98,11 @@ describe('triage: lettori dal personaggio intero', () => {
         ['Witch', 'Shed Spirit'],
         ['Commander', 'Alley-Oop'],
     ])('azioni di classe: %s ha «%s»', (cls, action) => {
-        expect(actionNames(first(cls)), 'riferimento').toContain(action);
-        expect(actionNames(second(cls))).toContain(action);
+        // le tattiche del Comandante compaiono solo se preparate
+        const tactic = cls === 'Commander' ? getTactics().find(x => x.name === action)!.id : undefined;
+        const extra: Extra = tactic ? { tactics: { known: [tactic], prepared: [tactic] } } : {};
+        expect(actionNames(first(cls, undefined, extra)), 'riferimento').toContain(action);
+        expect(actionNames(second(cls, undefined, extra))).toContain(action);
     });
 
     it('linguetta Impulsi', () => {

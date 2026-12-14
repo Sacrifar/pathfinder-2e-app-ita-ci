@@ -19,15 +19,15 @@ import { KINETICIST_GATES_THRESHOLD_LEVELS } from '../data/classSpecializationRu
 import { getProgressionValue } from '../data/classAbilityProgressions';
 import { getSelectedSpecializationIds } from './specializationKeys';
 import { getManifoldEdge } from './rangerFeatEffects';
-import { getEffectiveFeats } from './featSlotUsage';
-import { featIdMatches } from './featIdMatch';
 import { getThaumaturgeImplements, getThaumaturgeTierLevels, getAdeptImplementSlots, getParagonImplement, hasParagonBenefit, getThirdAdeptImplement, INTENSE_IMPLEMENT_LEVEL } from './thaumaturgeImplement';
+import { isToggleOn } from './situationalToggles';
 import { graveSpellSupplementRules } from './graveSpellEffects';
 import { hasBlessedSwiftness } from './championBlessingSystem';
 import { getReactionBonusDamage, getReactionResistance, getChampionReactionType } from './championReactionSystem';
 import { hasChampionFeatSlug } from './championFeatEffects';
 import { getMagusStudyData } from './magusSpellcasting';
 import { getAlteredWornArmor } from './armorAlterations';
+import { getActiveInventorModifications } from './inventorModificationSlots';
 import { getShieldAcBonus } from './itemToggleStats';
 import { viewForClass } from './classFeatureOf';
 
@@ -78,6 +78,8 @@ export const APPLIED_CLASS_FEATURES = new Set([
     'initiate-benefit-regalia', 'initiate-benefit-tome', 'initiate-benefit-lantern',
     // Thaumaturge: Exploit Vulnerability (Personal Antithesis) and the adept benefits with a numeric effect
     'exploit-vulnerability', 'adept-benefit-shield', 'adept-benefit-regalia', 'adept-benefit-tome',
+    // Thaumaturge: Intensify Vulnerability, the implement benefits with a numeric effect (one toggle each)
+    'intensify-vulnerability',
     // Necromancer: self buffs of the grave spells (Muscle Barrier, Bind Heroic Spirit, Bony Barrage) behind situational toggles
     'grave-spells',
     // Animist practice: Seer (defence bonus vs spirits/haunts via a toggle, resistance from level 9)
@@ -148,7 +150,8 @@ export function getChosenClassFeatures(character: Character): ChosenClassFeature
         }
     }
     if (className === 'Inventor') {
-        for (const m of character.inventorModifications || []) if (m.level !== 8 || getEffectiveFeats(character).some(f => featIdMatches(f.featId, 'manifold-modifications'))) out.push({ name: m.name, level: m.level });
+        // Solo quelle che hanno effetto (una non più valida o ripetuta resta salvata e non conta)
+        for (const m of getActiveInventorModifications(character)) out.push({ name: m.name, level: m.level });
     }
     return out;
 }
@@ -231,7 +234,7 @@ export function getClassChoiceFacts(character: Character): ClassChoiceFacts {
             if (suit) choiceOptions['armor-innovation'] = suit;
         }
         // Enhanced Resistance boosts one resistance modification of the armor: the first one taken
-        const owned = (character.inventorModifications || []).filter(m => m.level <= character.level).map(m => slugOf(m.name));
+        const owned = getActiveInventorModifications(character).map(m => slugOf(m.name));
         const resistance = owned.find(s => RESISTANCE_MODIFICATIONS.has(s));
         if (resistance) choiceOptions['enhanced-resistance'] = resistance;
     }
@@ -283,7 +286,7 @@ function getMagusStudyCascadeRules(character: Character, base: number, damageTyp
 /**
  * Rules added to a class feature where the Foundry item misses them or keeps them on an effect item the sheet
  * does not load: keyed by class feature slug, built for the character (level-based values from the progressions).
- *   - Precise Strike: the extra damage needs panache (Player Core 2); Foundry relies on the strike roll options.
+ *   (Precise Strike needs no panache: Foundry's own rules apply as they are; the requirement was the Legacy APG text.)
  *   - Arcane Cascade: the stance's extra melee Strike damage (Stance: Arcane Cascade), 1/2/3 by level. Its type is
  *     force by default (the Remaster stance); the player can choose another one (`arcaneCascadeDamageType`:
  *     the type of the last spell cast, or `weapon-damage` for the weapon's own type).
@@ -441,6 +444,25 @@ export function getClassFeatureSupplementRules(slug: string, character: Characte
                 value: '2 + floor(@actor.level/2)', predicate: ['self:effect:personal-antithesis'],
             }];
         }
+        case 'intensify-vulnerability': {
+            // «You gain the intensified vulnerability benefit from one of the implements you're holding, which lasts until the beginning of
+            // your next turn» (Dark Archive). The target is not modelled: one toggle per implement owned, off again at your turn start
+            // (turnEffects.ts). Only the benefits that change a number of the sheet; the others stay text in the Thaumaturge window.
+            const implement = new Set(getThaumaturgeImplements(character));
+            const toggled = (id: string) => [`implement:${id}:equipped`, `self:effect:intensify-${id}`];
+            const rules: Array<Record<string, unknown>> = [];
+            if (implement.has('amulet')) rules.push({ key: 'FlatModifier', selector: ['ac', 'saving-throw'], slug: 'intensify-amulet', type: 'status', value: 2, predicate: toggled('amulet') });
+            if (implement.has('weapon')) rules.push({ key: 'FlatModifier', selector: 'attack', slug: 'intensify-weapon', type: 'status', value: 2, predicate: toggled('weapon') });
+            // «the status bonuses from the lantern's initiate benefit increase to +2»: with its aura off there is nothing to raise. The aura
+            // is checked here and not in the predicate, where its atom would repeat the +2 under the aura's own row of the panel
+            if (implement.has('lantern') && isToggleOn(character, 'self:effect:lantern-aura')) {
+                rules.push({ key: 'FlatModifier', selector: 'perception', slug: 'intensify-lantern-perception', type: 'status', value: 2, predicate: toggled('lantern') });
+                rules.push({ key: 'FlatModifier', selector: 'skill-check', slug: 'intensify-lantern-recall-knowledge', type: 'status', value: 2, predicate: [...toggled('lantern'), 'action:recall-knowledge'] });
+            }
+            // «1d6 persistent poison damage (or 2d6 on a critical hit)»: persistent damage doubles on a critical hit
+            if (implement.has('censer')) rules.push({ key: 'DamageDice', selector: 'strike-damage', slug: 'intensify-censer', category: 'persistent', damageType: 'poison', diceNumber: 1, dieSize: 'd6', predicate: toggled('censer') });
+            return rules;
+        }
         case 'adept-benefit-shield': {
             // Shield adept: while the shield implement is raised, status bonus to saves against spells and magic effects
             // equal to the shield's circumstance bonus to AC (Shield Raised comes from the sheet; "magical" is the roll's).
@@ -507,7 +529,6 @@ const EXTRA_PREDICATES: Record<string, Partial<Record<string, string[]>>> = {
     'flurry': { MultipleAttackPenalty: ['self:effect:hunt-prey'] },
     'masterful-hunter-flurry': { MultipleAttackPenalty: ['self:effect:hunt-prey'] },
     'outwit': { FlatModifier: ['self:effect:hunt-prey'] },
-    'precise-strike': { FlatModifier: ['self:effect:panache'], DamageDice: ['self:effect:panache'] },
 };
 
 /** The rule with the extra atoms of EXTRA_PREDICATES added to its predicate (same object when nothing to add). */

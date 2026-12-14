@@ -12,7 +12,7 @@ import { awaitsPhysicalDice, createPendingRollTracker } from '../utils/rollPubli
 import { markRollLanded, withoutLanded } from '../utils/inlineRollResult';
 import { beginWeaponWindow, endAllStrikes, finishCastModifiers } from '../utils/optionalRollStore';
 import { startingStrikeTicks } from '../utils/thrownStrike';
-import { applyThrowResult, floorSingleD20, parseDiceFormula } from '../utils/rollFrom3DResults';
+import { applyThrowResult, floorSingleD20, halvedTotal, parseDiceFormula } from '../utils/rollFrom3DResults';
 import { applyRollTwice, rollTwiceCancelNote, rollTwiceNote, twiceD20Formula, type RollTwiceKeep } from '../utils/rollTwice';
 import { multipliedTotal, type MultipliedRollPlan } from '../utils/diceFormula';
 import { getStoredLanguage, localizeSourceName } from '../utils/sourceNameLabel';
@@ -29,6 +29,8 @@ interface DiceRollOptions {
     /** Natural d20 value from which the roll is a critical success (Keen Flair: 19) */
     critOnNatural?: number;
     halved?: boolean;
+    /** With `halved`: how many of the LAST dice groups of the formula stay whole (DiceRoll.unhalvedDice) */
+    unhalvedDice?: number;
     /** Critical hit (×2) / «triplo» (×3): the formula is rolled as it is and the total is multiplied; the tail the plan names is added after (diceFormula.ts, planMultipliedRoll) */
     multiply?: Pick<MultipliedRollPlan, 'factor' | 'undoubledDice' | 'undoubledFlat' | 'undoubledText'>;
     /** Flat damage of another type, kept out of the total (DiceRoll.typedExtras) */
@@ -315,7 +317,7 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
         }
 
         total += modifier;
-        if (options?.halved) total = Math.floor(total / 2);
+        if (options?.halved) total = halvedTotal(total, rollResults, options.unhalvedDice);
         const mult = options?.multiply;
         if (mult) {
             const tail = mult.undoubledDice > 0 ? rollResults.slice(-mult.undoubledDice).reduce((sum, die) => sum + die.total, 0) : 0;
@@ -345,7 +347,7 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
             timestamp: Date.now(),
             ...(keep ? { rollTwice: keep } : {}),
             ...(options?.rollTwiceCancelled ? { rollTwiceCancelled: true } : {}),
-            ...(options?.halved ? { halved: true } : {}),
+            ...(options?.halved ? { halved: true, ...(options.unhalvedDice ? { unhalvedDice: options.unhalvedDice } : {}) } : {}),
             ...(mult ? {
                 doubled: true,
                 ...(mult.factor === 3 ? { damageFactor: 3 as const } : {}),

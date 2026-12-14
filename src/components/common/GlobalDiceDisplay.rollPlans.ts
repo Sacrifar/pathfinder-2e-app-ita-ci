@@ -7,7 +7,7 @@ import type { ImpulseRollData, SpellRollData } from '../../types/dice';
 import { applyArmedModifiers, applyArmedToFormula } from '../../utils/optionalRollStore';
 import { impulseAttackMapPenalty } from '../../utils/impulseAttackRoll';
 import { formatMultipliedTitle } from '../../utils/weaponCriticalDamage';
-import { planMultipliedRoll, type DamageFactor } from '../../utils/diceFormula';
+import { planMultipliedRoll, sumFlatTerms, type DamageFactor } from '../../utils/diceFormula';
 import { spellRollTitleFormula } from './GlobalDiceDisplay.spellTitle';
 
 export type AttackNumber = 1 | 2 | 3;
@@ -68,11 +68,11 @@ export function planSpellHealing(spellData: SpellRollData, healing: string, cons
 /** Title of a spell damage button: the formula the roll will use, the flat damage of another type apart with its type (as the window shows it) */
 export function spellDamageTitle(spellData: SpellRollData, damage: string, factor: DamageFactor | undefined, language: 'en' | 'it'): string {
     const plan = planSpellDamage(spellData, damage, factor, false);
-    const formula = factor ? formatMultipliedTitle(factor, plan.body, plan.criticalExtra) : plan.formula;
+    const formula = factor ? formatMultipliedTitle(factor, plan.body, plan.criticalExtra) : sumFlatTerms(plan.formula);
     const apart = plan.typedExtras.map(e => ` + ${e.value} ${e.damageType}`).join('');
     return spellRollTitleFormula(spellData, `${formula}${apart}`, language);
 }
 
 export function spellHealingTitle(spellData: SpellRollData, healing: string, language: 'en' | 'it'): string {
-    return spellRollTitleFormula(spellData, planSpellHealing(spellData, healing, false).formula, language, true);
+    return spellRollTitleFormula(spellData, sumFlatTerms(planSpellHealing(spellData, healing, false).formula), language, true);
 }

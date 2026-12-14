@@ -14,6 +14,7 @@ import { loadContentTranslations } from '../data/i18n';
 import { it as italian } from '../i18n/it';
 import { resolveAtomEntityName } from '../hooks/useRollAtomFormatter';
 import { formatRollAtoms } from './rollAtomLabel';
+import type { RollAtomsJoin } from './rollAtomTree';
 
 const fighter = classes.find(c => c.name === 'Fighter')!;
 const ancestry = (name: string) => ancestries.find(a => a.name === name)!.id;
@@ -126,7 +127,7 @@ describe('Benefici dei Non Morti contro malattie e veleni', () => {
 
 describe('le spunte in italiano', () => {
     const t = (key: string) => (italian as Record<string, string>)[key] || key;
-    const label = (m: { conditions: string[]; source: string; conditionsJoin?: 'or' | 'and' }) => formatRollAtoms(m.conditions,
+    const label = (m: { conditions: string[]; source: string; conditionsJoin?: RollAtomsJoin }) => formatRollAtoms(m.conditions,
         { t, language: 'it', entityName: (kind, slug) => resolveAtomEntityName(kind, slug, 'it', t) }, m.source, m.conditionsJoin);
     const row = (ancestryName: string, source: string) => {
         const m = listOptionalRollModifiers(build(ancestryName)).find(x => x.source === source)!;
@@ -134,11 +135,12 @@ describe('le spunte in italiano', () => {
     };
     it('nome della capacità, tratti e distanza in metri', async () => {
         await loadContentTranslations();
-        expect(row('Android', 'Constructed')).toBe('Costruito | Effetto con tratto: Malattia, Effetto con tratto: Veleno o Effetto con tratto: Radiazioni');
+        // Decisione del 2026-12-13: in un «o»/«e» l'etichetta comune si scrive una volta, non a ogni voce
+        expect(row('Android', 'Constructed')).toBe('Costruito | Effetto con tratto: Malattia, Veleno o Radiazioni');
         expect(row('Halfling', 'Keen Eyes')).toContain('Occhi Acuti | Azione: Cercare, Bersaglio entro 9 m');
         expect(row('Kashrishi', 'Empathic Sense')).toContain('Bersaglio entro 4,5 m e non: Tratto bersaglio: Privo di mente');
-        expect(row('Poppet', 'Constructed (Poppet)')).toContain('Effetto con tratto: Prosciugato, Effetto con tratto: Paralizzato');
-        expect(row('Shoony', 'Blunt Snout')).toBe('Muso Tozzo | Effetto con tratto: Olfattivo o Effetto con tratto: Inalato');
+        expect(row('Poppet', 'Constructed (Poppet)')).toContain('Effetto con tratto: Morte, Malattia, Prosciugato, Paralizzato, Veleno o Nauseato');
+        expect(row('Shoony', 'Blunt Snout')).toBe('Muso Tozzo | Effetto con tratto: Olfattivo o Inalato');
     }, 60000);
 });
 

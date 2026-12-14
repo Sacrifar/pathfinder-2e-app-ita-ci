@@ -1,6 +1,6 @@
 # Invocare Codex CLI
 
-Ricetta operativa per questa macchina (percorso e gestione stdin valgono qui). Il contratto di delega sta in [AGENTS.md](../AGENTS.md).
+Ricetta operativa per questa macchina (percorso e gestione stdin valgono qui). Il contratto di delega sta in [AGENTS.md](../AGENTS.md) e [DELEGA.md](DELEGA.md).
 
 - Eseguibile: `C:/Users/sacri/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe`
 - Comando, con cwd nella root del repo:

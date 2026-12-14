@@ -45,8 +45,15 @@ describe('D3: senza tipo = penalty (cumulabile)', () => {
 });
 
 describe('D3: il testo nomina un tipo che il dato omette: errata, numeri invariati', () => {
-    it('talenti: Body Shield, Mighty Bulwark, Chemical Trail, Crown of the Saumen Kar, Monumental Maestro = circostanza', () => {
-        for (const name of ['Body Shield', 'Mighty Bulwark', 'Chemical Trail', 'Crown of the Saumen Kar', 'Monumental Maestro']) {
+    // Né il tratto baluardo né il talento nominano un tipo (AoN, Traits 549: «add a +3 modifier instead of your Dexterity modifier»): come in Foundry, senza tipo
+    it('Mighty Bulwark resta senza tipo: il suo +4 si somma a un bonus di circostanza ai Riflessi', () => {
+        const flat = (getFeats().find(f => f.name === 'Mighty Bulwark')!.rules ?? []).filter((r: { key?: string }) => r.key === 'FlatModifier') as Array<{ type?: string }>;
+        expect(flat.length).toBeGreaterThan(0);
+        for (const r of flat) expect(r.type).toBeUndefined();
+        expect(aggregateTypedModifiers([{ type: 'penalty', value: 4 }, { type: 'circumstance', value: 2 }])).toBe(6);
+    });
+    it('talenti: Body Shield, Chemical Trail, Crown of the Saumen Kar, Monumental Maestro = circostanza', () => {
+        for (const name of ['Body Shield', 'Chemical Trail', 'Crown of the Saumen Kar', 'Monumental Maestro']) {
             const flat = (getFeats().find(f => f.name === name)!.rules ?? []).filter((r: { key?: string }) => r.key === 'FlatModifier') as Array<{ type?: string }>;
             expect(flat.length, name).toBeGreaterThan(0);
             for (const r of flat) expect(r.type, name).toBe('circumstance');

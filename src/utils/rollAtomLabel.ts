@@ -6,6 +6,7 @@
 import { formatDistance } from './formatDistance';
 import { weaponSwitchActivationName } from './rollOptionToggleName';
 import { rollAtomWordIt } from './rollAtomWordsIt';
+import { pruneRollAtomTree, rollAtomTreeLeaves as leavesOf, type RollAtomTree, type RollAtomsJoin } from './rollAtomTree';
 import { strikeTraitText } from './traitLabel';
 
 export interface RollAtomContext {
@@ -15,13 +16,19 @@ export interface RollAtomContext {
     entityName?: (kind: RollAtomEntity, slug: string) => string | undefined;
     /** The name the row shows next to the conditions: a condition that only repeats it is left out (formatRollAtoms) */
     shownName?: string;
+    /** Selectors of the row: on defences `item:magical` is the effect to defend against, not an item of the character */
+    selectors?: string[];
 }
+
+const DEFENSE_SELECTORS = new Set(['ac', 'saving-throw', 'all-saves', 'fortitude', 'reflex', 'will', 'fortitude-dc', 'reflex-dc', 'will-dc']);
 
 /**
  * Kinds of game entity an atom can name. 'trait' always answers (prettified when unknown);
  * 'knownTrait' / 'feat' / 'weapon' / 'skill' answer only when the entity exists.
  */
 export type RollAtomEntity = 'action' | 'condition' | 'trait' | 'knownTrait' | 'feat' | 'weapon' | 'skill' | 'choice' | 'actionQualifier' | 'featChoice'
+    // A Thaumaturge implement ("lantern" -> "Lanterna")
+    | 'implement'
     // Any named game entity (feat, heritage, library effect, action, class feature): answers only when it finds a name
     | 'named';
 
@@ -31,10 +38,11 @@ const UNRESOLVED_REF = /\{[A-Za-z]+\|[^}]*\}/;
 export const prettifySlug = (slug: string): string =>
     slug.split(/[-_]/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
-const KINDS: Array<{ prefix: string; key: string; entity?: RollAtomEntity; dict?: string }> = [
+// `notKey`: the label of the negated atom, which replaces «non: <label>» («non: Effetto con tratto: Agile» read badly, QA n264 V3)
+const KINDS: Array<{ prefix: string; key: string; notKey?: string; entity?: RollAtomEntity; dict?: string }> = [
     { prefix: 'action:', key: 'situational.atom.action', entity: 'action' },
     { prefix: 'inflicts:', key: 'situational.atom.inflicts', entity: 'condition' },
-    { prefix: 'item:trait:', key: 'situational.atom.itemTrait', entity: 'trait' },
+    { prefix: 'item:trait:', key: 'situational.atom.itemTrait', notKey: 'situational.atom.itemTraitNot', entity: 'trait' },
     { prefix: 'target:trait:', key: 'situational.atom.targetTrait', entity: 'trait' },
     { prefix: 'origin:trait:', key: 'situational.atom.originTrait', entity: 'trait' },
     { prefix: 'self:trait:', key: 'situational.atom.selfTrait', entity: 'trait' },
@@ -86,7 +94,17 @@ const terrainName = (slug: string, ctx: RollAtomContext): string | undefined => 
 export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
     const negated = rawAtom.startsWith('not:');
     const atom = negated ? rawAtom.slice(4) : rawAtom;
-    const known = ctx.t(`situational.situation.${atom}`);
+    // A negated condition with words of its own for the whole atom («not:item:trait:unarmed» = «non è un attacco senz'armi»)
+    if (negated) {
+        const wholeKey = `situational.situation.${rawAtom}`;
+        const whole = ctx.t(wholeKey);
+        if (whole && whole !== wholeKey) return whole;
+    }
+    // The label already says «not» (KINDS `notKey`)
+    let negationSaid = false;
+    const onDefense = atom === 'item:magical' && !!ctx.selectors?.length && ctx.selectors.every(s => DEFENSE_SELECTORS.has(s));
+    const knownKey = onDefense ? 'situational.atom.magicalEffects' : `situational.situation.${atom}`;
+    const known = ctx.t(knownKey);
     let text: string;
     // A switch of a weapon (Chimera Flail's Pouncing Whirl, Fire Poi lit...): the same name as its row in the situational panel, never a second one
     const weaponSwitch = weaponSwitchActivationName(atom, ctx.language);
@@ -99,20 +117,34 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
     const countKey = 'situational.atom.targetConditionsCount';
     // Distance roll option (Torch Goblin: «target:distance:5»): the exact distance in feet, shown in metres in Italian (1,5 m = 5 ft)
     const distance = atom.match(/^(target|origin):distance:(\d+)$/);
+    // A Hit Point threshold (rollAtomTree `hpThresholdAtom`)
+    const hpThreshold = /^hp-percent:(lt|lte|gt|gte):(\d+)$/.exec(atom);
     // «within N feet» (rollAtomTree, from an `lte` on the distance)
     const within = atom.match(/^(target|origin):within:(\d+)$/);
+    // Thaumaturge: that implement is held («implement:lantern:equipped», «shield-implement:equipped», «weapon-implement:equipped»): which one,
+    // not the word «Equipped»
+    const implement = atom.match(/^(?:implement:([a-z]+)|([a-z]+)-implement):equipped$/);
     if (distance) {
         const key = distance[1] === 'target' ? 'situational.atom.targetDistance' : 'situational.atom.originDistance';
         const template = ctx.t(key);
         text = (template && template !== key ? template : distance[1] === 'target' ? 'Target at {distance}' : 'Origin at {distance}')
             .replace('{distance}', formatDistance(Number(distance[2]), ctx.language));
+    } else if (hpThreshold) {
+        const key = `situational.atom.hpPercent.${hpThreshold[1]}`;
+        const template = ctx.t(key);
+        text = (template && template !== key ? template : `Hit Points ${hpThreshold[1]} {n}%`).replace('{n}', hpThreshold[2]);
     } else if (within) {
         const key = within[1] === 'target' ? 'situational.atom.targetWithin' : 'situational.atom.originWithin';
         const template = ctx.t(key);
         text = (template && template !== key ? template : within[1] === 'target' ? 'Target within {distance}' : 'Origin within {distance}')
             .replace('{distance}', formatDistance(Number(within[2]), ctx.language));
-    } else if (known && known !== `situational.situation.${atom}`) {
+    } else if (known && known !== knownKey) {
         text = known;
+    } else if (implement) {
+        const slug = implement[1] ?? implement[2];
+        const key = 'situational.atom.implementEquipped';
+        const label = ctx.t(key);
+        text = `${label && label !== key ? label : 'Implement held'}: ${ctx.entityName?.('implement', slug) || prettifySlug(slug)}`;
     } else if (conditionsCount && ctx.t(countKey) && ctx.t(countKey) !== countKey) {
         text = ctx.t(countKey).replace('{n}', conditionsCount[1]);
     } else if (UNRESOLVED_REF.test(atom)) {
@@ -155,7 +187,9 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
             const name = approved || qualified || featWithChoice || (fromDict && fromDict !== dictKey ? fromDict : undefined)
                 || (kind.prefix === 'terrain:' ? terrainName(slug, ctx) : undefined)
                 || (kind.entity && ctx.entityName?.(kind.entity, slug)) || prettifySlug(slug);
-            const label = ctx.t(actionTrait ? 'situational.atom.actionTrait' : kind.key);
+            const notLabel = negated && kind.notKey ? ctx.t(kind.notKey) : undefined;
+            negationSaid = !!notLabel && notLabel !== kind.notKey;
+            const label = negationSaid ? notLabel : ctx.t(actionTrait ? 'situational.atom.actionTrait' : kind.key);
             text = label && label !== kind.key ? `${label}: ${name}` : name;
         } else if (approved) {
             text = approved;
@@ -168,9 +202,17 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
             text = ctx.entityName?.('choice', last) || speedWord(last, ctx) || ctx.entityName?.('skill', last) || ctx.entityName?.('named', last) || prettifySlug(last);
         }
     }
-    if (!text || !negated) return text;
+    if (!text || !negated || negationSaid) return text;
     const not = ctx.t('situational.atom.not');
     return `${not && not !== 'situational.atom.not' ? not : 'not'}: ${text}`;
+}
+
+/** The category label a written condition starts with («Azione», «Tratto bersaglio»), when it comes from KINDS. A negation has none: «non A o B» would be ambiguous */
+function labelHead(atom: string, text: string, ctx: RollAtomContext): string | undefined {
+    const kind = KINDS.find(k => atom.startsWith(k.prefix));
+    if (!kind) return undefined;
+    const label = ctx.t(atom.startsWith('action:trait:') ? 'situational.atom.actionTrait' : kind.key);
+    return text.startsWith(`${label}: `) ? label : undefined;
 }
 
 const plainSlug = (s: string): string => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -194,7 +236,7 @@ const INTERNAL_LABELS = new Set(['deadly-from-deadly-grace', 'item:tag:deadly-fr
  * Joins atom labels. Bare atoms equal to the slug of the feature itself (e.g. "youre-next" for You're Next)
  * are the feature's own roll option, not a condition, so they are dropped when `sourceName` is given.
  */
-export function formatRollAtoms(atoms: string[], ctx: RollAtomContext, sourceName?: string, join?: 'or' | 'and'): string {
+export function formatRollAtoms(atoms: string[], ctx: RollAtomContext, sourceName?: string, join?: RollAtomsJoin): string {
     const own = sourceName ? plainSlug(sourceName) : '';
     // "agile-hand-penalty" / "winged-warrior-dedication-fly-bonus" are options of the feature itself (its slug followed by a suffix)
     const isOwn = (a: string) => !!own && !a.includes(':') && (plainSlug(a) === own || a.startsWith(`${own}-`));
@@ -208,11 +250,39 @@ export function formatRollAtoms(atoms: string[], ctx: RollAtomContext, sourceNam
     const same = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
     const shown = ctx.shownName ? same(ctx.shownName) : '';
     const repeatsName = (atom: string, label: string) => !!shown && !atom.includes(':') && same(label) === shown;
-    const labels = (join === 'or' && written.length > 1 ? written : written.filter(x => !repeatsName(x.atom, x.label))).map(x => x.label);
     // Atoms that come from one `or` are alternatives («A o B»), from one `and` all are needed («A e B»): a plain list reads as «all of them» (lotto R6)
-    if (join && labels.length > 1) {
-        const word = ctx.t(join === 'or' ? 'situational.joinOr' : 'situational.joinAnd');
-        return `${labels.slice(0, -1).join(', ')} ${word} ${labels[labels.length - 1]}`;
+    // Conditions of one group that share their category label are written under it once («Azione: Mentire o Intuire le Intenzioni»)
+    type Part = { text: string; head?: string };
+    const listOf = (items: Part[], op: 'and' | 'or'): string => {
+        let parts = items.map(i => i.text);
+        const heads = [...new Set(items.flatMap(i => i.head ?? []))];
+        if (items.filter(i => i.head).length > heads.length) {
+            // What has no label goes first: after a label it would read as one more of its kind
+            const ordered = [...items.filter(i => !i.head), ...heads.flatMap(h => items.filter(i => i.head === h))];
+            parts = ordered.map((item, i) => item.head && item.head === ordered[i - 1]?.head ? item.text.slice(item.head.length + 2) : item.text);
+        }
+        return parts.length > 1
+            ? `${parts.slice(0, -1).join(', ')} ${ctx.t(op === 'or' ? 'situational.joinOr' : 'situational.joinAnd')} ${parts[parts.length - 1]}`
+            : parts.join('');
+    };
+    const partOf = (atom: string, label: string): Part => ({ text: label, head: labelHead(atom, label, ctx) });
+    // A mix of the two: the tree of the predicate, each inner group between parentheses. Only when every listed atom has its place in it
+    if (typeof join === 'object') {
+        const labelOf = new Map(written.map(x => [x.atom, x.label]));
+        const listed = pruneRollAtomTree(join, node => labelOf.has(node.atom));
+        const inTree = new Set(leavesOf(listed));
+        if (written.every(x => inTree.has(x.atom))) {
+            // The name of the row is left out of an «and» only, as below
+            const tree = pruneRollAtomTree(listed, (node, parent) => parent === 'or' || !repeatsName(node.atom, labelOf.get(node.atom)!));
+            const write = (node: RollAtomTree, inner: boolean): Part => {
+                if ('atom' in node) return partOf(node.atom, labelOf.get(node.atom)!);
+                const text = listOf(node.children.map(c => write(c, true)), node.op);
+                return { text: inner ? `(${text})` : text };
+            };
+            return tree ? write(tree, false).text : '';
+        }
     }
-    return labels.join(', ');
+    const single = typeof join === 'string' ? join : undefined;
+    const listed = single === 'or' && written.length > 1 ? written : written.filter(x => !repeatsName(x.atom, x.label));
+    return single ? listOf(listed.map(x => partOf(x.atom, x.label)), single) : listed.map(x => x.label).join(', ');
 }

@@ -11,7 +11,7 @@ import type { PrintStrikeRow } from './printStrikes';
 function strike(n: number, kind: 'melee' | 'ranged', extra: Partial<PrintStrikeRow> = {}): PrintStrikeRow {
     return {
         key: `${kind}-${n}`, id: `w${n}`, name: `Arma ${n}`, kind, attackWithMAP: '+7/+3/-1', attackBonus: 7, damage: '1d8 tagliente',
-        traits: [], critSpecEffect: null, critSpecEnabled: false, notes: [], ...extra,
+        traits: [], critSpecEffect: null, critSpecEnabled: false, notes: [], persistentNotes: [], ...extra,
     };
 }
 const rows = (count: number, kind: 'melee' | 'ranged') => Array.from({ length: count }, (_, i) => strike(i, kind));
@@ -66,6 +66,19 @@ describe('fitStrikes (righe adattive dei Colpi)', () => {
         const long = strikeRowHeight(strike(2, 'melee', { name: '+3 Colpitore Supremo Vorpal Callooh Callay', traits: ['Artefatto', 'Magico', 'Versatile P'] }));
         expect(simple).toBe(7);
         expect(long).toBeGreaterThan(simple);
+    });
+
+    // La pagina ha altezza fissa e `overflow: hidden`: il testo della specializzazione critica stampato sotto la riga va contato
+    it.each([[0, 7], [40, 1.4 + 3.5 + 3.2], [200, 1.4 + 3.5 + 4 * 3.2]])('specializzazione critica di %i caratteri: riga di %f mm', (chars, mm) => {
+        expect(strikeRowHeight(strike(1, 'melee', { critSpecEffect: chars ? 'x'.repeat(chars) : null }))).toBeCloseTo(Math.max(7, mm), 5);
+    });
+
+    it('con la specializzazione critica su tutte le armi ne entrano di meno e le altre vanno in «+N», mai oltre il budget', () => {
+        const long = rows(8, 'melee').map(r => ({ ...r, critSpecEffect: 'x'.repeat(200) }));
+        const fit = fitStrikes(long, [], 60);
+        expect(fit.melee.rows.length).toBeLessThan(fitStrikes(rows(8, 'melee'), [], 60).melee.rows.length);
+        expect(fit.melee.rows.length + fit.melee.hidden).toBe(8);
+        expect(fit.melee.rows.reduce((s, r) => s + strikeRowHeight(r), 0) + PRINT_MORE_LINE_MM).toBeLessThanOrEqual(60);
     });
 
     it('con budget quasi nullo tutto va in «+N» e nulla va perso', () => {
@@ -126,6 +139,18 @@ describe('layoutPage1 con personaggi reali', () => {
         expect(layout.rightUsedMm).toBeLessThanOrEqual(PRINT_BODY_MM);
         // la riga del Pugno resta sempre
         expect(layout.strikes.melee.rows.length + layout.strikes.melee.hidden).toBe(1);
+    });
+
+    // Il minimo riservato ai Colpi segue l'altezza vera della prima riga: col testo del critico supera i 7 mm
+    it.each([1, 3])('troppe Sapienze e %i Colpi per tipo col testo del critico: il primo di ogni tipo si stampa', count => {
+        const data = buildPrintPage1(cleric, 'it');
+        const extra = Array.from({ length: 24 }, (_, i) => ({ ...data.skills[0], key: `lore-${i}`, name: `Sapienza numero ${i}`, isLore: true }));
+        const crit = (kind: 'melee' | 'ranged') => rows(count, kind).map(r => ({ ...r, traits: ['agile', 'precisione'], critSpecEffect: 'x'.repeat(150) }));
+        const layout = layoutPage1({ ...data, skills: [...data.skills, ...extra], strikes: { ...data.strikes, melee: crit('melee'), ranged: crit('ranged') } });
+        expect(layout.strikes.melee.rows.length).toBeGreaterThanOrEqual(1);
+        expect(layout.strikes.ranged.rows.length).toBeGreaterThanOrEqual(1);
+        expect(layout.skills.hidden).toBeGreaterThan(0);
+        expect(layout.rightUsedMm).toBeLessThanOrEqual(PRINT_BODY_MM);
     });
 
     it('le abilita\' tolte sono sempre le ultime dell\'elenco (le Sapienze in fondo), mai in mezzo', () => {

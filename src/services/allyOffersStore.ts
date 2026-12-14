@@ -10,6 +10,7 @@
 
 import { activeSession, watchMembers, type Member } from './gmSession';
 import { receiveAllyOffers, receivedOffersSignature, type ReceivedOffersResult } from './allyOffersValidation';
+import { collectTacticSignals, type TacticSignalNotice } from '../utils/tacticSignal';
 
 /** Un membro puo' diventare «non fresco» senza che arrivi alcuno snapshot (smette di battere): si rivaluta a tempo */
 const REEVALUATE_MS = 15_000;
@@ -28,6 +29,9 @@ let sessionListening = false;
 let received = false;
 let lastReady = true;
 const listeners = new Set<() => void>();
+/** Avvisi di tattica non ancora chiusi (tacticSignal.ts): stesso ascolto dei membri delle offerte */
+let signalNotices: TacticSignalNotice[] = [];
+const seenSignals = new Map<string, string>();
 
 /**
  * Le offerte sono affidabili: nessuna sessione da giocatore (nulla da aspettare) oppure il primo snapshot della sessione
@@ -50,8 +54,12 @@ function emitReadyChange() {
 function recompute() {
     const next = selfUid && members.length > 0 ? receiveAllyOffers(members, selfUid, Date.now()) : EMPTY;
     const signature = receivedOffersSignature(next);
+    const signals = selfUid ? collectTacticSignals(members, selfUid, Date.now(), seenSignals) : [];
+    // Un nuovo segnale dello stesso Comandante sostituisce il suo avviso ancora aperto
+    if (signals.length) signalNotices = [...signalNotices.filter(n => !signals.some(s => s.fromUid === n.fromUid)), ...signals];
     if (signature === snapshotSignature) {
         emitReadyChange();
+        if (signals.length) listeners.forEach(listener => listener());
         return;
     }
     snapshot = next;
@@ -69,6 +77,8 @@ function stopWatching() {
     selfUid = '';
     members = [];
     received = false;
+    signalNotices = [];
+    seenSignals.clear();
 }
 
 /** Allinea l'ascolto alla sessione attiva: nessuna sessione o GM → niente ascolto e niente offerte */
@@ -141,6 +151,23 @@ export function getAllyOffersSnapshot(): ReceivedOffersResult {
  */
 export function getAllyOffersReady(): boolean {
     return computeReady();
+}
+
+export function getTacticSignalNotices(): TacticSignalNotice[] {
+    return signalNotices;
+}
+
+export function dismissTacticSignal(id: string) {
+    const next = signalNotices.filter(n => n.id !== id);
+    if (next.length === signalNotices.length) return;
+    signalNotices = next;
+    listeners.forEach(listener => listener());
+}
+
+/** Solo per l'audit dei testi: mostra un avviso senza sessione (si chiama a componente montato) */
+export function _showTacticSignalForTests(notice: TacticSignalNotice) {
+    signalNotices = [notice];
+    listeners.forEach(listener => listener());
 }
 
 /** Solo per i test (isolate:false): azzera ogni stato di modulo */

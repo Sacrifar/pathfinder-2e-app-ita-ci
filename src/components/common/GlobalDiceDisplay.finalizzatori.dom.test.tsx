@@ -150,6 +150,49 @@ describe('pulsante Danno con il tick del Finalizzatore armato (il tiro d\'attacc
         expect(last().label).toContain('solo il danno del fallimento, senza il danno dell\'arma');
     });
 
+    // Finisher (Player Core 2): «Effects added on a failure don't apply on a critical failure». Stratagemma Certo dice «miss», che comprende il critico
+    describe('fallimento critico noto (CA scritta: 10 o più sopra il totale)', () => {
+        const typeAc = async (value: string) => {
+            const input = container.querySelector('.save-outcome input') as HTMLInputElement;
+            await act(async () => {
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        };
+        const missedBy = async (t: OptionalRollModifier, ac: string) => {
+            vi.mocked(Math.random).mockReturnValue(0.45); // d20 = 10 (un 1 naturale abbasserebbe il grado), totale 20
+            await mount('en');
+            await open(rapier([t]));
+            await act(async () => { await new Promise(r => setTimeout(r, 500)); }); // i dadi 3D falliti: l'esito compare
+            await act(async () => { attackButton().click(); });
+            await typeAc(ac);
+            await act(async () => { setArmedModifier(t, true); });
+            await act(async () => { damageButton().click(); });
+        };
+
+        it.each([
+            ['Finalizzatore Sicuro', { halfOnMiss: true }],
+            ['Finalizzatore Preciso', { fullOnMiss: true }],
+        ])('%s: nessun danno da fallimento, il Danno è quello dell\'arma e la spunta è spesa', async (_name, over) => {
+            const t = tick({ ...over, onFailureOnly: true });
+            await missedBy(t, '30'); // 20 contro 30: fallimento critico
+            expect(last().formula).toBe('1d6+4');
+            expect(last().halved).toBeUndefined();
+            expect(getArmedModifiers().some(m => m.id === t.id)).toBe(false);
+        });
+
+        it('su un fallimento semplice il Finalizzatore tira ancora i suoi dadi', async () => {
+            await missedBy(tick({ halfOnMiss: true, onFailureOnly: true }), '25');
+            expect(last().formula).toBe('5d6');
+        });
+
+        it('Stratagemma Certo («miss») tira ancora la metà dei suoi dadi', async () => {
+            await missedBy(tick({ halfOnMiss: true, name: 'Certain Stratagem', source: 'Certain Stratagem' }), '30');
+            expect(last().formula).toBe('5d6');
+            expect(last().halved).toBe(true);
+        });
+    });
+
     describe('Stratagemma Certo: Escogita attiva -> tiro -> manco -> nota visibile', () => {
         const devise: OptionalRollModifier = {
             id: scopedModifierId('k', 'devise'), name: 'Devise a Stratagem', bonus: 0, bonusType: 'untyped', selectors: ['attack'], conditions: ['devise-a-stratagem'], source: 'Devise a Stratagem',

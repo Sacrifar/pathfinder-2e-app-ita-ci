@@ -224,7 +224,7 @@ export function getSneakAttackDescription(character: Character, language: 'en' |
     if (racket === 'racket_ruffian') {
         description += it ? ' (Rissoso: qualsiasi arma, con restrizioni sul dado)' : ' (Ruffian: Any weapon with die restrictions)';
     } else if (racket === 'racket_thief') {
-        description += it ? ' (Ladro: Des ai danni con armi finesse)' : ' (Thief: Dex to damage with finesse weapons)';
+        description += it ? ' (Ladro: Des ai danni con armi accurate)' : ' (Thief: Dex to damage with finesse weapons)';
     }
 
     return description;

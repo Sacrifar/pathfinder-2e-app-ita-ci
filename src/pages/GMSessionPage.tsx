@@ -27,6 +27,7 @@ import {
     visibleRolls
 } from '../services/gmSessionLogic';
 import { SharedInitiativeTable } from '../components/desktop/SharedInitiativeTable';
+import { sessionMinionsByUid } from '../utils/sessionMinionsRead';
 import { GMSessionManager } from '../components/desktop/GMSessionManager';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { joinWithSessionMember, lastSessionCodeSlot } from '../utils/sessionMemberStorage';
@@ -439,6 +440,7 @@ export function GMSessionPage() {
                                 onMove={moveEntry}
                                 onResetOrder={resetOrder}
                                 run={run}
+                                minions={sessionMinionsByUid(members)}
                             />
                         </>
                     )}

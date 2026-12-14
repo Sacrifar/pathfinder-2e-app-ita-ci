@@ -41,7 +41,7 @@ describe('archetype plan choice labels', () => {
         });
     });
 
-    it('names all nine werecreature types in both languages, preserving option IDs and order', () => {
+    it('names all nine werecreature types in both languages, preserving option IDs, each list in its language order', () => {
         const character = { ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 2,
             feats: [{ featId: 'werecreature-dedication', level: 2, source: 'class' as const }],
         };
@@ -58,7 +58,8 @@ describe('archetype plan choice labels', () => {
         ];
         for (const language of ['en', 'it'] as const) {
             const slot = getFeatPlanChoices(character, labels(language)).find(s => s.id === 'feat-0-werecreatureDedication')!;
-            expect(slot.options.map(o => [o.value, o.label])).toEqual(expected.map(([id, english, translated]) => [id, language === 'it' ? translated : english]));
+            const rows = expected.map(([id, english, translated]) => [id, language === 'it' ? translated : english]);
+            expect(slot.options.map(o => [o.value, o.label])).toEqual(rows.sort((a, b) => a[1].localeCompare(b[1], language)));
             expect(slot.options.every(o => !!o.description && !o.description.startsWith('PF2E.'))).toBe(true);
         }
     });

@@ -220,7 +220,17 @@ export function addSummon(character: Character, pet: SummonPet): Character {
 export function removeSummon(character: Character, petId: string): Character {
     const pets = character.pets ?? [];
     if (!pets.some(pet => pet.id === petId && isSummonPet(pet))) return character;
-    return { ...character, pets: pets.filter(pet => pet.id !== petId) };
+    return withoutSummonStates({ ...character, pets: pets.filter(pet => pet.id !== petId) }, [petId]);
+}
+
+/** The effects and conditions of a creature that is gone go with it (`minionStates`, utils/minionStates.ts: not imported, types read this module) */
+function withoutSummonStates(character: Character, petIds: readonly string[]): Character {
+    const states = character.minionStates;
+    if (!states || !petIds.some(id => states[id])) return character;
+    const rest = Object.fromEntries(Object.entries(states).filter(([id]) => !petIds.includes(id)));
+    if (Object.keys(rest).length > 0) return { ...character, minionStates: rest };
+    const { minionStates: _removed, ...others } = character;
+    return others;
 }
 
 /** Sostituisce una evocazione con il risultato di `update`; stesso oggetto se `petId` non e' una evocazione o nulla cambia. */
@@ -240,7 +250,7 @@ export function updateSummon(character: Character, petId: string, update: (pet: 
 export function dismissSummonsOnRest(character: Character): Character {
     const pets = character.pets;
     if (!pets || !pets.some(isSummonPet)) return character;
-    return { ...character, pets: pets.filter(pet => !isSummonPet(pet)) };
+    return withoutSummonStates({ ...character, pets: pets.filter(pet => !isSummonPet(pet)) }, pets.filter(isSummonPet).map(pet => pet.id));
 }
 
 // ------------------------------------------------------------------ dati salvati

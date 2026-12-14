@@ -125,7 +125,7 @@ export const MODULI = {
       'addSessionMonsterCopies', 'addSessionMonsterBatch', 'renameSessionMonster', 'seedStatblockHealthBands', 'showSessionMonsterRoll',
       'updateSessionMonsterStats', 'tickCooldownsOnTurn', 'setSessionMonsterHealthVisibility', 'setSessionCombatantHealthHidden', 'removeSessionMonster',
       'updateSessionPlayerInitiative', 'clearSessionInitiative', 'clearSessionRolls', 'leaveSession', 'removeSessionMember', 'flushSessionRolls',
-      'shareSessionRoll', 'rollSessionMonster', 'heartbeatSession', 'publishSessionCharacter'),
+      'shareSessionRoll', 'rollSessionMonster', 'heartbeatSession', 'publishSessionCharacter', 'sendTacticSignal'),
     ...scrivibili,
     shareSessionRoll: tiroCondiviso,
   },

@@ -160,6 +160,13 @@ describe('censimento degli oggetti che lanciano incantesimi', () => {
         expect(CATEGORY_NAMES.reduce((sum, category) => sum + readPending(category, key).max, 0)).toBeLessThanOrEqual(ceiling);
     });
 
+    // Il tratto Mindless in italiano è «Privo di mente» (docs/GLOSSARIO-IT.md)
+    it('nessuna nota di un oggetto scrive «senza mente»', () => {
+        const notes = Object.values(ITEM_SPELL_CATEGORIES).flatMap(category => category.items.map(i => `${i.name}: ${i.noteIt}`));
+        expect(notes.length).toBeGreaterThan(0);
+        expect(notes.filter(note => /senza mente/i.test(note))).toEqual([]);
+    });
+
     it('esclusioni e registrazioni per categoria stanno nel file giusto', () => {
         const byName = new Map([...casting(), ...effecting()].map(i => [i.name, i]));
         const byId = new Map(items().map(i => [i.id, i]));

@@ -20,7 +20,11 @@ import { getOriginChoices } from '../../utils/originGrants';
 import { collectSituationalEffects, groupsForPanel } from '../../utils/situationalEffects';
 import { setSituationToggle } from '../../utils/situationalToggles';
 import { equipAndInvestArmor } from './InvestToggleLogic';
-import { situationalRowName } from './situationalRowName';
+import { situationalRowName, titleCase } from './situationalRowName';
+import { resolveAtomEntityName } from '../../hooks/useRollAtomFormatter';
+import { formatRollAtom, formatRollAtoms } from '../../utils/rollAtomLabel';
+import { collectRollConditions } from '../../utils/rollAtomConditions.testhelper';
+import { rollOptionToggleName, weaponSwitchActivationName } from '../../utils/rollOptionToggleName';
 
 /*
  * Guardia sui nomi di tutte le righe con interruttore del pannello situazionale. Una scheda di prova per ogni fonte che può portarne
@@ -32,6 +36,9 @@ beforeAll(async () => { await loadContentTranslations(); }, 60000);
 
 const translate = (dictionary: unknown) => (key: string) => (dictionary as Record<string, string>)[key] || key;
 const rowName = (atom: string, language: 'it' | 'en') => situationalRowName(atom, language, translate(language === 'it' ? italian : english));
+
+/** Il titolo italiano di una riga è inglese se è il nome inglese, lo slug messo in maiuscole o l'etichetta di Foundry: il ripiego di un nome mancante */
+const isEnglish = (atom: string) => [rowName(atom, 'en'), titleCase(atom.split(':').pop()!), rollOptionToggleName(atom, 'en')].includes(rowName(atom, 'it'));
 
 /** Nome italiano uguale all'inglese per scelta: «Panache» ha la sua voce nel dizionario, il talento Suplex in italiano si chiama «Suplex» */
 const SAME_BY_CHOICE = ['self:effect:panache', 'suplex'];
@@ -144,12 +151,39 @@ function everyRow(): { rows: Map<string, string>; failures: string[]; sheetCount
     return { rows, failures, sheetCount: all.length };
 }
 
+// La passata su tutte le schede è lunga: le due verifiche sulle righe la fanno una volta sola
+let found: ReturnType<typeof everyRow> | undefined;
+const allRows = () => (found ??= everyRow());
+
+/** La condizione «solo se» dell'atomo di una riga, scritta come nell'app */
+const atomContext = () => {
+    const t = translate(italian);
+    return { t, language: 'it' as const, entityName: (kind: Parameters<typeof resolveAtomEntityName>[0], slug: string) => resolveAtomEntityName(kind, slug, 'it', t) };
+};
+
 describe('nomi delle righe con interruttore del pannello situazionale', () => {
+    it('ogni riga che è anche una condizione «solo se» si chiama così anche lì', () => {
+        const { atoms } = collectRollConditions();
+        // Un interruttore che nessuna regola di un'altra voce mostra come condizione non ha un secondo nome da allineare
+        const shown = (atom: string) => [...(atoms.get(atom) ?? [])].some(source => formatRollAtoms([atom], atomContext(), source || undefined));
+        const rows = [...allRows().rows.keys()].filter(shown);
+        // Stesso nome in una frase diversa: la riga «Nelle Terre dei Sogni», la condizione «Terreno: Terre dei Sogni»
+        const otherWording = ['terrain:dreamlands'];
+        // Le maiuscole non contano («sulla sedia» / «Sedia»). Di un interruttore «oggetto – attivazione» la condizione prende apposta solo l'attivazione
+        const different = rows
+            .map(atom => [atom, formatRollAtom(atom, atomContext())] as const)
+            .filter(([atom, text]) => !text.toLowerCase().endsWith(rowName(atom, 'it').toLowerCase()) && text !== weaponSwitchActivationName(atom, 'it'))
+            .filter(([atom]) => !otherWording.includes(atom))
+            .map(([atom, text]) => `${atom} | riga: ${rowName(atom, 'it')} | condizione: ${text}`);
+        expect(different).toEqual([]);
+        expect(rows).toEqual(expect.arrayContaining(['has-sarangay-head-gem', 'terrain:moonlight']));
+    }, 600000);
+
     it('ogni riga ha un nome italiano, oppure è tra quelle in attesa', () => {
-        const { rows, failures, sheetCount } = everyRow();
+        const { rows, failures, sheetCount } = allRows();
         // una scheda che non si costruisce nasconderebbe le sue righe
         expect(failures).toEqual([]);
-        const inEnglish = [...rows.keys()].filter(atom => rowName(atom, 'it') === rowName(atom, 'en'));
+        const inEnglish = [...rows.keys()].filter(atom => isEnglish(atom));
         const known = [...PENDING, ...SAME_BY_CHOICE];
         expect(inEnglish.filter(atom => !known.includes(atom)).map(atom => `${atom} | ${rowName(atom, 'it')} | ${rows.get(atom)}`)).toEqual([]);
         expect(known.filter(atom => !inEnglish.includes(atom))).toEqual([]);

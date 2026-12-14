@@ -265,6 +265,11 @@ describe('bonus, rune e tipo di danno dell\'arma scelta', () => {
         expect(attackOf(on, 'club') - attackOf(base(), 'club')).toBe(1);
     });
 
+    it('Fiamme Funerarie su un\'arma Misericordiosa: il fuoco resta, lo infligge il Congedo e non l\'arma', () => {
+        const merciful = make([entry('Club', 'club', { runes: { potencyRune: 1, propertyRunes: ['merciful'] } } as Partial<EquippedItem>)]);
+        expect(buttons(switchOn(merciful, 'Funeral Flames', 'club', {}, 3), 'club')).toEqual(['base 2d6 fire', 'base 2d8 fire']);
+    });
+
     it('Disarmare (successo): -2 a colpire solo con l\'arma indebolita', () => {
         const on = switchOn(base(), 'Disarm (Success)', 'sword');
         expect(attackOf(on, 'sword') - attackOf(base(), 'sword')).toBe(-2);

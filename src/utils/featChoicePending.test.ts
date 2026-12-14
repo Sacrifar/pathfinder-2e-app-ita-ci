@@ -200,19 +200,13 @@ describe('ST-05: il Colpo concesso arriva col suo tipo di danno', () => {
         expect(surface(box!.select(born, 'slashing'))).toEqual(['slashing']);
     });
 
-    it('un folletto la cui eredità non è fra le opzioni (eredità versatile): la casella è vuota di opzioni, e il Colpo non sparisce', () => {
-        const versatile = sheet([entry('Sprite\'s Spark')], { ancestry: 'Sprite', heritage: 'Nephilim' });
-        expect(getFeatPlanChoices(versatile, labels).flatMap(b => b.options)).toEqual([]);
-        const spark = getRuleGrantedStrikes(versatile).filter(w => w.id.startsWith('granted-sprites-spark'));
-        // come prima di questo lotto: «senza tipo», perché nessun libro dice quale scintilla spetti a un’eredità versatile (decisione aperta)
-        expect(spark.map(w => [w.damage, w.damageType, w.nameIt])).toEqual([['1d4', 'untyped', 'Scintilla dello Spiritello']]);
+    // Decisione del 2026-12-13 (chiude il caso lasciato aperto, Colpo «senza tipo»): la description dice «most sprite heritages not
+    // presented in this book also use luminous spark», quindi con un'eredità versatile o senza eredità la scintilla è quella, di fuoco
+    it.each(['Nephilim', undefined])('un folletto con eredità %s (fuori dalle opzioni) ha la scintilla luminosa di fuoco', heritage => {
+        const sprite = sheet([entry('Sprite\'s Spark')], { ancestry: 'Sprite', ...(heritage ? { heritage } : {}) });
+        const spark = getRuleGrantedStrikes(sprite).filter(w => w.id.startsWith('granted-sprites-spark'));
+        expect(spark.map(w => [w.damage, w.damageType])).toEqual([['1d4', 'fire']]);
         expect(JSON.stringify(spark)).not.toContain('{item|');
-    });
-
-    // Caso rimasto aperto (decisione richiesta nel report): senza eredità la casella non offre niente, come con un'eredità versatile
-    it('un folletto che non ha ancora scelto l’eredità tiene anch’esso il Colpo «senza tipo», come prima di questo lotto', () => {
-        const noHeritage = sheet([entry('Sprite\'s Spark')], { ancestry: 'Sprite' });
-        expect(getRuleGrantedStrikes(noHeritage).filter(w => w.id.startsWith('granted-sprites-spark')).map(w => w.damageType)).toEqual(['untyped']);
     });
 
     it('fuori dalla stirpe del folletto, Sprite’s Spark senza scelta non dà un Colpo «senza tipo»', () => {

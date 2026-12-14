@@ -10,6 +10,8 @@ import { localizedRollLabel } from '../../utils/rollLabel';
 import { getContentNameIt } from '../../data/translations';
 import { naturalWithoutDegree } from '../../utils/rollBanner';
 import { localizeMonsterRoll, shownEntryName } from '../../utils/sessionNames';
+import type { MinionHiding, PublishedMinion } from '../../utils/sessionMinionsRead';
+import { InitiativeMinions } from './InitiativeMinions';
 import type { StealthOutcome } from '../../services/gmStealthDetection';
 import { StealthDetectionInfo } from './StealthDetectionInfo';
 import { CombatantStatsEditor } from './CombatantStatsEditor';
@@ -55,6 +57,10 @@ interface SessionPanelProps {
     onConditions?: (id: string, op: ConditionOp) => void;
     /** F6 L17-10: informative conditions on the player rows, already read with `readPlayerConditions` (member uid -> list). Public: everyone sees the chips. Absent in gmless sessions. */
     playerConditions?: PlayerConditions;
+    /** Compagni, famiglio ed evocazioni di ogni PG (uid del membro -> righe figlie, `sessionMinionsByUid`): senza turno né comandi */
+    minions?: ReadonlyMap<string, PublishedMinion[]>;
+    /** GM only: le righe figlie già giocate fra i mostri (`gmMinionHiding`); senza, si vedono tutte e senza tasti */
+    minionHiding?: MinionHiding;
     /** GM only: add or remove a condition of a player row. Without it the player chips are read-only. */
     onPlayerConditions?: (uid: string, op: ConditionOp) => void;
     /** GM: hide (or show again) the health band of one monster to the players (F6 L3; only matters while the table shows health) */
@@ -96,6 +102,8 @@ export function SessionPanel({
     onStats,
     onConditions,
     playerConditions,
+    minions,
+    minionHiding,
     onPlayerConditions,
     onHealthHidden,
     onNpc,
@@ -625,6 +633,7 @@ export function SessionPanel({
                                         </div>
                                     )}
                                     {gm && stealthInfo?.[e.id] && <div className="gm-combatant-stealth"><StealthDetectionInfo outcome={stealthInfo[e.id]} /></div>}
+                                    {!e.isMonster && <InitiativeMinions minions={minions?.get(e.id)} ownerId={e.id} owner={nameOf(e)} masterTurn={isCurrent} hiding={minionHiding} />}
                                 </div>
                             );
                         })}

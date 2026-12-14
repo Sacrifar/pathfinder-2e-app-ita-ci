@@ -39,7 +39,8 @@ function applyMode(current: number, mode: unknown, value: number): number {
 
 /** The creature's natural reach in feet: its size, the `CreatureSize` rules that change it (Jotun's Heart: 10) and the reach-base rules that hold (the stance's +5 while its toggle is on) */
 export function getCharacterReach(character: Character): number {
-    let reach = SIZE_TO_REACH_FT[getCharacterSize(character)] ?? 5;
+    // Size steps (Applereed Mutagen) change the space only, never the reach
+    let reach = SIZE_TO_REACH_FT[getCharacterSize(character, { ignoreSizeSteps: true })] ?? 5;
     const facts = buildSheetFacts(character);
     // A CreatureSize rule gives the reach of its size and, with `reach`, changes it (the size rules are read by getCharacterSize; here only their `reach`)
     for (const ar of getActiveRules(character, ['CreatureSize'])) {

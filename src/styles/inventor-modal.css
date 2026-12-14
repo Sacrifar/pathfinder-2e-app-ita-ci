@@ -363,6 +363,8 @@
 .inventor-mod-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .inventor-mod-slot.locked { opacity: 0.55; }
 .inventor-mod-slot-label { min-width: 220px; font-weight: 500; }
+/* Riga con casella: il testo sta accanto alla casella e va a capo lì; il minimo di 220 px serve all'etichetta sopra un menu */
+:where(.inventor-modal-content) .inventor-mod-slot > input[type="checkbox"] + .inventor-mod-slot-label { flex: 1; min-width: 0; }
 .inventor-mod-slot select { flex: 1; min-width: 200px; padding: 6px 8px; }
 .inventor-mod-slot-note { font-size: 0.85em; font-style: italic; }
 

@@ -20,23 +20,23 @@ export const KNOWN_CASES: Record<string, number> = {
     'dati-interni-di-foundry': 186,
     // non verificato
     'valore-atteso-anche-senza-la-scelta': 56,
-    'senza-possessore:privilegi-di-classe': 258,
+    'senza-possessore:privilegi-di-classe': 241,
     'senza-possessore:ancestry-features': 13,
     'forma:promemoria-nel-testo': 22,
     'forma:altre-regole-senza-effetto': 8,
     'scelte': 188,
     'concessioni-non-controllabili': 243,
-    'opzioni-di-tiro': 191,
+    'opzioni-di-tiro': 192,
     'gradi-e-statistiche': 118,
-    'modificatori-e-dadi': 153,
-    'gradi-di-successo-e-promemoria': 117,
+    'modificatori-e-dadi': 151,
+    'gradi-di-successo-e-promemoria': 132,
     'difese': 48,
     'colpi-e-armi': 212,
     'altre-regole': 23,
 };
 
 /** Le non verificate nei due secchi (unverifiedKind in k16OccorrenzeGruppi): confronto esatto */
-export const KNOWN_SPLIT = { 'non-osservabile': 1051,'niente-da-classificare': 599 };
+export const KNOWN_SPLIT = { 'non-osservabile': 1047,'niente-da-classificare': 600 };
 
 /** I difetti trovati (una voce per difetto: gravita' proposta, che cosa manca, quante regole) */
 export const KNOWN_BUGS = Object.fromEntries(GROUPS.filter(g => g.kind === 'difetto')

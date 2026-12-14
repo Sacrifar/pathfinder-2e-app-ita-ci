@@ -197,7 +197,9 @@ describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
         expect(stale.c.feats[0].choices).toEqual(['cold']); // la scelta resta salvata
         expect(kitsune('fire').s?.damageType).toBe('fire'); // una scelta valida si legge ancora
     });
-    it('Sprite con scelta Draxie salvata e retaggio fuori elenco (nessuna opzione vale): la scelta non si legge', () => {
+    // Decisione del 2026-12-13: con un retaggio fuori elenco («most sprite heritages not presented in this book also use luminous spark»)
+    // la scintilla luminosa è la predefinita e gli altri tipi sono una scelta del giocatore, quindi il valore salvato si legge
+    it('Sprite con scelta Draxie salvata e retaggio fuori elenco: vale la scelta, senza scelta la scintilla luminosa', () => {
         const run = (choices?: string[]) => {
             const a = ancestries.find(x => x.name === 'Sprite')!;
             const f = getFeats().find(x => x.name === "Sprite's Spark")!;
@@ -206,8 +208,8 @@ describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
             return getRuleGrantedStrikes(c).find(w => w.id.includes('sprites-spark'));
         };
         const stale = run([JSON.stringify({ damageType: 'mental', strikeLabel: 'Draxie' })]);
-        expect(stale?.damageType).toBe(run()?.damageType);
-        expect(stale?.damageType).not.toBe('mental');
+        expect(stale?.damageType).toBe('mental');
+        expect(run()?.damageType).toBe('fire');
     });
     it('Foxfire (Kitsune) con valore piatto: Frozen Wind Kitsune dà sempre freddo, anche con «fuoco» salvato; gli altri scelgono tra elettricità e fuoco', () => {
         const kitsune = (heritage: string, pick?: string) => {

@@ -12,6 +12,9 @@
 import { getSpellById, getSpells } from '../data/pf2e-loader';
 import type { LoadedSpell } from '../data/pf2e-loader';
 
+/** A normalized Lore name that has a subject: nothing typed gives no skill, and «Lore» alone would be a skill of its own */
+export const loreWithSubject = (name: string): string | undefined => name && name.toLowerCase() !== 'lore' ? name : undefined;
+
 const spellSlug = (name: string) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 let spellsBySlug: Map<string, LoadedSpell> | undefined;
 let spellsBySlugSource: LoadedSpell[] | undefined;
@@ -38,6 +41,8 @@ export interface OracleMystery {
 
     // Mystery skill (trained at level 1)
     mysterySkill: string | string[]; // Skill name(s) granted by mystery
+    /** The mystery also trains a Lore the player names («Occultism and one Lore skill of your choice») */
+    loreOfChoice?: boolean;
 
     // Granted spells (automatically added to repertoire at specific levels)
     grantedSpells: {
@@ -265,6 +270,7 @@ export const ORACLE_MYSTERIES: Record<string, OracleMystery> = {
         descriptionIt: 'La conoscenza è potere. Tu conosci i segreti del mondo e li usi per tuo vantaggio.',
         source: 'Player Core 2',
         mysterySkill: 'occultism',
+        loreOfChoice: true,
         grantedSpells: {
             cantrip: 'read-aura',
             rank1: 'mindlink',

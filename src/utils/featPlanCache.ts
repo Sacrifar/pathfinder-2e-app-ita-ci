@@ -44,7 +44,8 @@ export function isSameFeatEntry(planned: CharacterFeat | undefined, feat: Charac
     if (!planned || planned.featId !== feat.featId) return false;
     const a = planned.choices ?? [];
     const b = feat.choices ?? [];
-    return a.length === b.length && a.every((choice, i) => choice === b[i]);
+    // some picks live only in `choiceMap` (the Dedications' Lore and exemplar)
+    return a.length === b.length && a.every((choice, i) => choice === b[i]) && sameData(planned.choiceMap ?? {}, feat.choiceMap ?? {});
 }
 
 function lookup(character: Character, labels: PlanChoiceLabels): CachedPlan | undefined {

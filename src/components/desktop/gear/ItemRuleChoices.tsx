@@ -2,7 +2,7 @@ import React from 'react';
 import type { Character } from '../../../types';
 import { useLanguage } from '../../../hooks/useLanguage';
 import { getItemDefaultPicks, getItemRuleChoices } from '../../../utils/itemRuleChoices';
-import { localizeChoiceValue } from '../../../utils/choiceLabel';
+import { itemChoiceOptions } from '../../../utils/choiceLabel';
 import { matchesItemKey } from '../../../utils/equipmentInstance';
 import { getGear, getShields } from '../../../data/pf2e-loader';
 import { isItemActive } from '../../../utils/ruleValues';
@@ -29,7 +29,6 @@ export const ItemRuleChoices: React.FC<ItemRuleChoicesProps> = ({ character, rul
     const shields = bearsShield ? equipment.filter(e => !!e.instanceId && getShields().some(s => s.id === e.id)) : [];
     const designated = entry.ruleChoices?.[DESIGNATED_SHIELD_KEY] ?? '';
     const shieldName = (e: typeof equipment[number]) => { const s = getShields().find(x => x.id === e.id); return language === 'it' && s?.nameIt ? s.nameIt : (s?.name ?? e.name); };
-    const optionLabel = (value: string) => localizeChoiceValue(value, language, t);
     const flagLabel = (flag: string) => {
         const key = `gear.itemChoice.${flag}`;
         const tr = t(key);
@@ -83,8 +82,8 @@ export const ItemRuleChoices: React.FC<ItemRuleChoicesProps> = ({ character, rul
                     >
                         {/* An item with a starting pick always has one: no empty option */}
                         {!defaults[choice.flag] && <option value="">{t('ui.selectPlaceholder')}</option>}
-                        {choice.options.map(option => (
-                            <option key={option} value={option}>{optionLabel(option)}</option>
+                        {itemChoiceOptions(choice.options, language, t).map(option => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
                         ))}
                     </select>
                 </div>

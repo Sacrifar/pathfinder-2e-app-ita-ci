@@ -10,24 +10,25 @@ import type { Character, ManualAllyOffer } from '../types';
 import type { EffectChoice, EffectDef, EffectRule } from '../data/effectLibrary';
 import { getAllyOfferChoices } from './allyOfferChoices';
 import { getEffectById, getEffectLibrary } from '../data/effectLibrary';
-import { ALLY_BUFF_CATALOG, getAllyBuffEntry } from '../data/allyBuffCatalog';
+import { ALLY_BUFF_CATALOG, allyRulesEffectId, buildAllyRulesEffectDef, getAllyBuffEntry } from '../data/allyBuffCatalog';
 import { ALLY_EXTRA_RULE_KEYS, EFFECT_RULE_KEYS, createActiveEffect, normalizeEffectChoices } from './effectInstances';
 import { getClassChoiceFacts } from './classFeatureChoices';
-import { getActiveFeats } from './featSlotUsage';
 import { getEffectiveEdgeType } from './rangerFeatEffects';
 import { ruleEquipment } from './grantedItemsActive';
 import { getAbilityModifier } from './pf2e-math';
-import { getClassIdByName } from '../data/classMetadata';
-import { isToggleOn } from './situationalToggles';
+import { getEffectiveToggles } from './situationalToggles';
 import { hasBlessing } from './championBlessingSystem';
 import { hasLingeringComposition } from './lingeringComposition';
+import { ownsAuraFeat } from './championAuraAllies';
+import { endPreviousCompositionCards, keepsPreviousCompositions } from './compositionLimit';
 import { getAlteredWornArmor } from './armorAlterations';
 import { getArmorProficiencyRank } from './armorItemProficiency';
 import { isHeldShieldBroken } from './shieldStats';
 import { getShields } from '../data/pf2e-loader';
 import { getRaisedShieldAcBonus } from './sheetStats';
 import { hasParagonBenefit } from './thaumaturgeImplement';
-import { classViewOf } from './classFeatureOf';
+import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
+import { getPreparedTacticByName } from './commanderTactics';
 
 /**
  * aura = sempre attiva per regola (derivata dal possesso); composition = composizione del Bardo; spell = incantesimo con durata;
@@ -101,7 +102,8 @@ export interface AllyFeatureGrant {
 }
 
 /** Cosa deve possedere il concedente per poter offrire una voce `rules` (le voci di libreria usano la fonte dell'effetto): incantesimo per nome inglese, oppure talento (slug e `_id`) */
-export type AllyOfferSource = { spell: string } | AllyAuraGrant;
+/** `tactic`: nome inglese di una tattica del Comandante, da avere preparata */
+export type AllyOfferSource = { spell: string } | AllyAuraGrant | { tactic: string };
 
 export interface AllyBuffEntry {
     /** Chiave stabile (non cambia mai: viaggia in rete), prefisso = categoria */
@@ -112,6 +114,18 @@ export interface AllyBuffEntry {
     description?: string;
     category: AllyBuffCategory;
     source: AllyBuffSource;
+    /**
+     * Il testo comprende chi la usa («You and your allies…») e non è una composizione (lo sono già tutte): offrendola la scheda
+     * accende anche la propria carta (`ownCardEffect`). Mai sulle aure (derivate dal possesso) né sulle posture del Cineticista,
+     * che chi le ha accende dalla propria barra.
+     */
+    includesSelf?: boolean;
+    /**
+     * Il testo vale per TUTTI gli alleati nell'area («your allies in the area», «allies in your kinetic aura»), non per bersagli scelti:
+     * la prendono anche i servitori di chi la usa (minionModifiers.ts). Le voci che comprendono chi lancia (`includesSelf`,
+     * composizioni, aure) non ne hanno bisogno.
+     */
+    areaAllies?: boolean;
     /** Portata come solo testo (l'app non ha posizioni: la spunta di chi riceve e' la conferma «sono nel raggio») */
     range: string;
     /** Distanze in metri (1,5 m = 5 ft) */
@@ -136,6 +150,8 @@ export interface AllyBuffEntry {
     minLevel?: number;
     /** Testo pre-remaster: chiave separata dalla versione Remaster */
     legacy?: boolean;
+    /** Tratti dell'effetto che decidono chi puo' riceverlo (dalla fonte): `mental` non tocca le creature mindless, `linguistic` solo chi capisce la lingua (minionModifiers.ts) */
+    traits?: readonly ('mental' | 'linguistic')[];
     /** Scelte dell'effetto fissate dalla voce: prevalgono su quelle dell'offerta (es. Benedizione della Sfida solo a 3 azioni, la versione a piu' bersagli) */
     fixedChoices?: Readonly<Record<string, string>>;
     /** Solo per le aure: il possesso del talento genera l'offerta */
@@ -212,6 +228,8 @@ export function maxOfferRoundsFor(character: Pick<Character, 'level'>, entry: Al
 /** Le condizioni del concedente oltre al possesso della fonte: il vantaggio del cacciatore (Condividi Cacciatore) e lo scudo in mano o alzato */
 export function meetsOfferRequirements(character: Character, entry: AllyBuffEntry): boolean {
     if (entry.requiresShield && (!character.equippedShield || isHeldShieldBroken(character) || (entry.requiresShield === 'raised' && character.shieldState?.raised !== true))) return false;
+    const from = entry.ownedBy;
+    if (from && 'tactic' in from && !getPreparedTacticByName(character, from.tactic)) return false;
     return entry.requiresHuntersEdge === undefined || getEffectiveEdgeType(character) === entry.requiresHuntersEdge;
 }
 
@@ -309,11 +327,6 @@ function ownsHeritage(character: Character, grant: AllyHeritageGrant): boolean {
     return !!id && (id === grant.heritageSlug || id === grant.heritageRawId);
 }
 
-function ownsFeatAtLevel(character: Character, grant: AllyAuraGrant): boolean {
-    // Builder-mode: il talento resta in `character.feats` ma sopra il livello attuale non da' nulla
-    return getActiveFeats(character).some(f => (f.featId === grant.featSlug || f.featId === grant.featRawId) && f.level <= character.level);
-}
-
 /**
  * Offerte in uscita (il giocatore e' il concedente):
  * - aure (categoria «aura»): una per ogni aura del catalogo il cui talento e' posseduto al livello attuale, meno quelle
@@ -325,10 +338,11 @@ export function getAllyOffers(character: Character): PublishedOffer[] {
     const offers: PublishedOffer[] = [];
     const suspended = new Set(character.suspendedAuras ?? []);
     let junctionOptions: readonly string[] | undefined;
+    let toggles: Set<string> | undefined;
     for (const entry of ALLY_BUFF_CATALOG) {
         if (entry.category !== 'aura' || suspended.has(entry.key)) continue;
-        if (entry.requiresToggle && !isToggleOn(character, entry.requiresToggle)) continue;
-        if (entry.replacedByFeat && ownsFeatAtLevel(character, entry.replacedByFeat)) continue;
+        if (entry.requiresToggle && !(toggles ??= getEffectiveToggles(character)).has(entry.requiresToggle)) continue;
+        if (entry.replacedByFeat && ownsAuraFeat(character, entry.replacedByFeat)) continue;
         if (!meetsOfferRequirements(character, entry)) continue;
         if (entry.grantedByParagon) {
             // Anche da seconda classe (Dual Class): si legge la scheda come la vede il Taumaturgo
@@ -337,10 +351,11 @@ export function getAllyOffers(character: Character): PublishedOffer[] {
             const rank = featAuraRank(entry, character);
             offers.push({ key: entry.key, kind: 'aura', ...(typeof rank === 'number' ? { rank } : {}) });
         } else if (entry.grantedByClass) {
-            if (!character.classId || character.classId !== getClassIdByName(entry.grantedByClass)) continue;
+            // Dual Class: the granting class may be the second one
+            if (!hasClassFeatureOf(character, entry.grantedByClass)) continue;
             offers.push({ key: entry.key, kind: 'aura' });
         } else if (entry.grantedBy) {
-            if (!ownsFeatAtLevel(character, entry.grantedBy)) continue;
+            if (!ownsAuraFeat(character, entry.grantedBy)) continue;
             const rank = featAuraRank(entry, character);
             if (rank === null) continue;
             // B729/B730: la scelta del concedente (tratto del giorno, santificazione) viaggia nell'offerta; senza scelta non c'e' nulla da offrire
@@ -393,7 +408,8 @@ export function normalizeManualAllyOffer(
     offer: Omit<ManualAllyOffer, 'key'>,
     strict = false,
 ): Omit<ManualAllyOffer, 'key'> | undefined {
-    const def = entry.source.type === 'library' ? getEffectById(entry.source.effectId) : undefined;
+    // Le voci `rules` con scelte proprie (The Bigger They Are: quanti aiutano) le decide chi offre, come quelle di libreria
+    const def = entry.source.type === 'library' ? getEffectById(entry.source.effectId) : entry.choices && !entry.offerChoicesFrom ? buildAllyRulesEffectDef(entry) : undefined;
     const out: Omit<ManualAllyOffer, 'key'> = {};
     if (entry.minLevel !== undefined && character.level < entry.minLevel) return undefined;
     if (entry.rankFrom === 'shield-bonus') {
@@ -426,28 +442,39 @@ export function normalizeManualAllyOffer(
  */
 export const ownCardId = (key: string): string => `offer:${key}`;
 
-/** The library effect a composition puts on its caster too: every composition of the catalog says «You and your allies…» */
+/**
+ * The effect an offer puts on its caster too: every composition of the catalog says «You and your allies…», the other entries
+ * say it with `includesSelf`. A hand-written (`rules`) entry that is not a composition uses the effect its receivers get.
+ */
 export function ownCardEffect(entry: AllyBuffEntry): EffectDef | undefined {
-    if (entry.category !== 'composition') return undefined;
-    return entry.source.type === 'library' ? getEffectById(entry.source.effectId) : getEffectLibrary().find(d => d.name === entry.name);
+    const composition = entry.category === 'composition';
+    if (!composition && !entry.includesSelf) return undefined;
+    if (entry.source.type === 'library') return getEffectById(entry.source.effectId);
+    return composition ? getEffectLibrary().find(d => d.name === entry.name) : getEffectById(allyRulesEffectId(entry.key));
 }
 
 /**
- * The caster's own card of the offer: it replaces the card of the composition offered before (one at a time) and a card of the same
- * song switched on by hand; a received one stays. It counts rounds like the offer, from the very next turn start (`ownTurnEnded`).
+ * The caster's own card of the offer: it replaces a card of the same effect switched on by hand; a received one stays (the other
+ * compositions are ended by `addManualAllyOffer`). It counts rounds like the offer, from the very next turn start (`ownTurnEnded`);
+ * an offer without a duration gives a card without a counter.
  */
 function lightOwnCard(character: Character, entry: AllyBuffEntry, offer: ManualAllyOffer): Character {
     const def = ownCardEffect(entry);
     if (!def) return character;
-    const others = (character.activeEffects ?? []).filter(e => e.fromAlly || (e.effectId !== def.id && !e.id.startsWith(ownCardId('composition:'))));
-    const card = { ...createActiveEffect(def, ownCardId(entry.key), { rank: offer.rank }), roundsRemaining: offer.rounds, ownTurnEnded: true };
+    const others = (character.activeEffects ?? []).filter(e => e.fromAlly || e.effectId !== def.id);
+    const choices = normalizeEffectChoices(def, { ...offer.choices, ...entry.fixedChoices });
+    const card = {
+        ...createActiveEffect(def, ownCardId(entry.key), { rank: offer.rank, choices }),
+        ...(offer.rounds !== undefined ? { roundsRemaining: offer.rounds, ownTurnEnded: true } : {}),
+    };
     return { ...character, activeEffects: [...others, card] };
 }
 
 /**
  * Il personaggio con l'offerta esplicita aggiunta (o rinnovata: la stessa chiave sostituisce la precedente, come un rilancio).
- * Una sola composizione attiva per volta (Player Core): offrirne una toglie le altre offerte di categoria composizione.
- * Una composizione vale anche per chi la lancia: l'offerta accende la sua carta (`lightOwnCard`).
+ * Una sola composizione attiva per volta (Player Core): offrirne una toglie le altre offerte di categoria composizione e le
+ * carte delle proprie composizioni accese prima (con Armonizzare o Sinfonia della Musa restano, compositionLimit.ts).
+ * Una composizione, e ogni voce con `includesSelf`, vale anche per chi la lancia: l'offerta accende la sua carta (`lightOwnCard`).
  * Stesso oggetto se la chiave non e' nel catalogo, e' un'aura (le aure derivano dal possesso e si sospendono, non si offrono)
  * o il concedente non puo' lanciare la voce (livello troppo basso per il grado minimo).
  */
@@ -458,8 +485,11 @@ export function addManualAllyOffer(character: Character, offer: ManualAllyOffer)
     if (!normalized) return character;
     const stored: ManualAllyOffer = { key: entry.key, ...normalized };
     const isComposition = (key: string) => getAllyBuffEntry(key)?.category === 'composition';
-    const others = (character.manualAllyOffers ?? []).filter(o => o.key !== entry.key && !(entry.category === 'composition' && isComposition(o.key)));
-    return lightOwnCard({ ...character, manualAllyOffers: [...others, stored] }, entry, stored);
+    const replaces = entry.category === 'composition' && !keepsPreviousCompositions(character);
+    const others = (character.manualAllyOffers ?? []).filter(o => o.key !== entry.key && !(replaces && isComposition(o.key)));
+    const card = ownCardEffect(entry);
+    const base = replaces && card ? endPreviousCompositionCards(character, card) : character;
+    return lightOwnCard({ ...base, manualAllyOffers: [...others, stored] }, entry, stored);
 }
 
 /** Il personaggio senza l'offerta esplicita `key` (e senza la propria carta di quella composizione); stesso oggetto se non c'era */

@@ -3,7 +3,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { getActions, type LoadedAction } from '../../data/pf2e-loader';
 import { skills as skillDefs } from '../../data/skills';
-import { actionNameTranslations, getLoreNameIt } from '../../data/translations';
+import { actionNameTranslations, getLoreNameIt, getSkillNameEn } from '../../data/translations';
 import { Proficiency, Character } from '../../types';
 import { ActionIcon } from '../../utils/actionIcons';
 import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
@@ -12,6 +12,8 @@ import { hasVersatilePerformance } from '../../utils/prereqValidator';
 import { versatilePerformanceActionsFor } from '../../utils/versatilePerformance';
 import { hasAssuredKnowledge, getAssuredKnowledgeResult } from '../../utils/assuredKnowledge';
 import { hasDeceptiveTactics } from '../../utils/commanderSimpleFeats';
+import { getLoreInPlace } from '../../utils/tacticRolls';
+import { getContentNameIt } from '../../data/translations';
 import { hasEnigmasKnowledge } from '../../utils/bardFeatEffects';
 import { getEclecticSkillEffectiveProficiency } from '../../utils/bardSkills';
 
@@ -342,7 +344,7 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
     useBackToClose(isOpen, onClose);
     const skillDisplayName = (() => {
         const def = skillDefs.find(s => s.name.toLowerCase() === skillName.toLowerCase());
-        if (language !== 'it') return skillName;
+        if (language !== 'it') return getSkillNameEn(skillName);
         if (def?.nameIt) return def.nameIt;
         const lore = getLoreNameIt(skillName);
         if (lore) return lore;
@@ -403,8 +405,18 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
                 : a);
         }
 
-        return actions;
-    }, [skillName, characterProficiency, character, t]);
+        // Commander - tattiche preparate che lasciano usare Sapienza (Guerra) per Scalare, Nuotare, Nascondersi, Muoversi Furtivamente
+        if (!character) return actions;
+        return actions.map(a => {
+            const lore = getLoreInPlace(character, a.name);
+            if (!lore) return a;
+            const note = t('tactics.use.lorePlace')
+                .replace('{mod}', lore.modifier)
+                .replace('{skill}', skillDisplayName)
+                .replace('{tactic}', language === 'it' ? getContentNameIt('action', lore.tactic.name) ?? lore.tactic.name : lore.tactic.name);
+            return { ...a, description: `${a.description} ${note}`, descriptionIt: `${('descriptionIt' in a && a.descriptionIt) || a.description} ${note}` } as LoadedAction;
+        });
+    }, [skillName, characterProficiency, character, t, language, skillDisplayName]);
 
     // Add Recall Knowledge for skills that use it
     const recallKnowledgeAction = useMemo(() => {

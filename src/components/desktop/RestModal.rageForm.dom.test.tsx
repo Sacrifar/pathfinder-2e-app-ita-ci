@@ -2,7 +2,7 @@
 /**
  * Riposo lungo e Furia: il riposo lungo chiude la Furia con `stopRaging`, quindi chiude anche la forma di un talento con il tratto
  * rage (Animal Rage, Dragon Transformation: «finisce quando finisce la Furia») e toglie i PF temporanei rimasti della Furia
- * (Player Core 2 p. 72).Le altre forme e i PF temporanei di altre fonti restano.
+ * (Player Core 2 p. 72). Finiscono anche le altre forme di battaglia a tempo; restano quelle senza scadenza e i PF temporanei di altre fonti.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -52,10 +52,30 @@ describe('RestModal: il riposo lungo chiude la forma di furia', () => {
         expect(after.activeRage).toBeUndefined();
         expect(after.battleForm).toBeUndefined();
     });
-    it('una forma che non è di furia (Rampaging Form) resta com\'era', async () => {
-        const after = await longRest(inForm('Rampaging Form'));
+    // Il riposo dura 8 ore: una forma a tempo, di furia o no, è finita da un pezzo; quella senza scadenza («finché non torni») resta
+    it('anche una forma a tempo che non è di furia finisce, coi suoi PF temporanei', async () => {
+        const c = inForm('Rampaging Form');
+        const after = await longRest({
+            ...c, activeRage: undefined, hitPoints: { ...c.hitPoints, temporary: 10 },
+            battleForm: { ...c.battleForm!, source: 'spell', grantedBy: undefined, tempHpGranted: 10 },
+        });
+        expect(after.battleForm).toBeUndefined();
+        expect(after.hitPoints.temporary).toBe(0);
+    });
+    it('una forma senza scadenza resta com\'era', async () => {
+        const c = inForm('Rampaging Form');
+        const after = await longRest({ ...c, battleForm: { ...c.battleForm!, roundsRemaining: undefined } });
         expect(after.activeRage).toBeUndefined();
         expect(after.battleForm).toMatchObject({ grantedBy: 'Rampaging Form' });
+    });
+    it('Forma Selvatica a tempo: finisce; illimitata: resta', async () => {
+        const wild = (durationRemaining: number) => ({
+            ...createEmptyCharacter(), id: 'pg-riposo-selvatica', level: 16,
+            druidWildShape: { isActive: true, currentFormId: 'animal', durationRemaining },
+        }) as unknown as Character;
+        expect((await longRest(wild(5))).druidWildShape?.isActive).toBe(false);
+        onUpdate.mockClear();
+        expect((await longRest(wild(-1))).druidWildShape?.isActive).toBe(true);
     });
 });
 

@@ -129,6 +129,11 @@
       "name": "Scribing Lore",
       "ability": "int",
       "proficiency": "trained"
+    },
+    {
+      "name": "Warfare Lore",
+      "ability": "int",
+      "proficiency": "trained"
     }
   ],
   "saves": {
@@ -220,7 +225,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [],
   "immunities": [],
   "customResources": [],

@@ -6,6 +6,7 @@
  * the Strike's damage (`planMultipliedRoll`); one that is «only on a critical hit» (Accursed Claws, Fang Sharpener) is already its critical effect and is not doubled again.
  */
 import type { OptionalRollModifier } from './situationalEffects';
+import type { RollAtomsJoin } from './rollAtomTree';
 import { planMultipliedRoll, type MultipliedRollPlan } from './diceFormula';
 
 export interface PersistentStrikeButton {
@@ -20,7 +21,7 @@ export interface PersistentStrikeButton {
     sourceIt?: string;
     conditions: string[];
     /** «A o B» / «A e B» (lotto R6) */
-    conditionsJoin?: 'or' | 'and';
+    conditionsJoin?: RollAtomsJoin;
     /** Splash damage (lotto H7): the button is «Splash damage», never multiplied on a critical hit */
     splash?: boolean;
     /** Damage of the supporting animal companion: not persistent, never multiplied */

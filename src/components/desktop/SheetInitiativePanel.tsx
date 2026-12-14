@@ -7,12 +7,16 @@ import { activeSession, changeSession, clearSessionInitiative, saveManualOrder, 
 import type { ActiveSession, Member, Session } from '../../services/gmSession';
 import { applyManualOrder, initiativeOrder, moveInitiativeEntry, nextTurn, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
 import { shownEntryName } from '../../utils/sessionNames';
+import { sessionMinionsByUid } from '../../utils/sessionMinionsRead';
+import { InitiativeMinions } from './InitiativeMinions';
+import { gmMinionHiding } from '../../utils/gmMinionHiding';
 import { InitiativeMoveButtons } from './InitiativeMoveButtons';
 import { CombatantHealthBadge } from './CombatantHealthBadge';
 import { CombatantConditions } from './CombatantConditions';
 import { readPlayerConditions } from '../../services/gmCombatantConditions';
 import '../../styles/sheet-initiative.css';
 import { SessionClosedNotice } from '../common/SessionClosedNotice';
+import { ClearInitiativeControl } from './ClearInitiativeControl';
 
 interface SheetInitiativePanelProps {
     character?: Character;
@@ -47,6 +51,13 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
     const [secretRolls, setSecretRolls] = useState<SessionRoll[]>([]);
     const [manualIds, setManualIds] = useState<string[]>([]);
     const [confirmClear, setConfirmClear] = useState<boolean>(false);
+    const [writeFailed, setWriteFailed] = useState(false);
+    // Senza rete Firestore tiene la scrittura in coda: qui si arriva solo se è rifiutata (svuota iniziativa, righe nascoste)
+    const run = (work: Promise<unknown>) => {
+        setWriteFailed(false);
+        work.catch(e => { console.error('Session table operation failed', e); setWriteFailed(true); });
+    };
+    const clearInitiative = (code: string) => run(clearSessionInitiative(code));
     const [isMinimized, setIsMinimized] = useState<boolean>(() => {
         try {
             return localStorage.getItem('pf2e-sheet-init-min') !== 'false';
@@ -144,6 +155,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
     };
     // F6 L17-10: informative conditions the GM put on the player rows (read-only here; none in a gmless session)
     const playerConditions = readPlayerConditions(session, members.map(m => m.uid));
+    const minions = sessionMinionsByUid(members);
 
     const currentRound = session.round || 1;
     const currentCombatant = order.find(e => e.id === session.currentTurn);
@@ -222,7 +234,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
                                         style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '1px 5px', borderRadius: '3px', cursor: 'pointer', fontSize: '10px', fontWeight: 'bold' }}
                                         onClick={() => {
                                             setConfirmClear(false);
-                                            clearSessionInitiative(active.code);
+                                            clearInitiative(active.code);
                                         }}
                                         title={t('l10n.confirmClear')}
                                         aria-label={t('l10n.confirmClear')}>
@@ -261,6 +273,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
             </div>
 
             <SessionClosedNotice closed={session.closed} />
+            {writeFailed && <p role="alert" style={{ color: '#ef4444', margin: '0 0 8px', fontSize: '0.8125rem' }}>{t('gm.sessionError')}</p>}
 
             {order.length ? (
                 <ol>
@@ -322,6 +335,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
                                         </button>
                                     )}
                                 </div>
+                                {!e.isMonster && <InitiativeMinions minions={minions.get(e.id)} ownerId={e.id} owner={nameOf(e) || t('character.unnamed')} masterTurn={isCurrent} hiding={gmMinionHiding(active.gm, active.code, session, run)} />}
                             </li>
                         );
                     })}
@@ -348,6 +362,10 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
                     >
                         <Icon name="reset" /> {t('gm.sessionResetOrder')}
                     </button>
+                )}
+                {/* Senza GM lo scontro lo chiude un giocatore qualunque, con conferma */}
+                {session.gmless && (order.length > 0 || currentRound > 1) && (
+                    <ClearInitiativeControl onClear={() => clearInitiative(active.code)} />
                 )}
             </div>
         </aside>

@@ -196,7 +196,7 @@ describe('Emblazon Energy: a library effect, for the cleric and for an ally with
     it('the picker asks the item, the energy and the domain, in Italian', () => {
         const def = energyDef();
         expect(def.choices.map(c => effectChoiceTitle(c, t))).toEqual(['Arma o scudo', 'Tipo di danno', 'Incantesimo di dominio di quel tipo']);
-        expect(effectChoiceOptions(def.choices[1], t, 'it').map(o => o.label)).toEqual(['Acido', 'Freddo', 'Elettricità', 'Fuoco', 'Sonoro']);
+        expect(effectChoiceOptions(def.choices[1], t, 'it').map(o => o.label)).toEqual(['Acido', 'Elettricità', 'Freddo', 'Fuoco', 'Sonoro']);
         expect(effectChoiceOptions(def.choices[2], t, 'it').map(o => o.label)).toEqual(['No', 'Sì']);
         expect(def).toMatchObject({ rankable: true, rankIsLevel: true, level: 8, maxRank: 20, levelLabelKey: 'effects.clericLevel' });
         expect(effectNameIt(def)).toBe('Blasonare l\'Energia');

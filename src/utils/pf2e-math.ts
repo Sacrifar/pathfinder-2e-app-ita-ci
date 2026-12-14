@@ -17,7 +17,7 @@ import { weaponStrikeDamageType } from '../data/damageTypes';
 import { getEffectiveEquippedArmor } from './inventorArmor';
 import { getWornArmorAcDelta } from './armorAlterations';
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
-import { getWeaponSpecializationDamage } from './weaponSpecialization';
+import { calculateWeaponSpecializationBonus, getWeaponSpecializationDamage } from './weaponSpecialization';
 import { getRageStrikeDamage, getRageDamageType } from './barbarianRage';
 import { isAnimalInstinctStrike } from './barbarianAnimalInstinct';
 import { getClassFeatureStrikeDamage, splitStrikeFlat, type ClassFeatureStrikeFlat } from './classFeatureStrikes';
@@ -652,10 +652,11 @@ export function getWeaponDamageParts(
     const damagePenalty = getDamagePenaltyParts(calculateConditionPenalties(getEffectiveConditions(character)), usesStrDamage);
 
     // Weapon Specialization / Greater Weapon Specialization (expert+ in this weapon)
-    const specialization = getWeaponSpecializationDamage(
-        character,
-        getWeaponProficiencyRankForWeapon(character, equippedWeapon?.instanceId ? { ...weapon, instanceId: equippedWeapon.instanceId } : weapon)
-    );
+    // A Strike that grants it (major Bestial Mutagen) has it from expert, and greater (twice) when the character already has it from the class
+    const proficiencyRank = getWeaponProficiencyRankForWeapon(character, equippedWeapon?.instanceId ? { ...weapon, instanceId: equippedWeapon.instanceId } : weapon);
+    const ownSpecialization = getWeaponSpecializationDamage(character, proficiencyRank);
+    const specialization = !weapon.grantsWeaponSpecialization ? ownSpecialization
+        : calculateWeaponSpecializationBonus(character.level || 1, proficiencyRank, { spec: 1, greater: null }) * (ownSpecialization > 0 ? 2 : 1);
 
     // Barbarian Rage: +2 on melee Strikes (halved for agile)
     const rage = getRageStrikeDamage(character, {

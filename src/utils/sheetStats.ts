@@ -18,10 +18,13 @@ import {
     combineItemBonus,
     combineSelectedBuffs,
 } from './conditionModifiers';
+import { acItemBonus } from './acItemBonus';
+import type { Buff } from '../types/character';
 import type { ConditionPenalties } from './conditionModifiers';
 import { modifierPool, type BeforeCircumstanceAndStatus } from './modifierPool';
 import {
     calculateACWithABP,
+    getArmorBaseAcBonus,
     getAcDexCap,
     getACItemBonus,
     ProficiencyRank,
@@ -31,7 +34,7 @@ import {
 } from './pf2e-math';
 import { hasEclecticSkill } from './bardSkills';
 import { isEffectProficiencyBuff } from './recalcEffects';
-import { getSuppressedAcBonusTypes } from './acSuppression';
+import { getSuppressedAcBonusTypes, isArmorSuppressedByForm } from './acSuppression';
 import { calculateClassDC, normalizeKeyAbilityOptions } from './classProficiency';
 import { computeAbpSkillPotency } from './characterChoices';
 import { getLoreNameIt } from '../data/translations';
@@ -181,9 +184,8 @@ export function getAC(character: Character, conditionPenalties: ConditionPenalti
     // Vapor Form / Body of Air: "loses any item bonus to AC and all other effects and bonuses from armor, and uses its proficiency
     // modifier for unarmored defense": calculateACWithABP already leaves out the armor bonus, potency, armor Dex cap and manual bonus
     // and uses the Unarmored rank, so nothing is subtracted here. A raised shield (circumstance) and the condition penalties stay.
-    const armorItemBonusFull = noItem ? 0 : getACItemBonus(character);
-    const baseAC = calculateACWithABP(character) - armorItemBonusFull;
-    const armorItemBonus = armorItemBonusFull;
+    const armorItemBonus = noItem ? 0 : getACItemBonus(character);
+    const baseAC = calculateACWithABP(character) - armorItemBonus;
 
     // Add condition penalties
     // Sure-Footed (Guardian): no clumsy penalty to AC while wearing medium or heavy armor
@@ -231,8 +233,15 @@ export function getAC(character: Character, conditionPenalties: ConditionPenalti
     const acBuffs = suppressed.size > 0 ? (allBuffs || []).filter(b => !(b.selector === 'ac' && suppressed.has(b.type) && b.bonus > 0)) : allBuffs;
     // Familiar / pet: shield, stance, buff and condition entries of the two types drop out together (see modifierPool.ts)
     const pool = modifierPool(acBuffs, penalty, options);
-    return baseAC + combineItemBonus(armorItemBonus, pool.buffs, 'ac', undefined, pool.penalty) + (noItem ? 0 : stance.item)
-        + (options?.beforeCircumstanceAndStatus ? 0 : stance.status) - stanceDexLoss + (noItem ? 0 : (animalSkin?.bonus ?? 0)) - animalSkinDexLoss;
+    // Item bonuses don't add up, the armor's own one included (acItemBonus.ts): baseAC already counts the armor's, so it is taken out
+    // Conditional buffs are optional per-roll modifiers, never always-on (as in the other totals)
+    const acModifiers = ((pool.buffs || []) as Buff[]).filter(b => b.selector === 'ac' && !b.condition && !b.weaponTraits?.length);
+    const isItemUp = (b: Buff) => b.type === 'item' && b.bonus > 0;
+    const armor = isArmorSuppressedByForm(character) ? 0 : getArmorBaseAcBonus(character);
+    const natural = noItem ? 0 : Math.max(stance.item, animalSkin?.bonus ?? 0);
+    const item = acItemBonus({ armor, potency: armorItemBonus, natural }, acModifiers.filter(isItemUp));
+    return baseAC - armor + item + combineSelectedBuffs(acModifiers.filter(b => !isItemUp(b)), 0, pool.penalty)
+        + (options?.beforeCircumstanceAndStatus ? 0 : stance.status) - stanceDexLoss - animalSkinDexLoss;
 }
 
 // Calculate all skills
@@ -247,6 +256,12 @@ export function calculateSkills(character: Character, conditionPenalties: Condit
             nameIt: getLoreNameIt(s.name) ?? s.name,
             ability: s.ability,
         }));
+    // Cognitive Mutagen with «Lore» picked: the trained Lore it gives is a row only while its card is on, never saved on the character
+    if ((character.buffs || []).some(b => isEffectProficiencyBuff(b) && b.selector === 'skill-mutagen-lore')) {
+        // `name` is the internal key (selectors, translations); the screen writes `nameIt` / getSkillNameEn
+        const name = 'Mutagen Lore';
+        loreSkillDefs.push({ id: name.toLowerCase(), name, nameIt: getLoreNameIt(name)!, ability: 'int' });
+    }
     // Keep the generic Lore label available to choice UIs, but never render it as a skill.
     return [...skillsData.filter(s => s.id !== 'lore'), ...loreSkillDefs].map(skill => {
         // 1. Get Ability Modifier
@@ -285,9 +300,11 @@ export function calculateSkills(character: Character, conditionPenalties: Condit
         const isLore = !skillsData.some(d => d.id.toLowerCase() === skillId);
         // Proficiency bonuses of the active effects (Theatrical Mutagen: level for untrained skills) are never added to the other
         // proficiency bonuses to untrained skills (Eclectic Skill, Untrained Improvisation): the highest one applies.
-        const effectProficiency = Math.max(0, ...(character.buffs || [])
-            .filter(b => isEffectProficiencyBuff(b) && (b.selector === `skill-${skillId}` || b.selector === `skill-${skillSlug}`))
-            .map(b => b.bonus));
+        const ownProficiencyBuffs = (character.buffs || [])
+            .filter(b => isEffectProficiencyBuff(b) && (b.selector === `skill-${skillId}` || b.selector === `skill-${skillSlug}`));
+        const effectProficiency = Math.max(0, ...ownProficiencyBuffs.map(b => b.bonus));
+        // An effect that makes you trained (Cognitive Mutagen): the shown rank follows, only on this computed row, never on character.skills
+        const shownRank = proficiency === 'untrained' && ownProficiencyBuffs.some(b => b.grantsTrained) ? 'trained' : proficiency;
         const improvisationBonus = proficiency === 'untrained' && !eclecticApplies
             ? Math.max(0, ...(character.buffs || []).filter(b => b.source === 'feat:Untrained Improvisation' && b.selector === 'skill-*').map(b => b.bonus))
             : 0;
@@ -336,7 +353,7 @@ export function calculateSkills(character: Character, conditionPenalties: Condit
                 armor: armorCheck,
                 other: buffTotal - Math.max(0, ...itemBonuses),
             },
-            proficiency: proficiency,
+            proficiency: shownRank,
             hasPenalty: conditionPenalty + armorCheck < 0
         };
     });

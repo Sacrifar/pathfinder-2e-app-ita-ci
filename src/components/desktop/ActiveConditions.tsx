@@ -5,17 +5,22 @@ import { CUSTOM_BUFF_SOURCE_PREFIX } from '../../utils/customEffects';
 import { isListedBuff } from '../../utils/derivedBuffs';
 import { Character } from '../../types';
 import { getEffectById, effectNameIt } from '../../data/effectLibrary';
+import { AllyEffectDescription } from './AllyEffectDescription';
 import { describeActiveEffect } from '../../utils/effectDescribe';
 import { effectLevelOnSheet } from '../../utils/effectInstances';
 import { allyEffectHidesRank, allyEffectRenewsTempHp, canRenewAllyTempHp } from '../../utils/allyEffects';
 import { isLingeringCard, maxActiveEffectRounds } from '../../utils/compositionDuration';
+import { spiritHitPoints } from '../../utils/spiritEffects';
+import { mutagenControls, type MutagenAction } from '../../utils/mutagenActions';
+import { mutagenDuration } from '../../utils/mutagenRules';
+import { MutagenControls } from './MutagenControls';
 import { allyDurationLabel } from '../../utils/allyDurationLabel';
 import { getConditions } from '../../data/pf2e-loader';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getConditionNameIt } from '../../data/translations';
 import { getClassFeatureNameIt } from '../../data/classFeatureNamesIt';
 import { getSourcedConditionLines } from '../../utils/sourcedConditionLines';
-import { effectiveDyingMax, getConditionSlug, getGrantedConditions, isDeadFromDying } from '../../utils/conditionModifiers';
+import { effectiveDyingMax, findConditionData, getConditionSlug, getGrantedConditions, isDeadFromDying, withDerivedConditions } from '../../utils/conditionModifiers';
 import { persistentRecoveryByType } from '../../utils/persistentRecovery';
 import { localizedRuleSourceName } from '../../utils/ruleSourceName';
 import { hasToughToKill } from '../../utils/guardianToughToKill';
@@ -44,6 +49,10 @@ interface ActiveConditionsProps {
     onRenewAllyTempHp?: (effectInstanceId: string) => void;
     /** Rounds left of a composition switched on from the library (Lingering Composition): the parent applies `setActiveEffectRounds` */
     onSetEffectRounds?: (effectInstanceId: string, rounds: number) => void;
+    /** Hit Points left of the Spiritual Guardian card: the parent applies `setSpiritHp` */
+    onSetSpiritHp?: (effectInstanceId: string, hp: number) => void;
+    /** A tick or a button of a mutagen card: the parent applies `applyMutagenAction` to its full character */
+    onMutagenAction?: (effectInstanceId: string, action: MutagenAction, checked?: boolean) => void;
 }
 
 type ListedEffect = {
@@ -73,6 +82,8 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
     onToughToKillChange,
     onRenewAllyTempHp,
     onSetEffectRounds,
+    onSetSpiritHp,
+    onMutagenAction,
 }) => {
     const { t, language } = useLanguage();
     const allConditions = getConditions();
@@ -84,7 +95,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
     // Filter out feat-derived buffs (they are automatic and shouldn't be shown in UI)
     const activeEffects: ListedEffect[] = [
         ...character.conditions.filter(c => c.id !== 'rage').map(c => { // legacy rage condition: shown via the rage toggle
-            const data = allConditions.find(ac => ac.id === c.id);
+            const data = findConditionData(c.id);
             return {
                 id: c.id,
                 type: 'condition' as const,
@@ -133,20 +144,23 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
         const onSheet = effectLevelOnSheet(def, effect, character);
         return [{
             id: effect.id,
+            effectId: effect.effectId,
             name: language === 'it' ? effectNameIt(def) ?? def.name : def.name,
             rank: def.rankable && !allyEffectHidesRank(effect) ? onSheet.level : undefined,
             // Below the lowest level at which the effect works it applies nothing: say so instead of a plain "level N" badge
             inactiveMinLevel: !onSheet.active ? onSheet.minLevel : undefined,
             rankIsLevel: !!def.rankIsLevel,
             lines: describeActiveEffect(character, effect, t, language),
-            // B534: the effect's own duration (Ascend: 5 rounds) next to the numbers it applies
-            duration: formatEffectDuration(def.duration, t),
+            // B534: the effect's own duration (Ascend: 5 rounds) next to the numbers it applies; a Persistent Mutagen lasts until the preparations
+            duration: effect.eternal ? t('effects.duration.indefinite') : effect.persistent ? t('effects.duration.dailyPreparations') : formatEffectDuration(mutagenDuration(character, effect, def.duration), t),
+            mutagen: mutagenControls(character, effect.id),
             // A timed effect switched on by hand: the rounds left, and up to how many they can be set (the «until the end of a turn»
             // ones keep the written duration: there is no number to correct)
             roundsLeft: effect.fromAlly || effect.expiry ? undefined : effect.roundsRemaining,
             maxRounds: maxActiveEffectRounds(character, effect),
             lingering: isLingeringCard(effect),
             fromAlly: effect.fromAlly,
+            spiritHp: spiritHitPoints(def, effect),
         }];
     });
 
@@ -160,7 +174,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
             return !own || (own.value ?? 1) < d.value;
         })
         .map(d => {
-            const data = allConditions.find(ac => ac.id === d.id);
+            const data = findConditionData(d.id);
             return {
                 id: d.id,
                 name: (language === 'it' && getConditionNameIt(d.id)) || data?.name || d.id,
@@ -169,9 +183,9 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
             };
         }) : [];
 
-    // Conditions granted by a stored one (Unconscious → Blinded, Off-Guard, Prone): derived, read-only, no remove button
+    // Conditions granted by a stored or derived one (Unconscious → Blinded, Off-Guard, Prone): derived, read-only, no remove button
     const conditionLabel = (slug: string) => (language === 'it' && getConditionNameIt(slug)) || allConditions.find(c => getConditionSlug(c.id) === slug)?.name || slug;
-    const grantedChips = getGrantedConditions(character.conditions.filter(c => c.id !== 'rage')).map(g => ({
+    const grantedChips = getGrantedConditions(withDerivedConditions(character, character.conditions.filter(c => c.id !== 'rage'))).map(g => ({
         id: g.slug,
         name: conditionLabel(g.slug),
         grantedBy: conditionLabel(g.grantedBy),
@@ -253,6 +267,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                     {effect.lines.length > 0
                         ? <ul className="effect-lines">{effect.lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
                         : <div className="effect-source">{t('effects.previewNothing')}</div>}
+                    <AllyEffectDescription effectId={effect.effectId} />
                     {effect.duration && effect.roundsLeft === undefined && <div className="effect-source effect-duration">{t('effects.duration')}: {effect.duration}</div>}
                     {effect.roundsLeft !== undefined && (
                         <div className="duration-control">
@@ -266,6 +281,16 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                         </div>
                     )}
                     {effect.roundsLeft !== undefined && effect.lingering && (effect.maxRounds ?? 1) > 1 && <div className="effect-source">{t('effects.lingeringHint')}</div>}
+                    {effect.spiritHp && (
+                        <div className="duration-control spirit-hp-control">
+                            {[-10, -1].map(step => (
+                                <button key={step} type="button" aria-label={t('effects.spiritHpDamage').replace('{amount}', String(-step)).replace('{name}', effect.name)} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + step)} disabled={!onSetSpiritHp || effect.spiritHp!.current <= 0}>{step}</button>
+                            ))}
+                            <span>{t('effects.spiritHp')}: {effect.spiritHp.current}/{effect.spiritHp.max}</span>
+                            <button type="button" aria-label={t('effects.spiritHpRestore').replace('{amount}', '1').replace('{name}', effect.name)} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + 1)} disabled={!onSetSpiritHp || effect.spiritHp.current >= effect.spiritHp.max}>+1</button>
+                        </div>
+                    )}
+                    <MutagenControls controls={effect.mutagen} onAction={onMutagenAction && ((action, checked) => onMutagenAction(effect.id, action, checked))} />
                     {allyEffectRenewsTempHp(effect) && (() => {
                         const canRenew = canRenewAllyTempHp(character, effect.id);
                         return (
@@ -358,7 +383,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                     {effect.type === 'condition' && getConditionSlug(effect.id) === 'persistent-damage' && persistentRecovery.length > 0 && (
                         <div className="effect-source dying-info">
                             {t('condition.persistentRecovery').replace('{list}', persistentRecovery
-                                .map(r => t('condition.persistentRecoveryItem')
+                                .map(r => t(r.dc === 0 ? 'condition.persistentRecoveryAuto' : 'condition.persistentRecoveryItem')
                                     .replace('{type}', t(`gm.damageType.${r.damageType}`))
                                     .replace('{dc}', String(r.dc))
                                     .replace('{assisted}', String(r.assistedDc))

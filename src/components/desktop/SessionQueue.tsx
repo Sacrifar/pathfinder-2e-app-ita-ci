@@ -6,6 +6,7 @@ import { Icon } from '../common/Icon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { SessionLink } from './SessionLink';
 import { SessionRemovedNotice } from '../common/SessionRemovedNotice';
+import { TacticSignalNotices } from './TacticSignalNotices';
 import { flushSessionRolls, activeSession, heartbeatSession, publishSessionCharacter, watchSessionGifts, deleteSessionGift } from '../../services/gmSession';
 import { receiveSessionGift } from '../../services/sessionGiftDelivery';
 import { isCoinGift, isEffectGift, resolveEffectGift, validCoinGiftCopper, type SessionGift } from '../../utils/sessionGift';
@@ -158,6 +159,7 @@ export function SessionQueue() {
     return (
         <>
             <SessionRemovedNotice />
+            {playerSessionActive && dataReady && <TacticSignalNotices />}
             {(giftNotices.length > 0 || giftError) && <div role={giftError ? 'alert' : 'status'} style={{ position: 'fixed', bottom: 76, left: 12, right: 12, zIndex: 9999, background: '#1f2937', color: '#fff', padding: '12px', borderRadius: '6px' }}>
                 {giftError && <span style={{ display: 'block' }}>{t('gm.giftReceiveError')}</span>}
                 {giftNotices.map(notice => <span key={notice.id} style={{ display: 'block' }}>{`${t(notice.coinCp !== undefined ? 'gm.coinGiftReceived' : notice.isEffect ? 'gm.effectGiftReceived' : 'gm.giftReceived')}: ${notice.coinCp !== undefined ? formatCoinsText(notice.coinCp, t) : notice.itemName} (${notice.fromName || t('character.unnamed')} → ${notice.characterName || t('character.unnamed')})`}</span>)}

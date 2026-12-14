@@ -18,6 +18,11 @@ export interface PlanChoice {
     optional?: boolean;
     /** Name of a saved pick that is no longer valid (spell off the chosen tradition): `value` is empty, the pick stays saved and is shown as a note */
     staleLabel?: string;
+    /**
+     * Saved pick the heritage or the slot level no longer allows, or the data no longer has: `value` is what the sheet uses instead (empty
+     * when it is still to pick), the pick stays saved and `label` names it in the note
+     */
+    stalePick?: { label: string; reason: 'heritage' | 'level' | 'style' | 'bloodline' | 'chosen' | 'innovation' | 'unavailable' };
     /** Another copy of the same repeatable feat holds this saved value too: kept, and flagged «already chosen» */
     duplicate?: boolean;
     /** The picked value is a feat the parent feat gives (General Training, Natural Ambition), not just one it refers to */
@@ -30,4 +35,6 @@ export interface PlanChoiceLabels {
     t: (key: string) => string;
     getName: (entity: { name: string; nameIt?: string }) => string;
     language: 'en' | 'it';
+    /** The menus as the data list them, without the sort by shown name (audits that take the first option: the pick must not depend on it) */
+    dataOrder?: boolean;
 }

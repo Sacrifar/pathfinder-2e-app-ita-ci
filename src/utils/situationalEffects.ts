@@ -52,24 +52,32 @@ import { adjustedBonus, adjustEffectValue, listEffectAdjustments, listEffectAdju
 import { isSingleRollModifier } from './recalcEffects';
 import { offersOverdriveFire, OVERDRIVE_FIRE_TOGGLE } from './inventorWeapon';
 import { applyAdjustmentsToTicks, addAdjustAlternativeTicks, applyAdjustMode, listTaggedToggleAdjustments } from './adjustModifierRules';
+import { fitProficiencyTicks } from './proficiencyTicks';
 import { getEffectById } from '../data/effectLibrary';
 import { RUNE_WARD_TOGGLE, RUNE_WARD_VALUE, hasRuneWard } from './runeWard';
+import { CHAMPION_AURA_ATOM, hasAuraDefaultOn } from './auraDefaultOn';
+import { getBannerPosition } from './bannerPosition';
+import { hasExpandAura } from './championAuraSystem';
+import { championAuraReachesAMinion, hasChampionAuraOffers } from './championAuraAllies';
+import { getFolioTacticIds, getTacticById } from './commanderTactics';
+import { needsBannerAura } from './tacticBannerAura';
 import { AGILE_SHIELD_GRIP_TOGGLE, hasAgileShieldGrip } from './agileShieldGrip';
 import { STRIKE_TRAIT_TOGGLES, hasStrikeTraitFeat } from './strikeTraitToggles';
 import { getWrestlerGrappleTicks } from './wrestlerGrappleTicks';
 import { isWeaponOwnDamageRule, predicateConditions } from './weaponOwnRules';
-import { collectRollAtoms, rollAtomsJoinOf } from './rollAtomTree';
+import { collectRollAtoms, rollAtomsJoinOf, type RollAtomsJoin } from './rollAtomTree';
 import { getBackgrounds, getFeatById, getHeritageById, getShields, getWeapons } from '../data/pf2e-loader';
 import { hasGreatShieldMastery } from './guardianSimpleFeats';
 import { getConditionSlug, getEffectiveConditions } from './conditionModifiers';
-import { getSelectedInitiativeSkill } from './initiativeSkill';
 import { automaticInitiativeStatistic, initiativeSelector, initiativeStatisticOfAtom, initiativeStatisticsOfPredicate } from './initiativeStatistic';
 import { evaluateWeaponPredicate, type PredicateWeapon } from './weaponPredicateFilter';
 import { rollTwiceNote, type RollTwiceKeep } from './rollTwice';
 import { isPersistentWeaponRule, usesWeaponFormula } from './weaponFormula';
+import { isAutomaticRecoveryRule } from './automaticRecovery';
 import { HUNTERS_EDGE_PRECISION_GROUP, SHARED_PRECISION_EFFECT_SLUG } from './sharedHuntersEdge';
 import { FEATS_WITH_OWN_STRIKE_TICK } from './ownStrikeTickFeats';
 import { localizeSourceByKind } from './sourceNameLabel';
+import { allyRulesEffectNameIt } from '../data/allyBuffCatalog';
 import { definitionAtoms, strikePropertyKind, strikePropertyNotRead, ITEM_ALTERATION_DEDICATED_SLUGS, itemAlterationDamageType, itemAlterationFacesRead,itemAlterationIsOwn, itemAlterationPredicate, itemAlterationRuneNotRead, itemAlterationTraitMode, itemAlterationTraitNotRead } from './strikePropertyRules';
 
 /** The atoms of a predicate that can make it true: those of a list or an `and`, and every branch of an `or` (Gloom Blade: dim light OR darkness) */
@@ -142,9 +150,16 @@ export interface SituationalEffect {
     /** Roll-context atoms that stay unresolved (action:climb, item:trait:emotion, visual…) */
     rollAtoms: string[];
     /** How `rollAtoms` combine when they all come from one `or` / `and` of the predicate («A o B» / «A e B»); absent for one atom or a mix (lotto R6) */
-    rollAtomsJoin?: 'or' | 'and';
+    rollAtomsJoin?: RollAtomsJoin;
     /** The rule's predicate (choices resolved), kept only when it names `item:*` atoms: a weapon card evaluates them against its weapon (weaponPredicateFilter.ts) */
     predicate?: unknown;
+    /** The rule's predicate can only hold through an action (`action:lie`, `action:seek`…): its tick never reaches an initiative roll (requiresAction) */
+    needsAction?: boolean;
+    /**
+     * The rule needs more than one switch (implement held + Intensify Vulnerability, implement held + aura) and one of them is off:
+     * it gives nothing yet, so it is no tick of a roll and a row that is on does not list it (the rows that are off say what it would give)
+     */
+    awaitsToggle?: boolean;
     /** The damage type is chosen at the table (Secrets of Steel: the type of Bespell Strikes' extra damage): there is no fixed type to show */
     typeVaries?: boolean;
     /** DamageAlteration property other than the damage type (e.g. "dice-faces": the damage die grows one step) */
@@ -528,7 +543,8 @@ export function getAppliedDamageDice(character: Character, opts: { ranged?: bool
 
 /** Bonus type shown for a FlatModifier: its `type`, else its damage category (precision…), else untyped. */
 export function flatModifierBonusType(rule: { [k: string]: unknown }): string {
-    if (typeof rule.type === 'string') return rule.type;
+    // Le voci scritte a mano devono avere un `type`: «untyped» non cancella la precisione
+    if (typeof rule.type === 'string' && !(rule.type === 'untyped' && rule.damageCategory === 'precision')) return rule.type;
     return typeof rule.damageCategory === 'string' && rule.damageCategory ? rule.damageCategory : 'untyped';
 }
 
@@ -610,6 +626,7 @@ function describe(ar: ActiveRule, character: Character, index: number | string, 
         source: { kind: source.kind, name: source.name, slug: source.slug },
         needsRoll,
         rollAtoms,
+        ...(requiresAction(rule.predicate) ? { needsAction: true } : {}),
     };
     const num = evaluateRuleNumber(rule.value, character, selections, flags ? { flags } : {});
     switch (rule.key) {
@@ -872,10 +889,12 @@ function withoutIgnoredFeats(character: Character): Character {
 }
 
 /** Collect every rule of the character that depends on a situation. */
-export function collectSituationalEffects(storedCharacter: Character): SituationalEffects {
+export function collectSituationalEffects(storedCharacter: Character, options: { inPlayerSession?: boolean } = {}): SituationalEffects {
     const character = withoutIgnoredFeats(storedCharacter);
     const facts = buildSheetFacts(character, { collect: true });
     const on = getEffectiveToggles(character);
+    // The facts with the switches as they are (built only for a rule that needs more than one: awaitsToggle)
+    let settled: ReturnType<typeof buildSheetFacts> | undefined;
     const libraryToggles = getLibraryEffectToggles(character);
     const effectPickAtoms = new Set(Object.entries(effectRollOptions(character, facts.rollOptions)).map(([option, value]) => `${option}:${value}`));
     // Options of the heritage's and background's own choices: the sheet settles them, picked or not, so a row never asks to confirm one
@@ -893,11 +912,19 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
 
     // Toggleable roll options and the atoms their own predicate requires ("dire-growth" requires "change-shape:animal")
     const optionRequires = new Map<string, Set<string>>();
+    // The whole predicates, one per source that declares the option (see unavailableOptions)
+    const optionPredicates = new Map<string, unknown[]>();
     for (const { rule } of getActiveRules(character, ['RollOption'])) {
         if (rule.toggleable !== true || typeof rule.option !== 'string' || rule.predicate === undefined) continue;
         // Only the atoms that must hold: an atom inside `not` / `nor` (or one alternative of an `or`) is no requirement
         optionRequires.set(rule.option, new Set(positivePredicateAtoms(rule.predicate)));
+        optionPredicates.set(rule.option, [...(optionPredicates.get(rule.option) ?? []), rule.predicate]);
     }
+    // Options whose prerequisite is off: the option is not on the sheet, so it reads as a roll condition unless it is told apart. Its switch can
+    // still be stored on (the stance ended without passing from the panel): a rule that reads it does not hold
+    const unavailableOptions = (now: ReturnType<typeof buildSheetFacts>): string[] => [...optionPredicates]
+        .filter(([option, predicates]) => !now.toggleableOptions.has(option) && !now.rollOptions.has(option) && predicates.every(p => evaluateSheetPredicate(p, now) === 'fail'))
+        .map(([option]) => option);
 
     // Toggleable roll options of each source: the option a RollTwice rule names that its OWN source declares (Ascended Celestial's
     // `ascended-celestial-will`) is the tick itself: the player arms it on the roll, so no second switch in the panel
@@ -960,6 +987,8 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
         if (isOfferedPerWeapon(ar) || isPassiveMapRule(ar) || isOwnStrikeTickFeatRule(ar)) return;
         // Initiative bonus already on by itself with its statistic (recalcModifiers): a tick would only repeat it
         if (automaticInitiativeStatistic(ar)) return;
+        // An automatic success at the recovery check is applied by the persistent damage line (persistentRecovery.ts): a row here would do nothing
+        if (isAutomaticRecoveryRule(ar.rule as Record<string, unknown>)) return;
         if (!isListedStrikeProperty(ar, character)) return;
         // Megaton Strike's unstable die is already the tick «Megaton Strike, unstable function» of the Inventor module: a row here would be a duplicate of it
         if (ar.rule.key === 'DamageAlteration' && ar.rule.property === 'dice-number' && DICE_ALTERATION_HANDLED_ELSEWHERE.has(String(ar.source.slug))) return;
@@ -1106,7 +1135,7 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
         // The conditions on the roll itself (natural d20, delta, outcome) are read by the roll: they are not "only if" lines to confirm
         if (effect.kind === 'degree' && effect.degreeRecord) effect.rollAtoms = effect.rollAtoms.filter(a => !/^check:/.test(a));
         // «solo se: A o B»: whether the atoms still listed are alternatives (`or`) or all needed (`and`)
-        const atomsJoin = effect.rollAtoms.length > 1 ? rollAtomsJoinOf(openPredicate, a => effect.rollAtoms.includes(resolveRowAtom(a))) : undefined;
+        const atomsJoin = effect.rollAtoms.length > 1 ? rollAtomsJoinOf(openPredicate, a => effect.rollAtoms.includes(resolveRowAtom(a)), resolveRowAtom) : undefined;
         if (atomsJoin) effect.rollAtomsJoin = atomsJoin;
         if (staticDegreeCandidate && needed.length === 0 && outcome === 'pass') {
             // Only an adjustment of a roll that shows an outcome (skill, Perception, save) is kept; any other (attack, `all`...) was dropped here before
@@ -1149,10 +1178,19 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
             if (!unresolved.some(x => `${x.source.kind}|${x.source.name}|${x.kind}|${x.value}|${x.type}|${x.dice}|${(x.selectors || []).join(',')}|${x.rollAtoms.join(',')}` === sig)) unresolved.push(effect);
             return;
         }
+        // Listed under each switch it needs, but it holds only when the switches on satisfy the predicate (`or` alternatives included).
+        // The own switch of a RollTwice rule is the tick itself (see ownToggles above): read as on. Also a rule behind one dependent option only
+        // (Stalwart Song's `stalwart-song`): its switch can be on with the prerequisite off
+        if (needed.length > 1 || needed.some(t => optionPredicates.has(t))) {
+            settled ??= buildSheetFacts(character);
+            const toggles = ar.rule.key === 'RollTwice' ? new Set([...settled.toggles, ...(ownToggles.get(ar.source.id) ?? [])]) : settled.toggles;
+            const current = { ...settled, toggles, offOptions: new Set([...settled.offOptions, ...unavailableOptions(settled)]) };
+            if (evaluateSheetPredicate(resolvePredicateChoices(ar.rule.predicate, ar.selections), current) === 'fail') effect.awaitsToggle = true;
+        }
         // A degree rule whose only conditions are toggles that are on plus conditions on the roll itself (Ageless Patience: its toggle, natural 1, delta >= -9):
         // the toggle is the player's confirmation and the roll reads the rest, so it applies on its own (no tick to arm). It stays listed in its
         // group either way (the panel shows it as it is: applied while the toggle is on); `autoApplied` keeps it out of the roll's ticks
-        if (effect.degreeWhen && isDegreeRollEffect(effect) && effect.rollAtoms.every(a => needed.includes(a)) && needed.every(t => toggleIsOn(character, t, on))) {
+        if (effect.degreeWhen && isDegreeRollEffect(effect) && !effect.awaitsToggle && effect.rollAtoms.every(a => needed.includes(a)) && needed.every(t => toggleIsOn(character, t, on))) {
             effect.autoApplied = true;
             const sig = `${effect.source.name}|${(effect.selectors || []).join(',')}|${JSON.stringify(effect.degreeRecord)}|${JSON.stringify(effect.degreeWhen)}`;
             if (!staticDegree.some(x => `${x.source.name}|${(x.selectors || []).join(',')}|${JSON.stringify(x.degreeRecord)}|${JSON.stringify(x.degreeWhen)}` === sig)) staticDegree.push(effect);
@@ -1168,8 +1206,10 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
             }
             // The same rule can reach the sheet from two sources (class feature + its effect): list it once per situation
             const sig = `${effect.source.kind}|${effect.source.name}|${effect.kind}|${effect.value}|${effect.bonusType}|${effect.type}|${effect.dice}|${(effect.selectors || []).join(',')}`;
-            if (g.effects.some(x => `${x.source.kind}|${x.source.name}|${x.kind}|${x.value}|${x.bonusType}|${x.type}|${x.dice}|${(x.selectors || []).join(',')}` === sig)) continue;
-            g.effects.push(effect);
+            const twin = g.effects.findIndex(x => `${x.source.kind}|${x.source.name}|${x.kind}|${x.value}|${x.bonusType}|${x.type}|${x.dice}|${(x.selectors || []).join(',')}` === sig);
+            // Of two equal rules the one that holds stays: the twin waiting for another switch would be filtered out, and the row would lose both
+            if (twin < 0) g.effects.push(effect);
+            else if (g.effects[twin].awaitsToggle && !effect.awaitsToggle) g.effects[twin] = effect;
         }
     });
 
@@ -1276,6 +1316,22 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
                 source: { kind: source.kind, name: source.name, slug: source.slug }, needsRoll: false, rollAtoms: [],
             }],
         });
+    }
+
+    // Champion's aura (class, second class or Champion Dedication): continuous, so it is on by default. The radius joins the switch where the switch changes
+    // something: the group of the aura feats that change a number of the sheet (Aura of Determination...), or a row of its own when a minion receives the
+    // aura or, in a player session, the allies are offered it. Otherwise no row (the panel has no informative rows). Unconscious: the aura ended.
+    // Expand Aura is an action with a duration: both radii
+    const hasAura = hasAuraDefaultOn(character, CHAMPION_AURA_ATOM);
+    const auraGroup = groups.get(CHAMPION_AURA_ATOM);
+    const reachesOthers = () => (options.inPlayerSession && hasChampionAuraOffers(character)) || championAuraReachesAMinion(character);
+    if (hasAura && (auraGroup || reachesOthers())) {
+        const area: SituationalEffect = {
+            id: 'class-feature:champions-aura:area', kind: 'damage-alteration', alterationProperty: hasExpandAura(character) ? 'champion-aura-expand' : 'champion-aura',
+            source: { kind: 'classFeature', name: "Champion's Aura", slug: 'champions-aura' }, needsRoll: false, rollAtoms: [],
+        };
+        if (auraGroup) auraGroup.effects.unshift(area);
+        else groups.set(CHAMPION_AURA_ATOM, { toggle: CHAMPION_AURA_ATOM, on: toggleIsOn(character, CHAMPION_AURA_ATOM, on), linked: false, effects: [area] });
     }
 
     // A Strike a feat gives only «while you are taking persistent <kind> damage» (Scalding Spit): the sheet's conditions carry no damage type, so the player
@@ -1540,6 +1596,28 @@ export function collectSituationalEffects(storedCharacter: Character): Situation
         groups.set(OVERDRIVE_FIRE_TOGGLE, { toggle: OVERDRIVE_FIRE_TOGGLE, on: toggleIsOn(character, OVERDRIVE_FIRE_TOGGLE, on), linked: false, effects: [] });
     }
 
+    // Commander Dedication (Battlecry!): the banner gives a 30-foot aura for the tactics and no bonus, so no rule of the sheet builds its row; the aura is
+    // continuous (auraDefaultOn.ts) and the row is its switch: off, the tactics that need the aura can't be used (tacticBannerAura.ts). A Commander,
+    // second class included, already has the row of the class feature. With no such tactic in the folio the switch would change nothing: no row
+    if (!groups.has('commanders-banner') && !hasClassFeatureOf(character, 'Commander') && hasAuraDefaultOn(character, 'commanders-banner')
+        && getFolioTacticIds(character).some(id => needsBannerAura(getTacticById(id)?.description ?? ''))) {
+        groups.set('commanders-banner', {
+            toggle: 'commanders-banner', on: toggleIsOn(character, 'commanders-banner', on), linked: false,
+            effects: [{
+                id: 'feat:commander-dedication:banner-aura', kind: 'damage-alteration', alterationProperty: 'banner-tactics-aura',
+                source: { kind: 'feat', name: 'Commander Dedication', slug: 'commander-dedication' }, needsRoll: false, rollAtoms: [],
+            }],
+        });
+    }
+
+    // No champion's aura (unconscious): the rows of the aura feats go too, their switch could not light it again
+    if (!hasAura) groups.delete(CHAMPION_AURA_ATOM);
+    // The same for the banner stowed or lost: no row of the class feature or of its feats
+    if (character.commanderTactics?.bannerPosition === 'gone') groups.delete('commanders-banner');
+    // Pennant of Victory is a brandish ability: out of hand its switch cannot light it. One already running stays, to be switched off
+    const pennant = 'self:effect:pennant-of-victory';
+    if (getBannerPosition(character) !== 'held' && !groups.get(pennant)?.on) groups.delete(pennant);
+
     // A spellshape of the «Spellshape» bar (Consecrate Spell) is armed there, for the next Cast: the panel has no second switch for it (lotto H3)
     for (const atom of [...groups.keys()]) if (atom.startsWith('spellshape:') && SPELLSHAPE_BAR_SLUGS.includes(atom.slice('spellshape:'.length))) groups.delete(atom);
 
@@ -1797,7 +1875,7 @@ export interface OptionalRollModifier {
     /** Foundry roll-context atoms the player confirms ("visual", "action:climb"…) */
     conditions: string[];
     /** How `conditions` combine («A o B» / «A e B», lotto R6); absent for one condition or a mix */
-    conditionsJoin?: 'or' | 'and';
+    conditionsJoin?: RollAtomsJoin;
     source: string;
     /** Foundry `critical`: true = only on a critical hit (added after the doubling), false = only when the hit is not critical */
     critical?: boolean;
@@ -1822,7 +1900,9 @@ export interface OptionalRollModifier {
     halfOnMiss?: boolean;
     /** The Strike failed: the damage roll is only these `dice`, whole (Precise Finisher: the full Precise Strike damage instead of half); read like `halfOnMiss`, never halved */
     fullOnMiss?: boolean;
-    /** Italian text of `name` for the roll label, when `name` is an internal key that carries English prose (Brutal Finish); the key stays `name` */
+    /** With `halfOnMiss` / `fullOnMiss`: the effect is «on a failure», not «on a miss», so it gives nothing on a critical failure (finisher trait: Confident and Precise Finisher) */
+    onFailureOnly?: boolean;
+    /**Italian text of `name` for the roll label, when `name` is an internal key that carries English prose (Brutal Finish); the key stays `name` */
     nameIt?: string;
     /** Brutal Finish: the `dice` are extra damage dice on a hit; on a Strike KNOWN to have failed (typed AC) the damage roll is only these `dice`, whole (the failure effect), no weapon damage */
     failureDice?: boolean;
@@ -1851,6 +1931,8 @@ export interface OptionalRollModifier {
     exclusiveGroup?: string;
     /** A weapon tick armed by the first attack roll of its weapon in a dice window (Backswing under Follow-Up Assault, which always follows a missed Strike); armed once, so the player can switch it off (weaponTraitTicks.autoArmOnAttack) */
     armOnAttack?: boolean;
+    /** With `armOnAttack`: the text asks only for damage, so the dice also go with the damage of a missed Strike, whole (StrikeTraitToggle.onAnyDamage: Duchy Defender) */
+    onAnyDamage?: boolean;
     /**
      * One tick for several rolls of the SAME cast (Sorcerous Potency on Heal: healing and damage to the undead): each listed selector
      * takes the modifier once, and it is consumed only when all of them were rolled (or the cast ends: `finishCastModifiers`).
@@ -1970,14 +2052,13 @@ function selectorMatches(selector: string, bonusSelector: string): boolean {
 
 /**
  * Deafened (condition data: -2 status to Perception for initiative and to skill checks with the auditory trait; both rules
- * carry a predicate): never always-on, offered as a tick on the initiative roll (rolled with Perception) and on skill
- * checks the player confirms are auditory. They stack by type with the other status penalties in the roll (stackOptionalBonus).
+ * carry a predicate): on an initiative rolled with Perception the penalty always holds and getInitiativeCheck applies it; here only the
+ * ticks the player confirms (skill checks that are auditory, Perception checks that involve sound). They stack by type with the other
+ * status penalties in the roll (stackOptionalBonus).
  */
 export function getDeafenedRollModifiers(character: Character): OptionalRollModifier[] {
     if (!getEffectiveConditions(character).some(c => getConditionSlug(c.id) === 'deafened')) return [];
     const base = { name: 'Deafened', bonus: -2, bonusType: 'status', source: 'Deafened', sourceIt: 'Assordato' };
-    // The initiative tick is for a Perception initiative only: with another skill selected (Stealth...) it never applies, so it is not listed
-    const initiativeWithPerception = getSelectedInitiativeSkill(character) === 'perception';
     const degreeRecord: DegreeAdjustmentRecord = { all: 'to-critical-failure' };
     const degreeTick: OptionalRollModifier = {
         id: 'condition:deafened:auditory-degree', name: 'Deafened', bonus: 0, bonusType: 'untyped', selectors: ['perception'], excludeSelectors: ['initiative'],
@@ -1992,7 +2073,6 @@ export function getDeafenedRollModifiers(character: Character): OptionalRollModi
         conditions: ['deafened:sound-other-senses'], exclusiveWith: ['condition:deafened:auditory-degree'],
     };
     return [
-        ...(initiativeWithPerception ? [{ ...base, id: 'condition:deafened:initiative', selectors: ['initiative-perception'], conditions: [] as string[] }] : []),
         // Skill checks only: an initiative rolled with a skill (selectors `initiative` + `skill-x`) never takes it
         { ...base, id: 'condition:deafened:auditory', selectors: ['skill-*'], excludeSelectors: ['initiative'], conditions: ['item:trait:auditory'] },
         // Perception checks with the auditory trait: any result becomes a critical failure (condition rule `all -> to-critical-failure`, predicate item:trait:auditory).
@@ -2016,7 +2096,8 @@ export function listOptionalRollModifiers(storedCharacter: Character, opts: { fo
 /** Kinds of source whose Italian name is not found by the name alone: the modifier carries it, read from the table of its kind */
 const NAMED_BY_KIND = new Set(['ancestry', 'heritage', 'background', 'item']);
 function italianSourceFields(source: { kind: string; name: string }): { sourceIt?: string; nameIt?: string } {
-    if (!NAMED_BY_KIND.has(source.kind)) return {};
+    // An effect received from an ally carries its own Italian name: a feat with the same English name may read differently
+    if (!NAMED_BY_KIND.has(source.kind) && !(source.kind === 'effect' && allyRulesEffectNameIt(source.name))) return {};
     const italian = localizeSourceByKind(source.kind, source.name, 'it');
     return italian !== source.name ? { sourceIt: italian, nameIt: italian } : {};
 }
@@ -2024,7 +2105,8 @@ function italianSourceFields(source: { kind: string; name: string }): { sourceIt
 function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStrike?: boolean } = {}): OptionalRollModifier[] {
     const character = withoutIgnoredFeats(storedCharacter);
     const { groups, rollModifiers } = collectSituationalEffects(character);
-    const effects = [...rollModifiers, ...groups.filter(g => g.on).flatMap(g => g.effects)];
+    // A rule behind two switches is listed under both rows: it is offered only when it holds (awaitsToggle)
+    const effects = [...rollModifiers, ...groups.filter(g => g.on).flatMap(g => g.effects.filter(e => !e.awaitsToggle))];
     const seen = new Set<string>();
     const out: OptionalRollModifier[] = [];
     for (const e of effects) {
@@ -2077,7 +2159,9 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
         // ...and it is called as the effect is in the library: by the name alone «Scout» would read another entry's Italian name
         const effectItalian = e.endsEffect ? localizeSourceByKind('effect', e.source.name, 'it') : e.source.name;
         out.push({ id: e.id, name: e.source.name, ...oneRoll, bonus: e.kind === 'damage-dice' ? 0 : (e.value ?? 0), ...(e.weaponFormula ? { weaponFormula: e.weaponFormula, ...(e.weaponRuleSlug ? { weaponRuleSlug: e.weaponRuleSlug } : {}), ...(e.persistent ? { persistent: true } : {}), ...(e.ownerItemId ? { ownerItemId: e.ownerItemId } : {}) } : {}), ...(e.dice && e.kind === 'damage-dice' && e.splash ? { splash: true, splashDice: e.dice, ...(e.type ? { damageType: e.type } : {}) } : e.dice && e.kind === 'damage-dice' && e.persistent ? { persistent: true, persistentDice: e.dice, ...(e.type ? { damageType: e.type } : {}) } : { ...(e.dice ? { dice: e.dice } : {}), ...(e.dice && e.type ? { diceType: e.type } : {}) }), ...(e.critical !== undefined ? { critical: e.critical } : {}), ...(e.kind === 'modifier' && e.type && (e.bonusSelectors.includes('damage') || e.weaponFormula) ? { damageType: e.type } : {}), bonusType: e.bonusType || 'untyped', selectors: e.bonusSelectors, conditions: e.rollAtoms, ...(e.rollAtomsJoin ? { conditionsJoin: e.rollAtomsJoin } : {}), source: e.source.name, ...italianSourceFields(e.source), ...(effectItalian !== e.source.name ? { sourceIt: effectItalian, nameIt: effectItalian } : {}), ...(e.predicate !== undefined ? { weaponPredicate: e.predicate } : {}), ...(isSharedPrecisionDice(e) ? { exclusiveGroup: HUNTERS_EDGE_PRECISION_GROUP } : {}) });
+        if (e.needsAction) keepOffInitiative(out[out.length - 1]);
     }
+    const fromRules = out.length;
     // Conditional buffs (+2 to Will against fear) are optional per roll: never part of the always-on totals (conditionModifiers.ts)
     for (const buff of character.buffs || []) {
         if (!buff.condition || !buff.bonus) continue;
@@ -2132,7 +2216,48 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
     applyAdjustmentsToTicks(character, out);
     addAdjustAlternativeTicks(character, out);
     for (const m of out) decorateAgileHandTick(m);
-    return out;
+    // The hand-written ticks (and the buffs) have no rule predicate: their action is in the conditions
+    for (const m of out.slice(fromRules)) {
+        if (ACTION_WORDED_TICK_SOURCES.has(m.source) || (m.conditions.length > 0 && m.conditions.every(c => ACTION_ATOM.test(c)))) keepOffInitiative(m);
+    }
+    return fitProficiencyTicks(character, out);
+}
+
+/** Rolling initiative is no action (Lie, Feint, Seek…): a tick that holds only through one never reaches it, whatever the statistic rolled */
+function keepOffInitiative(m: OptionalRollModifier): void {
+    // A modifier OF the initiative is never kept off it: it would do nothing
+    if (m.selectors.some(s => s.startsWith('initiative'))) return;
+    m.excludeSelectors = [...new Set([...(m.excludeSelectors ?? []), 'initiative'])];
+}
+
+// Avoid Notice is the one action that is an initiative roll (with Stealth): Cover, «Stealth checks to Hide, Sneak, or Avoid Notice»
+const ACTION_ATOM = /^(self:)?action:(?!avoid-notice$)/;
+
+/** Hand-written ticks whose action is in words: Escape (Break Free), the Athletics actions of Devise a Stratagem, the reroll of a Feint / Request / Demoralize, Recall Knowledge */
+const ACTION_WORDED_TICK_SOURCES = new Set(['Break Free (Bands of Imprisonment)', 'Athletic Strategist', 'Just One More Thing', 'Master Monster Hunter']);
+
+/**
+ * Does the predicate hold only through an action? Read in three values, with every action atom false and every other atom open. A text that also names
+ * initiative keeps its way in (Whispering Veil «Perception checks for initiative and to Seek»: an `or` with an initiative atom is not false).
+ */
+function requiresAction(predicate: unknown): boolean {
+    const not = (v: boolean | undefined) => (v === undefined ? undefined : !v);
+    const all = (v: (boolean | undefined)[]) => (v.includes(false) ? false : v.every(x => x === true) ? true : undefined);
+    const any = (v: (boolean | undefined)[]) => (v.includes(true) ? true : v.every(x => x === false) ? false : undefined);
+    const read = (p: unknown): boolean | undefined => {
+        if (typeof p === 'string') return ACTION_ATOM.test(p) ? false : undefined;
+        if (Array.isArray(p)) return all(p.map(read));
+        if (!p || typeof p !== 'object') return undefined;
+        const [op, arg] = Object.entries(p)[0] ?? [];
+        const values = () => (Array.isArray(arg) ? arg : [arg]).map(read);
+        if (op === 'and') return all(values());
+        if (op === 'or') return any(values());
+        if (op === 'not') return not(read(arg));
+        if (op === 'nor') return not(any(values()));
+        if (op === 'nand') return not(all(values()));
+        return undefined;
+    };
+    return read(predicate) === false;
 }
 
 /**

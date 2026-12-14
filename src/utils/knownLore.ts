@@ -31,6 +31,16 @@ export function getKnownLoreNames(): string[] {
     return cache;
 }
 
+/**
+ * A Lore name as saved on the sheet, shown to the player: unchanged in English; in Italian translated, also when saved without
+ * the word «Lore» ("Warfare" -> "Conoscenza (Guerra)"), with the capital kept on a subject the app does not know.
+ */
+export function savedLoreLabel(name: string, language: string): string {
+    if (language !== 'it') return name;
+    const full = /\slore$/i.test(name) ? name : normalizeLoreName(name);
+    return getLoreNameIt(full.charAt(0).toUpperCase() + full.slice(1)) ?? name;
+}
+
 /** Localised label of a Lore skill name ("Scribing Lore" -> "Conoscenza (Scrittura)" in Italian). */
 export function getLoreLabel(name: string, language: string): string {
     return (language === 'it' ? getLoreNameIt(name) : undefined) ?? name;

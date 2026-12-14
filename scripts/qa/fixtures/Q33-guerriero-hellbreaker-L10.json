@@ -209,14 +209,26 @@
       "level": 2,
       "source": "bonus",
       "slotType": "archetype",
-      "grantedBy": "hellbreaker-dedication"
+      "grantedBy": "hellbreaker-dedication",
+      "choices": [
+        "Devil"
+      ],
+      "choiceMap": {
+        "lore": "Devil"
+      }
     },
     {
       "featId": "additional-lore",
       "level": 2,
       "source": "bonus",
       "slotType": "archetype",
-      "grantedBy": "hellbreaker-dedication"
+      "grantedBy": "hellbreaker-dedication",
+      "choices": [
+        "Hellknight"
+      ],
+      "choiceMap": {
+        "lore": "Hellknight"
+      }
     },
     {
       "featId": "battle-scars",
@@ -252,7 +264,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [
     {
       "id": "derived:feat:battle-scars:Resistance:bludgeoning",

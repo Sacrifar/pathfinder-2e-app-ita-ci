@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Character } from '../types';
 import { reconcileAllyEffects } from '../utils/allyEffects';
+import { hasMinionAllyEffects, reconcileMinionAllyEffects } from '../utils/minionAllyOffers';
 import type { ReceivedOffersResult } from '../services/allyOffersValidation';
 import { useAllyOffers, useAllyOffersReady } from './useAllyOffers';
 import { useSessionCharacterRole } from './useSessionCharacterRole';
@@ -12,10 +13,12 @@ import { useSessionCharacterRole } from './useSessionCharacterRole';
  * (`handleCharacterUpdate` della pagina scheda) ricalcola gia' a ogni aggiornamento.
  */
 export function reconcileCharacterWithOffers(character: Character, result: ReceivedOffersResult): Character {
-    if (!character.activeEffects?.some(e => e.fromAlly)) return character;
+    if (!character.activeEffects?.some(e => e.fromAlly) && !hasMinionAllyEffects(character)) return character;
     const offersByUid: Record<string, { key: string; rounds?: number; rank?: number; choices?: Record<string, string> }[]> = {};
     for (const offer of result.offers) (offersByUid[offer.fromUid] ??= []).push({ key: offer.key, rounds: offer.rounds, rank: offer.rank, choices: offer.choices });
-    return reconcileAllyEffects(character, offersByUid, result.freshUids);
+    // What the minions took from the allies follows the same offers
+    const fresh = [...result.freshUids];
+    return reconcileMinionAllyEffects(reconcileAllyEffects(character, offersByUid, fresh), offersByUid, fresh);
 }
 
 /**

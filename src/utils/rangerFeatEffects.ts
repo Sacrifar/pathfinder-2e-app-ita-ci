@@ -11,7 +11,7 @@
  * player with toggles / ticks.
  */
 
-import type { Character, WeaponRunes } from '../types/character';
+import type { Character, EquippedItem, WeaponRunes } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getWeapons } from '../data/pf2e-loader';
 import { itemKey } from './equipmentInstance';
@@ -76,13 +76,13 @@ export const isAnimalFeatureStrike = (weapon: { id?: string }): boolean =>
     !!weapon.id && Object.values(ANIMAL_FEATURE_STRIKES).some(s => s.id === weapon.id);
 
 /** Weapons in the inventory that carry runes: the ones whose runes Animal Strength can borrow. */
-export function getAnimalStrengthRuneSources(character: Character): Array<{ key: string; name: string; runes: WeaponRunes }> {
+export function getAnimalStrengthRuneSources(character: Character): Array<{ key: string; item: EquippedItem; runes: WeaponRunes }> {
     const weaponIds = new Set(getWeapons().map(w => w.id));
-    const out: Array<{ key: string; name: string; runes: WeaponRunes }> = [];
+    const out: Array<{ key: string; item: EquippedItem; runes: WeaponRunes }> = [];
     for (const e of character.equipment || []) {
         const runes = e.runes as WeaponRunes | undefined;
         if (e.id === HANDWRAPS_ID || !weaponIds.has(e.id) || !runes || (!runes.potencyRune && !runes.strikingRune && !(runes.propertyRunes?.length))) continue;
-        out.push({ key: itemKey(e), name: e.name, runes });
+        out.push({ key: itemKey(e), item: e, runes });
     }
     return out;
 }

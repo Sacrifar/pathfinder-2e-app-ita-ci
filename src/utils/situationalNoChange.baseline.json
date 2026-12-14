@@ -103,6 +103,7 @@
     "rollAtoms": [
      "action:balance"
     ],
+    "needsAction": true,
     "selectors": [
      "acrobatics"
     ],
@@ -128,6 +129,7 @@
     "rollAtoms": [
      "action:climb"
     ],
+    "needsAction": true,
     "selectors": [
      "athletics"
     ],
@@ -156,6 +158,7 @@
      "target:hidden",
      "target:undetected"
     ],
+    "needsAction": true,
     "selectors": [
      "perception"
     ],
@@ -163,7 +166,29 @@
      "perception"
     ],
     "bonusType": "circumstance",
-    "value": 2
+    "value": 2,
+    "rollAtomsJoin": {
+     "op": "and",
+     "children": [
+      {
+       "atom": "action:seek"
+      },
+      {
+       "atom": "target:within:30"
+      },
+      {
+       "op": "or",
+       "children": [
+        {
+         "atom": "target:hidden"
+        },
+        {
+         "atom": "target:undetected"
+        }
+       ]
+      }
+     ]
+    }
    },
    {
     "id": "classFeature:GJKJafDGuX4BeAeN:AdjustDegreeOfSuccess:10",
@@ -245,6 +270,7 @@
     "rollAtoms": [
      "action:recall-knowledge"
     ],
+    "needsAction": true,
     "selectors": [
      "skill-check"
     ],
@@ -271,6 +297,7 @@
      "action:recall-knowledge",
      "proficiency:untrained"
     ],
+    "needsAction": true,
     "selectors": [
      "skill-check"
     ],

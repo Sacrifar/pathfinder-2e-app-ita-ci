@@ -17,6 +17,7 @@ import type { DiceRoll } from '../../types/dice';
 import { calculateCompanionStats, calculateEidolonStats, isAnimalCompanionPet, isEidolonPet } from '../../utils/petStats';
 import { COMPANION_FEAT_IDS, resolveCompanion } from '../../utils/animalCompanion';
 import { calculateConstructStats } from '../../utils/inventorConstruct';
+import { CONSTRUCT_MODIFICATION_LIST } from '../../data/inventorConstructMods';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { multipliedTotal } from '../../utils/diceFormula';
 import { PetsPanel } from './PetsPanel';
@@ -271,6 +272,130 @@ describe('tiro dei danni dei compagni nella scheda', () => {
             await unmount();
             await mount(<InventorModal isOpen onClose={() => undefined} character={inventor(undefined, [])} onCharacterUpdate={() => undefined} initialTab="innovation" />);
             expect(launcherSelect()).toBeNull();
+        });
+
+        // Guns & Gears: «a range increment of 30 feet». Stessa scritta della stampa (localizeTrait), non un numero senza nome
+        it.each([
+            ['it', 'Lanciatore +', 'Incremento di gittata 9 m'],
+            ['en', 'Launcher +', 'Range Increment 30 ft'],
+        ] as const)('la gittata del Lanciatore ha il suo nome (%s)', async (language, name, expected) => {
+            await mount(<InventorModal isOpen onClose={() => undefined} character={inventor()} onCharacterUpdate={() => undefined} initialTab="innovation" />, language);
+            const row = [...document.querySelectorAll('.inventor-construct li')].find(li => li.textContent!.startsWith(name));
+            expect(row?.textContent).toContain(expected);
+        });
+
+        // Turret Configuration: si sceglie nello slot del 7°, la forma a torretta è una spunta del blocco del costrutto
+        it('Configurazione a Torretta: si sceglie nello slot del 7°, la spunta porta il Lanciatore a 1d6 e 18 m e scrive Immobilizzato', async () => {
+            const turretMods = [{ name: 'Projectile Launcher', level: 1 }, { name: 'Turret Configuration', level: 7 }];
+            const at7 = (inventorConstruct?: Character['inventorConstruct'], mods = turretMods) => recalculateCharacter({ ...inventor(inventorConstruct, mods), level: 7 });
+            const updates: Character[] = [];
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at7()} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            const slots = [...document.querySelectorAll('.inventor-mod-slots select')] as HTMLSelectElement[];
+            expect(slots[1].value).toBe('Turret Configuration');
+            expect([...slots[1].options].map(o => o.textContent)).toContain('Configurazione a Torretta (liv. 7)');
+            expect([...slots[0].options].map(o => o.textContent)).toContain('Lanciaproiettili');
+            const launcherRow = () => [...document.querySelectorAll('.inventor-construct li')].find(li => li.textContent!.startsWith('Lanciatore +'))!.textContent!;
+            expect(launcherRow()).toContain('Incremento di gittata 9 m) 1d4+1');
+            expect(document.querySelector('.inventor-construct')!.textContent).not.toContain('(Immobilizzato)');
+            const box = document.querySelector('input[data-construct-choice="turret"]') as HTMLInputElement;
+            expect(box.checked).toBe(false);
+            await act(async () => { box.click(); });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ turretMode: true });
+            await unmount();
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at7({ turretMode: true })} onCharacterUpdate={() => undefined} initialTab="innovation" />);
+            expect(launcherRow()).toContain('Incremento di gittata 18 m) 1d6+1');
+            expect(document.querySelector('.inventor-construct')!.textContent).toContain('Velocità 0 m (Immobilizzato)');
+            expect((await press(damageRows()[2], 0)).formula).toBe('1d6+1');
+        });
+
+        it('Configurazione a Torretta: anche nuoto, scalata e volo restano scritti, a 0 m', async () => {
+            const mods = ['Projectile Launcher', 'Amphibious Construction', 'Climbing Limbs', 'Flight Chassis', 'Turret Configuration']
+                .map(name => ({ name, level: CONSTRUCT_MODIFICATION_LIST.find(m => m.name === name)!.level }));
+            // Flight Chassis è di 15°
+            const character = recalculateCharacter({ ...inventor({ turretMode: true }, mods), level: 15 });
+            await mount(<InventorModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} initialTab="innovation" />);
+            expect(document.querySelector('.inventor-construct')!.textContent).toContain('Velocità 0 m, scalata 0 m, volo 0 m, nuoto 0 m (Immobilizzato)');
+        });
+
+        it('Configurazione a Muro: la carta scrive ogni Velocità a 0 m', async () => {
+            const mods = ['Amphibious Construction', 'Climbing Limbs', 'Wall Configuration'].map(name => ({ name, level: CONSTRUCT_MODIFICATION_LIST.find(m => m.name === name)!.level }));
+            const character = recalculateCharacter({ ...inventor({ wallMode: true }, mods), level: 15 });
+            await mount(<InventorModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} initialTab="innovation" />);
+            expect(document.querySelector('.inventor-construct')!.textContent).toContain('Velocità 0 m, scalata 0 m, nuoto 0 m (forma a muro)');
+        });
+
+        // A muro il costrutto non fa azioni se non tornare normale (Wall Configuration): non colpisce, quindi nessuna riga di Colpo; resta la nota
+        it.each([
+            ['it', 'a muro', 15, { wallMode: true }, 0],
+            ['en', 'a muro', 15, { wallMode: true }, 0],
+            ['it', 'a muro con la torretta salvata', 15, { wallMode: true, turretMode: true }, 0],
+            ['it', 'a torretta', 15, { turretMode: true }, 3],
+            ['it', 'in forma normale', 15, {}, 3],
+            ['en', 'in forma normale', 15, { wallMode: false }, 3],
+            // la modifica è di 15°: sotto, il muro salvato non vale
+            ['it', 'col muro salvato al 14°', 14, { wallMode: true }, 3],
+        ] as const)('%s, costrutto %s (livello %i): righe dei Colpi e tiri', async (language, _form, level, state, rows) => {
+            const mods = ['Projectile Launcher', 'Turret Configuration', 'Wall Configuration'].map(name => ({ name, level: CONSTRUCT_MODIFICATION_LIST.find(m => m.name === name)!.level }));
+            const character = recalculateCharacter({ ...inventor(state, mods), level });
+            await mount(<InventorModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} initialTab="innovation" />, language);
+            const block = document.querySelector('.inventor-construct')!;
+            expect(block.querySelectorAll('.pet-attack-rolls')).toHaveLength(rows);
+            expect(block.querySelectorAll('.pet-damage-rolls')).toHaveLength(rows);
+            const strikes = language === 'it' ? ['Schianto +', 'Lanciatore +'] : ['Slam +', 'Launcher +'];
+            for (const strike of strikes) expect(block.textContent!.includes(strike), strike).toBe(rows > 0);
+            const note = language === 'it' ? 'Muro: nessuna azione se non tornare normale' : 'Wall: no actions except turning back';
+            expect(block.textContent!.includes(note)).toBe(rows === 0);
+        });
+
+        it('Breakthrough e Revolutionary: i controlli compaiono con la modifica, scrivono la scelta e cambiano numeri e Colpi', async () => {
+            const mods = [{ name: 'Wonder Gears', level: 1 }, { name: 'Climbing Limbs', level: 7 }, { name: 'Wall Configuration', level: 15 }];
+            const at15 = (inventorConstruct?: Character['inventorConstruct'], chosen = mods) => recalculateCharacter({ ...inventor(inventorConstruct, chosen), level: 15 });
+            const block = () => document.querySelector('.inventor-construct')!.textContent!;
+            const updates: Character[] = [];
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15()} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            expect(block()).toContain('Velocità 7,5 m, scalata 3 m');
+            expect(document.querySelector('[data-construct-mod="Climbing Limbs"]')!.textContent).toContain('Arti da Scalata');
+            await act(async () => { (document.querySelector('input[data-construct-choice="wall"]') as HTMLInputElement).click(); });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ wallMode: true, turretMode: false });
+            expect(document.querySelector('[data-construct-choice="antimagic"]')).toBeNull();
+            await unmount();
+
+            const others = [{ name: 'Advanced Weaponry', level: 7 }, { name: 'Antimagic Construction', level: 7 }, { name: 'Runic Keystone', level: 15 }];
+            const state = { advancedWeaponry: { attack: 'slam' as const, modification: 'Entangling Form' }, antimagicActive: true, runicRune: 'weapon:flaming', runicDamage: true };
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15(state, others)} onCharacterUpdate={() => undefined} initialTab="innovation" />);
+            expect((document.querySelector('select[data-construct-choice="advanced-mod"]') as HTMLSelectElement).value).toBe('Entangling Form');
+            expect((document.querySelector('select[data-construct-choice="rune"]') as HTMLSelectElement).value).toBe('weapon:flaming');
+            const slam = [...document.querySelectorAll('.inventor-construct li')].find(li => li.textContent!.startsWith('Schianto +'))!.textContent!;
+            expect(slam).toContain('Lotta, Sgambetto, Disarmo');
+            expect((await press(damageRows()[0], 0)).formula).toContain('+1d6');
+        });
+
+        it('rune d\'armatura nella Chiave di Volta: la spunta della situazione e il tipo di energia scrivono la scelta', async () => {
+            const keystone = [{ name: 'Runic Keystone', level: 15 }];
+            const at15 = (inventorConstruct: Character['inventorConstruct']) => recalculateCharacter({ ...inventor(inventorConstruct, keystone), level: 15 });
+            const updates: Character[] = [];
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15({ runicRune: 'armor:slick' })} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            const box = document.querySelector('input[data-construct-choice="rune-situation"]') as HTMLInputElement;
+            expect(box.parentElement!.textContent).toContain('Scivolosità: per Fuggire e Infilarsi (bonus di oggetto +1 ad Acrobazia)');
+            await act(async () => { box.click(); });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ runicRune: 'armor:slick', runicSituational: true });
+            await unmount();
+            await mount(<InventorModal isOpen onClose={() => undefined} character={at15({ runicRune: 'armor:energyResistant', runicEnergy: 'cold' })} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
+            expect(document.querySelector('.inventor-construct')!.textContent).toContain('Resistenza 5: Freddo');
+            const energy = document.querySelector('select[data-construct-choice="rune-energy"]') as HTMLSelectElement;
+            await act(async () => {
+                energy.value = 'fire';
+                energy.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            expect(updates.at(-1)!.inventorConstruct).toMatchObject({ runicEnergy: 'fire' });
+        });
+
+        it('senza il Lanciatore la forma a torretta non compare', async () => {
+            const character = recalculateCharacter({ ...inventor({ turretMode: true }, []), level: 7 });
+            await mount(<InventorModal isOpen onClose={() => undefined} character={character} onCharacterUpdate={() => undefined} initialTab="innovation" />);
+            expect(document.querySelector('input[data-construct-choice="turret"]')).toBeNull();
+            const slot7 = document.querySelectorAll('.inventor-mod-slots select')[1] as HTMLSelectElement;
+            expect([...slot7.options].map(o => o.value)).not.toContain('Turret Configuration');
         });
 
         it('perforante scelto: il tiro dei danni e la carta del critico del Lanciatore sono perforanti', async () => {

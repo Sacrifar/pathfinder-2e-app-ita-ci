@@ -4,7 +4,7 @@ import { getSpells, getFeatById, getWeapons } from '../data/pf2e-loader';
 import { weaponOptions } from './featChoiceParsing';
 import { foundrySlug } from './foundrySlug';
 import { getClassNameById } from '../data/classMetadata';
-import { classFeatSlotOf } from './classFeatureOf';
+import { classFeatSlotOf, hasClassFeatureOf } from './classFeatureOf';
 import { getOwnQiSpellFeats, hasStudentOfPerfection } from './archetypeSpellFeats';
 import { getSpecializationsForClass, getSpecializationById } from '../data/classSpecializations';
 import { getClassFeatureByName } from '../data/classFeatures';
@@ -16,7 +16,7 @@ import { foundryChoiceLabel } from './featChoiceLabels';
 import { heritageNeedsSkillChoice, backgroundHasFreeLoreChoice, normalizeLoreName } from './ancestryBackgroundEffects';
 import { getHeritageSkillGrantByName } from '../data/featSkillGrants';
 import { walkSkillGrant, buildWalkContext } from './featSkillGrantWalk';
-import { getInnateSpellSource, getSpellSelections, filterSpellsByConfig, ZODIAC_SIGNS } from '../data/innateSpellSources';
+import { getDragonbloodLineageTradition, getInnateSpellSource, getSpellSelections, filterSpellsByConfig, ZODIAC_SIGNS } from '../data/innateSpellSources';
 import { getSorcererBloodline } from './sorcererBloodline';
 import { getArcaneEvolutionOptions, getOccultEvolutionOptions, getEvolutionPick, EVOLUTION_SPELL_KEY, getBlessedBloodOptions, getBlessedBloodSpellNames, BLESSED_BLOOD_SLOTS } from './sorcererEvolutions';
 import { getSecondaryBloodline, getSecondaryExemplar, getCrossbloodGiftOptions, getCrossbloodGiftPicks, exemplarValuesFor, EXEMPLAR_BLOODLINES, CROSSBLOOD_GIFT_SLOTS } from './sorcererCrossblood';
@@ -26,12 +26,15 @@ import { EXEMPLAR_IKONS } from './exemplarIkons';
 import { EPITHET_LEVELS, getEpithetsForTier, type EpithetTier } from './exemplarEpithets';
 import { FATAL_METHODS, GRIM_FASCINATIONS } from '../data/necromancerData';
 import { getFatalMethod, getGrimFascination, getWidespreadFeatSlots, setWidespreadFascination, mergeNecromancerSelection } from './necromancerThralls';
-import { DRAGON_TYPES } from './dragonDisciple';
+import { DRAGON_TYPES, getBloodlineDragonTypes } from './dragonDisciple';
 import { recalculateCharacter } from './characterRecalculator';
+import { characterBeforeHeritage } from './recalcAbilitiesSkills';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
+import { recordEnglishNames } from './planOptionOrder';
 import { findBackgroundClassSkillOverlap, getClassTrainedSkills } from './classTrainedSkills';
 import { applyClassSpecializationSelection, applySecondaryClassSpecializationSelection } from './characterSelections';
 import { getActiveSecondaryClassId, secondaryClassView } from './secondaryClassView';
+import { getMysteryById } from './oracleMystery';
 import { getPsychicSubconsciousMind, PSYCHIC_SUBCONSCIOUS_MINDS } from './characterChoices';
 import { abilityShortLabel } from './customPackLabels';
 import { getRageInstinct } from './barbarianRage';
@@ -44,7 +47,6 @@ import { hasUnifiedMagicalTheory, getUmtFeatOptions, getUmtSpellOptions, getUmtF
 import { COMPANION_FEAT_IDS, getSelectableCompanionTypes, chooseCompanionType, chooseIncredibleAdvancement } from './animalCompanion';
 import { canBeMount } from './companionStage';
 import { setTattooRune } from './runesmithRunes';
-import { hasVerdantWeaponFeat, getVerdantWeaponOptions } from './druidGaps';
 import { getSkillTrainingPicks, getSkillTrainingSlots } from './skillTrainingSlots';
 import { getLoreLabel } from './knownLore';
 import { getLoreSuggestions,getTerrainLoreOptions, backgroundLoreIsTerrain } from './loreSuggestions';
@@ -62,8 +64,13 @@ export function sortOptionsByLabel<T extends { label: string }>(options: T[], la
 
 const EXPERIMENTAL_SPELLSHAPING_ID = 'experimental-spellshaping';
 
+/** Genie kinds (janni, ifrit…): the same words in both languages, written as names */
+const genieLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+
 /** Choices whose existing storage is a character field or a legacy prefixed feat choice. */
-export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLabels): PlanChoice[] {
+export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLabels): PlanChoice[] {
+    const names = recordEnglishNames(shown);
+    const labels = names.labels;
     const { t, getName, language } = labels;
     const slots: PlanChoice[] = [];
     const describe = (entity: { description?: string; descriptionIt?: string; rawDescription?: string; rawDescriptionIt?: string }) => language === 'it' ? entity.rawDescriptionIt || entity.descriptionIt || entity.rawDescription || entity.description : entity.rawDescription || entity.description;
@@ -122,6 +129,18 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
                 type.options.map(entityOption), (c, value) => applySecondaryClassSpecializationSelection(c, value));
         }
     }
+    /** Lore mystery: «one Lore skill of your choice», under the class that is the Oracle */
+    const addOracleLore = (mystery: Character['classSpecializationId'], id: string, parentId: string) => {
+        if (!getMysteryById(String(mystery ?? ''))?.loreOfChoice) return;
+        add(id, parentId, t('oracle.mysterySkills'), t('featChoice.grantLore'), character.oracleMysteryLore,
+            getLoreSuggestions(character, language, character.oracleMysteryLore), (c, value) => {
+                const next: Character = { ...c, oracleMysteryLore: value };
+                if (!value) delete next.oracleMysteryLore;
+                return next;
+            }, 1, true);
+    };
+    if (className === 'Oracle') addOracleLore(character.classSpecializationId, 'oracle-mystery-lore', 'classSpecialization');
+    if (secondClassName === 'Oracle') addOracleLore(character.secondaryClassSpecializationId, 'second-oracle-mystery-lore', 'secondaryClassSpecialization');
     /** Sorcerer exemplar (draconic tradition, genie type, element): the bloodline is read from `owner` (the character, or the second class's projection) */
     const addSorcererExemplar = (owner: Character, id: string, parentId: string) => {
         const bloodline = getSorcererBloodline(owner);
@@ -129,9 +148,15 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
         const values = bloodline === 'draconic' ? ['arcane', 'divine', 'occult', 'primal']
             : bloodline === 'elemental' ? ['air', 'earth', 'fire', 'metal', 'water', 'wood']
             : ['janni', 'jaathoom', 'ifrit', 'faydhaan', 'jabali'];
-        add(id, parentId, t('builder.exemplar'), t('builder.choice'), character.sorcererExemplar,
-            values.map(value => ({ value, label: bloodline === 'draconic' ? t(`traditions.${value}`) : bloodline === 'elemental' ? t(`traits.${value}`) : value })),
+        // A Dragonblood lineage binds the draconic exemplar to its tradition; a saved one it forbids stays saved and is noted
+        const lineage = bloodline === 'draconic' ? getDragonbloodLineageTradition(character) : undefined;
+        const saved = character.sorcererExemplar;
+        const forbidden = !!lineage && !!saved && saved !== lineage && values.includes(saved);
+        add(id, parentId, t('builder.exemplar'), t('builder.choice'), forbidden ? undefined : saved,
+            values.filter(value => !lineage || value === lineage)
+                .map(value => ({ value, label: bloodline === 'draconic' ? t(`traditions.${value}`) : bloodline === 'elemental' ? t(`traits.${value}`) : genieLabel(value) })),
             (c, value) => ({ ...c, sorcererExemplar: value }));
+        if (forbidden) slots[slots.length - 1].stalePick = { label: t(`traditions.${saved}`), reason: 'heritage' };
     };
     /** Element of the Wizard's elemental school: the school is read from `owner` (the character, or the second class's projection) */
     const addWizardElement = (owner: Character, id: string, parentId: string) => {
@@ -179,6 +204,13 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
         add('class-skill', 'class', getName(classData), t('builder.classSkillChoice'), character.classSkillChoice,
             optionList(classData.skillChoices.options.map(s => s.toLowerCase())), (c, value) => ({ ...c, classSkillChoice: value }));
     }
+    // Cleric / Champion (first or second class) with a deity of two divine skills (Shelyn): which one it trains
+    const god = character.deityId ? getDeityById(character.deityId) : undefined;
+    if (god && god.skills.length > 1 && (hasClassFeatureOf(character, 'Cleric') || hasClassFeatureOf(character, 'Champion'))) {
+        const first = classFeatSlotOf(character, 'Cleric') === 'class' || classFeatSlotOf(character, 'Champion') === 'class';
+        add('deity-skill', first ? 'class' : 'secondaryClass', getName(god), t('builder.deitySkillChoice'), character.deitySkillChoice,
+            optionList(god.skills.map(s => s.id)), (c, value) => ({ ...c, deitySkillChoice: value }));
+    }
     // Fighter Combat Flexibility (9), Improved Flexibility (15), Ultimate Flexibility (feat): one daily fighter-feat slot each
     // (Dual Class: also when the Fighter is the second class; the choices are the character's, one set)
     if (getCombatFlexibilityFeatCount(character) > 0) {
@@ -207,9 +239,6 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
     if (className === 'Druid') add('druid-voice-of-nature', 'class', t('druid.voiceOfNature'), t('builder.choice'), character.druidVoiceOfNature,
         ['animal-empathy', 'plant-empathy'].map(value => ({ value, label: t(value === 'animal-empathy' ? 'druid.animalEmpathy' : 'druid.plantEmpathy') })),
         (c, value) => ({ ...c, druidVoiceOfNature: value as Character['druidVoiceOfNature'] }), 1, false, language === 'it' ? t('druid.voiceOfNatureDescription') : classFeatureText('Voice of Nature'));
-    if (className === 'Druid' && hasVerdantWeaponFeat(character)) add('druid-verdant-weapon', 'class', t('druid.verdantWeapon'), t('builder.choice'), character.druidVerdantWeapon,
-        getVerdantWeaponOptions(character).map(w => ({ value: w.id, label: getName(w) })),
-        (c, value) => ({ ...c, druidVerdantWeapon: value }), 1, false);
     const deity = character.deityId ? getDeityById(character.deityId) : undefined;
     // Player Core «Devotion Spells»: the deity is required, but only the font's spell depends on it; Shields of the Spirit is always a
     // choice, also for the Champion as second class (Dual Class) and without a deity yet (QA #663-7 / F-14)
@@ -377,7 +406,8 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
         optionList(skills.filter(s => s.id !== 'lore').map(s => s.id)), (c, value) => ({ ...c, heritageSkillChoice: value }), 1, false, localizedText(heritage));
     const grant = getHeritageSkillGrantByName(heritage?.name);
     if (grant) {
-        const baseline = recalculateCharacter({ ...character, heritageId: '', heritageGrantPicks: undefined });
+        // As the sheet gives it: at 1st level, before the feats and the skill increases («if already trained» of the heritage)
+        const baseline = recalculateCharacter(characterBeforeHeritage(character));
         const picks = character.heritageGrantPicks || [];
         walkSkillGrant(grant, buildWalkContext(baseline, baseline.skills)).slots.forEach(slot => {
             const values = slot.options || skills.filter(s => s.id !== 'lore' && !picks.some((p, i) => i !== slot.index && p.toLowerCase() === s.name.toLowerCase())).map(s => s.name);
@@ -460,9 +490,16 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
         if (feat.id === 'crossblooded-evolution') {
             const secondary = getSecondaryBloodline(character);
             if (secondary && (EXEMPLAR_BLOODLINES as readonly string[]).includes(secondary)) {
+                // As for the class's box: a Dragonblood lineage binds this draconic exemplar too
+                const lineage = secondary === 'draconic' ? getDragonbloodLineageTradition(character) : undefined;
+                const saved = character.feats[index].choiceMap?.secondaryExemplar;
+                const values = exemplarValuesFor(secondary);
+                const forbidden = !!lineage && !!saved && saved !== lineage && values.includes(saved);
                 add(`crossblooded-exemplar-${index}`, `feat-${index}`, getName(feat), t('builder.exemplar'), getSecondaryExemplar(character),
-                    exemplarValuesFor(secondary).map(value => ({ value, label: secondary === 'draconic' ? t(`traditions.${value}`) : secondary === 'elemental' ? t(`traits.${value}`) : value })),
+                    values.filter(value => !lineage || value === lineage)
+                        .map(value => ({ value, label: secondary === 'draconic' ? t(`traditions.${value}`) : secondary === 'elemental' ? t(`traits.${value}`) : genieLabel(value) })),
                     (c, value) => setFeatMap(c, 'secondaryExemplar', value), entry.level, false, localizedText(feat));
+                if (forbidden) slots[slots.length - 1].stalePick = { label: t(`traditions.${saved}`), reason: 'heritage' };
             }
         }
         // Sacred Spells con Doppia Classe preparata + spontanea: quale dei due benefici
@@ -499,8 +536,12 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
         const fields = feat.id === 'ghost-dedication' ? ['boundSite', 'unfinishedBusiness'] : feat.id === 'beast-lord-dedication' ? ['unitedCompanion'] : feat.id === 'dragon-disciple-dedication' ? ['dragonType'] : [];
         for (const field of fields) {
             const old = entry.choices?.find(s => s.startsWith(`${field}:`))?.slice(field.length + 1);
-            add(`legacy-${index}-${field}`, `feat-${index}`, getName(feat), t(`builder.${field}`), (field === 'dragonType' ? [entry.choiceMap?.[field], old].find(v => v && DRAGON_TYPES[v]) : entry.choiceMap?.[field] || old),
-                field === 'dragonType' ? Object.entries(DRAGON_TYPES).map(([value, dragon]) => ({ value, label: getName(dragon) })) : [],
+            const saved = field === 'dragonType' ? [entry.choiceMap?.[field], old].find(v => v && DRAGON_TYPES[v]) : entry.choiceMap?.[field] || old;
+            // Lo stregone di stirpe draconica: solo i draghi della sua stirpe; un drago salvato che non lo è resta, con la nota
+            const bloodline = field === 'dragonType' ? getBloodlineDragonTypes(character) : undefined;
+            const forbidden = !!bloodline && !!saved && !bloodline.has(saved);
+            add(`legacy-${index}-${field}`, `feat-${index}`, getName(feat), t(`builder.${field}`), forbidden ? undefined : saved,
+                field === 'dragonType' ? Object.entries(DRAGON_TYPES).filter(([value]) => !bloodline || bloodline.has(value)).map(([value, dragon]) => ({ value, label: getName(dragon) })) : [],
                 (c, value) => ({ ...c, feats: c.feats.map((f, i) => {
                     if (i !== index) return f;
                     const choices = (f.choices || []).filter(s => !s.startsWith(`${field}:`));
@@ -512,6 +553,7 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
                     }
                     return { ...f, choices: [...choices, `${field}:${value}`], choiceMap };
                 }) }), entry.level, field !== 'dragonType', localizedText(feat));
+            if (forbidden) slots[slots.length - 1].stalePick = { label: getName(DRAGON_TYPES[saved!]), reason: 'bloodline' };
         }
     });
     for (const source of ['ranger', 'druid', 'commander', 'champion'] as const) {
@@ -532,5 +574,5 @@ export function getFeaturePlanChoices(character: Character, labels: PlanChoiceLa
             ['nimble', 'savage'].map(value => ({ value, label: t(`companion.stage.${value}`) })),
             (c, value) => ({ ...c, ...chooseIncredibleAdvancement(c, source, value as 'nimble' | 'savage') }), character.feats[incredible].level);
     }
-    return slots;
+    return names.order(slots);
 }

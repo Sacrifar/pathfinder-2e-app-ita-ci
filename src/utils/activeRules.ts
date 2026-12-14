@@ -32,8 +32,9 @@ import { MANUAL_RULE_PREFIX, manualRuleKey } from './manualRuleKey';
 import { getItemSelections, camelFlag } from './itemRuleChoices';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
 import { rollOptionSelections, rollOptionPickValues } from './featDailyPicks';
-import { defaultChoiceFlag, parseFeatChoices, getEnhancementPicks } from './featChoiceParsing';
+import { defaultChoiceFlag, parseFeatChoices, getCharacterEnhancementPicks, isUnpickedEnhancement, pickBelowLevel, pickOutOfStyle } from './featChoiceParsing';
 import { getWerecreatureType } from './werecreatureArchetype';
+import { isDragonTypeOutOfBloodline } from './dragonDisciple';
 import { getOwnedClassFeatures } from './fighterWarriorOfLegend';
 import { activeChoiceSets } from './activeChoiceSets';
 import { SELECTION_REF, isItemActive, gearRulesWhereItIs, evaluateRuleNumber, resolveSelectionRef } from './ruleValues';
@@ -50,11 +51,13 @@ import { APPLIED_CLASS_FEATURES, getChosenClassFeatures, getClassChoiceFacts, ge
 import { getThaumaturgeImplements } from './thaumaturgeImplement';
 import { getOracleCurseboundApplied } from './oracleCurseEffects';
 import { effectRollOptions, instantiateEffect } from './effectInstances';
-import { getSuppressedAcBonusTypes } from './armorSuppressionCore';
+import { getSuppressedAcBonusTypes, getWornArmorRunes } from './armorSuppressionCore';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { armorRuneRules } from '../data/armorRuneEffects';
 import { getEffectById, effectBaseName } from '../data/effectLibrary';
 import { deriveAuraSelfRules } from './auraSelfEffects';
 import { resolveActorTraits, type ActorTraitsRuleInput } from './actorTraits';
-import { getChampionSanctificationTrait } from './sanctificationTrait';
+import { getChampionSanctificationTrait, hasSanctifyingDedication } from './sanctificationTrait';
 import { getEffectiveSanctification } from './championSanctification';
 import { getKineticistDedicationElements } from './kineticistDedicationElements';
 import { handsFreeFromToggles } from './handsFree';
@@ -155,7 +158,7 @@ export const NATURAL_SKILL_LORE_PICKS = [
 ] as const;
 
 /** Flag -> choice of a feat's ChoiceSets (same index mapping as processRollOptions). */
-function featSelections(featId: string, choices: unknown, choiceMap?: Record<string, string>, level?: number): { selections: Record<string, unknown>; rollOptions: Record<string, string> } {
+function featSelections(featId: string, choices: unknown, choiceMap?: Record<string, string>, level?: number, slotLevel?: number, enhancementPicks: string[] = []): { selections: Record<string, unknown>; rollOptions: Record<string, string> } {
     const selections: Record<string, unknown> = {};
     const rollOptions: Record<string, string> = {};
     const feat = getFeatById(featId);
@@ -166,13 +169,19 @@ function featSelections(featId: string, choices: unknown, choiceMap?: Record<str
     Object.assign(rollOptions, rollOptionPickValues(feat.rules, choiceMap, level));
     if (!Array.isArray(choices) || choices.length === 0) return { selections, rollOptions };
     const parsed = parseFeatChoices(feat);
+    const styleAt = parsed.findIndex(c => c.flag === 'swashbucklersStyle');
+    const style = styleAt < 0 ? undefined
+        : String(choices[styleAt] || Object.entries(choiceMap ?? {}).find(([k]) => k === 'swashbucklersStyle' || k.includes('_swashbucklersStyle_'))?.[1] || '');
     choices.forEach((value, i) => {
         const c = parsed[i];
         if (!c || typeof value !== 'string') return;
+        // Precious Alloys: adamantine saved on a slot below 13th level is kept but not read
+        if (slotLevel !== undefined && pickBelowLevel(c, value, slotLevel)) return;
+        if (pickOutOfStyle(c, value, style)) return;
         selections[c.flag] = parseObjectChoice(value);
         // An empty pick (a hidden sub-choice) keeps its key, but never overwrites a real pick of the same roll option (Greater Augmentation's
         // empty Magical Resistance set must not erase the "all" Lesser Augmentation picked)
-        if (c.rollOption && (value || !rollOptions[c.rollOption])) rollOptions[c.rollOption] = value;
+        if (c.rollOption && !isUnpickedEnhancement(c.rollOption, enhancementPicks) && (value || !rollOptions[c.rollOption])) rollOptions[c.rollOption] = value;
     });
     if (feat.id === 'natural-skill') {
         // A "Lore" pick plus its free-text name (stored after the two skill picks) is the selection "Lore: <name>"
@@ -496,10 +505,14 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
     }
 
     // Effective: in play at this level, and one copy only of a non-repeatable feat that an origin grants too
-    for (const cf of getEffectiveFeats(character)) {
+    const inPlay = getEffectiveFeats(character);
+    const enhancementPicks = getCharacterEnhancementPicks(inPlay);
+    for (const cf of inPlay) {
         const feat = getFeatById(cf.featId);
         if (!feat?.rules) continue;
-        const { selections, rollOptions } = featSelections(cf.featId, cf.choices, cf.choiceMap, character.level);
+        // Dragon Disciple: un drago che la stirpe dello stregone non ammette resta salvato e non si legge
+        const forbidden = feat.id === 'dragon-disciple-dedication' && isDragonTypeOutOfBloodline(character);
+        const { selections, rollOptions } = forbidden ? { selections: {}, rollOptions: {} } : featSelections(cf.featId, cf.choices, cf.choiceMap, character.level, cf.level, enhancementPicks.get(cf));
         push(feat.rules, { kind: 'feat', id: cf.featId, name: feat.name, slug: foundrySlug(feat.name), level: cf.level }, selections, rollOptions);
     }
 
@@ -588,6 +601,11 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
     if (character.equippedArmor) {
         const wornArmor = getArmor().find(a => a.id === character.equippedArmor);
         if (wornArmor?.rules?.length && !getSuppressedAcBonusTypes(character).has('item')) pushSlotItem(wornArmor, 'armor');
+        // Its property runes: their numbers are rules like the armor's own (armorRuneEffects.ts), named after the rune
+        for (const runeId of getWornArmorRunes(character)) {
+            const rune = ARMOR_PROPERTY_RUNES[runeId];
+            if (rune) push(armorRuneRules(runeId), { kind: 'item', id: `${character.equippedArmor}#rune:${runeId}`, name: rune.name, slug: foundrySlug(rune.name), slot: 'armor' });
+        }
     }
     if (character.equippedShield) {
         const shield = getShields().find(s => s.id === character.equippedShield);
@@ -898,6 +916,8 @@ export interface SheetFacts {
     backgroundSlug?: string;
     featSlugs: Set<string>;
     skillRanks: Record<string, number>;
+    /** `skill:x:rank:N` means exactly N (the menu that offers one skill at two ranks), not «at least N» */
+    exactSkillRank?: boolean;
     level: number;
     /** `hp-percent`: current Hit Points as a whole percent of the maximum (Petrified Skin: below 50); undefined until the maximum is known */
     hpPercent?: number;
@@ -1000,16 +1020,18 @@ export function buildSheetFacts(character: Character, opts: { collect?: boolean 
     const featChoiceOptions = new Set<string>();
     // Grand Metamorphosis can be taken again and again («gaining a new evolution each time»): every pick holds, not only the last one
     const evolutions: string[] = [];
-    for (const cf of getEffectiveFeats(character)) {
+    const inPlay = getEffectiveFeats(character);
+    const enhancementPicks = getCharacterEnhancementPicks(inPlay);
+    for (const cf of inPlay) {
         const feat = getFeatById(cf.featId);
         if (!feat) continue;
         featSlugs.add(foundrySlug(feat.name));
         for (const option of fixedChoiceRollOptions(feat.rules)) featChoiceOptions.add(option);
-        for (const [option, picked] of Object.entries(featSelections(cf.featId, cf.choices, cf.choiceMap, character.level).rollOptions)) {
+        for (const [option, picked] of Object.entries(featSelections(cf.featId, cf.choices, cf.choiceMap, character.level, undefined, enhancementPicks.get(cf)).rollOptions)) {
             if (picked || !choiceOptions[option]) choiceOptions[option] = picked; // an empty pick of another feat never erases a real one
             if (option === 'evolution' && picked) evolutions.push(`evolution:${picked}`);
         }
-        for (const slug of getEnhancementPicks(feat as never, cf.choices)) enhancements.add(slug);
+        for (const slug of enhancementPicks.get(cf) ?? []) enhancements.add(slug);
     }
 
     // Werecreature Dedication: the type is picked in its slot, so its rules (the Speeds of each type) are never conditions the player
@@ -1113,8 +1135,10 @@ function applyActorTraitRules(character: Character, facts: SheetFacts, rules: Ac
         const ctx = pickedOptions ? { ...base, choiceOptions: { ...base.choiceOptions, ...pickedOptions } } : base;
         return evaluateSheetPredicate(r.rule.predicate, ctx) === 'pass';
     });
-    // ActorTraits: the creature's own trait (Champion and Cleric; Divine Castigation / Rebuttal read self:trait:holy). Not the Strike rule: see getStrikeSanctificationTrait
-    const sanctification = hasClassSlug(facts, 'champion') || hasClassSlug(facts, 'cleric') ? getChampionSanctificationTrait(character) : null;
+    // ActorTraits: the creature's own trait (Champion and Cleric, class or dedication; Divine Castigation / Rebuttal read self:trait:holy). Not the Strike
+    // rule, which is the Champion's alone: see getStrikeSanctificationTrait
+    const sanctification = hasClassSlug(facts, 'champion') || hasClassSlug(facts, 'cleric') || hasSanctifyingDedication(character)
+        ? getChampionSanctificationTrait(character) : null;
     if (sanctification) passing.push({ rule: { add: [sanctification] }, selections: {} });
     if (passing.length === 0) return;
     facts.ancestryTraits = resolveActorTraits(facts.ancestryTraits, passing);
@@ -1257,7 +1281,12 @@ function atomOutcome(atom: string, facts: SheetFacts): PredicateOutcome {
         return yes(facts.conditions.has(m[1]));
     }
     if ((m = atom.match(/^class:(.+)$/))) return yes(hasClassSlug(facts, m[1]));
-    if ((m = atom.match(/^skill:([^:]+):rank:(\d)$/))) return yes((facts.skillRanks[m[1]] ?? 0) >= Number(m[2]));
+    // «At least» rank N: the rules written by hand count on it (`not skill:x:rank:1` = untrained). The roll option of Foundry is the
+    // exact rank, which the two-rank menus need (`exactSkillRank`)
+    if ((m = atom.match(/^skill:([^:]+):rank:(\d)$/))) {
+        const current = facts.skillRanks[m[1]] ?? 0;
+        return yes(facts.exactSkillRank ? current === Number(m[2]) : current >= Number(m[2]));
+    }
     // The Barbarian's instinct is a pick the sheet holds: `feature:animal-instinct` is true for that instinct and FALSE for the others (the ones of the other instincts stay inactive,
     // e.g. the jaws of the Berserker's Cloak for a Barbarian who is not an animal one); with no pick made the atom stays undecided
     // Bestial Rage (the animal instinct's ability): the sheet knows whether it has it (Berserker's Cloak: fixKnownRuleTypos in errataSystem.ts)

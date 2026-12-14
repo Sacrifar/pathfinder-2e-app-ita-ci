@@ -11,6 +11,7 @@ import { getPrintActions } from './printActions';
 import { listOptionalRollModifiers } from './situationalEffects';
 import { applyArmedModifiers, clearArmedModifiers, setArmedModifier, stackOptionalBonus } from './optionalRollStore';
 import { getInitiativeCheck } from './initiativeSkill';
+import { getTactics } from '../data/tactics';
 import type { Character } from '../types';
 
 beforeAll(async () => { await loadContentTranslations(); });
@@ -120,10 +121,13 @@ describe('K16: azioni di privilegi di classe gestite solo dal modale', () => {
 
     // Shift Immanence è un'azione dell'Esemplare (tratto exemplar), anche se il suo file sta nella cartella delle azioni del Comandante
     it('il Comandante non ha Spostare l\'Immanenza; ha ancora le sue azioni di classe', () => {
-        const commander = names(classSheet('Commander', undefined, 20));
+        // le tattiche compaiono solo se preparate
+        const pincer = getTactics().find(t => t.name === 'Pincer Attack')!.id;
+        const prepared = { ...classSheet('Commander', undefined, 20), tactics: { known: [pincer], prepared: [pincer] } };
+        const commander = names(prepared);
         expect(commander).not.toContain('Shift Immanence');
         expect(commander).toContain('Pincer Attack');
-        expect(printed(classSheet('Commander', undefined, 20))).not.toContain('Spostare l\'Immanenza');
+        expect(printed(prepared)).not.toContain('Spostare l\'Immanenza');
     });
 });
 

@@ -13,7 +13,7 @@ const base = (extra: Partial<Character> = {}): Character => ({
   armorClass: { base: 10, proficiency: 'trained', itemBonus: 0 }, speed: { land: 25 }, weaponProficiencies: [], armorProficiencies: [],
   feats: [{ featId: 'dragon-disciple-dedication', level: 2, source: 'archetype', slotType: 'archetype', choices: ['dragonType:red'], choiceMap: { dragonType: 'red' } }],
   skillIncreases: {}, intBonusSkills: {}, equipment: [], equippedArmor: '', equippedShield: '', currency: { cp: 0, sp: 0, gp: 0, pp: 0 }, conditions: [], buffs: [],
-  activeConditionalDamage: [], activeCompositions: [], resistances: [], immunities: [], customResources: [], pets: [], kineticistJunctions: {},
+  activeConditionalDamage: [], resistances: [], immunities: [], customResources: [], pets: [], kineticistJunctions: {},
   // Dedizione a mano in slot 'archetype' = serve Archetipo Gratuito acceso (altrimenti il talento e' inattivo)
   variantRules: { freeArchetype: true },
   createdAt: '', updatedAt: '', ...extra,

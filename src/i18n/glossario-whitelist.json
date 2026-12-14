@@ -2,6 +2,13 @@
   "_commento": "Violazioni note dei controlli di glossario-vietati.json: o falsi positivi motivati, o bug candidati NON ancora corretti (stato 'bug-candidato'). Ogni voce: regola, file, chiavi (percorso con '/'), stato, motivo. Una voce che non corrisponde più a nessuna violazione fa fallire il test: quando il testo viene corretto va tolta da qui. Vedi docs/GLOSSARIO-IT.md.",
   "entries": [
     {
+      "rule": "glossa-inglese-tra-parentesi",
+      "file": "src/i18n/it.ts",
+      "keys": ["situational.selector.lore-skill-check", "customPackUi.lore"],
+      "stato": "falso-positivo",
+      "motivo": "Glossa voluta: l'interfaccia affianca il nome inglese dell'abilità Lore (testoIt.eccezioni.ts FRASI e INGLESE_VOLUTO in itDictionaryEnglishScan.test.ts)."
+    },
+    {
       "rule": "apostrofo-per-accento",
       "file": "src/data/i18n/spells.it.json",
       "keys": ["descriptions/B0FZLkoHsiRgw7gv"],

@@ -9,6 +9,7 @@ import type { Character } from '../../types';
 import { getEffectByName, type EffectDef } from '../../data/effectLibrary';
 import { createActiveEffect, defaultEffectChoices, defaultEffectRank } from '../../utils/effectInstances';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
+import { getWeapons } from '../../data/pf2e-loader';
 import { getPrintRoutePath } from '../../utils/printRoute';
 import { LanguageProvider } from '../../hooks/useLanguage';
 
@@ -135,6 +136,20 @@ describe('rotta e componente PrintSheet (stampa, pagina 1)', () => {
         expect(html).toContain('ps-strike-name">Fist<');
         expect(html).toContain('ps-strike-attack">+7/+3/-1<');
         expect(html).toContain('1d4 bludgeoning');
+    });
+
+    it('il persistente di una runa compare sotto il Colpo', () => {
+        const cleric = stored.character;
+        try {
+            const sword = getWeapons().find(w => w.name === 'Longsword')!;
+            stored.character = prepareStoredCharacter({
+                ...cleric!, id: 'ferente',
+                equipment: [{ id: sword.id, instanceId: 'spada', name: 'Longsword', quantity: 1, wielded: { hands: 1 }, runes: { potencyRune: 1, propertyRunes: ['wounding'] } }],
+            } as unknown as Character);
+            expect(render('ferente', 'it')).toMatch(/class="ps-strike-traits">[^<]*Danno persistente: 1d6 sanguinamento - Ferente/);
+        } finally {
+            stored.character = cleric;
+        }
     });
 
     it('in italiano le etichette fisse e i nomi delle abilita sono tradotti', () => {

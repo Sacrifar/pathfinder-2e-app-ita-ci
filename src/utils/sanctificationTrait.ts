@@ -10,8 +10,8 @@
 import type { Character } from '../types/character';
 import type { Deity } from '../types/deity';
 import { getDeityById } from '../data/deities';
-import { getClassNameById } from '../data/classMetadata';
 import { getEffectiveFeats } from './featSlotUsage';
+import { hasClassFeatureOf } from './classFeatureOf';
 
 export type Sanctification = 'holy' | 'unholy' | 'none';
 
@@ -45,16 +45,25 @@ export function getChampionSanctificationTrait(character: Character): 'holy' | '
 }
 
 /**
+ * La Dedizione del Campione o del Chierico: danno la santificazione della divinità a chi non è di quella classe. getEffectiveFeats: la Dedizione sopra
+ * il livello attuale (o in uno slot d'archetipo inattivo) non conta (invariante del builder). featSlotUsage non importa nulla a runtime oltre
+ * redundantFeatCopies: nessun ciclo
+ */
+export function hasSanctifyingDedication(character: Character, dedication: 'champion' | 'any' = 'any'): boolean {
+    // The condition stays outside the list: featSlugUnknown.audit reads every string inside it as a feat id
+    const clericToo = dedication === 'any';
+    const ids = ['champion-dedication', '0YjetnLVIUz9zQt5', ...(clericToo ? ['cleric-dedication', 'smCDaPlpRDA47xjK'] : [])];
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId));
+}
+
+/**
  * B501: il tratto che si aggiunge ai PROPRI Strike. Solo il Campione ("add that trait to any Strikes you make", AdjustStrike di deity-champion.json);
  * il Chierico riceve il tratto (ActorTraits) ma non lo dà alle armi (Sanctify Armament / Divine Castigation lo fanno per un round, a parte);
  * chi ha solo una divinità santificata senza la classe non lo ottiene.
  */
 export function getStrikeSanctificationTrait(character: Character): 'holy' | 'unholy' | null {
     // The Champion Dedication grants Deity (Champion) too, and the AdjustStrike has no class predicate: a Fighter with the dedication gets it
-    const isChampion = !!character.classId && getClassNameById(character.classId)?.toLowerCase() === 'champion';
-    // getEffectiveFeats: la Dedizione sopra il livello attuale (o in uno slot d'archetipo inattivo) non dà il tratto (invariante del builder).
-    // featSlotUsage non importa nulla a runtime oltre redundantFeatCopies: nessun ciclo
-    const hasDedication = getEffectiveFeats(character).some(f => f.featId === 'champion-dedication' || f.featId === '0YjetnLVIUz9zQt5');
-    if (!isChampion && !hasDedication) return null;
+    // hasClassFeatureOf: with Dual Class the Champion may be the second class
+    if (!hasClassFeatureOf(character, 'Champion') && !hasSanctifyingDedication(character, 'champion')) return null;
     return getChampionSanctificationTrait(character);
 }

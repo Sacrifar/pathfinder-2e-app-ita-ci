@@ -17,7 +17,7 @@ import { getEffectLibrary, type EffectDef, type EffectSourceRef } from '../data/
 import { isLegacyVersionEffect } from '../data/errataSystem';
 import { getArmor, getFeatById, getFeats, getGear, getShields, getSpellById, getWeapons } from '../data/pf2e-loader';
 import { getActiveRules, getClassFeatureRules, getReachedClassFeatures } from './activeRules';
-import { getEnhancementPicks } from './featChoiceParsing';
+import { getCharacterEnhancementPicks } from './featChoiceParsing';
 import { getSacredPicks } from './sacredSpells';
 import { getItemGrantedSpellEntries } from './itemGrantedSpellList';
 
@@ -145,11 +145,8 @@ function ownedFeatNames(character: Character): { feats: Set<string>; classFeatur
 const EFFECT_SUPERSEDED_BY_ENHANCEMENT: Record<string, string> = { 'Arcane Propulsion': 'arcane-propulsion' };
 
 function hasEnhancement(character: Character, slug: string): boolean {
-    return getActiveFeats(character).some(cf => {
-        if (cf.level > character.level) return false;
-        const feat = getFeatById(cf.featId);
-        return !!feat && getEnhancementPicks(feat, cf.choices).includes(slug);
-    });
+    const inPlay = getActiveFeats(character).filter(cf => cf.level <= character.level);
+    return [...getCharacterEnhancementPicks(inPlay).values()].some(picks => picks.includes(slug));
 }
 
 /** Effects of the library whose source the character owns, by name (alphabetical by effect name, rank/variant order as in the library) */

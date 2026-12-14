@@ -14,7 +14,8 @@ import { isVindicator } from './rangerHuntersEdge';
 import { getDruidOrder } from './druidOrderSystem';
 import { getGunslingerWay } from './gunslingerWay';
 import { getEidolonTrainedSkills } from './summonerSpells';
-import { getMysteryById, getMysterySkills } from './oracleMystery';
+import { getMysteryById, getMysterySkills, loreWithSubject } from './oracleMystery';
+import { normalizeLoreName } from './ancestryBackgroundEffects';
 
 export function getSpecializationTrainedSkills(character: Pick<Character, 'classId' | 'classSpecializationId' | 'investigatorMethodology'> & Partial<Character>): string[] {
     if (!character.classId) return [];
@@ -61,7 +62,10 @@ export function getSpecializationTrainedSkills(character: Pick<Character, 'class
     if (character.classId === getClassIdByName('Oracle')) {
         const mysteryId = character.classSpecializationId as string | undefined;
         const mystery = mysteryId ? getMysteryById(mysteryId) : null;
-        return mystery ? getMysterySkills(mystery.id) : [];
+        if (!mystery) return [];
+        // Lore mystery: also the Lore the player named (a «… Lore» name, so that «Stealth» typed there is not the skill)
+        const lore = mystery.loreOfChoice ? loreWithSubject(normalizeLoreName(c.oracleMysteryLore ?? '')) : undefined;
+        return lore ? [...getMysterySkills(mystery.id), lore] : getMysterySkills(mystery.id);
     }
     if (character.classId === getClassIdByName('Summoner')) return getEidolonTrainedSkills(c);
     return [];

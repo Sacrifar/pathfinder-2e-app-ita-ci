@@ -41,7 +41,11 @@ export const KNOWN_BLOCKED: Record<'normale' | 'completa', Record<string, number
  * Sprite's Spark e, per Mortal Possibility, il grado leggendario e il ritorno della riga (il bersaglio della riga resta il modello
  * `{item|…}-check`: difetto che c'era già, il pannello non risolve i bersagli dei talenti).
  */
-export const KNOWN_WAITING = 257;
+// 256: Dandy Dedication non ha più la scelta del grado (errata, il grado lo dà la concessione curata): non ha regole che aspettano
+export const KNOWN_WAITING = 256;
+// Non sono qui bright-lion, lion-blade, magic-warrior e student-of-perfection (Dedizioni): da 1da65c5d8 la concessione curata
+// (`up('@ownSkill')`, data/featSkillGrants.ts) addestra l'abilità scelta, quindi togliere la loro ActiveEffectLike non cambia niente.
+// Effetto della scelta, e niente prima di farla: utils/dedizioniLoreFisse.test.ts
 export const KNOWN_PROVEN: string[] = [
     'advanced-arcana', 'advanced-blood-potency', 'advanced-breakthrough', 'advanced-concoction', 'advanced-deduction', 'advanced-defender', 'advanced-devotion',
     'advanced-dogma', 'advanced-element-control', 'advanced-field-training', 'advanced-flair', 'advanced-fury', 'advanced-general-training', 'advanced-glory',
@@ -53,16 +57,16 @@ export const KNOWN_PROVEN: string[] = [
     'basic-hunter\'s-trick', 'basic-kata', 'basic-maneuver', 'basic-martial-magic', 'basic-muse\'s-whispers', 'basic-mysteries', 'basic-rune-magic',
     'basic-shooting', 'basic-synergy', 'basic-thaumaturgy', 'basic-thoughtform', 'basic-trickery', 'basic-wilding', 'basic-witchcraft', 'battle-harbinger-dedication',
     'beast-trainer', 'benefactor\'s-resistance', 'bestial-manifestation', 'bloodline-mutation', 'bloodrager-dedication', 'branched-tree-of-pain',
-    'bright-lion-dedication', 'captain-dedication', 'captivator-dedication', 'ceremony-of-the-evened-hand', 'clan-lore', 'draconic-aspect', 'draconic-resistance',
+    'captain-dedication', 'captivator-dedication', 'ceremony-of-the-evened-hand', 'clan-lore', 'draconic-aspect', 'draconic-resistance',
     'dragonscaled-lore', 'dualborn', 'eldritch-researcher-dedication', 'elemental-existence', 'elemental-lore', 'elemental-wrath', 'eternity-incinerating-blaze',
     'eyes-of-night-midnight-illusionist', 'fighter-dedication', 'first-world-armaments', 'foxfire', 'general-training', 'gildedsoul', 'greater-animal-senses',
     'guerrilla-dedication', 'hardened-chassis', 'hellknight-signifer-preferment', 'hold-mark', 'infinite-blades-celestial-arrow', 'jalmeri-heavenseeker-dedication',
-    'learn-by-watching', 'lion-blade-dedication', 'living-weapon', 'made-for-combat', 'magic-warrior-dedication', 'magical-resistance', 'marshal-dedication',
+    'learn-by-watching', 'living-weapon', 'made-for-combat', 'magical-resistance','marshal-dedication',
     'mated-birds-in-paired-flight', 'metal-veined-strikes', 'molten-wit', 'monk-dedication', 'mortification', 'multifarious-muse',
     'natural-ambition', 'natural-senses', 'natural-skill', 'nephilim-lore', 'nephilim-resistance', 'officer\'s-education', 'pactbinder-dedication',
     'parallel-breakthrough', 'past-life', 'pirate-combat-training', 'pitborn', 'potent-nectar', 'precious-alloys', 'reinforced-skeleton', 'rogue-dedication',
     'runtsage', 'scion-of-many-planes', 'signature-synergy', 'signature-weapon', 'sister-of-the-golden-erinys-dedication', 'skill-training', 'social-purview',
-    'specialty-crafting', 'spellmaster\'s-resilience', 'spiritual-awakening', 'sterling-dynamo-dedication', 'student-of-perfection-dedication',
+    'specialty-crafting', 'spellmaster\'s-resilience', 'spiritual-awakening', 'sterling-dynamo-dedication',
     'sublime-mobility', 'summiting-dragonblood', 'swashbuckler-dedication', 'terrain-expertise', 'thaumaturge-dedication', 'tooth-and-claw', 'virtuosic-performer',
     'war-conditioning', 'weight-of-experience', 'werecreature-dedication', 'wisdom-from-another-life', 'witch\'s-armaments', 'wormskin',
 ];

@@ -10,9 +10,10 @@
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import type { Character } from '../types/character';
 import { ensureGrantedFeats } from './ensureGrantedFeat';
+import { grantTimedTempHp } from './tempHpFromEffect';
 import { getClassFeatEntries } from './classFeatEntries';
 import { getEffectiveFeats } from './featSlotUsage';
-import { isCommander, getMaxPreparedTactics as getCommanderMaxPreparedTactics } from './commanderTactics';
+import { isCommander, hasTactics, getMaxPreparedTactics as getCommanderMaxPreparedTactics } from './commanderTactics';
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -88,8 +89,8 @@ export const COMMANDER_SHIELD_BLOCK_GRANT = 'class:commander:shield-block';
 // `ids`: slug + Foundry _id of the granted feat (a sheet saved by _id and recalculated before migrateFeatIds must not get a second entry).
 const COMMANDER_GRANTS: Array<{ grant: string; featId: string; ids: string[]; slotType: 'general' | 'skill'; parents?: string[]; active: (c: Character) => boolean }> = [
     { grant: COMMANDER_SHIELD_BLOCK_GRANT, featId: 'shield-block', ids: ['shield-block', 'jM72TjJ965jocBV8'], slotType: 'general', active: c => isCommander(c) },
-    { grant: 'feat:deceptive-tactics:lengthy-diversion', featId: 'lengthy-diversion', ids: ['lengthy-diversion', 'HEBXaS656MZTiWFu'], slotType: 'skill', parents: ['deceptive-tactics', 'MuhskZsUcN6g8QK6'], active: c => isCommander(c) && hasDeceptiveTactics(c) },
-    { grant: 'feat:officers-medical-training:battle-medicine', featId: 'battle-medicine', ids: ['battle-medicine', 'wYerMk6F1RZb0Fwt'], slotType: 'skill', parents: ['officer\'s-medical-training', 'YgVl3kHqhavaqcEw'], active: c => isCommander(c) && hasOfficersMedicalTraining(c) },
+    { grant: 'feat:deceptive-tactics:lengthy-diversion', featId: 'lengthy-diversion', ids: ['lengthy-diversion', 'HEBXaS656MZTiWFu'], slotType: 'skill', parents: ['deceptive-tactics', 'MuhskZsUcN6g8QK6'], active: c => hasTactics(c) && hasDeceptiveTactics(c) },
+    { grant: 'feat:officers-medical-training:battle-medicine', featId: 'battle-medicine', ids: ['battle-medicine', 'wYerMk6F1RZb0Fwt'], slotType: 'skill', parents: ['officer\'s-medical-training', 'YgVl3kHqhavaqcEw'], active: c => hasTactics(c) && hasOfficersMedicalTraining(c) },
 ];
 
 function grantLevel(character: Character, parents?: string[]): number {
@@ -531,10 +532,10 @@ export function setSquadmates(character: Character, names: string[]): Character 
     return { ...character, commanderTactics: { preparedTactics: [], ...character.commanderTactics, squadmates: clean } };
 }
 
-/** Pennant of Victory: 40 temporary HP (they do not stack: the higher value stays). */
+/** Pennant of Victory: 40 temporary HP until the start of your next turn (they do not stack: the higher value stays). */
 export const PENNANT_OF_VICTORY_TEMP_HP = 40;
 export function applyPennantOfVictory(character: Character): Character {
-    return { ...character, hitPoints: { ...character.hitPoints, temporary: Math.max(character.hitPoints?.temporary ?? 0, PENNANT_OF_VICTORY_TEMP_HP) } };
+    return grantTimedTempHp(character, PENNANT_OF_VICTORY_TEMP_HP, 'pennant-of-victory', 'turn-start');
 }
 
 /** Plant Banner: temporary HP given to allies in the burst (4, +4 at 4th level and every 4 levels). */
@@ -567,10 +568,10 @@ export function getMaxPreparedTactics(character: Character): number {
  *   talento preso sopra il livello attuale resta nel personaggio (invariante builder) ma non compare finche' non e' attivo;
  * - `featId` puo' essere slug o `_id` Foundry (getFeatById li risolve entrambi); niente doppioni della stessa voce
  *   (stesso livello e slot), ma le prese ripetute di un talento ripetibile (Tactical Expansion) restano una per voce.
- * Un personaggio che non e' un Comandante (anche con la Dedizione Comandante) non ha questo elenco.
+ * Con la sola Dedizione Comandante l'elenco sono i talenti presi con l'Addestramento sul Campo; senza tattiche non c'e' elenco.
  */
 export function getCommanderFeats(character: Character, language: string = 'en'): string[] {
-    if (!isCommander(character)) return [];
+    if (!hasTactics(character)) return [];
 
     // Regola comune (livello della voce, tratto, doppioni): vedi getClassFeatEntries. Il Comandante raccoglie da ogni source.
     return getClassFeatEntries(character, { trait: 'commander', onlyClassSource: false })

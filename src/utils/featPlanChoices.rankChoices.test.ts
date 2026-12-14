@@ -59,20 +59,4 @@ describe('Dedications with numeric or uuid ChoiceSet options', () => {
         const feat = slots.find(s => s.id.endsWith('-feat'))!;
         expect(feat.options.map(o => o.label)).toEqual(['Group Coercion', 'Group Impression']);
     });
-
-    it('Linguist Dedication labels the rank option with the skill and the proficiency reached', () => {
-        const slot = getFeatPlanChoices(buildCharacter('linguist-dedication'), labels('it')).find(s => s.id.endsWith('-rank'))!;
-        expect(slot.options.length).toBeGreaterThan(0);
-        expect(slot.options[0].label).toBe(`Società: ${italian['proficiency.trained']}`);
-    });
-
-    it('Red Mantis Assassin Dedication labels its Stealth option as Stealth, not Diplomacy', () => {
-        const feat = getFeatById('red-mantis-assassin-dedication')!;
-        const rank = parseFeatChoices(feat).find(c => c.flag === 'rank')!;
-        const slot = getFeatPlanChoices({ ...buildCharacter('red-mantis-assassin-dedication'), feats: [
-            { featId: 'red-mantis-assassin-dedication', level: 2, source: 'class' as const, choices: ['2'], choiceMap: { rank: '2' } },
-        ] }, labels('en')).find(s => s.id.endsWith('-rank'))!;
-        expect(rank.options?.map(o => o.value)).toEqual(['1', '2']);
-        expect(slot.options.find(o => o.value === '2')?.label).toBe('Stealth: Expert');
-    });
 });

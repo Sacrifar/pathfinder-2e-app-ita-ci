@@ -9,7 +9,8 @@ import { useLanguage, useLocalizedFeatName, useLocalizedName } from '../../hooks
 import '../../styles/oracle-modal.css';
 import { DetailModal } from './DetailModal';
 import { getFeatById } from '../../data';
-import { getContentNameIt } from '../../data/translations';
+import { getContentNameIt, getLoreNameIt } from '../../data/translations';
+import { normalizeLoreName } from '../../utils/ancestryBackgroundEffects';
 import { skills } from '../../data/skills';
 import { DOMAINS } from '../../utils/clericDomainSystem';
 import { Character } from '../../types/character';
@@ -25,6 +26,7 @@ import {
     getMysterySpellsForLevel,
     findMysterySpell,
     getMysteryRevelationSpells,
+    loreWithSubject,
 } from '../../utils/oracleMystery';
 import {
     getOracleCurseSummary,
@@ -73,8 +75,10 @@ export const OracleModal: React.FC<OracleModalProps> = ({
     // Get mystery skills, spells, and revelations
     const mysterySkills = useMemo(() => {
         if (!mystery) return [];
-        return getMysterySkills(mystery.id);
-    }, [mystery]);
+        // The Lore the player named belongs to the Lore mystery only: another mystery keeps it saved without showing it
+        const lore = mystery.loreOfChoice ? loreWithSubject(normalizeLoreName(character.oracleMysteryLore ?? '')) : undefined;
+        return [...getMysterySkills(mystery.id), ...(lore ? [lore] : [])];
+    }, [mystery, character.oracleMysteryLore]);
 
     const grantedSpells = useMemo(() => {
         if (!mystery) return [];
@@ -92,7 +96,8 @@ export const OracleModal: React.FC<OracleModalProps> = ({
 
     const skillLabel = (id: string) => {
         const skill = skills.find(skill => skill.id === id);
-        return skill ? ln(skill) : id;
+        if (skill) return ln(skill);
+        return (language === 'it' ? getLoreNameIt(id) : undefined) ?? id;
     };
     const spellLabel = (id?: string) => {
         if (!id) return '—';

@@ -969,6 +969,83 @@
     font-size: 6.5pt;
 }
 
+/* ---- pagina 5: compagni ----
+   Due colonne di carte. Le altezze stimate in utils/printCompanions.ts (righe in mm) seguono i `line-height` di queste classi: se cambiano qui
+   vanno cambiate li'. La colonna e' COMPANION_COL_MM = 260. */
+.ps-cmp-section {
+    flex: 0 0 auto;
+}
+
+.ps-cmp-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: 5mm;
+    height: 260mm;
+    overflow: hidden;
+}
+
+.ps-cmp-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    min-width: 0;
+}
+
+.ps-cmp {
+    padding: 1mm 1.2mm;
+    border: 0.3mm solid var(--ps-ink);
+    font-size: 7pt;
+    line-height: 3.2mm;
+    overflow-wrap: anywhere;
+}
+
+.ps-cmp-name {
+    font-size: 9.5pt;
+    font-weight: bold;
+    line-height: 4.6mm;
+}
+
+.ps-cmp-sub {
+    font-size: 6.5pt;
+    color: var(--ps-muted);
+}
+
+.ps-cmp-stats {
+    line-height: 3.8mm;
+}
+
+.ps-cmp-blank {
+    display: inline-block;
+    width: 9mm;
+    border-bottom: 0.3mm solid var(--ps-ink);
+}
+
+.ps-cmp-strike {
+    padding: 0.3mm 0;
+    border-top: 0.15mm dotted var(--ps-muted);
+    line-height: 3.5mm;
+}
+
+.ps-cmp-detail {
+    font-size: 6pt;
+    line-height: 2.8mm;
+    color: var(--ps-muted);
+}
+
+.ps-cmp-ability-head {
+    line-height: 3.3mm;
+}
+
+.ps-cmp-text {
+    font-size: 6.5pt;
+    line-height: 2.9mm;
+}
+
+.ps-cmp-full {
+    white-space: pre-line;
+}
+
 /* ---- carta ---- */
 @media print {
     .print-sheet-root {

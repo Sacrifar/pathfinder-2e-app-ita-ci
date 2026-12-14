@@ -58,13 +58,19 @@ describe('Precise Strike', () => {
     it('adds flat precision damage with panache and an agile or finesse melee weapon', () => {
         const lv1 = panache(build('Swashbuckler', 1));
         expect(getClassFeatureStrikeDamage(lv1, weapon('Rapier')).flat.map(f => f.value)).toEqual([2]);
-        const withPanache = dmgMod(lv1, 'Rapier');
-        expect(withPanache - dmgMod(build('Swashbuckler', 1), 'Rapier')).toBe(2);
+        expect(dmgMod(lv1, 'Rapier') - dmgMod(build('Fighter', 1), 'Rapier')).toBe(2);
         expect(getClassFeatureStrikeDamage(panache(build('Swashbuckler', 5)), weapon('Rapier')).flat.map(f => f.value)).toEqual([3]);
     });
 
-    it('gives nothing without panache or with a weapon that is neither agile nor finesse', () => {
-        expect(getClassFeatureStrikeDamage(build('Swashbuckler', 1), weapon('Rapier')).flat).toEqual([]);
+    // Archives of Nethys (Classes 63) e la description di Foundry: nessun requisito di panache (era del testo Legacy)
+    it('needs no panache: the flat damage and the finisher dice are there without it', () => {
+        const without = build('Swashbuckler', 1);
+        expect(getClassFeatureStrikeDamage(without, weapon('Rapier')).flat.map(f => f.value)).toEqual([2]);
+        expect(getClassFeatureStrikeDamage(without, weapon('Rapier')).optional.map(o => o.dice)).toEqual(['2d6']);
+        expect(dmgMod(without, 'Rapier')).toBe(dmgMod(panache(without), 'Rapier'));
+    });
+
+    it('gives nothing with a weapon that is neither agile nor finesse', () => {
         expect(getClassFeatureStrikeDamage(panache(build('Swashbuckler', 1)), weapon('Longsword')).flat).toEqual([]);
         expect(getClassFeatureStrikeDamage(panache(build('Swashbuckler', 1)), weapon('Longsword')).optional).toEqual([]);
     });
@@ -302,12 +308,13 @@ describe('review fixes', () => {
         const inline = (c: Character) => formatDamageInline(calculateDamageBreakdown(c, rapier, false, item, []), []);
         const off = build('Swashbuckler', 1);
         const on = toggle(off, 'self:effect:panache');
-        expect(inline(off)).not.toMatch(/precision/);
+        // Precise Strike needs no panache: the precision shows both ways
+        expect(inline(off)).toBe(inline(on));
         const m = inline(on).match(/^1d6\+?(-?\d*) piercing \+2 precision$/);
         expect(m).not.toBeNull();
-        // flat modifier without the precision part equals the Panache-off modifier
-        expect(Number(m![1] || 0)).toBe(dmgMod(off, 'Rapier'));
-        expect(dmgMod(on, 'Rapier') - dmgMod(off, 'Rapier')).toBe(2);
+        // flat modifier without the precision part equals the modifier of a class with no Precise Strike
+        expect(Number(m![1] || 0)).toBe(dmgMod(build('Fighter', 1), 'Rapier'));
+        expect(dmgMod(on, 'Rapier') - dmgMod(build('Fighter', 1), 'Rapier')).toBe(2);
         // Lotto H1: precision is a category of the Strike's own damage, not a type: it stays in the total (checked above) and only names itself in the label (getStrikePrecisionFlat),
         // never apart from the total (getStrikeOtherTypeFlat; old expectation: `[{ precision, 2 }]`)
         expect(getStrikeOtherTypeFlat(on, rapier, rapier.damageType)).toEqual([]);

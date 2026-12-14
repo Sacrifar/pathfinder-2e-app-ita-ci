@@ -104,9 +104,9 @@ export function confrontaNumeri(tabelle: readonly RunaDiTabella[], catalogo: rea
         const vera = perNome.get(nomeDiCatalogo(voce.numeriDa ?? voce.en).toLowerCase());
         if (!vera) continue;
         const chiave = `${voce.tabella}|${voce.id}`;
+        if (vera.livello !== undefined && voce.livello !== vera.livello) out.diverse.push(`${chiave}: livello ${voce.livello}, catalogo ${vera.livello}`);
         if (vera.livello === undefined || vera.prezzo === undefined) { out.senzaNumero.push(chiave); continue; }
         out.confrontate++;
-        if (voce.livello !== vera.livello) out.diverse.push(`${chiave}: livello ${voce.livello}, catalogo ${vera.livello}`);
         if (voce.prezzo !== vera.prezzo) out.diverse.push(`${chiave}: prezzo ${voce.prezzo}, catalogo ${vera.prezzo}`);
     }
     return out;

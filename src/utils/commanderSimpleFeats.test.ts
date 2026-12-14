@@ -168,9 +168,11 @@ describe('getCommanderFeats (scheda Talenti del modale Comandante)', () => {
         expect(getCommanderFeats(c, 'en')).toEqual([]);
     });
 
-    it('una classe diversa (anche con la Dedizione Comandante) non ha l\'elenco', () => {
-        const fighter = { ...commander(10, [taken('commander-dedication', 2), ...feats()]), classId: getClassIdByName('Fighter')! };
+    it('una classe diversa non ha l\'elenco; con la Dedizione Comandante sì (Addestramento sul Campo)', () => {
+        const fighter = { ...commander(10, feats()), classId: getClassIdByName('Fighter')! };
         expect(getCommanderFeats(fighter, 'it')).toEqual([]);
+        const dedicated = { ...fighter, feats: [taken('commander-dedication', 2), ...fighter.feats] };
+        expect(getCommanderFeats(dedicated, 'en')).toEqual(getCommanderFeats(commander(10, feats()), 'en'));
     });
 
     it('builder: scendere di livello non cancella la voce, risalire la restituisce', () => {

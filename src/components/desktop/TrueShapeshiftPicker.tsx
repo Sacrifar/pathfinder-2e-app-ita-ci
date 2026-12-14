@@ -4,7 +4,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { getBattleFormNameIt, type BattleFormDef } from '../../data/battleForms';
 import { getAvailableWildShapeForms } from '../../utils/druidWildShape';
 import { defaultBattleFormChoices, getUntamedFormVariants, trueShapeshift, trueShapeshiftDuration, untamedFormUsesFormControl } from '../../utils/druidWildShapeBattleForm';
-import { getBattleFormChoices, getBattleFormChoiceOptionLabel, getBattleFormChoiceTitleKey } from '../../utils/battleFormTab';
+import { getBattleFormChoices, getBattleFormChoiceOptions, getBattleFormChoiceTitleKey } from '../../utils/battleFormTab';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 
 /**
@@ -51,7 +51,7 @@ export function TrueShapeshiftPicker({ character, onCharacterUpdate }: { charact
                     <label key={choice.flag}>
                         <span>{t(getBattleFormChoiceTitleKey(choice.flag))}</span>
                         <select value={key} onChange={e => setPicks({ ...picks, [choice.flag]: e.target.value })}>
-                            {choice.options.map(o => <option key={o.key} value={o.key}>{getBattleFormChoiceOptionLabel(o.key, o.label, language, t)}</option>)}
+                            {getBattleFormChoiceOptions(choice.options, language, t).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </select>
                     </label>
                 ))}

@@ -25,7 +25,7 @@ import { getConditions } from '../data/pf2e-loader';
 import type { LoadedCondition } from '../data/pf2e-loader';
 import { getEffectLibrary } from '../data/effectLibrary';
 import { mapFlatModifierSelector } from '../utils/recalcModifiers';
-import { EFFECT_RULE_KEYS, LIBRARY_EXTRA_RULE_KEYS, isAcBonusSuppression, isConditionGrant, isPlainRollOption } from '../utils/effectInstances';
+import { EFFECT_RULE_KEYS, LIBRARY_EXTRA_RULE_KEYS, isAcBonusSuppression, isBulkLimitRule, isConditionGrant, isPlainRollOption } from '../utils/effectInstances';
 import { degreeRollSelector } from '../utils/situationalEffects';
 import { isWeaponChoiceRule } from '../utils/weaponChoiceEffects';
 import { isShieldReaderRule } from '../utils/emblazonShield';
@@ -88,10 +88,52 @@ export const INTENTIONALLY_IGNORED: Record<string, string> = {
     'Benediction|unmapped-key|Aura': 'la regola Aura (alleati, non include chi lancia) è il lato alleati: lo copre la voce `spell:benediction` di allyBuffCatalog.ts (+1 di stato alla CA); su di sé conta solo il FlatModifier',
     // Mutageni della libreria (L-E2a): ciò che il percorso dei buff non legge arriva dal percorso situazionale/opzionale (situationalEffects.ts), provato in activeEffects.test.ts
     'Energy Mutagen (Lesser)|unmapped-selector|melee-strike-damage': '+1 ai danni in mischia: modificatore opzionale (listOptionalRollModifiers, selettore melee-damage), non un buff sempre attivo',
+    // Mutageno Bestiale: artigli e fauci li dà getBestialPhysiqueStrikes (alchemistPhysicalMutagens.ts) con la carta accesa, grado compreso (mutagens.test.ts)
+    'Bestial Mutagen (Lesser)|unmapped-key|Strike': 'artigli e fauci: getBestialPhysiqueStrikes, che legge la carta',
+    'Bestial Mutagen (Lesser)|unmapped-key|ItemAlteration': 'segna i due Colpi per Fisico Mutante: il dado e letale li scrive getBestialPhysiqueStrikes',
+    'Bestial Mutagen (Moderate)|unmapped-key|Strike': 'come Lesser',
+    'Bestial Mutagen (Moderate)|unmapped-key|ItemAlteration': 'come Lesser',
+    'Bestial Mutagen (Greater)|unmapped-key|Strike': 'come Lesser',
+    'Bestial Mutagen (Greater)|unmapped-key|ItemAlteration': 'come Lesser',
+    'Bestial Mutagen (Major)|unmapped-key|Strike': 'come Lesser',
+    'Bestial Mutagen (Major)|unmapped-key|ItemAlteration': 'come Lesser',
+    // Cuore di Drake: l'azione concessa è il pulsante «Ultima Ondata» sulla carta (mutagenActions.ts, mutagens.test.ts)
+    'Drakeheart Mutagen (Lesser)|unmapped-key|GrantItem': 'Ultima Ondata: il pulsante sulla carta, non un\'azione aggiunta alla scheda',
+    'Drakeheart Mutagen (Moderate)|unmapped-key|GrantItem': 'come Lesser',
+    'Drakeheart Mutagen (Greater)|unmapped-key|GrantItem': 'come Lesser',
+    'Drakeheart Mutagen (Major)|unmapped-key|GrantItem': 'come Lesser',
     // Ingrandire (lotto H4, L14): la taglia e la portata non sono buff ma fatti della scheda
     'Enlarge|unmapped-key|CreatureSize': 'le due regole di taglia (Grande, Enorme: predicato `enlarge:<taglia>`) le leggono getCharacterSize (recalcMovementSenses.ts) e getCharacterReach (strikeReach.ts), non il percorso dei buff: provato in enlargeEffect.test.ts (taglia, portata del Colpo)',
     'Serene Mutagen (Lesser)|unmapped-key|RollOption': 'interruttore «penalità alla CD degli incantesimi»: la RollOption alimenta il modificatore opzionale spell-dc (situationalEffects.ts)',
     'Serene Mutagen (Moderate)|unmapped-key|RollOption': 'interruttore «penalità alla CD degli incantesimi»: la RollOption alimenta il modificatore opzionale spell-dc (situationalEffects.ts)',
+    'Serene Mutagen (Greater)|unmapped-key|RollOption': 'interruttore «penalità alla CD degli incantesimi»: la RollOption alimenta il modificatore opzionale spell-dc (situationalEffects.ts)',
+    'Serene Mutagen (Major)|unmapped-key|RollOption': 'interruttore «penalità alla CD degli incantesimi»: la RollOption alimenta il modificatore opzionale spell-dc (situationalEffects.ts)',
+    'Serene Mutagen (Greater)|unmapped-selector|strike-damage': 'penalità pari ai dadi dell’arma: la applica il danno del Colpo (classFeatureStrikes.ts; mutagens.test.ts)',
+    'Serene Mutagen (Major)|unmapped-selector|strike-damage': 'penalità pari ai dadi dell’arma: la applica il danno del Colpo (classFeatureStrikes.ts; mutagens.test.ts)',
+    // Le ultime famiglie di mutageni (mutagensLibrary3.test.ts)
+    'Applereed Mutagen (Lesser)|unmapped-key|CreatureSize': 'una taglia in più: la legge getCharacterSize (recalcMovementSenses.ts); la portata non cambia',
+    'Applereed Mutagen (Moderate)|unmapped-key|CreatureSize': 'come Lesser',
+    'Applereed Mutagen (Greater)|unmapped-key|CreatureSize': 'come Lesser',
+    'Bendy-Arm Mutagen (Lesser)|unmapped-key|ActiveEffectLike': 'la portata in più: la legge getCharacterReach (strikeReach.ts)',
+    'Bendy-Arm Mutagen (Moderate)|unmapped-key|ActiveEffectLike': 'come Lesser',
+    'Bendy-Arm Mutagen (Greater)|unmapped-key|ActiveEffectLike': 'come Lesser',
+    'Bendy-Arm Mutagen (Major)|unmapped-key|ActiveEffectLike': 'come Lesser',
+    'Bendy-Arm Mutagen (Lesser)|unmapped-selector|strike-damage': 'penalità pari ai dadi dell’arma: la applica il danno del Colpo (classFeatureStrikes.ts)',
+    'Bendy-Arm Mutagen (Moderate)|unmapped-selector|strike-damage': 'come Lesser',
+    'Bendy-Arm Mutagen (Greater)|unmapped-selector|strike-damage': 'come Lesser',
+    'Bendy-Arm Mutagen (Major)|unmapped-selector|strike-damage': 'come Lesser',
+    'Hydra Mutagen|unmapped-key|ActiveEffectLike': 'non si è presi ai fianchi: la scheda non calcola il fiancheggiamento, lo dice la riga della carta',
+    'Hydra Mutagen|unmapped-selector|int-skill-check': 'le abilità di Intelligenza: expandAbilityBasedSelector (recalcEffects.ts)',
+    'Hydra Mutagen|unmapped-selector|wis-skill-check': 'le abilità di Saggezza: expandAbilityBasedSelector (recalcEffects.ts)',
+    'Ommatophoric Mutagen|unmapped-key|ActiveEffectLike': 'come Hydra: fiancheggiamento, lo dice la riga della carta',
+    'Ichthyosis Mutagen|unmapped-selector|AdjustDegreeOfSuccess:pd-recovery-check': 'riuscita automatica contro il sanguinamento persistente: persistentRecovery.ts',
+    'Prey Mutagen (Lesser)|unmapped-key|GrantItem': 'Schivata Tempestiva: l\'interruttore nel pannello situazionale (errata, preyDodge), non un\'azione aggiunta alla scheda',
+    'Prey Mutagen (Moderate)|unmapped-key|GrantItem': 'come Lesser',
+    'Prey Mutagen|unmapped-key|GrantItem': 'come Lesser',
+    'Prey Mutagen (Lesser)|unmapped-key|EphemeralEffect': 'il +2 va ad animali e bestie che attaccano: lo dice la riga della carta',
+    'Prey Mutagen (Moderate)|unmapped-key|EphemeralEffect': 'come Lesser',
+    'Prey Mutagen|unmapped-key|EphemeralEffect': 'come Lesser',
+    'Prey Mutagen (Moderate)|unmapped-key|ItemAlteration': 'cambia solo la descrizione dell\'azione Schivata Tempestiva: il numero è nell\'interruttore',
     // Effetti sull'arma scelta: l'interruttore è la condizione del danno, che weaponChoiceEffects.ts offre come spunta sul Colpo di quell'arma
     'Draw the Lightning|unmapped-key|RollOption': 'l\'interruttore `draw-the-lightning` è la spunta «primo Colpo del round» sul Colpo dell\'arma scelta (weaponChoiceEffects.ts)',
     'Shillelagh|unmapped-key|RollOption': 'l\'interruttore `shillelagh-third-die` è la spunta del terzo dado sul Colpo dell\'arma scelta (weaponChoiceEffects.ts)',
@@ -197,6 +239,7 @@ export function analyzeEffectFidelity(name: string, rules: RawRule[]): FidelityE
         if (isShieldReaderRule(rule)) continue; // resistenza dello scudo blasonato e numeri degli incantesimi di scudo: emblazonShield.ts ed effectDescribe.ts
         if (isAcBonusSuppression(rule)) continue; // Vapor Form / Body of Air: getAC (sheetStats.ts) toglie il tipo di bonus alla CA
         if (isConditionGrant(rule)) continue; // Leaden Steps: la condizione che l'effetto acceso impone e' una condizione derivata con la fonte (grantedConditions.ts)
+        if (isBulkLimitRule(rule)) continue; // Mutageno Cognitivo: l'ingombro in meno lo legge getBulkLimitAddends (equipmentRules.ts)
         if (isPlainRollOption(rule as never)) continue; // Core Cannon: l'opzione `core-cannon` la legge applyRollOptionRules (instantiateEffect la tiene)
         // Chiavi tenute per nome (Invoke Offense: il Colpo e le sue rune; One with the Spirits: runa, interruttore e tipo di danno; maelstromRivethunEffects.test.ts)
         if (LIBRARY_EXTRA_RULE_KEYS[name]?.has(key)) continue;

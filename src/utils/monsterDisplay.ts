@@ -6,6 +6,8 @@ import type { MonsterSpellcasting } from '../data/gmMonsters';
 import { localizeTrait } from './traitLabel';
 import { convertFeetInItalianText, formatDistance } from './formatDistance';
 
+const FLAT_DAMAGE = /^(\d+)\s+(?:bludgeoning|piercing|slashing|fire|cold|electricity|acid|sonic|force|vitality|void|spirit|mental|poison|bleed|precision|holy|unholy|untyped)\b/i;
+
 /**
  * Formule di tiro di un danno d'attacco ("3d12+14 piercing plus 3d6 persistent bleed"): il colpo iniziale NON somma
  * il danno persistente ne' lo splash, che hanno un tiro a parte. Stringa vuota = nessun dado da tirare.
@@ -19,7 +21,11 @@ export function attackDamageRolls(damage: string): { initial: string; persistent
     const persistent = pieces.filter(piece => /\bpersistent\b/i.test(piece));
     const splash = pieces.filter(piece => /\bsplash\b/i.test(piece) && !persistent.includes(piece));
     const initial = pieces.filter(piece => !persistent.includes(piece) && !splash.includes(piece));
-    return { initial: dice(initial), persistent: dice(persistent), splash: dice(splash) };
+    // A flat damage beside the dice of the first hit («1d8 piercing plus 1 spirit») is rolled with them: a term of its own at the end
+    const rolled = dice(initial);
+    // Only with a damage type after the number: a GM writes free text («plus 2 rounds of slowed» is not damage)
+    const flat = rolled ? initial.map(piece => FLAT_DAMAGE.exec(piece)?.[1]).filter(Boolean).map(value => `+${value}`).join('') : '';
+    return { initial: `${rolled}${flat}`, persistent: dice(persistent), splash: dice(splash) };
 }
 
 /** Rango incantesimo: "4th" in inglese, "4°" in italiano. */

@@ -69,7 +69,7 @@ export const SwashbucklerArchetypeModal: React.FC<SwashbucklerArchetypeModalProp
             ? 'Ottieni la reazione Risposta Opportuna.'
             : 'Gain the Opportune Riposte reaction.',
         'swashbuckler\'s-speed': language === 'it'
-            ? 'Aumenti della velocità: +3 m quando hai Panache, +1,5 m quando non ce l\'hai.'
+            ? 'Aumenti della Velocità: +3 m quando hai Panache, +1,5 m quando non ce l\'hai.'
             : 'Speed increases: +10 feet when you have panache, +5 feet when you don\'t.',
     };
 

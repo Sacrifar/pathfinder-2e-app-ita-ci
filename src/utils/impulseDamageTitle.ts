@@ -6,6 +6,7 @@
 import type { ImpulseRollData } from '../types/dice';
 import { previewArmedToFormula } from './optionalRollStore';
 import { formatMultipliedTitle } from './weaponCriticalDamage';
+import { sumFlatTerms } from './diceFormula';
 import { localizeSpellDamage } from './spellText';
 import { renderRollLabel } from './rollLabel';
 
@@ -63,14 +64,14 @@ export function formatImpulseDamageTitle(
     let criticalExtra = '';
     if (impulse.initialDamage === undefined) {
         const armed = previewArmedDamage(impulse.scopeKey, critical);
-        terms = [typed(`${impulse.damage}${armed.suffix}`, impulse.damageType, language)];
+        terms = [typed(sumFlatTerms(`${impulse.damage}${armed.suffix}`), impulse.damageType, language)];
         criticalExtra = armed.criticalExtra;
     } else if (!impulse.initialDamage) {
         // Nessun danno iniziale (solo persistente o cura): niente spunte, come nel tiro
         terms = others.length > 0 ? others : [impulse.damage];
     } else {
         const armed = previewArmedDamage(impulse.scopeKey, critical);
-        terms = [typed(`${impulse.initialDamage}${armed.suffix}`, impulse.damageType, language), ...others];
+        terms = [typed(sumFlatTerms(`${impulse.initialDamage}${armed.suffix}`), impulse.damageType, language), ...others];
         criticalExtra = armed.criticalExtra;
     }
     const body = terms.join(' + ');

@@ -4,15 +4,20 @@ import { useLanguage } from '../../../hooks/useLanguage';
 import type { Character, FamiliarData } from '../../../types/character';
 import { computeFamiliarEffects, type FamiliarSense, type FamiliarSpeed } from '../../../utils/familiarEffects';
 import { formatDistance } from '../../../utils/formatDistance';
+import type { MinionNumbers } from '../../../utils/minionModifiers';
+import { familiarSkillsView } from '../../../utils/minionView';
 import { Icon } from '../../common/Icon';
-import { familiarChoiceLabel, familiarImmunityLabel, familiarResistanceLabel, familiarSkillLabel } from './familiarLabels';
+import { familiarChoiceLabel, familiarDefenseTexts, familiarSkillLabel } from './familiarLabels';
+import { noDefenses } from '../../../utils/minionDefenses';
 import '../../../styles/familiar-abilities.css';
 
 const formatSigned = (value: number) => (value >= 0 ? `+${value}` : `${value}`);
 
-export const FamiliarSheetLines: React.FC<{ data: FamiliarData; master: Character }> = ({ data, master }) => {
+/** `numbers`: the effects and conditions on the familiar (utils/minionModifiers.ts), counted in its skills and defenses */
+export const FamiliarSheetLines: React.FC<{ data: FamiliarData; master: Character; numbers?: MinionNumbers }> = ({ data, master, numbers }) => {
     const { t, language } = useLanguage();
     const effects = computeFamiliarEffects(data, master);
+    const { resistances, weaknesses, immunities } = familiarDefenseTexts(effects, numbers?.defenses ?? noDefenses(), language, t);
 
     const speeds = (Object.entries(effects.speeds) as Array<[FamiliarSpeed, number]>).map(([type, feet]) =>
         type === 'land' ? formatDistance(feet, language) : `${t(`pets.familiar.speed.${type}`)} ${formatDistance(feet, language)}`);
@@ -29,14 +34,17 @@ export const FamiliarSheetLines: React.FC<{ data: FamiliarData; master: Characte
             <div>
                 <Icon name="eye" /> {t('pets.familiar.senses')}: {[t('pets.familiar.sense.lowLight'), ...effects.senses.map(sense)].join(', ')}
             </div>
-            {effects.skills.map(({ skill, modifier }) => (
+            {familiarSkillsView(effects.skills, numbers).map(({ skill, modifier }) => (
                 <div key={skill}><Icon name="target" /> {familiarSkillLabel(skill, language)}: {formatSigned(modifier)}</div>
             ))}
-            {effects.resistances.length > 0 && (
-                <div><Icon name="shield" /> {t('pets.familiar.resistances')}: {effects.resistances.map(r => familiarResistanceLabel(r, language, t)).join(', ')}</div>
+            {resistances.length > 0 && (
+                <div><Icon name="shield" /> {t('pets.familiar.resistances')}: {resistances.join(', ')}</div>
             )}
-            {effects.immunities.length > 0 && (
-                <div><Icon name="shield" /> {t('pets.familiar.immunities')}: {effects.immunities.map(i => familiarImmunityLabel(i, language, t)).join(', ')}</div>
+            {weaknesses.length > 0 && (
+                <div><Icon name="shield" /> {t('defense.weakness')}: {weaknesses.join(', ')}</div>
+            )}
+            {immunities.length > 0 && (
+                <div><Icon name="shield" /> {t('pets.familiar.immunities')}: {immunities.join(', ')}</div>
             )}
             {effects.damageAvoidance && (
                 <div><Icon name="shield" /> {t('pets.familiar.damageAvoidance')}: {familiarChoiceLabel('save', effects.damageAvoidance, language, t)}</div>

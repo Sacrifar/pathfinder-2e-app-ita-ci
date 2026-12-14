@@ -43,7 +43,7 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['decipher-writing-contract', 'decifrare un contratto'], ['demoralized-by-you', 'demoralizzato da te'],
     ['designated-offender', 'colpevole designato'], ['details-at-a-distance', 'dettagli da lontano'], ['distance', 'da lontano'],
     ['dongun-ally', 'alleato di Dongun'], ['enemy-of-taargick', 'nemico di Taargick'], ['ally-of-taargick', 'alleato di Taargick'],
-    ['forced-movement', 'movimento forzato'], ['has-sarangay-head-gem', 'hai la gemma frontale dei sarangay'],
+    ['forced-movement', 'movimento forzato'], ['has-sarangay-head-gem', 'Gemma della Fronte'],
     ['heroic-scion:ally-servant-of-nemesis', 'alleato di un servitore della nemesi'], ['hoax-hunter', 'col Kit del Cacciatore di Bufale'],
     ['impersonate-human-self', 'impersonare la tua versione umana'], ['impersonate-self', 'impersonare te stesso'],
     ['involves-vigor', 'prova che richiede vigore'], ['knights-repair', 'riparazione col Kit di Manutenzione del Cavaliere'],

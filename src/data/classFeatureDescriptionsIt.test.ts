@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getClassFeatureDescriptionIt } from './classFeatureDescriptionsIt';
+import { getClassFeatureDescriptionIt, CLASS_FEATURE_DESCRIPTIONS_IT } from './classFeatureDescriptionsIt';
+import { classFeatureNamesIt } from './classFeatureNamesIt';
+import { FOUNDRY_SPEC_DESCRIPTIONS_IT } from './classSpecializationDescriptionsIt';
 import { classes } from './index';
 import { getClassFeatureById, getClassFeatureByName } from './classFeatures';
 import type { FeatureTestExceptions } from './classFeatureDescriptionsIt/_types';
@@ -781,6 +783,16 @@ describe('parita EN/IT delle descrizioni dei privilegi di classe (un file per cl
     it('gli alias di nome (Deity, Hexes, Vigilant Senses, ...) hanno una descrizione EN risolta', () => {
         const aliased = ['(Choice) Greater Field Discovery', 'Deity', 'Greater Weapon Specialization (Level 15)', 'Vigilant Senses', 'Incredible Senses', 'Light Armor Mastery (Level 19)', 'Debilitating Strikes', 'Hexes'];
         for (const name of aliased) expect(sourceDescription(name).length, name).toBeGreaterThan(50);
+    });
+
+    // Aveva due rese («Superiore» e «Maggiore») tra nomi dei privilegi, descrizioni e note: docs/GLOSSARIO-IT.md
+    it('Greater Field Discovery ha una sola resa italiana: «Scoperta di Campo Superiore»', () => {
+        const names = Object.entries(classFeatureNamesIt).filter(([name]) => name.includes('Greater Field Discovery'));
+        expect(names.length).toBeGreaterThanOrEqual(6);
+        for (const [name, nameIt] of names) expect(nameIt, name).toContain('Scoperta di Campo Superiore');
+        const texts = [CLASS_FEATURE_DESCRIPTIONS_IT, FOUNDRY_SPEC_DESCRIPTIONS_IT, itDict as Record<string, string>]
+            .flatMap(source => Object.entries(source));
+        expect(texts.filter(([, text]) => text.includes('Scoperta di Campo Maggiore')).map(([key]) => key)).toEqual([]);
     });
 
     it.runIf(requireComplete)('(CF_REQUIRE_COMPLETE) nessun privilegio ancora da tradurre', () => {

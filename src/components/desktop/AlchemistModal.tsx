@@ -1,6 +1,7 @@
 import { Icon } from '../common/Icon';
 import React, { useState, useMemo } from 'react';
 import { useLanguage, useLocalizedFeatName, useLocalizedName, useLocalizedDescription } from '../../hooks/useLanguage';
+import { SHEET_MOBILE_MEDIA_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { formatDistance } from '../../utils/formatDistance';
 import '../../styles/alchemist-modal.css';
 import { DetailModal } from './DetailModal';
@@ -38,6 +39,9 @@ import { calculateClassDCWithConditions } from '../../utils/classProficiency';
 import { findVersatileVialsResource, spendVersatileVials, recoverVersatileVials, getVialRecoveryPer10Minutes } from '../../utils/alchemistVials';
 import { hasMutantPhysiqueAvailable } from '../../utils/alchemistMutagens';
 import { isPhysicalMutagenActive, setPhysicalMutagen, getMutagenTier, setMutagenTier, getAvailableMutagenTiers, type PhysicalMutagen, type MutagenTier } from '../../utils/alchemistPhysicalMutagens';
+import { drinkMutagen } from '../../utils/mutagenDrink';
+import { physicalMutagenKey } from '../../utils/mutagenRules';
+import { PhysicalMutagenControls } from './PhysicalMutagenControls';
 import {
     getBombInfo,
     isExpandedSplashActive,
@@ -46,9 +50,6 @@ import {
 import {
     getElixirInfo,
 } from '../../utils/alchemistElixirs';
-import {
-    getMutagenInfo,
-} from '../../utils/alchemistMutagens';
 import {
     getPoisonInfo,
 } from '../../utils/alchemistPoisons';
@@ -75,6 +76,8 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
     const ln = useLocalizedName();
     const ld = useLocalizedDescription();
     const fn = useLocalizedFeatName();
+    // Il pulsante che apre la libreria degli effetti ha un altro nome sulla scheda del telefono
+    const isPhone = useMediaQuery(SHEET_MOBILE_MEDIA_QUERY);
 
     const [activeTab, setActiveTab] = useState<ModalTab>('overview');
     const [quickItemId, setQuickItemId] = useState('');
@@ -124,11 +127,6 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
     // Get elixir info
     const elixirInfo = useMemo(() => {
         return getElixirInfo(character);
-    }, [character]);
-
-    // Get mutagen info
-    const mutagenInfo = useMemo(() => {
-        return getMutagenInfo(character);
     }, [character]);
 
     // Get poison info
@@ -245,7 +243,6 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                         onClick={() => setActiveTab('mutagens')}
                     >
                         <Icon name="mutagen" /> {t('alchemist.mutagens')}
-                        <span className="badge">({mutagenInfo.availableMutagens.length})</span>
                     </button>
                     <button
                         className={`alchemist-tab ${activeTab === 'poisons' ? 'active' : ''}`}
@@ -280,15 +277,24 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                                         <select value={getMutagenTier(character).tier} onChange={e => onCharacterUpdate(recalculateCharacter(setMutagenTier(character, e.target.value as MutagenTier)))} aria-label={t('alchemist.mutagenTier')}>
                                             {getAvailableMutagenTiers(character).map(tier => <option key={tier} value={tier}>{t(`alchemist.mutagenTier.${tier}`)}</option>)}
                                         </select>
-                                        {(['bestial', 'juggernaut', 'quicksilver'] as PhysicalMutagen[]).map(m => (
-                                            <label key={m} style={{ display: 'block' }}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={isPhysicalMutagenActive(character, m)}
-                                                    onChange={e => onCharacterUpdate(recalculateCharacter(setPhysicalMutagen(character, m, e.target.checked)))}
-                                                /> {t(`alchemist.physicalMutagen.${m}`)}
-                                                {hasMutantPhysiqueAvailable(character) && isPhysicalMutagenActive(character, m) && <em> — {t(`alchemist.mutantPhysique.${m}`)}</em>}
-                                            </label>
+                                        {(['bestial', 'juggernaut', 'quicksilver'] as PhysicalMutagen[]).map((m, i, all) => (
+                                            <div key={m}>
+                                                <label style={{ display: 'block' }}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isPhysicalMutagenActive(character, m)}
+                                                        onChange={e => {
+                                                            const toggled = setPhysicalMutagen(character, m, e.target.checked);
+                                                            onCharacterUpdate(recalculateCharacter(e.target.checked ? drinkMutagen(toggled, physicalMutagenKey(m)) : toggled));
+                                                        }}
+                                                    /> {t(`alchemist.physicalMutagen.${m}`)}
+                                                    {hasMutantPhysiqueAvailable(character) && isPhysicalMutagenActive(character, m) && <em> — {t(`alchemist.mutantPhysique.${m}`)}</em>}
+                                                </label>
+                                                {isPhysicalMutagenActive(character, m) && (
+                                                    <PhysicalMutagenControls character={character} mutagen={m} onCharacterUpdate={onCharacterUpdate}
+                                                        first={!all.slice(0, i).some(other => isPhysicalMutagenActive(character, other))} />
+                                                )}
+                                            </div>
                                         ))}
                                         <p>{t('alchemist.physicalMutagensNote')}</p>
                                     </div>
@@ -296,7 +302,7 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                                 <div className="research-field-info">
                                     <p><Icon name="book" /> <strong>{t('alchemist.formulaBook')}</strong>: {(character.formulas || []).length} — {t('alchemist.formulaBookAllowance').replace('{n}', String(getFormulaBookClassAllowance(character)))}</p>
                                     {getFormulaBookGear() && !hasFormulaBookItem(character) && (
-                                        <button onClick={() => onCharacterUpdate(addFormulaBookItem(character))}>{t('alchemist.formulaBookAdd')}</button>
+                                        <button className="effect-ally-renew-btn" onClick={() => onCharacterUpdate(addFormulaBookItem(character))}>{t('alchemist.formulaBookAdd')}</button>
                                     )}
                                 </div>
                                 {/* Research field formulas (2 common 1st-level, explicit choice) */}
@@ -333,11 +339,11 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                                         return (
                                             <>
                                                 <p><Icon name="vial" /> <strong>{t('alchemist.versatileVials')}</strong>: {vials.current} / {vials.max}</p>
-                                                <button disabled={vials.current < 1} onClick={() => onCharacterUpdate(spendVersatileVials(character, 1))}>
+                                                <button className="effect-ally-renew-btn" disabled={vials.current < 1} onClick={() => onCharacterUpdate(spendVersatileVials(character, 1))}>
                                                     {t('alchemist.quickAlchemySpend')}
                                                 </button>{' '}
                                                 {character.level >= 9 && (
-                                                    <button disabled={vials.current < 2} onClick={() => onCharacterUpdate(spendVersatileVials(character, 2))}>
+                                                    <button className="effect-ally-renew-btn" disabled={vials.current < 2} onClick={() => onCharacterUpdate(spendVersatileVials(character, 2))}>
                                                         {t('alchemist.quickAlchemySpendDouble')}
                                                     </button>
                                                 )}{' '}
@@ -349,22 +355,22 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                                                     {Array.from({ length: getQuickAlchemyBatchSize(character) }, (_, k) => k + 1).map(n => {
                                                         const item = eligibleDaily.find(i => i.id === quickItemId);
                                                         return (
-                                                            <button key={n} disabled={!item || vials.current < n}
+                                                            <button key={n} className="effect-ally-renew-btn" disabled={!item || vials.current < n}
                                                                 onClick={() => item && onCharacterUpdate(createQuickAlchemyItem(character, item, n))}>
                                                                 {t(n === 1 ? 'alchemist.quickAlchemyCreate' : 'alchemist.quickAlchemyCreatePlural').replace(/{n}/g, String(n))}
                                                             </button>
                                                         );
                                                     })}{' '}
-                                                    <button onClick={() => onCharacterUpdate(createQuickVial(character))}>
+                                                    <button className="effect-ally-renew-btn" onClick={() => onCharacterUpdate(createQuickVial(character))}>
                                                         {t('alchemist.quickVialCreate')}
                                                     </button>{' '}
                                                     {countQuickAlchemyItems(character) > 0 && (
-                                                        <button onClick={() => onCharacterUpdate(clearQuickAlchemyItems(character))}>
+                                                        <button className="effect-ally-renew-btn" onClick={() => onCharacterUpdate(clearQuickAlchemyItems(character))}>
                                                             {t('alchemist.quickAlchemyClear').replace('{n}', String(countQuickAlchemyItems(character)))}
                                                         </button>
                                                     )}
                                                 </div>
-                                                <button disabled={vials.current >= vials.max} onClick={() => onCharacterUpdate(recoverVersatileVials(character))}>
+                                                <button className="effect-ally-renew-btn" disabled={vials.current >= vials.max} onClick={() => onCharacterUpdate(recoverVersatileVials(character))}>
                                                     {t('alchemist.vialsRecover').replace('{n}', String(getVialRecoveryPer10Minutes(character)))}
                                                 </button>
                                             </>
@@ -686,20 +692,13 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
                             <div className="mutagens-header">
                                 <h3><Icon name="mutagen" /> {t('alchemist.mutagens')}</h3>
                                 <div className="mutagens-stats">
-                                    <span>{t('alchemist.itemBonus')} +{mutagenInfo.itemBonus}</span>
-                                    <span>{t('alchemist.duration')} {durationLabel(mutagenInfo.duration)}</span>
+                                    <span>{t('alchemist.duration')} {t('alchemist.durationByMutagen')}</span>
                                 </div>
                             </div>
 
-                            {/* I mutageni con bonus/malus alle caratteristiche (Forza/Intelligenza/...) sono legacy: nel Remaster i mutageni sono oggetti con bonus di oggetto, gestiti dai toggle della Panoramica. */}
+                            {/* I mutageni con bonus/malus alle caratteristiche (Forza/Intelligenza/...) sono legacy: nel Remaster i mutageni sono oggetti con bonus di oggetto. */}
                             <div className="research-field-info">
-                                <p>{t('alchemist.mutagensRemasterNote')}</p>
-                                {mutagenInfo.hasRevivifyingMutagen && (
-                                    <div className="mutagen-feat">
-                                        <span className="feat-badge">{fn('Revivifying Mutagen')}</span>
-                                        <p>{t('alchemist.endMutagenEarly')}</p>
-                                    </div>
-                                )}
+                                <p>{t('alchemist.mutagensRemasterNote').replace('{button}', t(isPhone ? 'mobileSheet.addBuff' : 'survival.addBuff'))}</p>
                             </div>
                         </div>
                     </div>

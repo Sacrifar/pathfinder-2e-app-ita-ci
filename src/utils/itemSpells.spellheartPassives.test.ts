@@ -13,6 +13,7 @@ import { listOptionalRollModifiers } from './situationalEffects';
 import { buildWeaponStrikeView } from './weaponStrikeView';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
 import { getElementalRuneDisplays } from './damageBreakdown';
+import { persistentStrikeButtons } from './persistentStrikeRolls';
 import { getEffectLibrary } from '../data/effectLibrary';
 import { createActiveEffect, defaultEffectChoices } from './effectInstances';
 import { en } from '../i18n/en';
@@ -101,9 +102,13 @@ describe('cuori incantati: il beneficio di arma', () => {
         expect(strike(c, 'Dagger').weaponRunes?.propertyRunes ?? []).toEqual([]);
         expect((c.equipment.find(e => e.name === 'Longsword') as { runes?: unknown }).runes).toBeUndefined();
         expect(strike(inWeapon('Jyoti\'s Feather (Major)'), 'Longsword').weaponRunes?.propertyRunes).toEqual(['vitalizingGreater']);
-        // la card del Colpo (e la stampa) leggono la riga del Colpo: la spunta del danno della runa c'è
+        // Il danno della Vitalizzante è persistente: nessuna spunta sulla card, un tiro a parte (con ×2 e ×3) solo sui Colpi di quell'arma, 2d6 con il cuore maggiore
         const card = getStrikeLine(c, getEquippedStrikeItems(c, getWeapons()).find(i => i.name === 'Longsword')!, { language: 'it', t: k => itStrings[k] ?? k });
-        expect(getElementalRuneDisplays(card.damageBreakdown, []).map(r => r.id)).toEqual(['vitalizing']);
+        expect(getElementalRuneDisplays(card.damageBreakdown, [])).toEqual([]);
+        const persistent = (sheet: Character, weapon: string) => persistentStrikeButtons(strike(sheet, weapon).view.optionalModifiers ?? []).map(b => `${b.kind} ${b.formula} ${b.damageType}`);
+        expect(persistent(c, 'Longsword')).toEqual(['base 1d6 vitality', 'critical 1d6 vitality', 'triple 1d6 vitality']);
+        expect(persistent(c, 'Dagger')).toEqual([]);
+        expect(persistent(inWeapon('Jyoti\'s Feather (Major)'), 'Longsword')[0]).toBe('base 2d6 vitality');
     });
 
     it('Maniglia Fantasmagorica (Superiore): sul critico di quell\'arma il bersaglio è Accecato', () => {

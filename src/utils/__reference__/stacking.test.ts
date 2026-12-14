@@ -158,12 +158,12 @@ describe('precondizioni: la base della scheda coincide con l\'oracolo', () => {
 // ---------------------------------------------------------------------------------------------------------------
 
 describe('bonus oggetto: la runa e un bonus oggetto da effetto competono (vale il più alto)', () => {
-    // CA: armatura +1 potenza (nella base). Bonus oggetto +3 alla CA: conta +3, non +1+3 → delta +2
-    it('CA: runa di potenza +1 e bonus oggetto +3 → +3 in tutto (delta +2 sulla base che ha già +1)', () => {
-        expectSheet(withBuffs(base, [buff('ac', 'item', 3)]), { ac: 2 });
+    // CA: il bonus di oggetto dell'armatura è la cotta di maglia +4 più la runa di potenza +1 = +5 (nella base). Un effetto conta solo sopra il +5
+    it('CA: armatura +5 e bonus oggetto +7 → +7 in tutto (delta +2)', () => {
+        expectSheet(withBuffs(base, [buff('ac', 'item', 7)]), { ac: 2 });
     });
-    it('CA: runa di potenza +1 e bonus oggetto +1 → resta +1 (delta 0)', () => {
-        expectSheet(withBuffs(base, [buff('ac', 'item', 1)]), {});
+    it('CA: armatura +5 e bonus oggetto +3 → resta +5 (delta 0)', () => {
+        expectSheet(withBuffs(base, [buff('ac', 'item', 3)]), {});
     });
     // TS: runa resiliente +1 nella base. Bonus oggetto +2 a tutti i TS → conta +2 → delta +1
     it('TS: runa resiliente +1 e bonus oggetto +2 a tutti i TS → +2 in tutto (delta +1 su ognuno dei tre)', () => {
@@ -186,8 +186,8 @@ describe('bonus oggetto: la runa e un bonus oggetto da effetto competono (vale i
     it('Percezione: due bonus oggetto +2 e +1 → +2', () => {
         expectSheet(withBuffs(base, [buff('perception', 'item', 2), buff('perception', 'item', 1)]), { perception: 2 });
     });
-    it('CA: runa +1, bonus oggetto +1 e +2 → +2 in tutto (delta +1)', () => {
-        expectSheet(withBuffs(base, [buff('ac', 'item', 1), buff('ac', 'item', 2)]), { ac: 1 });
+    it('CA: armatura +5, bonus oggetto +6 e +7 → +7 in tutto (delta +2, non +3)', () => {
+        expectSheet(withBuffs(base, [buff('ac', 'item', 6), buff('ac', 'item', 7)]), { ac: 2 });
     });
 });
 
@@ -288,8 +288,8 @@ describe('bonus senza tipo: si sommano', () => {
 });
 
 describe('tipi diversi si sommano tra loro (stato + circostanza + oggetto + senza tipo)', () => {
-    it('CA: stato +1, circostanza +2, oggetto +3 (sopra la potenza +1: +2), senza tipo +1 → +6', () => {
-        const c = withBuffs(base, [buff('ac', 'status', 1), buff('ac', 'circumstance', 2), buff('ac', 'item', 3), buff('ac', 'untyped', 1)]);
+    it('CA: stato +1, circostanza +2, oggetto +7 (sopra l\'armatura +5: +2), senza tipo +1 → +6', () => {
+        const c = withBuffs(base, [buff('ac', 'status', 1), buff('ac', 'circumstance', 2), buff('ac', 'item', 7), buff('ac', 'untyped', 1)]);
         expectSheet(c, { ac: 1 + 2 + 2 + 1 });
     });
     it('colpire: Inno Coraggioso +1 stato, circostanza +1, oggetto +3 (sopra la potenza +2: +1), senza tipo +1 → +4', () => {

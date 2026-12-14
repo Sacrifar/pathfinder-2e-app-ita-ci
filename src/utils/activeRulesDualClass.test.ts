@@ -73,7 +73,8 @@ describe('privilegi di classe con la Classe Doppia: unione delle due classi', ()
         const dual = build('Fighter', 'Swashbuckler', 5);
         expect(getClassFeatureStrikeDamage(panache(dual), rapier).flat.map(f => f.value)).toEqual([3]);
         expect(getClassFeatureStrikeDamage(panache(dual), rapier).optional.map(o => o.dice)).toEqual(['3d6']);
-        expect(getClassFeatureStrikeDamage(dual, rapier).flat).toEqual([]);
+        // Precise Strike non chiede il panache (AoN, Classes 63): vale anche senza
+        expect(getClassFeatureStrikeDamage(dual, rapier).flat.map(f => f.value)).toEqual([3]);
         // la vista non scrive: dopo il ricalcolo il personaggio resta Guerriero con lo Spadaccino come seconda classe
         expect(panache(dual).classId).toBe(getClassIdByName('Fighter'));
         expect(panache(dual).secondaryClassId).toBe(getClassIdByName('Swashbuckler'));

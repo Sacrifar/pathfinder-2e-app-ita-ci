@@ -145,7 +145,7 @@
     {
       "name": "Bardic Lore",
       "ability": "int",
-      "proficiency": "trained"
+      "proficiency": "expert"
     }
   ],
   "saves": {
@@ -225,7 +225,6 @@
   "conditions": [],
   "buffs": [],
   "activeConditionalDamage": [],
-  "activeCompositions": [],
   "resistances": [],
   "immunities": [],
   "customResources": [],

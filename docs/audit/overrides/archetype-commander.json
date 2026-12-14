@@ -10,23 +10,23 @@
   "note": "ChoiceSet+GrantItem concede un talento comandante 1-2; filtro livello non verificato"
  },
  "Commander Dedication": {
-  "status": "P",
+  "status": "A",
   "priority": "M",
-  "note": "Warfare Lore (featSkillGrants) e CD commander (subfeatures); tattiche, folio e stendardo senza codice per l'archetipo"
+  "note": "Warfare Lore (featSkillGrants) e CD commander (subfeatures); folio e preparate in commanderTactics, riga dello stendardo nel pannello situazionale; dadi delle tattiche e offerte agli alleati mancano (anche per la classe)"
  },
  "Officer's Expertise": {
-  "status": "P",
+  "status": "A",
   "priority": "L",
-  "note": "CD commander esperta (subfeatures); Warfare Lore esperta solo testo"
+  "note": "CD commander esperta (subfeatures); Warfare Lore esperta, o un'altra Conoscenza se già esperta (featSkillGrants)"
  },
  "Officer's Mastery": {
-  "status": "P",
+  "status": "A",
   "priority": "L",
-  "note": "CD commander maestra (subfeatures); Warfare Lore maestra solo testo"
+  "note": "CD commander maestra (subfeatures); Warfare Lore maestra, o un'altra Conoscenza se già maestra (featSkillGrants)"
  },
  "Tactical Excellence": {
-  "status": "D",
+  "status": "A",
   "priority": "L",
-  "note": "ChoiceSet+GrantItem non letti: nessun folio di tattiche per l'archetipo"
+  "note": "folio +2 e preparate +1, tattiche esperte alla seconda volta (commanderTactics): si scelgono nella riga «Tattiche»; ChoiceSet di Foundry non usati"
  }
 }

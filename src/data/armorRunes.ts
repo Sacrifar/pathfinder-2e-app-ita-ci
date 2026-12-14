@@ -182,7 +182,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +1 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +1 alle prove di Acrobazia per Liberarti e Stringerti.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +1 alle prove di Acrobazia per Fuggire e Infilarsi.',
     },
     greaterSlick: {
         id: 'greaterSlick',
@@ -193,7 +193,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +2 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +2 alle prove di Acrobazia per Liberarti e Stringerti.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +2 alle prove di Acrobazia per Fuggire e Infilarsi.',
     },
     majorSlick: {
         id: 'majorSlick',
@@ -204,7 +204,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +3 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +3 alle prove di Acrobazia per Liberarti e Stringerti.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +3 alle prove di Acrobazia per Fuggire e Infilarsi.',
     },
     // Invisibility and Stealth
     invisibility: {
@@ -365,7 +365,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'Activate [2 actions] (concentrate, manipulate), once per hour: you gain a fly Speed of 25 feet or your land Speed, whichever is slower, for 5 minutes or until you Dismiss it.',
-        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare), una volta all\'ora. Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore, per 5 minuti o finché non la Interrompi.',
+        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare), una volta all\'ora. Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore, per 5 minuti o finché non la Congedi.',
     },
     greaterWinged: {
         id: 'greaterWinged',
@@ -376,7 +376,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'Activate [2 actions] (concentrate, manipulate): you gain a fly Speed of 25 feet or your land Speed, whichever is slower. The wings remain indefinitely; you can Dismiss them and activate again at any time.',
-        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare). Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore. Le ali restano a tempo indeterminato; puoi Interromperle e riattivarle senza attese.',
+        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare). Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore. Le ali restano a tempo indeterminato; puoi Congedarle e riattivarle senza attese.',
     },
     gliding: {
         id: 'gliding',
@@ -412,7 +412,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune charges up as you defeat your foes, driving you forward across the battlefield with every victory. ActivateF (concentrate) Requirements Your last action or activity reduced an enemy to 0 Hit Points Effect You Stride up to 15 feet. This movement doesn't trigger reactions. You can Burrow, Climb, Fly, or Swim instead of Striding if you have the corresponding movement type.",
-        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Avanzi fino a 4,5 metri senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
+        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Ti Muovi fino a 4,5 metri senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
     },
     advancingGreater: {
         "id": "advancingGreater",
@@ -425,7 +425,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune charges up as you defeat your foes, driving you forward across the battlefield with every victory. ActivateF (concentrate) Requirements Your last action or activity reduced an enemy to 0 Hit Points Effect You Stride up to your Speed. This movement doesn't trigger reactions. You can Burrow, Climb, Fly, or Swim instead of Striding if you have the corresponding movement type.",
-        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Avanzi fino alla tua Velocità senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
+        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Ti Muovi fino alla tua Velocità senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
     },
     aimAiding: {
         "id": "aimAiding",
@@ -478,7 +478,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "poison"
         ],
         "description": "While you wear this acrid armor, any creature that Engulfs you or Swallows you Whole is Sickened 1; if it spends an action retching to reduce the sickened condition, you can attempt to Escape as a reaction.",
-        "descriptionIt": "Mentre indossi quest'armatura acre, una creatura che ti Ingloba o ti Inghiotte Intero è Nauseata 1. Se spende un'azione per vomitare e ridurre la condizione, puoi tentare di Sfuggire come reazione."
+        "descriptionIt": "Mentre indossi quest'armatura acre, una creatura che ti Ingloba o ti Inghiotte Intero è Nauseata 1. Se spende un'azione per vomitare e ridurre la condizione, puoi tentare di Fuggire come reazione."
     },
     cavernsHeart: {
         "id": "cavernsHeart",
@@ -656,7 +656,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune utilizes magical principles to manipulate gravity and turn you into an immovable object. Activate1 (manipulate) Frequency once per day Effect Your armor anchors you in place, even defying gravity, rendering you Immobilized until you Dismiss the Activation. While you're immobilized in this way, you can be moved only if a creature succeeds at a DC 40 athletics check to Force Open your armor. You can also be moved if 8,000 pounds of pressure are placed upon you, though this is likely fatal.",
-        "descriptionIt": "La runa manipola la gravità. Attivazione: 1 azione (maneggiare), una volta al giorno. L'armatura ti ancora sul posto anche contro la gravità, rendendoti Immobilizzato finché Interrompi l'attivazione. Una creatura può spostarti solo superando una prova di Atletica CD 40 per Forzare l'armatura. Anche una pressione di 4.000 kg può spostarti, ma probabilmente ti uccide."
+        "descriptionIt": "La runa manipola la gravità. Attivazione: 1 azione (maneggiare), una volta al giorno. L'armatura ti ancora sul posto anche contro la gravità, rendendoti Immobilizzato finché Congedi l'attivazione. Una creatura può spostarti solo superando una prova di Atletica CD 40 per Forzare l'armatura. Anche una pressione di 4.000 kg può spostarti, ma probabilmente ti uccide."
     },
     implacable: {
         "id": "implacable",
@@ -669,7 +669,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This substantial rune makes you difficult to hold back. Whenever you are affected by an effect that lasts until you Escape (for instance, from the Grapple action or a tanglefoot bag), you become Quickened. You can use the extra action each round only to Step or Escape.",
-        "descriptionIt": "Quando subisci un effetto che dura finché Sfuggi, come Afferrare o una borsa dell'impedimento, diventi Velocizzato. Puoi usare l'azione aggiuntiva di ogni round solo per Fare un Passo o Sfuggire."
+        "descriptionIt": "Quando subisci un effetto che dura finché non riesci a Fuggire, come Afferrare o una borsa dell'impedimento, diventi Velocizzato. Puoi usare l'azione aggiuntiva di ogni round solo per Fare un Passo o Fuggire."
     },
     magnetizing: {
         "id": "magnetizing",
@@ -1013,7 +1013,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "Sinister knight armor shrouds the wearer's identity in secrecy, allowing Crimson Reclaimers to pass among foes without being immediately unmasked. The wearer gains a +1 item bonus to Deception checks. Activate A envision Effect With a thought, the wearer activates a disguise. While the sinister knight armor's disguise is active, any identifying insignia or aesthetic of the armor is replaced by generic malevolent aesthetics such as spikes or demonic faces. While in the disguise, the wearer is always considered to be taking precautions against lifesense, and even a creature that successfully notices the wearer with its lifesense mistakes the wearer for an undead unless it critically succeeds at its Perception check or the wearer critically fails a Deception or Stealth check. Finally, while in the disguise, the rune attempts to counteract any effects that would reveal your alignment; on a successful counteract check, rather than negate the effect, the rune causes the effect to perceive your alignment as evil (maintaining any lawful or chaotic component of your alignment). The wearer can Dismiss the disguise, and if the wearer's armor is removed, the disguise deactivates automatically.",
-        "descriptionIt": "L'armatura cela l'identità di chi la indossa e conferisce un bonus di oggetto di +1 alle prove di Inganno. Attivazione: 1 azione, immaginare. Le insegne e gli elementi identificativi vengono sostituiti da decorazioni genericamente malevole, come spine o volti demoniaci. Sei sempre considerato intento a prendere precauzioni contro percezione vitale; una creatura che ti rileva con quel senso ti scambia per un non morto, salvo un successo critico alla sua prova di Percezione o un tuo fallimento critico a Inganno o Furtività. La runa tenta inoltre di controbilanciare gli effetti che rivelano l'allineamento: con un successo lo fa apparire malvagio, mantenendo le componenti legale o caotica. Puoi Interrompere il travestimento, che termina automaticamente se l'armatura viene rimossa."
+        "descriptionIt": "L'armatura cela l'identità di chi la indossa e conferisce un bonus di oggetto di +1 alle prove di Inganno. Attivazione: 1 azione, immaginare. Le insegne e gli elementi identificativi vengono sostituiti da decorazioni genericamente malevole, come spine o volti demoniaci. Sei sempre considerato intento a prendere precauzioni contro il senso vitale; una creatura che ti rileva con quel senso ti scambia per un non morto, salvo un successo critico alla sua prova di Percezione o un tuo fallimento critico a Inganno o Furtività. La runa tenta inoltre di controbilanciare gli effetti che rivelano l'allineamento: con un successo lo fa apparire malvagio, mantenendo le componenti legale o caotica. Puoi Congedare il travestimento, che termina automaticamente se l'armatura viene rimossa."
     },
     // Artifact rune, given by the GM (no price). It fills two property slots and adds 1 to the AC of light and medium
     // armor: both are left to the player (the note says so)

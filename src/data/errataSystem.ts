@@ -503,7 +503,7 @@ export function fixKnownRuleTypos<R extends Record<string, unknown>>(rules: R[] 
     // always. Foundry adds a manual toggle (`golden-greaves`) that makes both bonuses unconditional: dropped, so the bonuses keep only their forced-movement / prone predicates.
     const noGreavesToggle = rules.filter(rule => !(rule.key === 'RollOption' && rule.option === 'golden-greaves'));
     if (noGreavesToggle.length !== rules.length) { rules = noGreavesToggle; changed = true; }
-    const fixed = rules.map(rule => {
+    const fixed = rules.flatMap<R>((rule): R | R[] => {
         // Supramarine Chair and Land-delver's Chair (Howl of the Wild): «You increase your Speed to 20 feet or your swim Speed, whichever is lower». The data put `force`
         // on their land BaseSpeed, which REPLACES the Speed (recalculateSpeed, the shapes of a werecreature): it would lower a faster character, to 0 with no swim Speed.
         // It is an increase: no `force`. Matched by what the rule is
@@ -530,12 +530,17 @@ export function fixKnownRuleTypos<R extends Record<string, unknown>>(rules: R[] 
             changed = true;
             return { ...rule, predicate: (rule.predicate as unknown[]).map(p => ((p as { not?: unknown } | null)?.not === 'feature:animal-instinct' ? { not: { and: ['feature:animal-instinct', 'feature:bestial-rage'] } } : p)) } as unknown as R;
         }
-        // Skysunder (relic dagger, GM Core, «Divine Retribution», minor relic gift): «Activate [two-actions] ... Make a Strike against that foe, dealing an additional damage die on a hit».
-        // Foundry gives the dagger the trait `deadly d4` on that option (a critical-hit die); the book gives ONE extra die of the weapon on a hit: a die of the weapon's own damage, ticked for
-        // the Strike while the gift is activated (the condition `divine-retribution`, the tick of the weapon's own rules). The rule is matched by what it is (lotto H5)
-        if (rule.key === 'ItemAlteration' && rule.property === 'traits' && rule.value === 'deadly-d4' && Array.isArray(rule.predicate) && rule.predicate.length === 1 && rule.predicate[0] === 'divine-retribution') {
+        // Skysunder (relic dagger, «Divine Retribution», minor relic gift). Its own item adds «Strikes made with Skysunder gain the deadly d4 trait» (Archives of Nethys, Equipment 2660: the
+        // ItemAlteration of Foundry, kept); the generic gift (GM Core) is an activation that Strikes «dealing an additional damage die on a hit», which Foundry's item does not have: one die of
+        // the weapon's own damage is added. The activation is a switch of the weapon (`divine-retribution`, spent by the Strike: strikeTraitToggles.ts). Matched by what the rule is (lotto H5)
+        if (rule.key === 'ItemAlteration' && rule.property === 'traits' && rule.value === 'deadly-d4' && Array.isArray(rule.predicate) && rule.predicate.length === 1 && rule.predicate[0] === 'divine-retribution'
+            && !rules.some(r => r.key === 'RollOption' && r.option === 'divine-retribution')) {
             changed = true;
-            return { key: 'DamageDice', diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] } as unknown as R;
+            return [
+                rule,
+                { key: 'RollOption', option: 'divine-retribution', toggleable: true } as unknown as R,
+                { key: 'DamageDice', diceNumber: 1, selector: '{item|_id}-damage', predicate: ['divine-retribution'] } as unknown as R,
+            ];
         }
         // Mageslayer (Battlecry!, p. 8982-8990, and its own description): «deals an additional 1d6 spirit damage to any creature ... capable of casting spells from the arcane tradition».
         // Foundry writes `damageType: "mental"` on the die (the `mageslayer` switch): the damage is spirit. Matched by what the rule is.
@@ -571,12 +576,74 @@ const untrainedProficiencyPerSkill: EffectRuleFix = rule => {
 };
 
 /**
+ * Cognitive Mutagen (Greater and Major): «You become trained in one Intelligence-based skill [Arcana, Crafting, Lore, Occultism, Society], chosen at creation»
+ * (Major: «one skill»). Foundry writes no rule: a pick on the effect and, for the picked skill while untrained, the trained proficiency bonus (level + 2,
+ * +2 without level: `trainedProficiency`, recalcEffects.ts). Added next to the bonus of the Benefit. «Lore» is `mutagen-lore`: the player's Lore
+ * skills are their own, so the sheet shows a row of its own while the card is on (calculateSkills).
+ */
+function cognitiveTrainedSkill(skills: readonly string[]): EffectRuleFix {
+    return rule => (rule.key === 'FlatModifier' && rule.type === 'item' && !rule.predicate
+        ? [
+            rule,
+            { key: 'ChoiceSet', flag: 'mutagen-skill', rollOption: 'mutagen-skill', choices: skills.map(value => ({ value })) },
+            ...skills.map(skill => ({
+                key: 'FlatModifier', type: 'proficiency', selector: skill, value: '@actor.level+2', trainedProficiency: true,
+                slug: `mutagen-trained-${skill}`, predicate: [`mutagen-skill:${skill}`, { not: `skill:${skill}:rank:1` }],
+            })),
+        ]
+        : rule);
+}
+const INT_SKILLS = ['arcana', 'crafting', 'occultism', 'society', 'mutagen-lore'];
+const ALL_SKILLS = ['acrobatics', 'arcana', 'athletics', 'crafting', 'deception', 'diplomacy', 'intimidation', 'medicine', 'nature', 'occultism', 'performance', 'religion', 'society', 'stealth', 'survival', 'thievery', 'mutagen-lore'];
+
+/** Cognitive Mutagen (Major): Foundry writes `encumberedAfterAddend` twice (2 and 4); «the maximum Bulk you can carry is reduced by 4» is `maxAddend` */
+const cognitiveMajorRules: EffectRuleFix = rule => (rule.key === 'ActiveEffectLike' && rule.path === 'inventory.bulk.encumberedAfterAddend' && rule.value === 4
+    ? { ...rule, path: 'inventory.bulk.maxAddend' } : cognitiveTrainedSkill(ALL_SKILLS)(rule));
+
+/**
  * Serene Mutagen: the bonus "improves to +2 (+3) when you attempt Will saves against mental effects". Foundry writes it as an
  * AdjustModifier (upgrade) on the bonus; the effect library applies FlatModifiers only, so it becomes a second, higher item bonus to
  * Will held by the same predicate (like the Sanguine Mutagen save bonus): item bonuses do not stack, the higher one counts.
  */
 const sereneMentalUpgrade: EffectRuleFix = rule => (rule.key === 'AdjustModifier' && rule.mode === 'upgrade' && rule.selector === 'will'
     ? { key: 'FlatModifier', selector: 'will', type: 'item', value: rule.value, predicate: rule.predicate, ...(rule.slug ? { slug: `${String(rule.slug)}-mental` } : {}) } : rule);
+
+/**
+ * Deadweight Mutagen: «+1 item bonus … to saving throws against effects that attempt to force you to move or knock you Prone». Foundry
+ * writes it on the Fortitude and Reflex DCs only, which the player's sheet does not show: the same bonus is also a tick on the saves.
+ */
+const deadweightSaves: EffectRuleFix = rule => (rule.key === 'FlatModifier' && Array.isArray(rule.selector) && rule.selector.includes('fortitude-dc')
+    ? [rule, { key: 'FlatModifier', selector: 'saving-throw', type: 'item', value: rule.value, predicate: [{ or: ['forced-movement', 'inflicts:prone'] }] }]
+    : rule);
+
+/**
+ * Hydra Mutagen: «Once during the mutagen's effect, if you fail or critically fail a Will saving throw against a mental effect, you can
+ * treat the result as one degree of success better.» Foundry writes no rule: a tick on the Will save.
+ */
+const hydraWillSave: EffectRuleFix = rule => (rule.key === 'FlatModifier' && Array.isArray(rule.selector) && rule.selector.includes('wis-skill-check')
+    ? [rule, { key: 'AdjustDegreeOfSuccess', selector: 'will', adjustment: { failure: 'one-degree-better', criticalFailure: 'one-degree-better' }, predicate: ['item:trait:mental'] }]
+    : rule);
+
+/**
+ * Prey Mutagen, Timely Dodge (reaction, one Strike): «a +1 circumstance bonus to AC» (+2, +3, +4 with the higher grades). Foundry only
+ * describes it on the granted action: a switch of the situational panel that raises the AC.
+ */
+const timelyDodge = (bonus: number, variety?: string): Record<string, unknown> =>
+    ({ key: 'FlatModifier', selector: 'ac', type: 'circumstance', value: bonus, predicate: [...(variety ? [variety] : []), 'self:timely-dodge'], slug: `timely-dodge-${bonus}` });
+
+const preyDodge = (bonus: number): EffectRuleFix => rule => (rule.key === 'FlatModifier' && rule.selector === 'land-speed' ? [rule, timelyDodge(bonus)] : rule);
+
+/**
+ * Prey Mutagen (Greater and Major) is one Foundry effect with the version asked (Compendium UUIDs, with predicates on the item it was
+ * dropped from) and an AdjustModifier that raises the Speed of the major one: here two plain picks, each with its Speed and its AC.
+ */
+const preyVarieties: EffectRuleFix = rule => {
+    const versions = [{ value: 'prey-mutagen-greater', label: 'Prey Mutagen (Greater)', speed: 30, ac: 3 }, { value: 'prey-mutagen-major', label: 'Prey Mutagen (Major)', speed: 40, ac: 4 }];
+    if (rule.key === 'ChoiceSet') return { ...rule, choices: versions.map(({ value, label }) => ({ value, label })) };
+    if (rule.key === 'AdjustModifier' || rule.key === 'ItemAlteration') return [];
+    if (rule.key !== 'FlatModifier' || rule.selector !== 'land-speed') return rule;
+    return versions.flatMap(v => [{ ...rule, value: v.speed, predicate: [`prey-mutagen:${v.value}`] }, timelyDodge(v.ac, `prey-mutagen:${v.value}`)]);
+};
 
 /**
  * Soothing Tonic: the four qualities are Compendium UUIDs in Foundry; as slugs they match the `soothing-tonic:<slug>` predicates of the FastHealing rules.
@@ -599,20 +666,26 @@ const soothingTonicVariants: EffectRuleFix = rule => {
  * `@item.flags.pf2e.rulesSelections.cover.bonus`: neither is something the library can pick or resolve. Rewritten as a plain pick
  * (cover-lesser / cover-standard / cover-greater: prefixed because the picker's `effects.choiceValue.<value>` keys are global; roll option `cover-level`) and one rule per level with the bonus of the book (Player Core: +1 / +2 / +4):
  * lesser cover only helps AC, standard and greater also Reflex against area effects, Stealth to Hide / Sneak / avoid detection and the
- * Avoid Notice initiative. The prone variant of Foundry (greater cover against ranged attacks only) is left out.
+ * Avoid Notice initiative. The prone variant (Take Cover while prone: greater cover against ranged attacks only, Archives of Nethys Actions 2307) is a fourth pick,
+ * `cover-greater-prone`: AC only, and only with the «against ranged attacks» switch of the situational panel (Foundry reads `item:ranged` from the incoming
+ * attack, which the sheet does not know).
  */
 const COVER_BONUS: Array<[string, number]> = [['lesser', 1], ['standard', 2], ['greater', 4]];
+const COVER_PRONE = 'greater-prone';
 const coverRules: EffectRuleFix = rule => {
     if (rule.key === 'RollOption') return [];
     if (rule.key === 'ChoiceSet') {
-        return { key: 'ChoiceSet', flag: 'cover', rollOption: 'cover-level', prompt: rule.prompt, choices: COVER_BONUS.map(([level]) => ({ value: `cover-${level}`, label: `${level} cover` })) };
+        const levels = [...COVER_BONUS.map(([level]) => level), COVER_PRONE];
+        return { key: 'ChoiceSet', flag: 'cover', rollOption: 'cover-level', prompt: rule.prompt, choices: levels.map(level => ({ value: `cover-${level}`, label: `${level} cover` })) };
     }
     if (rule.key !== 'FlatModifier' || typeof rule.selector !== 'string') return rule;
     const selector = rule.selector;
     const extra: unknown[] = Array.isArray(rule.predicate) ? rule.predicate.filter(p => !JSON.stringify(p).includes('cover-level') && !JSON.stringify(p).includes('prone')) : [];
-    return COVER_BONUS
+    const modifier = (level: string, bonus: number, when: string[] = []) => ({ key: 'FlatModifier', selector, type: 'circumstance', value: bonus, slug: `cover-${selector}-${level}`, predicate: [...extra, `cover-level:cover-${level}`, ...when] });
+    const modifiers = COVER_BONUS
         .filter(([level]) => selector === 'ac' || level !== 'lesser')
-        .map(([level, bonus]) => ({ key: 'FlatModifier', selector, type: 'circumstance', value: bonus, slug: `cover-${selector}-${level}`, predicate: [...extra, `cover-level:cover-${level}`] }));
+        .map(([level, bonus]) => modifier(level, bonus));
+    return selector === 'ac' ? [...modifiers, modifier(COVER_PRONE, 4, ['self:effect:cover-vs-ranged'])] : modifiers;
 };
 
 /**
@@ -1055,8 +1128,23 @@ const EFFECT_RULE_FIXES: Record<string, EffectRuleFix> = {
     'Follow The Expert': followTheExpert,
     'Theatrical Mutagen (Lesser)': untrainedProficiencyPerSkill,
     'Theatrical Mutagen (Moderate)': untrainedProficiencyPerSkill,
+    'Theatrical Mutagen (Greater)': untrainedProficiencyPerSkill,
+    'Theatrical Mutagen (Major)': untrainedProficiencyPerSkill,
     'Serene Mutagen (Lesser)': sereneMentalUpgrade,
     'Serene Mutagen (Moderate)': sereneMentalUpgrade,
+    'Serene Mutagen (Greater)': sereneMentalUpgrade,
+    'Cognitive Mutagen (Greater)': cognitiveTrainedSkill(INT_SKILLS),
+    'Cognitive Mutagen (Major)': cognitiveMajorRules,
+    // Specializzazione di artigli e fauci: Foundry la scrive su `{item|id}-damage`, che la scheda non legge. La calcola getWeaponDamageParts (pf2e-math.ts)
+    'Bestial Mutagen (Major)': rule => (rule.selector === '{item|id}-damage' ? [] : rule),
+    'Deadweight Mutagen (Lesser)': deadweightSaves,
+    'Deadweight Mutagen (Moderate)': deadweightSaves,
+    'Deadweight Mutagen (Greater)': deadweightSaves,
+    'Deadweight Mutagen (Major)': deadweightSaves,
+    'Hydra Mutagen': hydraWillSave,
+    'Prey Mutagen (Lesser)': preyDodge(1),
+    'Prey Mutagen (Moderate)': preyDodge(2),
+    'Prey Mutagen': preyVarieties,
     'Soothing Tonic': soothingTonicVariants,
     // Musical Accompaniment (Remaster): the -4 to Stealth is a circumstance penalty; Foundry writes it as status
     'Musical Accompaniment': rule => (rule.key === 'FlatModifier' && rule.selector === 'stealth' && rule.type === 'status' && rule.value === -4 ? { ...rule, type: 'circumstance' } : rule),
@@ -1091,6 +1179,10 @@ const EFFECT_RULE_FIXES: Record<string, EffectRuleFix> = {
  * Sea Touch Elixir (Moderate, Greater): "granting you a swim Speed of 20 feet for 1 hour, and you can breathe underwater".
  */
 const EFFECT_EXTRA_NOTES: Record<string, { key: string; text?: string }> = {
+    // Spirit spells (custom-items/effects): not creatures, the reminder is the whole card
+    'Spiritual Armament': { key: 'effects.note.spiritualArmament', text: 'Not a creature: no auras or ally bonuses. It attacks only when you Cast or Sustain it, on your turn, and uses your multiple attack penalty.' },
+    'Spiritual Guardian': { key: 'effects.note.spiritualGuardian', text: 'Not a creature: no auras or ally bonuses. It attacks, or picks whom to protect, only when you Cast or Sustain it; the protection lasts until you order something else. Its attack uses your multiple attack penalty. You and your allies can flank with it. While protecting and adjacent, it takes the first 10 damage instead of the ally: subtract it from its Hit Points.' },
+    'Spiritual Weapon': { key: 'effects.note.spiritualWeapon', text: 'Not a creature: no auras or ally bonuses, no flanking. It Strikes only when you Cast or Sustain it, on your turn, and uses your multiple attack penalty.' },
     'Sea Touch Elixir (Moderate)': { key: 'effects.note.breatheUnderwater', text: 'You can breathe underwater.' },
     'Sea Touch Elixir (Greater)': { key: 'effects.note.breatheUnderwater', text: 'You can breathe underwater.' },
     // Drowsy Sun Eye Drops: the effect text already says "30 feet", but the Sense rule's range is dropped by the sheet (vision
@@ -1130,6 +1222,17 @@ const EFFECT_EXTRA_NOTES: Record<string, { key: string; text?: string }> = {
     'Scout': { key: 'effects.note.scoutGrantedBonus', text: 'The +2 of Scout Dedication and Unwavering Guide is the bonus you grant the allies you scout for: if an ally scouted for you, the bonus you receive stays +1.' },
     // L-K16-3b-3: Desperate Swing is for one Strike (the MAP sentence is already in the description; its AdjustModifier is not read: the player picks the MAP by hand)
     'Desperate Swing': { key: 'effects.note.desperateSwingOneStrike', text: 'Only for one Strike: switch the effect off after that Strike' },
+    // Mutagens: the parts of Benefit and Drawback that are no number on the sheet (no `text`: the description already has them)
+    'Applereed Mutagen (Lesser)': { key: 'effects.note.applereedSize' },
+    'Applereed Mutagen (Moderate)': { key: 'effects.note.applereedSize' },
+    'Applereed Mutagen (Greater)': { key: 'effects.note.applereedSize' },
+    'Deadweight Mutagen (Major)': { key: 'effects.note.deadweightSizes' },
+    'Hydra Mutagen': { key: 'effects.note.hydra' },
+    'Ichthyosis Mutagen': { key: 'effects.note.ichthyosisTracked' },
+    'Ommatophoric Mutagen': { key: 'effects.note.allAroundVision' },
+    'Prey Mutagen (Lesser)': { key: 'effects.note.preyHunted' },
+    'Prey Mutagen (Moderate)': { key: 'effects.note.preyHunted' },
+    'Prey Mutagen': { key: 'effects.note.preyHunted' },
 };
 
 /**
@@ -1447,14 +1550,23 @@ export function fixKnownStaffList(name: string, html: string): string {
 }
 
 /**
- * Library effects whose duration in the data contradicts the text of the spell or feat that grants them (the counter and the
- * «Duration» line read it): Serrate «until the start of your next turn»; Flamboyant Cruelty «until the end of your turn»;
- * Staggering Fire «until the end of its turn».
+ * Library effects whose duration in the data contradicts the text of what grants them (the counter and the «Duration» line
+ * read it): Serrate «until the start of your next turn»; Flamboyant Cruelty, Chatterer of Follies, Prayer-Touched Weapon and
+ * the High-Speed Regeneration speed «until the end of your turn»; Staggering Fire «until the end of its turn»; Guiding Words
+ * and Hand Chords «before the end of … next turn»; Sulfur Bomb «until the end of its next turn»; Entreat Spirit «Duration
+ * 1 minute».
  */
 const EFFECT_DURATION_FIXES: Record<string, { value: number; unit: string; expiry: string }> = {
     'Serrate': { value: 1, unit: 'rounds', expiry: 'turn-start' },
     'Flamboyant Cruelty': { value: 0, unit: 'rounds', expiry: 'turn-end' },
     'Staggering Fire': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Chatterer of Follies': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Prayer-Touched Weapon': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'High-Speed Regeneration Speed Boost': { value: 0, unit: 'rounds', expiry: 'turn-end' },
+    'Guiding Words': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Hand Chords': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Sulfur Bomb': { value: 1, unit: 'rounds', expiry: 'turn-end' },
+    'Entreat Spirit': { value: 1, unit: 'minutes', expiry: 'turn-start' },
 };
 
 export function fixKnownEffectDuration<D>(name: string, duration: D): D {
@@ -1482,6 +1594,11 @@ export function fixKnownEffectRules<R extends Record<string, unknown>>(name: str
 // key = feat slug, value = Foundry formula (rule `value`) -> corrected formula. Idempotent.
 
 const FEAT_RULE_VALUE_FIXES: Record<string, Record<string, string>> = {
+    // «+1 item bonus to AC … increases to +2 at 5th level»: Foundry writes the FlatModifier's number as an actor flag, which the sheet
+    // does not read (no bonus at all); the flag's own formula, the one of Scales of Steel, goes on the rule
+    'scaly-hide': {
+        '@actor.flags.system.scalyHideBonus': 'ternary(gte(@actor.level,5),2,1)',
+    },
     'operatic-adventurer': {
         'match(when(gte(@actor.level, 1), 3), when(gte(@actor.level, 15), 4))':
             'match(when(gte(@actor.level, 15), 4), when(gte(@actor.level, 1), 3))',
@@ -1500,7 +1617,19 @@ function withDefaultType(type: 'circumstance' | 'item') {
 }
 /** A FEAT_RULE_SHAPE_FIXES entry returns `dropRule(rule)` to have `fixKnownFeatRules` remove the rule */
 const dropRule = (rule: FeatRuleShape): FeatRuleShape => ({ ...rule, __dropRule: true });
-type FeatRuleShape = { __dropRule?: boolean; key?: unknown; dieSize?: unknown; selector?: unknown; predicate?: unknown; type?: unknown; toggleable?: unknown; disabledIf?: unknown; disabledValue?: unknown; definition?: unknown; label?: unknown; uuid?: unknown };
+type FeatRuleShape = { __dropRule?: boolean; key?: unknown; dieSize?: unknown; selector?: unknown; predicate?: unknown; type?: unknown; toggleable?: unknown; disabledIf?: unknown; disabledValue?: unknown; definition?: unknown; label?: unknown; uuid?: unknown; flag?: unknown; value?: unknown; choices?: unknown };
+/**
+ * «Trained; if already trained, expert instead» (Dandy, Linguist, Red Mantis Assassin, Animal Actor) is written as a ChoiceSet of ranks that only one
+ * option passes in Foundry: here it was an empty box, or let the player take expert while untrained. The curated grant (featSkillGrants)
+ * gives the rank, so the choice and the rule that reads it leave the feat. Picks saved by it are dropped by `normalizeFeatEntries`.
+ */
+const dropRankChoices = (...flags: string[]) => (rule: FeatRuleShape): FeatRuleShape => {
+    const asks = rule.key === 'ChoiceSet' && flags.includes(String(rule.flag));
+    const reads = rule.key === 'ActiveEffectLike' && flags.some(flag => String(rule.value).includes(`rulesSelections.${flag}`));
+    return asks || reads ? dropRule(rule) : rule;
+};
+/** Hellbreaker: «You gain the Additional Lore general feat for both Devil Lore and Hellknight Lore» (the two grants are identical) */
+const HELLBREAKER_LORES = ['Devil', 'Hellknight'];
 const dropDomainInitiateGrant = (rule: FeatRuleShape): FeatRuleShape =>
     (rule.key === 'GrantItem' && String(rule.uuid).endsWith('Item.Domain Initiate') ? dropRule(rule) : rule);
 const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleShape> = {
@@ -1510,10 +1639,42 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
      * feat. Only that grant: Unholy Pact also gives actions.
      */
     'dedication-to-the-five': dropDomainInitiateGrant,
+    /**
+     * «trained in Acrobatics or the skill associated with your style»: the data lists the skills of four styles only, without Battledancer
+     * (Performance) and Rascal (Thievery).
+     */
+    'swashbuckler-dedication': rule => {
+        const r = rule as FeatRuleShape & { flag?: string; choices?: Array<{ value?: string }> };
+        if (r.flag !== 'skill' || !Array.isArray(r.choices) || r.choices.some(c => c.value === 'thievery')) return rule;
+        const added = [['Performance', 'battledancer'], ['Thievery', 'rascal']]
+            .map(([skill, style]) => ({ label: `PF2E.Skill.${skill}`, predicate: [`feature:${style}`], value: skill.toLowerCase() }));
+        return { ...r, choices: [...r.choices, ...added] } as FeatRuleShape;
+    },
     'diabolic-usurpation': dropDomainInitiateGrant,
     "liberty's-promise": dropDomainInitiateGrant,
     'seeker-of-truths': dropDomainInitiateGrant,
     'unholy-pact': dropDomainInitiateGrant,
+    'dandy-dedication': dropRankChoices('deceptionRank', 'societyRank'),
+    'linguist-dedication': dropRankChoices('rank'),
+    'red-mantis-assassin-dedication': dropRankChoices('rank'),
+    'animal-actor': dropRankChoices('rank'),
+    /**
+     * The data writes the value of «Intimidation, trained» as `imtimidation-trained`: its rule asks for `intimidation-trained`, so the pick
+     * trained nothing. The option gets the right value; picks already saved are renamed by `normalizeFeatEntries`.
+     */
+    'marshal-dedication': rule => (rule.key === 'ChoiceSet' && Array.isArray(rule.choices)
+        ? { ...rule, choices: rule.choices.map((c: { value?: unknown }) => (c.value === 'imtimidation-trained' ? { ...c, value: 'intimidation-trained' } : c)) }
+        : rule),
+    /**
+     * «Choose two cantrips from the occult list»: the data asks for `item:level:1` only, which in Foundry also lists the 1st-rank
+     * spells. The two spell questions require the cantrip trait.
+     */
+    'captivator-dedication': rule => {
+        const r = rule as FeatRuleShape & { choices?: { itemType?: string; filter?: unknown[] } };
+        return r.key === 'ChoiceSet' && r.choices?.itemType === 'spell' && !r.choices.filter?.includes('item:trait:cantrip')
+            ? { ...r, choices: { ...r.choices, filter: [...(r.choices.filter ?? []), 'item:trait:cantrip'] } } as FeatRuleShape
+            : rule;
+    },
     /**
      * Elemental Existence (Stonebound): the grant of Adopted Ancestry reads `preselectCoices: { ancestry: "oread" }` (a typo of the data: the field is `preselectChoices`,
      * which not even Foundry reads then). The text makes the adopted ancestry oread: «you can select oread feats in addition to feats allowed by your ancestry and heritage».
@@ -1522,6 +1683,14 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
         const { preselectCoices, ...rest } = rule as FeatRuleShape & { preselectCoices?: Record<string, string> };
         return rule.key === 'GrantItem' && preselectCoices ? { ...rest, preselectChoices: preselectCoices } as FeatRuleShape : rule;
     },
+    /**
+     * «+2 item bonus to AC … cumulative with armor potency runes, mage armor, and bracers of armor»: Foundry also writes the sum as an
+     * AdjustModifier (+2 on the Bands of Force, explorer's clothing and mage armor bonuses). The app adds the scales to those itself
+     * (acItemBonus.ts): with the rule kept, the Bands counted the scales a second time.
+     */
+    'scales-of-the-dragon': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
+    /** Scaly Hide: the same three AdjustModifier rules, the same double count */
+    'scaly-hide': rule => (rule.key === 'AdjustModifier' ? dropRule(rule) : rule),
     /** Swamp Gas Form: «You also gain weakness to fire equal to your level». Foundry writes the weakness with the type "type" (a placeholder) */
     'swamp-gas-form': rule => (rule.key === 'Weakness' && rule.type === 'type' ? { ...rule, type: 'fire' } : rule),
     /**
@@ -1629,10 +1798,9 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
             ? { ...rule, predicate: ['enhancement:arcane-locomotion:increase'] } : rule;
     },
     // D3 (lotto K2): a FlatModifier with no type is UNTYPED (it stacks); these feats' own text names the type Foundry left out, so it is written here
-    // (Body Shield «+2 circumstance bonus to AC», Mighty Bulwark = the bulwark trait's circumstance bonus to Reflex, Chemical Trail / Crown of the Saumen Kar /
-    // Monumental Maestro «+N circumstance bonus»)
+    // (Body Shield «+2 circumstance bonus to AC», Chemical Trail / Crown of the Saumen Kar / Monumental Maestro «+N circumstance bonus».
+    // Mighty Bulwark stays untyped: neither the feat nor the bulwark trait names a type, it is a modifier instead of Dexterity)
     'body-shield': withDefaultType('circumstance'),
-    'mighty-bulwark': withDefaultType('circumstance'),
     'chemical-trail': withDefaultType('circumstance'),
     'crown-of-the-saumen-kar': withDefaultType('circumstance'),
     'monumental-maestro': withDefaultType('circumstance'),
@@ -1663,10 +1831,39 @@ function toBeastkinShape<R extends Record<string, unknown>>(rule: R): R {
     return { ...rule, predicate: rule.predicate.map(atom => (atom === 'change-shape:hybrid' ? natural : atom)) };
 }
 
+/**
+ * Kanchil: «+1 circumstance bonus to Deception checks to Lie when specifically attempting to avoid danger or punishment […] and to initiative rolls when
+ * you roll Deception for initiative». Foundry writes one rule with an `or` of the two; split like Ant Kholo, so that the initiative half has no condition
+ * but the statistic (applied by itself, initiativeStatistic.ts) and the Lie half stays a tick of an action. The initiative rule goes last: the ids of the
+ * other rules follow their position.
+ */
+function splitKanchilInitiative<R extends Record<string, unknown>>(rules: R[]): R[] {
+    const isJoined = (atom: unknown): atom is { or: unknown[] } => Array.isArray((atom as { or?: unknown } | null)?.or) && (atom as { or: unknown[] }).or.includes('initiative');
+    const index = rules.findIndex(r => r.key === 'FlatModifier' && r.selector === 'deception' && Array.isArray(r.predicate) && r.predicate.some(isJoined));
+    if (index < 0) return rules;
+    const joined = (rules[index].predicate as unknown[]).find(isJoined)!;
+    // `{ or: [{ and: [...] }, 'initiative'] }`: what is left of it is the Lie half
+    const lie = joined.or.filter(a => a !== 'initiative').flatMap(a => (a as { and?: unknown[] }).and ?? [a]);
+    return [
+        ...rules.map((r, i) => (i === index ? { ...r, predicate: lie } : r)),
+        { ...rules[index], selector: 'initiative', predicate: ['deception'] },
+    ];
+}
+
+/**
+ * Chrysanthemum Leshy: «a +1 circumstance bonus to saving throws against poison». Foundry writes the predicate `item:trait:posion`, a trait
+ * that does not exist: the confirmation the player ticks read «Posion».
+ */
+function fixChrysanthemumPoison<R extends Record<string, unknown>>(rule: R): R {
+    if (!Array.isArray(rule.predicate) || !rule.predicate.includes('item:trait:posion')) return rule;
+    return { ...rule, predicate: rule.predicate.map(p => (p === 'item:trait:posion' ? 'item:trait:poison' : p)) };
+}
+
 /** The rules of a heritage with the missing FlatModifier type written (see HERITAGE_CIRCUMSTANCE_FIXES); the source JSON is left untouched. */
 export function fixKnownHeritageRuleTypes<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
     if (!rules) return rules;
-    const keyed = rules.map(rule => fixPreselectKeys(rule as R & { key?: string }) as R).map(rule => (name === 'Beastkin' ? toBeastkinShape(rule) : rule));
+    const fixed = rules.map(rule => fixPreselectKeys(rule as R & { key?: string }) as R).map(fixChrysanthemumPoison).map(rule => (name === 'Beastkin' ? toBeastkinShape(rule) : rule));
+    const keyed = name === 'Kanchil' ? splitKanchilInitiative(fixed) : fixed;
     if (!HERITAGE_CIRCUMSTANCE_FIXES.has(name)) return keyed;
     return keyed.map(rule => (rule.key === 'FlatModifier' && rule.type === undefined ? { ...rule, type: 'circumstance' } : rule));
 }
@@ -1883,16 +2080,12 @@ const GEAR_CARRY_RULES: Record<string, string[]> = {
 
 /**
  * Gear whose bonus is written only in its text (no rule element). Each rule waits for something the sheet cannot know (a confirmation atom), so it is
- * a tick on the roll and never applies by itself; `sheetCarry: 'carried'`: having it is enough, and a drug already taken is often no longer in use.
- * Zerk, stage 1: «+2 item bonus to Perception rolls for initiative, and if you have an addiction to zerk, your melee weapon and unarmed attacks deal an
- * extra 2 damage during the first round of a combat encounter». Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll
- * Perception for initiative, you gain a +1 item bonus on the roll if you're still carrying the lookout's spyglass on your person».
+ * a tick on the roll and never applies by itself; `sheetCarry: 'carried'`: having it is enough.
+ * Lookout's Spyglass, Seek Significance: «the next time within the next hour that you roll Perception for initiative, you gain a +1 item bonus on the
+ * roll if you're still carrying the lookout's spyglass on your person» (so the tick goes when the item does). A drug is not here: what it does outlasts
+ * the dose, so its stages are effects of the library (Zerk: custom-items/effects).
  */
 const GEAR_RULES_ONLY_IN_TEXT: Record<string, Array<Record<string, unknown>>> = {
-    'Zerk': [
-        { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 2, predicate: ['perception', 'zerk:stage-1'], sheetCarry: 'carried' },
-        { key: 'FlatModifier', selector: 'melee-damage', value: 2, predicate: ['zerk:addicted-first-round'], sheetCarry: 'carried' },
-    ],
     "Lookout's Spyglass": [
         { key: 'FlatModifier', selector: 'initiative', type: 'item', value: 1, predicate: ['perception', 'lookouts-spyglass:seek-significance'], sheetCarry: 'carried' },
     ],
@@ -1927,11 +2120,27 @@ export function fixKnownAncestryFeatureRules<R extends Record<string, unknown>>(
     return rules.map(rule => (rule.key === 'FlatModifier' && rule.selector === 'fortitude' ? { ...rule, selector: 'saving-throw' } : rule));
 }
 
+/**
+ * Rules of a class feature (by name) that name something by a wrong slug; the source JSON is left untouched.
+ * The Oscillating Wave, damage type of the granted spells and standard psi cantrips: its own description grants «Falling Stars» (9th), whose slug is
+ * `falling-stars`; the rule says `falling-star`. Today no reader of the sheet evaluates that DamageAlteration: the fix keeps the data right for one.
+ */
+export function fixKnownClassFeatureRules<R>(name: string, rules: R[] | undefined): R[] | undefined {
+    if (name !== 'The Oscillating Wave' || !rules) return rules;
+    return JSON.parse(JSON.stringify(rules).replaceAll('"item:slug:falling-star"', '"item:slug:falling-stars"')) as R[];
+}
+
 /** Foundry rules of a feat (by slug) with the known formula errors corrected; the source JSON is left untouched. */
 export function fixKnownFeatRules<R>(slug: string | undefined, rules: R[] | undefined): R[] | undefined {
     const fixes = slug ? FEAT_RULE_VALUE_FIXES[slug] : undefined;
     const shapeFix = slug ? FEAT_RULE_SHAPE_FIXES[slug] : undefined;
     if (slug && rules && BEASTKIN_HYBRID_FEATS.has(slug)) return rules.map(rule => toBeastkinShape(rule as Record<string, unknown>) as R);
+    if (slug === 'hellbreaker-dedication' && rules) {
+        let grant = 0;
+        return rules.map(rule => (String((rule as FeatRuleShape).uuid).endsWith('Item.Additional Lore')
+            ? { ...rule, preselectChoices: { lore: HELLBREAKER_LORES[grant++] } }
+            : rule));
+    }
     if (!rules || (!fixes && !shapeFix)) return rules;
     let changed = false;
     const fixed = rules.map(rule => {

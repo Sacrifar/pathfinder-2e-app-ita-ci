@@ -16,6 +16,9 @@ import { getFeatById } from '../data/pf2e-loader';
 
 import type { Character, CharacterFeat } from '../types';
 import { getActiveFeats } from './featSlotUsage';
+import { filesNamed, getClassFeatureFiles } from '../data/classFeatureFiles';
+import { getSorcererBloodline } from './sorcererBloodline';
+import { getClassExemplarTradition } from './bloodlineSkills';
 
 /**
  * Dragon types available for Dragon Disciple
@@ -124,10 +127,30 @@ export function getDragonDiscipleDedication(character: Character): CharacterFeat
 }
 
 /**
- * Get the selected dragon type from character choices
+ * «if you are a sorcerer with the draconic bloodline, this must be the same type as your bloodline»: i draghi ammessi dalla stirpe
+ * dello stregone (prima o seconda classe); `undefined` = nessun limite. La scheda salva dell'esemplare draconico la tradizione
+ * (`sorcererExemplar`) e il dato dice la tradizione di ogni drago; il Benedetto dal Wyrm ha il suo elenco.
+ */
+export function getBloodlineDragonTypes(character: Character): Set<string> | undefined {
+    const ids = [character.classSpecializationId, character.secondaryClassId ? character.secondaryClassSpecializationId : undefined].flat();
+    const bloodline = getSorcererBloodline({ ...character, classSpecializationId: ids.filter((id): id is string => !!id) });
+    const wyrmblessed = bloodline === 'wyrmblessed';
+    // Lo stesso campo conserva l'elemento o il genio delle altre stirpi: limita solo se è una tradizione
+    const exemplar = getClassExemplarTradition(character);
+    const tradition = bloodline === 'draconic' && ['arcane', 'divine', 'occult', 'primal'].includes(exemplar ?? '') ? exemplar : undefined;
+    if (!wyrmblessed && !tradition) return undefined;
+    type Rules = Array<{ flag?: string; choices?: Array<{ value: { slug: string; tradition?: string } }> }>;
+    const file = wyrmblessed ? 'bloodline-wyrmblessed.json' : 'bloodline-draconic.json';
+    const rules = Object.values(getClassFeatureFiles<{ system: { rules: Rules } }>('getBloodlineDragonTypes', filesNamed(file), file))[0]?.default.system.rules;
+    const choices = rules?.find(r => r.flag === 'dragonBloodline')?.choices ?? [];
+    return new Set(choices.filter(c => wyrmblessed || c.value.tradition === tradition).map(c => c.value.slug));
+}
+
+/**
+ * The saved dragon type, whether or not the bloodline allows it
  * Choices are stored as strings in the format "key:value"
  */
-export function getDragonDiscipleType(character: Character): string | undefined {
+export function getSavedDragonType(character: Character): string | undefined {
     // Duplicate dedication entries (raw id + slug) may exist: use the first one that carries the pick.
     for (const feat of getActiveFeats(character)) {
         if (feat.level > character.level) continue;
@@ -137,6 +160,18 @@ export function getDragonDiscipleType(character: Character): string | undefined 
         if (type) return type;
     }
     return undefined;
+}
+
+/** Il tipo salvato non è quello della stirpe (cambiata dopo la scelta): resta salvato e non vale */
+export function isDragonTypeOutOfBloodline(character: Character): boolean {
+    const saved = getSavedDragonType(character);
+    const allowed = saved ? getBloodlineDragonTypes(character) : undefined;
+    return !!allowed && !allowed.has(saved!);
+}
+
+/** The dragon type in play: the saved one, unless the bloodline forbids it */
+export function getDragonDiscipleType(character: Character): string | undefined {
+    return isDragonTypeOutOfBloodline(character) ? undefined : getSavedDragonType(character);
 }
 
 /**
@@ -160,6 +195,7 @@ export function getDragonDiscipleResistance(character: Character): number {
 export function getDragonDiscipleResistanceType(character: Character): DamageType | undefined {
     const dragonType = getDragonDiscipleType(character);
     if (dragonType && DRAGON_TYPES[dragonType]) return DRAGON_TYPES[dragonType].damageType;
+    if (isDragonTypeOutOfBloodline(character)) return undefined;
     // Fallback: il tipo di danno scelto sul dedication (choiceMap.damageType) quando dragonType manca
     const damageType = getDragonDiscipleDedication(character)?.choiceMap?.damageType;
     return damageType ? (damageType as DamageType) : undefined;

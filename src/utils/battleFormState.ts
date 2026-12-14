@@ -19,6 +19,7 @@
 import type { BattleFormState, Character } from '../types/character';
 import { getBattleFormAtRank, getBattleFormById, type BattleFormDef } from '../data/battleForms';
 import { featGrantsFor } from './featBattleFormGrants';
+import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { deactivateBattleForm as deactivateBattleFormOf } from './battleFormEnd';
 
 /** 1 minute = 10 rounds (the same scale as the Druid Wild Shape timer and the effect timers) */
@@ -114,8 +115,9 @@ export function activateBattleForm(character: Character, options: ActivateBattle
     // Animal Rage: «you use your own … temporary Hit Points … instead of those granted by animal form»
     const tempHp = grants.some(g => g.ownStatistics) ? 0 : options.tempHp ?? battleFormTempHp(state);
     const current = character.hitPoints?.temporary ?? 0;
-    // Dragon Transformation: «Add the temporary Hit Points from dragon form to any you already have from entering a rage»
-    if (tempHp > 0 && grants.some(g => g.stackTempHp)) {
+    // Dragon Transformation: «Add the temporary Hit Points from dragon form to any you already have from entering a rage (or any other
+    // action with the rage trait)»: not to those an effect or another source gave (`tempHpFromEffect`), where the higher value wins
+    if (tempHp > 0 && grants.some(g => g.stackTempHp) && !reconcileEffectTempHp(character).tempHpFromEffect) {
         const rage = character.activeRage;
         return {
             ...character,

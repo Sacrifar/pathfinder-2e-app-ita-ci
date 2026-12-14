@@ -8,6 +8,7 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getCuratedGrantChoices } from './dedicationAnalyzer';
 import { walkSkillGrant, canonicalSkillName } from './featSkillGrantWalk';
 import { getFeatPlanChoices } from './featPlanChoices';
+import { getOracleMysteryFeatures } from './archetypeChoiceOptions';
 
 const classId = (name: string) => classes.find(c => c.name === name)!.id;
 const feat = (name: string) => getFeats().find(f => f.name === name)!;
@@ -315,5 +316,69 @@ describe('dedications with "X or Y; if already trained in both, a skill of your 
         // one trained: the normal pick still trains the chosen skill
         const single = recalculateCharacter(make(4, 'Wizard', [prior[0], captain(cs('intimidation'))]));
         expect(rank(single, 'Intimidation')).toBe('trained');
+    });
+});
+
+describe('a replacement with nothing left to pick is no box', () => {
+    const boxes = (name: string, level: number, known: string[], skillIncreases: Record<number, string>, lore?: string) => {
+        const c = recalculateCharacter({
+            ...createEmptyCharacter(), classId: classes.find(k => k.name === 'Rogue')!.id, level,
+            manualSkillTraining: known, skillIncreases,
+            feats: [
+                ...(lore ? [{ featId: 'additional-lore', level: 1, source: 'skill', slotType: 'skill', choices: [lore] }] : []),
+                { featId: getFeats().find(f => f.name === name)!.rawId!, level, source: 'class', slotType: 'class' },
+            ],
+        } as unknown as Character);
+        return getFeatPlanChoices(c, { language: 'en', t: k => k, getName: e => e.name }).filter(b => b.parentId === `feat-${lore ? 1 : 0}`);
+    };
+
+    it('Stellar Dancer: already expert in Performance, Nature and Fey Lore trained', () => {
+        expect(boxes('Stellar Dancer Dedication', 4, ['Performance', 'Nature'], { 3: 'Performance' }, 'Fey Lore')).toEqual([]);
+    });
+
+    it('Rose Warden: no box when both are expert, a box while one is not', () => {
+        expect(boxes('Rose Warden Dedication', 8, ['Deception', 'Stealth'], { 3: 'Deception', 5: 'Stealth' })).toEqual([]);
+        expect(boxes('Rose Warden Dedication', 4, ['Deception', 'Stealth'], { 3: 'Deception' })).toHaveLength(1);
+    });
+});
+
+// Legal only if the GM lifts the two-feats restriction (GM Core, free archetype). Psychic has no curated grant
+describe('two Dedications of one level that name the same skill', () => {
+    it.each([['Psychic Dedication', 'Harrower Dedication'], ['Harrower Dedication', 'Psychic Dedication']])('%s then %s: one replacement, not two', (first, second) => {
+        const entry = (name: string, slotType: 'class' | 'archetype') => ({ featId: getFeats().find(f => f.name === name)!.rawId!, level: 2, source: slotType === 'class' ? 'class' : 'bonus', slotType });
+        const c = recalculateCharacter({
+            ...createEmptyCharacter(), classId: classes.find(k => k.name === 'Fighter')!.id, level: 2,
+            variantRules: { freeArchetype: true }, feats: [entry(first, 'class'), entry(second, 'archetype')],
+        } as unknown as Character);
+        const boxes = getFeatPlanChoices(c, { language: 'en', t: k => k, getName: e => e.name }).filter(b => /grantPick_|conditionalSkill_/.test(b.id));
+        expect(boxes).toHaveLength(1);
+        // On the sheet: Occultism and one replacement for the two feats
+        const filled = recalculateCharacter(boxes[0].select(c, 'Arcana'));
+        expect(filled.skills.filter(s => s.proficiency !== 'untrained').map(s => s.name).sort()).toEqual(['Arcana', 'Fortune-Telling Lore', 'Occultism']);
+    });
+});
+
+describe('Oracle Dedication: the mystery saved under the prefixed key alone', () => {
+    it('is read', () => {
+        const feat = getFeats().find(f => f.name === 'Oracle Dedication')!;
+        const c = recalculateCharacter({
+            ...createEmptyCharacter(), classId: classes.find(k => k.name === 'Fighter')!.id, level: 2,
+            feats: [{
+                featId: feat.rawId!, level: 2, source: 'class', slotType: 'class',
+                choiceMap: { [`${feat.id}_mystery_0`]: getOracleMysteryFeatures().find(o => o.slug === 'battle')!.id },
+            }],
+        } as unknown as Character);
+        expect(c.skills.find(s => s.name === 'Athletics')?.proficiency).toBe('trained');
+    });
+});
+
+describe('two divine skills (Shelyn): «already trained» is judged before the feat', () => {
+    it('a deity skill taken as the replacement for Religion does not turn the deity pick into a second free one', () => {
+        const { ops } = walkSkillGrant(getFeatSkillGrantByName('cleric dedication')!, {
+            level: 4, rankOf: n => (n === 'Religion' ? 2 : 0), trainedSkills: () => ['Religion'],
+            deitySkills: ['Crafting', 'Performance'], resolveDynamic: () => undefined, picks: ['Crafting', 'Athletics'],
+        });
+        expect(ops.map(o => o.skill)).toContain('Crafting');
+        expect(ops.map(o => o.skill)).not.toContain('Athletics');
     });
 });

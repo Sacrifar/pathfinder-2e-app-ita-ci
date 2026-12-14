@@ -13,6 +13,7 @@
 import type { Character } from '../types/character';
 import { getDeityById } from '../data/deities';
 import { getActiveFeats } from './featSlotUsage';
+import { getClassDeitySkills } from './classDeitySkill';
 
 // ============================================
 // DIVINE FONT TYPES
@@ -314,12 +315,5 @@ export function applyFontHandsDice(character: Character, spellId: string | undef
  * Returns the skills list with that skill raised from untrained to trained (never lowers a higher rank).
  */
 export function applyClericDivineSkill(character: Character, isCleric: boolean): Character['skills'] {
-    const skills = character.skills || [];
-    if (!isCleric || !character.deityId) return skills;
-    const deity = getDeityById(character.deityId);
-    const names = new Set((deity?.skills ?? []).map(s => s.name.toLowerCase()));
-    if (names.size === 0) return skills;
-    return skills.map(s => names.has(s.name.toLowerCase()) && s.proficiency === 'untrained'
-        ? { ...s, proficiency: 'trained' as const }
-        : s);
+    return isCleric ? getClassDeitySkills(character) : character.skills || [];
 }

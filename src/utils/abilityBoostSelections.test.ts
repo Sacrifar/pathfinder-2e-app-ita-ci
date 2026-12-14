@@ -17,7 +17,7 @@ const make = (extra: Partial<Character> = {}): Character => ({
     armorClass: { base: 10, proficiency: 'untrained', itemBonus: 0 }, speed: { land: 25 },
     weaponProficiencies: [], armorProficiencies: [], feats: [], skillIncreases: {}, intBonusSkills: {},
     equipment: [], equippedArmor: '', equippedShield: '', currency: { cp: 0, sp: 0, gp: 0, pp: 0 },
-    conditions: [], buffs: [], activeConditionalDamage: [], activeCompositions: [], resistances: [], immunities: [],
+    conditions: [], buffs: [], activeConditionalDamage: [], resistances: [], immunities: [],
     customResources: [], pets: [], kineticistJunctions: {}, createdAt: '', updatedAt: '', ...extra,
 } as unknown as Character);
 

@@ -75,6 +75,16 @@ describe('regione aria-live delle note d\'esito nella finestra dei dadi', () => 
         expect(before!.textContent).toBe(''); // la nota del tiro vecchio non resta nella regione
     });
 
+    // The notes of the weapon itself (a rune: Ashen, a Confused save on every hit) need no tick and no AC: each one says its outcome
+    it('le note dell\'arma si vedono anche senza CA, con scritto l\'esito', async () => {
+        await act(async () => {
+            api.openDiceBoxWithWeapon({ ...rapier(), optionalModifiers: [], outcomeNotes: [{ outcomes: ['success', 'criticalSuccess'], text: 'DC 25 Will save or Confused', textIt: 'TS CD 25 o Confuso', source: 'Ashen' }] });
+        });
+        await act(async () => { await new Promise(r => setTimeout(r, 500)); });
+        await attack();
+        expect(region()!.textContent).toContain('On a success / On a critical success: DC 25 Will save or Confused');
+    });
+
     it('un attacco senza note (spunta non armata) lascia la stessa regione vuota', async () => {
         await act(async () => { api.openDiceBoxWithWeapon(rapier()); });
         const before = region();

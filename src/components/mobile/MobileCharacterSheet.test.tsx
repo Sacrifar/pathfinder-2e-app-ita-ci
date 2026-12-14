@@ -145,6 +145,18 @@ describe('mobile roll labels', () => {
         // same title as the desktop skill roll (CombatColumn): «Stealth Check» / «Prova di Furtività»
         expect(context.rollDice).toHaveBeenCalledWith('1d20+7', 'Stealth Check', { labelParts: [{ en: '', it: 'Prova di ' }, { en: 'Stealth', it: 'Furtività' }, { en: ' Check', it: '' }, { s: '' }], degreeRoll: { rules: [], dcLabel: 'dc' } });
     });
+    // QA n264: the Lore row of the Cognitive Mutagen keeps `Mutagen Lore` as its internal name, the screen writes the glossary form
+    it.each([['it', 'Conoscenza (Mutageno)', 'Prova di Conoscenza (Mutageno)'], ['en', 'Lore (Mutagen)', 'Lore (Mutagen) Check']] as const)('writes the Lore of the Cognitive Mutagen as the glossary does (%s)', (language, name, label) => {
+        context.tab = 'skills';
+        context.language = language;
+        let buttons: Button[] = [];
+        const skills = [{ id: 'mutagen lore', name: 'Mutagen Lore', nameIt: 'Conoscenza (Mutageno)', modifier: 7, proficiency: 'trained', ability: 'int' }] as unknown as SheetProps['skills'];
+        const html = render({ skills }, sheet => { buttons = getButtons(sheet); });
+        expect(html).toContain(`${name} <strong>`);
+        expect(html).not.toContain('Mutagen Lore');
+        click(buttons, button => button.props.className === 'mobile-skill-roll');
+        expect(context.rollDice.mock.calls[0][1]).toBe(label);
+    });
     it('a Perception roll carries its degree rules, a saving throw keeps its own', () => {
         context.tab = 'offense' as typeof context.tab;
         let buttons: Button[] = [];

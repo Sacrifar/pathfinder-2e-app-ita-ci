@@ -17,6 +17,8 @@ const feat = (name: string, level = 1) => {
 };
 const sheet = (extra: Record<string, unknown> = {}): Character => recalculateCharacter({ ...createEmptyCharacter(), level: 10, ...extra } as unknown as Character);
 
+import { getTactics } from '../data/tactics';
+
 describe('D3: Cry Havoc!, 2d6 contundenti e 2d6 sonori più 2d6 e 2d6 per ogni compagno che partecipa', () => {
     const withInt = (int: number, squadmates?: number) => ({ abilityScores: { str: 10, dex: 10, con: 10, int, wis: 10, cha: 10 }, level: 10, cryHavocSquadmates: squadmates }) as unknown as Character;
 
@@ -60,9 +62,13 @@ describe('D4: le azioni dell’Ostilli e il tipo di danno di Spit Ambient Magic'
         expect(chosen.traits).toContain('fire');
     });
 
-    it('il Comandante ha Cry Havoc! fra le Azioni (la carta sta sotto la sua riga)', () => {
-        const commander = sheet({ classId: getClasses().find(x => x.name === 'Commander')!.id });
+    it('il Comandante ha Cry Havoc! fra le Azioni solo se l’ha preparata (la carta sta sotto la sua riga)', () => {
+        const havoc = getTactics().find(x => x.name === 'Cry Havoc!')!.id;
+        const commander = sheet({ classId: getClasses().find(x => x.name === 'Commander')!.id, tactics: { known: [havoc], prepared: [havoc] } });
         expect(getCharacterActions(commander, 'it').map(a => a.name)).toContain('Cry Havoc!');
+        const unprepared = getCharacterActions({ ...commander, tactics: { known: [havoc], prepared: [] } }, 'it').map(a => a.name);
+        expect(unprepared).not.toContain('Cry Havoc!');
+        expect(unprepared).not.toContain('Strike Hard!');
     });
 
     it('senza scelta il dardo resta perforante; con la scelta il tiro ha il tipo scelto, in tutte e due le lingue', () => {

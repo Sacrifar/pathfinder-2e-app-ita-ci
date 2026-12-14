@@ -10,6 +10,7 @@
  */
 import type { Character } from '../types';
 import { buildSheetFacts, evaluateSheetPredicate, getActiveRules, type ActiveRule, type RuleSource } from './activeRules';
+import { automaticRecoveryRules } from './automaticRecovery';
 
 export const PERSISTENT_RECOVERY_BASE_DC = 15;
 /** DC reduction with appropriate assistance (Player Core) */
@@ -92,13 +93,21 @@ export function persistentRecoveryDC(character: Character, damageType: string, r
         if (clamped !== dc && !sources.includes(ar.source.name)) { sources.push(ar.source.name); sourceRefs.push(ar.source); }
         dc = clamped;
     }
+    // «automatically succeed at flat checks to recover from persistent bleed damage» (Ichthyosis Mutagen): DC 0 for that type
+    for (const ar of automaticRecoveryRules(character)) {
+        if (evaluateSheetPredicate(settle(ar.rule.predicate, damageType), facts ?? buildSheetFacts(character)) !== 'pass') continue;
+        sources.push(ar.source.name);
+        sourceRefs.push(ar.source);
+        dc = 0;
+        break;
+    }
     return { dc, assistedDc: Math.max(dc - PERSISTENT_ASSISTED_REDUCTION, 0), sources, sourceRefs };
 }
 
 /** The damage types whose recovery DC is not the standard 15 (empty when no source changes it) */
 export function persistentRecoveryByType(character: Character): Array<PersistentRecovery & { damageType: string }> {
     const rules = getActiveRules(character, ['ItemAlteration']);
-    if (!rules.some(ar => persistentRecoveryNotRead(ar.rule as Record<string, unknown>) === null)) return [];
+    if (!rules.some(ar => persistentRecoveryNotRead(ar.rule as Record<string, unknown>) === null) && automaticRecoveryRules(character).length === 0) return [];
     return PERSISTENT_RECOVERY_TYPES
         .map(damageType => ({ damageType, ...persistentRecoveryDC(character, damageType, rules) }))
         .filter(r => r.dc !== PERSISTENT_RECOVERY_BASE_DC);

@@ -24,6 +24,10 @@ export const KNOWN_BUGS: KnownBug[] = [];
 
 export const EXCEPTIONS: KnownException[] = [
     {
+        reason: 'Iniziativa legata a una statistica senza altre condizioni (Ant Kholo e Kanchil con Inganno, Escaped from Time con Occultismo): dal 2026-12-12 (80c9049ad, 6647b5d24) è un bonus sempre attivo sul selettore `initiative-<statistica>` e non più una spunta; l’audit legge l’iniziativa solo con Percezione, dove il bonus non deve esserci. Provato su scheda ricalcolata con quella statistica in utils/initiativeStatistic.test.ts',
+        keys: ['background:escaped-from-time:regola:FlatModifier(initiative)', 'heritage:ant-kholo:regola:FlatModifier(initiative)', 'heritage:kanchil:regola:FlatModifier(initiative)'],
+    },
+    {
         reason: 'Armi che l’app scrive uguali in italiano (equipment.it.json): casella dell’arma di Studente di Tiro con l’Arco (lotto 2S)',
         keys: ['Bola', 'Boomerang', 'Chakram', 'Chakri', 'Daikyu', 'Flingflenser', 'Gakgung', 'Jezail', 'Kestros', 'Mikazuki', 'Shuriken', 'Sukgung']
             .map(n => `background:student-of-archery:italiano:voce-inglese:background-weapon:${n}`),

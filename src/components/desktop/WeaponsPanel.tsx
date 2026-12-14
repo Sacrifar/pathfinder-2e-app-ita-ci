@@ -1,5 +1,4 @@
 import { Icon } from '../common/Icon';
-import { hasClassFeatureOf } from '../../utils/classFeatureOf';
 import { weaponGroupLabel } from '../../utils/characterChoices';
 import { buildWeaponEquipmentItem, buyWeaponForCharacter } from '../../utils/sheetCharacterActions';
 import { applyWeaponInnovation } from '../../utils/inventorWeapon';
@@ -21,7 +20,9 @@ import { getPassiveMapStep } from '../../utils/strikeMap';
 import { WeaponOptionsModal } from './WeaponOptionsModal';
 import { getEquippedWeaponDisplayName } from '../../utils/weaponName';
 import { getTactics } from '../../data/tactics';
-import { getMaxPreparedTactics } from '../../utils/commanderTactics';
+import { getFolioTacticIds, getMaxPreparedTactics, getPreparedTacticIds, hasDedicationTactics, hasTactics, tacticTierKey } from '../../utils/commanderTactics';
+import { togglePreparedTacticOnCharacter } from '../../utils/sheetCharacterActions';
+import { BANNER_STOP_KEY, bannerStop } from '../../utils/tacticBannerAura';
 import { ActionIcon } from '../../utils/actionIcons';
 import { WeaponRollData } from '../../types/dice';
 import { applyWeaponOwnDamageType } from '../../utils/weaponOwnRules';
@@ -57,6 +58,7 @@ import { STERLING_DYNAMO_STRIKE_ID, getActiveDynamoConfig, getAvailableDynamoCon
 import { applyMonkStrikeAlterations, hasPerfectedForm, getAttackMinD20, PERFECTED_FORM_TOGGLE } from '../../utils/monkStrikeAlterations';
 import { applyAgileShieldGripTrait } from '../../utils/agileShieldGripTrait';
 import { FIST_WEAPON_ID, HANDWRAPS_ID, getHandwrapsItem } from '../../utils/fistStrike';
+import { HolyHealingControl } from './HolyHealingControl';
 
 import { moveInventoryItem } from '../../utils/equipmentOrder';
 import { itemKey, matchesItemKey } from '../../utils/equipmentInstance';
@@ -421,52 +423,21 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     const handwrapsItem = getHandwrapsItem(character);
 
     // ===== COMMANDER TACTICS SELECTION =====
-    const isCommander = hasClassFeatureOf(character, 'Commander'); // first or (Dual Class) second class
+    const showTactics = hasTactics(character); // Commander (first or second class) or Commander Dedication
+    const maxPreparedTactics = showTactics ? getMaxPreparedTactics(character) : 0;
+    const preparedTacticIds = showTactics ? getPreparedTacticIds(character) : [];
 
-    // Calculate max prepared tactics based on level
-    const maxPreparedTactics = useMemo(() => {
-        if (!isCommander) return 0;
-        return getMaxPreparedTactics(character);
-    }, [isCommander, character]);
-
-    // Get all known tactics for Commander
+    // Tactics of the folio the character can use now
     const knownTactics = useMemo(() => {
-        if (!isCommander) return [];
-        const knownIds = character.tactics?.known || [];
-        const allTactics = getTactics();
-        return allTactics.filter(t => knownIds.includes(t.id));
-    }, [isCommander, character.tactics?.known]);
-
-    // Get currently prepared tactics
-    const _preparedTactics = useMemo(() => {
-        if (!isCommander) return [];
-        const preparedIds = character.tactics?.prepared || [];
-        return knownTactics.filter(t => preparedIds.includes(t.id));
-    }, [isCommander, knownTactics, character.tactics?.prepared]);
+        const knownIds = getFolioTacticIds(character);
+        if (knownIds.length === 0) return [];
+        return getTactics().filter(t => knownIds.includes(t.id));
+    }, [character]);
 
     // Toggle tactic preparation
     const handleToggleTactic = (tacticId: string) => {
-        const currentPrepared = character.tactics?.prepared || [];
-        const isPrepared = currentPrepared.includes(tacticId);
-
-        let newPrepared: string[];
-        if (isPrepared) {
-            // Remove from prepared
-            newPrepared = currentPrepared.filter(id => id !== tacticId);
-        } else {
-            // Add to prepared if we have room
-            if (currentPrepared.length >= maxPreparedTactics) return;
-            newPrepared = [...currentPrepared, tacticId];
-        }
-
-        onCharacterUpdate({
-            ...character,
-            tactics: {
-                ...character.tactics,
-                known: character.tactics?.known || [],
-                prepared: newPrepared,
-            },
-        });
+        const next = togglePreparedTacticOnCharacter(character, tacticId);
+        if (next) onCharacterUpdate(next);
     };
 
     return (
@@ -519,12 +490,12 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
 
 
             {/* ===== COMMANDER DAILY TACTICS ===== */}
-            {isCommander && (
+            {showTactics && (
                 <div className="commander-tactics-section">
                     <div className="section-header">
                         <h4>{t('commander.dailyTactics') || 'Daily Tactics'}</h4>
                         <span className="tactics-count">
-                            {(character.tactics?.prepared || []).length} / {maxPreparedTactics}
+                            {preparedTacticIds.length} / {maxPreparedTactics}
                         </span>
                     </div>
 
@@ -535,7 +506,8 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                     ) : (
                         <div className="tactics-slots">
                             {knownTactics.map(tactic => {
-                                const isPrepared = (character.tactics?.prepared || []).includes(tactic.id);
+                                const isPrepared = preparedTacticIds.includes(tactic.id);
+                                const stop = bannerStop(character, tactic);
                                 return (
                                     <div
                                         key={tactic.id}
@@ -550,8 +522,9 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                             </span>
                                         </div>
                                         <div className="tactic-slot-tier">
-                                            {t(`commander.${tactic.tacticTier}`) || tactic.tacticTier}
+                                            {t(tacticTierKey(hasDedicationTactics(character), tactic.tacticTier)) || tactic.tacticTier}
                                         </div>
+                                        {stop && <p className="tactic-banner-off">{t(BANNER_STOP_KEY[stop])}</p>}
                                         <div className="tactic-slot-status">
                                             <Icon name={isPrepared ? 'check' : 'empty'} label={isPrepared ? t('commander.prepared') : undefined} />
                                         </div>
@@ -849,6 +822,11 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                                         </>
                                                     );
                                                 })()}
+
+                                                {/* Holy rune: the Hit Points of Holy Healing, once per day (the resolved runes: Blessed Armament too) */}
+                                                {!inactive && weaponRunes?.propertyRunes?.includes('holy') && (
+                                                    <HolyHealingControl character={character} strikeKey={weaponKey} onCharacterUpdate={onCharacterUpdate} />
+                                                )}
 
                                                 {/* Elemental Rune Toggles */}
                                                 {elementalRunes.length > 0 && (

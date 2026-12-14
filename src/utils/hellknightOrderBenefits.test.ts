@@ -10,6 +10,7 @@ import { getFeatById, getSpells } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { getCharacterActions } from './characterActions';
 import { applyDedicationToFiveTempHp } from './hellknightOrderBenefits';
+import { applyTurnStartEffects } from './turnEffects';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatPlanChoices } from './featPlanChoices';
 import { checkPrerequisites } from './prereqValidator';
@@ -131,8 +132,8 @@ describe('Order Cross-Training', () => {
         const c = knight([dedication('chain'), cross('gate', 12), entry('order-cross-training', 14)], 14);
         const boxes = getFeatPlanChoices(c, itLabels).filter(s => s.label.includes('Addestramento Incrociato'));
         expect(boxes).toHaveLength(2);
-        expect(boxes[1].options.map(o => o.value)).toEqual(['godclaw', 'nail', 'pyre', 'rack', 'scourge']);
-        expect(boxes[1].options[0].label).toBe('Ordine dell\'Artiglio Divino');
+        expect(boxes[1].options.map(o => o.value).sort()).toEqual(['godclaw', 'nail', 'pyre', 'rack', 'scourge']);
+        expect(boxes[1].options.map(o => o.label)).toEqual(['Ordine del Cavalletto', 'Ordine del Chiodo', 'Ordine del Flagello', "Ordine dell'Artiglio Divino", 'Ordine della Pira']);
         expect(boxes[1].optional).toBeFalsy();
     });
 
@@ -221,7 +222,8 @@ describe('Dedizione ai Cinque: l\'incantesimo di dominio', () => {
 
     it('il menù offre solo Dovere, Potenza, Perfezione e Protezione', () => {
         const box = getFeatPlanChoices(godclaw(), itLabels).find(s => s.label.includes('Dedizione ai Cinque'))!;
-        expect(box.options.map(o => o.value)).toEqual(['duty', 'might', 'perfection', 'protection']);
+        expect(box.options.map(o => o.value).sort()).toEqual(['duty', 'might', 'perfection', 'protection']);
+        expect(box.options.map(o => o.label)).toEqual(['Dovere', 'Perfezione', 'Potenza', 'Protezione']);
     });
 
     it('dà l\'incantesimo di focalizzazione del dominio e un Punto Focalizzazione', () => {
@@ -234,6 +236,8 @@ describe('Dedizione ai Cinque: l\'incantesimo di dominio', () => {
         const c = godclaw('might');
         const after = applyDedicationToFiveTempHp(c, DOMAINS.might.initialSpellId);
         expect(after.hitPoints.temporary).toBe(12);
+        // «for 1 round»: they go at the start of the next turn
+        expect(applyTurnStartEffects(after).hitPoints.temporary).toBe(0);
         const higher = { ...c, hitPoints: { ...c.hitPoints, temporary: 20 } };
         expect(applyDedicationToFiveTempHp(higher, DOMAINS.might.initialSpellId)).toBe(higher);
         expect(applyDedicationToFiveTempHp(c, spellId('Heal'))).toBe(c);
@@ -325,6 +329,7 @@ describe('Dedizione ai Cinque concede il talento Iniziato al Dominio', () => {
     it('il menù non offre un dominio già preso con un altro Iniziato al Dominio', () => {
         const cleric = knight([...feats(), entry('domain-initiate', 1, { source: 'bonus', grantedBy: 'doctrine:cloistered', choices: ['duty'], choiceMap: { domain: 'duty' } })], 12, 'Cleric');
         const box = getFeatPlanChoices(cleric, itLabels).find(s => s.label.includes('Dedizione ai Cinque'))!;
-        expect(box.options.map(o => o.value)).toEqual(['might', 'perfection', 'protection']);
+        expect(box.options.map(o => o.value).sort()).toEqual(['might', 'perfection', 'protection']);
+        expect(box.options.map(o => o.label)).toEqual(['Perfezione', 'Potenza', 'Protezione']);
     });
 });

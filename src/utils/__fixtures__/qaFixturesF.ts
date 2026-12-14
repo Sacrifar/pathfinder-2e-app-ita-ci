@@ -867,6 +867,37 @@ export const QA_SPECS_F: QaSpec[] = [
         feats: [{ feat: "Sprite's Spark", slot: 'ancestry', level: 1 }], effective: ["Sprite's Spark"],
         check: c => { expect(c.heritageId).toBeTruthy(); expect(strikeNames(c).some(n => /spark/i.test(n)), `Colpo Sprite's Spark tra ${strikeNames(c).join(', ')}`).toBe(true); },
     },
+    // QA n264: la fixture `H-necromante-L5` era di livello 16 e senza talenti, a dispetto del nome. Necromante di 5° completo (metodo letale Burattinaio
+    // e fascinazione Ossa, entrambi in `classSpecializationId` come li salva la UI), usata da lingua.mjs, layout-schermate.mjs e dalle ricette del QA
+    {
+        file: 'H-necromante-L5', no: 961, name: 'Necro QA', cls: 'Necromancer', level: 5, heritage: 'Wintertouched Human', classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
+        note: 'Necromante di 5° completo: titolo ed etichette del modale di classe, Incantesimo Vampirico (PF temporanei), schiavi e incantesimi sepolcrali',
+        feats: [
+            { feat: 'Cooperative Nature', slot: 'ancestry', level: 1 }, { feat: 'Sense Allies', slot: 'ancestry', level: 5 },
+            { feat: 'Widespread Fascination', level: 1 }, { feat: 'Bone Speaker', level: 2 }, { feat: 'Vampiric Spell', level: 4 },
+            { feat: 'Toughness', slot: 'general', level: 3 },
+            { feat: 'Intimidating Glare', slot: 'skill', level: 2 }, { feat: 'Quick Identification', slot: 'skill', level: 4 },
+        ],
+        items: [{ name: 'Staff', kind: 'weapon', hands: 1 }, { name: 'Leather Armor', kind: 'armor', equip: true }],
+        spells: {
+            known: ['Daze', 'Shield', 'Telekinetic Hand', 'Guidance', 'Detect Magic'],
+            prepared: { 1: ['Fear', 'Grim Tendrils'], 2: ['Dispel Magic', 'Resist Energy'], 3: ['Haste'] },
+        },
+        skillIncreases: { 3: 'Occultism', 5: 'Arcana' },
+        patch: () => ({
+            classSpecializationId: ['vt0idZAV9EDD1UN1', '4Y2Bt7bvuOeptAqS'],
+            // 2 + Int (+4 al 1°): sei abilità oltre a Occultismo
+            manualSkillTraining: ['Arcana', 'Society', 'Medicine', 'Intimidation', 'Stealth', 'Nature'],
+        }),
+        effective: ['Cooperative Nature', 'Sense Allies', 'Widespread Fascination', 'Bone Speaker', 'Vampiric Spell', 'Toughness', 'Intimidating Glare', 'Quick Identification'],
+        check: c => {
+            expect(c.level).toBe(5);
+            expect(Object.entries(c.spellcasting?.spellSlots ?? {}).map(([rank, slot]) => [rank, (slot as { max: number }).max])).toEqual([['1', 2], ['2', 2], ['3', 1]]);
+            expect(c.spellcasting?.focusPool?.max, 'Bomba Necrotica + Lancia d\'Osso').toBe(2);
+            // Int +4 al 5°, competenza 5 + 2: CD di classe 10 + 4 + 7
+            expect(Math.floor((c.abilityScores.int - 10) / 2)).toBe(4);
+        },
+    },
     // 08-09: Widespread Fascination e' un talento di classe del Necromante: nello slot d'archetipo vale solo con Archetipo Gratuito acceso
     {
         file: 'Q08b-necromante-widespread-fascination-L4', no: 148, name: 'Necromante Fascinazione QA L4', cls: 'Necromancer', level: 4, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'], freeArchetype: true,

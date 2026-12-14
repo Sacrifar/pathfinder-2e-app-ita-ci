@@ -46,7 +46,7 @@ import {
     takeUntamedForm,
 } from '../../utils/druidWildShapeBattleForm';
 import { getBattleFormNameIt } from '../../data/battleForms';
-import { getBattleFormChoiceOptionLabel, getBattleFormChoiceTitleKey } from '../../utils/battleFormTab';
+import { getBattleFormChoiceOptions, getBattleFormChoiceTitleKey } from '../../utils/battleFormTab';
 import {
     getDruidCompanion,
     hasDruidCompanion,
@@ -480,7 +480,7 @@ export const DruidModal: React.FC<DruidModalProps> = ({
                                                         {t(getBattleFormChoiceTitleKey(choice.flag))}:{' '}
                                                         <select value={picks[choice.flag]}
                                                             onChange={e => setChoicePick({ ...choicePick, [variant.id]: { ...picks, [choice.flag]: e.target.value } })}>
-                                                            {choice.options.map(o => <option key={o.key} value={o.key}>{getBattleFormChoiceOptionLabel(o.key, o.label, language, t)}</option>)}
+                                                            {getBattleFormChoiceOptions(choice.options, language, t).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                                                         </select>
                                                     </label>
                                                 ))}

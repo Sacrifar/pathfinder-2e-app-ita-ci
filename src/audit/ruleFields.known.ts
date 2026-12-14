@@ -38,7 +38,6 @@ export const READ_PROOFS: Readonly<Record<string, readonly ReadProof[]>> = {
     'GrantItem.sheetCarry': SHEET_CARRY,
     'Immunity.sheetCarry': SHEET_CARRY,
     'Resistance.sheetCarry': SHEET_CARRY,
-    'RollTwice.predicate': proof('utils/situationalEffects.ts', 'const outcome = evaluateSheetPredicate(ar.rule.predicate, facts);', 'il pannello valuta il predicato di tutte le `EFFECT_KEYS`, RollTwice compresa'),
 };
 
 /**
@@ -116,7 +115,8 @@ export const UNREAD_FIELDS: Readonly<Record<string, string>> = {
     'FlatModifier.tags': 'eccezione: etichette con cui altre regole di Foundry scelgono questo modificatore: `bonus:tag:` è letto da `adjustModifierRules.ts` (Marchiato dalla Maledizione); Baluardo Possente ha lo stesso tipo di bonus e vale il più alto (non provato)',
     // Controllato per gruppi di destinazione (azioni, talenti, oggetti, condizioni, privilegi), non fonte per fonte; non verificati i privilegi uno per uno, il cumulo di due fonti di condizioni, Read the Land → Commune
     'GrantItem.allowDuplicate': bassa(`\`false\` = non concedere se il personaggio ha già l’elemento; ${partly('GrantItem.allowDuplicate')}: lì un talento ripetibile già posseduto arriva di nuovo salvo \`false\`. Le altre destinazioni evitano già i doppioni (N19), controllato per gruppi di destinazione e non fonte per fonte; non verificati i privilegi di classe uno per uno, il cumulo di due fonti di condizioni e Read the Land → Commune`),
-    'GrantItem.onDeleteActions': `eccezione: ${partly('GrantItem.onDeleteActions')}; per talenti, effetti e privilegi il caso non esiste, l’app ricalcola da zero`,
+    // Il caso in più dello Zerk (stadio 2) è letto: `grantee: 'detach'` da `isLastingConditionGrant` (utils/reminderConditions.ts), la condizione viene scritta e resta (zerkEffects.test.ts)
+    'GrantItem.onDeleteActions': `eccezione: ${partly('GrantItem.onDeleteActions')}; negli effetti si legge solo \`grantee: 'detach'\` (Zerk, stadio 2: la condizione resta, reminderConditions.ts); per talenti e privilegi il caso non esiste, l’app ricalcola da zero`,
     'GrantItem.priority': 'eccezione: ordine di applicazione (99): una sola regola (Gildedsoul), l’app usa il suo ordine',
     // La scheda differisce in un caso: Shadowpiercer portato ma non segnato in uso (artefatto mitico, la description dice «carrying or wielding») non dà le condizioni
     'GrantItem.requiresEquipped': bassa('Shadowpiercer in uso dà già prosciugato e indebolito; residuo: chi lo porta senza segnarlo in uso (la description dice «carrying or wielding») non li vede'),
@@ -215,17 +215,22 @@ export const KNOWN_CASES: Readonly<Record<string, number>> = {
     // campi di sola presentazione: regole di ogni tipo in cui il campo non è letto
     // hideIfDisabled e Aura.radius: +1 ciascuno con Curse Maelstrom State nella libreria (raggio nella nota della carta)
     // inMemoryOnly: +1 con One with the Spirits (la concessione di Occultato)
-    adjustName: 483, hideIfDisabled: 128,img: 191, inMemoryOnly: 58,mergeable: 293, placement: 214, prompt: 1, reevaluateOnUpdate: 58, relabel: 20, track: 5,
+    // relabel: -3 e -3, le AdjustModifier di Scales of the Dragon e di Scaly Hide tolte in errata
+    // hideIfDisabled, placement e AdjustDegreeOfSuccess.type: +2 ciascuno coi gradi alti dei mutageni in libreria (Sereno e Colosso, Superiore e Maggiore)
+    // fix-mutageni-libreria: phase +4 (Braccio Flessibile), onDeleteActions +4 (Peso Morto), EphemeralEffect +3 (Preda),
+    // inMemoryOnly +2 (Idra, Pallestesico), adjustName +1 (la scelta della Preda)
+    // adjustName -5 (e ChoiceSet.priority -1): le cinque scelte del grado di Dandy (due), Linguista, Mantide Rossa e Animal Actor tolte in errata
+    adjustName: 479, hideIfDisabled: 131, img: 199, inMemoryOnly: 60, mergeable: 293, placement: 216, prompt: 1, reevaluateOnUpdate: 58, relabel: 15, track: 5,
     // campi non letti
-    'ActiveEffectLike.phase': 42, 'AdjustDegreeOfSuccess.outcome': 1, 'AdjustModifier.requiresEquipped': 20, 'AdjustModifier.requiresInvested': 2,
-    'GrantItem.onDeleteActions': 15, 'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 73,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
+    'ActiveEffectLike.phase': 46, 'AdjustDegreeOfSuccess.outcome': 1, 'AdjustModifier.requiresEquipped': 20, 'AdjustModifier.requiresInvested': 2,
+    'GrantItem.onDeleteActions': 20,'ItemAlteration.priority': 155, 'RollOption.domain': 195,'AdjustDegreeOfSuccess.type': 79,'Immunity.definition': 1, 'AdjustModifier.damageType': 7,'AdjustStrike.itemType': 1, 'AdjustStrike.priority': 2, 'AdjustStrike.selectors': 1,'Aura.radius': 134, 'Aura.traits': 43,
     'DamageDice.toggleable': 3, 'ItemAlteration.definition': 1, 'ItemAlteration.label': 72, 'ItemAlteration.selector': 1,
     'Resistance.override': 1, 'Resistance.priority': 2,'ChoiceSet.actorFlag': 19,
-    'ChoiceSet.allowNoSelection': 2, 'ChoiceSet.allowedDrops': 15, 'ChoiceSet.priority': 11,'ChoiceSet.requiresEquipped': 2, 'CraftingAbility.batchSizes': 1,
+    'ChoiceSet.allowNoSelection': 2, 'ChoiceSet.allowedDrops': 15, 'ChoiceSet.priority': 10,'ChoiceSet.requiresEquipped': 2, 'CraftingAbility.batchSizes': 1,
     'CraftingAbility.craftableItems': 23, 'CraftingAbility.isPrepared': 3, 'CraftingAbility.label': 10, 'CraftingAbility.maxItemLevel': 3,
     'CraftingAbility.predicate': 1, 'CraftingAbility.priority': 7, 'CreatureSize.resizeEquipment': 10, 'DamageAlteration.priority': 2,
-    'DamageAlteration.requiresEquipped': 5, 'DamageDice.tags': 5, 'EphemeralEffect.affects': 13,'EphemeralEffect.alterations': 5,
-    'EphemeralEffect.predicate': 27, 'EphemeralEffect.selectors': 31, 'EphemeralEffect.uuid': 31,'FastHealing.details': 1, 'FlatModifier.ability': 7,
+    'DamageAlteration.requiresEquipped': 5, 'DamageDice.tags': 5, 'EphemeralEffect.affects': 16,'EphemeralEffect.alterations': 5,
+    'EphemeralEffect.predicate': 30, 'EphemeralEffect.selectors': 34, 'EphemeralEffect.uuid': 34,'FastHealing.details': 1, 'FlatModifier.ability': 7,
     'FlatModifier.ac': 1, 'FlatModifier.fromEquipment': 3, 'FlatModifier.requireInvestment': 3, 'FlatModifier.requiresEquipped': 8, 'FlatModifier.tags': 12,
     'GrantItem.allowDuplicate': 201, 'GrantItem.priority': 1, 'GrantItem.requiresEquipped': 2, 'ItemAlteration.phase': 1,
     'ItemAlteration.requiresEquipped': 2, 'MartialProficiency.label': 104, 'MartialProficiency.priority': 5,

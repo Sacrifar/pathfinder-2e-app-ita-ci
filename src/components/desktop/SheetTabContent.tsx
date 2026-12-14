@@ -3,7 +3,7 @@ import type { Character } from '../../types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { applyFeatSelection } from '../../utils/featSelection';
-import { hasClassFeatureOf } from '../../utils/classFeatureOf';
+import { hasTactics } from '../../utils/commanderTactics';
 import type { TabId } from './CharacterTabs';
 import { RageToggle } from './RageToggle';
 import { ArchetypeRageNotice } from './RageTempHpLockNotice';
@@ -258,12 +258,13 @@ export const SheetTabContent: React.FC<SheetTabContentProps> = ({
                 </Suspense>
             )}
 
-            {/* Commander Tactics Panel - only show for Commander class */}
-            {hasClassFeatureOf(character, 'Commander') && activeTab === 'actions' && (
+            {/* Commander Tactics Panel - Commander class or Commander Dedication */}
+            {hasTactics(character) && activeTab === 'actions' && (
                 <Suspense fallback={<LoadingFallback />}>
                     <TacticsPanel
                         character={character}
                         onTogglePreparedTactic={onTogglePreparedTactic}
+                        onCharacterUpdate={onCharacterUpdate}
                     />
                 </Suspense>
             )}

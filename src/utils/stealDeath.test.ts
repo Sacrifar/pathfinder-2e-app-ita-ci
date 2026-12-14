@@ -11,6 +11,7 @@ import { endSoulSurgesOnRest } from './soulVesselMount';
 import { endStealDeath, healMountFromStealDeath, healRiderFromStealDeath, riderFastHealing, stealDeathFastHealing, triggerStealDeath } from './stealDeath';
 import { ancestries, classes } from '../data';
 import { getEffectByName } from '../data/effectLibrary';
+import { getConditions } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { createActiveEffect, defaultEffectRank } from './effectInstances';
 
@@ -77,8 +78,12 @@ describe('Steal Death: guarigione rapida di cavaliere e cavalcatura', () => {
         }));
         const healed = healRiderFromStealDeath(dying);
         expect(healed.hitPoints.current).toBe(5);
-        // Ferito entra con il suo _id Foundry
-        expect(healed.conditions.map(c => [getConditionSlug(c.id), c.value])).toEqual([['wounded', 1]]);
+        // Ferito entra con il suo _id Foundry. Prono resta (Player Core p. 412: diventando Privo di Sensi si cade Proni, e la cura non fa rialzare)
+        expect(healed.conditions.map(c => [getConditionSlug(c.id), c.value]).sort()).toEqual([['prone', undefined], ['wounded', 1]]);
+        // le stesse condizioni aggiunte a mano (con il _id) danno lo stesso risultato
+        const id = (name: string) => getConditions().find(x => x.name === name)!.id;
+        const byId = healRiderFromStealDeath({ ...dying, conditions: [{ id: id('Dying'), value: 1 }, { id: id('Unconscious') }] });
+        expect(byId.conditions.map(c => [getConditionSlug(c.id), c.value]).sort()).toEqual([['prone', undefined], ['wounded', 1]]);
     });
 
     it('sul compagno di classe la cura va nel campo di classe, senza copie in pets[]', () => {
