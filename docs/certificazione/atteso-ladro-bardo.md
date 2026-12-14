@@ -10,8 +10,8 @@ File:
 - [comune.json](../../src/certificazione/atteso/comune.json): formule dei valori derivati (con le righe del manuale), regola
   «già addestrato», abilità, caratteristiche, conteggio degli incantesimi occulti comuni per rango.
 - `src/certificazione/atteso/talenti/`: un'attesa per talento, 226 voci (formato sotto).
-- [atteso.test.ts](../../src/certificazione/atteso.test.ts) (28 test) e [talenti.test.ts](../../src/certificazione/talenti.test.ts)
-  (5 test): controllo di trascrizione contro i JSON Foundry.
+- [atteso.test.ts](../../src/certificazione/atteso.test.ts) (33 test) e [talenti.test.ts](../../src/certificazione/talenti.test.ts)
+  (8 test): controllo di trascrizione contro i JSON Foundry, più pochi valori fissati dal manuale e da AoN.
 
 ## Formato del JSON
 
@@ -45,6 +45,9 @@ talento rispetto a **senza**.
 | `divergence` | fonti discordi o voce da leggere con cautela |
 
 I costi in azioni vengono dai JSON. La frequenza (`system.frequency`) è riportata nel testo di `situational` dove c'è.
+
+`cantrips` conta i trucchetti, anche quando vanno nel repertorio; `repertoire` solo gli incantesimi di rango 1 o più. Lo stesso
+incantesimo non compare mai in entrambi.
 
 Perimetro: i talenti di classe con tratto `rogue` o `bard` (legacy compresi), le 11 dediche dell'Eldritch Trickster, i talenti
 dell'Avenger e Wellspring Mage Dedication (`talenti/dedizioni.json`). I talenti con entrambi i tratti stanno una volta sola:
@@ -192,7 +195,7 @@ Debilitations: High Seas .txt 4379 (non comune, nessun prerequisito). Enduring D
 | D9 | **Bloody Debilitation.** JSON: sanguinamento; Player Core e AoN (Feats 4967): sanguinamento persistente, 3d6. | Persistente. |
 | D10 | **Scout's Warning.** Il JSON ha anche Stealth nell'innesco; manuale e AoN solo Percezione o Sopravvivenza. | Manuale e AoN. |
 | D11 | **Multifarious Muse.** Ripetibile una volta per ogni altra musa (con 6 muse, 5), ma `maxTakable` del JSON è 3; il JSON lascia scegliere qualsiasi talento da bardo di 1°, il testo vuole quello della musa scelta. | Il testo. |
-| D12 | **Poison Weapon.** Il manuale conta i veleni sul livello da ladro, il JSON sul livello del personaggio (diverso solo per chi lo ha da dedica). | Manuale. |
+| D12 | **Poison Weapon.** Il .txt del Player Core conta i veleni sul livello da ladro; AoN (Feats 4933, con errata) e JSON sul livello del personaggio (diverso solo per chi lo ha da dedica). | AoN e JSON. |
 | D13 | **Avenger.** Silence the Profane: il .txt di War of Immortals è una stampa vecchia. Avenger Dedication: la regola del JSON dà il +1 solo agli effetti divini, description e manuale anche ai danni spirit. | JSON e AoN; description e manuale. |
 | D14 | **Dediche.** Magus: SoM .txt e regole del JSON danno anche le armi semplici, description e remaster no. Witch: la dedica dà l'abilità della tradizione, non la Patron Skill del patrono. | Description della dedica. |
 
@@ -206,16 +209,20 @@ Stanno anche nella chiave `interpretations` dei due JSON.
   L'alternativa è 9.
 - **`maxSkillRank`:** è il tetto di un aumento di abilità a quel livello, anche dove non ci sono aumenti.
 - **Talenti di classe disponibili:** `classFeatOptions` riporta due numeri, tutti (`all`) e solo remaster. Quale dei due debba
-  offrire l'app è da decidere: al 20° sono 111 o 89 (Ladro) e 96 o 84 (Bardo). Ai 111 e 96 si aggiungono i talenti di
-  archetipo, che qui non sono contati.
+  offrire l'app è da decidere: al 20° sono 111 o 89 (Ladro) e 96 o 84 (Bardo). Entrambi **comprendono uncommon e rare**: i soli
+  comuni al 20° sono 91 (Ladro) e 83 (Bardo), quindi un'app che nasconde i talenti senza accesso mostra meno voci. I talenti di
+  archetipo non sono contati.
+- **CD di classe del Bardo:** addestrata a tutti i livelli (nessun privilegio la alza; Player Core, AoN Classes 32).
 - **Sottoclassi legacy:** Eldritch Trickster è legacy ma è ancora nell'elenco di AoN e dei dati.
 
 ## Cosa il test non copre
 
 Vengono solo dalle fonti, senza confronto automatico: aumenti di caratteristica (regola fissa nel test), CD di classe
-iniziale, grado massimo delle abilità, `rankOverlay` di Ruffian e Avenger, `effects`, effetti delle debilitazioni,
+iniziale, grado massimo delle abilità, `effects`, il testo di `situations` (il test controlla solo che la fonte esista),
+l'abilità divina dell'Avenger (solo che preveda un'altra abilità se già addestrata), effetti delle debilitazioni,
 `slotModifier` di Wellspring Magic, talenti aggiuntivi e di archetipo dell'Avenger (il test controlla solo che esistano), le
-formule e la regola «già addestrato» di `comune.json`.
+formule di `comune.json` diverse dal bonus di competenza e la regola «già addestrato». `rankOverlay` di Ruffian e Avenger,
+abilità fisse dell'Avenger, riserva di focus a tutti i livelli, `expectedPrerequisites` e bonus di competenza hanno un test.
 
 Per i talenti il test controlla copertura, identità, prerequisiti, forma e riferimenti, **non il contenuto** di `delta`,
 `situational` e `choices` (eccetto incantesimi di focus e trucchetti di composizione). Il contenuto viene dalla description del

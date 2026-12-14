@@ -134,6 +134,30 @@ describe('atteso per talento', () => {
         }
     });
 
+    it('trucchetti di repertorio contati una volta sola', () => {
+        for (const entry of entries) {
+            const stats = entry.delta.map((d: any) => d.stat);
+            expect(stats.includes('cantrips') && stats.includes('repertoire'), `${entry.file}: ${entry.slug}`).toBe(false);
+        }
+    });
+
+    it('prerequisiti che la regola richiede e i dati non hanno', () => {
+        // Buchi noti (Player Core e AoN contro i JSON): l'elenco è chiuso, così una voce non sparisce in silenzio.
+        const gaps = Object.fromEntries(entries.filter((e) => e.expectedPrerequisites)
+            .map((e) => [e.slug, e.expectedPrerequisites]));
+        expect(gaps).toEqual({ 'nimble-strike': ['Nimble Roll'] });
+        const names = new Set(feats.map((f) => f.name));
+        for (const [slug, needed] of Object.entries<string[]>(gaps)) {
+            expect(entries.find((e) => e.slug === slug).divergence, slug).toBeTruthy();
+            for (const name of needed) expect(names.has(name), name).toBe(true);
+        }
+    });
+
+    it('bonus di competenza di comune.json: valori noti (Player Core .txt 30766-30772)', () => {
+        const bonus = new Function('rank', 'level', `return (${common.proficiencyBonus.formula});`) as (r: number, l: number) => number;
+        expect([bonus(0, 5), bonus(1, 1), bonus(2, 5), bonus(3, 7), bonus(4, 20)]).toEqual([0, 3, 9, 13, 28]);
+    });
+
     it('elenchi di incantesimi occulti: conteggio per rango', () => {
         const count: Record<string, { all: number; remaster: number }> = {};
         for (const spell of spells) {

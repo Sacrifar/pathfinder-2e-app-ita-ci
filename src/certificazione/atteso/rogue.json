@@ -120,7 +120,10 @@
     { "source": "ruffian", "from": 1, "when": "critical success with a sneak-attack weapon against an off-guard target", "changes": "critical specialization effect" },
     { "source": "scoundrel", "from": 1, "when": "successful Feint", "changes": "target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks); Step as a free action with an agile or finesse melee weapon" },
     { "source": "mastermind", "from": 1, "when": "successful Recall Knowledge to identify a creature", "changes": "it is off-guard to your attacks until the start of your next turn (critical success: 1 minute)" },
-    { "source": "avenger", "from": 1, "when": "attack with the deity's favored weapon against your hunted prey", "changes": "sneak attack applies with that weapon" }
+    { "source": "avenger", "from": 1, "when": "attack with the deity's favored weapon against your hunted prey", "changes": "sneak attack applies with that weapon" },
+    { "source": "ruffian", "from": 1, "when": "sneak attack conditions with any simple weapon up to a d8 damage die, or martial or advanced weapon up to a d6", "changes": "+sneakAttack precision damage (not only the weapons of the base sneak attack)" },
+    { "source": "avenger", "from": 1, "when": "critical success with the deity's favored weapon against an off-guard target", "changes": "critical specialization effect" },
+    { "source": "hunt-prey", "from": 1, "when": "Avenger: one creature designated with Hunt Prey (1 action)", "changes": "+2 circumstance to Perception to Seek it and to Survival to Track it; no penalty for ranged attacks in the second range increment against it" }
   ],
   "classArchetypes": [],
   "excludedClassArchetypes": [
@@ -129,7 +132,8 @@
     { "slug": "wellspring-magic", "reason": "needs a class with a spell repertoire" }
   ],
   "interpretations": [
-    { "path": "levels[].state.maxSkillRank", "value": "cap of a skill increase at that level (2 up to 6, 3 from 7, 4 from 15)", "alternative": "no value at level 1, where there is no skill increase", "reason": "definition of the field, not a sheet value" }
+    { "path": "levels[].state.maxSkillRank", "value": "cap of a skill increase at that level (2 up to 6, 3 from 7, 4 from 15)", "alternative": "no value at level 1, where there is no skill increase", "reason": "definition of the field, not a sheet value" },
+    { "path": "levels[].gains.classFeatOptions", "value": "counts every class feat, uncommon and rare included", "alternative": "common only", "commonOnlyAtLevel20": 91, "reason": "uncommon and rare feats need access: an app that hides them shows fewer options" }
   ],
   "choiceLists": {
     "rackets": ["avenger", "eldritch-trickster", "mastermind", "ruffian", "scoundrel", "thief"],

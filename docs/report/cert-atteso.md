@@ -13,7 +13,7 @@ divergenze.
 
 - `src/certificazione/atteso/rogue.json`, `bard.json`, `comune.json`: tabelle per livello, situazioni, formule, elenchi.
 - `src/certificazione/atteso/talenti/*.json`: con/senza per ogni talento di classe e dedica nel perimetro.
-- `src/certificazione/atteso.test.ts` (28 test) e `talenti.test.ts` (5 test): leggono solo `src/data/pf2e` e i JSON attesi,
+- `src/certificazione/atteso.test.ts` (33 test) e `talenti.test.ts` (8 test): leggono solo `src/data/pf2e` e i JSON attesi,
   non importano nulla dall'app. Vitest carica comunque il setup comune `src/testSetup.ts`, che non ho letto.
 - `docs/certificazione/atteso-ladro-bardo.md`, questo report.
 
@@ -30,10 +30,11 @@ Paizo e una copia di terzi dei talenti. Nessun valore è preso da lì: i tre pun
 ## Comandi eseguiti
 
 - `npm ci`, `npm run generate:pf2e-data`: ok.
-- `npx vitest run src/certificazione` (maxForks=2): 33/33.
+- `npx vitest run src/certificazione` (maxForks=2): 41/41.
 - `npx tsc -b`: pulito. `npx eslint src/certificazione`: pulito.
 - `check:delegato`: `--base origin/lavoro/migliorie-6 --allow "src/certificazione/**,docs/certificazione/**,docs/report/cert-atteso.md"`: VERDE.
-- `npm run test:guardie`: tutto verde (750 s, compresa la corsa dei test isolati).
+- `npm run test:guardie`: tutto verde (750 s, compresa la corsa dei test isolati). Non rilanciato dopo le correzioni della
+  revisione, che toccano solo `src/certificazione` e i documenti.
 
 ## Checklist
 
@@ -66,7 +67,23 @@ Tre valori alterati apposta e poi ripristinati:
 - `talenti.test.ts › atteso per talento › una voce, e una sola…` (tre talenti di danza scritti sia tra i file del Ladro sia
   tra quelli del Bardo; corretti tenendo una copia).
 
-Gli altri test non sono mai stati visti rossi.
+Dopo la revisione: 5 mutazioni rimesse insieme (ognuna tocca il dato di un solo test), 5 test rossi e 36 verdi, poi
+ripristinate. Gli altri test non sono mai stati visti rossi.
+
+## Revisione della PR (coordinatore)
+
+| Rilievo | Vero? | Fatto |
+|---|---|---|
+| M1 Poison Weapon contro AoN | Vero (AoN Feats 4933: «your level») | delta, `divergence` e D12 su AoN e JSON |
+| M2a overlay armatura media del Ruffian | Vero | test `rankOverlay` contro le regole di `ruffian.json` e `avenger.json`; mutazione rossa |
+| M2b `additionalBeforeInt` dell'Avenger | Vero | test sulle abilità contro il testo di `avenger.json`; mutazione rossa |
+| M2c `focusPoints` al 5° | Vero | il test controlla tutti i 20 livelli; mutazione rossa |
+| M2d bonus di competenza in `comune.json` | Vero | test su cinque valori noti; mutazione rossa |
+| M2e `expectedPrerequisites` svuotato | Vero | elenco chiuso dei buchi noti nel test; mutazione rossa |
+| B1 uncommon e rare nei conteggi | Vero | `interpretations` e documento, con i comuni (91, 83) e un test |
+| B2 trucchetti contati due volte | Vero, anche Oracle e Psychic | una sola voce `cantrips` nelle 4 dediche, con test |
+| B3 situazioni mancanti | Vero | tre righe in `situations` (Ruffian, Avenger, Hunt Prey) |
+| B4 CD di classe del Bardo | Vero | `interpretations` e documento |
 
 ## Da ricontrollare nel browser
 

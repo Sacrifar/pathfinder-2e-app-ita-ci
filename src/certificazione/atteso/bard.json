@@ -122,7 +122,9 @@
   "interpretations": [
     { "path": "levels[18..19].state.signatureSpells", "value": 10, "alternative": 9, "reason": "one per accessible rank; rank 10 comes from Magnum Opus" },
     { "path": "levels[].state.maxSkillRank", "value": "cap of a skill increase at that level (2 up to 6, 3 from 7, 4 from 15)", "alternative": "no value at levels 1-2, where there is no skill increase", "reason": "definition of the field, not a sheet value" },
-    { "path": "subclasses[zoophonia].grants.repertoireSpell", "value": "summon-animal in the occult repertoire", "alternative": "flag it as not on the occult list", "reason": "Summon Animal has only arcane and primal traditions" }
+    { "path": "subclasses[zoophonia].grants.repertoireSpell", "value": "summon-animal in the occult repertoire", "alternative": "flag it as not on the occult list", "reason": "Summon Animal has only arcane and primal traditions" },
+    { "path": "levels[].gains.classFeatOptions", "value": "counts every class feat, uncommon and rare included", "alternative": "common only", "commonOnlyAtLevel20": 83, "reason": "uncommon and rare feats need access: an app that hides them shows fewer options" },
+    { "path": "levels[].state.ranks.classDC", "value": "trained (1) at every level", "alternative": "none", "reason": "no bard class feature raises the class DC (Player Core, AoN Classes 32): a flat column is expected, not a mistake" }
   ],
   "choiceLists": {
     "muses": ["enigma", "maestro", "polymath", "trickster", "warrior", "zoophonia"],

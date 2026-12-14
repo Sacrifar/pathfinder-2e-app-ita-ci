@@ -243,6 +243,13 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
         const missing = references(table).filter((ref) => ref.id !== cls._id && !everything.has(`${ref.slug}|${ref.id}`));
         expect(missing).toEqual([]);
     });
+
+    it('talenti di classe comuni al 20°, dichiarati nelle interpretazioni', () => {
+        const note = table.interpretations.find((i: any) => i.path === 'levels[].gains.classFeatOptions');
+        const common = feats.filter((f) => f.system.category === 'class' && traits(f).includes(key)
+            && f.system.level.value <= 20 && f.system.traits.rarity === 'common');
+        expect(note.commonOnlyAtLevel20).toBe(common.length);
+    });
 });
 
 describe('atteso rogue: furtivo, debilitazioni e dediche', () => {
@@ -278,6 +285,60 @@ describe('atteso rogue: furtivo, debilitazioni e dediche', () => {
         const inData = options.map((o) => `${o.value}:${sorted((JSON.stringify(o.predicate ?? []).match(/feat:[a-z-]+/g) ?? []).map((f) => f.slice(5))).join(',')}`);
         const listed = table.choiceLists.debilitations.map((d: any) => `${d.key}:${sorted(d.requires ? d.requires.anyOf ?? [d.requires.slug] : []).join(',')}`);
         expect(sorted(listed)).toEqual(sorted(inData));
+    });
+
+    it('competenze delle sottoclassi (rankOverlay) livello per livello', () => {
+        const items: { level: number; uuid: string }[] = Object.values(readJson(join(dataDir, 'classes', 'rogue.json')).system.items);
+        const levelOf = (slug: string): number => {
+            const doc = classFeatures.find((d) => d.slug === slug)!;
+            return items.find((i) => i.uuid.endsWith(`.${doc.name}`))!.level;
+        };
+        // La tabella scrive solo i livelli in cui il grado cambia.
+        const at = (changes: Record<string, number>, level: number): number =>
+            Math.max(0, ...Object.entries(changes).filter(([from]) => Number(from) <= level).map(([, rank]) => rank));
+
+        for (const sub of table.subclasses) {
+            const doc = classFeatures.find((d) => d._id === sub.id)!;
+            const expected: Record<string, number[]> = {};
+            const raise = (name: string, level: number, rank: number) => {
+                expected[name] ??= levels.map(() => 0);
+                expected[name][level - 1] = Math.max(expected[name][level - 1], rank);
+            };
+            for (const level of levels) {
+                const base = table.levels[level - 1].state.ranks;
+                const flat = doc.system.subfeatures?.proficiencies?.medium?.rank;
+                if (flat) raise('medium', level, flat);
+                for (const rule of doc.system.rules ?? []) {
+                    if (rule.key !== 'ActiveEffectLike') continue;
+                    if (rule.path === 'system.proficiencies.defenses.medium.rank') {
+                        if (rule.value === '@actor.system.proficiencies.defenses.light.rank') raise('medium', level, base.light);
+                        else {
+                            const feature = /^feature:(.+)$/.exec(rule.predicate?.[0] ?? '')![1];
+                            if (level >= levelOf(feature)) raise('medium', level, rule.value);
+                        }
+                    }
+                    if (rule.path === 'flags.system.favoredWeaponRank') raise('deityFavoredWeapon', level, base.simple);
+                }
+            }
+            const got = Object.fromEntries(Object.entries<any>(sub.rankOverlay ?? {})
+                .map(([name, changes]) => [name, levels.map((level) => at(changes, level))]));
+            expect(got, sub.slug).toEqual(expected);
+        }
+    });
+
+    it('abilità dell\'Avenger come nel testo di avenger.json', () => {
+        const sub = table.subclasses.find((s: any) => s.slug === 'avenger')!;
+        const description = text(classFeatures.find((d) => d._id === sub.id)!.system.description.value);
+        const match = /You are trained in (.+?), the divine skill granted by your racket, and a number of additional skills equal to (\d+) plus your Intelligence modifier, instead of your normal/.exec(description)!;
+        expect(sub.trainedSkills.fixed).toEqual(match[1].split(', ').map((s) => s.toLowerCase()));
+        expect(sub.trainedSkills.additionalBeforeInt).toBe(Number(match[2]));
+        expect(sub.trainedSkills.replaceBase).toBe(true);
+        expect(sub.trainedSkills.deityDivineSkill).toContain('another skill');
+    });
+
+    it('le situazioni rimandano a un privilegio o a un\'azione che esiste', () => {
+        const slugs = new Set([...everything.keys()].map((k) => k.split('|')[0]));
+        for (const situation of table.situations) expect(slugs.has(situation.source), situation.source).toBe(true);
     });
 
     it('dediche valide per l\'Eldritch Trickster', () => {
@@ -333,10 +394,11 @@ describe('atteso bard: incantesimi e focus', () => {
         }
     });
 
-    it('riserva di focus al 1° livello: incantesimi di focus noti, massimo 3', () => {
+    it('riserva di focus: incantesimi di focus noti a ogni livello, massimo 3', () => {
         const classFocus = table.base.focus.classSpells
             .filter((s: any) => !traits(spells.find((d) => d._id === s.id)!).includes('cantrip')).length;
-        expect(table.levels[0].state.focusPoints).toBe(classFocus);
+        // Nessun privilegio di classe successivo insegna incantesimi di focus: la colonna base resta ferma.
+        for (const row of table.levels) expect(row.state.focusPoints, `livello ${row.level}`).toBe(classFocus);
         for (const muse of table.subclasses) {
             const extra = muse.grants.filter((g: any) => g.type === 'focusSpell').length;
             expect(muse.focusPointsAtFirstLevel, muse.slug).toBe(Math.min(3, classFocus + extra));
