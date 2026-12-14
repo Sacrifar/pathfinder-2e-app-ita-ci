@@ -12,7 +12,7 @@ Fatto, tutti e tre. Branch `claude/fix-css-1`, base `origin/lavoro/migliorie-6` 
 | `src/styles/gm-cheat-sheet.css` | Triangolino delle carte del Bigino largo fisso `0.8em`; titolo con `max-width` = riga meno triangolino e stacco. Un titolo lungo va a capo accanto al triangolino. |
 | `src/styles/desktop.css` | `.dragonet-breath-buttons > button`: `min-height: 44px`, `padding: 8px 16px`, `border-radius: 4px`. |
 | `src/styles/ritocchiAspetto.css.test.ts` | 4 casi, uno o due per correzione. |
-| `scripts/qa/fixtures/CSS1-*.json` + `recipes/css1-*.json` | Due fixture derivate con `derive-fixture.mjs` per le ricette sotto. |
+| `scripts/qa/fixtures/css1/CSS1-*.json` + `recipes/css1-*.json` | Due fixture derivate con `derive-fixture.mjs` per le ricette sotto. Stanno in una sottocartella: l'istantanea di `strikeDamageCaratterizzazione.test.ts` legge tutti i `.json` in cima a `fixtures/` (la prima CI della PR è andata rossa per questo). |
 
 Note sul secondo punto: il difetto non era solo di «Cambiare Formazione» né solo del telefono. Il triangolino restava solo in 11 carte a 375, 10 a 768 e 9 a 1440; ora in nessuna.
 
@@ -26,6 +26,8 @@ Altri lettori controllati: `.dragonet-breath-buttons` è disegnata solo da `CryH
 - `npx vitest run` di `classiCondiviseModali`, `soglieMedia`, `variabiliCss`, `contrastoCss`, `tabletTouch`, `ritocchiAspetto`, `TacticsPanel.use.dom`, `CryHavocCard`, `GMCheatSheet`: 208/208.
 - `npx vitest run src/utils/qaFixtures.test.ts src/utils/deriveFixture.test.ts`: 3484 passati, 32 saltati.
 - `npx tsc -b`: pulito.
+- Dopo la CI rossa (un test: l'istantanea di `strikeDamageCaratterizzazione`, per le due fixture in cima a `fixtures/`): fixture spostate in `fixtures/css1/`, istantanea non toccata; `CI=true npx vitest run` di `strikeDamageCaratterizzazione`, `qaFixtures`, `deriveFixture`, `ritocchiAspetto`: 3492 passati, 32 saltati.
+- Lezione nuova: `docs/lezioni/test-tipi-lint.md` — una fixture nuova in cima a `fixtures/` rompe l'istantanea dei Colpi.
 - `npm run lint`: 0 errori, 60 avvisi, nessuno nei file del lotto.
 - `test:guardie` e `check:delegato`: **non eseguiti** (il brief li vieta sul PC; li fa la CI).
 
@@ -83,9 +85,9 @@ Leggono le dichiarazioni CSS: il layout non si misura in happy-dom. Le misure ve
 
 ## Da ricontrollare nel browser
 
-1. **Debilitazioni.** Fixture `CSS1-ladro-debilitazioni-L10.json`. Aprire la finestra del Ladro (a 375 «Privilegi e scelte di classe», in inglese «Class features and choices», nella linguetta Creazione; a 1440 il nome della classe sotto il nome del PG) → «Attacco Furtivo» (EN «Sneak Attack») → scorrere a «Colpo Debilitante» (EN «Debilitating Strike»). Atteso a 375 IT: quattro caselle, le prime due alte 44 px, «Non può fiancheggiare né contribuire al fiancheggiamento» e «Niente bonus CA da Alzare lo Scudo o copertura lieve/standard» 60 px, con uno stacco visibile (circa 17 px) fra le due. A 375 EN: a due righe solo la quarta, «No AC bonus from Raise a Shield or lesser/standard cover» (60 px), le altre 44. A 1440 IT ed EN: quattro righe da 44 px, come prima.
+1. **Debilitazioni.** Fixture `css1/CSS1-ladro-debilitazioni-L10.json`. Aprire la finestra del Ladro (a 375 «Privilegi e scelte di classe», in inglese «Class features and choices», nella linguetta Creazione; a 1440 il nome della classe sotto il nome del PG) → «Attacco Furtivo» (EN «Sneak Attack») → scorrere a «Colpo Debilitante» (EN «Debilitating Strike»). Atteso a 375 IT: quattro caselle, le prime due alte 44 px, «Non può fiancheggiare né contribuire al fiancheggiamento» e «Niente bonus CA da Alzare lo Scudo o copertura lieve/standard» 60 px, con uno stacco visibile (circa 17 px) fra le due. A 375 EN: a due righe solo la quarta, «No AC bonus from Raise a Shield or lesser/standard cover» (60 px), le altre 44. A 1440 IT ed EN: quattro righe da 44 px, come prima.
 2. **Bigino.** `/gm/monsters`; a 375 scheda «Cerca», poi «Promemoria»; scorrere a «Cambiare Formazione (Change Formation)». Atteso a 375 e 1440 IT: triangolino sulla riga di «Cambiare Formazione», titolo a capo accanto e allineato; carta chiusa alta 64 px. Nessuna carta con il triangolino da solo (per esempio «Scurovisione Superiore», «Sgambettare Migliorato»). Aprendo la carta il triangolino gira e il testo sta sotto. In EN («Cheat sheet», «Change Formation»): nessuna carta con il triangolino da solo.
-3. **Cry Havoc.** Fixture `CSS1-comandante-cry-havoc-L19.json`. Linguetta «Azioni» (EN «Actions»): carta sotto «Dare il Segnale di Strage!» (EN «Cry Havoc!») e, più in basso, scheda della tattica. Atteso a 1440 e 375: in entrambi i posti il tasto «Tira il danno» (EN «Roll damage») è alto 44 px; sopra, IT «Dare il Segnale di Strage!: 4d6 Contundente + 4d6 Sonoro», EN «Cry Havoc!: 4d6 Bludgeoning + 4d6 Sonic».
+3. **Cry Havoc.** Fixture `css1/CSS1-comandante-cry-havoc-L19.json`. Linguetta «Azioni» (EN «Actions»): carta sotto «Dare il Segnale di Strage!» (EN «Cry Havoc!») e, più in basso, scheda della tattica. Atteso a 1440 e 375: in entrambi i posti il tasto «Tira il danno» (EN «Roll damage») è alto 44 px; sopra, IT «Dare il Segnale di Strage!: 4d6 Contundente + 4d6 Sonoro», EN «Cry Havoc!: 4d6 Bludgeoning + 4d6 Sonic».
 4. **Soffio del Draghetto** (stessa regola). Fixture `Q22g-dragonet-soffio-L5.json`. Linguetta «Azioni», carta «Soffio del Draghetto». Atteso: quattro tasti tutti di almeno 44 px; a 1440 i primi tre sulla stessa riga e il quarto sotto; a 375 uno per riga, l'ultimo più alto (66 px) perché ha il testo su due righe.
 
 ## Non verificato

@@ -1,6 +1,6 @@
 {
   "base": "Q21a-comandante-L5.json",
-  "out": "CSS1-comandante-cry-havoc-L19.json",
+  "out": "css1/CSS1-comandante-cry-havoc-L19.json",
   "set": {
     "id": "qa-css1-comandante",
     "name": "Comandante CSS1 L19",
