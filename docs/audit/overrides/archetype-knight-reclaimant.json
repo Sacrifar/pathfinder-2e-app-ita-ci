@@ -1,0 +1,87 @@
+{
+ "Ashen Veil": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Blade of the Crimson Oath": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Crimson Oath Devotion": {
+  "status": "D",
+  "priority": "L",
+  "note": "competenza di lancio in subfeatures senza voce"
+ },
+ "Cut them Down, Burn them Out": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "For Love, For Lightning": {
+  "status": "D",
+  "priority": "L",
+  "note": "competenza di lancio in subfeatures senza incantesimi concessi"
+ },
+ "Grave Threat": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hilt Hammer": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Invoke the Crimson Oath": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Knight Reclaimant Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Furtivita' e Sopravvivenza esperte (ActiveEffectLike); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "May Death Itself Reconsider": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reaper of Repose": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reclaimant Plea": {
+  "status": "D",
+  "priority": "L",
+  "note": "flag/competenza di lancio senza incantesimi"
+ },
+ "Shall not Falter, Shall not Rout": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Shepherd of Desolation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Survivor of Desolation": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "The Tyrant Falls!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Voice Cold as Death": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
