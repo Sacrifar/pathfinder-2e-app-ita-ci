@@ -2,7 +2,7 @@
 
 ## Esito
 
-Fatto, con le correzioni della revisione della PR 793 (A1, M1, M2, B1, B2, copione dell'addestramento). Con l'elenco dei talenti completo (anche d'archetipo) e la rimozione vera **i tempi sono molto più alti di quelli della prima consegna**: **61-70 s a personaggio** senza scheda montata, più **34-39 s** per montarla a ogni livello in due lingue e due larghezze. Proposta: **12 parti** in CI.
+Fatto, con le correzioni della revisione della PR 793 (A1, M1, M2, B1, B2, O1, copione dell'addestramento). Con l'elenco dei talenti completo (anche d'archetipo) e la rimozione vera **i tempi sono molto più alti di quelli della prima consegna**: **61-70 s a personaggio** senza scheda montata, più **34-39 s** per montarla a ogni livello in due lingue e due larghezze. Proposta: **12 parti** in CI.
 
 Il banco ha già trovato due difetti dell'app (sotto, non corretti qui).
 
@@ -20,6 +20,7 @@ Ramo `claude/cert-l0` (PR 793).
 | `src/certificazione/misura.cert.test.ts` (nuovo) | Proprietà, situazioni, stampa e piano IT/EN. Controlla che ogni posto sia pieno; le proprietà che non tornano si elencano, non fanno fallire |
 | `src/certificazione/misuraScheda.cert.test.ts` (nuovo) | Scheda montata a ogni livello, IT/EN, 1440 e 375; memoria; ripristino di globali e moduli finti, con i test che lo provano |
 | `src/utils/rawFeatsReads.audit.test.ts` (**non mio**) | `certificazione` fra le cartelle saltate: il banco legge `feats` grezzo di proposito (A1) |
+| `src/utils/importCycles.test.ts` (**non mio**) | Guardia: il codice dell'app non importa `src/certificazione`, in nessuna forma; con la prova sul rosso su import finti (O1) |
 
 Nessun file dell'app è toccato.
 
@@ -74,7 +75,7 @@ La memoria non cresce coi montaggi: quasi tutta sono i dati di gioco.
 - vitest divide per **file**: per usare i 4 core di una parte servono più file di test (L6 o L11); con quello le parti possono scendere.
 - La CI si lancia a mano: il banco gira quando il coordinatore la lancia, non a ogni spinta.
 
-## Difetti dell'app trovati dal banco (non corretti in L0)
+## Difetti dell'app trovati dal banco (non corretti in L0: li corregge un lotto a parte)
 
 **1. Togliere un talento porta via anche talenti concessi da altri, che restano sulla scheda.** Visto su Ladro e Bardo, già subito dopo la rimozione; chi li concedeva resta con la scelta fatta e senza il talento. Due casi:
 
@@ -96,7 +97,7 @@ Servono a L8 per le regole di confronto; non sono eccezioni già decise.
 | Salva e ricarica | `feats`: `_id` diventato slug; `resistances`: l'id derivato cambia con lui; `spellcasting`: liste vuote aggiunte | Normalizzazione dell'apertura: confrontare dopo una prima apertura da entrambe le parti |
 | Ordine permutato | `feats` (stesse voci): il numero finale di `planChoiceId`; `manualSkillTraining`: stesse voci | Effetto dell'ordine |
 | Ordine permutato | Valore comparso in un'altra «Scelta N» | Difetto 2 |
-| Prima il 20 (Ladro) | Punti ferita del compagno druidico 150 (livello per livello) contro 166; `spellcasting.archetypeBaseline.proficiency` «trained» contro «expert» | **Non classificata**: possibile difetto dipendente dall'ordine |
+| Prima il 20 (Ladro) | `druidCompanion.hitPoints` 150 (livello per livello) contro 166; `spellcasting.archetypeBaseline.proficiency` «trained» contro «expert» | Fotografie, non un difetto visibile (verifica del coordinatore): **L8 confronta i valori risolti** (`resolveCompanion`, `readSheet`), non le fotografie |
 | Togli e rimetti: Aldori, Rampollo Chelaxiano | Mancano le Conoscenze Aggiuntive concesse da altri; Conoscenza del Duello da leggendaria ad addestrata | Difetto 1, Dedizioni |
 | Togli e rimetti: Addestramento Generale Avanzato | Manca il talento concesso dall'altra copia | Difetto 1, talento ripetibile |
 | Togli e rimetti: Discepolo del Drago | Non tornano le scelte del talento (tipo di drago) e l'abilità che ne deriva | **Non classificata** |
@@ -111,10 +112,11 @@ Tornano senza differenze: su e giù 20→1→20 (anche la pagina 1 a ogni livell
 | Comando | Risultato |
 |---|---|
 | `npx tsc -b` | pulito |
-| `npx eslint src/certificazione vitest.cert.config.ts src/utils/rawFeatsReads.audit.test.ts` | pulito |
+| `npx eslint src/certificazione vitest.cert.config.ts src/utils/rawFeatsReads.audit.test.ts src/utils/importCycles.test.ts` | pulito |
+| `npx vitest run src/utils/importCycles.test.ts --poolOptions.forks.maxForks=2` | 8 test verdi |
 | `npm run test:cert -- misura.cert --poolOptions.forks.maxForks=2` | 8 test verdi |
 | `npm run test:cert -- misuraScheda --poolOptions.forks.maxForks=2` | 4 test verdi |
-| `npm run test:guardie` | verde (95, 14 e 3 file) |
+| `npm run test:guardie` (rilanciato dopo O1) | verde (95, 14 e 3 file) |
 
 ## Cosa NON è verificato
 

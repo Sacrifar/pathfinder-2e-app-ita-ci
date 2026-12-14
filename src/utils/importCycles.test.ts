@@ -148,6 +148,41 @@ export function findCycles(graph: Graph): string[][] {
     return components.sort((a, b) => a[0].localeCompare(b[0]));
 }
 
+/** Il banco di certificazione (strumenti di prova, `docs/certificazione/progetto-banco.md`): l'app non lo importa mai. */
+const CERT_DIR = path.join(SRC_ROOT, 'certificazione');
+const isInCertification = (file: string) => file === CERT_DIR || file.startsWith(CERT_DIR + path.sep);
+
+/** Ogni modulo nominato dal sorgente: import statici e di tipo, re-export, `import()` anche se pigro o di tipo. */
+function allSpecifiers(source: string, fileName: string): string[] {
+    const found: string[] = [];
+    const visit = (node: ts.Node): void => {
+        let specifier: ts.Node | undefined;
+        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) specifier = node.moduleSpecifier;
+        else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) specifier = node.arguments[0];
+        else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) specifier = node.argument.literal;
+        if (specifier && ts.isStringLiteralLike(specifier)) found.push(specifier.text);
+        ts.forEachChild(node, visit);
+    };
+    visit(ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, false));
+    return found;
+}
+
+/** `file -> specificatore` per ogni file fuori dal banco che ne importa qualcosa. */
+export function certificationImports(files: Iterable<{ file: string; source: string }>): string[] {
+    const found: string[] = [];
+    for (const { file, source } of files) {
+        if (isInCertification(file) || !source.includes('certificazione')) continue;
+        for (const specifier of allSpecifiers(source, file)) {
+            const target = specifier.startsWith('.') ? path.resolve(path.dirname(file), specifier)
+                : specifier.startsWith('@/') ? path.join(SRC_ROOT, specifier.slice(2))
+                    : specifier.startsWith('/src/') ? path.join(SRC_ROOT, specifier.slice(5))
+                        : undefined;
+            if (target && isInCertification(target)) found.push(`${toPosix(file)} -> ${specifier}`);
+        }
+    }
+    return found;
+}
+
 const key = (component: string[]) => component.join(' | ');
 
 /** Components not in the baseline (new or grown) and baseline entries that disappeared. */
@@ -201,6 +236,38 @@ describe('findCycles / compareWithBaseline (fake graphs)', () => {
         expect(compareWithBaseline(findCycles(same), baseline)).toEqual({ added: [], removed: [] });
         const fixed: Graph = new Map([['a.ts', ['b.ts']], ['b.ts', []]]);
         expect(compareWithBaseline(findCycles(fixed), baseline)).toEqual({ added: [], removed: baseline });
+    });
+});
+
+describe('il codice dell\'app non importa src/certificazione', { timeout: 120000 }, () => {
+    const fake = (file: string, source: string) => ({ file: path.join(SRC_ROOT, file), source });
+
+    it('è rossa su un import finto, in ogni forma', () => {
+        expect(certificationImports([
+            fake('utils/a.ts', "import { costruisci } from '../certificazione/misura/costruzione';"),
+            fake('b.ts', "export * from './certificazione/setup';"),
+            fake('pages/c.tsx', "const pigro = () => import('@/certificazione/misura/costruzione');"),
+            fake('utils/d.ts', "import type { T } from '/src/certificazione/x'; let u: import('../certificazione/y').U;"),
+        ])).toEqual([
+            'utils/a.ts -> ../certificazione/misura/costruzione',
+            'b.ts -> ./certificazione/setup',
+            'pages/c.tsx -> @/certificazione/misura/costruzione',
+            'utils/d.ts -> /src/certificazione/x',
+            'utils/d.ts -> ../certificazione/y',
+        ]);
+    });
+
+    it('ignora il banco stesso, i commenti e le cartelle dal nome simile', () => {
+        expect(certificationImports([
+            fake('certificazione/misura/altro.ts', "import { a } from './costruzione';"),
+            fake('utils/e.ts', "// vedi ../certificazione/misura\nimport { b } from '../certificazioneAltro/b';"),
+        ])).toEqual([]);
+    });
+
+    it('non ha import nel codice dell\'app', () => {
+        expect(existsSync(CERT_DIR), 'cartella del banco spostata: aggiorna CERT_DIR').toBe(true);
+        const files = listSourceFiles(SRC_ROOT).map(file => ({ file, source: readFileSync(file, 'utf8') }));
+        expect(certificationImports(files)).toEqual([]);
     });
 });
 

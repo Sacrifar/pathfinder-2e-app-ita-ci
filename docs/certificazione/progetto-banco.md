@@ -226,7 +226,7 @@ Un salvataggio costa 23-25 ms (mediana), l'elenco di un posto di classe 200-220 
 
 **Regola per L9:** il banco gira senza isolamento, quindi chi monta la scheda rimette nel suo `afterAll` i globali cambiati (riassegnando il valore, non solo il descrittore) e toglie i moduli finti (`vi.doUnmock` e `vi.resetModules`), con un test che lo provi, come `misuraScheda.cert.test.ts`.
 
-**Confronti, cosa si è visto in L0** (L8 li classifica; le eccezioni si dichiarano in `eccezioni.json`): il confronto va fatto dopo una prima apertura (`_id` diventa slug, si aggiungono liste vuote) e senza la data di creazione. Cambiando l'ordine o togliendo e rimettendo un talento cambiano la posizione scritta in `planChoiceId`, e l'ordine di alcune liste; alcune differenze sono difetti dell'app e altre non sono classificate (elenco in [cert-l0.md](../report/cert-l0.md)).
+**Confronti, cosa si è visto in L0** (L8 li classifica, sui valori risolti di `resolveCompanion` e `readSheet` e non sulle fotografie salvate; le eccezioni si dichiarano in `eccezioni.json`): il confronto va fatto dopo una prima apertura (`_id` diventa slug, si aggiungono liste vuote) e senza la data di creazione. Cambiando l'ordine o togliendo e rimettendo un talento cambiano la posizione scritta in `planChoiceId`, e l'ordine di alcune liste; alcune differenze sono difetti dell'app e altre non sono classificate (elenco in [cert-l0.md](../report/cert-l0.md)).
 
 In locale: solo il test del piano e dell'inventario (solo dati, pochi secondi), da aggiungere a `scripts/test-guardie.mjs`; il banco va elencato in `docs/audit/INVENTARIO-COPERTURA.md`. `check:delegato` non lancia il banco.
 
@@ -242,7 +242,7 @@ Ogni lotto ha al massimo tre voci e i suoi file; due lotti che toccano lo stesso
 
 | Lotto | Voci | File | Dipende da |
 |---|---|---|---|
-| L0 misura | 1) configurazione e `npm run test:cert`; 2) un Ladro e un Bardo al 20° con tutti i talenti, tempi per ricalcolo ed elenco offerto; 3) su di loro un giro completo di proprietà e situazioni, coi tempi | `vitest.cert.config.ts`, `vitest.config.ts`, `package.json`, `src/certificazione/misura.cert.test.ts`, `misuraScheda.cert.test.ts`, `misura/costruzione.ts`, `setup.ts`; `rawFeatsReads.audit.test.ts` (cartella saltata) | |
+| L0 misura | 1) configurazione e `npm run test:cert`; 2) un Ladro e un Bardo al 20° con tutti i talenti, tempi per ricalcolo ed elenco offerto; 3) su di loro un giro completo di proprietà e situazioni, coi tempi | `vitest.cert.config.ts`, `vitest.config.ts`, `package.json`, `src/certificazione/misura.cert.test.ts`, `misuraScheda.cert.test.ts`, `misura/costruzione.ts`, `setup.ts`; `rawFeatsReads.audit.test.ts` (cartella saltata), `importCycles.test.ts` (l'app non importa il banco) | |
 | L1 estrazione pagina | 1) `commitCharacterUpdate`; 2) posto e rimozione talento; 3) retaggio e suo talento | `utils/characterUpdate.ts`, `utils/featActions.ts`, `pages/CharacterSheetPage.tsx` | |
 | L2 estrazione aumenti e abilità | 1) aumenti al 1° e ai successivi; 2) abilità iniziali e aumenti; 3) scelte di `CharacterChoiceModal` | `utils/boostActions.ts`, `utils/skillActions.ts`, `utils/choiceActions.ts`, le cinque finestre, `CharacterSheetPage.tsx` | L1 |
 | L3 estrazione elenchi | 1) talenti offerti per posto; 2) incantesimi offerti e limiti; 3) le due scelte di `RogueModal` | `utils/featOffers.ts`, `utils/spellOffers.ts`, `utils/rogueChoices.ts`, `FeatBrowser.tsx`, `SpellsPanel.tsx`, `RogueModal.tsx` | |
