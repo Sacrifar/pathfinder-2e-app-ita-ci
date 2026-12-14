@@ -34,7 +34,9 @@ export function startDeletion(code: string): Promise<boolean> {
 }
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export function useDeletionStatus(code: string | undefined): DeletionStatus | undefined {
-    return useSyncExternalStore(subscribe, () => (code ? states.get(code) : undefined));
+    const snapshot = () => (code ? states.get(code) : undefined);
+    // the third argument is for `react-dom/server`, which refuses the hook without it
+    return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 /** Only for the tests (`isolate: false`): nothing of one test reaches the next. */
 export function clearDeletionStatuses() { states.clear(); }

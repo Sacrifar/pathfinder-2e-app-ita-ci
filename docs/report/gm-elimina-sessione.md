@@ -231,6 +231,10 @@ Cambiato di nuovo `gmSessionLeave.test.ts`: la rimozione si aspetta un lotto (up
 
 Resta non provato sull'emulatore: gli update dei giocatori su documenti **esistenti** durante l'eliminazione (permessi di proposito).
 
+## CI rossa su `ed51fe9eb`
+
+Un solo test: `authLoadingState.test.tsx` rende il pannello GM con `react-dom/server`, e `useDeletionStatus` chiamava `useSyncExternalStore` senza il terzo argomento. Aggiunto (stesso snapshot); quel test e quelli di pannelli GM, `/join` e mostri passano in locale (8 file, 43 test), `tsc -b` pulito.
+
 ## Lezione nuova
 
 `docs/lezioni/test-tipi-lint.md`: le regole Firestore si provano in locale sull'emulatore; Vitest 2 non ha `toHaveBeenCalledExactlyOnceWith`.
