@@ -82,6 +82,9 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
         setAdding(null);
     };
 
+    // With a function: the name is the player's text, and `$&` in a replacement string means something else
+    const effectTitle = t('minion.effectFor').replace('{name}', () => name);
+
     return (
         <section className="minion-effects">
             <div className="minion-effects-head">
@@ -160,10 +163,10 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
             {adding === 'condition' && createPortal(<ConditionBrowser onClose={() => setAdding(null)} onAdd={addCondition} subtitle={name} />, document.body)}
             {adding === 'effect' && createPortal(
                 <div className="modal-overlay" onClick={() => setAdding(null)}>
-                    <div className="feat-browser-modal buff-browser-modal" role="dialog" aria-modal="true" aria-label={t('minion.effectFor').replace('{name}', name)} onClick={e => e.stopPropagation()}>
+                    <div className="feat-browser-modal buff-browser-modal" role="dialog" aria-modal="true" aria-label={effectTitle} onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>{t('minion.effectFor').replace('{name}', name)}</h2>
-                            <button type="button" className="modal-close" onClick={() => setAdding(null)}>×</button>
+                            <h2>{effectTitle}</h2>
+                            <button type="button" className="modal-close" onClick={() => setAdding(null)} aria-label={t('ui.close')}>×</button>
                         </div>
                         <div className="browser-content">
                             <EffectLibraryPicker character={character} onActivate={effect => {

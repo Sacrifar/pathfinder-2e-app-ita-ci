@@ -51,7 +51,8 @@ Two separate systems:
 
 - Spell heightening ([spellHeightening.ts](../src/utils/spellHeightening.ts)): parse damage like `"1d10+4 untyped"` with `split(/\s+/)` and handle both dice and flat modifiers. Keep `rank` (display), `baseRank` (slot lookup) and `heightenedLevel` (casting) distinct. Clear previous rolls (`setRolls([])`) when opening the dice box for a spell.
 - UI patterns: detail views extend `DetailModal`; selection modals use `modal-overlay` > `selection-modal` with `modal-header` / `modal-content` / `modal-footer`. Panels receive `character` + `onCharacterUpdate` and call `recalculateCharacter()` for stat-affecting changes.
-- Esc: the page handler ([useEscapeToClose](../src/hooks/useEscapeToClose.ts)) closes the topmost `.modal-overlay` and calls `preventDefault()`, so a window with its own `keydown` listener on `document` must check `e.defaultPrevented`.
+- Esc: the page handler ([useEscapeToClose](../src/hooks/useEscapeToClose.ts)) closes the topmost `.modal-overlay` and calls `preventDefault()`, so a window with its own `keydown` listener on `document` (registered when the window opens, bubbling phase: it runs after the page handler) must check `e.defaultPrevented`.
+- Swipe on the mobile sheet: it does not start inside a window (outside the swipe area, in an overlay, or in a `position: fixed` box), so a window drawn from a tab panel needs no flag of its own.
 
 ## Altre trappole
 

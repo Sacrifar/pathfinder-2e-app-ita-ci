@@ -5,15 +5,19 @@
  */
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createEmptyCharacter, type Character } from '../../types/character';
 import { backToCloseCore } from '../../hooks/useBackToClose';
-import { useEscapeToClose } from '../../hooks/useEscapeToClose';
+import { tabbablesIn, useEscapeToClose } from '../../hooks/useEscapeToClose';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { DetailModal } from './DetailModal';
 import { MinionEffects } from './MinionEffects';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// Put back after the file: the worker is shared with others (`isolate: false`)
+const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+let actBefore: boolean | undefined;
+beforeAll(() => { actBefore = scope.IS_REACT_ACT_ENVIRONMENT; scope.IS_REACT_ACT_ENVIRONMENT = true; });
+afterAll(() => { scope.IS_REACT_ACT_ENVIRONMENT = actBefore; });
 
 const nature = { level: 5, mindless: false, speaks: false, immunities: [] };
 const CLASS_WINDOW = '.detail-modal';
@@ -28,7 +32,7 @@ let index: number;
 
 const EscapeHandler = () => { useEscapeToClose(); return null; };
 
-function Sheet({ escape }: { escape: boolean }) {
+function Sheet({ escape, name = 'Lupo' }: { escape: boolean; name?: string }) {
     const [open, setOpen] = useState(false);
     const [character, setCharacter] = useState<Character>(() => ({ ...createEmptyCharacter(), level: 5 }));
     return (
@@ -36,7 +40,7 @@ function Sheet({ escape }: { escape: boolean }) {
             {escape && <EscapeHandler />}
             <button type="button" data-open-class onClick={() => setOpen(true)}>Classe</button>
             <DetailModal isOpen={open} onClose={() => setOpen(false)} title="Compagno animale">
-                <MinionEffects character={character} onCharacterUpdate={setCharacter} minionId="wolf" nature={nature} name="Lupo" />
+                <MinionEffects character={character} onCharacterUpdate={setCharacter} minionId="wolf" nature={nature} name={name} />
             </DetailModal>
         </>
     );
@@ -59,8 +63,8 @@ const escape = async (target: Element) => {
 };
 
 /** The sheet, then the class window, then a window of the minion: in this order, as a player does */
-const openOver = async (kind: Kind, { escapeHandler = true } = {}) => {
-    await act(async () => { root.render(<LanguageProvider><Sheet escape={escapeHandler} /></LanguageProvider>); });
+const openOver = async (kind: Kind, { escapeHandler = true, name = 'Lupo' } = {}) => {
+    await act(async () => { root.render(<LanguageProvider><Sheet escape={escapeHandler} name={name} /></LanguageProvider>); });
     await click(document.querySelector('[data-open-class]')!);
     const before = index;
     await click(byText(WINDOWS[kind][0]));
@@ -87,11 +91,14 @@ beforeEach(() => {
     index = 0;
     override('state', { get: () => entries[index] });
     override('pushState', { value: (state: unknown) => { entries.splice(index + 1); entries.push(state); index += 1; } });
+    // As in a browser, «back» moves later: the state is still the old one until the popstate
     override('back', {
         value: () => {
-            if (index === 0) return;
-            index -= 1;
-            setTimeout(() => window.dispatchEvent(new PopStateEvent('popstate')), 0);
+            setTimeout(() => {
+                if (index === 0) return;
+                index -= 1;
+                window.dispatchEvent(new PopStateEvent('popstate'));
+            }, 0);
         },
     });
     host = document.createElement('div');
@@ -102,10 +109,40 @@ beforeEach(() => {
 afterEach(async () => {
     act(() => root.unmount());
     await new Promise(resolve => setTimeout(resolve, 80));
+    // Read before the reset, which would hide a window that stayed registered
+    const left = backToCloseCore.depth();
     backToCloseCore.reset();
     while (restorers.length) restorers.pop()!();
     host.remove();
     localStorage.clear();
+    expect(left, '«back» entries left after the unmount').toBe(0);
+});
+
+const rowNamed = (label: string) => [...document.querySelectorAll<HTMLElement>('.condition-browser-modal .feat-list-item')].find(row => row.textContent === label)!;
+
+describe('the windows with the keyboard and a screen reader', () => {
+    it.each(['Enter', ' '])('a condition is reached with Tab and chosen with «%s»', async key => {
+        await openOver('condition');
+        const row = rowNamed('Spaventato');
+        expect(tabbablesIn(find('.condition-browser-modal')!.parentElement!)).toContain(row);
+        expect(row.getAttribute('role')).toBe('button');
+        await act(async () => { row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+        expect(row.getAttribute('aria-current')).toBe('true');
+        await click(find('.condition-browser-modal .add-btn')!);
+        expect(document.querySelector('.minion-effects-name')!.textContent).toBe('Spaventato 1');
+    });
+
+    it('the × of the effects window is named «Chiudi»', async () => {
+        await openOver('effect');
+        expect(find('.buff-browser-modal .modal-close')!.getAttribute('aria-label')).toBe('Chiudi');
+    });
+
+    // `$&` in a replacement string means «what was matched»: the name is the player's text
+    it('the effects window keeps a name with «$&» as written', async () => {
+        await openOver('effect', { name: 'Lupo $&' });
+        expect(find('.buff-browser-modal')!.getAttribute('aria-label')).toBe('Effetto su Lupo $&');
+        expect(find('.buff-browser-modal h2')!.textContent).toBe('Effetto su Lupo $&');
+    });
 });
 
 describe('Esc closes the window on top only', () => {
@@ -122,6 +159,21 @@ describe('Esc closes the window on top only', () => {
         expect(find(CLASS_WINDOW)).not.toBeNull();
         await escape(document.body);
         expect(find(CLASS_WINDOW)).toBeNull();
+    });
+
+    // The focus reaches the new window on a timer: an Esc before that comes from the button that opened it, under the window.
+    // («+ Condizione» focuses its search field at once, on a device with a keyboard)
+    it('effect window, Esc before the focus has moved into it: it closes, the class window stays', async () => {
+        await act(async () => { root.render(<LanguageProvider><Sheet escape /></LanguageProvider>); });
+        await click(document.querySelector('[data-open-class]')!);
+        const opener = byText(WINDOWS.effect[0]);
+        // No timers in between: only the render (and the observer that records who opened the window)
+        await act(async () => { opener.focus(); opener.click(); });
+        expect(document.activeElement).toBe(opener);
+        await act(async () => { opener.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); });
+        await settle();
+        expect(find(WINDOWS.effect[1])).toBeNull();
+        expect(find(CLASS_WINDOW)).not.toBeNull();
     });
 
     // Without the page's handler (a field with its own use of Esc): the window's dialog role alone keeps the key from the class window
@@ -147,12 +199,12 @@ describe('the phone «back» closes one window at a time, leaving no entry behin
         expect(index).toBe(0);
     });
 
-    it('a condition added from the window: the history is as before', async () => {
+    it('a condition added from the window: that one is on the minion, the history is as before', async () => {
         const before = await openOver('condition');
-        await click(document.querySelector('.condition-browser-modal .feat-list-item')!);
+        await click(rowNamed('Spaventato'));
         await click(find('.condition-browser-modal .add-btn')!);
         expect(find('.condition-browser-modal')).toBeNull();
-        expect(document.querySelector('.minion-effects-row')).not.toBeNull();
+        expect(document.querySelector('.minion-effects-row .minion-effects-name')!.textContent).toBe('Spaventato 1');
         expect(index).toBe(before);
     });
 

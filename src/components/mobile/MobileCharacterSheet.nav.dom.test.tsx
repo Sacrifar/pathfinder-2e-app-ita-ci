@@ -530,9 +530,51 @@ describe('uno swipe dentro una finestra non cambia tab', () => {
         const before = selected();
         const target = document.querySelector(`[data-swipe="${where}"]`)!;
         await act(async () => { touch(target, 'touchstart', 300); touch(target, 'touchmove', 200); });
+        // While the finger is down too: a sheet that followed it and then sprang back would end on the same tab
+        expect(container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform !== '').toBe(changes);
         await act(async () => { touch(target, 'touchend', 100); });
         expect(selected() !== before).toBe(changes);
         if (!changes) expect(document.querySelector(`[data-swipe="${where}"]`)).toBe(target);
+    });
+
+    // The windows the tab panels draw inside themselves, with a `position: fixed` style and no overlay class: the real ones
+    type Panel = React.FC<{ character: Character; onCharacterUpdate: (c: Character) => void }>;
+    let PetsPanel: Panel;
+    let ResourcesPanel: Panel;
+    let CraftingPanel: Panel;
+    beforeAll(async () => {
+        PetsPanel = (await import('../desktop/PetsPanel')).PetsPanel as Panel;
+        ResourcesPanel = (await import('../desktop/ResourcesPanel')).ResourcesPanel as Panel;
+        CraftingPanel = (await import('../desktop/CraftingPanel')).CraftingPanel as Panel;
+    }, 300_000);
+
+    it.each<[string, () => Panel, string[]]>([
+        ['aggiunta di un compagno', () => PetsPanel, ['+ Add familiar or companion']],
+        ['abilità del famiglio', () => PetsPanel, ['Edit']],
+        ['nuova risorsa', () => ResourcesPanel, ['+ Add']],
+        ['nuova formula', () => CraftingPanel, ['+ Add Formula']],
+        ['nuovo progetto', () => CraftingPanel, ['Crafting Projects', '+ New Project']],
+    ])('%s: uno swipe sul titolo della finestra non muove la scheda e non la chiude', async (name, panel, buttons) => {
+        vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360);
+        const character = { ...hero(`sw-${name}`), pets: [{ id: 'fam', name: 'Nyx', type: 'familiar', data: { selectedAbilities: [] } }] } as unknown as Character;
+        const Panel = panel();
+        await mount(character, [], { gear: <Panel character={character} onCharacterUpdate={vi.fn()} /> });
+        await act(async () => { tabButton('gear').click(); });
+        for (const label of buttons) {
+            const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label || b.getAttribute('aria-label') === label);
+            expect(button, label).toBeDefined();
+            await act(async () => { button!.click(); });
+        }
+        const box = [...container.querySelectorAll<HTMLElement>('.mobile-sheet-viewport [style*="position: fixed"]')].pop()!;
+        const title = box.querySelector('h3')!;
+        const selected = () => container.querySelector('[role="tab"][aria-selected="true"]')!.id;
+        const before = selected();
+        await act(async () => { touch(title, 'touchstart', 300); touch(title, 'touchmove', 200); });
+        expect(container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform).toBe('');
+        await act(async () => { touch(title, 'touchend', 100); });
+        expect(selected()).toBe(before);
+        expect(title.isConnected).toBe(true);
     });
 });
 

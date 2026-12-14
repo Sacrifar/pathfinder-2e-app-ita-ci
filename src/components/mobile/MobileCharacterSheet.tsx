@@ -57,6 +57,17 @@ import '../../styles/mobile-character-sheet.css';
 
 const tabs = ['build', 'defense', 'offense', 'gear', 'skills', 'spells', 'pets', 'form', 'feats', 'actions', 'initiative', 'about'] as const;
 type MobileTab = typeof tabs[number];
+/**
+ * A touch inside a window, not on the sheet: outside the swipe area (a window on the page body, whose touches React still hands to it), in
+ * an overlay, or in anything `position: fixed` within it (several panels set that inline on their windows, with no class).
+ */
+function isInWindow(target: Element, sheet: Element): boolean {
+    if (!sheet.contains(target)) return true;
+    for (let node: Element | null = target; node && node !== sheet; node = node.parentElement) {
+        if (node.matches('.modal-overlay, .hp-modal-overlay') || window.getComputedStyle(node).position === 'fixed') return true;
+    }
+    return false;
+}
 const ranks: Proficiency[] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
 
 type Sections = ComponentProps<typeof LevelSidebar>['sections'];
@@ -211,9 +222,7 @@ export function MobileCharacterSheet({ character, onCharacterUpdate, onLevelChan
         pendingCommit.current?.();
         const touch = event.touches[0];
         const inField = event.target instanceof Element && !!event.target.closest('input, select, textarea');
-        // A window opened from a tab panel is not the sheet: React hands its touches here even when it is drawn on the page body
-        const inWindow = event.target instanceof Element
-            && (!event.currentTarget.contains(event.target) || !!event.target.closest('.modal-overlay, .hp-modal-overlay'));
+        const inWindow = event.target instanceof Element && isInWindow(event.target, event.currentTarget);
         swipeStart.current = touch && !inField && !inWindow ? { x: touch.clientX, y: touch.clientY } : null;
         if (track.current) track.current.style.transition = 'none';
     };

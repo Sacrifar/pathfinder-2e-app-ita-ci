@@ -46,6 +46,7 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
         );
     }, [sortedConditions, searchQuery, condName]);
 
+    const choose = (condition: LoadedCondition) => { setSelectedCondition(condition); setValue(condition.value || 1); };
     const highest = selectedCondition && maxValue ? maxValue(selectedCondition) : 9;
     const handleAdd = () => {
         if (selectedCondition) {
@@ -81,7 +82,14 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
                                 <div
                                     key={condition.id}
                                     className={`feat-list-item ${isBeneficialCondition(getConditionSlug(condition.id)) ? 'condition-beneficial' : ''} ${selectedCondition?.id === condition.id ? 'selected' : ''}`}
-                                    onClick={() => { setSelectedCondition(condition); setValue(condition.value || 1); }}
+                                    onClick={() => choose(condition)}
+                                    // Reached with Tab and chosen with Enter / Space, like the click
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-current={selectedCondition?.id === condition.id || undefined}
+                                    onKeyDown={e => {
+                                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(condition); }
+                                    }}
                                 >
                                     <div className="feat-name">{condName(condition)}</div>
                                 </div>
