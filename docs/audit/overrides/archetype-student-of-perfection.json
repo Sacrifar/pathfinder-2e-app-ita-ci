@@ -1,0 +1,42 @@
+{
+ "Perfect Ki Adept": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Perfect Ki Exemplar": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimo qi non registrato"
+ },
+ "Perfect Ki Expert": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimo qi non registrato"
+ },
+ "Perfect Ki Grandmaster": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimo qi non registrato"
+ },
+ "Perfect Resistance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance mezzo livello letta dal motore; tratto dipendente dalla Casa non verificato"
+ },
+ "Perfect Strike": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Perfect Weaponry": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Monastic Weaponry) non letto"
+ },
+ "Student of Perfection Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Acrobazia/Atletica e Warfare Lore (ActiveEffectLike/ChoiceSet), scelta della Casa; GrantItem (Qi Spells) non verificato"
+ }
+}
