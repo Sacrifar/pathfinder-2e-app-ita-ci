@@ -17,7 +17,7 @@ const current: { db?: Firestore; uid?: string } = {};
 vi.mock('./firebase', () => ({ get db() { return current.db; }, auth: { get currentUser() { return current.uid ? { uid: current.uid } : null; } } }));
 vi.mock('firebase/auth', () => ({ onAuthStateChanged: () => () => {} }));
 
-import { deleteSession } from './gmSession';
+import { deleteSession, removeSessionMember, sendSessionCoinGifts, MAX_COIN_GIFT_RECIPIENTS } from './gmSession';
 
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080').split(':');
 const apps: FirebaseApp[] = [];
@@ -172,12 +172,53 @@ describe('eliminazione della sessione: regole', () => {
         expect(await contents(code)).toEqual({});
     });
 
-    it('le monete a quindici compagni in un solo lotto restano permesse (limite delle letture nelle regole)', async () => {
+    it('solo il GM proprietario può scrivere «in eliminazione»: non un giocatore, non un membro di una sessione senza GM', async () => {
         const code = await seed();
-        const mates = Array.from({ length: 15 }, (_, i) => `mate${i}`);
-        for (const uid of mates) await setDoc(at(admin, code, 'members', uid), { uid });
-        const batch = writeBatch(bruno);
-        for (const uid of mates) batch.set(at(bruno, code, 'members', uid, 'gifts', 'coin_batch001'), { id: 'coin_batch001', copper: 1, fromUid: 'bruno', fromName: 'Bruno', ...stamps() });
-        await expect(batch.commit()).resolves.toBeUndefined();
+        const mark = (db: Firestore, target: string, more: Record<string, unknown> = {}) => updateDoc(at(db, target), { deleting: true, ...more, updatedAt: serverTimestamp() });
+        await denied(mark(anna, code), 'giocatore del tavolo');
+        await denied(mark(carla, code), 'un altro account');
+        const gmless = newCode();
+        await setDoc(at(admin, gmless), { gmUid: '', gmless: true, currentTurn: '', createdAt: serverTimestamp() });
+        await setDoc(at(admin, gmless, 'members', 'anna'), { uid: 'anna' });
+        // controllo a vuoto: il membro può davvero aggiornare il tavolo, ma solo i campi dell'iniziativa
+        await expect(updateDoc(at(anna, gmless), { currentTurn: 'x', updatedAt: serverTimestamp() })).resolves.toBeUndefined();
+        await denied(mark(anna, gmless), 'membro senza GM');
+        await denied(mark(anna, gmless, { currentTurn: 'y' }), 'membro senza GM, insieme a un campo permesso');
+        for (const target of [code, gmless]) expect((await getDoc(at(admin, target))).data()).not.toHaveProperty('deleting');
+    });
+
+    it('togliere un giocatore: membro e traccia del suo uid in un lotto solo, e solo per il GM', async () => {
+        const code = await seed();
+        await expect(as(bruno, 'bruno', () => removeSessionMember(code, 'anna'))).rejects.toMatchObject({ code: 'permission-denied' });
+        expect((await getDoc(at(admin, code, 'members', 'anna'))).exists()).toBe(true);
+        await as(gm, 'gm', () => removeSessionMember(code, 'anna'));
+        expect((await getDoc(at(admin, code, 'members', 'anna'))).exists()).toBe(false);
+        expect((await getDoc(at(admin, code))).data()?.removedUids).toEqual(['tolto', 'anna']);
+        await as(gm, 'gm', () => deleteSession(code));
+        expect(await contents(code)).toEqual({});
+    });
+
+    // Le regole leggono al massimo 20 documenti per richiesta: con il mittente e la sessione, 17 destinatari tra giocatori e 18 dal GM.
+    // Gli stessi numeri valevano con le regole di prima: la sessione era già letta da `gm(code)`, quindi `live` non ne aggiunge.
+    const coinBatch = async (db: Firestore, uid: string, count: number) => {
+        const code = await seed();
+        const mates = Array.from({ length: count }, (_, i) => `mate${i}`);
+        for (const mate of mates) await setDoc(at(admin, code, 'members', mate), { uid: mate });
+        const batch = writeBatch(db);
+        for (const mate of mates) batch.set(at(db, code, 'members', mate, 'gifts', 'coin_batch001'), { id: 'coin_batch001', copper: 1, fromUid: uid, fromName: uid, ...stamps() });
+        return batch.commit();
+    };
+
+    it('monete in un solo lotto: il tetto dell\'app sta sotto il limite delle regole, provato sul bordo', async () => {
+        expect(MAX_COIN_GIFT_RECIPIENTS).toBeLessThanOrEqual(17);
+        const code = await seed();
+        const shares = Array.from({ length: MAX_COIN_GIFT_RECIPIENTS }, (_, i) => ({ uid: `mate${i}`, copper: 1 }));
+        for (const share of shares) await setDoc(at(admin, code, 'members', share.uid), { uid: share.uid });
+        // il codice vero, al tetto
+        await expect(as(bruno, 'bruno', () => sendSessionCoinGifts(code, 'sale-limit-01', 'Bruno', shares))).resolves.toBeUndefined();
+        await expect(coinBatch(bruno, 'bruno', 17)).resolves.toBeUndefined();
+        await denied(coinBatch(bruno, 'bruno', 18), 'diciotto destinatari da un giocatore');
+        await expect(coinBatch(gm, 'gm', 18)).resolves.toBeUndefined();
+        await denied(coinBatch(gm, 'gm', 19), 'diciannove destinatari dal GM');
     });
 });

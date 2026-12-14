@@ -63,17 +63,17 @@ allow delete: if emptying(code);
 - **A tavolo aperto o solo chiuso** il GM continua a non poter togliere mazzo, ordine e doni.
 - **App nuova con regole vecchie:** la marcatura passa, la cancellazione di doni, ordine o mazzo è rifiutata, il tavolo resta «in eliminazione» (ripreso dopo la pubblicazione, finisce).
 - Non cambiati di proposito: update dei membri (battito, per non aggiungere una lettura), update di `rolls`, update dei doni.
-- **Limite delle letture nelle regole** (monete in lotto): il documento della sessione era già letto da `gm(code)`, quindi `live` non ne aggiunge; con il tetto dell'app (`MAX_COIN_GIFT_RECIPIENTS = 15`) sono 17 documenti su 20. Provato sull'emulatore con 15.
+- **Limite delle letture nelle regole** (monete in lotto): il documento della sessione era già letto da `gm(code)`, quindi `live` non ne aggiunge. Misurato sull'emulatore con le regole di prima e con le nuove: stesso massimo, 17 destinatari da un giocatore e 18 dal GM; il tetto dell'app è 15.
 
 ## Comandi eseguiti
 
 | Comando | Risultato |
 |---|---|
-| `vitest run` sull'area sessione (servizi, pannelli GM e sessione, mobile, `/join`, avvisi, i18n) | 97 file, 920 passati |
-| `vitest -c vitest.isolated.config.ts` `gmSessionDeleted` + `gmSessionRemoved` | 29 + 3 passati |
-| emulatore, `-c vitest.emulator.config.ts` (tutti) | 21 passati: 9 eliminazione, 12 mazzo |
-| `npx tsc -b` | pulito |
-| `npx eslint` sui file toccati | pulito |
+| secondo giro: area sessione (servizi, pannelli GM e sessione, mobile, `/join`, avvisi, i18n) | 97 file, 920 passati |
+| terzo giro, dopo il lotto di `removeSessionMember`: servizi `gmSession*`, pannelli GM e sessione, `/join`, mostri, avvisi | 65 file, 670 passati (l'area più larga non è stata rilanciata) |
+| terzo giro: `vitest -c vitest.isolated.config.ts` `gmSessionDeleted` + `gmSessionRemoved` | 32 passati |
+| terzo giro: emulatore, `-c vitest.emulator.config.ts` (tutti) | 23 passati: 11 eliminazione, 12 mazzo |
+| terzo giro: `npx tsc -b`; `npx eslint` sui quattro file di codice toccati | puliti |
 
 **I test sull'emulatore non girano in CI:** valgono i risultati locali qui sopra.
 
@@ -159,6 +159,7 @@ QA con login: GM su 5181, giocatore su 5182. Personaggio del giocatore: fixture 
 
 ## Visto di passaggio
 
+- Il «Tesoro» del GM manda tutte le quote in un lotto: con più di 15 destinatari l'invio fallisce (`too-many-recipients`), già prima di questo lotto.
 - `removeSessionMember` lascia i doni non ritirati del giocatore rimosso (l'eliminazione ora li ritrova).
 - `clearSessionRolls` cancella tutto il registro in un solo lotto, senza spezzarlo.
 - Il modulo «Entra come GM» è duplicato fra `GMSessionManager` e `GMSessionPage`.
@@ -212,6 +213,23 @@ Elenco chiuso: C1-C30 (Codex), B1-B6 e K1-K3 (revisore Claude; K = cosmetiche). 
 ## CI rossa su `82cb65100`
 
 Un solo test: `testoIt.audit.test.ts` «nessun difetto nuovo», `[ordinale-perso: 4?]` sulla conferma. Un codice che finisce per cifra, seguito da «?», si legge come un «°» perso nella codifica (B195). Cambiata la frase nelle due lingue («…la sessione {code} e i suoi dati?»), senza eccezioni. Audit lanciato in locale su richiesta del coordinatore: 10 passati, 3 saltati (scrittura e controlli sul campione completo).
+
+## Terzo giro: revisione del correttivo (N1-N4, copertura)
+
+| Voce | Vero? e prova | Esito |
+|---|---|---|
+| N1 bassa: lotto delle monete senza tetto | **falso, per codice**: `sendSessionCoinGiftsWithIds` (tutte e due le strade passano di lì) lancia `too-many-recipients` oltre `MAX_COIN_GIFT_RECIPIENTS = 15` | nessuna modifica |
+| N1 bassa: `live` toglie un destinatario per lotto | **falso, misurato**: sull'emulatore stesso massimo con le regole di `origin/lavoro/migliorie-6` e con le nuove (17 da un giocatore, 18 dal GM). Sonda rilanciabile: `gm-elimina-coin-limit.cjs` nella cartella di appunti condivisa (argomento: la cartella del repo), dentro `firebase emulators:exec` | A per la copertura: test sul bordo e tetto dell'app col codice vero |
+| N2 bassa: PWA vecchia in cache durante l'eliminazione | vero | **B**: un'app già scaricata non si può correggere dal server. La marcatura scrive anche `closed: true`, che la versione online già capisce (tavolo chiuso, i tiri restano sul dispositivo: `origin/main`, `gmSession.ts`); la finestra dura quanto lo svuotamento, poi compare «Il GM ti ha rimosso» |
+| N3 bassa: `removedUids` in parallelo alla rimozione | vero: due scritture separate, errore solo in console | A: un lotto solo. Se è rifiutato il giocatore resta e l'errore arriva al GM. Test unitario ed emulatore |
+| N4 cosmetica: «nothing new can be written» | vero: gli update di documenti esistenti restano permessi | A: commento delle regole e MAPPA |
+| Copertura: `deleting` scritto da chi non è il GM | vero: non provato | A: emulatore con giocatore, altro account e membro di una sessione senza GM (col controllo a vuoto) |
+
+**Il margine di N1 non dipende dall'emulatore:** nel caso peggiore una quota costa un accesso per destinatario più quello del mittente e quello della sessione; con 15 destinatari sono al massimo 17-18 su 20, anche se la produzione contasse `live` come lettura in più. I numeri 17/18 (giocatore) e 18/19 (GM) sono invece osservazioni sull'emulatore.
+
+Cambiato di nuovo `gmSessionLeave.test.ts`: la rimozione si aspetta un lotto (update e delete) al posto di `deleteDoc` + `updateDoc`.
+
+Resta non provato sull'emulatore: gli update dei giocatori su documenti **esistenti** durante l'eliminazione (permessi di proposito).
 
 ## Lezione nuova
 

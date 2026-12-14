@@ -566,7 +566,7 @@ Le parti del danno (numeri del tiro `getWeaponDamageParts`, dadi di regole e pri
   - Altrimenti propone «Usa questo personaggio» (stesso codice, `joinSession`).
 - **I test di sessione con stato fresco** girano in `test:isolated` ([COMANDI.md](COMANDI.md)).
 - **Elimina sessione** (GM proprietario, [gm-elimina-sessione.md](report/gm-elimina-sessione.md)): `deleteSession` in `gmSession.ts`, ordine e raccolte in [gmSessionDelete.ts](../src/services/gmSessionDelete.ts).
-  - **Due tempi:** prima il tavolo è marcato `deleting` (con `closed`), poi si svuota. Dalla marcatura non si riapre e non ci si scrive; se si interrompe si riprende, non si torna indietro.
+  - **Due tempi:** prima il tavolo è marcato `deleting` (con `closed`), poi si svuota. Dalla marcatura non si riapre e sotto non si crea nulla; se si interrompe si riprende, non si torna indietro.
   - **Una sottoraccolta nuova sotto `gmSessions/{code}` va aggiunta lì**, e in `firestore.rules` vuole `live(code)` in ogni permesso di creazione e la cancellazione per il GM; altrimenti resta orfana. Il client non può cancellarle «in blocco».
   - Cancellazioni in transazione (non entrano nella coda offline); il documento della sessione va per ultimo (le regole `gm(code)` lo leggono), nello stesso lotto dei membri.
   - **Dati locali per codice:** le chiavi nuove vanno in [sessionLocalKeys.ts](../src/utils/sessionLocalKeys.ts), così l'eliminazione le toglie.

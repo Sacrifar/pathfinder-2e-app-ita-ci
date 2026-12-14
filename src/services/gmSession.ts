@@ -926,10 +926,12 @@ export async function leaveSession() {
 /** GM only (firestore.rules: members delete): the player disappears from roster and initiative, and its client notices (see watchOwnMembership).
  *  It can rejoin by hand with the code. */
 export async function removeSessionMember(code: string, memberUid: string): Promise<void> {
-    // «Elimina sessione» cannot list a removed member: its uid stays on the table, so its pending gifts are still found
-    const trace = updateDoc(sessionRef(code), { removedUids: arrayUnion(memberUid), updatedAt: serverTimestamp() })
-        .catch(e => console.warn('Removed player not recorded on the table', e));
-    await Promise.all([trace, deleteDoc(doc(db, 'gmSessions', code, 'members', memberUid))]);
+    // «Elimina sessione» cannot list a removed member: its uid stays on the table, so its pending gifts are still found.
+    // One batch: a player is never gone from the roster without that trace.
+    const removal = writeBatch(db);
+    removal.update(sessionRef(code), { removedUids: arrayUnion(memberUid), updatedAt: serverTimestamp() });
+    removal.delete(doc(db, 'gmSessions', code, 'members', memberUid));
+    await removal.commit();
     // In the table queue: it must not interleave with a condition write of the same session (F6 L17-10 keeps `playerConditions` in this document)
     await serializedTableWrite(code, async () => {
         const snap = await getDoc(sessionRef(code));

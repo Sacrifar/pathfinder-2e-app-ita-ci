@@ -50,7 +50,15 @@ vi.mock('firebase/firestore', () => {
         getDocs: async (ref: { path: string }) => list(ref),
         getDocsFromServer: (ref: { path: string }) => server(() => list(ref))(),
         updateDoc: vi.fn(async (ref: { path: string }, data: Data) => { fb.docs.set(ref.path, { ...fb.docs.get(ref.path), ...data }); }),
-        writeBatch: () => ({ delete: vi.fn(), set: vi.fn(), update: vi.fn(), commit: async () => { fb.writes.push('batch'); await fb.batchHangs; } }),
+        writeBatch: () => {
+            const ops: Array<() => void> = [];
+            return {
+                set: vi.fn(),
+                update: (ref: { path: string }, data: Data) => ops.push(() => fb.docs.set(ref.path, { ...fb.docs.get(ref.path), ...data })),
+                delete: (ref: { path: string }) => ops.push(() => fb.docs.delete(ref.path)),
+                commit: async () => { fb.writes.push('batch'); await fb.batchHangs; ops.forEach(op => op()); },
+            };
+        },
         runTransaction: async (_db: unknown, work: (tx: unknown) => Promise<void>) => {
             const ops: Array<() => void> = [];
             await work({
@@ -282,6 +290,7 @@ describe('deleteSession sul dispositivo del GM', () => {
         openAsGm();
         await mod.removeSessionMember('ABCD1234', 'anna');
         expect(session()?.removedUids).toEqual({ union: ['anna'] });
+        expect(fb.docs.has('gmSessions/ABCD1234/members/anna')).toBe(false);
     });
 });
 

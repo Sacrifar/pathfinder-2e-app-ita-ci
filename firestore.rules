@@ -7,8 +7,9 @@ service cloud.firestore {
     function member(code) { return signed() && (gm(code) || exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(request.auth.uid))); }
     function stamps() { return request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time; }
     // «Elimina sessione» (services/gmSessionDelete.ts): the GM first marks the table `deleting`, then empties it, then deletes its document.
-    // From the mark on the table cannot be updated (so never reopened) and nothing new can be written under it: `live` is in every rule
-    // that may CREATE a document there. `live` also refuses a session that does not exist.
+    // From the mark on the table's document cannot be updated (so never reopened) and nothing can be CREATED under it: `live` is in every
+    // rule that may create a document there. Documents already there may still be updated by their owner (they are deleted anyway).
+    // `live` also refuses a session that does not exist.
     function live(code) { return session(code).get('deleting', false) != true; }
     // The GM may delete what it otherwise could not (players' gifts, the shared order, the card deck) only while deleting.
     function emptying(code) { return gm(code) && !live(code); }
