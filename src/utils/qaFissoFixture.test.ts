@@ -47,8 +47,9 @@ describe('fixture del QA fisso: Guerriero 5', () => {
     it('numeri di G5 a riposo, come in QA-FISSO.md', () => {
         const got = numbers(recalculateCharacter(load()));
         expect(got).toMatchObject({ hp: 78, ac: 22, fortitude: 13, reflex: 11, will: 10, perception: 10, athletics: 11, intimidation: 8, warfare: 8 });
-        expect(String(got.longsword?.attack)).toContain('13');
+        expect(got.longsword?.attack).toBe('+13/+8/+3');
         expect(got.longsword?.damage).toContain('1d8+4');
+        expect(got.fist?.attack).toBe('+13/+9/+5'); // agile
         expect(got.fist?.damage).toContain('1d4+4');
     });
 
