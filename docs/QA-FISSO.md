@@ -33,6 +33,10 @@ G5 sta in `qf/` perché le fixture alla radice entrano nella foto del danno (`st
 
 Stampa: «Menu → Stampa / Salva come PDF» apre la vista `/print` in una scheda nuova col dialogo di stampa (chiudilo); le pagine e i testi si controllano lì, o con `PRINT_MODE=route` di `print-pdf.mjs`.
 
+G5 ha scelte volutamente non fatte (retaggio, talenti di classe, abilità e generali, incrementi): l'avviso «scelte da fare» è atteso, non è un rilievo. **Al 5° non scegliere il gruppo della Maestria nelle armi**: con le Spade la Spada Lunga passa da +13 a +15 e le righe sotto non tornano.
+
+Il test `src/utils/qaFissoFixture.test.ts` controlla i numeri di G5: se fallisce, aggiorna fixture e ricette insieme.
+
 Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, Volontà +10, Percezione +10, Atletica +11, Intimidire +8, Spada Lunga +13/+8/+3 e 1d8+4, Pugno +13/+9/+5 e 1d4+4.
 
 ## Blocco A: creazione, livello, salvataggio, stampa (senza login)
@@ -43,8 +47,8 @@ Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, 
 | QF-02 | 375 EN | da zero | Come QF-01 (Create Character, Human, Warrior, Fighter, Athletics; stessi aumenti), dalla scheda «BUILD» | Stessi numeri di QF-01; nessun testo italiano; nessuno scorrimento orizzontale |
 | QF-03 | 375 IT | PG di QF-01 | Ricarica la pagina; apri CREAZIONE e DIFESA | Scelte e numeri identici a QF-01 |
 | QF-04 | 1440 IT | PG di QF-01 | Talento di classe del 1° livello → «Carica Improvvisa» | Nome nel piano e nella scheda Talenti; il contatore «scelte da fare» scende di 1 |
-| QF-05 | 375 EN | PG di QF-02 | Scegli il talento di classe «Sudden Charge», poi cambialo con un altro di 1° | Resta solo il secondo, nel piano e in FEATS |
-| QF-06 | 1440 IT | PG di QF-04 | «+» fino al 5°; aumenti del 5°: For, Des, Cos, Sag | For 18, Des 14, Cos 18, Sag 12; PF 78; CA 19; Tempra +13, Riflessi +11, Volontà +10; Percezione +10; Atletica +11, Intimidire +8 |
+| QF-05 | 375 EN | PG di QF-02 | Scegli il talento di classe «Sudden Charge», poi cambialo con «Vicious Swing» | Resta solo «Vicious Swing», nel piano e in FEATS |
+| QF-06 | 1440 IT | PG di QF-04 | «+» fino al 5°; aumenti del 5°: For, Des, Cos, Sag. Non scegliere il gruppo della Maestria nelle armi | For 18, Des 14, Cos 18, Sag 12; PF 78; CA 19; Tempra +13, Riflessi +11, Volontà +10; Percezione +10; Atletica +11, Intimidire +8 |
 | QF-07 | 375 EN | PG di QF-05 | «+» dal 1° al 2° | Level 2; HP 34; AC 15; Fort +9, Ref +7, Will +4 |
 | QF-08 | 1440 IT | PG di QF-06 | «−» fino al 1°, poi «+» fino al 5° | Talento e aumenti tornano uguali senza rifarli; stessi numeri di QF-06 |
 | QF-09 | 375 IT | G5 | «−» una volta, poi «+» | Al 4°: PF 60/60, CA 21, Tempra +11, Riflessi +9, Volontà +8. Al 5° tornano i numeri di G5 |
@@ -53,10 +57,10 @@ Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, 
 | QF-12 | 375 EN | G5 | Menu → Import from JSON, scegli il file `qf/QF-guerriero-L5.json` | Si apre una copia nuova (due «QF Guerriero» in elenco): AC 22, HP 78, Longsword, Chain Mail, Steel Shield |
 | QF-13 | 1440 IT | G5 | Cambia lingua IT → EN → IT | In EN «Longsword», «Athletics», «Warfare Lore»; in IT «Spada Lunga», «Atletica», «Conoscenza (Guerra)»; numeri identici |
 | QF-14 | 1440 IT | G5 | Armi → Aggiungi arma → Spada Lunga → «Compra (1 mo)»; apri Equipaggiamento | Una Spada Lunga in più; monete 14 mo; CA e tiri invariati |
-| QF-15 | 1440 IT | G5 | Menu → Stampa / Salva come PDF | 3 pagine, nessuna vuota; «QF Guerriero», CA 22, PF 78, Tempra +13, Cotta di Maglia, Spada Lunga +13 |
+| QF-15 | 1440 IT | G5 | Menu → Stampa / Salva come PDF | 3 pagine (le tre fisse della stampa: la 4ª c'è solo con incantesimi, la 5ª solo con compagni), nessuna vuota; «QF Guerriero», CA 22, PF 78, Tempra +13, Cotta di Maglia, Spada Lunga +13 |
 | QF-16 | 375 EN | G5 | Apri `/sheet/qf-guerriero-l5/print` | Testi inglesi (ARMOR CLASS 22, Fortitude +13); nessuno scorrimento orizzontale; pulsante «Print / Save as PDF» |
-| QF-17 | 1440 EN | CH | Menu → Print / Save as PDF | 4 pagine, nessuna vuota; incantesimi presenti, DC 24, attacco +14 |
-| QF-18 | 1440 IT | MR | Menu → Stampa / Salva come PDF | I riquadri pieni mostrano «+N altri»; nessun testo tagliato in silenzio o fuori pagina |
+| QF-17 | 1440 EN | CH | Menu → Print / Save as PDF | 4 pagine (le tre fisse più quella degli incantesimi), nessuna vuota; DC 24, attacco +14 |
+| QF-18 | 1440 IT | MR | Menu → Stampa / Salva come PDF | In pagina 1 il riquadro dei Colpi, che non li contiene tutti, chiude con la riga «+N altri» (N > 0). In ogni riquadro l'ultima riga è intera, dentro il bordo |
 
 ## Blocco B: tiri, combattimento, GM senza login
 
@@ -94,11 +98,11 @@ Regole del blocco:
 | Riga | Vista | Stato | Passi dalla UI | Atteso |
 |---|---|---|---|---|
 | QF-35 | GM 1440 IT, giocatore 375 EN | G5 sul 5182 | GM: `/gm/monsters` → Crea sessione. Giocatore: `/join` → codice → scegli «QF Guerriero» → Join session → apri la scheda | Il giocatore vede «Connected as»; il GM vede il giocatore con «QF Guerriero» |
-| QF-36 | come QF-35 | continua | GM: se non c'è già, Archivio creature → «goblin warrior» → «Copia nel mio bestiario». Nel tracker: «Creatura» → «Cerca nel Bestiario» (cerca solo fra le tue creature) «goblin» → aggiungi; iniziativa 10 alla creatura e 20 al giocatore | Ordine uguale sui due schermi: QF Guerriero 20, poi il goblin 10 (annota nel report il nome che vede il giocatore); PF 6 e CA 16 sul tracker del GM |
-| QF-37 | come QF-35 | continua | GM: «Turno successivo» finché tocca a QF Guerriero (round 1); ancora due volte; poi «Turno precedente» | Dopo il primo: il goblin, round 1; dopo il secondo: QF Guerriero, round 2; il precedente rimette il goblin al round 1. Il giocatore vede lo stesso turno senza ricaricare |
+| QF-36 | come QF-35 | continua | GM: se non c'è già, Archivio creature → «goblin warrior» → «Copia nel mio bestiario». Nel tracker: «Creatura» → «Cerca nel Bestiario» (cerca solo fra le tue creature) «goblin» → aggiungi; iniziativa 10 alla creatura e 20 al giocatore | Ordine uguale sui due schermi: QF Guerriero 20, poi il goblin 10. Il GM (IT) legge «Guerriero Goblin», il giocatore (EN) «Goblin Warrior»; PF 6 e CA 16 sul tracker del GM |
+| QF-37 | come QF-35 | continua | GM: «Turno successivo» finché tocca a QF Guerriero (round 1); da lì premilo ancora due volte; poi «Turno precedente» | Dopo la prima di queste due pressioni: il goblin, round 1; dopo la seconda: QF Guerriero, round 2; il precedente rimette il goblin al round 1. Il giocatore vede lo stesso turno senza ricaricare |
 | QF-38 | come QF-35 | continua | GM: condizione Spaventato 1 al giocatore, poi toglila | La condizione compare e sparisce nei due tracker. Sulla scheda del giocatore i numeri non cambiano (le condizioni del tracker sui PG sono informative) |
 | QF-39 | come QF-35 | continua | Giocatore: tira l'attacco della Longsword | Nel registro «Tiri della sessione» del GM un tiro di QF Guerriero con Spada Lunga/Longsword, stesso dado e totale visti dal giocatore, +13 |
-| QF-40 | come QF-35 | continua | Ricarica i due schermi; poi GM «Chiudi sessione» | Dopo la ricarica stessi tracker, turno e PF; dopo la chiusura il giocatore non è più in sessione e la scheda resta intatta |
+| QF-40 | come QF-35 | continua | Ricarica i due schermi; poi GM «Chiudi sessione»; il giocatore tira di nuovo l'attacco | Dopo la ricarica stessi tracker, turno e PF. Dopo la chiusura il giocatore, senza ricaricare, legge «The GM closed the session. You can leave; if the GM reopens it you will see it running again.»; il tiro avvisa che resta sul dispositivo; la scheda resta intatta |
 
 ## Riga di HANDOFF per ogni giro
 
@@ -111,5 +115,6 @@ AAAA-MM-GG hh:mm — QA fisso giro N (<sha>): 40 righe, OK n, KO n (bloccanti/al
 - **Preesistente:** KO sulla stessa riga nel giro prima, o difetto già in [BUG-REGISTRO.md](BUG-REGISTRO.md) o in «Coda» di HANDOFF.
 - **Introdotto:** ogni altro KO.
 - **Giro pulito:** nessun KO bloccante, alto o medio.
-- I rilievi fuori lista si scrivono nel report, una riga l'uno, con la gravità; non entrano nel conto delle 40 righe.
-- *Proposta, da confermare:* un giro con righe NP (per esempio il blocco C senza login) è incompleto e non conta; un fuori lista medio o più alto azzera i giri puliti.
+- Un giro con righe NP (per esempio il blocco C senza login) è incompleto e non conta.
+- I rilievi fuori lista si scrivono nel report, una riga l'uno, con la gravità; non entrano nel conto delle 40 righe, ma un fuori lista medio o più alto azzera i giri puliti.
+- Queste due regole sono decisione del coordinatore (2026-12-14).

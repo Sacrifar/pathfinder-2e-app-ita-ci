@@ -4,7 +4,7 @@ Per ora la cartella è vuota: il kit non conteneva PG pronti e non vanno copiati
 Per ricavarne uno: crea il PG dall'interfaccia (o con uno script `createChar`), poi dalla scheda Menu → "Esporta come JSON" e salva il file qui (`<classe>-L<livello>.json`, senza dati personali). Si semina con `seed(page, 'scripts/qa/fixtures/<file>.json')` di `lib.mjs` dopo `ready(page)`; aggiungi una riga per fixture in `docs/QA-PLAYBOOK.md`.
 
 ## Fixture del QA fisso (`qf/`)
-`qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5 con Cotta di Maglia, Scudo d'Acciaio, Spada Lunga e 15 mo, creato dalla UI ed esportato (id cambiato in `qf-guerriero-l5`). Ricette e numeri attesi in [docs/QA-FISSO.md](../../../docs/QA-FISSO.md). Sta in sottocartella perché le fixture alla radice entrano nella foto di `strikeDamageCaratterizzazione.test.ts`.
+`qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5 con Cotta di Maglia, Scudo d'Acciaio, Spada Lunga e 15 mo, creato dalla UI ed esportato (id cambiato in `qf-guerriero-l5`). Ricette e numeri attesi in [docs/QA-FISSO.md](../../../docs/QA-FISSO.md). Sta in sottocartella perché le fixture alla radice entrano nella foto di `strikeDamageCaratterizzazione.test.ts`; i suoi numeri li controlla `src/utils/qaFissoFixture.test.ts`.
 
 ## Fixture E (Weapon Infusion)
 Derivate da `utente-taren-voss-kineticist-L5.json` (Cineticista Aria, cancello singolo, L5, FOR +2) con nome e id cambiati; nessun dato nuovo dell'utente.
