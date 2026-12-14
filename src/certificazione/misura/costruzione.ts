@@ -14,7 +14,12 @@ import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection }
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { updateSpellSlotsForLevel } from '../../utils/spellcastingInitializer';
 import { reconcileDedicationTracking } from '../../utils/archetypeDedication';
-import { applyFeatSelection } from '../../utils/featSelection';
+import { applyFeatSelection, findOpenSlotFeatIndex } from '../../utils/featSelection';
+import { isArchetypeFeat, isFeatAvailableForCharacter } from '../../utils/featAvailability';
+import {
+    isArchetypeDedication, isArchetypeEntryFeat, removeDedicationAndArchetypeFeats, removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
+} from '../../utils/archetypeDedication';
+import { hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from '../../utils/backgroundItemFeats';
 import { checkPrerequisites } from '../../utils/prereqValidator';
 import { characterAtLevel } from '../../utils/characterAtLevel';
 import { getEffectiveFeatLevel } from '../../utils/rogueEldritchTrickster';
@@ -115,15 +120,23 @@ export function piano(character: Character, lingua: Lingua = 'en') {
     return { righe, posti };
 }
 
-/** L'elenco dei talenti offerti per un posto: categoria e tratto come FeatBrowser, poi i prerequisiti di ogni voce al livello del posto */
+/**
+ * L'elenco dei talenti offerti per un posto: copia dei filtri di FeatBrowser (finché L3 non li estrae), poi i prerequisiti di ogni
+ * voce al livello del posto. Il posto di classe offre anche i talenti d'archetipo; nei posti di classe e di abilità quelli
+ * d'archetipo restano solo se disponibili. La stirpe è scritta fissa (`human`), come il personaggio di `base`.
+ */
 export function elencoOfferto(character: Character, posto: Posto, nomeClasse: NomeClasse): Array<{ feat: LoadedFeat; ok: boolean }> {
     const tratto = (f: LoadedFeat, t: string) => f.traits.some(x => x.toLowerCase() === t);
     const candidati = getFeats().filter(f => {
         if (getEffectiveFeatLevel(character, f) > posto.livello) return false;
         if (posto.tipo === 'general') return isGeneralSlotFeat(f);
-        if (posto.tipo === 'skill') return f.category === 'skill';
-        if (posto.tipo === 'class') return f.category === 'class' && tratto(f, nomeClasse.toLowerCase());
-        return f.category === 'ancestry' && tratto(f, 'human');
+        if (posto.tipo === 'ancestry') return f.category === 'ancestry' && tratto(f, 'human');
+        if (f.category !== posto.tipo) return false;
+        const archetipo = isArchetypeFeat(f);
+        if (posto.tipo === 'class' && !archetipo && !tratto(f, nomeClasse.toLowerCase())) return false;
+        if (!archetipo) return true;
+        const disponibile = isFeatAvailableForCharacter(character, f, posto.livello);
+        return disponibile.available || disponibile.reason === 'taken';
     });
     const alLivello = characterAtLevel(character, posto.livello);
     return candidati.map(feat => ({ feat, ok: checkPrerequisites(feat, alLivello).met }));
@@ -164,20 +177,43 @@ export function chiaveCasella(character: Character, casella: PlanChoice): string
     return m && voce ? `${voce.featId}@${voce.level}:${m[2]}` : casella.id;
 }
 
-/** Applica un'azione; restituisce `null` se non è (ancora) possibile: il talento o la casella non ci sono */
-export function applica(character: Character, azione: Azione, crono: Cronometro): Character | null {
+/** Le caselle «Scelta N» dell'addestramento iniziale: intercambiabili, e l'app le compatta verso la prima vuota */
+export const ADDESTRAMENTO = /^class-training-\d+$/;
+
+/**
+ * Applica un'azione come farebbe l'utente. Restituisce `null` se non è (ancora) possibile: il talento o la casella non ci sono, o il
+ * posto è già pieno con altro (mai sovrascritto); restituisce lo stesso oggetto se la scelta c'è già. Se la «Scelta N»
+ * dell'addestramento è già piena, si sceglie nella prima vuota a schermo. `altrove` riceve il caso in cui il valore scelto in una
+ * casella non compare in quella casella (difetto dell'app, non del copione).
+ */
+export function applica(character: Character, azione: Azione, crono: Cronometro, altrove?: (scelta: string, mostrataIn: string) => void): Character | null {
     switch (azione.a) {
         case 'talento': {
             const feat = getFeats().find(f => f.id === azione.featId);
             if (!feat) return null;
+            const occupato = findOpenSlotFeatIndex(character, azione.posto.tipo, azione.posto.livello, azione.posto.indice);
+            if (occupato !== undefined) {
+                const id = character.feats[occupato].featId;
+                return id === feat.id || id === feat.rawId ? character : null;
+            }
             const scelto = crono.misura('talento (applyFeatSelection)', () => applyFeatSelection(character,
                 { feat, source: azione.posto.tipo, slotType: azione.posto.tipo, level: azione.posto.livello }, azione.posto.indice));
             return scelto ? salva(scelto, crono) : null;
         }
         case 'scelta': {
-            const casella = crono.misura('scelte (caselle del piano)', () => caselle(character)).find(c => chiaveCasella(character, c) === azione.casella);
-            if (!casella || !casella.options.some(o => o.value === azione.valore)) return null;
-            return salva(casella.select(character, azione.valore), crono);
+            const tutte = crono.misura('scelte (caselle del piano)', () => caselle(character));
+            let casella = tutte.find(c => chiaveCasella(character, c) === azione.casella);
+            if (casella?.value === azione.valore) return character;
+            if (casella?.value && ADDESTRAMENTO.test(casella.id)) casella = tutte.find(c => ADDESTRAMENTO.test(c.id) && !c.value);
+            if (!casella || casella.value || !casella.options.some(o => o.value === azione.valore)) return null;
+            const dopo = salva(casella.select(character, azione.valore), crono);
+            if (altrove && ADDESTRAMENTO.test(casella.id)) {
+                const mostrate = caselle(dopo);
+                if (mostrate.find(c => c.id === casella.id)?.value !== azione.valore) {
+                    altrove(casella.id, mostrate.find(c => ADDESTRAMENTO.test(c.id) && c.value === azione.valore)?.id ?? 'nessuna');
+                }
+            }
+            return dopo;
         }
         case 'aumento':
             return salva({
@@ -192,6 +228,49 @@ export function applica(character: Character, azione: Azione, crono: Cronometro)
             return salva({ ...character, spellcasting: { ...character.spellcasting, knownSpells: [...new Set([...known, ...azione.ids])] } }, crono);
         }
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rimozione
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * «Rimuovi» di un talento: copia di `handleRemoveFeat` (CharacterSheetPage) con le stesse funzioni, finché L1 non la estrae.
+ * `null` se l'app non lascia rimuovere (solo copie concesse).
+ */
+export function rimuovi(character: Character, indice: number, crono: Cronometro): Character | null {
+    const voce = character.feats[indice];
+    const feat = getFeats().find(f => f.id === voce.featId || f.rawId === voce.featId);
+    if (!feat || hasOnlyGrantedCopies(character, feat)) return null;
+    const scelto = isGrantedFeatEntry(character, voce) ? -1 : indice;
+    let senza: Character;
+    if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) {
+        const singola = removeSingleDedicationEntry(character, feat.id, scelto >= 0 ? scelto : undefined);
+        senza = recalculateCharacter(singola ?? removeDedicationAndArchetypeFeats(character, feat.id).character);
+    } else {
+        const tolto = { ...character, feats: withoutRemovedFeat(character, feat.id, feat, scelto) };
+        senza = recalculateCharacter(reconcileDedicationTracking(updateDedicationTrackingOnRemove(tolto, feat.id)));
+    }
+    return salva(senza, crono);
+}
+
+/** Dopo una rimozione, rifà dal copione tutto ciò che risulta di nuovo vuoto (il talento, le sue scelte, i talenti spariti con lui) */
+export function rimetti(character: Character, azioni: Azione[], crono: Cronometro): Character {
+    let p = character;
+    for (let giro = 0; giro < 200; giro++) {
+        const vuote = caselle(p).filter(c => !c.value);
+        const chiavi = new Set(vuote.map(c => chiaveCasella(p, c)));
+        const addestramento = vuote.some(c => ADDESTRAMENTO.test(c.id));
+        let avanzato = false;
+        for (const azione of azioni) {
+            if (azione.a !== 'talento' && azione.a !== 'scelta') continue;
+            if (azione.a === 'scelta' && !chiavi.has(azione.casella) && !(addestramento && ADDESTRAMENTO.test(azione.casella))) continue;
+            const dopo = applica(p, azione, crono);
+            if (dopo && dopo !== p) { p = dopo; avanzato = true; break; }
+        }
+        if (!avanzato) break;
+    }
+    return p;
 }
 
 // ---------------------------------------------------------------------------------------------

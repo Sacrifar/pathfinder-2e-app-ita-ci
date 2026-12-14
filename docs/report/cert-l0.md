@@ -2,9 +2,11 @@
 
 ## Esito
 
-Fatto. Il banco sta nei tempi: **21-27 s a personaggio** senza scheda montata, circa **15 s** in più per montarla a ogni livello in due lingue e due larghezze (stima dai due livelli misurati). La stima di progetto (da 15 s a 2 minuti per la sola costruzione) era larga: la costruzione misurata è 7-9 s.
+Fatto, con le correzioni della revisione della PR 793 (A1, M1, M2, B1, B2, copione dell'addestramento). Con l'elenco dei talenti completo (anche d'archetipo) e la rimozione vera **i tempi sono molto più alti di quelli della prima consegna**: **61-70 s a personaggio** senza scheda montata, più **34-39 s** per montarla a ogni livello in due lingue e due larghezze. Proposta: **12 parti** in CI.
 
-Ramo `claude/cert-l0` (PR 793), partito da `claude/cert-banco`; la PR 788 è già unita nella base, quindi il diff è solo di questo lotto.
+Il banco ha già trovato due difetti dell'app (sotto, non corretti qui).
+
+Ramo `claude/cert-l0` (PR 793).
 
 ## File cambiati e comportamento
 
@@ -13,102 +15,139 @@ Ramo `claude/cert-l0` (PR 793), partito da `claude/cert-banco`; la PR 788 è gi�
 | `vitest.cert.config.ts` (nuovo) | Config del banco: solo `src/certificazione/**/*.cert.test.ts(x)`, tempi lunghi |
 | `vitest.config.ts` | La suite normale esclude `*.cert.test.*` |
 | `package.json` | `test:cert`, con `pretest:cert` che genera i dati di gioco |
-| `src/certificazione/misura/costruzione.ts` (nuovo) | Costruisce un Ladro e un Bardo dal 1° al 20° riempiendo ogni posto talento e ogni scelta, con le stesse funzioni di salvataggio dell'app; cronometro |
-| `src/certificazione/misura.cert.test.ts` (nuovo) | Proprietà, situazioni, stampa e piano IT/EN. Le proprietà che non tornano si elencano, non fanno fallire |
-| `src/certificazione/misuraScheda.cert.test.ts` (nuovo) | Scheda montata in happy-dom al 1° e al 20°, IT/EN, 1440 e 375 |
+| `src/certificazione/setup.ts` (nuovo) | Toglie `console.log`/`info`/`debug`, come la build di produzione |
+| `src/certificazione/misura/costruzione.ts` (nuovo) | Costruisce un Ladro e un Bardo dal 1° al 20° con le funzioni di salvataggio dell'app; rimozione (copia di `handleRemoveFeat`) e rifacimento; cronometro |
+| `src/certificazione/misura.cert.test.ts` (nuovo) | Proprietà, situazioni, stampa e piano IT/EN. Controlla che ogni posto sia pieno; le proprietà che non tornano si elencano, non fanno fallire |
+| `src/certificazione/misuraScheda.cert.test.ts` (nuovo) | Scheda montata a ogni livello, IT/EN, 1440 e 375; memoria; ripristino di globali e moduli finti, con i test che lo provano |
+| `src/utils/rawFeatsReads.audit.test.ts` (**non mio**) | `certificazione` fra le cartelle saltate: il banco legge `feats` grezzo di proposito (A1) |
 
 Nessun file dell'app è toccato.
 
 ## Numeri misurati
 
-PC del coordinatore (12 core), un solo processo. Gli intervalli coprono tre giri con la stessa costruzione (negli ultimi due le proprietà raccolgono anche il dettaglio delle differenze).
+PC del coordinatore (12 core), un solo processo; dove c'è un intervallo sono Ladro e Bardo. Tempi di un giro; il successivo, con in più la diagnosi dopo la rimozione, ha dato gli stessi totali (entro 1 s).
 
 | | Ladro | Bardo |
 |---|---|---|
-| Talenti / azioni / byte del salvataggio | 46 / 92 / 10.709 | 44 / 87 / 13.146 |
-| Costruzione | 7,1-8,9 s | 7,3-8,3 s |
-| Proprietà (§2.5) | 9,0-12,2 s | 9,6-11,2 s |
-| Situazioni (43 condizioni; interruttori) | 2,5-2,8 s (3) | 2,2-2,3 s (0) |
-| Stampa, piano e numeri a ogni livello, IT/EN | 2,7-3,0 s | 3,4-4,1 s |
-| **Totale** | **21-27 s** | **23-26 s** |
+| Talenti / azioni / byte del salvataggio | 51 / 111 / 14.650 | 40 / 92 / 14.951 |
+| Costruzione | 16,1 s | 14,1 s |
+| Proprietà (§2.5), di cui togli e rimetti | 45,2 s (30,1) | 38,1 s (24,9) |
+| Situazioni (43 condizioni; interruttori) | 3,7 s (3) | 3,3 s (2) |
+| Stampa, piano e numeri a ogni livello, IT/EN | 5,1 s | 5,3 s |
+| **Totale senza scheda montata** | **70 s** | **61 s** |
 
 | Operazione | Mediana | Massimo |
 |---|---|---|
-| Salvataggio (riconcilia, ricalcola, slot, scrittura JSON) | 20-24 ms | 44 ms |
-| Elenco dei talenti offerti per un posto | 2-18 ms secondo il tipo | 33 ms |
-| Applicare un talento | 14-19 ms | 49 ms |
-| Caselle di scelta del piano | 6-8 ms | 172 ms |
-| Piano (`buildLevelSections`) | 34-44 ms | 111 ms |
-| Una situazione (condizione o interruttore, con lettura) | 50-64 ms | 99 ms |
-| Stampa (5 pagine, una lingua) | 14-16 ms | 249 ms |
+| Salvataggio (riconcilia, ricalcola, slot, scrittura JSON) | 23-25 ms | 50 ms |
+| Elenco dei talenti offerti: posto di classe (con gli archetipi) | 196-221 ms | 347 ms |
+| Elenco dei talenti offerti: stirpe, abilità, generale | 3-14 ms | 17 ms |
+| Applicare un talento | 21-23 ms | 37 ms |
+| Caselle di scelta del piano | 18-20 ms | 242 ms |
+| Piano (`buildLevelSections`) | 60-65 ms | 200 ms |
+| Una condizione, con lettura | 73-79 ms | 122 ms |
+| Stampa (5 pagine, una lingua) | 18 ms | 28 ms |
 
-| Scheda montata (happy-dom) | Desktop | Telefono |
-|---|---|---|
-| 1° livello | 118 ms (2 misure) | 72 ms |
-| 20° livello | 384 ms (massimo 507) | 195 ms |
-| Primo montaggio del processo (una volta sola) | 5,7 s | |
+| Scheda montata (happy-dom), ogni livello | |
+|---|---|
+| Disegno, mediana (massimo) | desktop 247 ms (773), telefono 149 ms (354) |
+| Primo montaggio del processo (una volta sola) | 5,7 s |
+| 80 montaggi di un personaggio: solo disegno | 17-22 s |
+| 80 montaggi di un personaggio: orologio | 34-39 s (ogni montaggio aspetta 200 ms di DOM fermo) |
+| Heap dopo la raccolta, dopo 1, 81, 161, 241, 321 montaggi | 1453, 1395, 1397, 1397, 1398 MB |
+| Memoria del processo (rss) | da 1,7 a 2,05 GB |
 
-Un file di test con i due personaggi dura 61-72 s in tutto (44-53 s di test, il resto avvio).
+La memoria non cresce coi montaggi: quasi tutta sono i dati di gioco.
+
+**Il personaggio misurato è un caso pesante:** il copione prende per nome il primo talento con una scelta, quindi ora riempie i posti di classe con molte Dedizioni.
 
 ## Proposte
 
-**Scheda montata:** a **ogni** livello, IT/EN, 1440 e 375, sulla vista che si apre. Costa circa 15 s a personaggio (80 montaggi, interpolando fra 1° e 20°), quindi non serve nessuna eccezione in `eccezioni.json`. Le altre linguette e finestre non sono state aperte: L9 le misura al primo commit.
+**Scheda montata:** a **ogni** livello, IT/EN, 1440 e 375, sulla vista che si apre: nessuna eccezione in `eccezioni.json`. Le altre linguette e finestre non sono state aperte (L9). L9 può dimezzare l'orologio con un segnale di «scheda pronta» al posto dell'attesa fissa.
 
-**Parti in CI:** **6 parti**, col numero in una sola variabile.
+**Parti in CI: 12**, col numero in una sola variabile. È una stima per eccesso, da verificare alla prima corsa: 25-30 dei 61-70 s sono il togli e rimetti, dove il copione ripassa tutte le azioni e ricalcola le caselle a ogni giro (L8 può rifare solo quelle disfatte).
 
-- Per 41-47 personaggi (27-31 Ladri col caso «già addestrata», 14-16 Bardi): 37-42 s l'uno, cioè 25-33 minuti di CPU qui.
-- Il runner della CI è circa 1,6 volte più lento (`levelRoundTrip`, 134 test: 7,2 s in CI, 4,6 s qui; un solo file, commit diversi): 40-53 minuti, cioè 7-9 minuti a parte più installazione e dati.
-- I controlli di L5-L9 non esistono ancora (differenza con/senza, ogni opzione, giro dei comandi): se raddoppiano o triplicano il costo si resta sotto i 25 minuti a parte; oltre, 12 parti.
-- vitest divide il lavoro per **file**: per usare più di un core in una parte servono più file di test, non uno solo (L6 o L11).
+- A personaggio qui: 95-109 s (con la scheda montata). Per 41-47 personaggi (27-31 Ladri col caso «già addestrata», 14-16 Bardi): 65-85 minuti di CPU.
+- Sul runner: fattore **1,6**, ricavato da un solo file (`levelRoundTrip`, 134 test: 7,2 s in CI, 4,6 s qui, commit diversi). Fanno 104-137 minuti.
+- Costo fisso di ogni parte, circa 1,5 minuti: checkout, Node, `npm ci` e dati 40 s (passi del log di CI), avvio di vitest circa 30 s, primo montaggio circa 9 s (gli ultimi due ricavati col fattore).
+- Con 12 parti: 10-13 minuti a parte. Se i controlli di L5-L9, non ancora scritti, raddoppiano il costo, 19-24.
+- Memoria: il runner ha 4 core e 16 GB, con heap massimo di 6 GB (passo «Risorse del runner»); un processo ne usa circa 1,4 di heap.
+- vitest divide per **file**: per usare i 4 core di una parte servono più file di test (L6 o L11); con quello le parti possono scendere.
+- La CI si lancia a mano: il banco gira quando il coordinatore la lancia, non a ogni spinta.
+
+## Difetti dell'app trovati dal banco (non corretti in L0)
+
+**1. Togliere un talento porta via anche talenti concessi da altri, che restano sulla scheda.** Visto su Ladro e Bardo, già subito dopo la rimozione; chi li concedeva resta con la scelta fatta e senza il talento. Due casi:
+
+- **Dedizioni.** Con la Dedizione del Duellante di Aldori, quella del Rampollo Chelaxiano e Addestramento Generale Avanzato (tutte concedono Conoscenza Aggiuntiva): togliendo la prima spariscono anche le Conoscenze Aggiuntive delle altre due, e la Conoscenza scende di grado. Causa letta nel codice: `removeDedicationAndArchetypeFeats` (`utils/archetypeDedication.ts`, `grantedFeatIds.includes(charFeat.featId)`) toglie per identificativo, senza guardare `grantedBy`. Dallo stesso punto, non riprodotto: dopo una riapertura (identificativi in slug) sparirebbe anche una Conoscenza Aggiuntiva scelta a mano.
+- **Talento ripetibile preso due volte.** Addestramento Generale Avanzato al 13° (concede un talento) e al 17° (ne concede un altro): togliendo una copia sparisce anche il talento concesso dall'altra. La causa probabile è che le due copie hanno lo stesso `grantedBy` (`collectGrantedFeats`, `utils/featSelection.ts`); non ho letto perché il recupero dei concessi non lo salvi.
+
+**2. Le caselle «Scelta N» dell'addestramento iniziale si compattano** (B3 della revisione, preesistente). Riempiendo «Scelta 8» con Natura mentre «Scelta 7» è vuota, Natura compare in «Scelta 7». Il copione lo segnala nell'ordine permutato (`class-training-7` → `class-training-6`, e poi `-8` → `-7`). `utils/featurePlanChoices.ts`, `manual.filter(Boolean)`.
+
+## Copione: l'addestramento
+
+Il copione sceglie nella casella che l'azione nomina solo se è a schermo e vuota; una casella piena non si sovrascrive mai (posti talento compresi). Se la «Scelta N» è già piena, sceglie nella prima vuota a schermo, come farebbe l'utente; non riconosce la casella dal valore. Il Ladro non perde più Natura.
 
 ## Proprietà che non tornano
 
-Nessuna è dimostrata un difetto dell'app. Sono osservazioni per L8, non regole di confronto già decise.
+Servono a L8 per le regole di confronto; non sono eccezioni già decise.
 
 | Proprietà | Cosa differisce | Lettura |
 |---|---|---|
-| Salva e ricarica | `feats`: `_id` diventato slug; `spellcasting`: liste vuote aggiunte | Normalizzazione dell'apertura: confrontare dopo una prima apertura da entrambe le parti (§2.7 lo dice già; la mia misura non lo fa) |
-| Ordine permutato | `feats` (stessa lunghezza): nelle voci guardate `planChoiceId` finisce con la posizione in `feats` (`…:7:14` contro `…:7:15`) | Atteso dall'ordine diverso; non ho controllato tutte le voci |
-| Ordine permutato (Ladro) | `manualSkillTraining`, `skills`: Natura resta non addestrata, quindi Sicurezza su Natura non si applica | La toglie la scelta «addestramento di classe, posto 6 = Intimidire» al 1° livello: il posto è indicato per numero e in quell'ordine contiene Natura. **Probabile** effetto del mio copione; la finestra dell'app non è verificata |
-| Togli e rimetti Competenza nelle Armature | `armorProficiencies`: 4 voci contro 4, nessuna di una sola parte | Cambia l'ordine |
-| Togli e rimetti Arcane Tattoos | `spellcasting.innateSpells`: 2 contro 2, nessuno di una sola parte | Cambia l'ordine |
+| Salva e ricarica | `feats`: `_id` diventato slug; `resistances`: l'id derivato cambia con lui; `spellcasting`: liste vuote aggiunte | Normalizzazione dell'apertura: confrontare dopo una prima apertura da entrambe le parti |
+| Ordine permutato | `feats` (stesse voci): il numero finale di `planChoiceId`; `manualSkillTraining`: stesse voci | Effetto dell'ordine |
+| Ordine permutato | Valore comparso in un'altra «Scelta N» | Difetto 2 |
+| Prima il 20 (Ladro) | Punti ferita del compagno druidico 150 (livello per livello) contro 166; `spellcasting.archetypeBaseline.proficiency` «trained» contro «expert» | **Non classificata**: possibile difetto dipendente dall'ordine |
+| Togli e rimetti: Aldori, Rampollo Chelaxiano | Mancano le Conoscenze Aggiuntive concesse da altri; Conoscenza del Duello da leggendaria ad addestrata | Difetto 1, Dedizioni |
+| Togli e rimetti: Addestramento Generale Avanzato | Manca il talento concesso dall'altra copia | Difetto 1, talento ripetibile |
+| Togli e rimetti: Discepolo del Drago | Non tornano le scelte del talento (tipo di drago) e l'abilità che ne deriva | **Non classificata** |
+| Togli e rimetti: Arcidemonio | La resistenza all'acido 10 risulta data dal Discepolo del Drago | Stesso valore, altra fonte: l'ordine delle voci |
+| Togli e rimetti: Arcane Tattoos, Competenza nelle Armature, incantesimi delle Dedizioni | Stesse voci, altro ordine | |
+| Togli e rimetti: altre Dedizioni e talenti | Solo il numero finale di `planChoiceId` | |
 
-Tornano senza differenze: su e giù 20→1→20 (anche la pagina 1 a ogni livello), salti 20→7→14→20, seconda apertura, seconda migrazione; «prima il 20, poi le scelte» differisce solo per la data di creazione (ora esclusa).
+Tornano senza differenze: su e giù 20→1→20 (anche la pagina 1 a ogni livello), salti 20→7→14→20, seconda apertura, seconda migrazione.
 
-## Comandi eseguiti
+## Comandi eseguiti (sul codice finale)
 
 | Comando | Risultato |
 |---|---|
-| `npm ci --no-audit --no-fund` | ok |
-| `npm run generate:pf2e-data` | ok (serve in un worktree nuovo) |
-| `npm run test:cert -- misura.cert --poolOptions.forks.maxForks=2` | 8 test verdi |
-| `npx vitest run --config vitest.cert.config.ts src/certificazione/misuraScheda --poolOptions.forks.maxForks=2` | 2 test verdi |
-| `npx vitest run src/certificazione` (suite normale) | «No test files found»: i file del banco sono esclusi |
 | `npx tsc -b` | pulito |
-| `npx eslint src/certificazione vitest.cert.config.ts` | pulito |
+| `npx eslint src/certificazione vitest.cert.config.ts src/utils/rawFeatsReads.audit.test.ts` | pulito |
+| `npm run test:cert -- misura.cert --poolOptions.forks.maxForks=2` | 8 test verdi |
+| `npm run test:cert -- misuraScheda --poolOptions.forks.maxForks=2` | 4 test verdi |
+| `npm run test:guardie` | verde (95, 14 e 3 file) |
 
 ## Cosa NON è verificato
 
 - La CI: nessun tempo del banco misurato sul runner.
-- `npm run lint` per intero, suite completa, `test:guardie`, `check:delegato`, build.
-- Un solo personaggio per classe, coi talenti presi in ordine di nome: talenti più pesanti (compagni, dedizioni lunghe) possono costare di più.
-- L'elenco dei talenti offerti è una mia copia del criterio di `FeatBrowser` (categoria, tratto, livello, prerequisiti) finché L3 non lo estrae. Gli incantesimi del Bardo si aggiungono direttamente al repertorio.
-- Scheda montata solo al 1° e al 20°, senza impaginazione (happy-dom).
-- Situazioni: il Bardo di prova non ha interruttori (0 composizioni), quindi il suo costo può essere sottostimato; nessun controllo verifica che ogni condizione impostata abbia davvero effetto.
+- `npm run lint` per intero, suite completa, `check:delegato`, build.
+- Un solo personaggio per classe.
+- L'elenco dei talenti offerti e la rimozione sono copie di `FeatBrowser` e `handleRemoveFeat`, finché L3 e L1 non le estraggono. Gli incantesimi del Bardo si aggiungono direttamente al repertorio.
+- Scheda montata senza impaginazione (happy-dom), solo la vista che si apre.
+- Il ripristino del modulo finto `pwaUpdates` non ha una prova propria (quello di `dice-box` sì, e usa la stessa chiamata).
+- Situazioni: nessun controllo verifica che ogni condizione impostata abbia davvero effetto.
 
 ## Da ricontrollare nel browser
 
-Niente: nessuna modifica all'app.
+Niente dal lotto (nessuna modifica all'app). Se il difetto 1 si registra, le ricette, su un personaggio di 20°:
+
+- con le due Dedizioni sopra e Addestramento Generale Avanzato → togliere la Dedizione del Duellante di Aldori → le Conoscenze Aggiuntive delle altre due devono restare;
+- con Addestramento Generale Avanzato al 13° e al 17° → togliere quello del 13° → il talento concesso da quello del 17° deve restare.
 
 ## Visto di passaggio
 
-- `src/audit` è escluso da `tsconfig.json` e ha errori di tipo (`testoItHarness.ts`, `testoItLib.ts`): importarne un aiuto da `src/certificazione` rompe `tsc -b`. L9 deve spostare gli aiuti di montaggio o riscriverli (qui ho riscritto il montaggio).
+- `src/audit` è escluso da `tsconfig.json` e ha errori di tipo: importarne un aiuto da `src/certificazione` rompe `tsc -b`. L9 deve spostare gli aiuti di montaggio o riscriverli.
+- Il selettore offre le Dedizioni dei destini mitici (per esempio l'Arcidemonio) anche a un personaggio senza Mitico (letto in `FeatBrowser`, non verificato se sia voluto).
+- Calcolare le Dedizioni disponibili scrive circa 180.000 righe `[dedicationAnalyzer]` in un giro (in sviluppo e nei test; la build le toglie).
+- Nella Dedizione del Captivator il copione ha potuto scegliere lo stesso trucchetto in due caselle (non verificato nell'app).
 
 ## Decisioni
 
-- Ramo nuovo impilato su `claude/cert-banco`, non su `lavoro/migliorie-6`: il progetto e le sue correzioni servono a questo lotto.
-- `pretest:cert` aggiunto: senza i dati generati il banco non parte.
+- A1 con `SKIP_DIRS`, non con gli helper: il banco confronta i salvataggi così come sono scritti, e i lotti L1-L11 aggiungeranno altri aiuti nella cartella.
+- Copione dell'addestramento: vedi sopra.
+- Log informativi spenti nel banco.
+- Chi monta la scheda nel banco ripristina globali e moduli finti (`isolate: false`): scritto nel §2.8 del progetto per L9.
 
 ## Lezione nuova
 
-In un worktree nuovo `npx vitest run …` salta `pretest`: senza `npm run generate:pf2e-data` fallisce con «Failed to load url …/pf2e-data.generated.js».
+- In un worktree nuovo `npx vitest run …` salta `pretest`: senza `npm run generate:pf2e-data` fallisce con «Failed to load url …/pf2e-data.generated.js».
+- In vitest rimettere il descrittore di un globale non basta: l'accessore tiene il valore assegnato, va riassegnato.

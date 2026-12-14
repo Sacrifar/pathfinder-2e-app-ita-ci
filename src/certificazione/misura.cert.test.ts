@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Character } from '../types/character';
-import { getConditions } from '../data/pf2e-loader';
+import { getConditions, getFeats } from '../data/pf2e-loader';
 import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
 import { migrateCharacter } from '../types/character';
 import { collectSituationalEffects, listOptionalRollModifiers } from '../utils/situationalEffects';
@@ -22,8 +22,9 @@ import { getEffectiveArmorPenalties } from '../utils/inventorArmor';
 import { getInitiativeCheck } from '../utils/initiativeSkill';
 import { readSheet } from '../utils/__reference__/readSheet';
 import {
-    Cronometro, applica, base, costruisci, differenze, impronta, piano, salva, type Azione, type Costruito, type NomeClasse,
+    Cronometro, applica, base, costruisci, differenze, impronta, piano, rimetti, rimuovi, salva, type Azione, type Costruito, type NomeClasse,
 } from './misura/costruzione';
+import { findOpenSlotFeatIndex } from '../utils/featSelection';
 
 const USCITA = process.env.CERT_OUT ?? 'audit-out';
 const esito: Record<string, unknown> = {};
@@ -53,10 +54,26 @@ function scarto(a: unknown, b: unknown): unknown {
     return [taglia(a), taglia(b)];
 }
 
+/** Per i talenti: quali voci mancano o avanzano, e che cosa resta diverso tolto il numero di posizione di `planChoiceId` */
+function scartoTalenti(a: Character['feats'], b: Character['feats']): unknown {
+    const soltanto = (x: string[], y: string[]) => {
+        const resto = [...y];
+        return x.filter(v => { const i = resto.indexOf(v); if (i < 0) return true; resto.splice(i, 1); return false; });
+    };
+    const [na, nb] = [a, b].map(lista => lista.map(f => `${f.featId}@${f.level}`));
+    const [sa, sb] = [a, b].map(lista => lista.map(f => JSON.stringify(f).replace(/("(?:planChoiceId|choiceParentId)":"[^"]*):\d+"/g, '$1:#"')));
+    return {
+        lunghezze: [a.length, b.length],
+        mancanti: soltanto(na, nb),
+        inPiu: soltanto(nb, na),
+        oltreLaPosizione: { prima: soltanto(sa, sb).slice(0, 3).map(v => v.slice(0, 300)), dopo: soltanto(sb, sa).slice(0, 3).map(v => v.slice(0, 300)) },
+    };
+}
+
 /** Per ogni campo che non torna, il primo pezzo diverso dalle due parti (per capire di che si tratta senza rifare il giro) */
 function esempio(atteso: Character, ottenuto: Character, campi: string[]): Record<string, unknown> {
     const [x, y] = [atteso, ottenuto] as unknown as Record<string, unknown>[];
-    return Object.fromEntries(campi.map(campo => [campo, scarto(x[campo], y[campo])]));
+    return Object.fromEntries(campi.map(campo => [campo, campo === 'feats' ? scartoTalenti(atteso.feats, ottenuto.feats) : scarto(x[campo], y[campo])]));
 }
 
 /** Le proprietà del §2.5 che questa misura esegue; ognuna dice quali campi non tornano */
@@ -98,15 +115,17 @@ function proprieta(c: Costruito, nomeClasse: NomeClasse, crono: Cronometro): Rec
         let p = base(nomeClasse, interno);
         let inAttesa = azioni;
         let livello = 1;
+        const spostate: string[] = [];
         for (;;) {
             const rimaste: Azione[] = [];
             let fatte = 0;
             for (const azione of inAttesa) {
                 if (azione.livello > livello) { rimaste.push(azione); continue; }
-                const dopo = applica(p, azione, interno);
+                const dopo = applica(p, azione, interno, (scelta, mostrataIn) => {
+                    spostate.push(`${azione.a === 'scelta' ? azione.valore : ''} scelta in ${scelta}, compare in ${mostrataIn}`);
+                    difetti[`${voce}: valore in un'altra casella`] = spostate;
+                });
                 if (!dopo) { rimaste.push(azione); continue; }
-                const perse = (p.manualSkillTraining ?? []).filter(s => !dopo.manualSkillTraining?.includes(s));
-                if (perse.length) difetti[`${voce}: abilità manuali perse`] = [...(difetti[`${voce}: abilità manuali perse`] as object[] | undefined ?? []), { perse, azione }];
                 p = dopo;
                 fatte++;
             }
@@ -143,14 +162,31 @@ function proprieta(c: Costruito, nomeClasse: NomeClasse, crono: Cronometro): Rec
     });
 
     crono.misura('proprietà: togli e rimetti ogni talento', () => {
+        const interno = new Cronometro();
+        const nomi = (featId: string) => {
+            const def = getFeats().find(f => f.id === featId || f.rawId === featId);
+            return [featId, def?.id, def?.rawId];
+        };
+        const annota = (voce: string, chiave: string, valore: unknown) => {
+            difetti[voce] = { ...(difetti[voce] as object | undefined), [chiave]: valore };
+        };
         for (const azione of c.azioni) {
             if (azione.a !== 'talento') continue;
-            const voce = finito.feats.find(f => f.level === azione.posto.livello && f.slotType === azione.posto.tipo && !f.grantedBy);
-            if (!voce) continue;
-            const senza = salva({ ...finito, feats: finito.feats.filter(f => f !== voce) }, crono);
-            const con = salva({ ...senza, feats: [...senza.feats, voce] }, crono);
+            const chiave = `${azione.featId}@${azione.posto.livello}`;
+            const indice = findOpenSlotFeatIndex(finito, azione.posto.tipo, azione.posto.livello, azione.posto.indice);
+            const senza = indice === undefined ? null : rimuovi(finito, indice, interno);
+            if (!senza) {
+                difetti['togli e rimetti: non rimovibili'] = [...(difetti['togli e rimetti: non rimovibili'] as string[] | undefined ?? []), azione.featId];
+                continue;
+            }
+            // subito dopo la rimozione: talenti concessi spariti anche se chi li concedeva è ancora sulla scheda
+            const orfane = finito.feats.filter(f => !!f.grantedBy
+                && !senza.feats.some(r => r.featId === f.featId && r.level === f.level && r.grantedBy === f.grantedBy)
+                && senza.feats.some(g => nomi(g.featId).includes(f.grantedBy)));
+            if (orfane.length) annota('rimozione: concessi tolti a chi resta', chiave, orfane.map(f => `${f.featId}@${f.level} di ${f.grantedBy}`));
+            const con = rimetti(senza, c.azioni, interno);
             const diff = differenze(finito, con);
-            if (diff.length) difetti['togli e rimetti'] = { ...(difetti['togli e rimetti'] as object | undefined), [azione.featId]: esempio(finito, con, diff) };
+            if (diff.length) annota('togli e rimetti', chiave, esempio(finito, con, diff));
         }
     });
     return difetti;
@@ -230,6 +266,9 @@ describe.each(['Rogue', 'Bard'] as const)('misura L0: %s al 20°', nomeClasse =>
         process.stdout.write(`\n${nomeClasse}: ${p.feats.length} talenti, ${costruito.azioni.length} azioni, irrisolte: ${costruito.irrisolte.join(' | ') || 'nessuna'}\n`);
         expect(p.level).toBe(20);
         expect(p.feats.length).toBeGreaterThan(20);
+        // il report dice «ogni posto pieno»: lo si controlla
+        expect(costruito.irrisolte).toEqual([]);
+        expect(piano(p).posti).toEqual([]);
     });
 
     it('proprietà', () => {

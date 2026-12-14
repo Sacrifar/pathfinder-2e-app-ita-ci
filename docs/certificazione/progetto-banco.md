@@ -208,23 +208,25 @@ Il confronto «con e senza» con un valore atteso esiste già, per pochi casi, i
 
 **Misurato** (CI pubblica, run 49369348384, 2026-12-14): run intero 27,5 min; `levelRoundTrip` 7,2 s per 32 specifiche (circa 25-30 ms per ricalcolo, senza talenti); `referenceCharacters` 4,1 s; `qaFixtures` 17 s; `sweep` 129 s.
 
-**Misurato nel lotto L0** (PC locale, un processo; dettaglio in [cert-l0.md](../report/cert-l0.md)), su un Ladro e un Bardo al 20° con ogni posto talento pieno:
+**Misurato nel lotto L0** (PC locale, un processo; dettaglio in [cert-l0.md](../report/cert-l0.md)), su un Ladro e un Bardo al 20° con ogni posto talento pieno e molte Dedizioni (caso pesante):
 
 | Voce | A personaggio |
 |---|---|
-| Costruzione (87-92 azioni) | 7-9 s |
-| Proprietà del §2.5 | 9-12 s |
-| Situazioni (43 condizioni e gli interruttori) | 2-3 s |
-| Stampa, piano e numeri a ogni livello, IT/EN | 3-4 s |
-| Scheda montata a ogni livello, IT/EN, 1440 e 375 (stima da 1° e 20°) | circa 15 s |
+| Costruzione (92-111 azioni) | 14-16 s |
+| Proprietà del §2.5 (il togli e rimetti è due terzi) | 38-45 s |
+| Situazioni (43 condizioni e gli interruttori) | 3-4 s |
+| Stampa, piano e numeri a ogni livello, IT/EN | 5 s |
+| Scheda montata a ogni livello, IT/EN, 1440 e 375 (80 montaggi) | 34-39 s (17-22 di solo disegno) |
 
-Un salvataggio costa 20-24 ms (mediana), un elenco offerto 2-18 ms, un montaggio della scheda 72-384 ms.
+Un salvataggio costa 23-25 ms (mediana), l'elenco di un posto di classe 200-220 ms, un montaggio della scheda 150-250 ms. L'heap dopo 320 montaggi resta a circa 1,4 GB.
 
-**Intero a ogni PR:** job `certificazione` in `ci.yml` con `matrix` a **6 parti** (ognuna calcola tutto il piano, che è solo dati, e costruisce i personaggi `indice % parti`). Per 41-47 personaggi (col caso «già addestrata») sono 25-33 minuti di CPU qui, 40-53 col runner circa 1,6 volte più lento (`levelRoundTrip`: 7,2 s in CI, 4,6 s qui): 7-9 minuti a parte. C'è margine per i controlli non ancora scritti; se il costo più che triplica, 12 parti. vitest divide per file: per usare più core in una parte servono più file di test. Nessun personaggio e nessun controllo a campione.
+**Intero, a ogni lancio del coordinatore:** job `certificazione` in `ci.yml` con `matrix` a **12 parti** (ognuna calcola tutto il piano, che è solo dati, e costruisce i personaggi `indice % parti`). Stima: per 41-47 personaggi (col caso «già addestrata») 65-85 minuti di CPU qui; 104-137 col runner 1,6 volte più lento (fattore ricavato da un solo file, `levelRoundTrip`, su commit diversi); con circa 1,5 minuti di costo fisso per parte, 10-13 minuti a parte, 19-24 se i controlli non ancora scritti raddoppiano il costo. Il runner (4 core, 16 GB) regge la memoria; vitest divide per file, quindi per usare i 4 core servono più file di test. Nessun personaggio e nessun controllo a campione.
 
 **Scheda montata (proposta):** a ogni livello, in due lingue e due larghezze, sulla vista che si apre: nessuna eccezione da dichiarare. Le altre linguette e finestre le misura L9.
 
-**Confronti, cosa si è visto in L0** (L8 li classifica; le eccezioni si dichiarano in `eccezioni.json`): il confronto va fatto dopo una prima apertura (`_id` diventa slug, si aggiungono liste vuote) e senza la data di creazione. Cambiando l'ordine o togliendo e rimettendo un talento cambiano la posizione scritta in `planChoiceId` e l'ordine di `armorProficiencies` e degli incantesimi innati; in un caso un'abilità addestrata si perde (dettaglio in [cert-l0.md](../report/cert-l0.md)).
+**Regola per L9:** il banco gira senza isolamento, quindi chi monta la scheda rimette nel suo `afterAll` i globali cambiati (riassegnando il valore, non solo il descrittore) e toglie i moduli finti (`vi.doUnmock` e `vi.resetModules`), con un test che lo provi, come `misuraScheda.cert.test.ts`.
+
+**Confronti, cosa si è visto in L0** (L8 li classifica; le eccezioni si dichiarano in `eccezioni.json`): il confronto va fatto dopo una prima apertura (`_id` diventa slug, si aggiungono liste vuote) e senza la data di creazione. Cambiando l'ordine o togliendo e rimettendo un talento cambiano la posizione scritta in `planChoiceId`, e l'ordine di alcune liste; alcune differenze sono difetti dell'app e altre non sono classificate (elenco in [cert-l0.md](../report/cert-l0.md)).
 
 In locale: solo il test del piano e dell'inventario (solo dati, pochi secondi), da aggiungere a `scripts/test-guardie.mjs`; il banco va elencato in `docs/audit/INVENTARIO-COPERTURA.md`. `check:delegato` non lancia il banco.
 
@@ -240,7 +242,7 @@ Ogni lotto ha al massimo tre voci e i suoi file; due lotti che toccano lo stesso
 
 | Lotto | Voci | File | Dipende da |
 |---|---|---|---|
-| L0 misura | 1) configurazione e `npm run test:cert`; 2) un Ladro e un Bardo al 20° con tutti i talenti, tempi per ricalcolo ed elenco offerto; 3) su di loro un giro completo di proprietà e situazioni, coi tempi | `vitest.cert.config.ts`, `vitest.config.ts`, `package.json`, `src/certificazione/misura.cert.test.ts`, `misuraScheda.cert.test.ts`, `misura/costruzione.ts` | |
+| L0 misura | 1) configurazione e `npm run test:cert`; 2) un Ladro e un Bardo al 20° con tutti i talenti, tempi per ricalcolo ed elenco offerto; 3) su di loro un giro completo di proprietà e situazioni, coi tempi | `vitest.cert.config.ts`, `vitest.config.ts`, `package.json`, `src/certificazione/misura.cert.test.ts`, `misuraScheda.cert.test.ts`, `misura/costruzione.ts`, `setup.ts`; `rawFeatsReads.audit.test.ts` (cartella saltata) | |
 | L1 estrazione pagina | 1) `commitCharacterUpdate`; 2) posto e rimozione talento; 3) retaggio e suo talento | `utils/characterUpdate.ts`, `utils/featActions.ts`, `pages/CharacterSheetPage.tsx` | |
 | L2 estrazione aumenti e abilità | 1) aumenti al 1° e ai successivi; 2) abilità iniziali e aumenti; 3) scelte di `CharacterChoiceModal` | `utils/boostActions.ts`, `utils/skillActions.ts`, `utils/choiceActions.ts`, le cinque finestre, `CharacterSheetPage.tsx` | L1 |
 | L3 estrazione elenchi | 1) talenti offerti per posto; 2) incantesimi offerti e limiti; 3) le due scelte di `RogueModal` | `utils/featOffers.ts`, `utils/spellOffers.ts`, `utils/rogueChoices.ts`, `FeatBrowser.tsx`, `SpellsPanel.tsx`, `RogueModal.tsx` | |

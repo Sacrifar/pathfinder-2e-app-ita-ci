@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), pf2eJsonSlim(), creatureTextsCompact()],
   test: {
     include: ['src/certificazione/**/*.cert.test.{ts,tsx}'],
-    setupFiles: ['./src/testSetup.ts'],
+    setupFiles: ['./src/testSetup.ts', './src/certificazione/setup.ts'],
     isolate: false,
     unstubGlobals: true,
     // Un personaggio intero, con proprietà e situazioni, dura minuti: non è il limite di un test unitario
