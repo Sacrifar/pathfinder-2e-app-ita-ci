@@ -136,7 +136,11 @@ describe('the windows with the keyboard and a screen reader', () => {
     it.each(['Enter', ' '])('a condition is reached with Tab and the arrows and chosen with «%s»', async key => {
         await openOver('condition');
         const list = find('.condition-browser-modal [role="listbox"]')!;
-        expect(list.getAttribute('aria-label')).toBe('Condizioni');
+        // Its own name, not the dialog's again, and the search field says which list it filters
+        expect(list.getAttribute('aria-label')).toBe('Elenco delle condizioni');
+        expect(find('.condition-browser-modal')!.getAttribute('aria-label')).toBe('Condizioni');
+        expect(list.id).not.toBe('');
+        expect(find('.condition-browser-modal .search-box input')!.getAttribute('aria-controls')).toBe(list.id);
         const reachable = tabbablesIn(find('.condition-browser-modal')!.parentElement!).filter(el => list.contains(el));
         expect(reachable).toEqual(tabStops());
         expect(reachable).toHaveLength(1);

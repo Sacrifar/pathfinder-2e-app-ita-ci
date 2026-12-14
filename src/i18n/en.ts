@@ -4804,6 +4804,7 @@ export const en: Record<string, string> = {
     'actions.confirm': 'Confirm',
     'dice.check': 'Check',
     'browser.conditions': 'Conditions',
+    'browser.conditionsList': 'Condition list',
     'browser.selectCondition': 'Select a condition to view details',
     'actions.add': 'Add',
     'kineticist.expand': 'Expand',

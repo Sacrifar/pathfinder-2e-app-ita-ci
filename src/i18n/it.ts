@@ -4835,6 +4835,7 @@ export const it: Record<string, string> = {
     'actions.confirm': 'Conferma',
     'dice.check': 'Prova',
     'browser.conditions': 'Condizioni',
+    'browser.conditionsList': 'Elenco delle condizioni',
     'browser.selectCondition': 'Seleziona una condizione per vedere i dettagli',
     'actions.add': 'Aggiungi',
     'kineticist.expand': 'Espandi',

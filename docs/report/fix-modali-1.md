@@ -46,6 +46,16 @@ Classe A = corretta qui. Classe B = rimandata. **Unica voce aperta: il rilievo 4
 | 11. Famiglio incompleto dietro un doppio cast | vero | codice | A: fixture tipizzata (`Pet`) |
 | CN1. `aria-current` su `role="button"` | vero | ARIA | A: lista `listbox`, righe `option` con `aria-selected` |
 
+## Terzo correttivo (voci decise dal coordinatore)
+
+| N. | Classe e correzione |
+|---|---|
+| R2. Contorno di focus delle condizioni forse tagliato dalla lista che scorre | A: `outline-offset: -2px` sulle righe (`condition-browser.css`); visto nel browser a 1440 e 375, «Misure CSS» |
+| C1. Lista con lo stesso nome del dialogo, ricerca non collegata | A: lista «Elenco delle condizioni» / «Condition list» (chiave `browser.conditionsList`), `aria-controls` sulla ricerca |
+| C1. Ricerca per iniziale, PageUp/PageDown | **B**: facoltative nel modello ARIA; le righe sono circa 40 e si filtrano dalla ricerca |
+| C2. La guardia CSS leggeva solo il foglio mobile | A: legge tutti i fogli di `src/styles` (non ce ne sono altrove), per i quattro contenitori della scheda e per ciò che li contiene (`#root`, `body`, `html`); conta anche i selettori con altre classi o stati |
+| R1. Un overlay globale (`z-index` 1000) aperto da dentro una finestra in linea (9999) resterebbe sotto | **B**: latente, nessuna delle cinque finestre ne apre uno |
+
 ## File e comportamento
 
 - `src/hooks/useEscapeToClose.ts` (**hook condiviso**): quando il gestore di pagina chiude la finestra in cima, ora chiama `preventDefault()`. Le finestre sotto con un ascolto proprio (finestra di dettaglio, scelta talenti) non si chiudono più, ovunque sia il focus, anche sul body. **Vale per ogni finestra con × aperta sopra una di queste**, non solo per il servitore.
@@ -66,7 +76,7 @@ Due cose non coincidevano con il brief:
 
 ## Regole e casi limite
 
-Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due correttivi sono nelle tabelle dei rilievi. Casi finali: finestre 20, swipe 10, CSS 4.
+Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due correttivi sono nelle tabelle dei rilievi. Casi finali: finestre 20, swipe 10, CSS 9 (guardia 7, contorno di focus 2).
 
 | Caso | Prima | Dopo |
 |---|---|---|
@@ -89,6 +99,8 @@ Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due
 
 - Secondo correttivo: «a condition is reached with Tab and the arrows…» (2), «the arrows move the focus and not the choice…», «a search that hides the row…»; `src/styles/mobileSheetTrack.css.test.ts` (nuovo, 1 caso su 3, quello del binario). Gli altri test cambiati sono stati provati guastando il codice: senza `setValue`, senza l'eccezione dell'apritore, senza la guardia, senza il controllo `position: fixed` dello swipe (5 casi) diventano rossi.
 
+- Terzo correttivo, provati guastando il codice: contorno rimesso fuori; `aria-controls` tolto (2 casi; il nome della lista in quel giro era già giusto, quindi non è stato visto rosso); in un altro foglio un `transform` su `.mobile-sheet-host`, poi `will-change` su `#root` e `filter` su `body.x`.
+
 ## Comandi eseguiti
 
 - `npm run generate:pf2e-data`: ok.
@@ -97,6 +109,7 @@ Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due
 - Dopo il correttivo: `MinionEffects*`, `ConditionBrowser`, `CombatantConditions*`, `modalFocus`, `keyboardControls`, `BrowserTabOrder`, `PlayerConditionsRow`, hook di Esc, cartella `mobile`: 18 file, 219 test verdi.
 - Sull'ultima punta, lo stesso giro del primo più `touchTargets.dom` e `classiCondiviseModali`: 46 file, 633 test verdi.
 - Secondo correttivo, sul codice finale: `MinionEffects*`, `ConditionBrowser`, `CombatantConditions*`, cartella `mobile`, hook di Esc e Indietro, `src/styles`, Compagni/Risorse/Creazione, `touchTargets.dom`, `classiCondiviseModali`, `StorageErrorNotice`, `lotto2iDettaglio`, `FeatPrereqLine`: 66 file, 639 test verdi.
+- Terzo correttivo, sul codice finale: lo stesso giro più `src/i18n`: 92 file, 836 test verdi. A parte, i file di quel giro rimasti fuori (`modalFocus`, `keyboardControls`, `BrowserTabOrder`, `PlayerConditionsRow`): 4 file, 62 verdi.
 - `npx tsc -b`: pulito (ripetuto sul codice finale).
 - `npm run lint`: 0 errori, 60 avvisi (ripetuto sul codice finale).
 - `test:guardie: esito`: **non eseguito, vietato dal brief comune** (lo fa la CI). Lo stesso per `check:delegato`.
@@ -104,7 +117,7 @@ Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due
 ## Checklist
 
 1. Test rosso prima del fix: sì (vedi sopra).
-2. Stringhe nelle due lingue: n.a., nessun testo nuovo (gli `aria-label` usano chiavi già presenti).
+2. Stringhe nelle due lingue: sì, una sola chiave nuova (`browser.conditionsList`); gli altri `aria-label` usano chiavi già presenti.
 3. Nomi inglesi nell'interfaccia italiana: n.a.
 4. Slug e `_id`: n.a.
 5. Livello: n.a.
@@ -122,7 +135,7 @@ Nessuna regola di gioco toccata. Sotto, i 16 casi del primo giro; quelli dei due
 
 ## Misure CSS
 
-Letta `docs/CSS-MAPPA.md` (scheda mobile: `mobile-character-sheet.css`, solo `@media (max-width: 767.98px)`). Una sola regola cambiata: via `will-change: transform` da `.mobile-sheet-track`.
+Letta `docs/CSS-MAPPA.md` (scheda mobile: `mobile-character-sheet.css`, solo `@media (max-width: 767.98px)`). Due regole cambiate: via `will-change: transform` da `.mobile-sheet-track` (secondo correttivo) e `outline-offset: -2px` sulle righe di `.condition-browser-modal` (terzo).
 
 Browser, 375×812, IT (dev server sulla porta 5193). Rettangoli `[x, y, larghezza, altezza]`.
 
@@ -139,6 +152,12 @@ Browser, 375×812, IT (dev server sulla porta 5193). Rettangoli `[x, y, larghezz
 - Impilamento (`will-change` creava anche un contesto): sulle linguette della strega, a finestre chiuse, nessun elemento posizionato nel binario aveva `z-index` positivo; in `src` l'unico `z-index` negativo è `body::before` (`index.css`), fuori dalle linguette. Pseudo-elementi e finestre aperte dentro altre non scorsi uno per uno.
 - Altri `position: fixed` disegnati da una linguetta: sono veli a tutto schermo (`.modal-overlay`, `.hp-modal-overlay`, `.spell-browser-overlay`, le finestre in linea), che migliorano, e il pannello dell'iniziativa, che sotto i 768px è `static`. Quelli ancorati in alto o in basso (avvisi, segnali tattici, menu, dadi, collegamento di sessione) sono montati fuori dalla scheda.
 - 1440×900: la scheda desktop non ha `.mobile-sheet-track`; finestra «Aggiungi famiglio o compagno»: velo `[0,0,1440,900]`, riquadro `[470,237,500,426]`.
+
+- Contorno di focus delle condizioni (terzo correttivo; strega, «Compagni» › «+ Condizione»): a 1440 e a 375 è disegnato dentro la riga e si vede sui quattro lati (prima riga e seconda). A 375, all'apertura, la prima riga non ha il contorno.
+  - 1440×900: riga `[221,236,271,40]` in lista `[221,236,279,596]`.
+  - 375×812: riga `[0,233,367,44]` in lista `[0,174,375,485]`.
+  - Ultima riga (Fine, 1440): **solo misurata**, non vista (lo screenshot era ritagliato): finisce dove finisce la lista (832px) e il contorno sta al suo interno.
+- Sopra `.mobile-sheet-host` ci sono solo `#root`, `body` e `html`, tutti senza `transform`, `filter` o `will-change` (stile calcolato a 375).
 
 ## Da ricontrollare nel browser
 
@@ -163,7 +182,7 @@ Fixture: `scripts/qa/fixtures/DCP10-ranger-precisione-lupo-L5.json` (Ranger 5 co
 11. **375, IT, controllo.** `DCP10-ranger-precisione-lupo-L5`, linguetta «Attacco»: uno swipe su un Colpo cambia linguetta come prima.
 12. **1440, IT, tastiera.** `DCP10-ranger-precisione-lupo-L5`, finestra del Ranger › «Compagno» › «+ Condizione», scrivi «Spaventato», Tab (una volta sola porta alla riga), Invio, Tab fino ad «Aggiungi condizione», Invio. Atteso: «Spaventato 1» sul lupo; la riga col focus ha il contorno di focus del browser.
 13. **375, IT.** Apri il browser «Condizioni» toccando «+ Condizione». Atteso: nessun contorno di focus fuori posto sulla prima riga.
-14. **1440, EN, tastiera.** «+ Condition» con la ricerca vuota: Tab dalla ricerca alla lista, frecce giù e su, Fine, Inizio. Atteso: il focus si muove di riga in riga e la lista scorre, il dettaglio a destra non cambia finché non premi Invio; un altro Tab esce dalla lista.
+14. **1440, EN, tastiera.** «+ Condition» con la ricerca vuota: Tab dalla ricerca alla lista, frecce giù e su, Fine, Inizio. Atteso: il focus si muove di riga in riga e la lista scorre, il dettaglio a destra non cambia finché non premi Invio; un altro Tab esce dalla lista. Dopo Fine il contorno dell'ultima riga è intero.
 15. **375, IT, swipe.** `D-strega-famiglio-L5`, a finestre chiuse, swipe tra le linguette avanti e indietro. Atteso: lo scorrimento segue il dito e si chiude fluido come prima.
 
 ## Non verificato
@@ -198,3 +217,4 @@ Fixture: `scripts/qa/fixtures/DCP10-ranger-precisione-lupo-L5.json` (Ranger 5 co
 - 3ª, prima di consegnare: chiesti il controllo delle finestre di classe e dei lettori di Esc fuori da `components`, la verifica della ricetta 7 e il ripristino di `window.history` nel test nuovo (ora fatto a mano, senza `vi.spyOn`). La ricetta 7 regge: il lupo di `rangerCompanion` compare in «Compagni» con «+ Condizione».
 - 4ª, sul correttivo: i secondi cambi a `useEscapeToClose` e a `onSwipeStart` li ho fatti **senza consultarlo prima**; li ha rivisti qui e li ritiene corretti. Ha chiesto il giro completo sull'ultima punta, il controllo del contorno di focus, e conteggi, ricette e PR aggiornati.
 - Secondo correttivo, tre consultazioni (sette in tutto). 5ª, dopo le misure: consigliava il portale e di controllare prima gli stili. 6ª: visto il calo dei 44px, consigliava il portale in `.mobile-sheet-host`; **ho scelto invece la riga CSS** (vedi «Decisioni»). 7ª, prima del push: accettata la scelta; ha chiesto il motivo della riga tolta, il controllo di `z-index` negativi e degli altri elementi `fixed`, e il caso `.mobile-sheet-content` nel test.
+- Terzo correttivo, una consultazione (ottava), prima del push: codice confermato; ha chiesto di contare i fogli (95 su 95, nessuna sottocartella), di vedere rossi i casi `#root` e `body`, di rilanciare i quattro file rimasti fuori e di correggere queste righe del report.

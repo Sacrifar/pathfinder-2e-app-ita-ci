@@ -1,6 +1,6 @@
 import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useId } from 'react';
 import { getConditions, LoadedCondition, cleanDescriptionForDisplay } from '../../data/pf2e-loader';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getConditionNameIt } from '../../data/translations';
@@ -33,6 +33,7 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
     const [selectedCondition, setSelectedCondition] = useState<LoadedCondition | null>(null);
 
     const [value, setValue] = useState(1);
+    const listId = useId();
 
     const allConditions = useMemo(() => getConditions(), []);
 
@@ -84,10 +85,11 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
                                 autoFocus={!isTouchDevice()}
+                                aria-controls={listId}
                             />
                         </div>
 
-                        <div className="feat-list" role="listbox" aria-label={t('browser.conditions') || 'Conditions Browser'}>
+                        <div id={listId} className="feat-list" role="listbox" aria-label={t('browser.conditionsList')}>
                             {filteredConditions.map(condition => (
                                 <div
                                     key={condition.id}
