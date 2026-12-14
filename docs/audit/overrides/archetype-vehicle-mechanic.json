@@ -1,0 +1,37 @@
+{
+ "Efficient Controls": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Engine Bay": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Impervious Vehicle": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Miraculous Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Patch Job": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Improvised Repair) non letto"
+ },
+ "Superior Propulsion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vehicle Mechanic Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Artigianato esperto (featSkillGrants); veicolo firma solo testo"
+ }
+}
