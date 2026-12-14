@@ -59,6 +59,20 @@
       "motivo": "Sneak Attack è il nome di un privilegio: maiuscole anche nel testo corrente (regola delle maiuscole del glossario, decisione del coordinatore 2026-12-10)."
     },
     {
+      "id": "arma-incontaminata",
+      "pattern": "\\bArma\\s+Purificata\\b",
+      "flags": "i",
+      "correct": "Arma Incontaminata",
+      "motivo": "Pristine Weapon = «Arma Incontaminata» ovunque (decisione utente 2026-12-14): il talento aveva due nomi."
+    },
+    {
+      "id": "stocco",
+      "pattern": "\\b(?:fiorett[oi]|rapiere)\\b",
+      "flags": "i",
+      "correct": "Stocco (plurale Stocchi)",
+      "motivo": "Rapier = «Stocco» ovunque, mai «Fioretto» (decisione utente 2026-12-14)."
+    },
+    {
       "id": "riflessi-elusivi",
       "pattern": "\\briflessi\\s+elusivi\\b",
       "flags": "i",

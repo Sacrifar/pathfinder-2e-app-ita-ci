@@ -20,7 +20,7 @@ describe('alias di ricerca Pre-Remaster', () => {
         expect(searchSpells('endure elements').map(s => s.name)).toContain('Environmental Endurance');
     });
 
-    // Il Rapier in IT e' «Fioretto» (nome mostrato), ma i giocatori lo cercano anche come «stocco» (le varianti sono «Stocco a Spirale»…)
+    // Il Rapier in IT e' «Stocco» (nome mostrato); «fioretto», il nome di prima, resta cercabile
     it('«stocco» trova il Rapier e le sue varianti, senza cambiare il nome mostrato', () => {
         expect(getRemasterOldNames('equipment', 'Rapier')).toContain('stocco');
         expect(matchesRemasterAlias('equipment', 'Rapier', 'stocco')).toBe(true);
@@ -29,14 +29,15 @@ describe('alias di ricerca Pre-Remaster', () => {
         expect(matchesRemasterAlias('equipment', 'Rapier Pistol', 'stocco')).toBe(true);
         expect(matchesRemasterAlias('equipment', 'Dagger', 'stocco')).toBe(false);
         expect(matchesRemasterAlias('equipment', 'Rapier', '')).toBe(false);
-        // il nome IT resta quello dei dati: la ricerca per «fioretto» passa dal nameIt, non dall'alias
-        expect(matchesRemasterAlias('equipment', 'Rapier', 'fioretto')).toBe(false);
+        expect(matchesRemasterAlias('equipment', 'Rapier', 'fioretto')).toBe(true);
+        expect(matchesRemasterAlias('equipment', 'Dagger', 'fioretto')).toBe(false);
         // alias solo per l'equipaggiamento
         expect(matchesRemasterAlias('feats', 'Rapier', 'stocco')).toBe(false);
     });
 
-    it('ricerca armi: «stocco» trova la Rapier (e «rapier» continua a trovarla)', () => {
+    it('ricerca armi: «stocco» e «fioretto» trovano la Rapier (e «rapier» continua a trovarla)', () => {
         expect(searchWeapons('stocco').map(w => w.name)).toContain('Rapier');
+        expect(searchWeapons('fioretto').map(w => w.name)).toContain('Rapier');
         expect(searchWeapons('rapier').map(w => w.name)).toContain('Rapier');
         expect(searchWeapons('stocco').every(w => /rapier/i.test(w.name))).toBe(true);
     });

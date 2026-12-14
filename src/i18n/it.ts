@@ -1348,6 +1348,7 @@ export const it: Record<string, string> = {
     'featChoice.mysteryDomain': 'Dominio del mistero',
     'featChoice.grantSkill': 'Abilità a tua scelta',
     'featChoice.grantLore': 'Conoscenza a tua scelta (es. Guerra)',
+    'featChoice.grantLoreOther': 'Un\'altra Conoscenza a tua scelta',
     'featChoice.grantTerrainLore': 'Conoscenza a tua scelta su un terreno (es. Foresta)',
     'featChoice.spellshotSkill': "Abilità addestrata (Arcano è già addestrato dalla tua via)",
     'featChoice.grantEidolonSkill': 'Abilità per il tuo eidolon',

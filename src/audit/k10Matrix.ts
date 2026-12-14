@@ -22,7 +22,7 @@ export const SUBJECTS: Record<SubjectId, { label: string; full?: true }> = {
     mago: { label: 'Mago 5, Int 18: Proiettile Telecinetico preparato' },
     chierico: { label: 'Chierico 5, Sag 18: Guarigione preparata' },
     cineta: { label: 'Cineticista 5 (Aria), Cos 18 / For 12: Esplosione Elementale a distanza e in mischia' },
-    ladro: { label: 'Ladro 5, Des 18 / For 12: Fioretto (accurato, quindi Destrezza), Arco corto', full: true },
+    ladro: { label: 'Ladro 5, Des 18 / For 12: Stocco (accurato, quindi Destrezza), Arco corto', full: true },
     stregone: { label: 'Stregone 5, Car 18: Proiettile Telecinetico', full: true },
 };
 
@@ -57,8 +57,8 @@ export const ROWS: RowDef[] = [
     { id: 'k.tempra', subject: 'cineta', label: 'Tiro salvezza: Tempra', attribute: 'Cos' },
     { id: 'k.percezione', subject: 'cineta', label: 'Percezione', attribute: 'Sag' },
     // solo nel giro completo: le stesse regole su chi attacca con la Destrezza e su chi lancia col Carisma
-    { id: 'r.fioretto.atk', subject: 'ladro', label: 'Colpo accurato con Destrezza (Fioretto): attacco', attribute: 'Des' },
-    { id: 'r.fioretto.danno', subject: 'ladro', label: 'Colpo accurato con Destrezza (Fioretto): danno', attribute: 'For' },
+    { id: 'r.stocco.atk', subject: 'ladro', label: 'Colpo accurato con Destrezza (Stocco): attacco', attribute: 'Des' },
+    { id: 'r.stocco.danno', subject: 'ladro', label: 'Colpo accurato con Destrezza (Stocco): danno', attribute: 'For' },
     { id: 'r.furtivita', subject: 'ladro', label: 'Abilita\': Furtivita\' (senza armatura)', attribute: 'Des' },
     { id: 'r.riflessi', subject: 'ladro', label: 'Tiro salvezza: Riflessi', attribute: 'Des' },
     { id: 'r.ca', subject: 'ladro', label: 'Classe Armatura (senza armatura)', attribute: 'Des' },
@@ -129,8 +129,8 @@ k.cd              -2  -1   0   0  -2   0   0   0   0   0   0   0   0   0   0   0
 k.ca              -2  -1  -2   0   0   0  -1  -2  -2   0  -1   0   0   0   0   0   0  -2   0   0   -   -
 k.tempra          -2  -1   0   0  -2   0  -1   0   0   0   0   0  +1   0   0   0   0  -2   0   0   -   -
 k.percezione      -2  -1   0   0   0  -2   0   0   0  -4   0   0   0   0   0   0   0  -2   0   0   -   -
-r.fioretto.atk    -2  -1  -2   0   0   0   0   0  -2   0  -1  +1   0  +2   0  +2  +2  -1  +2  +1  -5   -
-r.fioretto.danno   0   0   0  -2   0   0   0   0   0   0   0   0   0   0  +2   0   0   0   0   0   -   -
+r.stocco.atk      -2  -1  -2   0   0   0   0   0  -2   0  -1  +1   0  +2   0  +2  +2  -1  +2  +1  -5   -
+r.stocco.danno     0   0   0  -2   0   0   0   0   0   0   0   0   0   0  +2   0   0   0   0   0   -   -
 r.furtivita       -2  -1  -2   0   0   0   0   0   0   0  -1   0   0   0   0   0   0  -2   0   0   -   -
 r.riflessi        -2  -1  -2   0   0   0  -1   0   0   0  -1   0  +1   0   0   0   0  -2   0   0   -   -
 r.ca              -2  -1  -2   0   0   0  -1  -2  -2   0  -1   0   0   0   0   0   0  -2   0   0   -   -

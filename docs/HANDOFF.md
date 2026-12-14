@@ -22,13 +22,13 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | css-1: B1 del QA pre-deploy, Bigino, Cry Havoc | T | — | — | — | no |
 | modali-1: Esc, Indietro, swipe (#778) | U | — | — | — | no |
 | nomi-1: Arma Incontaminata, Ammaliatore, Ufficiale | V | — | — | — | no |
-| Prove cloud: qa-login attende il sì dell'utente | qa-login | — | — | — | — |
+| gm-elimina: comando «Elimina sessione» (utente) | S | — | — | — | no |
 
 ## Coda
+- PRIMO (utente 2026-12-14): pilota della fase 9 di OBIETTIVI (certificazione Ladro e Bardo). Due lotti in parallelo alle prime riserve libere: tabelle attese indipendenti; analisi del banco di prova + bug storici da reinserire.
 - Dopo il deploy (utente 2026-12-14): lotto «guardie dai rilievi» delle ultime ~60 PR, una guardia per classe, provata rossa su un caso storico.
 - Seguiti fino al 2026-12-07, da verificare: incantesimi minuscoli in equipment.it.json e flag di «Talenti concessi» (residui-ui-2.md); altezza delle finestre di classe; Special Rules del mazzo; nomi inglesi nel danno; errori di tipo in src/audit.
 - In EN Sfoglia mostra i tratti come slug grezzi («entrench-ranged»): da decidere (prerequisiti a 5 voluti dopo T2, Occhio Onniveggente tradotto in R2).
-- Seguiti QA8-9 chiusi (#540, seguiti-qa8-9.md); il tipo dell'arma personalizzato resta ignorato dalle regole (voluto; proposta nel report se l'utente la vuole).
 - Seguiti E1 (C12/C13 nel lotto da fare): «Colpitore» → «Colpo Potente»; rune «Colpo Potente (Mitico)», «+4»; basi delle rune di proprietà diverse dal catalogo; armi salvano il nome composto nella lingua dell'interfaccia.
 - Seguiti E1: 105 note delle armi da scrivere (weaponNotes.test.ts a cricchetto); 55 righe del pannello in inglese (situationalRowNames.test.ts, elenco d'attesa); Child of Notoriety dà sempre Genealogy Lore; 9 talenti con righe «solo se» a scelta non fatta.
 - Seguiti E1: talento non ripetibile già posseduto dato dal background (avviso nel piano); Incantesimi del Qi esauriti ancora offerti; docs/audit/archetype-testmatrix.md indietro (l'audit lo rigenera); SpellsPanel.innateSummon timeout di resolveId sotto carico (2 volte).
@@ -60,7 +60,7 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 
 ## Diario
 <!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
-- 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 8/8. Gemini senza quota: seconda revisione Codex.
+- 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 7/8 (1 KO basso arrivato dopo il deploy, lotto css-1). Gemini senza quota: seconda revisione Codex.
 - 2026-12-07 — Deploy cead6a986 (solo hosting): note di CA/TS senza parentesi esterne e CA/TS inglesi tradotte (#573). Giro completo verde dopo 2 attese aggiornate e K10 rilanciato da solo; ricontrollo QA 6/7 (Skarja nel lotto 4).
 - 2026-12-07 — Deploy e4de468d2 (solo hosting): #565-#572 (note incantesimi, residui creature e UI, filtro di livello, unità metriche, PNG unici non ostili). QA n252 11/11 dopo i fix (riga PNG in attesa del login), giro completo verde.
 - 2026-12-06 — Deploy a3e7e1ba3 (solo hosting): fuori lista n249 (#562) e campo PNG del GM, verde nell'iniziativa (#563, #564). QA n250-n251 6/6, giro completo verde.

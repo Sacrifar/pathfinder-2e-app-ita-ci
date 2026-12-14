@@ -1348,6 +1348,7 @@ export const en: Record<string, string> = {
     'featChoice.mysteryDomain': "Mystery's Domain",
     'featChoice.grantSkill': 'Skill of your choice',
     'featChoice.grantLore': 'Lore of your choice (e.g. Warfare)',
+    'featChoice.grantLoreOther': 'Another Lore of your choice',
     'featChoice.grantTerrainLore': 'Lore of your choice about a terrain (e.g. Forest)',
     'featChoice.spellshotSkill': "Trained skill (Arcana is already trained by your way)",
     'featChoice.grantEidolonSkill': 'Skill for your eidolon',

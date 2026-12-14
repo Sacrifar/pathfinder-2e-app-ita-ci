@@ -921,14 +921,14 @@ export const QA_SPECS_F: QaSpec[] = [
     {
         // QA con login m6c, riga 4: Perfect Finisher e' un talento di livello 14 (Q19c arriva a 16 ma non lo ha); l'opzione «Finalizzatore Perfetto» compare con Panache attivo
         file: 'Q19f-spadaccino-finalizzatore-perfetto-L16', no: 225, name: 'Spadaccino Perfetto QA L16', cls: 'Swashbuckler', level: 16, classKey: 'dex', boosts: ['dex', 'cha', 'con', 'wis'],
-        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: il Fioretto ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
+        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: lo Stocco ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
         feats: [{ feat: 'Perfect Finisher' }],
         items: [{ name: 'Rapier', kind: 'weapon', hands: 1 }],
         effective: ['Perfect Finisher'],
         check: c => {
             expect(c.level).toBe(16);
             expect(hasPerfectFinisher(c)).toBe(true);
-            // con Panache acceso il Fioretto ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
+            // con Panache acceso lo Stocco ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
             const rapier = getWeapons().find(w => w.name === 'Rapier')!;
             const perfect = getSwashbucklerStrikeModifiers(setSituationToggle(c, 'self:effect:panache', true), rapier).find(m => m.id === 'swashbuckler:perfect-finisher');
             expect(perfect?.sourceIt, 'opzione Finalizzatore Perfetto').toBe('Finalizzatore Perfetto');

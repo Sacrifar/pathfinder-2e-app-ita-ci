@@ -73,7 +73,7 @@ describe('FL6: Colpi che sono oggetti con il grado', () => {
     });
 
     it('la tabella dei Colpi vince sulla regola; un oggetto ignoto resta inglese', () => {
-        expect(strikeNameIt('Greater Frost Rapier')).toBe('Fioretto Gelido Superiore');
+        expect(strikeNameIt('Greater Frost Rapier')).toBe('Stocco Gelido Superiore');
         expect(strikeNameIt('Greater Flaming Greataxe')).toBe('Ascia Bipenne Infuocata Superiore');
         expect(strikeNameIt('Greater Nonexistent Widget')).toBe('Greater Nonexistent Widget');
     });

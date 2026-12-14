@@ -203,7 +203,7 @@ describe('Arma Verdeggiante: un solo posto di scelta', () => {
 });
 
 describe('testi dei talenti Verdeggianti', () => {
-    it('Arma Purificata: nessun bonus inventato nella descrizione (il talento non dà +1 al danno)', () => {
+    it('Arma Incontaminata: nessun bonus inventato nella descrizione (il talento non dà +1 al danno)', () => {
         const text = druidFeatTranslations['Pristine Weapon'].descriptionIt!;
         expect(text).not.toMatch(/\+\d/);
         expect(text).toContain('ferro freddo');
