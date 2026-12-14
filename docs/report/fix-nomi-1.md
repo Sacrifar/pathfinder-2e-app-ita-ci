@@ -23,7 +23,7 @@ L'arma verdeggiante supera le resistenze magiche e conta come ferro freddo e arg
 | Nome: promemoria del Druido | Arma Incontaminata | già giusto |
 | Testo: a schermo, ripiego, promemoria | 1d6 danni persistenti da sanguinamento, nessun «+N» | rosso (3) |
 | Promemoria inglese | persistent bleed | rosso |
-| Ammaliatore, Bardo, talento salvato con slug e con `_id` | domande e voci in IT / EN | mai rosso |
+| Ammaliatore: Bardo con talento salvato con slug e con `_id`, Guerriero (non incantatore) | stesse domande e voci in IT / EN | mai rosso |
 | Dedizione, Guerra dal background o da Conoscenza Aggiuntiva | «Un'altra Conoscenza a tua scelta» | rosso (2) |
 | Competenza (già esperto), Maestria (già maestro) | idem | rosso (2) |
 | Livello abbassato sotto il talento | idem | rosso |
@@ -79,7 +79,7 @@ La nota di partenza è in `fix-qa265-f.md`, «Visto di passaggio»: «testo scri
 - `fixNomi1.test.ts`, voci 1 e 3 (11): «talento caricato», «tabella curata», «descrizione a schermo», «descrizione di ripiego», «promemoria del Druido: sanguinamento persistente…», «promemoria inglese», le due «Dedizione», «Competenza», «Maestria», «livello abbassato».
 - `fixNomi1.test.ts`, voce 4 (16): i 12 nomi, le 2 descrizioni di oggetti, «Familiarità con le Armi Elfiche», «il nome vecchio resta cercabile».
 - `glossarioVietati.test.ts` › «nessun termine vietato fuori dalla whitelist», una volta per regola nuova.
-- Mai rossi: i due casi dell'Ammaliatore (già tradotto), «talento caricato» del nome che era già giusto nel promemoria e i casi di controllo.
+- Mai rossi: i tre casi dell'Ammaliatore (già tradotto; quello del Guerriero aggiunto dopo la revisione, C2), «talento caricato» del nome che era già giusto nel promemoria e i casi di controllo.
 
 ## Da ricontrollare nel browser
 

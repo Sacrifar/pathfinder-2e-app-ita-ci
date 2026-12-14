@@ -60,19 +60,24 @@ describe('Pristine Weapon: un solo nome italiano e testo della regola', () => {
 
 // Blocco del testo esatto: queste domande erano già tradotte (spellQuestionIt, 382a3199d), il test non è mai stato rosso
 describe('Ammaliatore: domande e voci dei trucchetti', () => {
-    const rows = (language: Lang, featId: string) => getFeatPlanChoices(sheet('Bard', 4, [{ ...entry('Captivator Dedication', 2), featId }]), labels(language))
+    const rows = (className: string, language: Lang, featId: string) => getFeatPlanChoices(sheet(className, 4, [{ ...entry('Captivator Dedication', 2), featId }]), labels(language))
         .filter(r => /cantrip/.test(r.id));
 
-    it.each<[string, () => string]>([['slug', () => feat('Captivator Dedication').id], ['_id', () => feat('Captivator Dedication').rawId!]])('Bardo, talento salvato con %s', (_kind, id) => {
-        expect(rows('it', id()).map(r => r.prompt)).toEqual([
+    // Bardo (incantatore occulto) e Guerriero (non incantatore): la Dedizione fa le stesse due domande
+    it.each<[string, string, () => string]>([
+        ['Bard', 'slug', () => feat('Captivator Dedication').id],
+        ['Bard', '_id', () => feat('Captivator Dedication').rawId!],
+        ['Fighter', 'slug', () => feat('Captivator Dedication').id],
+    ])('%s, talento salvato con %s', (className, _kind, id) => {
+        expect(rows(className, 'it', id()).map(r => r.prompt)).toEqual([
             'Scegli il primo trucchetto (occulto, illusione o mentale)',
             'Scegli il secondo trucchetto (occulto, illusione o mentale)',
         ]);
-        expect(rows('en', id()).map(r => r.prompt)).toEqual([
+        expect(rows(className, 'en', id()).map(r => r.prompt)).toEqual([
             'Choose first cantrip (occult, Illusion/Mental)',
             'Choose second cantrip (occult, Illusion/Mental)',
         ]);
-        for (const row of rows('it', id())) {
+        for (const row of rows(className, 'it', id())) {
             const options = row.options.map(o => o.label);
             expect(options).toEqual(expect.arrayContaining(['Stordimento', 'Parvenza']));
             expect(options).not.toContain('Daze');
