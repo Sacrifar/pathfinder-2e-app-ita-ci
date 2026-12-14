@@ -1,0 +1,52 @@
+{
+ "No Gods, Only Mortals!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Traces of the Divine": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione/Sopravvivenza con predicato (opzionale)"
+ },
+ "Shake Off the Gods": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Throttle the Divine": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wrath Against the Divine": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Repelling Enforcer": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mortal Possibility": {
+  "status": "P",
+  "priority": "L",
+  "note": "ChoiceSet + ActiveEffectLike abilita' leggendaria a formula; non verificato oltre"
+ },
+ "Pure Legion Enforcer Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Intimidazione/Religione (featSkillGrants); GrantItem non verificato"
+ },
+ "Edict of Mortality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unassailable Enforcer": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance spirito mezzo livello letta dal motore; raddoppio condizionato solo testo"
+ }
+}

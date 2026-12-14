@@ -1,0 +1,24 @@
+# Brief lotto Q: condizioni concesse, Assordato situazionale, selettori del Bonus personalizzato (2026-11-13)
+
+Coordinatore: `local_7520f03c-434e-41f4-b9b8-2a63ee4faf55`. Report e domande SOLO a questo id (SendMessage), anche appena il budget sta finendo.
+Tipo: implementazione. Regole comuni: `docs/DELEGA.md` (leggilo per intero) e `docs/LEZIONI-AGENTI.md` (leggila prima, aggiornala alla fine).
+Contesto: `docs/report-fix/analisi-buff.md` (decisione utente: si seguono le regole per buff e debuff; penalità dello stesso tipo non cumulative, vale la peggiore; un effetto con predicato è situazionale, mai sempre attivo). Stato attuale del loader delle condizioni: commit `5710711d` (`src/data/pf2e-loader.ts` ~440-470 e ~990-1010, `src/utils/conditionModifiers.ts`). Leggi il JSON completo di ogni condizione in `src/data/pf2e/conditions/` prima di implementare.
+
+## Punto 1 (media): condizioni concesse
+Le condizioni Foundry con regole `GrantItem` (Privo di sensi → Accecato + Impreparato; Prono → Impreparato; Afferrato/Trattenuto → Impreparato e Immobilizzato, verifica nei JSON) oggi non applicano le condizioni concesse: con Privo di sensi la CA scende di 4 invece di 6. Fai in modo che il calcolo delle penalità (`calculateConditionPenalties`) includa le penalità delle condizioni concesse, con le normali regole di cumulo (es. Impreparato −2 circostanza + Privo di sensi −4 stato = −6; Accecato −4 stato alla Percezione + Privo di sensi −4 stato = −4, non −8). Non aggiungere voci a `character.conditions` (la condizione concessa sparisce con quella che la concede). Valuta se mostrare nell'interfaccia che la condizione è concessa: solo se semplice, altrimenti segnalalo nel report.
+Prove (test): Privo di sensi → CA −6, Percezione −4, Riflessi −4; Prono → CA −2 e attacco −2; Privo di sensi + Prono + Impreparato già presenti → CA −6 (non −8/−10). Aggiorna il test `src/utils/conditionModifiers.test.ts` (~189) che oggi fissa CA −4.
+
+## Punto 2 (media): spunta situazionale per Assordato
+Assordato (`deafened.json`) ha regole con predicato: −2 di stato alla Percezione SOLO per l'iniziativa, −2 di stato alle prove di abilità con tratto uditivo. Oggi il loader riduce il predicato a `conditional: true` e la penalità non si applica mai. Serve un effetto situazionale attivabile (pannello situazionale e/o modificatore opzionale sul tiro, vedi le regole "Effetti situazionali" in AGENTS.md: niente righe informative o duplicati) che, attivato, applica −2 di stato all'iniziativa e alle prove uditive (se le prove uditive non sono distinguibili, una spunta opzionale sul tiro di abilità). Rispetta il non cumulo con altre penalità di stato.
+Prove (test): Assordato senza spunta → nessuna penalità; con la spunta d'iniziativa → iniziativa −2; Assordato + Spaventato 2 con spunta → iniziativa −2 (non −4).
+
+## Punto 3 (bassa): selettori del Bonus personalizzato
+`src/components/desktop/CustomBuffModal.tsx`: tra i bersagli selezionabili mancano "Colpi" (`strike-attack`, solo attacco delle armi, non incantesimi/impulsi) e "CD degli incantesimi" (`spell-dc`). Aggiungili usando le stringhe esistenti dove ci sono, altrimenti nuove in `src/i18n/en.ts`/`it.ts` (italiano coerente con `translations.ts`: "Colpi", "CD degli incantesimi"). Verifica che i calcoli già leggano quei selettori (lotto E `strike-attack`; `spell-dc` in `spellRollModifiers.ts`).
+Prova (test del componente o della funzione che costruisce il buff): scegliendo "Colpi" il buff salvato ha `selector: 'strike-attack'`.
+
+## File
+Modificabili: `src/data/pf2e-loader.ts` (solo la parte condizioni), `src/utils/conditionModifiers.ts`, `src/utils/situationalEffects.ts`, `src/utils/situationalToggles.ts`, `src/utils/initiativeSkill.ts`, `src/components/desktop/CustomBuffModal.tsx`, `src/i18n/en.ts`, `src/i18n/it.ts`, i rispettivi `*.test.ts`, `src/data/conditionRules.test.ts`. Esclusi (altri lotti in parallelo): `src/utils/damageBreakdown.ts`, `src/utils/impulseRollModifiers.ts`, `src/components/desktop/ImpulsePanel.tsx`, `src/components/desktop/SpellRow.tsx`, `src/utils/spellRollModifiers.ts`, `src/utils/psychicUnleashPsyche.ts`, `src/utils/sorcererPotency.ts`. Se ti serve un file fuori elenco, finisci il resto e scrivimi.
+Worktree DEDICATO (base `fix/buff-seguiti-2`); `npm install` all'inizio; commit sul tuo branch, niente push. Chiusura: `npm run check:delegato -- --base fix/buff-seguiti-2 --allow "<glob dei tuoi file>"` verde. Niente browser né dev server.
+Lista dei passi (`update_plan`): piano completo al primo messaggio, avanzamento a ogni passo.
+Report: `docs/report-fix/buff-Q.md` nel tuo worktree (esito, file, comandi, non verificato, "Da ricontrollare nel browser" a 1440 e 375 px, decisioni richieste).
+Fatto = test verdi con le prove sopra, `npx tsc -b` pulito, check:delegato verde, commit, report, SendMessage al coordinatore con branch e SHA.

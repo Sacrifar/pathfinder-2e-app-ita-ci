@@ -1,0 +1,355 @@
+/* Cheat sheet del GM (F6 L14b): bottone nel pannello GM + modale con indice, ricerca e tabelle.
+   Le classi sono tutte `gm-cheat-*`; nessun nome termina in «-tabs» (regole globali dei modali mobile). */
+
+.gm-cheat-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 8px 14px;
+    background: var(--bg-secondary);
+    color: #d49a37;
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.gm-cheat-open:hover { border-color: #d49a37; background: rgba(212, 154, 55, 0.12); }
+
+.gm-cheat-overlay { padding: 12px; }
+
+.gm-cheat-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(980px, 100%);
+    height: min(88vh, 100%);
+    min-height: 0;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.gm-cheat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-primary);
+}
+.gm-cheat-header h2 { margin: 0; font-size: 1.15rem; color: #d49a37; }
+.gm-cheat-close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    color: var(--text-secondary, #9ca3af);
+    font-size: 1.6rem;
+    line-height: 1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.gm-cheat-close:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+
+.gm-cheat-search { padding: 10px 16px; border-bottom: 1px solid var(--border-primary); }
+.gm-cheat-search input {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit;
+}
+
+/* Desktop: indice a sinistra, corpo scorrevole a destra */
+.gm-cheat-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+}
+.gm-cheat-index {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    border-right: 1px solid var(--border-primary);
+}
+.gm-cheat-index ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.gm-cheat-index-groups { gap: 10px; }
+.gm-cheat-index-group-title {
+    display: block;
+    padding: 2px 10px 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #d49a37;
+}
+.gm-cheat-index-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 10px;
+    background: none;
+    color: var(--text-secondary, #9ca3af);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.gm-cheat-index-item:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+.gm-cheat-index-item.active {
+    color: var(--text-primary);
+    font-weight: 700;
+    background: rgba(212, 154, 55, 0.16);
+    border-color: #d49a37;
+}
+
+.gm-cheat-body {
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 4px 16px 20px;
+}
+.gm-cheat-section { padding-top: 14px; min-width: 0; }
+.gm-cheat-section h3 {
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    font-size: 1.05rem;
+    color: #d49a37;
+    border-bottom: 1px solid var(--border-primary);
+}
+.gm-cheat-lines { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; font-size: 0.92rem; overflow-wrap: anywhere; }
+.gm-cheat-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
+.gm-cheat-none { margin: 16px 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.gm-cheat-browse a { color: #60a5fa; }
+
+/* Tabelle: scorre la tabella dentro il suo riquadro, mai la pagina */
+.gm-cheat-table-wrap {
+    max-width: 100%;
+    margin: 0 0 10px;
+    overflow-x: auto;
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+}
+.gm-cheat-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.gm-cheat-table th,
+.gm-cheat-table td {
+    padding: 5px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-primary);
+    vertical-align: top;
+}
+.gm-cheat-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gm-cheat-table thead th {
+    background: var(--bg-primary);
+    color: var(--text-secondary, #9ca3af);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+.gm-cheat-table tbody th { font-weight: 600; min-width: 7em; background: var(--bg-secondary); position: sticky; left: 0; }
+/* Prima cella dell'intestazione: sticky anche lei (stesso sfondo dell'intestazione, sopra alle celle scorrevoli) */
+.gm-cheat-table thead th:first-child { position: sticky; left: 0; z-index: 1; }
+.gm-cheat-table tbody tr:last-child th,
+.gm-cheat-table tbody tr:last-child td { border-bottom: none; }
+
+/* Schede d'azione: una <details> per azione, chiusa; su desktop due colonne */
+.gm-cheat-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.gm-cheat-card {
+    min-width: 0;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+}
+.gm-cheat-card[open] { grid-column: 1 / -1; border-color: #d49a37; }
+.gm-cheat-card-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    list-style: none;
+}
+.gm-cheat-card-summary::-webkit-details-marker { display: none; }
+.gm-cheat-card-summary::before { content: '▸'; color: #d49a37; }
+.gm-cheat-card[open] > .gm-cheat-card-summary::before { content: '▾'; }
+.gm-cheat-card-name { font-weight: 700; overflow-wrap: anywhere; }
+.gm-cheat-card-check { flex: 1 1 8em; min-width: 0; font-size: 0.82rem; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
+.gm-cheat-card-body { display: grid; gap: 6px; padding: 2px 12px 12px; min-width: 0; }
+.gm-cheat-card-text { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.gm-cheat-degrees { display: grid; gap: 4px; margin: 0; }
+.gm-cheat-degree { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 8px; font-size: 0.88rem; }
+.gm-cheat-degree dt { font-weight: 700; }
+.gm-cheat-degree dd { margin: 0; overflow-wrap: anywhere; }
+.gm-cheat-degree-criticalSuccess dt { color: #4ade80; }
+.gm-cheat-degree-success dt { color: #86efac; }
+.gm-cheat-degree-failure dt { color: #fca5a5; }
+.gm-cheat-degree-criticalFailure dt { color: #f87171; }
+.gm-cheat-fulltext {
+    justify-self: start;
+    padding: 5px 12px;
+    background: none;
+    color: #60a5fa;
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.gm-cheat-fulltext:hover { border-color: #60a5fa; }
+
+/* Condizioni frequenti: pillola col nome (apre il testo completo) e riga d'effetto */
+.gm-cheat-conds { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.gm-cheat-cond { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.gm-cheat-cond-pill {
+    flex: 0 0 auto;
+    padding: 4px 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+button.gm-cheat-cond-pill { cursor: pointer; }
+button.gm-cheat-cond-pill:hover { border-color: #d49a37; background: rgba(212, 154, 55, 0.16); }
+.gm-cheat-cond-effect { flex: 1 1 14em; min-width: 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+
+/* Testo completo: sovrapposizione dentro il modale, chiusa da sola con Esc */
+.gm-cheat-fulltext-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+}
+.gm-cheat-fulltext-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: 100%;
+    min-height: 0;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid #d49a37;
+    border-radius: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.gm-cheat-fulltext-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-primary);
+}
+.gm-cheat-fulltext-title { flex: 1 1 auto; min-width: 0; }
+.gm-cheat-fulltext-body { min-height: 0; overflow-y: auto; padding: 12px 14px 16px; overflow-wrap: anywhere; }
+
+/* Prova semplice */
+.gm-cheat-flat { display: grid; gap: 8px; margin-top: 4px; }
+.gm-cheat-flat-kinds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gm-cheat-chip {
+    padding: 6px 12px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.gm-cheat-chip.active { border-color: #d49a37; background: rgba(212, 154, 55, 0.2); font-weight: 700; }
+.gm-cheat-flat-dc { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; }
+.gm-cheat-flat-dc input {
+    width: 4.5em;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font: inherit;
+}
+.gm-cheat-roll {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #d49a37;
+    color: #1a1305;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.gm-cheat-roll:disabled { opacity: 0.5; cursor: not-allowed; }
+.gm-cheat-flat-result { margin: 0; min-height: 1.4em; overflow-wrap: anywhere; }
+
+/* Calcolatore di controbilanciamento (stessi chip, campi e pulsante della prova semplice) */
+.gm-cheat-counteract { gap: 10px; padding: 10px 12px; border: 1px solid var(--border-primary); border-radius: 8px; background: var(--bg-primary); min-width: 0; }
+.gm-cheat-counteract-title { margin: 0; font-size: 0.95rem; color: #d49a37; }
+.gm-cheat-counteract-group { display: grid; gap: 6px; min-width: 0; }
+.gm-cheat-counteract-label { font-size: 0.88rem; font-weight: 600; }
+.gm-cheat-counteract-fields { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; min-width: 0; }
+.gm-cheat-counteract .gm-cheat-flat-dc input { background: var(--bg-secondary); }
+.gm-cheat-counteract-rank { font-size: 0.88rem; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
+.gm-cheat-counteract-yes { color: #4ade80; }
+.gm-cheat-counteract-no { color: #f87171; }
+
+/* Sotto 993 px l'indice diventa una fila di pillole sopra il corpo */
+@media (max-width: 992px) {
+    .gm-cheat-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .gm-cheat-index { border-right: none; border-bottom: 1px solid var(--border-primary); padding: 8px 12px; overflow-y: hidden; overflow-x: auto; }
+    .gm-cheat-index ul { display: flex; align-items: center; gap: 6px; width: max-content; }
+    .gm-cheat-index-groups { gap: 14px; }
+    .gm-cheat-index-group { display: flex; align-items: center; gap: 6px; }
+    .gm-cheat-index-group-title { padding: 0; white-space: nowrap; }
+    .gm-cheat-index-item {
+        width: auto;
+        white-space: nowrap;
+        border-color: var(--border-primary);
+        border-radius: 999px;
+        padding: 5px 12px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .gm-cheat-overlay { padding: 0; }
+    .gm-cheat-modal { height: 100%; border-radius: 0; border-left: none; border-right: none; }
+    .gm-cheat-body { padding: 4px 12px 20px; }
+    .gm-cheat-search { padding: 8px 12px; }
+    .gm-cheat-cards { grid-template-columns: minmax(0, 1fr); }
+    .gm-cheat-degree { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .gm-cheat-fulltext-overlay { padding: 0; align-items: stretch; }
+    .gm-cheat-fulltext-panel { width: 100%; border-radius: 0; border-left: none; border-right: none; }
+    .gm-cheat-open { width: 100%; justify-content: center; }
+    /* L01: area di tocco di almeno 44 px */
+    .gm-cheat-close { width: 44px; height: 44px; }
+    .gm-cheat-search input,
+    .gm-cheat-index-item,
+    .gm-cheat-chip,
+    .gm-cheat-roll,
+    .gm-cheat-fulltext,
+    .gm-cheat-flat-dc input,
+    button.gm-cheat-cond-pill,
+    .gm-cheat-card-summary { min-height: 44px; box-sizing: border-box; }
+}

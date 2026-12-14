@@ -1,0 +1,32 @@
+{
+ "Advanced Glory": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento esemplare (meta' livello) non offerta"
+ },
+ "Basic Glory": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento esemplare 1-2; filtro livello non verificato"
+ },
+ "Exemplar Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "CD di classe esemplare + armi marziali (subfeatures), contatore flag, ChoiceSet/GrantItem dell'ikon; meccaniche degli ikon (exemplarIkons) per l'archetipo non verificate; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Exemplar Expertise": {
+  "status": "A",
+  "priority": "M",
+  "note": "CD di classe esemplare esperta (subfeatures.proficiencies)"
+ },
+ "Exemplar Resiliency": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp +3 per talento archetipo (flag exemplar.archetypeFeatCount, recalculateHP)"
+ },
+ "Second Ikon": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem secondo ikon; effetto non verificato"
+ }
+}
