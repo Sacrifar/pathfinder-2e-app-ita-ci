@@ -1,0 +1,27 @@
+{
+ "Advanced Trickery": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento ladro (meta' livello) non offerta"
+ },
+ "Basic Trickery": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento ladro 1-2; filtro livello non verificato"
+ },
+ "Rogue Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD rogue, armatura leggera, abilita' (subfeatures/ChoiceSet), Surprise Attack; flusso scelte in featChoices/levelSections"
+ },
+ "Sneak Attacker": {
+  "status": "A",
+  "priority": "H",
+  "note": "attacco furtivo 1d4/1d6 senza incrementi (rogueRacket, rogueSneakAttack)"
+ },
+ "Uncanny Dodge": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Deny Advantage) non letto"
+ }
+}

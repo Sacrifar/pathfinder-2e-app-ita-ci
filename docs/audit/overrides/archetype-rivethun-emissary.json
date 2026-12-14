@@ -1,0 +1,52 @@
+{
+ "Advanced Domain Spirit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Consult the Spirits (Rivethun Emissary)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Domain Spirit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Emboldened with Glorious Purpose": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Emissary Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem familiare e ActiveEffectLike familiarAbilities non verificati"
+ },
+ "Kaleidoscopic Entreaty": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Manifold Conduit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rivethun Adept": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rivethun Devotion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rivethun Emissary Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Diplomazia/Religione esperte (featSkillGrants), focus spell Entreat Spirit (devotionSpellSources); Bond with Spirit via GrantItem non verificato"
+ }
+}

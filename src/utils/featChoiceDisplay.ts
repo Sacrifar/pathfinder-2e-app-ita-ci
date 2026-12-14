@@ -1,0 +1,137 @@
+import type { Character } from '../types';
+import { getFeatById, getSpellById } from '../data/pf2e-loader';
+import { getSpellBySlug } from './spellSlug';
+import { skills } from '../data/skills';
+import { getFeatPlanChoices, proficiencyRankOptionLabel } from './featPlanChoices';
+import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
+import { traitNameIt } from './traitLabel';
+import { DRAGON_TYPES } from './dragonDisciple';
+import { parseFeatChoices } from './featChoiceParsing';
+import { knownFoundryChoiceLabel } from './featChoiceLabels';
+import { getLoreNameIt, loreSubtypeTranslations } from '../data/translations';
+import { getFeatSkillGrantByName } from '../data/featSkillGrants';
+import { storedGrantPicks } from './featSkillEffects';
+
+/** A stored choice that is worth showing: not a Foundry id, not a system path, not empty. */
+export function isReadableFeatChoice(choice: string): boolean {
+    if (/^[A-Za-z0-9]{16,}$/.test(choice)) return false;
+    if (choice.includes('.')) return false;
+    return !!choice.trim();
+}
+
+/**
+ * Best-effort label of a stored choice with no matching plan slot (older saves, bespoke slots).
+ * Tolerates object-valued choices saved as JSON ({"name":"occultism","value":"occultism"}).
+ */
+export function fallbackFeatChoiceLabel(raw: string, labels: PlanChoiceLabels): string {
+    let value = raw.trim();
+    if (value.startsWith('{')) {
+        try {
+            const parsed = JSON.parse(value) as Record<string, unknown>;
+            const pick = [parsed.name, parsed.value, ...Object.values(parsed)].find(v => typeof v === 'string' && v.trim());
+            if (typeof pick === 'string') value = pick.trim();
+        } catch { /* keep the raw text */ }
+    }
+    // Legacy bespoke slots store "dragonType:black" next to the damage type
+    const dragon = /^dragonType:(.+)$/.exec(value)?.[1];
+    if (dragon && DRAGON_TYPES[dragon]) return labels.getName(DRAGON_TYPES[dragon]);
+    const rank = proficiencyRankOptionLabel(value, undefined, labels);
+    if (rank) return rank;
+    if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(value)) {
+        const feat = getFeatById(value);
+        if (feat) return labels.getName(feat);
+        const spell = getSpellById(value) ?? getSpellBySlug(value);
+        if (spell) return labels.getName(spell);
+    }
+    const lower = value.toLowerCase();
+    const skill = skills.find(s => s.id === lower || s.name.toLowerCase() === lower);
+    if (skill) return labels.getName(skill);
+    const damageKey = `damage.${lower}`;
+    const damage = labels.t(damageKey);
+    if (damage && damage !== damageKey) return damage;
+    const trait = labels.language === 'it' ? traitNameIt(lower) : undefined;
+    if (trait) return trait;
+    // A Lore by its name, or just the subject chosen by name («Warfare»)
+    const lore = labels.language !== 'it' ? undefined : /\slore$/i.test(value) ? getLoreNameIt(value) : loreSubtypeTranslations[value];
+    if (lore) return lore;
+    if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(value)) return value.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    // Plain lowercase words ("acid", "enigma", "werebat") read better capitalised
+    return /^[a-z]+$/.test(value) ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+}
+
+/**
+ * The text of a stored value among the options of the feat's own choices, when the option is a Foundry key the app translates.
+ * Needed by a value with no plan slot, such as the one a background or heritage fixes («Terrain Expertise (forest)»). The choice
+ * at the same position comes first.
+ */
+function ownOptionLabel(featId: string, raw: string, index: number, labels: PlanChoiceLabels): string | undefined {
+    const feat = getFeatById(featId);
+    if (!feat) return undefined;
+    const choices = parseFeatChoices(feat);
+    for (const choice of [choices[index], ...choices]) {
+        const option = choice?.options?.find(o => o.value === raw);
+        if (option?.label.startsWith('PF2E.')) return knownFoundryChoiceLabel(option.label, labels.language === 'it' ? 'it' : 'en', labels.t, labels.getName, choice.prompt);
+    }
+    return undefined;
+}
+
+/** Manifold Modifications: la scelta non sta nel talento ma fra le modifiche dell'Inventore (slot 8) */
+const isManifoldWithPick = (character: Character, featId: string) =>
+    (character.inventorModifications || []).some(m => m.level === 8) && getFeatById(featId)?.id === 'manifold-modifications';
+
+/** C'è qualcosa da scrivere accanto a un talento (serve il piano delle scelte) */
+export function hasShownFeatChoices(character: Character): boolean {
+    // feats-grezzo: come sotto, anche le voci inattive hanno la loro etichetta
+    return character.feats.some(f => (f.choices && f.choices.length > 0) || isManifoldWithPick(character, f.featId));
+}
+
+/**
+ * Readable, localized labels of every stored choice of each feat entry (key = index in `character.feats`),
+ * resolved through the same plan slots as the plan summary so both screens show the same text.
+ * `inactive` collects the labels of the saved picks the sheet does not use now, so the panel can dim them.
+ */
+export function getFeatChoiceDisplayLabels(character: Character, labels: PlanChoiceLabels, plan?: PlanChoice[], inactive?: Set<string>): Map<number, string[]> {
+    const result = new Map<number, string[]>();
+    // feats-grezzo: la chiave e' l'indice in character.feats (voci complete, anche inattive: le etichette servono alla scheda dei talenti)
+    if (!hasShownFeatChoices(character)) return result;
+    const slots = plan ?? getFeatPlanChoices(character, labels);
+    // feats-grezzo: stessa lista completa, indice = chiave della mappa
+    character.feats.forEach((feat, entryIndex) => {
+        const manifold = isManifoldWithPick(character, feat.featId);
+        if (!feat.choices?.length && !manifold) return;
+        const mine = slots.filter(s => s.parentId === `feat-${entryIndex}`);
+        const out: string[] = [];
+        // The saved picks of a curated grant («already trained, take another») with no box left: their condition no longer holds
+        const def = getFeatById(feat.featId);
+        const picks = def && getFeatSkillGrantByName(def.name) ? storedGrantPicks(feat, parseFeatChoices(def)) : [];
+        const idle = new Set(picks.filter((v, n) => v && !mine.some(s => s.id === `feat-${entryIndex}-grantPick_${n}`)));
+        if (manifold) {
+            const box = mine.find(s => s.id.endsWith('-modification'));
+            const label = box?.options.find(o => o.value === box.value)?.label;
+            if (label) out.push(label);
+        }
+        (feat.choices ?? []).forEach((raw, k) => {
+            if (!isReadableFeatChoice(raw)) return;
+            // A pick the heritage or level no longer allows: the name of what the box (and the Strike) use instead, nothing while it is still
+            // to pick. A pick the data no longer has is said to be not valid, as the plan box says
+            const replaced = mine.find(s => s.choiceIndex === k && s.stalePick !== undefined);
+            if (replaced?.stalePick) {
+                const used = replaced.stalePick.reason === 'unavailable'
+                    ? labels.t('featChoice.staleUnavailable').replace('{name}', replaced.stalePick.label)
+                    : replaced.options.find(o => o.value === replaced.value)?.label;
+                if (used) out.push(used);
+                return;
+            }
+            const slot = mine.find(s => s.choiceIndex === k && s.value === raw) ?? mine.find(s => s.value === raw);
+            const label = slot?.options.find(o => o.value === raw)?.label;
+            const text = label && !label.startsWith('PF2E.') ? label : ownOptionLabel(feat.featId, raw, k, labels) ?? fallbackFeatChoiceLabel(raw, labels);
+            // (by value: with a hidden conditional choice the saved picks are not at the position of their box)
+            if (!idle.has(raw) || mine.some(s => s.choiceIndex === k && s.value === raw)) { out.push(text); return; }
+            const note = labels.t('featChoice.inactivePick').replace('{name}', text);
+            inactive?.add(note);
+            out.push(note);
+        });
+        if (out.length) result.set(entryIndex, out);
+    });
+    return result;
+}
