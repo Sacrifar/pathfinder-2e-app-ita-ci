@@ -1,5 +1,6 @@
 import { treasureRowForLevel } from '../data/treasureByLevel';
 import { setItemNoRetry } from './safeStorage';
+import { TREASURE_LEDGER_PREFIX, treasureLedgerKey, treasurePendingKey } from './sessionLocalKeys';
 
 /**
  * «Tesoro» del GM: calcoli puri (monete in rame, divisione, registro dei doni dati, confronto con il tesoro per livello).
@@ -61,9 +62,9 @@ export interface TreasureLedgerEntry {
     unpriced?: boolean;
 }
 
-export const TREASURE_LEDGER_PREFIX = 'pf2e-gm-treasure-';
+export { TREASURE_LEDGER_PREFIX };
 
-const ledgerKey = (code: string) => `${TREASURE_LEDGER_PREFIX}${code}`;
+const ledgerKey = treasureLedgerKey;
 
 export function loadTreasureLedger(code: string): TreasureLedgerEntry[] {
     try {
@@ -106,7 +107,7 @@ export function clearTreasureLedger(code: string): TreasureLedgerEntry[] {
  * non e' confermato. Un ritentativo dopo un timeout (anche con il pannello richiuso o un destinatario uscito) riusa gli stessi id,
  * quindi un recapito gia' arrivato non si duplica; confermato l'invio gli id si buttano.
  */
-const pendingKey = (code: string) => `${TREASURE_LEDGER_PREFIX}pending-${code}`;
+const pendingKey = treasurePendingKey;
 
 function readPending(code: string): Record<string, string> {
     try {

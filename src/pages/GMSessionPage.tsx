@@ -30,6 +30,7 @@ import { SharedInitiativeTable } from '../components/desktop/SharedInitiativeTab
 import { sessionMinionsByUid } from '../utils/sessionMinionsRead';
 import { GMSessionManager } from '../components/desktop/GMSessionManager';
 import { DeleteSessionControl } from '../components/desktop/DeleteSessionControl';
+import { useDeletionStatus } from '../services/gmSessionDeletionStatus';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import { joinWithSessionMember, lastSessionCodeSlot } from '../utils/sessionMemberStorage';
 import '../styles/gm-session.css';
@@ -54,6 +55,9 @@ export function GMSessionPage() {
 
     const [code, setCode] = useState('');
     const [gmCode, setGmCode] = useState('');
+    /** The complete code typed in the GM tab, and whether its session is being deleted right now */
+    const typedGmCode = /^[A-F0-9]{8}$/.test(gmCode) ? gmCode : undefined;
+    const deletingTyped = useDeletionStatus(typedGmCode)?.running === true;
     const [characterId, setCharacterId] = useState('');
     const [error, setError] = useState(false);
     const [copyState, copyCode] = useClipboardCopy();
@@ -316,19 +320,20 @@ export function GMSessionPage() {
                                         maxLength={8}
                                         placeholder={t('l10n.sessionCode8')}
                                         className="gm-code-input"
+                                        disabled={deletingTyped}
                                         onChange={e => setGmCode(e.target.value.toUpperCase())}
                                     />
                                 </label>
                                 <button
                                     type="button"
                                     className="btn btn-secondary gm-btn-large"
-                                    disabled={!/^[A-F0-9]{8}$/.test(gmCode)}
+                                    disabled={!typedGmCode || deletingTyped}
                                     onClick={() => run(joinSessionAsGM(gmCode))}
                                 >
                                     <Icon name="crown" /> {t('gm.sessionJoinGM')}
                                 </button>
                                 {/* A closed table the GM already left is deleted by its code, without reopening it */}
-                                <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={/^[A-F0-9]{8}$/.test(gmCode) ? gmCode : undefined} onDeleted={() => setGmCode('')} />
+                                <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={typedGmCode} onDeleted={done => setGmCode(current => (current === done ? '' : current))} />
                             </div>
 
                             <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>

@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 /**
  * «Elimina sessione»: conferma che dice che è definitivo, solo dopo si cancella; dove sta (accanto a «Chiudi sessione», e accanto a
- * «Rientra come GM» per un tavolo già chiuso) e l'avviso per chi era collegato.
+ * «Rientra come GM» per un tavolo già chiuso), la vista di un tavolo «in eliminazione» e l'avviso per chi era collegato.
  */
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import * as gmSession from '../../services/gmSession';
 import * as monstersCloud from '../../services/gmMonstersCloud';
+import { clearDeletionStatuses } from '../../services/gmSessionDeletionStatus';
 import { SessionRemovedNotice } from '../common/SessionRemovedNotice';
 import { en } from '../../i18n/en';
 import { it as italian } from '../../i18n/it';
@@ -27,8 +28,6 @@ vi.mock('./GMEncounterNotes', () => ({ GMEncounterNotes: () => null }));
 import { DeleteSessionControl } from './DeleteSessionControl';
 import { GMSessionManager } from './GMSessionManager';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 let container: HTMLDivElement;
 let root: Root;
 let remove: MockInstance<typeof gmSession.deleteSession>;
@@ -42,10 +41,14 @@ const click = async (text: string) => {
     await act(async () => { found!.click(); });
 };
 const text = () => container.textContent ?? '';
+const confirm = async (label = 'Elimina sessione') => { await click(label); await click('Sì, elimina per sempre'); };
 
 beforeEach(() => {
+    // `unstubGlobals` lo toglie dopo ogni test: con `isolate: false` non deve restare ai file che seguono
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     localStorage.clear();
     localStorage.setItem('pf2e-language', 'it');
+    clearDeletionStatuses();
     remove = vi.spyOn(gmSession, 'deleteSession').mockResolvedValue(undefined);
     vi.spyOn(monstersCloud, 'syncGMMonstersThrottled').mockResolvedValue(undefined as never);
     for (const name of ['watchMembers', 'watchRolls', 'watchManualOrder'] as const) vi.spyOn(gmSession, name).mockImplementation(() => () => undefined);
@@ -59,12 +62,15 @@ afterEach(async () => {
     await act(async () => { root.unmount(); });
     container.remove();
     vi.restoreAllMocks();
+    clearDeletionStatuses();
     localStorage.clear();
 });
+afterAll(() => { vi.unstubAllGlobals(); });
 
 describe('DeleteSessionControl', () => {
     it('chiede conferma dicendo che è definitivo, e cancella solo dopo il sì', async () => {
-        await render(<DeleteSessionControl code="ABCD1234" />);
+        const done = vi.fn();
+        await render(<DeleteSessionControl code="ABCD1234" onDeleted={done} />);
         await click('Elimina sessione');
         expect(text()).toContain('Eliminare la sessione ABCD1234?');
         expect(text()).toContain('È definitivo');
@@ -74,42 +80,41 @@ describe('DeleteSessionControl', () => {
         expect(text()).not.toContain('È definitivo');
         expect(remove).not.toHaveBeenCalled();
 
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        await confirm();
         expect(remove.mock.calls).toEqual([['ABCD1234']]);
-        expect(text()).toContain('Sessione ABCD1234 eliminata.');
+        expect(done.mock.calls).toEqual([['ABCD1234']]);
     });
 
-    it('mentre cancella il pulsante è spento e non parte due volte', async () => {
+    it('mentre cancella il pulsante è spento, anche se il comando viene rimontato', async () => {
         let finish!: () => void;
         remove.mockImplementation(() => new Promise<void>(resolve => { finish = resolve; }));
-        const busy: boolean[] = [];
-        await render(<DeleteSessionControl code="ABCD1234" onBusyChange={value => busy.push(value)} />);
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        await confirm();
         expect(button('Eliminazione in corso…')?.disabled).toBe(true);
-        expect(busy).toEqual([true]);
+        await render(<p>altra linguetta</p>);
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        expect(button('Eliminazione in corso…')?.disabled).toBe(true);
         await act(async () => { finish(); });
-        expect(busy).toEqual([true, false]);
+        expect(button('Elimina sessione')?.disabled).toBe(false);
         expect(remove).toHaveBeenCalledTimes(1);
     });
 
     it.each([
-        ['not-gm', 'Solo il GM che ha creato la sessione può eliminarla.'],
-        ['session-missing', 'Non c\'è nessuna sessione con questo codice.'],
-        ['timeout', 'Eliminazione non completata: controlla la connessione e riprova.'],
-    ])('errore %s: lo dice e si può riprovare', async (message, shown) => {
+        ['not-gm', 'Solo il GM che ha creato la sessione può eliminarla.', 'Elimina sessione'],
+        ['session-missing', 'Non c\'è nessuna sessione con questo codice.', 'Elimina sessione'],
+        ['unavailable', 'Eliminazione non completata: controlla la connessione e riprova.', 'Riprendi eliminazione'],
+        ['unconfirmed', 'Il server non ha ancora confermato l\'eliminazione: può ancora completarsi. Controlla la connessione e, se la sessione c\'è ancora, riprendi.', 'Riprendi eliminazione'],
+    ])('errore %s: lo dice, e il pulsante permette di riprovare', async (message, shown, label) => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         remove.mockRejectedValueOnce(new Error(message));
-        await render(<DeleteSessionControl code="ABCD1234" />);
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        const done = vi.fn();
+        await render(<DeleteSessionControl code="ABCD1234" onDeleted={done} />);
+        await confirm();
         expect(container.querySelector('[role="alert"]')?.textContent).toBe(shown);
-        expect(text()).not.toContain('eliminata.');
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        expect(done).not.toHaveBeenCalled();
+        await confirm(label);
         expect(remove).toHaveBeenCalledTimes(2);
-        expect(text()).toContain('Sessione ABCD1234 eliminata.');
+        expect(container.querySelector('[role="alert"]')).toBeNull();
     });
 
     it('senza un codice valido è spento', async () => {
@@ -117,40 +122,41 @@ describe('DeleteSessionControl', () => {
         expect(button('Elimina sessione')?.disabled).toBe(true);
     });
 
-    it('cambiando codice la conferma e il messaggio di prima spariscono', async () => {
+    it('cambiando codice la conferma e il messaggio spariscono, e la conferma non torna col codice di prima', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        remove.mockRejectedValueOnce(new Error('not-gm'));
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        await confirm();
+        await render(<DeleteSessionControl code={undefined} />);
+        expect(container.querySelector('[role="alert"]')).toBeNull();
         await render(<DeleteSessionControl code="ABCD1234" />);
         await click('Elimina sessione');
         await render(<DeleteSessionControl code="EEEE5678" />);
         expect(text()).not.toContain('È definitivo');
-        expect(remove).not.toHaveBeenCalled();
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        expect(text()).not.toContain('È definitivo');
+        expect(remove).toHaveBeenCalledTimes(1);
     });
 });
 
 describe('GMSessionManager: dove si elimina', () => {
-    const table = (session: Partial<gmSession.Session>) => {
+    const table = (session: Partial<gmSession.Session>, gm = true) => {
         vi.spyOn(gmSession, 'watchSession').mockImplementation((_code, next) => {
             next({ gmUid: 'gm', showRolls: true, hiddenPlayers: [], currentTurn: '', monsters: [], ...session });
             return () => undefined;
         });
-        localStorage.setItem('pf2e-active-session', JSON.stringify({ code: 'ABCD1234', uid: 'gm', gm: true }));
-        vi.spyOn(gmSession, 'activeSession').mockReturnValue({ code: 'ABCD1234', uid: 'gm', gm: true });
+        localStorage.setItem('pf2e-active-session', JSON.stringify({ code: 'ABCD1234', uid: 'gm', gm }));
+        vi.spyOn(gmSession, 'activeSession').mockReturnValue({ code: 'ABCD1234', uid: 'gm', gm });
     };
+    const input = () => container.querySelector<HTMLInputElement>('input.gm-code-input')!;
 
     it('tavolo aperto: «Elimina sessione» accanto a «Chiudi sessione», e cancella quella sessione', async () => {
         table({});
         await render(<GMSessionManager />);
         const close = button('Chiudi sessione')!;
         expect(close.parentElement).toBe(button('Elimina sessione')!.closest('.gm-session-controls'));
-        remove.mockImplementation(async () => {
-            vi.mocked(gmSession.activeSession).mockReturnValue(null);
-            window.dispatchEvent(new Event('pf2e-session'));
-        });
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        await confirm();
         expect(remove.mock.calls).toEqual([['ABCD1234']]);
-        // il GM torna alla schermata iniziale, che dice com'è andata
-        expect(button('Chiudi sessione')).toBeUndefined();
-        expect(text()).toContain('Sessione ABCD1234 eliminata.');
     });
 
     it('tavolo già chiuso (altro dispositivo): si può eliminare senza riaprirlo', async () => {
@@ -160,20 +166,36 @@ describe('GMSessionManager: dove si elimina', () => {
         expect(button('Elimina sessione')?.disabled).toBe(false);
     });
 
-    it('mentre cancella non offre «Riapri la sessione»', async () => {
+    it('mentre cancella non offre «Riapri», «Esci (resta aperta)» né il tavolo', async () => {
         table({ closed: true });
         remove.mockImplementation(() => new Promise<void>(() => undefined));
         await render(<GMSessionManager />);
         expect(button('Riapri la sessione')).toBeDefined();
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        expect(container.querySelector('.gm-strip')).not.toBeNull();
+        await confirm();
         expect(button('Riapri la sessione')).toBeUndefined();
+        expect(button('Esci (resta aperta)')).toBeUndefined();
+        expect(container.querySelector('.gm-strip')).toBeNull();
+        expect(text()).toContain('Questa sessione è in eliminazione');
     });
 
-    it('sessione senza GM: niente «Elimina sessione»', async () => {
-        table({ gmUid: '', gmless: true });
+    it('tavolo lasciato a metà («in eliminazione»): solo «Riprendi eliminazione», mai «Riapri»', async () => {
+        table({ closed: true, deleting: true });
         await render(<GMSessionManager />);
-        expect(button('Elimina sessione')).toBeUndefined();
+        expect(button('Riapri la sessione')).toBeUndefined();
+        expect(button('Chiudi sessione')).toBeUndefined();
+        expect(button('Esci (resta aperta)')).toBeUndefined();
+        expect(container.querySelector('.gm-strip')).toBeNull();
+        expect(text()).toContain('non si può più riaprire');
+        await confirm('Riprendi eliminazione');
+        expect(remove.mock.calls).toEqual([['ABCD1234']]);
+    });
+
+    it('il creatore di una sessione senza GM vi è entrato come giocatore: nessun comando su quel tavolo', async () => {
+        table({ gmUid: '', gmless: true }, false);
+        await render(<GMSessionManager />);
+        expect(button('Elimina sessione')?.disabled).toBe(true);
+        expect(button('Chiudi sessione')).toBeUndefined();
     });
 
     it('fuori dalla sessione (tavolo chiuso e lasciato): si elimina con il codice, senza rientrare', async () => {
@@ -182,12 +204,24 @@ describe('GMSessionManager: dove si elimina', () => {
         await render(<GMSessionManager />);
         expect(button('Elimina sessione')?.disabled).toBe(true);
         await click('Usa codice');
-        await click('Elimina sessione');
-        await click('Sì, elimina per sempre');
+        await confirm();
         expect(remove.mock.calls).toEqual([['ABCD1234']]);
         expect(join).not.toHaveBeenCalled();
-        expect(text()).toContain('Sessione ABCD1234 eliminata.');
-        expect(container.querySelector<HTMLInputElement>('input.gm-code-input')!.value).toBe('');
+        expect(input().value).toBe('');
+    });
+
+    it('mentre cancella per codice non si può rientrare né cambiare codice', async () => {
+        let finish!: () => void;
+        remove.mockImplementation(() => new Promise<void>(resolve => { finish = resolve; }));
+        localStorage.setItem('pf2e-last-session-code', 'ABCD1234');
+        await render(<GMSessionManager />);
+        await click('Usa codice');
+        expect(button('Entra come GM')?.disabled).toBe(false);
+        await confirm();
+        expect(input().disabled).toBe(true);
+        expect(button('Entra come GM')?.disabled).toBe(true);
+        await act(async () => { finish(); });
+        expect(input().disabled).toBe(false);
     });
 });
 
@@ -195,15 +229,17 @@ describe('avviso a chi era collegato', () => {
     it.each([
         ['pf2e-session-deleted', 'La sessione è stata eliminata: non sei più collegato.'],
         ['pf2e-session-removed', 'Il GM ti ha rimosso dalla sessione.'],
+        ['pf2e-session-left', 'Non sei più collegato alla sessione.'],
+        ['pf2e-session-delete-done', 'Sessione ABCD1234 eliminata.'],
     ])('%s', async (event, shown) => {
         await render(<SessionRemovedNotice />);
         expect(text()).toBe('');
-        await act(async () => { window.dispatchEvent(new Event(event)); });
+        await act(async () => { window.dispatchEvent(new CustomEvent(event, { detail: { code: 'ABCD1234' } })); });
         expect(container.querySelector('[role="status"]')?.textContent).toContain(shown);
     });
 
     it('i testi ci sono in italiano e in inglese', () => {
-        for (const key of ['gm.deleteSession', 'gm.deleteSessionHint', 'gm.deleteSessionAsk', 'gm.deleteSessionYes', 'gm.deleteSessionBusy', 'gm.deleteSessionDone', 'gm.deleteSessionMissing', 'gm.deleteSessionNotGm', 'gm.deleteSessionFailed', 'gm.sessionDeleted']) {
+        for (const key of ['gm.deleteSession', 'gm.deleteSessionHint', 'gm.deleteSessionAsk', 'gm.deleteSessionYes', 'gm.deleteSessionBusy', 'gm.deleteSessionDone', 'gm.deleteSessionMissing', 'gm.deleteSessionNotGm', 'gm.deleteSessionFailed', 'gm.deleteSessionUnconfirmed', 'gm.deleteSessionResume', 'gm.deletingNotice', 'gm.sessionLeft', 'gm.sessionDeleted']) {
             expect((en as Record<string, string>)[key], `en ${key}`).toBeTruthy();
             expect((italian as Record<string, string>)[key], `it ${key}`).toBeTruthy();
         }

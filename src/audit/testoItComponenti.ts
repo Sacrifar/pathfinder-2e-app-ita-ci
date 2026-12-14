@@ -535,6 +535,8 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         }) },
         { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'rimosso', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-removed')); } },
         { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'sessione eliminata', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-deleted')); } },
+        { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'scollegato', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-left')); } },
+        { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'eliminazione riuscita', props: () => ({}), dopo: () => { window.dispatchEvent(new CustomEvent('pf2e-session-delete-done', { detail: { code: 'ABCD1234' } })); } },
         { file: di('common/ChunkRecoveryNotice'), nome: 'ChunkRecoveryNotice', props: () => ({}), dopo: () => { chunkRecovery.report({ chunk: false }); } },
         { file: di('common/ShareLinkImport'), nome: 'ShareLinkImport', props: () => ({}), prepara: () => { window.history.replaceState(null, '', `/#share=${collegamento}`); } },
         { file: di('common/ShareLinkImport'), nome: 'ShareLinkImport', variante: 'collegamento rotto', props: () => ({}), prepara: () => { window.history.replaceState(null, '', '/#share=rotto'); } },

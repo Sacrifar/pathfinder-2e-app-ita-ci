@@ -13,7 +13,9 @@ vi.mock('firebase/firestore', () => ({
     collection: vi.fn(), getDoc: vi.fn(), getDocs: vi.fn(), query: vi.fn(), orderBy: vi.fn(), serverTimestamp: () => 'ts',
     writeBatch: vi.fn(), setDoc: vi.fn(), runTransaction: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(),
     doc: (_db: unknown, ...path: string[]) => path.join('/'),
-    onSnapshot: (path: string, next: (s: Snap) => void) => {
+    // the session still exists on the server: the player was removed
+    getDocFromServer: vi.fn(async () => ({ exists: () => true, data: () => ({ gmUid: 'gm' }) })),
+    onSnapshot: (path: string, _options: unknown, next: (s: Snap) => void) => {
         const entry = { path, next, stopped: false };
         fb.snapshots.push(entry);
         return () => { entry.stopped = true; };

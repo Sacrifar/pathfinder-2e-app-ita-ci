@@ -13,6 +13,7 @@ import { DiceRollerProvider } from './hooks/useDiceRoller';
 import { useEscapeToClose } from './hooks/useEscapeToClose';
 
 import { SessionQueueGate } from './components/desktop/SessionQueueGate';
+import { SessionRemovedNotice } from './components/common/SessionRemovedNotice';
 import { PwaUpdateNotice } from './components/common/PwaUpdateNotice';
 import { ChunkRecoveryNotice } from './components/common/ChunkRecoveryNotice';
 import { StorageErrorNotice } from './components/common/StorageErrorNotice';
@@ -68,6 +69,7 @@ function App() {
             <DiceRollerProvider>
                 <GlobalDiceDisplay />
                 <SessionQueueGate />
+                <SessionRemovedNotice />
                 <RouteChunkBoundary>
                 <Suspense fallback={<PageLoader />}>
                     <Routes>

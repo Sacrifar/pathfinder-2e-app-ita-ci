@@ -2,174 +2,212 @@
 
 ## Esito
 
-Fatto. Branch `claude/gm-elimina-sessione`, base `origin/lavoro/migliorie-6` (72ef7700b). Commit del codice: `a7fc7cad7` (il report finale è nel commit successivo).
+Fatto, con il correttivo delle due revisioni. Branch `claude/gm-elimina-sessione`, base `origin/lavoro/migliorie-6` (72ef7700b).
 
-> **⚠ Questo lotto cambia `firestore.rules`.** La modifica è solo additiva (vedi «Regole Firestore»): va pubblicata prima del deploy dell'app o insieme.
+> **⚠ Questo lotto cambia `firestore.rules`, e le regole vanno pubblicate PRIMA dell'app.** Con le regole vecchie l'eliminazione si ferma a metà e il tavolo resta «in eliminazione».
 
 ## Progetto
 
-**Prima.** «Chiudi sessione» (`closeSession`) scrive solo `closed: true` sul documento `gmSessions/{code}` e fa uscire il GM. Membri, iniziativa e registro restano; rientrando con il codice il tavolo si riapre. Non esisteva nessuna cancellazione.
+**Prima.** «Chiudi sessione» (`closeSession`) scrive solo `closed: true` su `gmSessions/{code}` e fa uscire il GM. Rientrando con il codice il tavolo si riapre. Non esisteva nessuna cancellazione.
 
 **Sotto il documento della sessione:** `members/{uid}`, `members/{uid}/gifts`, `rolls`, `rollSecrets`, `gmRolls`, `gmState` (abilità e PF dei mostri, note), `order/manual`, `decks/critical`.
 
-**Come si cancella.** Piano Spark (niente Cloud Functions): il client elenca e cancella a lotti.
+**Come si cancella** (piano Spark, niente Cloud Functions):
 
-1. legge la sessione dal server, controlla `gmUid`;
-2. scrive `closed: true` (i giocatori vedono «sessione chiusa», i loro tiri restano sul dispositivo, non si pesca);
-3. cancella doni, registro, `gmState`, ordine, mazzo;
+1. legge la sessione dal server e controlla `gmUid`;
+2. **marca** il tavolo `closed: true, deleting: true`. Da qui le regole rifiutano ogni creazione sotto il tavolo e ogni modifica del suo documento: non si riapre e non si torna indietro;
+3. svuota: doni, poi ordine e mazzo, poi registro e `gmState`;
 4. nell'ultimo lotto cancella membri e documento della sessione, insieme.
 
-Il documento va per ultimo perché le regole `gm(code)` lo leggono: dopo un errore a metà il tavolo resta (chiuso) e un secondo tentativo finisce il lavoro.
+- **Ogni scrittura è una transazione:** non entra nella coda offline del dispositivo, quindi senza rete fallisce invece di partire più tardi. Non aspetta le scritture del GM rimaste in sospeso.
+- **L'esito viene dal server:** documento assente = riuscita (anche se l'ha finita un altro dispositivo); nessuna risposta entro 20 s = «non confermato», e la conferma tardiva chiude comunque.
+- **Interrotta a metà:** il tavolo resta «in eliminazione». Il GM vede solo quell'avviso e «Riprendi eliminazione» (niente «Riapri», «Chiudi», «Esci (resta aperta)», tavolo).
 
-**Cosa resta ai giocatori.** Le schede non sono nella sessione: la cancellazione non le tocca. Oggetti, monete ed effetti già ricevuti restano; i doni non ancora ritirati spariscono. Gli effetti offerti dagli alleati **restano sulla scheda, segnati «non confermato»**, come quando ci si scollega o manca la rete (`reconcileAllyEffects` in `src/utils/allyEffects.ts`); si tolgono a mano. Sul dispositivo si cancellano la sessione attiva, l'ultimo codice e i tiri in coda per quella sessione.
+**Cosa vedono i collegati.** Un giocatore esce **già alla marcatura** con «La sessione è stata eliminata». Se il suo documento sparisce e la sessione non è leggibile (rete), l'avviso è neutro («Non sei più collegato alla sessione.») e tiri in coda e ultimo codice restano.
+
+**Cosa resta.** Le schede non sono nella sessione: non si toccano. Oggetti, monete ed effetti già ricevuti restano; i doni non ritirati spariscono. Gli effetti offerti dagli alleati restano sulla scheda segnati «non confermato», come quando ci si scollega (`reconcileAllyEffects`). Sul dispositivo si cancellano sessione attiva, ultimo codice, tiri in coda e dati del tavolo (tesoro, consegne in sospeso, pericoli).
 
 ## File e comportamento
 
 | File | Cosa |
 |---|---|
 | `src/services/gmSessionDelete.ts` (nuovo) | ordine della cancellazione, operazioni iniettate |
-| `src/services/gmSession.ts` | `deleteSession(code)`; riconoscimento «sessione eliminata» in `watchSession`, `watchSessionClosed`, ascolto del membro, `isRemovalFailure` |
-| `src/components/desktop/DeleteSessionControl.tsx` (nuovo) | pulsante, conferma, esito, errori |
-| `GMSessionManager.tsx`, `GMSessionPage.tsx` | dove sta il comando |
-| `SessionRemovedNotice.tsx`, `SessionQueue.tsx` | avviso «sessione eliminata» |
-| `en.ts`, `it.ts` | 10 chiavi `gm.*` |
+| `src/services/gmSession.ts` | `deleteSession`; stato `deleting`; `removedUids`; riconoscimento «eliminata» in `watchSession`, `watchSessionClosed`, ascolto del membro, `isRemovalFailure` |
+| `src/services/gmSessionDeletionStatus.ts` (nuovo) | stato del comando per codice, fuori dai componenti |
+| `src/utils/sessionLocalKeys.ts` (nuovo) | chiavi locali legate a un codice |
+| `DeleteSessionControl.tsx`, `GMSessionManager.tsx`, `GMSessionPage.tsx` | comando, vista «in eliminazione» |
+| `SessionRemovedNotice.tsx` | quattro avvisi; ora montato in `App.tsx` (serve anche al GM che elimina per codice) |
+| `SessionQueue.tsx`, `treasure.ts`, `gmSessionCharacterParty.ts` | ritocchi conseguenti |
+| `en.ts`, `it.ts` | chiavi `gm.*` |
 | `firestore.rules` | vedi sotto |
 | `testoItComponenti.ts`, `vitest*.config.ts`, `MAPPA-APP.md`, `lezioni/test-tipi-lint.md` | censimento, test, documenti |
 
-**Dove si vede.**
+**Dove si vede il comando.** In sessione accanto a «Chiudi sessione» (mai nelle sessioni senza GM); fuori dalla sessione accanto a «Entra come GM» (pannello del GM e linguetta GM di `/join`): si elimina con il codice, senza riaprire il tavolo.
 
-- In sessione, accanto a «Chiudi sessione»; resta anche a tavolo chiuso. Mai nelle sessioni senza GM.
-- Fuori dalla sessione, accanto a «Rientra come GM» (pannello del GM e linguetta GM di `/join`): si elimina con il codice, senza riaprire il tavolo.
-
-**Altri lettori controllati:** ascoltatori di `pf2e-session-removed` (`SessionRemovedNotice`, `SessionQueue`), tutti i chiamanti di `watchSession` e `watchSessionClosed` (compresa `GMMonstersPage`: segue `pf2e-session` e non mostra banner), `tableDeck`, `allyOffersStore`, coda dei tiri (`OUTBOX`), `lastSessionCodeSlot`.
-
-## Regole Firestore (da pubblicare a parte)
-
-Nuova funzione e tre permessi di cancellazione; nessun permesso esistente cambia.
+## Regole Firestore (da pubblicare a parte, prima dell'app)
 
 ```
-function emptying(code) { return gm(code) && session(code).get('closed', false) == true; }
+function live(code) { return session(code).get('deleting', false) != true; }
+function emptying(code) { return gm(code) && !live(code); }
 
+// gmSessions/{code}: l'update del GM aggiunge  && resource.data.get('deleting', false) != true
+// && live(code) in: members create; gifts create (le tre); rolls create; rollSecrets create;
+//                   gmState create/update; order create/update; decks create e update; gmRolls create
 // members/{uid}/gifts/{id}
 allow delete: if (signed() && request.auth.uid == uid) || emptying(code);
-// order/{id}
-allow delete: if emptying(code);
-// decks/{id}
+// order/{id} e decks/{id}
 allow delete: if emptying(code);
 ```
 
-- **Compatibile con l'app online:** concede solo cancellazioni che l'app attuale non fa.
-- **Solo a tavolo chiuso:** a sessione aperta il GM continua a non poter togliere mazzo, ordine e doni.
-- **Se l'app arriva prima delle regole:** l'eliminazione riesce, ma restano orfani `order/manual`, `decks/critical` e i doni in attesa (avviso in console). Con il documento sparito non si possono più cancellare dall'app. Per questo le regole vanno pubblicate prima.
+- **Non è più una modifica solo additiva:** restringe, ma **solo** con `deleting == true`, campo che l'app online non scrive mai. Compatibile con l'app online.
+- **A tavolo aperto o solo chiuso** il GM continua a non poter togliere mazzo, ordine e doni.
+- **App nuova con regole vecchie:** la marcatura passa, la cancellazione di doni, ordine o mazzo è rifiutata, il tavolo resta «in eliminazione» (ripreso dopo la pubblicazione, finisce).
+- Non cambiati di proposito: update dei membri (battito, per non aggiungere una lettura), update di `rolls`, update dei doni.
+- **Limite delle letture nelle regole** (monete in lotto): il documento della sessione era già letto da `gm(code)`, quindi `live` non ne aggiunge; con il tetto dell'app (`MAX_COIN_GIFT_RECIPIENTS = 15`) sono 17 documenti su 20. Provato sull'emulatore con 15.
 
 ## Comandi eseguiti
 
 | Comando | Risultato |
 |---|---|
-| `gmSessionDelete.test.ts` | 14 passati |
-| `vitest -c vitest.isolated.config.ts` `gmSessionDeleted` + `gmSessionRemoved` | 13 + 3 passati |
-| `DeleteSessionControl.dom.test.tsx` | 15 passati |
-| 30 file dell'area sessione (servizi, pannelli GM, mobile, `/join`) | 401 passati |
-| 43 file di avvisi, coda, turni, i18n | 405 passati, 2 falliti in `SessionRemovedNotice.test.tsx`; corretto il componente, poi avviso + componente + servizio 34 su 34 |
-| emulatore: `gmSessionDelete.emulator.test.ts` | 5 passati (60 tiri in un lotto) |
-| emulatore: `tableDeck.emulator.test.ts` con le regole nuove | 12 passati |
+| `vitest run` sull'area sessione (servizi, pannelli GM e sessione, mobile, `/join`, avvisi, i18n) | 97 file, 920 passati |
+| `vitest -c vitest.isolated.config.ts` `gmSessionDeleted` + `gmSessionRemoved` | 29 + 3 passati |
+| emulatore, `-c vitest.emulator.config.ts` (tutti) | 21 passati: 9 eliminazione, 12 mazzo |
 | `npx tsc -b` | pulito |
 | `npx eslint` sui file toccati | pulito |
 
-**I test sull'emulatore non girano in CI** (nessun workflow o script li lancia): valgono i risultati locali qui sopra.
+**I test sull'emulatore non girano in CI:** valgono i risultati locali qui sopra.
 
-`test:guardie`: esito non disponibile, **non lanciato** (il brief lo vieta sul PC). Audit, build e suite completa: in CI.
+`test:guardie`, audit, build e suite completa: **non lanciati** (il brief li vieta sul PC).
 
 ## Checklist
 
 1. Test rosso prima del fix: **parziale** (vedi sotto).
-2. Stringhe in entrambe le lingue: **sì**, con un test sulle 10 chiavi.
+2. Stringhe in entrambe le lingue: **sì**, con un test sulle chiavi.
 3. Nomi inglesi nell'interfaccia italiana: **no**, nessuno.
 4. Slug e `_id`: **n.a.**
 5. Livello: **n.a.**
 6. Righe inerti nel pannello situazionale: **n.a.**
 7. Dati calcolati non salvati nell'inventario: **n.a.**
-8. Desktop e mobile: **sì** nel codice (il pannello GM è lo stesso); 375 px da guardare.
-9. Doppia applicazione: **sì**, un solo avviso per sessione eliminata anche con più ascolti (test).
+8. Desktop e mobile: **sì** nel codice; 375 px da guardare.
+9. Doppia applicazione: **sì**, un solo avviso e una sola cancellazione per codice (test).
 10. Il report dice quello che fa il codice: **sì**.
-11. Regola dal manuale: **n.a.** (nessuna regola di gioco).
+11. Regola dal manuale: **n.a.**
 12. Advisor: **sì**.
 13. Estensione ad altri oggetti: **n.a.**
 14. Test di tutta l'area: **sì**.
-15. Tutte le strade dello stesso dato: **sì** (vedi «Altri lettori»).
-16. Collisioni e doppioni: **sì** (coda dei tiri e ultimo codice filtrati per codice).
+15. Tutte le strade dello stesso dato: **sì**.
+16. Collisioni e doppioni: **sì** (coda, ultimo codice e chiavi locali filtrati per codice).
 
 ## Test visti rossi prima del fix
 
-- `gmSessionDelete.test.ts`: tutti i 14 casi (il modulo non esisteva).
-- `gmSessionDeleted.test.ts`: 5 casi rossi spegnendo di proposito il riconoscimento (`saysGone` sempre falso), poi ripristinato. Gli altri 8 sono nati con il codice.
-- `DeleteSessionControl.dom.test.tsx` e `gmSessionDelete.emulator.test.ts`: scritti insieme al codice, **non visti rossi** prima (i 3 rossi del primo giro erano un'asserzione inesistente in Vitest 2).
-- `gmSessionRemoved.test.ts` (esistente): un caso ora aspetta l'avviso con `vi.waitFor`. L'uscita dalla sessione resta immediata; l'avviso arriva dopo una lettura, per distinguere «rimosso» da «eliminata».
+- Primo giro: `gmSessionDelete.test.ts` (il modulo non esisteva); 5 casi di `gmSessionDeleted.test.ts` spegnendo di proposito il riconoscimento.
+- Correttivo: i test nuovi sono stati **scritti dopo il codice**, non visti rossi sul codice di `82cb65100`. La prova che i rilievi erano veri è la riga di codice nella tabella sotto.
 
 ## Da ricontrollare nel browser
 
 QA con login: GM su 5181, giocatore su 5182. Personaggio del giocatore: fixture `A-guerriero-unicorn-rider-L2.json` (basta un personaggio qualunque). **Prima pubblicare le regole.** A 1440 e 375, IT ed EN.
 
-Testi attesi:
-
 | Dove | IT | EN |
 |---|---|---|
 | pulsante | «Elimina sessione» | "Delete session" |
 | conferma | «Eliminare la sessione CODICE? È definitivo: …» → «Sì, elimina per sempre» | "Delete session CODE? This is permanent: …" → "Yes, delete for good" |
-| GM, esito | «Sessione CODICE eliminata.» | "Session CODE deleted." |
+| GM, esito (avviso in basso) | «Sessione CODICE eliminata.» | "Session CODE deleted." |
 | giocatore | «La sessione è stata eliminata: non sei più collegato.» | "The session was deleted: you are no longer connected." |
 | non è il GM | «Solo il GM che ha creato la sessione può eliminarla.» | "Only the GM who created the session can delete it." |
 | codice inesistente | «Non c'è nessuna sessione con questo codice.» | "There is no session with this code." |
 | senza rete | «Eliminazione non completata: controlla la connessione e riprova.» | "Deletion not completed: check the connection and try again." |
+| non confermato | «Il server non ha ancora confermato l'eliminazione: …» | "The server has not confirmed the deletion yet: …" |
+| tavolo a metà | «Questa sessione è in eliminazione: non si può più riaprire. …» + «Riprendi eliminazione» | "This session is being deleted: it cannot be reopened. …" + "Resume deletion" |
 
-1. **Elimina un tavolo pieno (prova anche le regole nuove).** GM: `/gm/monsters`, modo combattimento, «Crea sessione», aggiungi due combattenti, di cui uno dal bestiario con un attacco. Giocatore: `/join`, codice, «Entra», un tiro di «Iniziativa». Prima di eliminare, creare i tre documenti che le regole nuove fanno cancellare:
-   - GM: sposta una riga dell'iniziativa con «Sposta su nell'iniziativa» (`order/manual`);
-   - GM: spunta «Mazzo dei critici», tira l'attacco del mostro e nella finestra dei dadi «Pesca la carta del colpo critico» (`decks/critical`);
-   - giocatore: chiude la scheda del browser; entro 90 s il GM, da «Tesoro», «Dai le monete» a quel giocatore (dono in attesa). Poi il giocatore riapre `/join` solo dopo l'eliminazione, oppure si usa un secondo giocatore per l'avviso.
+1. **Tavolo pieno (prova le regole nuove).** GM: `/gm/monsters`, modo combattimento, «Crea sessione», due combattenti di cui uno dal bestiario con un attacco. Giocatore: `/join`, codice, «Entra», un tiro di «Iniziativa». Prima di eliminare:
+   - GM: «Sposta su nell'iniziativa» su una riga (`order/manual`);
+   - GM: spunta «Mazzo dei critici», attacco del mostro, «Pesca la carta del colpo critico» (`decks/critical`);
+   - giocatore: chiude la scheda del browser; entro 90 s il GM, «Tesoro», «Dai le monete» (dono in attesa). Per l'avviso usare un secondo giocatore.
 
-   Poi GM: «Elimina sessione» → conferma. Atteso GM: schermata senza sessione con «Sessione CODICE eliminata.», niente riga «Sessione recente», nessun banner rosso, **in console nessun «Session documents left behind»**.
-2. **Giocatore collegato.** Stesso tavolo (o uno nuovo) con il giocatore aperto su `/join`: entro pochi secondi compare l'avviso «eliminata», torna il modulo di ingresso, nessun errore e nessun «Il GM ti ha rimosso»; il personaggio è intatto, le monete non ritirate non arrivano.
-3. **Giocatore sulla scheda** invece che su `/join` (desktop, e telefono a 375 con la linguetta Iniziativa): stesso atteso; spariscono il collegamento alla sessione e il tracciato.
-4. **Annulla.** «Elimina sessione» → «Annulla»: nulla cambia per nessuno.
-5. **Tavolo già chiuso.** GM: «Chiudi sessione» → «Sì, chiudi»; «Usa codice» → «Elimina sessione» → conferma. Atteso: «Sessione CODICE eliminata.», campo svuotato, il giocatore non vede il tavolo riaprirsi e riceve l'avviso. Poi il giocatore prova a rientrare con lo stesso codice: errore di sessione.
-6. **Altro GM o codice sbagliato.** Dall'account del giocatore, linguetta GM di `/join`, codice di una sessione esistente → «Elimina sessione» → conferma: «non è il GM». Con `00000000`: «codice inesistente».
-7. **Due dispositivi GM** (stesso account, due schede o due porte) sulla stessa sessione: elimina dal primo; il secondo mostra l'avviso e la schermata senza sessione, senza banner rosso.
-8. **Senza rete** (GM offline): conferma → dopo al massimo 20 s il testo «senza rete»; tornata la rete, riprova e riesce.
-9. **Sessione senza GM** (creata dal giocatore): nessun «Elimina sessione».
-10. **375 px:** riga dei comandi in testata con il pulsante nuovo e riquadro di conferma, senza scorrimento orizzontale.
+   GM: «Elimina sessione» → conferma. Atteso: schermata senza sessione, avviso «Sessione CODICE eliminata.», niente riga «Sessione recente», nessun banner rosso.
+2. **Giocatore collegato** su `/join`: entro pochi secondi avviso «eliminata», torna il modulo di ingresso, nessun «Il GM ti ha rimosso»; personaggio intatto.
+3. **Giocatore sulla scheda** (desktop, e 375 con la linguetta Iniziativa): stesso atteso.
+4. **Annulla:** nulla cambia.
+5. **Tavolo già chiuso:** «Chiudi sessione» → «Sì, chiudi»; «Usa codice» → «Elimina sessione» → conferma. Atteso avviso di riuscita, campo svuotato; il giocatore non lo vede riaprirsi; con lo stesso codice non rientra.
+6. **Ripresa:** GM con DevTools, rete «Offline» subito dopo «Sì, elimina per sempre» (tavolo con molti tiri). Atteso: errore o «non confermato», avviso «in eliminazione» e «Riprendi eliminazione», nessun «Riapri». Tornata la rete, riprendere: riesce. Ricaricando la pagina a metà deve comparire lo stesso stato.
+7. **Secondo dispositivo GM** (stesso account) aperto sul tavolo: elimina dal primo. Il secondo passa per «in eliminazione» e poi alla schermata senza sessione, senza banner rosso.
+8. **Senza rete prima della conferma:** dopo al massimo 20 s il testo «senza rete»; il tavolo resta com'era (non è stato marcato).
+9. **Altro GM o codice sbagliato:** dall'account del giocatore, linguetta GM di `/join`, codice esistente → «non è il GM»; `00000000` → «codice inesistente».
+10. **Sessione senza GM:** nessun «Elimina sessione».
+11. **375 px:** testata con il pulsante, conferma, avviso «in eliminazione», senza scorrimento orizzontale.
 
 ## Non verificato
 
-- Cloud vero e browser: nessuna prova (li fa il QA con login). Le regole nuove sono provate solo sull'emulatore, in locale.
-- Giocatore che ricarica l'app senza rete e torna in rete dopo l'eliminazione.
-- Lettura del testo italiano a schermo (audit `testo-it`): due voci aggiunte al censimento, non lanciato.
-- **Residui possibili, piccoli:**
-  - doni in attesa di un giocatore **già rimosso** che non ha mai tirato né compare in giocatori nascosti, iniziativa a mano o condizioni: il suo uid non è più ricavabile, il documento resta (lo può leggere solo lui);
-  - una scrittura di un giocatore (ordine a mano, monete) che arrivi fra la pulizia e l'ultimo lotto resta orfana.
-- Un'app non ancora aggiornata mostra al giocatore «Il GM ti ha rimosso dalla sessione.».
+- Cloud vero e browser: nessuna prova. Regole provate solo sull'emulatore.
+- La ripresa dopo una vera caduta di rete (provata con Firestore finto e, sull'emulatore, partendo da un tavolo lasciato a metà).
+- Lettura del testo italiano a schermo (audit `testo-it`): voci aggiunte al censimento, non lanciato.
+- **Residui possibili:**
+  - doni di un giocatore rimosso **prima di questa versione** che non compare da nessuna parte sul tavolo: l'uid non è ricavabile, il documento resta (lo legge solo lui);
+  - su un tavolo lasciato a metà, i comandi di `/gm/monsters` fuori dal pannello sessione non scrivono nulla e non danno errore.
+- Se la conferma arriva **dopo** «non confermato», l'avviso di riuscita compare ma il codice scritto a mano resta nel campo.
+- Un'app non ancora aggiornata mostra al giocatore «Il GM ti ha rimosso dalla sessione.» e, al GM, un tavolo chiuso che non riesce a riaprire.
 
 ## Decisioni
 
-1. **Non esiste un elenco di sessioni** (`allow list: if false`): il comando sta accanto a «Chiudi» e, per i tavoli già chiusi, accanto a «Rientra come GM» (con il codice). Diverso dalla richiesta «nella lista delle sessioni del GM», che non c'è.
+1. **Non esiste un elenco di sessioni** (`allow list: if false`): il comando sta accanto a «Chiudi» e, per i tavoli chiusi, accanto a «Entra come GM» (con il codice).
 2. **Lotti dal client**, niente Cloud Functions.
-3. **Un rifiuto sui tre percorsi nuovi non blocca l'eliminazione** (regole non ancora pubblicate); ogni altro errore la ferma.
-4. **Le regole nuove valgono solo a tavolo chiuso**, per non aprire cancellazioni durante il gioco.
-5. **Il giocatore esce dalla sessione con un avviso suo**, invece di restare come a sessione chiusa. Durante la cancellazione vede «chiusa»; poi la sessione non esiste più e restare «chiusa» lascerebbe la schermata bloccata. «Il GM ti ha rimosso» sarebbe stato sbagliato.
-6. **Gli effetti degli alleati non si toglono** all'eliminazione: resta il comportamento di quando ci si scollega (segnati «non confermato»). Il testo di conferma dice che le schede non cambiano.
+3. **L'eliminazione è irreversibile dal primo passo:** meglio finirla che riaprire un tavolo mezzo svuotato.
+4. **Nessun rifiuto viene tollerato:** un errore ferma tutto e si riprende.
+5. **B4, doni di monete non ritirati:** il GM può cancellarli solo a tavolo in eliminazione, da cui non si torna. Un client modificato non può quindi far sparire monete e riaprire il tavolo. Resta che il GM, eliminando, perde i doni di tutti: è il senso del comando, e la conferma lo dice.
+6. **Il giocatore esce con un avviso suo** invece di restare come a sessione chiusa.
+7. **Gli effetti degli alleati non si toglono** all'eliminazione (segnati «non confermato»).
 
 ## Visto di passaggio
 
-- `removeSessionMember` lascia orfani i doni non ritirati del giocatore rimosso.
+- `removeSessionMember` lascia i doni non ritirati del giocatore rimosso (l'eliminazione ora li ritrova).
 - `clearSessionRolls` cancella tutto il registro in un solo lotto, senza spezzarlo.
-- Il modulo «Rientra come GM» è duplicato fra `GMSessionManager` e `GMSessionPage`.
+- Il modulo «Entra come GM» è duplicato fra `GMSessionManager` e `GMSessionPage`.
 - I test `*.emulator.test.ts` non girano in CI.
 
 ## Advisor
 
-Consultato 2 volte.
+Primo giro: 2 consulti (come cancellare; prima della consegna). Correttivo: prima di riscrivere (ha confermato il disegno in due tempi e chiesto transazioni e tabella) e prima della consegna.
 
-1. Prima di scegliere come cancellare: ha indicato le tre raccolte senza permesso, il lotto finale, la mancanza di un elenco di sessioni, il GM da far uscire senza banner e la prova sull'emulatore.
-2. Prima di consegnare: nessun difetto bloccante nel codice. Ha fatto correggere il report: ricette che esercitano le tre regole nuove sul cloud, emulatore fuori dalla CI, frase sbagliata sugli effetti degli alleati (restano, non si ritirano), lettori di `GMMonstersPage`.
+## Correttivo dopo le due revisioni
+
+Elenco chiuso: C1-C30 (Codex), B1-B6 e K1-K3 (revisore Claude; K = cosmetiche). Righe riferite a `82cb65100`. A = corretto qui, B = rimandato con motivo. Verificati sul codice prima di toccarlo: nessuno è risultato falso.
+
+| Voce | Vero? e prova | Esito |
+|---|---|---|
+| C1 alta, B1: «non completata» con scritture in coda | vero: `writeBatch`/`updateDoc` restano nella coda persistente (`gmSession.ts:103-108`) | A: scritture in transazione, esito riletto dal server |
+| C2 alta: attesa infinita dietro una scrittura pendente | vero: `serializedTableWrite` senza timeout (`:129-131`) | A: nessuna attesa sulle code |
+| C3 alta, B5: scritture accettate durante lo svuotamento | vero: nessuna regola guardava `closed` | A: stato `deleting`, `live(code)` |
+| C4 alta, B5: ogni rifiuto letto come «regole non pubblicate» | vero: `removeIfRulesAllow` (`gmSessionDelete.ts:46-50`) | A: tolto |
+| C5 media: doni di rimossi | vero: `holders` senza `hiddenMinions` | A: `hiddenMinions` e `removedUids`. B per le rimozioni precedenti: nessuna traccia da leggere |
+| C6 media: conferma del server non ricevuta | vero: senza `includeMetadataChanges` il cambio di `fromCache` non arriva | A |
+| C7 media: seconda scheda dello stesso browser | vero: `dropDeletedSession` usciva se lo storage era vuoto (`:151`) | A |
+| C8 media, B2: lettura fallita = «ti ha rimosso» | vero: `sessionGone` → `false` (`:147`) | A: tre esiti, avviso neutro |
+| C9 media: l'ascolto del tavolo A chiude il B | vero: `activateSession(null)` senza controllo (`:878`) | A |
+| C10 media: «Entra come GM» durante l'eliminazione | vero: `GMSessionManager.tsx:525-531`, `GMSessionPage.tsx:325-331` | A: regole, servizio, pulsante. Test «mentre cancella per codice non si può rientrare…», «rientrare su un tavolo in eliminazione non lo riapre» |
+| C11 media: ogni errore taciuto durante l'eliminazione | vero (`gmSession.ts:889`) | A: solo `permission-denied`/`not-found` |
+| C12 media: tavolo mezzo svuotato riapribile | vero: `gmSessionDelete.ts:85-91`, `GMSessionManager.tsx:591-595` | A. Test «tavolo lasciato a metà…», «interrotta a metà…», emulatore «…si riprende» |
+| C13, C14 basse, K3: esito perso o nascosto | vero: `GMSessionPage.tsx:173,463`, `GMSessionManager.tsx:442-444,483,566,585` | A: avviso globale in `App.tsx` |
+| C15 bassa: conferma non azzerata | vero (`DeleteSessionControl.tsx:28-29`) | A. Test «cambiando codice la conferma…» |
+| C16 bassa: campo codice svuotato | vero: `GMSessionManager.tsx:531`, `GMSessionPage.tsx:331`, senza condizione | A: si svuota solo se è ancora quel codice; spento durante l'eliminazione |
+| C17 bassa, K1: dati locali lasciati | vero: `gmSession.ts:113-119`, `gmSessionCharacterParty.ts:56`, `treasure.ts:66,109` | A. Test «cancella, esce, dimentica…» |
+| C18 bassa: oltre 400 membri | vero: `gmSessionDelete.ts:89-91` | A: i giocatori escono già alla marcatura |
+| C19-C21 basse: test dell'emulatore | veri: `gmSessionDelete.emulator.test.ts:56-109` | A: tavoli nuovi per prova, divieti a tavolo aperto, chiuso e in eliminazione, contenuti confrontati |
+| C22, C23 basse: finto Firestore permissivo | veri: `gmSessionDeleted.test.ts:33-38,184-200` | A: server e cache separati, opzioni di `onSnapshot` controllate |
+| C24 bassa: limite confrontato con la sua costante | vero: `gmSessionDelete.test.ts:39,158-163` | A: valore scritto, 400 |
+| C25-C27 basse: test del componente | veri: `DeleteSessionControl.dom.test.tsx:30,120-125,173-177` | A |
+| C28 bassa: mock di `getDoc` vuoto | vero: `gmSessionRemoved.test.ts:13,52-58` | A: `getDocFromServer` risponde «la sessione c'è» |
+| C29 cosmetica: «Esci (resta aperta)» | vero: `GMSessionManager.tsx:570-573` | A |
+| C30 cosmetica: conteggio nell'avviso in console | vero: `gmSessionDelete.ts:49` | A: avviso tolto |
+| B3: due GM insieme | vero: `gm(code)` falso a documento sparito, mostrato come «non completata» | A: esito riletto dal server. Test «un altro dispositivo GM finisce prima…» |
+| B4: GM e doni di monete a tavolo chiuso | vero: `emptying` guardava solo `closed` | A: vedi Decisioni 5 |
+| B6: emulatore fuori dalla CI | vero | B: servono Java e firebase-tools nel workflow, fuori da questo lotto |
+| K2: avvisi in console sul secondo dispositivo | vero | B: solo console, nessun effetto a schermo |
+
+**Test esistenti cambiati** (perché è cambiato il comportamento o la firma, non per farli passare):
+
+- `gmSessionLeave.test.ts`, «does not rewrite the session when nothing refers to the player»: ora si aspetta **una** scrittura, la traccia `removedUids`, e nient'altro.
+- `gmSession.test.ts`, `gmSessionClosedRolls.test.ts`, `gmSessionClosedWatch.test.ts`, `gmSessionRemoved.test.ts`: il finto `onSnapshot` riceve le opzioni come secondo argomento.
+- `SessionRemovedNotice.test.tsx`: lo stato dell'avviso dice quale avviso, non più vero/falso.
 
 ## Lezione nuova
 

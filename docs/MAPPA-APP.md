@@ -566,10 +566,12 @@ Le parti del danno (numeri del tiro `getWeaponDamageParts`, dadi di regole e pri
   - Altrimenti propone «Usa questo personaggio» (stesso codice, `joinSession`).
 - **I test di sessione con stato fresco** girano in `test:isolated` ([COMANDI.md](COMANDI.md)).
 - **Elimina sessione** (GM proprietario, [gm-elimina-sessione.md](report/gm-elimina-sessione.md)): `deleteSession` in `gmSession.ts`, ordine e raccolte in [gmSessionDelete.ts](../src/services/gmSessionDelete.ts).
-  - **Una sottoraccolta nuova sotto `gmSessions/{code}` va aggiunta lì** (e deve poterla cancellare il GM in `firestore.rules`), altrimenti resta orfana. Nessuna è elencabile dal client «in blocco».
-  - Il documento della sessione va per ultimo (le regole `gm(code)` lo leggono), nello stesso lotto dei membri.
-  - Chi è collegato se ne accorge dall'ascolto del documento della sessione (`watchSession`, `watchSessionClosed`: solo risposta del server) o da quello del proprio documento membro: evento `pf2e-session-deleted` (avviso in `SessionRemovedNotice`), distinto da `pf2e-session-removed`.
-  - Le regole di `gifts`, `order` e `decks` permettono la cancellazione al GM solo a tavolo chiuso (`emptying`). Test: `gmSessionDelete.emulator.test.ts`.
+  - **Due tempi:** prima il tavolo è marcato `deleting` (con `closed`), poi si svuota. Dalla marcatura non si riapre e non ci si scrive; se si interrompe si riprende, non si torna indietro.
+  - **Una sottoraccolta nuova sotto `gmSessions/{code}` va aggiunta lì**, e in `firestore.rules` vuole `live(code)` in ogni permesso di creazione e la cancellazione per il GM; altrimenti resta orfana. Il client non può cancellarle «in blocco».
+  - Cancellazioni in transazione (non entrano nella coda offline); il documento della sessione va per ultimo (le regole `gm(code)` lo leggono), nello stesso lotto dei membri.
+  - **Dati locali per codice:** le chiavi nuove vanno in [sessionLocalKeys.ts](../src/utils/sessionLocalKeys.ts), così l'eliminazione le toglie.
+  - Chi è collegato se ne accorge dall'ascolto del documento della sessione (`watchSession`, `watchSessionClosed`: solo risposta del server, con `includeMetadataChanges`) o da quello del proprio documento membro. Eventi, mostrati da `SessionRemovedNotice` (montato in `App.tsx`): `pf2e-session-deleted`, `pf2e-session-removed`, `pf2e-session-left` (il server non ha detto quale dei due), `pf2e-session-delete-done` (sul dispositivo del GM).
+  - Le regole di `gifts`, `order` e `decks` permettono la cancellazione al GM solo a tavolo in eliminazione (`emptying`). Test: `gmSessionDelete.emulator.test.ts` (non gira in CI).
 
 ### 2.11 Traduzioni
 

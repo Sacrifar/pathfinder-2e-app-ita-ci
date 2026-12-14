@@ -79,6 +79,7 @@ import { GMEncounterNotes } from './GMEncounterNotes';
 import { GMAddCreaturePopover } from './GMAddCreaturePopover';
 import { GMEffectApplyPopover } from './GMEffectApplyPopover';
 import { DeleteSessionControl } from './DeleteSessionControl';
+import { useDeletionStatus } from '../../services/gmSessionDeletionStatus';
 
 export interface GMSessionManagerProps {
     selectedMonsterId?: string;
@@ -161,11 +162,12 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     // Monster combatants selected for the group initiative (the GM picks them row by row)
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [confirmClose, setConfirmClose] = useState(false);
-    /** «Delete session» running: the «reopen» offer of a closed table is withheld meanwhile */
-    const [deleting, setDeleting] = useState(false);
-    /** Code of the session just deleted from the header controls, said on the screen the GM lands on */
-    const [deletedCode, setDeletedCode] = useState<string | null>(null);
-    useEffect(() => { if (active) setDeletedCode(null); }, [active]);
+    /** The code typed to re-enter or delete a session, once it is complete */
+    const typedCode = /^[A-F0-9]{8}$/.test(gmCodeInput) ? gmCodeInput : undefined;
+    const deletingTyped = useDeletionStatus(typedCode)?.running === true;
+    const deletionRunning = useDeletionStatus(active?.code)?.running === true;
+    /** The table is being deleted (by this device now, or left half done): nothing of it is offered but finishing */
+    const goingAway = deletionRunning || session?.deleting === true;
     /** Skill the GM picked for the group throw; null = not chosen yet (then the preselected one applies) */
     const [groupSkillChoice, setGroupSkillChoice] = useState<string | null>(null);
     // F6 L16-4: fisarmonica aperta della striscia (una sola, ricordata), riassunto della difficolta', menu «⋯» dell'iniziativa
@@ -270,7 +272,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     // F6 L3: with the health switch on, a bestiary monster with no stored hit points gets its band from the statblock
     // (a no-op while every monster already has its values: the service writes only what is missing)
     useEffect(() => {
-        if (!active || !session?.showMonsterHealth) return;
+        if (!active || !session?.showMonsterHealth || session.deleting) return;
         const defaultsFor = (entry: { monsterId?: string }) => statblockStats(monsters.find(m => m.id === entry.monsterId));
         const needsSeed = (session.monsters || []).some(m => m.isMonster && m.monsterId && !m.hp && !m.healthHidden && defaultsFor(m).hp);
         if (needsSeed) void seedStatblockHealthBands(active.code, defaultsFor).catch(err => console.warn('Statblock health not seeded', err));
@@ -359,10 +361,12 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     const onlineCount = members.filter(member => isMemberOnline(member, now)).length;
     const recentCode = lastSessionCodeSlot().read();
+    /** The table the libraries can act on: none while it is being deleted */
+    const usable = active && session && !goingAway ? active : undefined;
     const itemLibrary = <GMItemLibrary
         key={active?.code ?? 'offline'}
-        sessionCode={session ? active?.code : undefined}
-        members={active && session ? members.filter(member => isMemberOnline(member, now)) : []}
+        sessionCode={usable?.code}
+        members={usable ? members.filter(member => isMemberOnline(member, now)) : []}
         giftMember={giftMember}
         onGiftClose={delivered => {
             // Started from the library («Dai a…», no giftMember): the GM stays there, with the confirmation of the library itself
@@ -375,7 +379,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     const encounterLibrary = <GMEncounterLibrary
         key={active?.code ?? 'offline'}
-        sessionCode={session ? active?.code : undefined}
+        sessionCode={usable?.code}
         monsters={monsters}
         onStarted={() => {
             setEncounterStarts(count => count + 1);
@@ -385,8 +389,8 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     const treasurePanel = <GMTreasurePanel
         key={active?.code ?? 'offline'}
-        sessionCode={session ? active?.code : undefined}
-        members={active && session ? members.filter(member => isMemberOnline(member, now)) : []}
+        sessionCode={usable?.code}
+        members={usable ? members.filter(member => isMemberOnline(member, now)) : []}
         onSendCoins={shares => sendSessionCoinGiftsWithIds(active!.code, 'GM', shares)}
         onSendItem={(uid, item, giftId) => sendSessionGift(active!.code, uid, item, giftId)}
     />;
@@ -480,8 +484,6 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
             <div className="gm-session-card">
                 <h2><Icon name="crown" /> {t('gm.tabGM')}</h2>
                 <p className="gm-card-desc">{t('gm.noSessionDesc')}</p>
-                {deletedCode && <p role="status">{t('gm.deleteSessionDone').replace('{code}', deletedCode)}</p>}
-
                 <div style={{ marginBottom: '20px' }}>
                     <button
                         type="button"
@@ -516,19 +518,20 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                             maxLength={8}
                             placeholder={t('l10n.sessionCodePlaceholder8')}
                             className="gm-code-input"
+                            disabled={deletingTyped}
                             onChange={e => setGmCodeInput(e.target.value.toUpperCase())}
                         />
                     </label>
                     <button
                         type="button"
                         className="btn btn-secondary gm-btn-large"
-                        disabled={!/^[A-F0-9]{8}$/.test(gmCodeInput)}
+                        disabled={!typedCode || deletingTyped}
                         onClick={() => run(joinSessionAsGM(gmCodeInput))}
                     >
                         <Icon name="crown" /> {t('gm.sessionJoinGM')}
                     </button>
                     {/* A closed table the GM already left is deleted by its code, without reopening it */}
-                    <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={/^[A-F0-9]{8}$/.test(gmCodeInput) ? gmCodeInput : undefined} onDeleted={() => { setDeletedCode(null); setGmCodeInput(''); }} />
+                    <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={typedCode} onDeleted={done => setGmCodeInput(current => (current === done ? '' : current))} />
                 </div>
                 {error && <p style={{ color: '#ef4444', marginTop: '12px' }}>{t('gm.sessionError')}</p>}
             </div>
@@ -558,20 +561,29 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                 </div>
             ) : (
                 <>
-                    {session && !session.gmless && !session.closed && (
+                    {session && !session.gmless && !session.closed && !goingAway && (
                         <button type="button" className="btn btn-secondary gm-session-ctl-btn gm-close-session-btn" title={t('gm.closeSessionHint')} onClick={() => setConfirmClose(true)}>
                             <Icon name="close" /> {t('gm.closeSession')}
                         </button>
                     )}
-                    {session && !session.gmless && <DeleteSessionControl code={active.code} onBusyChange={setDeleting} onDeleted={setDeletedCode} />}
-                    <button
-                        type="button"
-                        className="btn btn-secondary gm-session-ctl-btn"
-                        title={session && !session.gmless ? t('gm.leaveGmHint') : t('gm.disconnectHint')}
-                        onClick={() => run(leaveSession())}
-                    >
-                        <Icon name="logout" /> {session && !session.gmless ? t('gm.leaveGm') : t('gm.disconnect')}
-                    </button>
+                    {session && !session.gmless && <DeleteSessionControl key={active.code} code={active.code} resume={session.deleting} />}
+                    {/* «Leave (stays open)» would be false while the table is being deleted */}
+                    {!goingAway && (
+                        <button
+                            type="button"
+                            className="btn btn-secondary gm-session-ctl-btn"
+                            title={session && !session.gmless ? t('gm.leaveGmHint') : t('gm.disconnectHint')}
+                            onClick={() => run(leaveSession())}
+                        >
+                            <Icon name="logout" /> {session && !session.gmless ? t('gm.leaveGm') : t('gm.disconnect')}
+                        </button>
+                    )}
+                    {/* A table left half deleted: the GM can still leave this device's view of it */}
+                    {session?.deleting && !deletionRunning && (
+                        <button type="button" className="btn btn-ghost gm-session-ctl-btn" onClick={() => run(leaveSession())}>
+                            <Icon name="logout" /> {t('gm.disconnect')}
+                        </button>
+                    )}
                 </>
             )}
         </div>
@@ -587,8 +599,13 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
             {error && <p style={{ color: '#ef4444', marginBottom: '12px' }}>{t('gm.sessionError')}</p>}
             {giftSent && <p role="status">{t('gm.itemLibraryGiftSent')}</p>}
 
+            {goingAway && (
+                <div className="gm-session-card gm-card-compact gm-session-closed-gm" role="status" style={{ marginBottom: '12px' }}>
+                    <span>{t('gm.deletingNotice')}</span>
+                </div>
+            )}
             {/* UX-01: another GM device closed the table while this one stayed on it */}
-            {session?.closed && !session.gmless && !deleting && (
+            {session?.closed && !session.gmless && !goingAway && (
                 <div className="gm-session-card gm-card-compact gm-session-closed-gm" role="status" style={{ marginBottom: '12px' }}>
                     <span>{t('gm.closedGmNotice')}</span>{' '}
                     <button type="button" className="btn btn-primary gm-session-ctl-btn" onClick={() => run(reopenSession(active.code))}>
@@ -597,7 +614,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                 </div>
             )}
 
-            {session && (
+            {session && !goingAway && (
                 <>
                     {/* F6 L16-4: striscia «Giocatori · Note · Difficolta'» sopra il tracker. I tre pannelli restano montati (le note salvano, la difficolta' ricalcola)
                         e, aperti, si sovrappongono al tracker invece di spingerlo in basso. */}

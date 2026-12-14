@@ -5,8 +5,8 @@ import { en } from '../../i18n/en';
 import { it as italian } from '../../i18n/it';
 
 const h = vi.hoisted(() => ({
-    removed: false,
-    setRemoved: null as null | ((v: boolean) => void),
+    // the notice to show: false, or which one ('removed' is the GM's removal)
+    removed: false as boolean | string,
     effects: [] as Array<() => void | (() => void)>,
     listeners: new Map<string, () => void>(),
 }));
@@ -16,7 +16,7 @@ vi.mock('react', async () => {
     return {
         ...actual,
         default: actual,
-        useState: () => [h.removed, (v: boolean) => { h.removed = v; }],
+        useState: () => [h.removed, (v: boolean | string) => { h.removed = v; }],
         useEffect: (fn: () => void | (() => void)) => { h.effects.push(fn); },
     };
 });
@@ -47,7 +47,7 @@ describe('SessionRemovedNotice', () => {
         expect(h.listeners.has('pf2e-session-removed')).toBe(false);
     });
     it('shows a short non-blocking status message (not a dialog) with a close target of at least 40px', () => {
-        h.removed = true;
+        h.removed = 'removed';
         const el = render()!;
         expect(el.props.role).toBe('status');
         const [message, button] = el.props.children as El[];
@@ -58,7 +58,7 @@ describe('SessionRemovedNotice', () => {
     });
     it('closes by itself', () => {
         vi.useFakeTimers();
-        h.removed = true;
+        h.removed = 'removed';
         render();
         h.effects[1]();
         vi.advanceTimersByTime(SESSION_REMOVED_NOTICE_MS);

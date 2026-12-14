@@ -15,7 +15,7 @@ vi.mock('./firebase', () => ({ auth: fb.auth, db: {} }));
 vi.mock('firebase/auth', () => ({ onAuthStateChanged: (_a: unknown, cb: () => void) => { fb.authCb = cb; return () => {}; } }));
 vi.mock('firebase/firestore', () => ({
     collection: vi.fn(), getDoc: (...a: unknown[]) => fb.getDoc(...a), getDocs: vi.fn(), onSnapshot: vi.fn(), query: vi.fn(), orderBy: vi.fn(),
-    serverTimestamp: () => 'ts', writeBatch: vi.fn(), setDoc: vi.fn(), runTransaction: vi.fn(),
+    serverTimestamp: () => 'ts', writeBatch: vi.fn(), setDoc: vi.fn(), runTransaction: vi.fn(), arrayUnion: (...values: unknown[]) => ({ union: values }),
     updateDoc: fb.updateDoc, deleteDoc: fb.deleteDoc,
     doc: (_db: unknown, ...path: string[]) => path.join('/'),
 }));
@@ -85,6 +85,7 @@ describe('removeSessionMember (GM)', () => {
         fb.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ hiddenPlayers: [], currentTurn: 'p3' }) });
         await mod.removeSessionMember('ABC', 'p2');
         expect(fb.deleteDoc).toHaveBeenCalledTimes(1);
-        expect(fb.updateDoc).not.toHaveBeenCalled();
+        // the only write is the trace of the removed uid, which «Elimina sessione» needs to find its pending gifts
+        expect(fb.updateDoc.mock.calls).toEqual([['gmSessions/ABC', { removedUids: { union: ['p2'] }, updatedAt: 'ts' }]]);
     });
 });

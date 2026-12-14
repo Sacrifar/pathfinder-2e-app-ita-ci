@@ -6,9 +6,12 @@ service cloud.firestore {
     function gm(code) { return signed() && exists(/databases/$(database)/documents/gmSessions/$(code)) && session(code).gmUid == request.auth.uid; }
     function member(code) { return signed() && (gm(code) || exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(request.auth.uid))); }
     function stamps() { return request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time; }
-    // «Elimina sessione» (services/gmSessionDelete.ts): the GM empties a CLOSED table before deleting its document. Only needed for the
-    // documents the GM could not already delete (players' gifts, the shared order, the card deck).
-    function emptying(code) { return gm(code) && session(code).get('closed', false) == true; }
+    // «Elimina sessione» (services/gmSessionDelete.ts): the GM first marks the table `deleting`, then empties it, then deletes its document.
+    // From the mark on the table cannot be updated (so never reopened) and nothing new can be written under it: `live` is in every rule
+    // that may CREATE a document there. `live` also refuses a session that does not exist.
+    function live(code) { return session(code).get('deleting', false) != true; }
+    // The GM may delete what it otherwise could not (players' gifts, the shared order, the card deck) only while deleting.
+    function emptying(code) { return gm(code) && !live(code); }
     match /users/{uid}/{allPaths=**} {
       allow read, write: if signed() && request.auth.uid == uid;
     }
@@ -42,7 +45,7 @@ service cloud.firestore {
       allow get: if signed();
       allow list: if false;
       allow create: if signed() && code.matches('[A-F0-9]{8}') && (request.resource.data.gmUid == request.auth.uid || (request.resource.data.gmUid == '' && request.resource.data.gmless == true)) && stamps();
-      allow update: if signed() && resource.data.gmUid == request.auth.uid && request.resource.data.gmUid == resource.data.gmUid && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) && request.resource.data.updatedAt == request.time;
+      allow update: if signed() && resource.data.gmUid == request.auth.uid && resource.data.get('deleting', false) != true && request.resource.data.gmUid == resource.data.gmUid && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) && request.resource.data.updatedAt == request.time;
       // Gmless session: any member may edit only the shared initiative table; ownership and session settings stay locked.
       allow update: if signed() && resource.data.gmUid == '' && resource.data.gmless == true && member(code) && request.resource.data.gmUid == '' && request.resource.data.gmless == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['monsters', 'currentTurn', 'round', 'secretRollIds', 'manualPlayerInitiatives', 'initiativeClearedAt', 'updatedAt']) && request.resource.data.updatedAt == request.time;
       allow delete: if signed() && resource.data.gmUid == request.auth.uid;
@@ -53,7 +56,7 @@ service cloud.firestore {
         // The session's GM never has a member document (the client skips it: gmSession.ts joinSession/joinSessionAsGM), so it cannot create one.
         // CD difensive per il GM, opzionali (un client vecchio non le scrive): `dcNotes` lista di al piu' 12 note, `skillDCs` mappa, `perceptionDC` numero.
         allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && stamps()
-          && session(code).gmUid != request.auth.uid
+          && session(code).gmUid != request.auth.uid && live(code)
           && (!('offers' in request.resource.data) || (request.resource.data.offers is list && request.resource.data.offers.size() <= 16))
           && (!('dcNotes' in request.resource.data) || (request.resource.data.dcNotes is list && request.resource.data.dcNotes.size() <= 12))
           && (!('skillDCs' in request.resource.data) || request.resource.data.skillDCs is map)
@@ -70,7 +73,7 @@ service cloud.firestore {
         match /gifts/{id} {
           // L-E5b-2: the GM's gift carries EITHER an `item` (a map) OR an `effect` (an effect of the library to switch on: only its id, an optional
           // rank and optional picks, never rules: the receiver reads the rules from its own catalog). Exactly one of the two.
-          allow create: if gm(code) && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(uid)) && request.resource.data.keys().hasOnly(['id', 'item', 'effect', 'fromName', 'createdAt', 'updatedAt']) && request.resource.data.id == id && request.resource.data.fromName is string && stamps()
+          allow create: if gm(code) && live(code) && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(uid)) && request.resource.data.keys().hasOnly(['id', 'item', 'effect', 'fromName', 'createdAt', 'updatedAt']) && request.resource.data.id == id && request.resource.data.fromName is string && stamps()
             && (('item' in request.resource.data && !('effect' in request.resource.data) && request.resource.data.item is map)
               || ('effect' in request.resource.data && !('item' in request.resource.data)
                 && request.resource.data.effect is map
@@ -83,7 +86,7 @@ service cloud.firestore {
           // Tesoro del GM: the session's GM (never a member document) hands COINS to a member. Same document shape as the common-fund coin gift
           // (id 'coin_<distributionId>', copper 1..100000000, fromUid = the GM) so the receiver, the delete and the retry-update rules below
           // apply unchanged; the GM may re-send the same document (only the timestamps move, see the update rule).
-          allow create: if gm(code) && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(uid))
+          allow create: if gm(code) && live(code) && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(uid))
             && id.matches('coin_[A-Za-z0-9-]{8,64}')
             && request.resource.data.keys().hasOnly(['id', 'copper', 'fromUid', 'fromName', 'createdAt', 'updatedAt'])
             && request.resource.data.keys().hasAll(['id', 'copper', 'fromUid', 'fromName', 'createdAt', 'updatedAt'])
@@ -97,7 +100,7 @@ service cloud.firestore {
           // (deterministic per sale, so a retry addresses the same document), only copper (integer 1..100000000), the
           // sender's own uid and display name, and the two server timestamps. The sender cannot read it back; the
           // recipient (and the GM, as for item gifts) reads and deletes it, and applies it once thanks to its id.
-          allow create: if signed() && request.auth.uid != uid
+          allow create: if signed() && request.auth.uid != uid && live(code)
             && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(request.auth.uid))
             && exists(/databases/$(database)/documents/gmSessions/$(code)/members/$(uid))
             && id.matches('coin_[A-Za-z0-9-]{8,64}')
@@ -118,7 +121,7 @@ service cloud.firestore {
       }
       match /rolls/{id} {
         allow read: if member(code);
-        allow create: if member(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'public' && request.resource.data.kind in ['roll', 'initiative'] && stamps();
+        allow create: if member(code) && live(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'public' && request.resource.data.kind in ['roll', 'initiative'] && stamps();
         allow update: if member(code) && request.resource.data.uid == request.auth.uid && resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'public' && request.resource.data.kind in ['roll', 'initiative'] && request.resource.data.updatedAt == request.time;
         allow delete: if gm(code);
       }
@@ -126,7 +129,7 @@ service cloud.firestore {
       // roll (same ID); other players cannot read it. Old clients keep writing the skill in `rolls` (allowed, nothing to migrate).
       match /rollSecrets/{id} {
         allow read: if gm(code);
-        allow create: if member(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.initiativeSkill is string && stamps();
+        allow create: if member(code) && live(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.initiativeSkill is string && stamps();
         allow update: if member(code) && request.resource.data.uid == request.auth.uid && resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.initiativeSkill is string && request.resource.data.updatedAt == request.time;
         allow delete: if gm(code);
       }
@@ -136,7 +139,7 @@ service cloud.firestore {
       // F6 L15: `notes` holds the GM's free-text encounter notes ({ text, updatedAt }, text up to 20000 characters; the same figure as NOTES_MAX_LENGTH).
       match /gmState/{id} {
         allow read, delete: if gm(code);
-        allow create, update: if gm(code) && request.resource.data.updatedAt == request.time
+        allow create, update: if gm(code) && live(code) && request.resource.data.updatedAt == request.time
           && ((id == 'monsterSkills' && request.resource.data.skills is map)
             || (id == 'monsterStats' && request.resource.data.keys().hasOnly(['stats', 'updatedAt']) && request.resource.data.stats is map)
             || (id == 'notes' && request.resource.data.keys().hasOnly(['text', 'updatedAt']) && request.resource.data.text is string && request.resource.data.text.size() <= 20000));
@@ -144,12 +147,12 @@ service cloud.firestore {
       match /order/{id} {
         // Manual initiative order: any member (GM or player) may reorder the shared table.
         allow read: if member(code);
-        allow create, update: if member(code) && id == 'manual' && request.resource.data.keys().hasOnly(['ids', 'updatedAt']) && request.resource.data.ids is list && request.resource.data.updatedAt == request.time;
+        allow create, update: if member(code) && live(code) && id == 'manual' && request.resource.data.keys().hasOnly(['ids', 'updatedAt']) && request.resource.data.ids is list && request.resource.data.updatedAt == request.time;
         allow delete: if emptying(code);
       }
       // Mazzo dei critici del tavolo (services/tableDeck.ts): UN documento con i numeri delle carte già uscite dai due mazzi, unico per
-      // la sessione. Ogni membro e il GM lo leggono, pescano (in transazione) e rimescolano; a tavolo aperto nessuno lo cancella
-      // (lo toglie solo il GM di un tavolo chiuso, quando elimina la sessione).
+      // la sessione. Ogni membro e il GM lo leggono, pescano (in transazione) e rimescolano; nessuno lo cancella
+      // (lo toglie solo il GM mentre elimina la sessione).
       // Ogni lista cambia solo come in un mazzo vero: resta uguale, cresce di UNA carta (le vecchie restano), oppure riparte da zero o da una
       // sola carta (rimescolo a mano `[]`, rimescolo automatico a mazzo finito con la pesca `[n]`). Così un client modificato non può
       // scrivere liste a piacere (52 carte «uscite» per forzare la prossima). Le regole non scorrono gli elementi: i numeri li ripulisce il client.
@@ -164,16 +167,16 @@ service cloud.firestore {
         }
         allow read: if member(code);
         allow delete: if emptying(code);
-        allow create: if member(code) && deckShape()
+        allow create: if member(code) && live(code) && deckShape()
           && request.resource.data.hit.size() <= 1 && request.resource.data.fumble.size() <= 1;
-        allow update: if member(code) && deckShape()
+        allow update: if member(code) && live(code) && deckShape()
           && request.resource.data.hit.size() <= 53 && request.resource.data.fumble.size() <= 53
           && deckStep(request.resource.data.hit, resource.data.hit)
           && deckStep(request.resource.data.fumble, resource.data.fumble);
       }
       match /gmRolls/{id} {
         allow read: if gm(code);
-        allow create: if gm(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'gm' && stamps();
+        allow create: if gm(code) && live(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'gm' && stamps();
         allow update: if gm(code) && request.resource.data.uid == request.auth.uid && request.resource.data.id == id && request.resource.data.visibility == 'gm' && request.resource.data.updatedAt == request.time;
         allow delete: if gm(code);
       }

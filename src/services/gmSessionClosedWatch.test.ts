@@ -13,7 +13,9 @@ import { watchSessionClosed } from './gmSession';
 
 describe('watchSessionClosed', () => {
     it('un solo ascolto sul documento della sessione, anche per il GM, e il solo valore di closed', () => {
-        firebase.onSnapshot.mockReset().mockImplementation((_ref: string, next: (s: unknown) => void) => {
+        // the listeners of the session document pass their options before the callbacks
+        firebase.onSnapshot.mockReset().mockImplementation((_ref: string, ...args: unknown[]) => {
+            const next = args.find(a => typeof a === 'function') as (s: unknown) => void;
             next({ exists: () => true, data: () => ({ gmUid: 'gm', closed: true }) });
             next({ exists: () => false, data: () => undefined });
             next({ exists: () => true, data: () => ({ gmUid: 'gm' }) });
