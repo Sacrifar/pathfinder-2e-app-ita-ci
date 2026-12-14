@@ -877,7 +877,7 @@ export const it: Record<string, string> = {
     "gm.sessionDeleted": "La sessione è stata eliminata: non sei più collegato.",
     "gm.deleteSession": "Elimina sessione",
     "gm.deleteSessionHint": "Cancella la sessione per sempre, per tutti.",
-    "gm.deleteSessionAsk": "Eliminare la sessione {code}? È definitivo: si cancellano registro dei tiri, iniziativa, mostri, note e doni non ancora ritirati, e i giocatori collegati vengono scollegati. Le loro schede non cambiano.",
+    "gm.deleteSessionAsk": "Eliminare la sessione {code} e i suoi dati? È definitivo: si cancellano registro dei tiri, iniziativa, mostri, note e doni non ancora ritirati, e i giocatori collegati vengono scollegati. Le loro schede non cambiano.",
     "gm.deleteSessionYes": "Sì, elimina per sempre",
     "gm.deleteSessionBusy": "Eliminazione in corso…",
     "gm.deleteSessionDone": "Sessione {code} eliminata.",

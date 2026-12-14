@@ -110,7 +110,7 @@ QA con login: GM su 5181, giocatore su 5182. Personaggio del giocatore: fixture 
 | Dove | IT | EN |
 |---|---|---|
 | pulsante | «Elimina sessione» | "Delete session" |
-| conferma | «Eliminare la sessione CODICE? È definitivo: …» → «Sì, elimina per sempre» | "Delete session CODE? This is permanent: …" → "Yes, delete for good" |
+| conferma | «Eliminare la sessione CODICE e i suoi dati? È definitivo: …» → «Sì, elimina per sempre» | "Delete session CODE and its data? This is permanent: …" → "Yes, delete for good" |
 | GM, esito (avviso in basso) | «Sessione CODICE eliminata.» | "Session CODE deleted." |
 | giocatore | «La sessione è stata eliminata: non sei più collegato.» | "The session was deleted: you are no longer connected." |
 | non è il GM | «Solo il GM che ha creato la sessione può eliminarla.» | "Only the GM who created the session can delete it." |
@@ -208,6 +208,10 @@ Elenco chiuso: C1-C30 (Codex), B1-B6 e K1-K3 (revisore Claude; K = cosmetiche). 
 - `gmSessionLeave.test.ts`, «does not rewrite the session when nothing refers to the player»: ora si aspetta **una** scrittura, la traccia `removedUids`, e nient'altro.
 - `gmSession.test.ts`, `gmSessionClosedRolls.test.ts`, `gmSessionClosedWatch.test.ts`, `gmSessionRemoved.test.ts`: il finto `onSnapshot` riceve le opzioni come secondo argomento.
 - `SessionRemovedNotice.test.tsx`: lo stato dell'avviso dice quale avviso, non più vero/falso.
+
+## CI rossa su `82cb65100`
+
+Un solo test: `testoIt.audit.test.ts` «nessun difetto nuovo», `[ordinale-perso: 4?]` sulla conferma. Un codice che finisce per cifra, seguito da «?», si legge come un «°» perso nella codifica (B195). Cambiata la frase nelle due lingue («…la sessione {code} e i suoi dati?»), senza eccezioni. Audit lanciato in locale su richiesta del coordinatore: 10 passati, 3 saltati (scrittura e controlli sul campione completo).
 
 ## Lezione nuova
 

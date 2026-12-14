@@ -72,7 +72,8 @@ describe('DeleteSessionControl', () => {
         const done = vi.fn();
         await render(<DeleteSessionControl code="ABCD1234" onDeleted={done} />);
         await click('Elimina sessione');
-        expect(text()).toContain('Eliminare la sessione ABCD1234?');
+        // il codice non sta davanti al «?»: «…1234?» per l'audit del testo è un «°» perso nella codifica
+        expect(text()).toContain('Eliminare la sessione ABCD1234 e i suoi dati?');
         expect(text()).toContain('È definitivo');
         expect(text()).toContain('Le loro schede non cambiano');
         expect(remove).not.toHaveBeenCalled();

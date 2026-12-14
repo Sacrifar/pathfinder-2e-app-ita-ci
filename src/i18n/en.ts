@@ -877,7 +877,7 @@ export const en: Record<string, string> = {
     "gm.sessionDeleted": "The session was deleted: you are no longer connected.",
     "gm.deleteSession": "Delete session",
     "gm.deleteSessionHint": "Deletes the session for good, for everyone.",
-    "gm.deleteSessionAsk": "Delete session {code}? This is permanent: the roll log, initiative, monsters, notes and gifts not yet received are erased, and connected players are disconnected. Their character sheets do not change.",
+    "gm.deleteSessionAsk": "Delete session {code} and its data? This is permanent: the roll log, initiative, monsters, notes and gifts not yet received are erased, and connected players are disconnected. Their character sheets do not change.",
     "gm.deleteSessionYes": "Yes, delete for good",
     "gm.deleteSessionBusy": "Deleting…",
     "gm.deleteSessionDone": "Session {code} deleted.",
