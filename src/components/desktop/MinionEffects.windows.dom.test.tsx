@@ -5,7 +5,7 @@
  */
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter, type Character } from '../../types/character';
 import { backToCloseCore } from '../../hooks/useBackToClose';
 import { tabbablesIn, useEscapeToClose } from '../../hooks/useEscapeToClose';
@@ -67,6 +67,8 @@ const openOver = async (kind: Kind, { escapeHandler = true, name = 'Lupo' } = {}
     await act(async () => { root.render(<LanguageProvider><Sheet escape={escapeHandler} name={name} /></LanguageProvider>); });
     await click(document.querySelector('[data-open-class]')!);
     const before = index;
+    // As with a mouse: the button takes the focus, so it is recorded as the one that opened the window (`click()` alone does not)
+    await act(async () => { byText(WINDOWS[kind][0]).focus(); });
     await click(byText(WINDOWS[kind][0]));
     expect(find(WINDOWS[kind][1])).not.toBeNull();
     return before;
@@ -97,7 +99,7 @@ beforeEach(() => {
             setTimeout(() => {
                 if (index === 0) return;
                 index -= 1;
-                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.dispatchEvent(new PopStateEvent('popstate', { state: entries[index] }));
             }, 0);
         },
     });
@@ -118,16 +120,76 @@ afterEach(async () => {
     expect(left, '«back» entries left after the unmount').toBe(0);
 });
 
-const rowNamed = (label: string) => [...document.querySelectorAll<HTMLElement>('.condition-browser-modal .feat-list-item')].find(row => row.textContent === label)!;
+const rows = () => [...document.querySelectorAll<HTMLElement>('.condition-browser-modal [role="option"]')];
+const rowNamed = (label: string) => rows().find(row => row.textContent === label)!;
+/** The rows Tab stops on: one, the way into the list */
+const tabStops = () => rows().filter(row => row.tabIndex === 0);
+const press = async (target: Element, key: string) => {
+    await act(async () => { target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+};
+const type = async (input: Element, value: string) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => { setValue.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); });
+};
 
 describe('the windows with the keyboard and a screen reader', () => {
-    it.each(['Enter', ' '])('a condition is reached with Tab and chosen with «%s»', async key => {
+    it.each(['Enter', ' '])('a condition is reached with Tab and the arrows and chosen with «%s»', async key => {
         await openOver('condition');
+        const list = find('.condition-browser-modal [role="listbox"]')!;
+        expect(list.getAttribute('aria-label')).toBe('Condizioni');
+        const reachable = tabbablesIn(find('.condition-browser-modal')!.parentElement!).filter(el => list.contains(el));
+        expect(reachable).toEqual(tabStops());
+        expect(reachable).toHaveLength(1);
+        await act(async () => { reachable[0].focus(); });
+        for (let step = 0; step < rows().length && document.activeElement!.textContent !== 'Spaventato'; step += 1) await press(document.activeElement!, 'ArrowDown');
         const row = rowNamed('Spaventato');
-        expect(tabbablesIn(find('.condition-browser-modal')!.parentElement!)).toContain(row);
-        expect(row.getAttribute('role')).toBe('button');
-        await act(async () => { row.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
-        expect(row.getAttribute('aria-current')).toBe('true');
+        expect(document.activeElement).toBe(row);
+        expect(tabStops()).toEqual([row]);
+        expect(row.getAttribute('aria-selected')).toBe('false');
+        await press(row, key);
+        expect(row.getAttribute('aria-selected')).toBe('true');
+        await click(find('.condition-browser-modal .add-btn')!);
+        expect(document.querySelector('.minion-effects-name')!.textContent).toBe('Spaventato 1');
+    });
+
+    it('the arrows move the focus and not the choice; Home and End go to the ends', async () => {
+        await openOver('condition');
+        const [first, second] = rows();
+        const last = rows()[rows().length - 1];
+        await click(first);
+        await act(async () => { first.focus(); });
+        await press(first, 'ArrowDown');
+        expect(document.activeElement).toBe(second);
+        expect(tabStops()).toEqual([second]);
+        expect(first.getAttribute('aria-selected')).toBe('true');
+        expect(second.getAttribute('aria-selected')).toBe('false');
+        await press(second, 'End');
+        expect(document.activeElement).toBe(last);
+        await press(last, 'ArrowDown');
+        expect(document.activeElement).toBe(last);
+        await press(last, 'Home');
+        expect(document.activeElement).toBe(first);
+        await press(first, 'ArrowUp');
+        expect(document.activeElement).toBe(first);
+    });
+
+    // Otherwise a search that leaves that row out would leave the list with no way in
+    it('a search that hides the row Tab stops on gives the stop to a row that is shown', async () => {
+        await openOver('condition');
+        await click(rowNamed('Spaventato'));
+        expect(tabStops()).toEqual([rowNamed('Spaventato')]);
+        await type(find('.condition-browser-modal .search-box input')!, 'Maldestro');
+        expect(rowNamed('Spaventato')).toBeUndefined();
+        expect(tabStops()).toEqual([rows()[0]]);
+    });
+
+    it('the value set for a condition does not carry over to the next one chosen', async () => {
+        await openOver('condition');
+        await click(rowNamed('Maldestro'));
+        const input = () => find('.condition-browser-modal .detail-actions input') as HTMLInputElement;
+        await type(input(), '3');
+        expect(input().value).toBe('3');
+        await click(rowNamed('Spaventato'));
         await click(find('.condition-browser-modal .add-btn')!);
         expect(document.querySelector('.minion-effects-name')!.textContent).toBe('Spaventato 1');
     });
@@ -167,13 +229,29 @@ describe('Esc closes the window on top only', () => {
         await act(async () => { root.render(<LanguageProvider><Sheet escape /></LanguageProvider>); });
         await click(document.querySelector('[data-open-class]')!);
         const opener = byText(WINDOWS.effect[0]);
-        // No timers in between: only the render (and the observer that records who opened the window)
-        await act(async () => { opener.focus(); opener.click(); });
-        expect(document.activeElement).toBe(opener);
-        await act(async () => { opener.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); });
+        // The timer that moves the focus into the new window is held until Esc has been sent
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            await act(async () => { opener.focus(); opener.click(); });
+            expect(find(WINDOWS.effect[1])).not.toBeNull();
+            expect(document.activeElement).toBe(opener);
+            await press(opener, 'Escape');
+            await act(async () => { vi.runAllTimers(); });
+        } finally {
+            vi.useRealTimers();
+        }
         await settle();
         expect(find(WINDOWS.effect[1])).toBeNull();
         expect(find(CLASS_WINDOW)).not.toBeNull();
+    });
+
+    // The exception is for the control that opened the window on top, not for any control of the window under it
+    it('effect window: Esc from another button of the class window is not taken for the window on top', async () => {
+        await openOver('effect');
+        const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+        await act(async () => { byText(WINDOWS.condition[0]).dispatchEvent(event); });
+        expect(event.defaultPrevented).toBe(false);
+        await settle();
     });
 
     // Without the page's handler (a field with its own use of Esc): the window's dialog role alone keeps the key from the class window

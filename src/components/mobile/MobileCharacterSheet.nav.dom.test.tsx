@@ -11,7 +11,7 @@ import React, { act, type ComponentProps } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import type { Character } from '../../types';
+import type { Character, Pet } from '../../types';
 import * as diceRollerModule from '../../hooks/useDiceRoller';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -538,43 +538,70 @@ describe('uno swipe dentro una finestra non cambia tab', () => {
     });
 
     // The windows the tab panels draw inside themselves, with a `position: fixed` style and no overlay class: the real ones
-    type Panel = React.FC<{ character: Character; onCharacterUpdate: (c: Character) => void }>;
-    let PetsPanel: Panel;
-    let ResourcesPanel: Panel;
-    let CraftingPanel: Panel;
-    beforeAll(async () => {
-        PetsPanel = (await import('../desktop/PetsPanel')).PetsPanel as Panel;
-        ResourcesPanel = (await import('../desktop/ResourcesPanel')).ResourcesPanel as Panel;
-        CraftingPanel = (await import('../desktop/CraftingPanel')).CraftingPanel as Panel;
-    }, 300_000);
+    describe('nelle finestre in linea dei pannelli veri', () => {
+        type Panel = React.FC<{ character: Character; onCharacterUpdate: (c: Character) => void }>;
+        let PetsPanel: Panel;
+        let ResourcesPanel: Panel;
+        let CraftingPanel: Panel;
+        let backStack: typeof import('../../hooks/useBackToClose').backToCloseCore;
+        beforeAll(async () => {
+            PetsPanel = (await import('../desktop/PetsPanel')).PetsPanel as Panel;
+            ResourcesPanel = (await import('../desktop/ResourcesPanel')).ResourcesPanel as Panel;
+            CraftingPanel = (await import('../desktop/CraftingPanel')).CraftingPanel as Panel;
+            backStack = (await import('../../hooks/useBackToClose')).backToCloseCore;
+        }, 300_000);
 
-    it.each<[string, () => Panel, string[]]>([
-        ['aggiunta di un compagno', () => PetsPanel, ['+ Add familiar or companion']],
-        ['abilità del famiglio', () => PetsPanel, ['Edit']],
-        ['nuova risorsa', () => ResourcesPanel, ['+ Add']],
-        ['nuova formula', () => CraftingPanel, ['+ Add Formula']],
-        ['nuovo progetto', () => CraftingPanel, ['Crafting Projects', '+ New Project']],
-    ])('%s: uno swipe sul titolo della finestra non muove la scheda e non la chiude', async (name, panel, buttons) => {
-        vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
-        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360);
-        const character = { ...hero(`sw-${name}`), pets: [{ id: 'fam', name: 'Nyx', type: 'familiar', data: { selectedAbilities: [] } }] } as unknown as Character;
-        const Panel = panel();
-        await mount(character, [], { gear: <Panel character={character} onCharacterUpdate={vi.fn()} /> });
-        await act(async () => { tabButton('gear').click(); });
-        for (const label of buttons) {
-            const button = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label || b.getAttribute('aria-label') === label);
-            expect(button, label).toBeDefined();
-            await act(async () => { button!.click(); });
-        }
-        const box = [...container.querySelectorAll<HTMLElement>('.mobile-sheet-viewport [style*="position: fixed"]')].pop()!;
-        const title = box.querySelector('h3')!;
-        const selected = () => container.querySelector('[role="tab"][aria-selected="true"]')!.id;
-        const before = selected();
-        await act(async () => { touch(title, 'touchstart', 300); touch(title, 'touchmove', 200); });
-        expect(container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform).toBe('');
-        await act(async () => { touch(title, 'touchend', 100); });
-        expect(selected()).toBe(before);
-        expect(title.isConnected).toBe(true);
+        // Each case ends with its window open, and `useBackToClose` lets go of its entry on a timer: wait for it before the next one
+        afterEach(async () => {
+            await unmount();
+            await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+            expect(backStack.depth()).toBe(0);
+        });
+
+        it.each<[string, () => Panel, string[], string]>([
+            ['aggiunta di un compagno', () => PetsPanel, ['+ Add familiar or companion'], 'pets.selectType'],
+            ['abilità del famiglio', () => PetsPanel, ['Edit'], 'pets.familiar.abilities'],
+            ['nuova risorsa', () => ResourcesPanel, ['+ Add'], 'resources.addResource'],
+            ['nuova formula', () => CraftingPanel, ['+ Add Formula'], 'crafting.addFormula'],
+            ['nuovo progetto', () => CraftingPanel, ['Crafting Projects', '+ New Project'], 'crafting.newProject'],
+        ])('%s: lo swipe cambia tab dal pannello, non dalla finestra aperta', async (name, panel, buttons, titleKey) => {
+            vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
+            vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360);
+            const familiar: Pet = { id: 'fam', name: 'Nyx', type: 'familiar', data: { abilities: [], selectedAbilities: [], masterAbilitiesCount: 2, familiarAbilitiesCount: 0 } };
+            const character: Character = { ...hero(`sw-${name}`), pets: [familiar] };
+            const Panel = panel();
+            await mount(character, [], { gear: <Panel character={character} onCharacterUpdate={vi.fn()} /> });
+            await act(async () => { tabButton('gear').click(); });
+
+            const selected = () => container.querySelector('[role="tab"][aria-selected="true"]')!.id;
+            const button = (label: string) => {
+                const found = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label || b.getAttribute('aria-label') === label);
+                expect(found, label).toBeDefined();
+                return found!;
+            };
+            const titles = () => [...container.querySelectorAll('h3')].filter(h => h.textContent?.trim() === m.en[titleKey]);
+            /** Swipes from `target` and says whether the sheet followed the finger */
+            const swipe = async (target: Element) => {
+                await act(async () => { touch(target, 'touchstart', 300); touch(target, 'touchmove', 200); });
+                const followed = container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform !== '';
+                await act(async () => { touch(target, 'touchend', 100); });
+                return followed;
+            };
+            const before = selected();
+
+            // Window closed: the same panel swipes as usual
+            expect(await swipe(button(buttons[0]))).toBe(true);
+            expect(selected()).not.toBe(before);
+            await act(async () => { tabButton('gear').click(); });
+
+            expect(titles()).toHaveLength(0);
+            for (const label of buttons) await act(async () => { button(label).click(); });
+            expect(titles()).toHaveLength(1);
+            const [title] = titles();
+            expect(await swipe(title)).toBe(false);
+            expect(selected()).toBe(before);
+            expect(title.isConnected).toBe(true);
+        });
     });
 });
 

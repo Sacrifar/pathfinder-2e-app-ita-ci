@@ -47,6 +47,16 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
     }, [sortedConditions, searchQuery, condName]);
 
     const choose = (condition: LoadedCondition) => { setSelectedCondition(condition); setValue(condition.value || 1); };
+    // One way into the list with Tab, then the arrows: the stop follows the row with the focus, and is always one that is shown
+    const [focusedId, setFocusedId] = useState<string | null>(null);
+    const tabStopId = [focusedId, selectedCondition?.id].find(id => filteredConditions.some(c => c.id === id)) ?? filteredConditions[0]?.id;
+    const moveFocus = (row: HTMLElement, key: string): boolean => {
+        const rows = [...(row.parentElement!.children as HTMLCollectionOf<HTMLElement>)];
+        const at = rows.indexOf(row);
+        const next = key === 'ArrowDown' ? rows[at + 1] : key === 'ArrowUp' ? rows[at - 1] : key === 'Home' ? rows[0] : key === 'End' ? rows[rows.length - 1] : undefined;
+        next?.focus();
+        return ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key);
+    };
     const highest = selectedCondition && maxValue ? maxValue(selectedCondition) : 9;
     const handleAdd = () => {
         if (selectedCondition) {
@@ -77,18 +87,20 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
                             />
                         </div>
 
-                        <div className="feat-list">
+                        <div className="feat-list" role="listbox" aria-label={t('browser.conditions') || 'Conditions Browser'}>
                             {filteredConditions.map(condition => (
                                 <div
                                     key={condition.id}
                                     className={`feat-list-item ${isBeneficialCondition(getConditionSlug(condition.id)) ? 'condition-beneficial' : ''} ${selectedCondition?.id === condition.id ? 'selected' : ''}`}
                                     onClick={() => choose(condition)}
-                                    // Reached with Tab and chosen with Enter / Space, like the click
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-current={selectedCondition?.id === condition.id || undefined}
+                                    // Chosen with Enter / Space, like the click; the arrows move without choosing (a choice resets the value)
+                                    role="option"
+                                    aria-selected={selectedCondition?.id === condition.id}
+                                    tabIndex={tabStopId === condition.id ? 0 : -1}
+                                    onFocus={() => setFocusedId(condition.id)}
                                     onKeyDown={e => {
                                         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(condition); }
+                                        else if (moveFocus(e.currentTarget, e.key)) e.preventDefault();
                                     }}
                                 >
                                     <div className="feat-name">{condName(condition)}</div>
