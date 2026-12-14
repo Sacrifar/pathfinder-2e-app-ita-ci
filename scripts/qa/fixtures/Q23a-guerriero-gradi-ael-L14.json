@@ -1,0 +1,423 @@
+{
+  "id": "qa000023-0000-4000-8000-000000000023",
+  "name": "Gradi QA L14",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "8zn3cD6GSmoo1LW4",
+  "level": 14,
+  "abilityScores": {
+    "str": 20,
+    "dex": 18,
+    "con": 16,
+    "int": 12,
+    "wis": 16,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 190,
+    "max": 190,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "expert"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "expert"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "master"
+    },
+    {
+      "category": "martial",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "master"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "medium",
+      "proficiency": "expert"
+    },
+    {
+      "category": "heavy",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "campfire-chronicler-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "listener's-boon",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "the-dead-tell-tales",
+      "level": 4,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "knight-reclaimant-dedication",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "reclaimant-plea",
+      "level": 12,
+      "source": "class",
+      "slotType": "class",
+      "choiceMap": {
+        "spell1": "b5sGjGlBf58f8jn0"
+      }
+    },
+    {
+      "featId": "reclaimant-plea",
+      "level": 14,
+      "source": "class",
+      "slotType": "class",
+      "choiceMap": {
+        "spell1": "ksLCg62cLOojw3gN"
+      }
+    },
+    {
+      "featId": "fey-influence",
+      "level": 5,
+      "source": "ancestry",
+      "slotType": "ancestry",
+      "choices": [
+        "{\"creature\":\"anteater\",\"spell\":\"grim-tendrils\"}"
+      ],
+      "choiceMap": {
+        "fey-influence_feyInfluence_0": "{\"creature\":\"anteater\",\"spell\":\"grim-tendrils\"}"
+      }
+    },
+    {
+      "featId": "fey-ascension",
+      "level": 9,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class-feature-feat:shield-block"
+    },
+    {
+      "featId": "domain-initiate",
+      "level": 4,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "listener's-boon"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [
+    {
+      "id": "derived:feat:the-dead-tell-tales:Resistance:void/spirit damage from haunt/spirit/undead",
+      "type": "void/spirit damage from haunt/spirit/undead",
+      "value": 14,
+      "origin": "derived",
+      "source": {
+        "kind": "feat",
+        "name": "The Dead Tell Tales",
+        "nameIt": "I Morti Raccontano"
+      },
+      "conditional": true
+    }
+  ],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "archetypeDedications": {
+    "campfire chronicler": {
+      "dedicationLevel": 2,
+      "featsCount": 3
+    },
+    "knight reclaimant": {
+      "dedicationLevel": 6,
+      "featsCount": 3
+    }
+  },
+  "classDCProficiency": "expert",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "divine",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "expert",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [
+      {
+        "spellId": "b5sGjGlBf58f8jn0",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Reclaimant Plea",
+        "sourceType": "feat",
+        "tradition": "divine",
+        "heightenedRank": 5,
+        "sourceKey": "qmORiUubF2CVgIva"
+      },
+      {
+        "spellId": "ksLCg62cLOojw3gN",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Reclaimant Plea",
+        "sourceType": "feat",
+        "tradition": "divine",
+        "heightenedRank": 5,
+        "sourceKey": "qmORiUubF2CVgIva"
+      },
+      {
+        "spellId": "k34hDOfIIMAxNL4a",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fey Influence",
+        "sourceType": "feat",
+        "tradition": "primal",
+        "sourceKey": "dIIqejy4JAVuF0I8"
+      },
+      {
+        "spellId": "WsUwpfmhKrKwoIe3",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fey Ascension",
+        "sourceType": "feat",
+        "tradition": "primal",
+        "sourceKey": "IzNyByUBNH94MDOr"
+      }
+    ],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "spellcastingFromFeats": [
+    "Listener's Boon",
+    "Fey Influence"
+  ]
+}
