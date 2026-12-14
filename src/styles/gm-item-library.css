@@ -1,0 +1,20 @@
+.gm-item-library-heading, .gm-item-library-list li, .gm-item-library-actions {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.gm-item-library-heading h2 { margin: 0; }
+.gm-item-library-list { list-style: none; padding: 0; margin: 0; }
+.gm-item-library-list li { padding: 12px 0; border-top: 1px solid var(--border-primary); }
+.gm-item-library-details { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+.gm-item-library-actions { justify-content: flex-start; }
+.gm-item-gift-recipient { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.gm-item-gift-recipient input { width: auto; }
+.gm-item-gift-modal fieldset { min-width: 0; }
+/* Tesoro del GM (GMTreasurePanel): stesso gruppo di classi della libreria; la lista dei risultati senza puntini e i fieldset che non allargano la pagina */
+.gm-treasure fieldset { min-width: 0; }
+.gm-treasure-results { list-style: none; padding: 0; margin: 8px 0; }
+@media (max-width: 767.98px) {
+    /* L01: area di tocco di almeno 44 px */
+    .gm-treasure .form-group input:not([type="checkbox"]):not([type="radio"]),
+    .gm-treasure .form-group select,
+    .gm-item-gift-recipient { min-height: 44px; }
+}
