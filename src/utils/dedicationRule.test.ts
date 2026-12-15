@@ -222,6 +222,16 @@ describe('findIrregularDedications (whole build, level by level)', () => {
             constraints: [expect.objectContaining({ archetypeName: 'palatine detective', remainingFeatsNeeded: 2 })],
         })]);
     });
+
+    it('accepts Pathfinder Agent at level 8 after two feats of the automatic Palatine Detective Dedication', () => {
+        const ch = ensureClassArchetypeDedication(withFeats([
+            ['Esoteric Spellcasting', 4, { slotType: 'class' }],
+            ['Palatine Enchantment', 6, { slotType: 'class' }],
+            ['Pathfinder Agent Dedication', 8, { slotType: 'class' }],
+        ], { classId: getClassIdByName('Investigator')!, classSpecializationId: 'method_esoterica', level: 8 }));
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: false })).toEqual([]);
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toEqual([]);
+    });
 });
 
 describe('selector warning for same-level Dedications (Horatio: Agent + Eldritch Archer, then Scrollmaster)', () => {

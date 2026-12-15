@@ -432,4 +432,5 @@ npm run test:guardie
 ## Ultimo correttivo della #801
 
 - D2: il test in `dedicationRule.test.ts`, rosso prima della correzione, ora conferma che la Dedizione del Detective Palatino concessa automaticamente all’Investigatore al 2° fa segnalare la Dedizione dell’Agente della Società dei Cercatori al 4° solo con `countClassArchetypeDedications` attiva. Verifiche mirate verdi, 125/125.
+- D2 completato. Con `countClassArchetypeDedications` attiva, `dedicationPlan` ed `evaluateDedications` usano le stesse voci filtrate da `isTrackedEntry`. Esoteric Spellcasting al 4° e Palatine Enchantment al 6° chiudono il vincolo del Detective Palatino e l’Agente all’8° è regolare. Test rosso prima del fix, poi 165/165 verdi, anche con l’opzione spenta. Altri lettori controllati: `sameLevelReorderingResult` e `pruneGrantedDedicationTracking`.
 - D1: solo con Archetipo Gratuito, rinviato alla fase delle varianti (analisi-801.md del revisore).
