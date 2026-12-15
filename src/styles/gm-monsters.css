@@ -1,0 +1,316 @@
+.gm-page { padding: var(--space-6, 24px); margin: auto; }
+.gm-toolbar { display: flex; flex-wrap: wrap; gap: 12px; }
+.gm-workspace { display: grid; grid-template-columns: minmax(170px, .65fr) minmax(300px, 1.5fr) minmax(300px, 1.3fr); gap: 20px; align-items: start; }
+.gm-panel { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 8px; padding: 16px; min-width: 0; }
+.gm-panel h2 { font-size: 1.2rem; margin-bottom: 16px; }
+.gm-panel label { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: .9rem; }
+.gm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.gm-panel input, .gm-panel select, .gm-panel textarea { width: 100%; min-width: 0; box-sizing: border-box; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-primary); border-radius: 4px; padding: 8px; font: inherit; }
+.gm-panel textarea { resize: vertical; }
+/* Casella «PNG» dell'editor: sulla stessa riga della spunta, non a colonna con campo a tutta larghezza (batte `.gm-panel label` e `.gm-panel input` per specificità) */
+.gm-panel .gm-npc-field { flex-direction: row; align-items: center; gap: 8px; align-self: end; }
+.gm-panel .gm-npc-field input { width: auto; }
+/* Aiuto della casella «PNG» sempre visibile (al tocco il `title` non si vede): riga intera della griglia dei campi */
+.gm-panel .gm-npc-field-hint { grid-column: 1 / -1; margin: 0 0 12px; font-size: .8rem; color: var(--text-secondary, #9ca3af); }
+.gm-panel fieldset { min-width: 0; border: 1px solid var(--border-primary); padding: 12px; margin: 16px 0; }
+.gm-entry { border-bottom: 1px solid var(--border-primary); padding-bottom: 12px; margin-bottom: 12px; }
+.gm-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.gm-list button { width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.gm-stat-block { position: sticky; top: 16px; overflow-wrap: anywhere; }
+.gm-stat-block h3 { border-bottom: 3px solid #9b4135; padding-bottom: 8px; }
+.gm-stat-block h3 span { display: block; font-size: 1rem; }
+.gm-stat-block p { white-space: pre-wrap; margin: 10px 0; }
+.gm-stat { display: inline-block; margin-right: 8px; }
+.gm-traits { font-weight: bold; }
+
+/* F6 L16-3: testata del pannello in una riga (titolo, i tre modi, controlli della sessione). Alta ~52 px a larghezza piena; sotto va a capo. */
+.gm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    min-height: 52px;
+    min-width: 0;
+}
+.gm-header-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.gm-header .gm-mode-tabs {
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+.gm-header .gm-mode-tab {
+    padding: 6px 10px;
+    font-size: 0.95rem;
+}
+.gm-header .gm-mode-tabs { gap: 4px; }
+.gm-header-session {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 12px;
+    min-width: 0;
+}
+/* Il portale di GMSessionManager monta qui i controlli della sessione: lo slot non crea un livello di layout in piu' */
+.gm-header-session-slot { display: contents; }
+/* B23: bersaglio del link almeno 24 px (desktop) e 44 px (telefono); inline-flex per dargli un'altezza, il testo resta centrato */
+.gm-header-join { color: #60a5fa; font-size: 0.9rem; display: inline-flex; align-items: center; box-sizing: border-box; min-height: 24px; padding: 2px 4px; }
+@media (max-width: 767.98px) {
+    .gm-header-join { min-height: 44px; padding: 10px 8px; }
+}
+/* L01: campi di editor, archivio e scelta del mostro a 44 px sul telefono (spunte e pallini restano com'erano) */
+@media (max-width: 767.98px) {
+    .gm-panel input:not([type="checkbox"]):not([type="radio"]),
+    .gm-panel select { min-height: 44px; }
+    .gm-statblock-selector-card select,
+    .gm-statblock-combatant > select { min-height: 44px; }
+}
+.gm-header-code { color: #10b981; font-weight: bold; font-family: monospace; letter-spacing: 1px; white-space: nowrap; }
+.gm-header .gm-session-controls {
+    margin: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 12px;
+}
+.gm-header .gm-code-badge { font-size: 1.1rem; padding: 2px 8px; }
+.gm-session-code-label { font-weight: 600; color: #9ca3af; }
+/* `.btn` e' (0,1,0) e viene dopo: serve un selettore piu' specifico per tenere i pulsanti bassi */
+.gm-header .gm-session-ctl-btn, .gm-session-card .gm-session-ctl-btn { padding: 4px 10px; font-size: 0.85rem; min-height: 0; margin: 0; }
+@media (max-width: 767.98px) {
+    .gm-header .gm-session-ctl-btn, .gm-session-card .gm-session-ctl-btn { min-height: 44px; }
+    /* QA ondata 3, FL-2: la testata con sessione e mazzo occupava 7 righe. «Copia codice» e «Copia link» diventano icone da 44 px (come «Aggiungi condizione»
+       e «Imposta turno» nel tracker, `gm-mobile.css`): codice e due icone stanno su una riga. Il testo resta per chi legge lo schermo (visivamente nascosto)
+       e riappare per i secondi della conferma «Codice copiato» (`data-done`). Solo la testata: la scheda compatta fuori dalla testata resta com'era. */
+    .gm-header .gm-ctl-copy { position: relative; min-width: 44px; padding: 4px 10px; }
+    .gm-header .gm-ctl-copy:not([data-done]) .gm-ctl-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    /* QA ondata 3 giro 3, ricontrollo riga 7: durante l'esito («Copia non riuscita», «Codice copiato!», «Link copiato!») l'etichetta nel flusso allargava il
+       pulsante a 161 px e mandava a capo il link (tutto sotto scendeva di 52 px). Ora e' una nuvoletta sotto il pulsante, fuori dal flusso: il pulsante resta
+       44×44 e la riga non cambia. Ancorata a destra, si allarga verso sinistra e non esce dalla pagina; non prende i tocchi.
+       `button { overflow: hidden }` (index.css, onda del tocco) la taglierebbe: durante l'esito il pulsante la lascia uscire e l'onda (::after) si spegne,
+       e lo z-index tiene la nuvoletta sopra «Chiudi sessione» anche quando :hover (transform) fa del pulsante un contesto di impilamento. Misura invariata. */
+    .gm-header .gm-ctl-copy[data-done] { overflow: visible; z-index: 1; }
+    .gm-header .gm-ctl-copy[data-done]::after { display: none; }
+    .gm-header .gm-ctl-copy[data-done] .gm-ctl-label {
+        position: absolute; top: 100%; right: 0; z-index: var(--z-tooltip, 700);
+        white-space: nowrap; pointer-events: none;
+        padding: 2px 8px; border-radius: 6px; border: 1px solid var(--desktop-border-light, #444);
+        background: var(--desktop-bg-tertiary, #252525); color: var(--desktop-text, #fff); font-size: 0.8rem; line-height: 1.1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .gm-header .gm-ctl-copy[data-failed] .gm-ctl-label { border-color: var(--desktop-accent-red, #c42b2b); }
+}
+@media (max-width: 1599px) {
+    .gm-header .gm-session-code-label { display: none; }
+}
+
+/* GM Panel Mode Tabs */
+.gm-mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0 20px 0;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+.gm-mode-tab {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.gm-mode-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+.gm-mode-tab.active {
+    color: #d49a37;
+    background: rgba(212, 154, 55, 0.15);
+    border-bottom: 2px solid #d49a37;
+}
+
+/* GM Combat View Split Layout */
+.gm-combat-workspace {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.4fr) minmax(360px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.gm-combat-session-column {
+    min-width: 0;
+}
+.gm-combat-statblock-column {
+    min-width: 0;
+}
+.gm-sticky-statblock {
+    position: sticky;
+    top: 16px;
+}
+.gm-statblock-selector-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.gm-statblock-selector-card select {
+    flex: 1 1 200px;
+    min-width: 0; /* senza, la larghezza minima e' quella del nome piu' lungo e il select esce dal riquadro su mobile */
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* Statblock UI Enhancements */
+.gm-stat-tile {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.gm-stat-tile .label {
+    font-size: 0.8125rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.gm-stat-tile .val {
+    font-size: 1.15rem;
+    color: #fff;
+    font-weight: 700;
+}
+.gm-trait-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    background: rgba(155, 65, 53, 0.25);
+    color: #e57373;
+    border: 1px solid rgba(155, 65, 53, 0.5);
+}
+.gm-trait-badge.size {
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.3);
+}
+.gm-trait-badge.rarity {
+    background: rgba(212, 154, 55, 0.15);
+    color: #fcd34d;
+    border-color: rgba(212, 154, 55, 0.3);
+}
+
+@media (max-width: 1200px) {
+    .gm-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .gm-workspace > aside { grid-column: 1 / -1; }
+    .gm-list { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+@media (max-width: 1099.98px) {
+    .gm-combat-workspace {
+        grid-template-columns: minmax(0, 1fr); /* `1fr` = minmax(auto, 1fr): un figlio largo allargherebbe la colonna oltre lo schermo */
+    }
+}
+/* F6 L16-3: tab Combattimento da 1100 px in su = area di lavoro alta quanto la finestra, due colonne con scroll proprio, la pagina non scorre.
+   L'altezza e' quella della finestra meno il padding verticale di `.main-content` (2 x --space-6): la testata prende il suo, le colonne il resto. */
+@media (min-width: 1100px) {
+    .gm-page.gm-page--combat {
+        height: calc(100vh - 2 * var(--space-6, 24px));
+        box-sizing: border-box;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .gm-page--combat .gm-header { flex: 0 0 auto; padding-bottom: 8px; }
+    .gm-page--combat .gm-combat-workspace {
+        flex: 1 1 0;
+        min-height: 0;
+        grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+    }
+    .gm-page--combat .gm-combat-session-column,
+    .gm-page--combat .gm-combat-statblock-column {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 6px 16px 0; /* la barra di scorrimento non tocca il contenuto */
+    }
+    /* Nella colonna che scorre da sola lo statblock non deve restare appiccicato */
+    .gm-page--combat .gm-sticky-statblock { position: static; }
+}
+/* Phones: le tre tab principali stanno in una riga; l'etichetta va a capo (icona sopra) invece di essere tagliata */
+@media (max-width: 640px) {
+    .gm-header { gap: 8px; }
+    .gm-header .gm-mode-tabs { flex: 1 1 100%; }
+    .gm-header .gm-mode-tab { padding: 8px 2px; font-size: 0.8125rem; }
+    .gm-header-session { margin-left: 0; flex: 1 1 100%; justify-content: flex-start; }
+    .gm-header .gm-session-controls { justify-content: flex-start; width: 100%; }
+    .gm-mode-tabs { gap: 4px; }
+    .gm-mode-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 8px 2px;
+        font-size: 0.8125rem; /* «Combattimento» (la parola piu' lunga) deve stare intera in un terzo di 375 px */
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: break-word;
+        overflow: visible;
+    }
+}
+@media (max-width: 700px) {
+    .gm-workspace { grid-template-columns: minmax(0, 1fr); }
+    .gm-stat-block { position: static; }
+    .gm-page { padding: 12px; }
+}
+
+/* Phones: label/input rows of the editor must not push the page wider than the viewport */
+@media (max-width: 640px) {
+    .gm-workspace label, .gm-workspace input, .gm-workspace select, .gm-workspace textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .gm-workspace label { flex: 1 1 100%; }
+    /* L03: `.btn` e' su una riga sola e «Aggiungi danno secondario o effetto» finiva tagliato */
+    .gm-workspace .gm-add-secondary-btn { white-space: normal; }
+}
+
+/* F6 L17-6b: recharge row under an action of the stat block («Use», «Recharging: n rounds» with − / +, «Ready», uses n/N, «Recharge now») */
+.gm-recharge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; min-width: 0; font-size: 0.8125rem; }
+.gm-recharge-status { font-weight: 700; color: #f6c968; }
+.gm-recharge-ready { padding: 1px 10px; border-radius: 999px; border: 1px solid var(--desktop-accent-green, #2e9e5b); font-weight: 700; color: var(--desktop-accent-green, #2e9e5b); }
+.gm-recharge-uses { font-weight: 700; color: #d1d5db; }
+.gm-recharge-adjust { display: inline-flex; gap: 4px; }
+.gm-recharge-row .btn { padding: 2px 10px; font-size: 0.8125rem; }
+.gm-recharge-row .gm-recharge-step { min-width: 28px; justify-content: center; }
+.gm-recharge-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.gm-recharge-footer .btn { padding: 2px 10px; font-size: 0.8125rem; }
+.gm-recharge-error { margin: 0; font-size: 0.8125rem; font-weight: 600; color: var(--desktop-accent-red, #e5484d); }
+@media (max-width: 767.98px) {
+    .gm-recharge-row .btn, .gm-recharge-footer .btn { min-height: 44px; }
+    .gm-recharge-row .gm-recharge-step { min-width: 44px; }
+}

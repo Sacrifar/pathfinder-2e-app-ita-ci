@@ -1,0 +1,27 @@
+{
+ "Shadow of Death": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Slay": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Avenger Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "FlatModifier +1 status ai TS vs incantesimi divini/danno spirito con predicato (opzionale); Religione per Coerce/Gather Information/Track solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Zealous Inevitability": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Silence the Profane": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
