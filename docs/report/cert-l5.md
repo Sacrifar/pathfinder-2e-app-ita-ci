@@ -229,9 +229,24 @@ Ho ricostruito la vecchia impronta sui primi 18 Bardi ripristinando nel confront
 
 **File e comportamento.** `prerequisiti.ts` associa il requisito alla via d'archetipo e verifica che tutti i passi siano già acquisiti. `inventario.ts` legge livelli e prerequisiti dai dati e registra la scelta aperta del tipo. In `piano.ts` la via viene dopo la copertura ordinaria. Il piano riserva i primi posti di classe idonei, scarta i tentativi incompleti e ripete la via per le scelte mancanti. Nel pilota evita di aprire un secondo archetipo se la sottoclasse ha già dato una Dedizione. `piano.test.ts` verifica la tabella sui JSON grezzi, la legalità, le omissioni e la copertura anche cambiando nome al talento.
 
-**Per L6 e atteso-2/L7.** La sessione sceglierà due animali diversi per `Beastmaster Dedication|companionType` (`valore: null`, variante 0 in `bard-19`, 1 in `bard-20`). Verificare l'offerta nei posti di classe, la crescita da giovane a maturo, Esibizione addestrata o esperta se già addestrata e la possibilità di far partire la composizione dal compagno entro 9 m. Con un solo compagno non si soddisfa la condizione per Call Companion, benché il JSON abbia un GrantItem senza predicato. Nessuna modifica all'atteso, all'app o ai dati Foundry.
+**Per L6 e atteso-2/L7.** La sessione sceglierà due animali diversi per `Beastmaster Dedication|companionType` (`valore: null`, variante 0 in `bard-19`, 1 in `bard-20`). Verificare l'offerta nei posti di classe e la crescita da giovane a maturo. Con Chorus Companion il compagno diventa addestrato in Intrattenere, oppure esperto se era già addestrato. Verificare anche la possibilità di far partire la composizione dal compagno entro 9 m. Con un solo compagno non si soddisfa la condizione per Call Companion, benché il JSON abbia un GrantItem senza predicato. Nessuna modifica all'atteso, all'app o ai dati Foundry.
 
-Altri lettori controllati: `soddisfa`, `prendi`, `sceltaTalento`, `avanzamento`, `aperteScoperte`, `talentiDi`, `errori`, `duePerScelta` e la guardia sugli import. Il file dei rilievi era vuoto.
+Altri lettori controllati: `risolviNome`, `compatibile`, `soddisfa`, `prendi`, `sceltaTalento`, `avanzamento`, `aperteScoperte`, `talentiDi`, `errori`, `duePerScelta` e la guardia sugli import.
+
+### Correttivo della revisione della PR #803
+
+Sei rilievi confermati su `12cdea934`, nessun falso positivo e nessun caso fuori ambito. Le prove sul piano sono in `piano.test.ts`.
+
+| Rilievo | Prova vista rossa | Correzione |
+|---|---|---|
+| 1. Ordine dei posti | Con la maturità al 14° il piano lasciava scoperto Chorus Companion perché lo tentava al 12°. | `piano.ts` cerca ogni posto dopo quello precedente. La prova verifica 2°/14°/16° su due Bardi. Al 20° resta impossibile completare la via. |
+| 2. Talento omonimo | Entrambi i casi di Incredible Companion ricevevano la via Beastmaster. | `inventario.ts` passa al lettore i nomi dei talenti di classe anche senza suffisso. `prerequisiti.ts` preferisce Mature Animal Companion (Druid) o (Ranger) quando presente. |
+| 3. Alternative | Con «mature animal companion or legendary in Nature» mancavano entrambi i talenti nell'inventario. Corretto solo quello, nessun Bardo prendeva Chorus Companion al 12°. | Inventario e piano usano la stessa visita ricorsiva di `oppure`. Due Bardi completano la via al 12°, prima che Natura possa essere leggendaria. Il test ripristina il loader in `finally`. |
+| 4. Tipo di compagno | `duePerScelta` accettava due valori inventati diversi. | Per questa casella la guardia richiede esattamente due valori nulli con varianti 0 e 1, e respinge anche le varianti 1 e 2. |
+| 5. Seconda Dedizione | Tolto temporaneamente il blocco, Zoophonia con una Dedizione sintetica otteneva anche Chorus Companion. | Ripristinato il blocco esistente. Il nuovo test esclude anche acquisizioni parziali nei posti, nelle concessioni e nelle scelte. |
+| 6. Glossario | Il controllo testuale della riga L6/L7 falliva con «Esibizione». | Verificata la dicitura corretta «addestrato in Intrattenere, oppure esperto se era già addestrato» (`GLOSSARIO-IT.md`, riga 124). |
+
+Per il secondo rilievo, *Player Core* pp. 130 e 132 (Druido), 159–161 (Ranger) e i rispettivi JSON di Incredible Companion indicano «Prerequisites Mature Animal Companion». Il talento del Druido descrive «becoming a mature animal companion» e quello del Ranger «Your animal companion becomes a mature animal companion». La verifica riguarda i prerequisiti nei due inventari. Il pilota resta Ladro e Bardo.
 
 ### Test visti rossi prima del fix
 
@@ -239,17 +254,21 @@ Cinque rossi su `8791d18b3` in `piano.test.ts`. Il lettore restituiva un nome, l
 
 ### Verifiche
 
-Sul codice finale, `npx vitest --run` con massimo due processi ha superato **540/540 test** in 49,38 s nei quattro file del brief. Sono 166 del piano, 165 delle eccezioni, 201 dello schema e 8 degli import. Gli avvisi su `localStorage` nei test dei pacchetti personalizzati erano già documentati nel sesto correttivo. Verdi `npx tsc -b --noEmit` ed ESLint sui quattro file TypeScript modificati.
+**Dopo il correttivo** su `12cdea934`, **545/545 test verdi** in 57,07 s con massimo due processi. Sono 171 test del piano, 165 delle eccezioni, 201 dello schema e 8 degli import. Restano gli avvisi già noti su `localStorage`. Verdi `npx tsc -b --noEmit` ed ESLint sui quattro file TypeScript. La ripetizione con seme 1 conferma conteggi e impronte invariati rispetto alla PR. Ladro 35 (`f22adae8`), Bardo 20 (`43c23964`), nessun talento o opzione scoperti.
+
+Verde anche `npm run check:delegato -- --base 12cdea934` con i cinque file autorizzati in `--allow`, senza audit. Superati i controlli sull'area, sui residui, sui tipi, sul lint, sulle fixture QA e sul test del piano. `git diff --check` pulito. Nessun commit o push.
+
+Prima della revisione, `npx vitest --run` con massimo due processi ha superato **540/540 test** in 49,38 s nei quattro file del brief. Sono 166 del piano, 165 delle eccezioni, 201 dello schema e 8 degli import. Gli avvisi su `localStorage` nei test dei pacchetti personalizzati erano già documentati nel sesto correttivo. Verdi `npx tsc -b --noEmit` ed ESLint sui quattro file TypeScript modificati.
 
 Altri **188/188 test** verdi in 19,10 s nei cinque file che citano Beastmaster in `src/utils` (`archetypeFeatFocusSpells`, `classCompanionUnified`, `eldritchResearcherCasting`, `sheetTabs`, `slugIgnotiResidui.featId`). Verde `npm run check:delegato -- --base origin/lavoro/migliorie-6` con i cinque file modificati in `--allow`, senza audit. Superati anche i controlli su fixture QA, area e residui. `git diff --check` pulito.
 
 ### Checklist
 
-1. Test rosso prima del fix — sì, cinque prove sopra. Le altre sono dichiarate separatamente.
+1. Test rosso prima del fix — sì, prove iniziali e riscontri dei sei rilievi documentati sopra.
 2. Stringhe EN e IT — n.a., nessun testo dell'app.
 3. Nomi inglesi a schermo — n.a., nomi interni al banco.
 4. Slug e identificativi Foundry — n.a., il piano usa nomi.
-5. Livello — sì, progressione 2/4/12 e maturità tardiva.
+5. Livello — sì, progressioni 2/4/12 e 2/14/16, maturità al 20° senza posto successivo.
 6. Pannello situazionale — n.a., invariato.
 7. Inventario salvato — n.a., nessuna scrittura sul personaggio dell'app.
 8. Desktop e mobile — n.a., nessuna modifica visiva.
@@ -257,7 +276,7 @@ Altri **188/188 test** verdi in 19,10 s nei cinque file che citano Beastmaster i
 10. Report e codice — sì, conteggi e impronte letti da Vitest.
 11. Manuali e description — sì, fonti e casi limite sopra.
 12. Advisor — n.a., strumento non disponibile, nessuna consultazione.
-13. Estensione ad altri talenti — n.a., una via verificata sui due JSON.
+13. Estensione ad altri talenti — sì, verificati separatamente i due prerequisiti di Incredible Companion.
 14. Test dell'area — sì, ricerca per nome e slug e test mirati.
 15. Lettori — sì, elencati sopra.
 16. Collisioni — sì, una sola Dedizione, una casella per copia e due varianti diverse.

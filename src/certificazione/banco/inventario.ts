@@ -8,7 +8,7 @@ import { loadClassFeatures, type ClassFeature } from '../../data/classFeatures';
 import { getGameData } from '../../data/gameDataStore';
 import { getDeityData } from '../../data/deities';
 import { foundrySlug } from '../../utils/foundrySlug';
-import { ABILITA, CARATTERISTICHE, leggiPrerequisito, type Requisito } from './prerequisiti';
+import { ABILITA, CARATTERISTICHE, leggiPrerequisito, vieArchetipo, type Requisito } from './prerequisiti';
 import { confronta } from './seme';
 import { REVISIONE, type VoceTesto } from './scelteTesto';
 
@@ -403,6 +403,13 @@ export function inventario(nomeClasse: string): Inventario {
         return risolviNome(r.nome, tratto, perNome, privilegi);
     };
 
+    const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
+    // Il prerequisito omette il suffisso di classe, per esempio «Mature Animal Companion (Druid)».
+    const suffisso = ` (${tratto})`;
+    const talentiClasse = new Map(featDiClasse.map(f => {
+        const nome = f.name.toLowerCase();
+        return [nome.endsWith(suffisso) ? nome.slice(0, -suffisso.length) : nome, f.name];
+    }));
     const talento = (f: LoadedFeat): Talento => {
         const concede = ((f.rules ?? []) as Regola[])
             .filter(r => r.key === 'GrantItem' && !r.predicate && /feats-srd/.test(r.uuid ?? ''))
@@ -413,7 +420,7 @@ export function inventario(nomeClasse: string): Inventario {
         return {
             nome: f.name,
             livello: f.level,
-            requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi))),
+            requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi, talentiClasse))),
             volte: f.maxTakable === null ? 20 : f.maxTakable ?? 1,
             scelte: scelteDi(f.name, f.rules as Regola[] | undefined, conEtichetta),
             concede,
@@ -422,12 +429,11 @@ export function inventario(nomeClasse: string): Inventario {
         };
     };
 
-    const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
     const talenti = featDiClasse.map(f => {
         leggiTesto(f.name, f.rawDescription ?? f.description, true);
         return talento(f);
     });
-    const nomiVia = new Set(talenti.flatMap(t => t.requisiti.flatMap(r => r.tipo === 'archetipo' ? r.talenti : [])));
+    const nomiVia = new Set(talenti.flatMap(t => t.requisiti.flatMap(vieArchetipo)).flat());
     const archetipi = [...nomiVia].map(nome => {
         const f = perNome.get(nome.toLowerCase());
         if (!f || f.category !== 'class' || !f.traits.includes('archetype')) throw new Error(`Talento d'archetipo mancante: ${nome}`);

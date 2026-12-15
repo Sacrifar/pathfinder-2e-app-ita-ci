@@ -6,7 +6,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import * as loader from '../../data/pf2e-loader';
 import { getDeityData } from '../../data/deities';
 import { getGameData } from '../../data/gameDataStore';
 import { emptyCustomPack, getCustomPack, setCustomPack } from '../../utils/customPack';
@@ -104,6 +105,12 @@ describe('lettura dei prerequisiti', () => {
         expect(risolviNome('surprise attack', 'rogue', perNome, privilegi)).toEqual({ tipo: 'privilegio', nome: 'surprise attack', livello: 1 });
         expect(risolviNome('nimble dodge', 'rogue', perNome, privilegi)).toEqual({ tipo: 'talento', nome: 'Nimble Dodge' });
         expect(risolviNome('surprise attack', 'rogue', perNome, {})).toEqual({ tipo: 'talento', nome: 'Surprise Attack' });
+    });
+
+    it.each(['Druid', 'Ranger'])('Incredible Companion (%s) richiede il talento della propria classe', classe => {
+        const inv = inventario(classe);
+        const incredibile = inv.talenti.find(t => t.nome === `Incredible Companion (${classe})`);
+        expect(incredibile?.requisiti).toEqual([{ tipo: 'talento', nome: `Mature Animal Companion (${classe})` }]);
     });
 
     it('una ChoiceSet con l\'elenco scritto in linea non rompe la ricerca delle sottoclassi', () => {
@@ -231,8 +238,12 @@ const chiedeMusa = (t: Talento, musa: string): boolean => t.requisiti.some(funct
  * Le scelte aperte di una voce usata danno due valori diversi. Una casella con un valore concreto conta per il suo valore (due uguali
  * sono uno solo, qualunque la variante); una con `valore: null` lo lascia alla sessione, e ogni variante è un valore a parte
  */
-const duePerScelta = (caselle: SceltaPiano[]): boolean =>
-    new Set(caselle.map(s => (s.valore !== null ? `valore:${s.valore}` : `sessione:${s.variante}`))).size >= 2;
+const duePerScelta = (caselle: SceltaPiano[]): boolean => {
+    if (caselle[0]?.fonte === 'Beastmaster Dedication' && caselle[0].flag === 'companionType') {
+        return caselle.length === 2 && caselle.every((s, i) => s.valore === null && s.variante === i);
+    }
+    return new Set(caselle.map(s => (s.valore !== null ? `valore:${s.valore}` : `sessione:${s.variante}`))).size >= 2;
+};
 
 /** Le ChoiceSet con l'elenco scritto in linea nei JSON grezzi (non quelle con un filtro) hanno nell'inventario esattamente quelle opzioni */
 function elenchiInLinea(inv: Inventario): string[] {
@@ -882,7 +893,58 @@ describe('regole delle muse', () => {
                 .toContain('Beastmaster Dedication al 2: manca');
             expect(errori(inv, { ...p, scelte: p.scelte.filter(s => s.fonte !== via[0]) }).join()).toContain('0 caselle «companionType»');
         }
-        expect(duePerScelta(bardi.flatMap(p => p.scelte.filter(s => s.fonte === via[0] && s.flag === 'companionType')))).toBe(true);
+        const tipi = bardi.flatMap(p => p.scelte.filter(s => s.fonte === via[0] && s.flag === 'companionType'));
+        expect(duePerScelta(tipi)).toBe(true);
+        expect(duePerScelta(tipi.map((s, i) => ({ ...s, valore: i ? 'inesistente-B' : 'inesistente-A' })))).toBe(false);
+        expect(duePerScelta(tipi.map(s => ({ ...s, variante: s.variante + 1 })))).toBe(false);
+    });
+
+    it('con la maturità al 14° riserva il primo posto successivo per Chorus Companion', () => {
+        const archetipi = inv.archetipi.map(t => t.nome === 'Mature Beastmaster Companion' ? { ...t, livello: 14 } : t);
+        const tardivo = { ...inv, archetipi };
+        const risultato = pianifica(tardivo, SEME);
+        expect(risultato.scoperti).toEqual([]);
+        const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+        const bardi = risultato.personaggi.filter(p => p.posti.some(x => via.includes(x.talento)));
+        expect(bardi).toHaveLength(2);
+        for (const p of bardi) {
+            expect(p.posti.filter(x => via.includes(x.talento))).toEqual(via.map((talento, i) => ({
+                tipo: 'class', livello: [2, 14, 16][i], talento,
+            })));
+            expect(errori(tardivo, p)).toEqual([]);
+        }
+    });
+
+    it('trova la via anche in un’alternativa quando Natura leggendaria è irraggiungibile al 12°', () => {
+        const feats = loader.getFeats().map(f => f.name === 'Chorus Companion'
+            ? { ...f, prerequisites: ['zoophonia muse', 'mature animal companion or legendary in Nature'] } : f);
+        const lettura = vi.spyOn(loader, 'getFeats').mockReturnValueOnce(feats);
+        let alternativo: Inventario;
+        try {
+            alternativo = inventario('Bard');
+        } finally {
+            lettura.mockRestore();
+        }
+        expect(alternativo.archetipi.map(t => t.nome)).toEqual(['Beastmaster Dedication', 'Mature Beastmaster Companion']);
+        const risultato = pianifica(alternativo, SEME);
+        const bardi = risultato.personaggi.filter(p => p.posti.some(x => x.talento === 'Chorus Companion' && x.livello === 12));
+        expect(bardi).toHaveLength(2);
+        for (const p of bardi) expect(errori(alternativo, p)).toEqual([]);
+    });
+
+    it('Zoophonia con una Dedizione incompatibile non acquisisce neanche parte della via', () => {
+        const nome = 'Altra Dedication';
+        const altra = { ...inv.archetipi[0], nome, requisiti: [], scelte: [], concede: [], giaAddestrato: null };
+        const sottoclassi = inv.sottoclassi.map(s => s.nome === 'Zoophonia'
+            ? { ...s, talentiDati: [...s.talentiDati, { nome, livello: 1 }] } : s);
+        const risultato = pianifica({ ...inv, sottoclassi, dedizioni: [altra] }, SEME);
+        expect(risultato.personaggi.some(p => p.sottoclasse === 'Zoophonia' && p.concessi.some(c => c.talento === nome))).toBe(true);
+        expect(risultato.scoperti).toEqual(['Chorus Companion']);
+        const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+        for (const p of risultato.personaggi) {
+            expect([...p.posti, ...p.concessi].some(x => via.includes(x.talento))).toBe(false);
+            expect(p.scelte.some(s => via.includes(s.fonte))).toBe(false);
+        }
     });
 
     it('la via dipende dal prerequisito e viene scartata se la maturità occupa l’ultimo posto', () => {

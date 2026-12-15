@@ -7,7 +7,7 @@
  * sessione ciò che i dati non decidono (`valore: null`).
  */
 import type { GiaAddestrato, Inventario, SceltaInventario, Sottoclasse, Talento } from './inventario';
-import { ABILITA, LIVELLO_MINIMO, GRADI, viaCompletata, type Grado, type Requisito } from './prerequisiti';
+import { ABILITA, LIVELLO_MINIMO, GRADI, viaCompletata, vieArchetipo, type Grado, type Requisito } from './prerequisiti';
 import { confronta, sorte } from './seme';
 
 export type TipoPosto = 'class' | 'skill' | 'general' | 'ancestry';
@@ -509,12 +509,14 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         // Una sola Dedizione nel percorso. Se la sottoclasse ne dà già una, non apriamo un secondo archetipo
         // (Player Core p. 215). Riserviamo i primi posti ordinari validi prima di riempire il resto.
         if (percorso.length && inv.dedizioni.some(d => stato.posseduti.has(d.nome))) return null;
+        let ultimoLivello = 0;
         for (const t of percorso) {
-            const u = diClassePosti().find(x => !x.origine && x.massimo >= livelloDi(v.sottoclasse, t));
+            const u = diClassePosti().find(x => !x.origine && x.livello > ultimoLivello && x.massimo >= livelloDi(v.sottoclasse, t));
             if (!u) return null;
             const esito = prendi(stato, v, t, u);
             if (!esito) return null;
             stato = esito;
+            ultimoLivello = u.livello;
             if (diClasse.has(t.nome)) coperti.add(t.nome);
             sceltaTalento(t, u.livello);
         }
@@ -743,9 +745,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     });
     // Solo dopo la copertura ordinaria: i prerequisiti d'archetipo non spostano i personaggi già pianificati.
     // Ripetiamo il percorso anche quando resta una scelta aperta della Dedizione con un solo valore.
-    const percorsi = inv.talenti.flatMap(t => t.requisiti.flatMap(r => {
-        if (r.tipo !== 'archetipo') return [];
-        const passi = r.talenti.map(n => inv.archetipi.find(a => a.nome === n));
+    const percorsi = inv.talenti.flatMap(t => t.requisiti.flatMap(vieArchetipo).flatMap(via => {
+        const passi = via.map(n => inv.archetipi.find(a => a.nome === n));
         if (!passi.every((a): a is Talento => !!a)) return [];
         return [[...passi, t]];
     }));
