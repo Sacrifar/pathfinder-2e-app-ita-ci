@@ -103,13 +103,19 @@ export function clausoleConScelta(html: string, conGiaAddestrato: boolean): stri
 /**
  * Le scelte scritte solo nel testo di una fonte, dalla revisione a mano (`scelteTesto.ts`). `conGiaAddestrato`: la frase «se eri già
  * addestrato» resta una scelta (talenti di riempimento e di classe); le Dedizioni e le sottoclassi la risolvono con i due casi del piano.
- * Una fonte non rivista, o rivista su un testo con un altro numero di frasi, dà una voce `oggetto: null` per frase.
+ * Una fonte non rivista, o rivista su un testo con un altro numero di frasi (anche zero, anche se quelle rimaste sono tutte del caso
+ * «già addestrato»), dà una voce `oggetto: null`: il confronto col numero registrato viene prima di ogni filtro.
  */
 export function scelteNelTesto(fonte: string, html: string, conGiaAddestrato = false, revisione: Readonly<Record<string, VoceTesto>> = REVISIONE): SceltaNelTesto[] {
     const candidate = clausoleConScelta(html, true);
-    if (!candidate.length) return [];
     const voce = revisione[fonte];
-    if (!voce || voce[0] !== candidate.length) return clausoleConScelta(html, conGiaAddestrato).map(frase => ({ fonte, frase, oggetto: null }));
+    if (!voce && !candidate.length) return [];
+    if (!voce || voce[0] !== candidate.length) {
+        // almeno una voce non classificata, anche se le frasi rimaste sono tutte del caso «già addestrato» che questa fonte risolve a parte
+        const viste = clausoleConScelta(html, conGiaAddestrato);
+        const frasiDaDire = viste.length ? viste : candidate.length ? candidate : [`la revisione prevedeva ${voce![0]} frasi di scelta, il testo non ne ha`];
+        return frasiDaDire.map(frase => ({ fonte, frase, oggetto: null }));
+    }
     // una casella per oggetto, dalla prima frase che ne ha una (la revisione dice gli oggetti, non quali frasi)
     return voce[1].map(oggetto => ({ fonte, frase: voce[2], oggetto }));
 }
@@ -239,6 +245,14 @@ export function risolviNome(
     return { tipo: 'ignoto', testo: nome };
 }
 
+/** Gli slug (dal nome) degli incantesimi del catalogo */
+function incantesimiDelCatalogo(): Set<string> {
+    const slug = (nome: string) => nome.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return new Set(Object.values(getGameData('inventario del banco').spells)
+        .map(m => ((m as { default?: unknown }).default ?? m) as { name?: string })
+        .flatMap(s => (s.name ? [slug(s.name)] : [])));
+}
+
 /** Valori di una ChoiceSet se l'elenco è chiuso e ricavabile dai dati */
 function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]): string[] | null {
     const c = regola.choices as unknown;
@@ -250,7 +264,12 @@ function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]
     // un elenco scritto come `{ or: ['item:slug:shield', …] }` (Arcane Tattoos): i valori sono gli slug
     const slug = (filtro ?? []).flatMap(x => ((x as { or?: unknown[] } | null)?.or ?? []).map(y => /^item:slug:(.+)$/.exec(String(y))?.[1]))
         .filter((y): y is string => !!y);
-    if (slug.length) return slug.length <= 20 ? slug.sort(confronta) : null;
+    if (slug.length) {
+        // gli incantesimi che il catalogo non ha (Produce Flame nel filtro di Dragon Spit, sostituito da Ignition) non sono opzioni
+        const catalogo = (c as { itemType?: string }).itemType === 'spell' ? incantesimiDelCatalogo() : null;
+        const validi = catalogo ? slug.filter(s => catalogo.has(s)) : slug;
+        return validi.length && validi.length <= 20 ? validi.sort(confronta) : null;
+    }
     const etichetta = filtro?.length === 1 && typeof filtro[0] === 'string' ? /^item:tag:(.+)$/.exec(filtro[0])?.[1] : undefined;
     const valori = etichetta ? conEtichetta(etichetta) : [];
     return valori.length && valori.length <= 20 ? valori : null;

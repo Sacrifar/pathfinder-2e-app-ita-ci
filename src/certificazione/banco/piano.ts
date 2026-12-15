@@ -144,6 +144,9 @@ export function varianti(inv: Inventario, s: Sottoclasse): Variante[] {
     if (s.giaAddestrato) dimensioni.push([{}, { gia: { ...s.giaAddestrato, fonte: s.nome } }]);
     if (s.chiavi.length) dimensioni.push(s.chiavi.map(chiave => ({ chiave })));
     const quante = Math.max(1, ...dimensioni.map(d => d.length));
+    const dedizioneDi = (j: number) => dimensioni.map(d => d[j % d.length]).find(v => v.dedizione)?.dedizione;
+    /** Quante varianti prima della i-esima hanno la stessa Dedizione */
+    const occorrenza = (i: number, nome: string | undefined) => Array.from({ length: i }, (_, j) => dedizioneDi(j)).filter(n => n === nome).length;
     return Array.from({ length: quante }, (_, i) => {
         const voci = dimensioni.map(d => d[i % d.length]);
         const scelte = voci.flatMap(v => (v.scelta ? [v.scelta] : []));
@@ -160,7 +163,10 @@ export function varianti(inv: Inventario, s: Sottoclasse): Variante[] {
                 : tutte.filter(([, a]) => !a.some(x => date.has(x)));
             const fra = adatte.length ? adatte : tutte;
             if (!fra.length) return [];
-            const [valore, abilita] = fra[i % fra.length];
+            // la sottoclasse ruota sul numero della variante; una Dedizione sul numero delle sue varianti (la prima, la seconda…): così i
+            // due casi «non addestrata» e «già addestrata» scelgono valori diversi invece di cadere sullo stesso per il resto della divisione
+            const posto = fonte === s ? i : occorrenza(i, nomeDedizione);
+            const [valore, abilita] = fra[posto % fra.length];
             return [{ fonte: fonte.nome, flag, valore, abilita }];
         });
         return { sottoclasse: s, chiave: voci.find(v => v.chiave)?.chiave ?? null, dedizione: nomeDedizione, gia, scelte, sottoscelte };
@@ -270,8 +276,11 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const presenti = new Set<string>();
     /** Una scelta aperta di una voce che il piano usa, ma con meno di due valori (anche nessuno: una casella sparita) */
     const unaSola = (c: SceltaInventario) => !c.opzioni && (coperti.has(c.fonte) || presenti.has(c.fonte)) && comparse(`${c.fonte}|${c.flag}`) < 2;
+    // le caselle scritte solo nel testo (`testo:*`) sono scelte aperte anch'esse: se il piano ne ha fatta una, ne vanno provati due valori
+    const caselleDelTesto = () => [...scelte.keys()].filter(k => k.slice(k.indexOf('|') + 1).startsWith('testo:'));
+    const testoUnaSola = (t: Talento) => caselleDelTesto().some(k => k.startsWith(`${t.nome}|`) && comparse(k) < 2);
     const manca = (c: SceltaInventario) => opzioniMancanti(c).length > 0 || unaSola(c);
-    const scoperta = (t: Talento) => !coperti.has(t.nome) || t.scelte.some(manca);
+    const scoperta = (t: Talento) => !coperti.has(t.nome) || t.scelte.some(manca) || testoUnaSola(t);
     /** La prima armatura in cui il personaggio non è ancora addestrato */
     const armaturaDi = (v: Variante) => ['light', 'medium', 'heavy'].find(a => !inv.difeseClasse.includes(a) && !v.sottoclasse.armature.includes(a));
     /** Quante occasioni ha una voce: sottoclassi che la prendono di suo, per posti di classe del suo livello in su */
@@ -577,7 +586,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             // i talenti che si prendono una volta sola per personaggio (Specialty Crafting, 12 opzioni) prima di quelli ripetibili
             if (chiusa(t).length && libere(t) > 0) return -100 + Math.min(t.volte, 50);
             // una scelta aperta già vista una volta sola (anche data da un altro talento) chiede un secondo valore
-            if (t.scelte.some(unaSola)) return -50;
+            if (t.scelte.some(unaSola) || testoUnaSola(t)) return -50;
             if (t.scelte.length && volte === 1) return 0;
             if (t.scelte.length && volte === 0) return 1;
             return 2 + volte;
@@ -685,7 +694,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const tutteAperte = [...chiuse, ...aperteExtra].filter(c => !c.opzioni);
     // una scelta aperta vale per due valori: il secondo conta come avanzamento
     const avanzamento = () => coperti.size - chiuse.reduce((n, c) => n + opzioniMancanti(c).length, 0) - mancantiRiempimento()
-        + senzaDoppi(tutteAperte).reduce((n, c) => n + Math.min(comparse(`${c.fonte}|${c.flag}`), 2), 0);
+        + senzaDoppi(tutteAperte).reduce((n, c) => n + Math.min(comparse(`${c.fonte}|${c.flag}`), 2), 0)
+        + caselleDelTesto().reduce((n, k) => n + Math.min(comparse(k), 2), 0);
     const code = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
     const tutte = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
     const personaggi: Personaggio[] = [];
@@ -715,11 +725,13 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     while (personaggi.length < 200) {
         const inAttesa = inv.sottoclassi.filter(s => code.get(s.nome)!.length > 0);
         // talenti scoperti più opzioni scoperte che questa sottoclasse può scegliere (la propria musa non si sceglie di nuovo)
+        // (le caselle del testo contano solo quando le varianti obbligatorie sono finite: prima non cambiano l'ordine in cui si copre)
+        const testoDaProvare = inAttesa.length ? 0 : caselleDelTesto().filter(k => comparse(k) < 2).length;
         const mancanti = (s: Sottoclasse) => inv.talenti.filter(t => !coperti.has(t.nome) && sua(s, t)).length
             + inv.talenti.filter(t => sua(s, t)).flatMap(t => t.scelte.flatMap(opzioniMancanti))
                 .filter(o => o.toLowerCase() !== s.nome.toLowerCase()).length
             + inv.talenti.filter(t => sua(s, t)).flatMap(t => t.scelte.filter(unaSola)).length
-            + mancantiRiempimento() + aperteExtra.filter(unaSola).length;
+            + mancantiRiempimento() + aperteExtra.filter(unaSola).length + testoDaProvare;
         const ordine = (inAttesa.length ? inAttesa : inv.sottoclassi)
             .map(s => ({ s, mancanti: mancanti(s) }))
             .sort((a, b) => b.mancanti - a.mancanti || confronta(a.s.nome, b.s.nome));
@@ -742,6 +754,9 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         // un talento sta in più elenchi di riempimento: ogni opzione si dice una volta sola
         opzioniScoperte: [...new Set([...chiuse, ...riempimentoUsato.flatMap(t => t.scelte.filter(c => !c.difese))]
             .flatMap(c => opzioniMancanti(c).map(o => `${c.fonte}: ${o}`)))].sort(confronta),
-        aperteScoperte: [...new Set([...chiuse, ...aperteExtra].filter(unaSola).map(c => `${c.fonte}|${c.flag}`))].sort(confronta),
+        aperteScoperte: [...new Set([
+            ...[...chiuse, ...aperteExtra].filter(unaSola).map(c => `${c.fonte}|${c.flag}`),
+            ...caselleDelTesto().filter(k => comparse(k) < 2),
+        ])].sort(confronta),
     };
 }

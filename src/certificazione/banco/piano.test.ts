@@ -227,8 +227,42 @@ const chiedeMusa = (t: Talento, musa: string): boolean => t.requisiti.some(funct
     return r.tipo === 'sottoclasse' ? r.nome === musa : r.tipo === 'oppure' ? r.alternative.some(trovato) : false;
 });
 
-/** Le scelte aperte di una voce usata danno due valori diversi: stessa variante o stesso valore concreto non basta */
-const duePerScelta = (caselle: SceltaPiano[]): boolean => new Set(caselle.map(s => `${s.valore}#${s.variante}`)).size >= 2;
+/**
+ * Le scelte aperte di una voce usata danno due valori diversi. Una casella con un valore concreto conta per il suo valore (due uguali
+ * sono uno solo, qualunque la variante); una con `valore: null` lo lascia alla sessione, e ogni variante è un valore a parte
+ */
+const duePerScelta = (caselle: SceltaPiano[]): boolean =>
+    new Set(caselle.map(s => (s.valore !== null ? `valore:${s.valore}` : `sessione:${s.variante}`))).size >= 2;
+
+/** Le ChoiceSet con l'elenco scritto in linea nei JSON grezzi (non quelle con un filtro) hanno nell'inventario esattamente quelle opzioni */
+function elenchiInLinea(inv: Inventario): string[] {
+    const esito: string[] = [];
+    const grezziPerNome = new Map(grezzi().map(f => [f.name, f]));
+    for (const t of talentiDi(inv).values()) {
+        const regole = (grezziPerNome.get(t.nome)?.system.rules ?? []).filter(r => r.key === 'ChoiceSet');
+        regole.forEach((r, i) => {
+            const scelte = (r as { choices?: unknown }).choices;
+            // le armature (`defense:`) le decide il piano, non un elenco
+            if (!Array.isArray(scelte) || JSON.stringify(scelte).includes('"defense:')) return;
+            const flag = (r as { flag?: string }).flag ?? `scelta${i}`;
+            const valori = scelte.map(v => String((v as { value?: unknown }).value ?? v).replace(/^system\.skills\.(\w+)\.rank$/, '$1')).sort(confronta);
+            const attese = valori.length <= 20 ? valori : null;
+            const c = t.scelte.find(x => x.flag === flag);
+            if (!c) esito.push(`${t.nome}|${flag}: la casella manca dall'inventario`);
+            else if (JSON.stringify(c.opzioni) !== JSON.stringify(attese)) esito.push(`${t.nome}|${flag}: opzioni ${JSON.stringify(c.opzioni)} invece di ${JSON.stringify(attese)}`);
+        });
+    }
+    return esito;
+}
+
+/** Lo stesso inventario con le scelte di un talento cambiate (anche nelle liste di riempimento e di Dedizioni) */
+function conScelteDi(inv: Inventario, nome: string, cambia: (c: Talento['scelte'][number]) => Talento['scelte'][number]): Inventario {
+    const f = (t: Talento) => (t.nome === nome ? { ...t, scelte: t.scelte.map(cambia) } : t);
+    return {
+        ...inv, talenti: inv.talenti.map(f), dedizioni: inv.dedizioni.map(d => f(d) as typeof d),
+        riempimento: { skill: inv.riempimento.skill.map(f), general: inv.riempimento.general.map(f), ancestry: inv.riempimento.ancestry.map(f) },
+    };
+}
 
 /** Ciò che non torna in un personaggio del piano, ricalcolato dal piano, dai dati dell'inventario e dai JSON grezzi */
 function errori(inv: Inventario, p: Personaggio): string[] {
@@ -390,7 +424,7 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     const copie = new Map<string, number>();
     for (const nome of [...p.posti.map(x => x.talento), ...p.concessi.map(c => c.talento)]) copie.set(nome, (copie.get(nome) ?? 0) + 1);
     for (const [nome, n] of copie) {
-        if (imposti.has(nome) || nome === dedizione?.nome) continue;
+        if (imposti.has(nome)) continue;
         for (const c of talenti.get(nome)?.scelte ?? []) {
             const quante = p.scelte.filter(s => s.fonte === nome && s.flag === c.flag).length;
             if (quante !== n) esito.push(`${nome}: ${quante} caselle «${c.flag}» per ${n} copie`);
@@ -400,13 +434,22 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     const livelliConsult = p.posti.filter(x => x.talento === 'Consult the Spirits').map(x => x.livello);
     const sceltiConsult = p.scelte.filter(s => s.fonte === 'Consult the Spirits' && s.flag === 'consultTheSpiritsSkill').map(s => s.valore ?? '');
     if (new Set(sceltiConsult).size !== sceltiConsult.length) esito.push('Consult the Spirits: abilità ripetuta');
-    const abbina = (i: number, usate: number[]): boolean => i === livelliConsult.length
-        || sceltiConsult.some((a, j) => !usate.includes(j) && grado(a, livelliConsult[i]) >= GRADI.indexOf('master') && abbina(i + 1, [...usate, j]));
-    if (!abbina(0, [])) esito.push('Consult the Spirits: non maestro nell\'abilità scelta');
-    // un talento che ne dà un altro «nella stessa abilità»: la casella del dato lo dice
+    // il piano assegna le caselle alle copie nell'ordine dei livelli: la copia i-esima ha l'abilità i-esima, e ne è maestra al suo livello
+    [...livelliConsult].sort((a, b) => a - b).forEach((livello, i) => {
+        if (sceltiConsult[i] !== undefined && grado(sceltiConsult[i], livello) < GRADI.indexOf('master')) {
+            esito.push(`Consult the Spirits: non maestro nell'abilità scelta (copia ${i + 1}, ${sceltiConsult[i]} al ${livello}°)`);
+        }
+    });
+    // un talento che ne dà un altro «nella stessa abilità»: la casella del dato lo dice, e i due valori sono uguali
     for (const [donante, dato] of Object.entries(STESSA_ABILITA)) {
         if (!copie.has(donante)) continue;
-        if (!p.scelte.some(s => s.fonte === dato && s.stessaDi === `${donante}|testo:abilita`)) esito.push(`${dato} dato da ${donante}: manca il legame con la sua abilità`);
+        const origine = p.scelte.filter(s => s.fonte === donante && s.flag === 'testo:abilita');
+        const legate = p.scelte.filter(s => s.fonte === dato && s.stessaDi === `${donante}|testo:abilita`);
+        if (!legate.length) esito.push(`${dato} dato da ${donante}: manca il legame con la sua abilità`);
+        // una copia del donante per ogni dato, nello stesso ordine (le caselle del dato stanno dopo quelle dei talenti presi ai posti)
+        legate.forEach((l, i) => {
+            if (origine[i] && l.valore !== origine[i].valore) esito.push(`${dato} dato da ${donante}: ${l.valore} invece di ${origine[i].valore}`);
+        });
     }
     for (const nome of new Set([...p.posti.map(x => x.talento), ...p.concessi.map(c => c.talento)])) {
         const n = copie.get(nome) ?? 0;
@@ -554,6 +597,28 @@ describe('regole di sottoclasse del Ladro', () => {
         expect(errori(inv, { ...piu, scelte: piu.scelte.filter(s => s !== caselle[1]) }).join()).toContain('caselle «consultTheSpiritsSkill»');
     });
 
+    it('Consult the Spirits: l\'abilità di ogni copia è maestra al livello di quella copia, non in una permutazione qualsiasi', () => {
+        const maestra = (p: Personaggio, abilita: string, livello: number) =>
+            p.aumenti.some(a => a.abilita === abilita && ['master', 'legendary'].includes(a.grado) && a.livello <= livello);
+        let scambiati = 0;
+        for (const p of con('Consult the Spirits')) {
+            const livelli = p.posti.filter(x => x.talento === 'Consult the Spirits').map(x => x.livello).sort((a, b) => a - b);
+            const caselle = p.scelte.filter(s => s.fonte === 'Consult the Spirits' && s.flag === 'consultTheSpiritsSkill');
+            // ogni copia, nell'ordine dei livelli, ha la sua casella ed è maestra: così il piano le assegna
+            livelli.forEach((l, i) => expect(maestra(p, caselle[i].valore!, l), `${p.id}: copia ${i + 1}`).toBe(true));
+            // lo scambio di due abilità che porta una copia a un'abilità non ancora maestra al suo livello (la permutazione sarebbe valida)
+            for (let i = 0; i < livelli.length; i++) {
+                for (let j = i + 1; j < livelli.length; j++) {
+                    if (maestra(p, caselle[j].valore!, livelli[i])) continue;
+                    scambiati++;
+                    const scambio = p.scelte.map(s => (s === caselle[i] ? { ...s, valore: caselle[j].valore } : s === caselle[j] ? { ...s, valore: caselle[i].valore } : s));
+                    expect(errori(inv, { ...p, scelte: scambio }).join(), `${p.id}: ${i + 1}↔${j + 1}`).toContain('non maestro');
+                }
+            }
+        }
+        expect(scambiati, 'un personaggio con due copie in cui lo scambio è illegale').toBeGreaterThan(0);
+    });
+
     it('l\'abilità di Quah Bond è la stessa di Assurance', () => {
         const lo = con('Quah Bond');
         expect(lo.length).toBeGreaterThan(0);
@@ -561,6 +626,26 @@ describe('regole di sottoclasse del Ladro', () => {
             expect(errori(inv, p).filter(e => e.includes('Quah')), p.id).toEqual([]);
             const senza = p.scelte.map(s => ({ fonte: s.fonte, flag: s.flag, valore: s.valore, variante: s.variante }));
             expect(errori(inv, { ...p, scelte: senza }).join(), p.id).toContain('Assurance dato da Quah Bond');
+            // il legame c'è ma i due valori sono diversi: non è la stessa abilità
+            const valori = (quah: string, assurance: string) => p.scelte.map(s => (s.fonte === 'Quah Bond' && s.flag === 'testo:abilita' ? { ...s, valore: quah }
+                : s.fonte === 'Assurance' && s.stessaDi ? { ...s, valore: assurance } : s));
+            expect(errori(inv, { ...p, scelte: valori('medicine', 'stealth') }).join(), p.id).toContain('Assurance dato da Quah Bond');
+            expect(errori(inv, { ...p, scelte: valori('medicine', 'medicine') }).filter(e => e.includes('Quah')), p.id).toEqual([]);
+        }
+    });
+
+    it('anche la Dedizione data ha una casella per ogni sua scelta', () => {
+        const conScelta = piano.personaggi.filter(p => {
+            const d = inv.dedizioni.find(x => p.concessi.some(c => c.talento === x.nome));
+            return d && d.scelte.some(c => p.scelte.some(s => s.fonte === d.nome && s.flag === c.flag));
+        });
+        expect(conScelta.length).toBeGreaterThan(0);
+        for (const p of conScelta) {
+            const d = inv.dedizioni.find(x => p.concessi.some(c => c.talento === x.nome))!;
+            for (const c of d.scelte.filter(x => p.scelte.some(s => s.fonte === d.nome && s.flag === x.flag))) {
+                const senza = p.scelte.filter(s => !(s.fonte === d.nome && s.flag === c.flag));
+                expect(errori(inv, { ...p, scelte: senza }).join(), `${p.id}: ${d.nome}|${c.flag}`).toContain(`${d.nome}: 0 caselle «${c.flag}» per 1 copie`);
+            }
         }
     });
 
@@ -716,9 +801,12 @@ describe('regole delle muse', () => {
     it('Multifarious Muse: il talento è di 1° e della musa scelta, e ogni musa è nuova', () => {
         const con = piano.personaggi.filter(x => x.posti.some(y => y.talento === 'Multifarious Muse'));
         expect(con.length).toBeGreaterThan(0);
-        const p = con[0];
+        // il primo personaggio: la sua prima musa aggiunta è una che non è Enigma (Bardic Lore chiede proprio la musa Enigma)
+        const p = con.find(x => x.scelte.find(s => s.fonte === 'Multifarious Muse' && s.flag === 'muse')?.valore?.toLowerCase() !== 'enigma')!;
+        expect(p, 'un personaggio la cui prima musa aggiunta non è Enigma').toBeTruthy();
         expect(errori(inv, p)).toEqual([]);
-        // un talento di 1° che non è di quella musa al posto di quello giusto (Bardic Lore è di 1°, ma non chiede una musa)
+        // un talento di 1° che non è di quella musa al posto di quello giusto: Bardic Lore è di 1° ma è il talento della musa Enigma,
+        // non di quella scelta
         const dono = p.scelte.find(s => s.fonte === 'Multifarious Muse' && s.flag !== 'muse')!.valore!;
         const altro = p.scelte.map(s => (s.fonte === 'Multifarious Muse' && s.valore === dono ? { ...s, valore: 'Bardic Lore' } : s));
         expect(errori(inv, { ...p, scelte: altro }).join()).toContain('Multifarious Muse:');
@@ -842,6 +930,21 @@ describe('scelte scritte solo nel testo', () => {
             expect(scelteNelTesto('Finto', testo, true, cambiata).map(s => s.oggetto)).toEqual([null, null]);
         });
 
+        it('una fonte rivista che perde frasi, anche quelle filtrate dal caso «già addestrato», o tutte, torna non riveduta', () => {
+            const voce: Record<string, VoceTesto> = { Finto: [2, ['abilita', 'incantesimo'], 'prova'] };
+            // una frase sola invece di due: nessuna delle due viene scartata in silenzio
+            const una = '<p>You gain a spell of your choice.</p>';
+            expect(scelteNelTesto('Finto', una, false, voce).map(s => s.oggetto)).toEqual([null]);
+            expect(scelteNelTesto('Finto', una, true, voce).map(s => s.oggetto)).toEqual([null]);
+            // la frase rimasta è solo quella del caso «già addestrato», che con `conGiaAddestrato` falso verrebbe filtrata
+            const gia = '<p>If you were already trained in that skill, you instead become trained in a skill of your choice.</p>';
+            expect(scelteNelTesto('Finto', gia, false, voce).map(s => s.oggetto)).toEqual([null]);
+            // nessuna frase: la fonte ne aveva due
+            expect(scelteNelTesto('Finto', '<p>Nothing to see.</p>', false, voce).map(s => s.oggetto)).toEqual([null]);
+            // una fonte senza voce e senza frasi non ha nulla da rivedere
+            expect(scelteNelTesto('Altro', '<p>Nothing to see.</p>', false, voce)).toEqual([]);
+        });
+
         it('«select this feat» non è una scelta, e una forma non vista dal rilevatore non è candidata', () => {
             expect(clausoleConScelta('<p>When you select this feat, you gain a bonus.</p>', true)).toEqual([]);
             expect(clausoleConScelta('<p>Pick a skill of your liking.</p>', true)).toEqual([]);
@@ -853,6 +956,8 @@ describe('scelte scritte solo nel testo', () => {
             for (const [fonte, [frasi, oggetti, perche]] of Object.entries(REVISIONE)) {
                 expect(frasi, fonte).toBeGreaterThan(0);
                 expect(perche.length, fonte).toBeGreaterThan(5);
+                // glossario: Lore = Conoscenza (non Sapienza né Sapere)
+                expect(perche, fonte).not.toMatch(/Sapienza|Sapere/);
                 for (const o of oggetti) expect(noti.has(o), `${fonte}: ${o}`).toBe(true);
             }
         });
@@ -1005,6 +1110,8 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
             'Specialty Crafting': ['alchemy', 'artistry', 'blacksmithing', 'bookmaking', 'glassmaking', 'leatherworking', 'pottery', 'shipbuilding', 'stonemasonry', 'tailoring', 'weaving', 'woodworking'],
             'Virtuosic Performer': ['acting', 'comedy', 'dance', 'keyboards', 'oratory', 'percussion', 'singing', 'strings', 'winds'],
             'Arcane Tattoos': ['daze', 'electric-arc', 'ghost-sound', 'shield', 'sigil', 'tangle-vine', 'void-warp'],
+            // la description ne elenca quattro: il filtro del JSON ha anche Produce Flame, che nel catalogo non esiste (c'è Ignition)
+            'Dragon Spit': ['acid-splash', 'electric-arc', 'ignition', 'ray-of-frost'],
         };
         const tutti = talentiDi(inv);
         for (const [nome, opzioni] of Object.entries(attese)) {
@@ -1012,17 +1119,13 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
             if (!t) continue; // il Bardo ha le stesse voci: ciò che nei dati non c'è non si controlla
             expect(t.scelte.flatMap(c => c.opzioni ?? []).sort(), nome).toEqual([...opzioni].sort());
         }
-        // tutte le altre, ricavate dal JSON grezzo con una lettura a parte (le ChoiceSet con l'elenco in linea)
-        const grezziPerNome = new Map(grezzi().map(f => [f.name, f]));
-        for (const t of tutti.values()) {
-            for (const c of t.scelte.filter(x => x.opzioni && !x.difese)) {
-                const regola = grezziPerNome.get(t.nome)?.system.rules?.filter(r => r.key === 'ChoiceSet').find((r, i) => ((r as { flag?: string }).flag ?? `scelta${i}`) === c.flag);
-                const scelte = (regola as { choices?: unknown } | undefined)?.choices;
-                if (!Array.isArray(scelte)) continue;
-                const valori = scelte.map(v => String((v as { value?: unknown }).value ?? v).replace(/^system\.skills\.(\w+)\.rank$/, '$1')).sort(confronta);
-                expect(c.opzioni, `${t.nome}|${c.flag}`).toEqual(valori);
-            }
-        }
+        // tutte le altre, ricavate dal JSON grezzo con una lettura a parte (le ChoiceSet con l'elenco in linea): si parte dai JSON, non
+        // dall'inventario, così un elenco che l'inventario perde (opzioni null) è un errore
+        expect(elenchiInLinea(inv)).toEqual([]);
+        const guasto = conScelteDi(inv, 'Canny Acumen', c => ({ ...c, opzioni: null }));
+        expect(elenchiInLinea(guasto).join()).toContain('Canny Acumen|cannyAcumen');
+        const senzaCasella = conScelteDi(inv, 'Canny Acumen', c => ({ ...c, flag: 'altra' }));
+        expect(elenchiInLinea(senzaCasella).join()).toContain('Canny Acumen|cannyAcumen: la casella manca');
     });
 
     it('prova due valori per ogni scelta aperta di ciò che usa (classe, sottoclassi, Dedizioni e riempimento)', () => {
@@ -1041,9 +1144,23 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
         }
         expect(usate).toBeGreaterThan(0);
         expect(piano.aperteScoperte).toEqual([]);
+        // le caselle scritte solo nel testo (`testo:*`) contano come le altre: due valori ciascuna
+        const delTesto = new Map<string, SceltaPiano[]>();
+        for (const s of piano.personaggi.flatMap(p => p.scelte).filter(x => x.flag.startsWith('testo:'))) {
+            delTesto.set(`${s.fonte}|${s.flag}`, [...(delTesto.get(`${s.fonte}|${s.flag}`) ?? []), s]);
+        }
+        expect(delTesto.size).toBeGreaterThan(0);
+        for (const [chiave, caselle] of delTesto) expect(duePerScelta(caselle), `${chiave}: ${caselle.length} caselle`).toBe(true);
         // le due caselle con la stessa variante e lo stesso valore non sono due valori
         expect(duePerScelta([{ fonte: 'a', flag: 'b', valore: null, variante: 0 }, { fonte: 'a', flag: 'b', valore: null, variante: 0 }])).toBe(false);
         expect(duePerScelta([])).toBe(false);
+        // lo stesso valore concreto in due varianti non è «due valori»; due valori concreti diversi, o due varianti lasciate alla sessione, sì
+        expect(duePerScelta([{ fonte: 'a', flag: 'b', valore: 'fear', variante: 0 }, { fonte: 'a', flag: 'b', valore: 'fear', variante: 1 }])).toBe(false);
+        expect(duePerScelta([{ fonte: 'a', flag: 'b', valore: 'fear', variante: 0 }, { fonte: 'a', flag: 'b', valore: 'daze', variante: 1 }])).toBe(true);
+        expect(duePerScelta([{ fonte: 'a', flag: 'b', valore: null, variante: 0 }, { fonte: 'a', flag: 'b', valore: null, variante: 1 }])).toBe(true);
+        // il guasto del rilievo: le due caselle di Ornate Tattoo con lo stesso valore, varianti diverse
+        const tatuaggi = piano.personaggi.flatMap(p => p.scelte.filter(s => s.fonte === 'Ornate Tattoo' && s.flag === 'spell'));
+        if (tatuaggi.length >= 2) expect(duePerScelta(tatuaggi.map(s => ({ ...s, valore: 'fear' })))).toBe(false);
     });
 
     it('per ogni dedizione che dà «una abilità a scelta» ha i due casi', () => {

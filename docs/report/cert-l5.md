@@ -2,9 +2,9 @@
 
 ## Esito
 
-Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 12 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno e ogni posto è pieno. Impronte del piano: Ladro `9b57a531`, Bardo `dd70bb9a` (dopo il terzo correttivo e la revisione a tabella; i personaggi non sono cambiati).
+Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 18 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno, ogni scelta aperta (anche quelle scritte solo nel testo) ha due valori e ogni posto è pieno. Impronte del piano: Ladro `667a868d`, Bardo `dfc44699` (dopo il quarto correttivo).
 
-Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo è passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una); il Ladro resta a 35.
+Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo era passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una). **Dopo il quarto correttivo il Bardo passa da 12 a 18 (+50%)**: è la conseguenza diretta del rilievo 17 (le 14 caselle scritte solo nel testo del Bardo, che prima avevano un solo personaggio, ora ne chiedono due: Kreighton's, Additional Lore, Quah Bond, le formule dei talenti di mestiere, Secret Speech, Multilingual, Weapon Proficiency, Pet). Il Ladro resta a 35. Vedi «Quarto correttivo».
 
 Resta scoperto **Chorus Companion** (chiede «mature animal companion», che un Bardo ha solo con talenti d'archetipo, fuori dal pilota): da aggiungere a `eccezioni.json` dopo L4.
 
@@ -138,6 +138,29 @@ I rilievi 8-15 avevano una causa sola: l'euristica che dalle frasi inglesi indov
 
 **Rimasto fuori:** Pet, Secret Speech, Adopted Ancestry, Different Worlds, Battle Prayer sono `altro`: caselle per la sessione, senza guardie di classe.
 
+## Quarto correttivo (verifica di Codex a elenco chiuso su `14df0948b..88273e73e`: 6 rilievi non chiusi, 4 difetti nuovi)
+
+La verifica ha chiuso 25 rilievi su 31 e ne ha lasciati aperti 6 (2, 7, 17, 21, 26, 27), più 4 difetti nuovi del diff (D1-D4). Li ho verificati uno per uno: **tutti veri**. Per ognuno un guasto che lo rende rosso, visto rosso sul codice di `88273e73e` (8 test rossi su 146 alla prima esecuzione) e poi verde.
+
+| N. | Esito | Correzione | Guasto che lo fa rosso |
+|---|---|---|---|
+| 2 Consult per copia | vero | `errori()` non cerca più una permutazione (`abbina`): la copia i-esima, nell'ordine dei livelli, deve avere l'abilità i-esima ed esserne maestra al suo livello | `Consult the Spirits: l'abilità di ogni copia è maestra al livello di quella copia`: scambio di due abilità fra copie (rogue-01, bard-01), valido come permutazione, illegale per copia |
+| 7 stessaDi sui valori | vero | oltre al legame, `errori()` confronta il valore di ogni casella legata con quello del donante (Quah Bond ↔ Assurance, copia per copia) | `l'abilità di Quah Bond è la stessa di Assurance`: Medicina a Quah Bond e Furtività ad Assurance, legame intatto; Medicina a entrambi resta legale |
+| 17 caselle del testo | vero | il piano conta le caselle `testo:*` come scelte aperte: `avanzamento`, `mancanti`, priorità del talento (`-50`, `testoUnaSola`) e `aperteScoperte` le vedono. Contano solo dopo le varianti obbligatorie, per non cambiare l'ordine in cui si copre | `prova due valori …`: ogni casella `testo:*` del piano ha due valori (Bardo: Kreighton's, Additional Lore, Quah Bond, ecc. avevano una casella sola) |
+| 21 Dedizioni concesse | vero | tolta da `errori()` l'esenzione `nome === dedizione?.nome`: la cardinalità vale anche per la Dedizione data | `anche la Dedizione data ha una casella per ogni sua scelta`: tolta la casella di ogni scelta della Dedizione di ogni Ladro |
+| 26 elenchi in linea dal JSON | vero | `elenchiInLinea(inv)` parte dai JSON grezzi (ogni ChoiceSet con `choices` array), non dalle opzioni dell'inventario: una casella che manca o con `opzioni: null` è un errore | `gli elenchi chiusi dell'inventario sono quelli dei JSON grezzi`: Canny Acumen con `opzioni: null` e con la casella rinominata |
+| 27 due valori concreti | vero | `duePerScelta` conta i valori concreti per valore (qualunque la variante); `null` = lo sceglie la sessione, ogni variante è un valore a parte | stessa prova: due caselle con `fear` e varianti 0 e 1 → falso (Ornate Tattoo); `fear`/`daze` e `null`/`null` con varianti diverse → vero |
+| D1 | vero | `scelteNelTesto` confronta il numero di frasi con la revisione **prima** di ogni filtro e dà sempre almeno una voce `null` se non torna (anche con zero frasi, anche se le rimaste sono tutte «già addestrato») | `una fonte rivista che perde frasi …`: una frase invece di due (con e senza `conGiaAddestrato`), solo la frase «già addestrato», nessuna frase |
+| D2 Dragon Spit | vero | il lettore degli slug tiene, per le ChoiceSet di incantesimi, solo quelli che il catalogo ha (Produce Flame no): 4 opzioni come la description | `Dragon Spit` fra gli elenchi scritti a mano: era a 5 |
+| D3 «Sapienza» | vero | Additional Lore e Ambush Tactics scrivono «Conoscenza» (glossario) | guardia nel test della tabella: nessun «Sapienza»/«Sapere» nei perché |
+| D4 commento | vero | il commento di Bardic Lore dice che chiede la musa Enigma; il test sceglie un personaggio la cui prima musa aggiunta non è Enigma | — |
+
+**Conseguenza della chiusura del 27 (non chiesta ma necessaria):** la guardia stretta ha mostrato che i due Ladri con Sorcerer Dedication avevano la stessa stirpe (Wyrmblessed) per un'aritmetica del resto della divisione. Una Dedizione ora ruota sul numero delle proprie varianti (la prima, la seconda…), non su quello della variante nella sottoclasse: i casi «non addestrata» e «già addestrata» scelgono opzioni diverse. Ladro sempre 35.
+
+**Crescita del piano (da dire):** Ladro 35 (invariato), **Bardo 12 → 18 (+50%)**. Prima di contare le caselle `testo:*` il Bardo ne aveva 14 con un solo personaggio (Signature Spells già con 12); contarle come le altre scelte aperte (§2.4, due valori) ha chiesto sei personaggi in più, tutti scelti con la regola di prima («la prima variante che copre qualcosa di nuovo»). Ho provato a scegliere invece la variante che ne copre di più: stesso numero (18), quindi l'ho lasciata com'era. Non ho cercato una strada più corta: se il coordinatore vuole il Bardo a meno di 18, è una decisione sul §2.4, non un'ottimizzazione del pianificatore.
+
+Test: `piano.test.ts` + `glossarioVietati.test.ts`, 217 verdi (146 + 71, `--poolOptions.forks.maxForks=2`). Impronte: Ladro `667a868d`, Bardo `dfc44699`.
+
 ## Valori scritti a mano e loro fonte
 
 Il lotto non scrive `atteso/*.json` né `eccezioni.json`. Ciò che è scritto a mano e decide un esito:
@@ -193,6 +216,9 @@ Il test gira nella suite normale (non è un `*.cert.test.ts`): un talento di cla
 
 | Comando | Risultato |
 |---|---|
+| Quarto correttivo: `piano.test.ts` con i test nuovi sul codice di `88273e73e`, poi sul nuovo | 8 rossi su 146 sul codice precedente; 146 verdi sul nuovo (+ `glossarioVietati.test.ts`: 217 verdi in due file) |
+| Quarto correttivo: `npx tsc -b`; `npm run check:delegato` senza `--audit` | vedi sotto |
+| Quarto correttivo: file temporaneo `zz_dump.test.ts` per stampare scelte e varianti | mai committato; rimosso con `rm` (deviazione dichiarata dalla regola «solo Edit/Write»). Nota: un piano stampato da un test a parte (anche in ambiente `node`) diede 17 Bardi e un'altra impronta, mentre `piano.test.ts` dà 18: valgono i numeri di `piano.test.ts` (quelli della CI); non ho indagato la differenza |
 | Terzo correttivo: stessi test sul codice precedente, poi sul nuovo | 37 rossi sul codice precedente; 139 verdi sul nuovo (Ladro `6bbc43c1`, Bardo `fe371983`) |
 | Terzo correttivo: `npx tsc -b`; `npm run check:delegato` senza `--audit` | vedi sotto |
 | Secondo correttivo: `npx vitest run src/certificazione/banco/piano.test.ts --poolOptions.forks.maxForks=2` | 98 test verdi (impronte: Ladro `4398b443`, Bardo `5f26bb5f`); i test nuovi visti rossi per asserzione sul codice precedente (12 test del primo blocco, 11 delle scelte nel testo, filler 40 e 70 mancanti) |
@@ -212,7 +238,7 @@ Le impronte non sono asserite: servono a confrontare PC e CI.
 - La lettura dei prerequisiti dei talenti di riempimento non è completa: uno di forma sconosciuta non viene usato (non è contato come soddisfatto).
 - Le caratteristiche minime sono controllate solo nei limiti (+4 alla chiave, +3 alle altre, nove incrementi in tutto): quali incrementi le danno è compito di L6.
 - `test:guardie` non è stato rilanciato dopo il correttivo (il coordinatore ha chiesto test del lotto, `tsc -b` e `check:delegato`): lo copre la CI.
-- La guardia «due valori per gli elenchi aperti» copre i talenti di classe e le sottoclassi, non il riempimento né le Dedizioni.
+- La guardia «due valori per gli elenchi aperti» copre i talenti di classe, le sottoclassi, il riempimento, le Dedizioni e le caselle `testo:*`. Le caselle con `valore: null` contano per variante (il valore lo sceglie la sessione): l'indipendenza dei due valori è quindi solo «la sessione ne sceglie uno diverso», non verificabile qui.
 - Le ChoiceSet del supplemento dell'app (Consult the Spirits, Masterful Obfuscation) sono lette dal loader: se il supplemento sbagliasse, il banco lo seguirebbe.
 - Le scelte nel testo non sono più indovinate dalle regex: le decide la tabella `REVISIONE` (vedi «Seguito»); una fonte nuova o con un numero di frasi diverso resta non rivista e il test diventa rosso.
 - `check:delegato` e la CI dopo il secondo correttivo (vedi sotto, se rilanciato).

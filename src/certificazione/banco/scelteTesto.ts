@@ -27,7 +27,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     // — scelte di costruzione —
     'Adapted Cantrip': [3, ['incantesimo'], 'un trucchetto di un\'altra tradizione; le altre due frasi sono la preparazione e la sostituzione'],
     'Adaptive Adept': [2, ['incantesimo'], 'un trucchetto o un incantesimo di 1° rango della stessa tradizione'],
-    'Additional Lore': [2, ['abilita'], 'la sottocategoria di Sapienza'],
+    'Additional Lore': [2, ['abilita'], 'la sottocategoria di Conoscenza'],
     'Adopted Ancestry': [2, ['altro'], 'l\'ascendenza adottata'],
     'Alchemical Crafting': [1, ['formula'], 'quattro formule comuni al momento di prendere il talento'],
     'Animist Dedication': [1, ['percorso'], 'l\'apparizione'],
@@ -88,7 +88,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
 
     // — scelte che si fanno giocando —
     'All of the Animal': [1, ['tavolo'], 'la carcassa da usare'],
-    'Ambush Tactics': [1, ['tavolo'], 'se tirare l\'iniziativa con Sapienza'],
+    'Ambush Tactics': [1, ['tavolo'], 'se tirare l\'iniziativa con Conoscenza'],
     'Battle Assessment': [1, ['tavolo'], 'il nemico'],
     'Bloody Debilitation': [1, ['tavolo'], 'una debilitazione in più fra cui scegliere in gioco'],
     'Bon Mot': [1, ['tavolo'], 'il bersaglio'],
