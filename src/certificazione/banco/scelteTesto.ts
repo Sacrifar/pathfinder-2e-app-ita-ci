@@ -49,7 +49,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     'Kreighton\'s Cognitive Crossover': [1, ['abilita'], 'due abilità dell\'elenco'],
     'Magical Crafting': [1, ['formula'], 'quattro oggetti magici comuni'],
     'Magus Dedication': [2, ['incantesimo'], 'quattro trucchetti arcani; la seconda frase è il caso «già addestrata»'],
-    'Masterful Obfuscation': [1, ['abilita'], 'un\'abilità con Ricordare Conoscenze in cui si è maestri'],
+    'Masterful Obfuscation': [1, ['abilita'], 'un\'abilità con Ricordare Conoscenza in cui si è maestri'],
     'Mastermind': [2, ['abilita', 'chiave'], 'Società e un\'abilità a scelta fra quattro; Intelligenza come chiave'],
     'Minor Magic': [1, ['tradizione', 'incantesimo'], 'la tradizione e due trucchetti comuni'],
     'Multifarious Muse': [2, ['sottoclasse'], 'una musa diversa dalla propria; la seconda frase è la ripetibilità'],
