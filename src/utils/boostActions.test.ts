@@ -7,6 +7,10 @@ import {
     toggleBoostSource, toggleLevelUpBoost, toggleVoluntaryFlaw,
 } from './boostActions';
 import { ancestries } from '../data';
+import { getClassIdByName } from '../data/classMetadata';
+import { migrateCharacter } from '../types';
+import { getAllRackets } from './rogueRacket';
+import { getLevelOneBoostProgress } from './levelOneBoosts';
 import { buildPrintPage1 } from './printSheet';
 import { it as italian } from '../i18n/it';
 import { en } from '../i18n/en';
@@ -51,8 +55,10 @@ describe('aumenti al 1°', () => {
         const boosts = boostsFromSources(sources.map(s => s === source ? picked : s), {});
         const result = applyAbilityBoosts(sheet, sheet.abilityScores, boosts);
         expect(result.classKeyAbility).toBe(key);
-        expect(buildPrintPage1(result, 'it').classDCs[0].value)
-            .toBe(13 + Math.floor((result.abilityScores[picked.selected[0]] - 10) / 2));
+        const base = { str: 14, dex: 16, con: 12, int: 14, wis: 10, cha: 10 };
+        const expected = base[key as keyof typeof base] + 2;
+        expect(result.abilityScores).toEqual({ ...base, [key]: expected });
+        expect(buildPrintPage1(result, 'it').classDCs[0].value).toBe(13 + (expected - 10) / 2);
     });
 
     it('al cambio di racket o Dedizione ignora la vecchia chiave anche nei punteggi', () => {
@@ -62,7 +68,43 @@ describe('aumenti al 1°', () => {
             const stale = recalculateCharacter({ ...changed, abilityBoosts: { ...sheet.abilityBoosts, class: 'str' } });
             expect(stale.abilityScores).toEqual(recalculateCharacter(changed).abilityScores);
             expect(stale.classKeyAbility).toBe('dex');
+            const sources = getBoostSources(stale);
+            const boosts = boostsFromSources(sources, stale.abilityBoosts.levelUp);
+            const preview = previewBoostScores(stale, boosts, { alternateAncestryBoosts: false, voluntaryFlaws: [] });
+            const applied = applyAbilityBoosts(stale, preview, boosts);
+            expect.soft(getLevelOneBoostProgress(stale).current).toBe(8);
+            expect.soft(sources.find(s => s.id === 'class')?.selected).toEqual(['dex']);
+            expect.soft(preview.dex).toBe(19);
+            expect.soft(applied.abilityBoosts.class).toBe('dex');
+            expect.soft(applied.abilityScores.dex).toBe(19);
+            expect(getLevelOneBoostProgress(applied).current).toBe(9);
         }
+    });
+
+    it('Truffatore importato con racket in array: offre Int e concede la Dedizione del Mago', () => {
+        const c = recalculateCharacter(migrateCharacter({ ...fixture('Q29-ladro-rissoso-L5'),
+            classSpecializationId: ['racket_eldritch_trickster'], eldritchTricksterArchetype: 'wizard' }));
+        expect(getBoostSources(c).find(s => s.id === 'class')?.choices).toEqual(['dex', 'int']);
+        expect(c.spellcasting?.archetypeCasting).toBe('Wizard Archetype');
+    });
+
+    it('Truffatore Psichico con Int 16 e Car 14 si qualifica con il Carisma scelto', () => {
+        const sheet = fixture('Q29-ladro-rissoso-L5');
+        const c = recalculateCharacter({ ...sheet, classSpecializationId: 'racket_eldritch_trickster',
+            eldritchTricksterArchetype: 'psychic', abilityBoosts: { ...sheet.abilityBoosts, class: 'cha', free: ['int', 'dex', 'str', 'cha'] } });
+        expect(c.abilityScores).toMatchObject({ int: 16, cha: 14 });
+        expect(c.classKeyAbility).toBe('cha');
+        expect(c.spellcasting?.keyAbility).toBe('cha');
+        expect(recalculateCharacter({ ...c, abilityBoosts: { ...c.abilityBoosts, class: 'dex' } }).spellcasting?.keyAbility).toBe('int');
+    });
+
+    it.each(getAllRackets())('Guerriero For, seconda classe Ladro $name: CD sempre su Des', ({ id }) => {
+        const sheet = fixture('DC2-guerriero-mago-L5');
+        const c = recalculateCharacter({ ...sheet, secondaryClassId: getClassIdByName('Rogue')!,
+            secondaryClassSpecializationId: id, abilityBoosts: { ...sheet.abilityBoosts, class: 'str' },
+        });
+        expect(c.classKeyAbility).toBe('str');
+        expect(c.classDCs?.find(d => d.classType === 'Rogue')?.ability).toBe('dex');
     });
 
     it('le fonti: stirpe con i fissi bloccati, background, classe con le sole caratteristiche chiave, quattro liberi', () => {

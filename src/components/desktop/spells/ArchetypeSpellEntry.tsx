@@ -1,8 +1,8 @@
 import React from 'react';
 import { useLanguage, useLocalizedName } from '../../../hooks/useLanguage';
-import { archetypeSpellcastingHeading, isTraditionMismatch, isClericArchetype } from '../../../utils/archetypeSpellFlags';
+import { archetypeSpellcastingHeading } from '../../../utils/archetypeSpellFlags';
 import { localizeArchetypeName } from '../../../utils/archetypeDedication';
-import { isSacredListSpell } from '../../../utils/sacredSpells';
+import { spellRowTraditionMismatch } from '../../../utils/spellPanelStats';
 import { getSpellcastingStats } from '../../../utils/spellStats';
 import { getArchetypeEntryView } from '../../../utils/spellListData';
 import { isReanimatorArchetypeSignature } from '../../../utils/reanimatorFeats';
@@ -48,7 +48,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
 
     // Spell picked under another dedication tradition: kept (builder invariant) but flagged
     const renderTraditionWarning = (sp: LoadedSpell, entry: ArchetypeSpellcastingEntry) => {
-        if (!isTraditionMismatch(sp.traditions, entry.tradition, isClericArchetype(entry.archetype) || isSacredListSpell(character, sp.id))) return null;
+        if (!spellRowTraditionMismatch(character, sp, false, entry)) return null;
         return (
             <span
                 className="locked-icon"

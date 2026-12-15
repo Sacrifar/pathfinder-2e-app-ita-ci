@@ -12,6 +12,7 @@ import { getBloodragerCantripStatus, spellRequiresAttackRoll } from './bloodrage
 import { getDeityClericSpellNames } from './classSpellExtras';
 import { getPreparationSource, isPreparedCaster, isSpellInPreparationBook, miraculousSpellRank } from './preparedSlots';
 import { getSacredListSpellIds } from './sacredSpells';
+import { bondedSpellIds } from './animistApparitions';
 import { getBlessedBloodSpellNames } from './sorcererEvolutions';
 import { findArchetypeEntry } from './spellsPanelState';
 import { getSecondSpellMode } from './wizardBond';
@@ -114,14 +115,16 @@ export function getOfferedSpells(
         spells = spells.filter(s => s.isRitual === true && s.rarity !== 'unique');
     } else {
         // Filter by tradition (default to character's tradition) - skip for rituals
+        const entry = browserTarget === 'archetype' ? findArchetypeEntry(character, browserArchetypeSlug) : undefined;
         const tradToFilter = traditionFilter === 'all'
             ? undefined
-            : traditionFilter === 'mine' ? (browserTarget === 'archetype' ? findArchetypeEntry(character, browserArchetypeSlug)?.tradition : character.spellcasting?.tradition) : traditionFilter;
+            : traditionFilter === 'mine' ? (browserTarget === 'archetype' ? entry?.tradition : character.spellcasting?.tradition) : traditionFilter;
         if (tradToFilter) {
             const ownList = traditionFilter === 'mine';
             const deitySpellNames = deitySpellNamesFor(character, browserTarget);
             const sacred = new Set(getSacredListSpellIds(character)); // Sacred Spells: nella propria lista qualunque sia la tradizione
-            spells = spells.filter(s => s.traditions.includes(tradToFilter) || (ownList && (deitySpellNames.has(s.name) || sacred.has(s.id))));
+            const bonded = bondedSpellIds(character, entry);
+            spells = spells.filter(s => s.traditions.includes(tradToFilter) || (ownList && (deitySpellNames.has(s.name) || sacred.has(s.id) || bonded.has(s.id))));
         }
     }
 

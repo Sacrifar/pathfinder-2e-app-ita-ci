@@ -1,6 +1,7 @@
 import type { AbilityName, Character } from '../types';
 import { getClassNameById } from '../data/classMetadata';
 import { getRacketById } from './rogueRacket';
+import { isProjection } from './projectionMark';
 import { ELDRITCH_TRICKSTER_ARCHETYPES } from './rogueEldritchTrickster';
 import { DEDICATION_SPELLCASTING } from './dedicationSpellcasting';
 
@@ -22,6 +23,7 @@ function racketKeys({ classSpecializationId, eldritchTricksterArchetype: id }: K
 
 /**
  * Attributes a class lets the player pick for its level-1 key attribute boost.
+ * The Rogue adds the racket's alternative or the Eldritch Trickster dedication's spellcasting attribute.
  * Normally the class data's own list; Psychic has none in the Foundry data (its key attribute follows the
  * subconscious mind: Intelligence or Charisma), so it falls back to those two.
  */
@@ -35,8 +37,9 @@ export function getClassKeyAbilityOptions(classId: string | undefined, rawKeyAbi
 }
 
 /** Replacing a racket can invalidate a saved boost. Keep the pick, but use the Rogue default in scores and DC. */
-export function rogueClassKey(character: Character): AbilityName | undefined {
-    if (getClassNameById(character.classId) !== 'Rogue') return undefined;
+export function rogueClassKey(character: KeyChoices & Pick<Character, 'abilityBoosts'> & { classId?: string }): AbilityName | undefined {
+    if (!character.classId || getClassNameById(character.classId) !== 'Rogue') return undefined;
+    if (isProjection(character)) return 'dex';
     const saved = character.abilityBoosts?.class;
     return saved && getClassKeyAbilityOptions(character.classId, 'dex', character).includes(saved) ? saved : 'dex';
 }

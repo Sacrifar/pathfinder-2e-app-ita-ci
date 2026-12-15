@@ -63,9 +63,7 @@ import { getVerdantWeaponOptions, isVerdantWeaponFeatId, legacyVerdantPick } fro
 import { getIkonById } from './exemplarIkons';
 import { getOriginFeatPreset } from './originFeatPresets';
 import { gateFixedChoice, heldByOtherCopies, isChoiceAsked, spellsPickedByOtherCopies } from './repeatableChoiceCopies';
-
-const CROSSOVER_SKILLS = ['arcana', 'crafting', 'lore', 'medicine', 'nature', 'occultism', 'religion', 'society'];
-const CROSSOVER_FLAGS = ['crossoverSkill1', 'crossoverSkill2'];
+import { CROSSOVER_FLAGS, CROSSOVER_SKILLS, crossoverLore, crossoverPicks } from './kreightonCrossover';
 
 /** Replace one entry in place: repeated feats (even at the same level) never edit their neighbour. */
 export function setFeatPlanChoice(character: Character, entryIndex: number, flag: string, value: string, choiceIndex?: number): Character {
@@ -322,16 +320,13 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         }
         if (feat.id === "kreighton's-cognitive-crossover") {
             // These are the two directions of a reaction, never grants of skill training.
-            const lore = entry.choiceMap?.crossoverLore ?? '';
+            const { picks, lore } = crossoverPicks(entry, labels.language);
             const allowed = skills.filter(s => CROSSOVER_SKILLS.includes(s.id));
             CROSSOVER_FLAGS.forEach((flag, i) => {
-                const other = entry.choiceMap?.[CROSSOVER_FLAGS[1 - i]];
-                const skill = allowed.find(s => s.id === other);
-                const trigger = other === 'lore' && lore ? labels.getName({ name: lore, nameIt: getLoreNameIt(lore) })
-                    : skill && labels.getName(skill);
+                const { value: other, label: trigger } = picks[1 - i];
                 slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level,
                     prompt: trigger ? labels.t('featChoice.crossoverRetry').replace('{skill}', () => trigger) : `${labels.t('label.skill')} ${i + 1}`,
-                    value: entry.choiceMap?.[flag] ?? '',
+                    value: picks[i].value,
                     options: allowed.filter(s => s.id !== other)
                         .map(s => ({ value: s.id, label: labels.getName(s) })),
                     select: (current, value) => setFeatPlanChoice(current, entryIndex, flag, value),
@@ -342,7 +337,7 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
                 slots.push({ ...common, id: `${parentId}-crossoverLore`, level: entry.level, text: true,
                     prompt: labels.t('featChoice.grantLore'), value: lore,
                     options: getLoreSuggestions({ ...character, skills: [] }, labels.language, lore),
-                    select: (current, value) => setFeatPlanChoice(current, entryIndex, 'crossoverLore', normalizeLoreName(value)),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, 'crossoverLore', crossoverLore(value)),
                 });
             }
         }

@@ -6,7 +6,7 @@ import { ancestries, backgrounds, classes } from '../data';
 import { getClasses } from '../data/pf2e-loader';
 import { getEffectiveAncestryBoosts, sanitizeVoluntaryFlaws } from './ancestryBoosts';
 import { recalculateCharacter } from './characterRecalculator';
-import { getClassKeyAbilityOptions } from './classKeyAbility';
+import { getClassKeyAbilityOptions, rogueClassKey } from './classKeyAbility';
 import { getClassTrainedSkills } from './classTrainedSkills';
 import { getPsychicSuggestedClassBoost } from './psychicKeyBoost';
 import { getIntBonusSkillSlots, recalculateAbilityScores } from './recalcAbilitiesSkills';
@@ -100,8 +100,7 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
 
         // Validate saved class boost against current class options
         const savedClassBoost = character.abilityBoosts.class;
-        // Psychic: key attribute of the chosen subconscious mind, proposed for the class boost
-        const suggestedBoost = getPsychicSuggestedClassBoost({ classId: character.classId, psychicSubconsciousMind: character.psychicSubconsciousMind });
+        const suggestedBoost = rogueClassKey(character) ?? getPsychicSuggestedClassBoost(character);
         let validSelected: AbilityName[];
 
         if (savedClassBoost && keyAbility.includes(savedClassBoost as AbilityName)) {
@@ -111,7 +110,7 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
             // Class has only one key ability option - auto-select it
             validSelected = [keyAbility[0] as AbilityName];
         } else if (suggestedBoost && keyAbility.includes(suggestedBoost)) {
-            // Psychic: propose the key attribute of the chosen subconscious mind (still editable)
+            // Propose the same key as the sheet, still editable.
             validSelected = [suggestedBoost];
         } else {
             // Class has multiple options (free choice) - no auto-selection

@@ -13,6 +13,8 @@ import { WITCH_PATRONS } from './witchPatron';
 import { getActiveFeats } from './featSlotUsage';
 import { getDedicationEidolon } from './summonerDedication';
 import { getDedicationExemplarTradition } from './bloodlineSkills';
+import { getClassNameById } from '../data/classMetadata';
+import { isProjection } from './projectionMark';
 
 type Tradition = 'arcane' | 'divine' | 'occult' | 'primal';
 type Ability = 'int' | 'wis' | 'cha';
@@ -181,6 +183,14 @@ function choiceStrings(character: Character, rawIds: string[]): string[] {
     return out;
 }
 
+// Read the stored choice directly: the projection builder itself depends on dedication casting via prepared slots.
+function tricksterPsychicKey(c: Character) {
+    if (c.eldritchTricksterArchetype !== 'psychic' || isProjection(c) || getClassNameById(c.classId) !== 'Rogue') return undefined;
+    const spec = c.classSpecializationId;
+    if ((Array.isArray(spec) ? spec[0] : spec) !== 'racket_eldritch_trickster') return undefined;
+    return c.abilityBoosts?.class;
+}
+
 /**
  * All spellcasting entries granted by the character's caster dedications (table order). A character's own
  * spellcasting class takes precedence, so callers pass its archetype name as `excludeArchetype`.
@@ -242,7 +252,10 @@ export function getDedicationSpellcastingList(character: Character, excludeArche
         if (cfg.keyAbility === 'choice') {
             // Psychic / Beast Gunner: the ability used to qualify (Int or Cha)
             const [a, b] = cfg.keyChoices ?? ['int', 'cha'];
-            keyAbility = (character.abilityScores?.[b] ?? 10) > (character.abilityScores?.[a] ?? 10) ? b : a;
+            // A Trickster choosing a mental key also chose how to qualify for Psychic Dedication.
+            const chosen = archSlug === 'psychic' ? tricksterPsychicKey(character) : undefined;
+            keyAbility = chosen === a || chosen === b ? chosen
+                : (character.abilityScores?.[b] ?? 10) > (character.abilityScores?.[a] ?? 10) ? b : a;
         } else {
             keyAbility = cfg.keyAbility;
         }

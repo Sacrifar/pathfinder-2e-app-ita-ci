@@ -22,9 +22,8 @@ import { resolveBackgroundSkillChoice } from './characterChoices';
 import { getBackgroundPickedSkills, getHeritageSkillPick } from './backgroundPickedSkills';
 import { getLoreContext, getSecondClassLore } from './loreSources';
 import { getCharacterSkillIncreaseLevels } from './levelingSchedule';
-import { getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { apparitionLoreProficiency, getApparitionLoreProficiencies } from './animistApparitionCasting';
 import { getDedicationApparition } from './animistApparitions';
-import { evaluateLoreRank } from './featSkillEffects';
 import { initializeBardicLore, hasBardicLoreFeat } from './bardicLore';
 import { applyApexItem } from './equipmentRules';
 import { getTomeSkillRanks, getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
@@ -433,20 +432,6 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         else skillMap.set(secondLoreName.toLowerCase(), lore);
     }
 
-    // Animist: Lore skills of the attuned apparitions (trained, expert 8, master 16)
-    const apparitionLores = getApparitionLoreProficiencies(character);
-    const attuned = getDedicationApparition(character, true);
-    if (attuned) {
-        const rank = evaluateLoreRank('match(when(gte(@actor.level,16),3),when(gte(@actor.level,8),2),1)', character);
-        for (const name of attuned.loreSkills) apparitionLores.push({ name, ability: 'int', proficiency: rankToProficiency(rank ?? 1) });
-    }
-    for (const lore of apparitionLores) {
-        const key = lore.name.toLowerCase();
-        const existing = skillMap.get(key);
-        if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
-        else skillMap.set(key, lore);
-    }
-
     // Convert map back to array
     updated.skills = Array.from(skillMap.values());
 
@@ -524,6 +509,19 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     // better of the two (Wisdom when Intelligence is not higher), never worse than the normal Wisdom check
     if (hasOfficersMedicalTraining(updated) && updated.abilityScores.int > updated.abilityScores.wis) {
         updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
+    }
+
+    // Daily attunement cannot become the starting rank for a permanent skill increase.
+    const apparitionLores = getApparitionLoreProficiencies(character);
+    const attuned = getDedicationApparition(character, true);
+    if (attuned) {
+        const proficiency = apparitionLoreProficiency(character.level);
+        for (const name of attuned.loreSkills) apparitionLores.push({ name, ability: 'int', proficiency });
+    }
+    for (const lore of apparitionLores) {
+        const existing = updated.skills.find(s => s.name.toLowerCase() === lore.name.toLowerCase());
+        if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
+        else updated.skills.push(lore);
     }
 
     // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)

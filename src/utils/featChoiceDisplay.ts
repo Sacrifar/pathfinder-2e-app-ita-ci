@@ -14,6 +14,8 @@ import { hasConditionalSkillPicks, storedGrantPicks } from './featSkillEffects';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
 import { loreWithSubject } from './oracleMystery';
 import { isVerdantWeaponFeatId } from './druidGaps';
+import { crossoverPicks } from './kreightonCrossover';
+import { getApparitionById } from './animistApparitions';
 
 /** A stored choice that is worth showing: not a Foundry id, not a system path, not empty. */
 export function isReadableFeatChoice(choice: string): boolean {
@@ -89,11 +91,22 @@ function ownOptionLabel(featId: string, raw: string, index: number, labels: Plan
 const isManifoldWithPick = (character: Character, featId: string) =>
     (character.inventorModifications || []).some(m => m.level === 8) && getFeatById(featId)?.id === 'manifold-modifications';
 
+// These choices have no Foundry ChoiceSet and therefore never migrate to positional choices.
+function bespokePicks(entry: Character['feats'][number], language: string): string[] {
+    if (!entry.choiceMap) return [];
+    const id = getFeatById(entry.featId)?.id;
+    if (id === "kreighton's-cognitive-crossover") return crossoverPicks(entry, language).picks.map(p => p.label).filter(Boolean);
+    if (id === 'animist-dedication') {
+        const bond = getApparitionById(entry.choiceMap.apparition);
+        if (bond) return [language === 'it' ? bond.nameIt : bond.name];
+    }
+    return [];
+}
+
 /** C'è qualcosa da scrivere accanto a un talento (serve il piano delle scelte) */
 export function hasShownFeatChoices(character: Character): boolean {
-    // A pick kept only in `choiceMap` is copied into `choices` by every recalculation (migrateFeatPlanChoices)
     // feats-grezzo: come sotto, anche le voci inattive hanno la loro etichetta
-    return character.feats.some(f => (f.choices && f.choices.length > 0) || isManifoldWithPick(character, f.featId) || isVerdantWeaponFeatId(f.featId));
+    return character.feats.some(f => f.choices?.length || bespokePicks(f, 'en').length || isManifoldWithPick(character, f.featId) || isVerdantWeaponFeatId(f.featId));
 }
 
 /**
@@ -108,6 +121,11 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
     const slots = plan ?? getFeatPlanChoices(character, labels);
     // feats-grezzo: stessa lista completa, indice = chiave della mappa
     character.feats.forEach((feat, entryIndex) => {
+        const bespoke = bespokePicks(feat, labels.language);
+        if (bespoke.length) {
+            result.set(entryIndex, bespoke);
+            return;
+        }
         const manifold = isManifoldWithPick(character, feat.featId);
         const verdant = isVerdantWeaponFeatId(feat.featId);
         if (!feat.choices?.length && !manifold && !verdant) return;

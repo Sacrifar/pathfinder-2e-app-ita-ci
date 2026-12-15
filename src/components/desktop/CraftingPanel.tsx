@@ -947,7 +947,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                             <button type="button" className="crafting-add-btn" disabled={availableFormulas.page === availableFormulas.pages}
                                 onClick={() => setFormulaPage(availableFormulas.page + 1)}>{t('crafting.nextPage')}</button>
                         </div>}
-                        {!availableFormulas.items.length && <p>{t('crafting.noAvailableFormulas')}</p>}
+                        {!availableFormulas.items.length && <p>{t('crafting.noFormulaResults')}</p>}
 
                         <div style={{
                             display: 'grid',
@@ -961,7 +961,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                 >
                                     <strong>{getName(formula)}</strong>
                                     <span className="crafting-formula-description">
-                                        {t('crafting.level')}: {formula.level}
+                                        {t('crafting.level')}: {formula.level} · {t('runeUi.rarity.' + formula.rarity)} · {formatAmount(formula.priceGp, language, 2)} {getCurrencyUnits(t).gp}
                                     </span>
                                 </button>
                             ))}

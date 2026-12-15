@@ -1,5 +1,115 @@
 # Banco L6, quattro scelte mancanti
 
+## Secondo correttivo PR #804
+
+Solo rilievo 4, su `claude/bug-banco-2` a partire da `51fb746ca`. Rimossi il campo del personaggio, la scelta nel piano e la pulizia al cambio di classe. La CD del Ladro come seconda classe usa sempre Destrezza. La Dedizione dello Psichico legge l’aumento di classe solo per il Truffatore Mistico come prima classe. L’etichetta «Attributo chiave» resta in entrambe le lingue perché serve alla mente subconscia dello Psichico.
+
+### Test visti rossi prima del fix
+
+- `boostActions.test.ts` › Guerriero For, seconda classe Ladro, CD sempre su Des. Con la vecchia scelta salvata su Forza, Rissoso e Vendicatore davano For al posto di Des. Ripetuta la stessa prova dopo la correzione, 6/6 verdi. Rimossa la scelta dai dati del test definitivo, che verifica entrambe le chiavi dopo il ricalcolo per tutti e sei i racket.
+
+### Verifiche del secondo correttivo
+
+- Vitest con massimo due processi, 247/247 verdi in 27 file, inclusi gli 8 test di `importCycles`. Per `classKeyAbility` la copertura è in `abilityBoostSelections` e `boostActions`, per le dedizioni in `dedicationSpellcastingList`.
+- test:guardie: verde in 734 s. Principale 6.034 superati e 32 saltati, audit 195 superati e 3 saltati, isolati 14/14. Conteggi separati dai test mirati per le sovrapposizioni. Prima dell’avvio, `Get-Process` mostrava solo il Node di Codex. CIM ha negato l’accesso e la richiesta di autorizzazione è fallita.
+- `npx tsc -b --noEmit`, ESLint sui sei file TypeScript e `git diff --check` superati. `check:delegato` verde con base `51fb746ca`, elenco degli otto file, `--no-tsc` e limite di due processi Vitest. Verificati anche i dizionari, le fixture QA e sette file di test vicini.
+- Altri lettori controllati: `classProficiency`, `secondClassDCEntries`, `refreshSecondClassDCAbility`, `getDedicationSpellcastingList` e `CharacterChoiceModal`. Aggiornati la mappa §2.9 e i passi QA di DC2 sotto. Browser non eseguito.
+
+## Primo correttivo PR #804
+
+Base di lavoro `4440cd58f` su `claude/bug-banco-2`. Questa sezione aggiorna il rapporto originale conservato sotto. Conteggio per rilievo distinto. C1, C2 e C4 della revisione Claude coincidono con 1, 15 e 13 di Codex. C3 è aggiuntivo.
+
+### Classificazione e prove del correttivo
+
+| N. | Esito | Motivo e prova |
+|---|---|---|
+| 1 + C1 | Vero | Q29 con For salvata e Mente Criminale dava 9/9, selezione vuota e Des 18. Ora 8/9 finché la scelta non è confermata, Des 19 in anteprima e dopo Applica, 9/9 alla conferma. |
+| 2 | Vero | Guerriero addestrato al 3°, sintonia al 6°, secondo aumento al 7°. Prima risultava esperto al 6° e maestro all’8°. La sintonia va confrontata con il grado permanente dopo gli aumenti. |
+| 3 | Vero | Con Int 16 e Car 14 il Truffatore otteneva magia su Int anche scegliendo Car. La Dedizione usa ora la chiave mentale scelta. Se si sceglie Des resta il criterio precedente del punteggio più alto. |
+| 4 | Vero | Guerriero con Forza e Ladro come seconda classe. La CD del Ladro usa sempre Destrezza con tutti e sei i racket (correzione minima, la scelta della chiave del Ladro come seconda classe va in docs/report/seguiti-in-attesa.md). |
+| 5 | Vero | L’offerta predefinita escludeva Liana Aggrovigliante e Protector Tree, entrambi segnalati fuori lista. Ora il filtro e gli avvisi usano gli stessi ID, solo per la voce dell’Animista e per i ranghi accessibili. Prove sul blocco principale e sulla voce separata del Mago. |
+| 6 | Vero | Medicina esperto senza Artigianato non apriva Creazione. Prova con ID e slug di Graft Technician al 2° e 3° e quattro inserimenti dal pannello. |
+| 7 | Vero | Le scelte senza ChoiceSet non arrivavano a Talenti. Prove con il Custode anche in sintonia, Arcano e Società in italiano. |
+| 8 | Vero | La reazione non riportava le scelte. Controllate descrizione semplice e formattata, entrambe le lingue e innesco Ricordare Conoscenza nel piano. |
+| 9 | Vero | Il piano accettava Lore senza argomento. Ora la casella resta vuota. |
+| 10 | Vero | Il numero 42 sopravviveva alla migrazione e causava un errore in trim. Ora viene ignorato in lettura. |
+| 11 | Vero | La scheda importata con il racket in array offriva Int senza magia del Mago. La migrazione riduce a stringa il solo racket singolo di entrambe le classi. |
+| 12 | Vero | I pulsanti Manette (Buone) e (Superiori) erano indistinguibili per livello e nome. Il test confronta rarità e prezzo visibili con ciascun ID di catalogo. |
+| 13 + C4 | Vero | La ricerca vuota menzionava uno slot. Test del messaggio del libro in italiano e inglese. |
+| 14 | Vero | Attese indipendenti in 16 combinazioni di Q29 al 1°, partendo dai punteggi 14/16/12/14/10/10 prima dell'aumento di classe. Copertura già verde sul codice iniziale. |
+| 15 + C2 | Vero | Esteso il test del cambio di racket alla catena della finestra, anteprima e Applica. Rosso insieme al n. 1. |
+| 16 | Vero | Il testo del trucchetto non provava l’offerta. Verificati ID nel filtro e nell’elenco dopo l’aggiunta, avviso e seconda Conoscenza. |
+| 17 | Vero | Le righe nascoste non provavano la cancellazione. Controllati i campi salvati e il ritorno alle vecchie opzioni. Il codice di cancellazione esistente superava già le nuove prove. |
+| 18 | Vero | I test del catalogo saltavano il pannello. Azionato Avanti e verificati tutti gli ID della pagina 2 e l’aggiunta del 51°. Paginazione già verde, ingresso da Graft Technician rosso. |
+| 19 | Vero | Aggiornati entrambi i commenti sulla scelta del racket e sulla Dedizione. Controllo di lettura. |
+| C3 | Vero | Le soglie 8 e 16 erano duplicate. Un solo calcolo per classe e Dedizione, con prove ai due passaggi di grado. |
+
+### Test visti rossi prima del fix del correttivo
+
+- `boostActions.test.ts` › cambio di racket, Truffatore importato, Truffatore Psichico, Guerriero con secondo Ladro Rissoso e Mente Criminale. Cinque rossi, poi 35/35 verdi.
+- `featPlanChoices.test.ts` › Guerriero con aumenti, Protector Tree (due ID), riepilogo del legame, trucchetto del Truffatore, specialità importata, Lore generica, due abilità e reazione (due ID). Nove rossi.
+- `CraftingPanel.test.tsx` › Medicina esperto (due ID), Manette (due gradi), nessun risultato (due lingue). Sei rossi.
+- `featPlanChoices.test.ts` › anche la sintonia di classe promuoveva erroneamente a maestro all'8°. Riprodotto prima di spostare il confronto dei gradi dopo gli aumenti per entrambe le fonti.
+
+### Regole e file aggiuntivi
+
+- War of Immortals p. 17, Apparition Attunement «Your attuned apparitions each grant you knowledge in the form of Lore skills» e «you forget its apparition skills». Classe e Dedizione conferiscono un grado solo durante la sintonia. Il confronto con il grado permanente conserva quello più alto. Il test copre anche un grado permanente superiore a quello della sintonia.
+
+- Dark Archive Remastered, p. 48, Psychic Dedication «Your key spellcasting attribute for psychic archetype spells is the attribute you used to qualify for the archetype». Verificato anche il [Truffatore Mistico su Archives of Nethys](https://2e.aonprd.com/Rackets.aspx?ID=4). [Classe Doppia, Gamemastery Guide pp. 192–193](https://2e.aonprd.com/Rules.aspx?ID=1328).
+- War of Immortals p. 56, Basic Animist Spellcasting «you can prepare your bonded apparition's apparition spells in your spell slots of the appropriate level from the animist archetype». Il txt indica per errore la Dedizione del Chierico come prerequisito. [Archives of Nethys](https://2e.aonprd.com/Archetypes.aspx?ID=280) conferma quella dell’Animista. Custode «Farming Lore, Herbalism Lore», «Tangle Vine», «Protector Tree». La sintonia determina solo le Conoscenze. Le altre frasi delle description e le fonti sono nel rapporto originale.
+- File aggiuntivi per il Ladro. `levelOneBoosts.ts` conta le scelte valide. `dedicationSpellcasting.ts` risolve la magia leggendo le scelte salvate per evitare un ciclo attraverso le viste di classe. `types/character.ts` normalizza l'importazione. In `rogueEldritchTrickster.ts` cambiato solo il commento.
+- Gli altri file aggiuntivi sono i lettori necessari. `spellOffers.ts` filtra, `spellPanelStats.ts` e `ArchetypeSpellEntry.tsx` mostrano gli avvisi di lista. `featChoiceDisplay.ts` compone il riepilogo, `characterActions.ts` la reazione, `kreightonCrossover.ts` condivide validazione e nomi dei due lati. `sheetTabs.ts` apre Creazione sia su desktop sia su mobile.
+
+- `docs/MAPPA-APP.md` §2.9 documenta i percorsi aggiunti e i rispettivi lettori, come richiesto dalla guida di delega.
+
+Altri lettori controllati: `levelSections`, `secondaryClassModalView`, `secondClassDCEntries`, `recalcDefenses`, `printSheet`, `recalcSpells`, `spellRowTraditionMismatch`, `addBrowserSpellTo`, `loreSources`, `featChoiceMigration`, `getCharacterActions`, `hasCraftingTab` e i relativi pannelli. Nessuna modifica al numero di trucchetti, ai talenti sopra livello o alle formule già salvate.
+
+### Da ricontrollare nel browser per il correttivo
+
+Ripetere a 1440 e 375 px anche le quattro ricette del rapporto originale. Nessun CSS modificato. Letta CSS-MAPPA.
+
+- `Q29-ladro-rissoso-L5` → Aumenti di caratteristica, scegliere For e applicare. Nel piano sostituire Rissoso con Mente Criminale. Attesi 8/9, Des 19 nell’anteprima, Classe 1/1 con Des proposta. Premere Applica senza cambiare la classe. Attesi Des 19 e 9/9.
+- `DC2-guerriero-mago-L5` → nel piano del 1° sostituire la seconda classe con Ladro, scegliere Rissoso e poi Mente Criminale. In entrambi i casi verificare che sotto il racket manchi la scelta «Attributo chiave» e che la CD del Ladro usi Des mentre quella del Guerriero resta su For.
+- `QLV-18-ladro-magical-trickster-L3` → seguire la ricetta del Custode sotto. Con sintonia spenta verificare Custode di Boschi e Giardini in Talenti. In Incantesimi aprire il selettore dei trucchetti, cercare Liana Aggrovigliante col filtro predefinito e aggiungerla. Attesa riga senza avviso di tradizione.
+- `Q45-ladro-trap-finder-undead-slayer-L4` → dopo la ricetta di Kreighton sotto, controllare Arcano e Società in Talenti e «Arcano ↔ Società» nella reazione in Azioni.
+- `QLV-02-alchimista-L4` → Creazione, Libro delle formule, Aggiungi formula. Cercare Manette (Buone). Attesi due pulsanti di livello 9, uno non comune da 350,00 mo e uno comune da 250,00 mo. Cercare zzz-no-match. Atteso «Nessuna formula trovata.»
+
+### Verifiche del correttivo
+
+- `npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent` sui file di prova adiacenti, sui lettori e sui file trovati per ID, slug e nomi dei talenti. 79 file, 3.158 test superati e uno condizionale non attivo in 112,49 s. Rieseguita la sola prova condizionale di `classFeatureDescriptionsIt.test.ts` con `CF_REQUIRE_COMPLETE=1` e filtro `-t CF_REQUIRE_COMPLETE`, verde in 22,56 s. Totale mirato 3.159/3.159, senza doppio conteggio delle prove ripetute.
+- `importCycles.test.ts` prima rosso per il percorso Dedizioni → viste di classe → slot preparati → Sacred Spells → Dedizioni. Rimossi gli import circolari, 8/8 verdi senza modificare la baseline. Corretto anche il test nuovo del prezzo per usare «mo» come fa `getCurrencyUnits`.
+- test:guardie: `npm run test:guardie` verde in 711 s. Principale 96 file, 6.034 superati, 32 saltati. Audit 14 file, 195 superati, 3 saltati. Isolati 3 file, 14/14. Nessuna fase esclusa. Le guardie si sovrappongono in parte ai test mirati e sono conteggiate a parte.
+- `npx tsc -b --noEmit` e `npx eslint` sui 29 file TS/TSX della PR e del correttivo superati.
+- `npm run check:delegato -- --base 5f5303ee8 --no-tsc` con `--allow` sui 31 file della PR e del correttivo, `VITEST_MIN_FORKS=1` e `VITEST_MAX_FORKS=2`. Esito verde, incluse fixture QA, 36 file di test vicini alle modifiche e parità delle chiavi IT/EN. TypeScript eseguito a parte. Resta la verifica visiva indicata sopra.
+- `git diff --check` superato. Controllo processi con `Get-Process` per indisponibilità di CIM nel sandbox. La richiesta di autorizzazione per la lettura CIM è fallita. Prima delle guardie era presente solo il processo Node inattivo dal 13 dicembre.
+
+### Checklist del correttivo
+
+1. Sì per le correzioni di logica. Le verifiche di copertura inizialmente verdi sono indicate in tabella.
+2. Sì, nuovi testi in italiano e inglese, verifica di entrambe le lingue.
+3. Sì, nomi localizzati e rarità dal dizionario, prezzi in mo.
+4. Sì, identificatori Foundry e slug, compreso l’apostrofo di Kreighton.
+5. Sì, aumenti ai livelli 3 e 7, soglie 8 e 16, riduzione e ripristino del livello.
+6. Non applicabile, nessuna nuova spunta.
+7. Sì, si salvano le scelte. Elenco degli incantesimi ammessi e gradi sono derivati.
+8. Parziale, verificati i percorsi comuni. Controllo visivo da fare alle due larghezze.
+9. Sì, una sola Conoscenza per nome al grado più alto. Nessun aumento in più per il secondo Ladro.
+10. Sì, tabella e verifiche separate dal rapporto storico.
+11. Sì, regole e fonti sopra e nel rapporto originale.
+12. Non applicabile, advisor non disponibile.
+13. Sì, lo stesso difetto della sintonia è stato riprodotto per Animista di classe e Dedizione prima della correzione.
+14. Sì, selezione dei 79 file descritta sopra.
+15. Sì, lettori elencati sopra. Il secondo tiro di Kreighton resta manuale.
+16. Sì, coppia di abilità distinte, cancellazione dei campi dipendenti, omonimie delle formule e chiave della seconda classe.
+
+Nessuna decisione richiesta per il correttivo. Restano esclusi browser, suite completa, audit autonomo e certificazione L6. Nessun commit, push o cambio di branch.
+
+---
+
+# Rapporto originale prima della revisione
+
+I risultati delle verifiche e le limitazioni da qui in avanti si riferiscono alla punta originaria. In particolare i lettori esterni per il libro, la magia e le azioni sono inclusi nel correttivo sopra.
+
 ## Esito
 
 Corrette le quattro offerte mancanti nel worktree `claude/bug-banco-2` su `origin/lavoro/migliorie-6`. I numeri tra parentesi vengono dal rapporto L6. Le 40 schede non sono state rieseguite. Nessun commit, push o modifica alla certificazione.
