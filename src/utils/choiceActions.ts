@@ -34,10 +34,14 @@ const isOriginKind = (kind: CharacterChoiceKind): kind is 'heritageChoices' | 'b
     kind === 'heritageChoices' || kind === 'backgroundChoices';
 
 export function originChoicesOf(kind: 'heritageChoices' | 'backgroundChoices', character: Character): { choices: OriginChoice[]; stored: Record<string, string> } {
-    // `stored` is a copy: changing it never changes the sheet (the picks are saved only through applyCharacterChoice)
+    // Everything returned is a copy: `stored` never changes the sheet (the picks are saved only through applyCharacterChoice) and
+    // the choices (options, predicate: JSON rules of the loader) never change the shared game data
+    const copy = (choices: OriginChoice[]): OriginChoice[] => choices.map(c => ({
+        ...c, options: c.options.map(o => ({ ...o })), predicate: c.predicate === undefined ? undefined : structuredClone(c.predicate),
+    }));
     return kind === 'heritageChoices'
-        ? { choices: getOriginChoices('heritage', character.heritageId), stored: { ...character.heritageChoices } }
-        : { choices: getOriginChoices('background', character.backgroundId), stored: { ...character.backgroundChoices } };
+        ? { choices: copy(getOriginChoices('heritage', character.heritageId)), stored: { ...character.heritageChoices } }
+        : { choices: copy(getOriginChoices('background', character.backgroundId)), stored: { ...character.backgroundChoices } };
 }
 
 const monkLevel = (level: number | undefined) => (level === 11 || level === 15 ? level : 7) as 7 | 11 | 15;

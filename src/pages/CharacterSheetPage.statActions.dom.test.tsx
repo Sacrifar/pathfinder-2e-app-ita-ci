@@ -27,7 +27,8 @@ import { CHARACTERS_STORAGE_KEY, _resetCharacterStorageForTests, flushCharacterS
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
 import { it as it_ } from '../i18n/it';
 import { getLanguageInfo } from '../data/languages';
-import { PSYCHIC_SUBCONSCIOUS_MINDS, WEAPON_GROUP_NAMES_IT, computeAbpSkillPotency } from '../utils/characterChoices';
+import { PSYCHIC_SUBCONSCIOUS_MINDS, WEAPON_GROUP_NAMES_IT } from '../utils/characterChoices';
+import { migrateCharacter } from '../types/character';
 import { calculateConditionPenalties } from '../utils/conditionModifiers';
 import { getArmorPenalties } from '../utils/armorPenalties';
 import { calculateSkills } from '../utils/sheetStats';
@@ -131,11 +132,20 @@ async function applySame(expected: (before: Character) => Character) {
     expect(stored(page())).toEqual(stored(want));
     expect(stored(getCharacter(before.id)!)).toEqual(stored(want));
     // quello che finisce davvero nel browser: la scrittura è differita, la si forza e si legge il testo salvato
-    // (il testo, non la scheda riaperta con migrateCharacter: la migrazione toglie il segnaposto '' di una casella libera del
-    // background, un difetto già nel codice di prima, lotto bug-banco-2; qui non lo si fissa né lo si prova)
     expect(flushCharacterStorage().ok).toBe(true);
     const written = (JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) ?? '[]') as Character[]).find(c => c.id === before.id);
     expect(stored(written!)).toEqual(stored(want));
+    // e la scheda come la si riapre (migrateCharacter, come fa la pagina): la migrazione toglie il segnaposto '' di una casella
+    // libera del background (`abilityBoosts.background`, types/character.ts: `boosts()`), un difetto già nel codice di prima
+    // (lotto bug-banco-2). Qui lo si vede senza fissarlo: la scheda riaperta è quella voluta, con o senza il segnaposto; ogni altra
+    // differenza nei campi che la finestra ha cambiato resta un errore (gli altri campi li normalizza la migrazione a modo suo)
+    const reopened = stored(migrateCharacter(structuredClone(written!)));
+    const noPlaceholder = (c: Character): Character => ({ ...c, abilityBoosts: { ...c.abilityBoosts, background: c.abilityBoosts.background.filter(a => !!a) } });
+    const wantStored = stored(want);
+    const wantNoPlaceholder = stored(noPlaceholder(want));
+    const beforeStored = stored(before);
+    const changedFields = Object.keys(wantStored).filter(k => JSON.stringify(wantStored[k]) !== JSON.stringify(beforeStored[k]));
+    for (const field of changedFields) expect([wantStored[field], wantNoPlaceholder[field]], field).toContainEqual(reopened[field]);
     return { before, changed: JSON.stringify(stored(page())) !== JSON.stringify(stored(before)) };
 }
 
@@ -486,6 +496,9 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         // la prova non lo fissa, per questo non si esige che la regola contenga SOLO quelle)
         expect(rules.usedInBlock).toEqual(expect.arrayContaining([...(levelUp[2] ?? []), ...(levelUp[3] ?? [])]));
         expect(rules.usedInBlock.length).toBeGreaterThan(0);
+        // e nessuna caratteristica estranea al blocco: ogni caratteristica della regola è scelta in uno degli altri livelli del blocco (2°, 3°, 5°)
+        const others = [2, 3, 5].flatMap(l => levelUp[l as 2] ?? []);
+        expect(rules.usedInBlock.every(a => others.includes(a))).toBe(true);
         const picks = levelUp[4] ?? [];
         // la scelta di prova non è usata da nessun livello del blocco: nessun blocco illegale viene accettato, qualunque sia la regola
         const inBlock = [2, 3, 4, 5].flatMap(l => levelUp[l as 2] ?? []);
@@ -609,20 +622,31 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
         expect(result.monkPathToPerfection).toHaveLength(3);
         const expected = (save: string) => save === third ? 'legendary' : save === first || save === second ? 'master' : 'expert';
         expect(result.saves).toEqual({ fortitude: expected('fortitude'), reflex: expected('reflex'), will: expected('will') });
+        // i conteggi indipendenti dalle scelte restituite: una salvezza Maestra e una Leggendaria (tre Sentieri uguali non li darebbero)
+        const ranks = Object.values(result.saves);
+        expect(ranks.filter(r => r === 'master')).toHaveLength(1);
+        expect(ranks.filter(r => r === 'legendary')).toHaveLength(1);
         // la salvezza appena scelta ha il grado che le spetta (al 15° proprio leggendario)
         if (level === 15) expect(result.saves[values[0] as 'fortitude']).toBe('legendary');
         else expect(['master', 'legendary']).toContain(result.saves[values[0] as 'fortitude']);
     });
 
-    it.each([[3], [9], [13], [17]] as const)('potenziamento di abilità (ABP) al %s°, con la variante accesa: i bonus che ne risultano', async level => {
+    // Le scelte che la finestra fa (l'ultima voce offerta) e i bonus di oggetto che il foglio ne ricava, a mano dalle regole
+    // (base: 3° Acrobazia, 6° Atletica, 9° Acrobazia a +2, 13° e 15° l'unico +1 sale a +2 e nasce un nuovo +1, 17° un +2 a +3 e un nuovo +1).
+    // Al 17° la scelta (Magia) NON è la prima abilità idonea (Acrobazia): chi promuovesse sempre la prima passerebbe il confronto con sé stesso.
+    it.each([
+        [3, ['thievery'], { thievery: 1, athletics: 1, arcana: 1, nature: 1, society: 1 }],
+        [9, ['athletics'], { acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 }],
+        [13, ['thievery'], { acrobatics: 3, athletics: 2, thievery: 2, nature: 1, society: 1 }],
+        [17, ['arcana', 'thievery'], { acrobatics: 2, athletics: 2, arcana: 3, nature: 1, thievery: 1 }],
+    ] as const)('potenziamento di abilità (ABP) al %s°, con la variante accesa: i bonus che ne risultano', async (level, wanted, items) => {
         const sheet = abpOn(dualClass());
         const { result, values } = await choose(sheet, 'abpSkill', level);
+        expect(values).toEqual(wanted);
         // gli altri livelli restano com'erano, quello scelto ha le nuove scelte
-        const expected = { ...abpPicks(), [level]: values };
-        expect(result.abpSkillChoices).toEqual(expected);
-        // e il foglio, con la variante accesa, ne ricava i bonus di oggetto delle abilità (calcolati dalle scelte che si volevano salvare)
-        expect(abpItems(result)).toEqual(computeAbpSkillPotency(20, expected));
-        expect(Object.keys(abpItems(result)).length).toBeGreaterThan(2);
+        expect(result.abpSkillChoices).toEqual({ ...abpPicks(), [level]: wanted });
+        // e il foglio, con la variante accesa, ne ricava i bonus di oggetto delle abilità (valori scritti a mano, non ricalcolati dalla stessa funzione)
+        expect(abpItems(result)).toEqual(items);
     });
 
     it('scelta di una sola casella (ABP, seconda del 20°): le altre due caselle del 20° restano', async () => {
@@ -742,10 +766,12 @@ describe('CharacterChoiceModal in italiano: titoli e nomi non sono chiavi né in
         await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
         // il testo intero «Nome (Attributo chiave: CAR)»: il nome italiano, l'etichetta italiana, l'attributo in sigla (non una chiave)
         const minds = await show(psychic(), 'psychicSubconscious');
-        const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // le sigle italiane attese, scritte a mano per ogni mente (Carisma = CAR, Intelligenza = INT), non lette dai dati dell'app
+        const initials: Record<string, string> = { 'emotional-acceptance': 'CAR', 'gathered-lore': 'INT', 'precise-discipline': 'INT', 'wandering-reverie': 'CAR' };
+        expect(minds.values[0].slice().sort()).toEqual(Object.keys(initials).sort());
         minds.values[0].forEach((value, i) => {
             const mind = PSYCHIC_SUBCONSCIOUS_MINDS.find(m => m.id === value)!;
-            expect(minds.options[0][i]).toMatch(new RegExp(`^${escape(mind.nameIt)} \\(${escape(itDict['choice.keyAttribute'])}: [^.\\s]+\\)$`));
+            expect(minds.options[0][i]).toBe(`${mind.nameIt} (${itDict['choice.keyAttribute']}: ${initials[value]})`);
         });
         await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
         // ogni lingua col suo nome italiano (e la rarità), senza ripiego; almeno una ha un nome diverso dall'inglese

@@ -9,6 +9,7 @@ import { computeAbpSkillPotency } from './characterChoices';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getArmorPenalties } from './armorPenalties';
 import { calculateSkills } from './sheetStats';
+import { getOriginChoices, visibleOriginChoices } from './originGrants';
 import { getClassIdByName } from '../data/classMetadata';
 import { backgrounds } from '../data';
 import type { Character } from '../types';
@@ -73,6 +74,9 @@ describe('scelte in finestra', () => {
         expect(itemBonuses(result)).toEqual({ acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 });
         const at9 = applyCharacterChoice(frozen(withLevel(9)), 'abpSkill', 9, ['athletics']);
         expect(itemBonuses(at9)).toEqual({ acrobatics: 1, athletics: 2 });
+        // al 17° la scelta (Magia) non è la prima abilità idonea a salire a +3 (Acrobazia lo è): sale quella scelta
+        const at17 = applyCharacterChoice(frozen(withLevel(20)), 'abpSkill', 17, ['arcana', 'thievery']);
+        expect(itemBonuses(at17)).toEqual({ acrobatics: 2, athletics: 2, arcana: 3, nature: 1, thievery: 1 });
         // senza la variante il bonus non c'è
         expect(itemBonuses({ ...result, variantRules: { ...result.variantRules, automaticBonusProgression: false } })).toEqual({});
     });
@@ -176,6 +180,28 @@ describe('scelte in finestra', () => {
         const stored = originChoicesOf('backgroundChoices', background).stored;
         stored.magicalExperiment = 'resistant-skin';
         expect(background.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses' });
+        // anche le scelte (opzioni, predicato) sono copie: il predicato di energy1 viene dalle regole condivise del loader
+        const energy = (c: Character) => originChoicesOf('backgroundChoices', c).choices.find(x => x.flag === 'energy1')!;
+        const before = structuredClone(energy(background).predicate);
+        expect(Array.isArray(before) && before.length > 0).toBe(true);
+        try {
+            const first = energy(background);
+            (first.predicate as unknown[]).length = 0;
+            first.options.length = 0;
+            first.options.push({ value: 'x', label: 'x' });
+            const again = energy(background);
+            expect(again.predicate).toEqual(before);
+            expect(again.options.map(o => o.value)).not.toContain('x');
+            expect(again.options.length).toBeGreaterThan(1);
+            // e il caricamento dei dati non ne ha risentito: la scelta resta nascosta senza Pelle Resistente
+            const visible = (picks: Record<string, string>) => visibleOriginChoices(originChoicesOf('backgroundChoices', background).choices, picks).map(x => x.flag);
+            expect(visible({ magicalExperiment: 'enhanced-senses' })).not.toContain('energy1');
+            expect(visible({ magicalExperiment: 'resistant-skin' })).toContain('energy1');
+        } finally {
+            // `isolate: false`: se la copia mancasse, i dati condivisi si ripristinano per i file che seguono
+            const loaderCopy = getOriginChoices('background', experiment.id).find(x => x.flag === 'energy1');
+            if (loaderCopy && Array.isArray(loaderCopy.predicate) && loaderCopy.predicate.length === 0) (loaderCopy.predicate as unknown[]).push(...(before as unknown[]));
+        }
     });
 
     it('quando si può confermare', () => {
