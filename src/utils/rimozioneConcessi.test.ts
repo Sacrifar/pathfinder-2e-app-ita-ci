@@ -5,13 +5,13 @@ import type { Character, CharacterFeat } from '../types/character';
 import { ancestries } from '../data';
 import { loadContentTranslations } from '../data/i18n';
 import { getClassIdByName } from '../data/classMetadata';
-import { getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
+import { getBackgrounds, getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
 import { parseGrantedItems } from './featChoiceParsing';
 import { applyFeatSelection, clearFeatSlotType } from './featSelection';
 import { setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
-import { hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
+import { ensureBackgroundItemFeats, hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
 import {
     isArchetypeDedication, isArchetypeEntryFeat, reconcileDedicationTracking, removeDedicationAndArchetypeFeats,
     removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
@@ -166,6 +166,55 @@ describe('difetto 1: le altre Dedizioni che concedono talenti', () => {
         expect(granted).toBeGreaterThan(10);
         expect(left).toEqual([]);
     }, 120000);
+});
+
+describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
+    it('R4: di ogni Dedizione con concessioni fisse, senza il segno di chi li ha dati, non resta nulla', () => {
+        const base = rogue();
+        const left: string[] = [];
+        let stripped = 0;
+        for (const ded of getFeats().filter(f => isArchetypeDedication(f) && parseGrantedItems(f).some(g => g.type === 'feat' && !g.uuid.includes('{')))) {
+            const taken = take(base, ded.id, 'archetype', 2);
+            const legacy = {
+                ...taken, feats: taken.feats.map(f => {
+                    if (f.grantedBy !== ded.id) return f;
+                    stripped++;
+                    const { grantedBy: _gone, ...untagged } = f;
+                    return untagged;
+                }),
+            };
+            const after = removeDedicationAndArchetypeFeats(legacy, ded.id).character;
+            if (after.feats.length !== base.feats.length) left.push(`${ded.id}: ${after.feats.map(f => f.featId).join(',')}`);
+        }
+        expect(stripped).toBeGreaterThan(10);
+        expect(left).toEqual([]);
+    }, 120000);
+
+    const CRAFTING = 'alchemical-crafting';
+    const ALCHEMIST = 'alchemist-dedication';
+    const alchemist = (c = rogue()) => take(c, ALCHEMIST, 'archetype', 2);
+    /** La scheda vecchia: il concesso della Dedizione senza il segno di chi l'ha dato */
+    const old = (c: Character, featId = CRAFTING, extra: CharacterFeat[] = []): Character => ({
+        ...c, feats: [...c.feats.filter(f => f.grantedBy !== ALCHEMIST), { featId, level: 2, source: 'bonus', slotType: 'archetype' }, ...extra],
+    });
+    const crafting = (c: Character) => c.feats.filter(f => slugOf(f) === CRAFTING).map(f => `${f.source}@${f.level}`).sort();
+    const tinker = () => ensureBackgroundItemFeats({ ...rogue(), backgroundId: getBackgrounds().find(b => b.name === 'Alkenstar Tinker')!.id });
+    const byHand: CharacterFeat = { featId: CRAFTING, level: 4, source: 'skill', slotType: 'skill' };
+
+    it.each([
+        ['R1: scheda riaperta (slug)', () => reopen(old(alchemist())), ['bonus@2'], []],
+        ['R1b: scheda importata e non riaperta (_id)', () => old(alchemist(), def(CRAFTING).rawId!), ['bonus@2'], []],
+        // La concessione salta (non si prende due volte): sulla scheda c'è solo la copia del background
+        ['R2: la copia del background resta', () => alchemist(tinker()), ['bonus@1'], ['bonus@1']],
+        ['R2b: background e copia vecchia insieme sono indistinguibili, restano', () => old(alchemist(tinker()), CRAFTING, []), ['bonus@1', 'bonus@2'], ['bonus@1', 'bonus@2']],
+        ['R3: la copia presa a mano resta', () => old(alchemist(), CRAFTING, [byHand]), ['bonus@2', 'skill@4'], ['skill@4']],
+    ])('%s', (_name, build, before, after) => {
+        const c = build();
+        expect(crafting(c)).toEqual(before);
+        // La funzione da sola (il ricalcolo rimetterebbe la copia del background) e poi il giro della scheda
+        expect(crafting(removeDedicationAndArchetypeFeats(c, ALCHEMIST).character)).toEqual(after);
+        expect(crafting(removeFeat(c, ALCHEMIST))).toEqual(after);
+    });
 });
 
 describe('fixture delle ricette da browser (scripts/qa/fixtures/bb1)', () => {

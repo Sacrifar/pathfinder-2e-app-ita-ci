@@ -11,7 +11,8 @@ import { getDedicationRuleException } from '../data/dedicationRuleExceptions';
 import { getClassArchetypeDedications, isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { isAdditionalFeatOfArchetype, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
 import { getActiveFeats } from './featSlotUsage';
-import { grantsLeavingWith } from './grantOwnership';
+import { featAliases, grantsLeavingWith } from './grantOwnership';
+import { isBackgroundOwnEntry } from './backgroundOwnEntry';
 
 // Cache for the UUID to name-based ID mapping
 let uuidToNameIdMap: Record<string, string> | null = null;
@@ -489,12 +490,19 @@ export function removeDedicationAndArchetypeFeats(
         return isFeatOfArchetype(feat, archName, 0, isArchetypeSlotFeat(character, charFeat, feat))
             || ((isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) && archetypeNameOfEntry(feat) === archName);
     });
+    // Sheets saved before `grantedBy` hold the Dedication's grants untagged: those alone are still found by the GrantItem's
+    // name. An untagged `bonus` entry is never a pick of the player, and the background's own one stays
+    const grantNames = (dedicationFeat.rules ?? []).flatMap(rule => (rule.key === 'GrantItem' && rule.uuid
+        ? [rule.uuid.split('.').pop()!.toLowerCase().replace(/\s+/g, '-')] : []));
+    const untagged = character.feats.filter(f => f.source === 'bonus' && !f.grantedBy && !ofArchetype.includes(f)
+        && featAliases(f.featId).some(id => grantNames.includes(id)) && !isBackgroundOwnEntry(character.backgroundId, f));
+    const roots = [...ofArchetype, ...untagged];
     // And what those very entries granted, transitively (Vigilante: Social Purview grants Acrobat Dedication, which grants
     // more). Same rule as removing a single feat from the sheet; the caller may have taken the Dedication off already
-    const given = grantsLeavingWith(character.feats, ofArchetype, [dedicationFeatId]);
-    const leaving = new Set([...ofArchetype, ...given]);
+    const given = grantsLeavingWith(character.feats, roots, [dedicationFeatId]);
+    const leaving = new Set([...roots, ...given]);
     const remaining = character.feats.filter(f => !leaving.has(f));
-    const removedFeatIds: string[] = [dedicationFeatId, ...[...ofArchetype, ...given].map(f => f.featId)];
+    const removedFeatIds: string[] = [dedicationFeatId, ...[...roots, ...given].map(f => f.featId)];
 
     // Update character
     let updatedCharacter: Character = {

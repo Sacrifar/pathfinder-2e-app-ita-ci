@@ -49,18 +49,19 @@ Regola applicata: togliere un talento porta via solo le voci che quella copia av
 
 Fatto: tre difetti corretti sul ramo `claude/fix-bug-banco-1` (base `lavoro/migliorie-6`).
 
-Casi: 29 righe nella tabella, di cui 20 rosse prima della correzione. Test nuovi: 46 (36 rimozioni, 10 caselle).
+Casi: 29 righe nella tabella, di cui 20 rosse prima della correzione. Test nuovi: 46 (36 rimozioni, 10 caselle). Con il correttivo B1 (in fondo): 35 casi, 24 rossi, 52 test.
 
 **Il difetto 3 non si vede a schermo.** Le «Scelta N» dell'addestramento iniziale esistono nei dati (`getFeaturePlanChoices`, usato dal banco di certificazione) ma `levelSections.ts` le raccoglie in un'unica riga che apre la finestra «Addestramento abilità», su desktop e su mobile. Il fix vale per le caselle; la finestra non è cambiata. Il banco («si sceglie nella prima vuota a schermo») dà per visibili caselle che non lo sono.
 
 ## File e comportamento
 
 - `src/utils/grantOwnership.ts` (nuovo): la regola comune «quali talenti concessi appartengono a QUESTA copia». Il concedente si riconosce da `grantedBy` (slug o `_id`); tra più copie dello stesso talento, nell'ordine: chiave del piano (`choiceParentId`/`planChoiceId`), livello, tipo di slot, talento scelto. Se restano indistinguibili, se ne vanno solo le concessioni in più rispetto alle copie rimaste.
-- `utils/archetypeDedication.ts` (`removeDedicationAndArchetypeFeats`): non toglie più per nome del talento concesso (`GrantItem`); toglie ciò che le voci dell'archetipo hanno concesso davvero.
+- `utils/archetypeDedication.ts` (`removeDedicationAndArchetypeFeats`): toglie ciò che le voci dell'archetipo hanno concesso davvero (`grantedBy`); per nome del `GrantItem` solo le voci di schede vecchie senza proprietario (vedi «Correttivo B1»).
 - `utils/backgroundItemFeats.ts` (`withoutRemovedFeat`) e `utils/customSlotRemoval.ts` (`removeExtraFeatSlot`): usano la stessa regola. `withoutRemovedFeat` ora segue anche la catena (ciò che un concesso aveva concesso); la firma non cambia (la usa il banco di certificazione).
 - `utils/skillTrainingSlots.ts`: `manualSkillTraining` conserva la posizione delle caselle; le vuote sono `''` (mai array bucato), senza vuoti in coda. `getSkillTrainingPicks` resta compatto per tutti gli altri lettori.
 - `utils/featurePlanChoices.ts` (caselle del piano): legge e scrive per posizione. La finestra «Addestramento abilità» continua a salvare l'elenco compatto.
 - `utils/featSelection.ts`: solo lo spostamento di `featAliases` nel modulo nuovo.
+- `utils/backgroundOwnEntry.ts` (nuovo, correttivo B1): «è la copia del background?», spostata da `backgroundItemFeats` per evitare un ciclo di import.
 - `docs/MAPPA-APP.md`: due voci in 2.9 (regola di rimozione; `manualSkillTraining` può contenere `''`).
 
 Schede salvate prima: l'elenco compatto si legge come prima, nessuna migrazione.
@@ -111,7 +112,8 @@ Altri lettori controllati: `manualSkillTraining` (`recalcAbilitiesSkills.ts`, `S
 ## Test visti rossi prima del fix
 
 - `rimozioneConcessi.test.ts`: D1, D2, D3, D4, D5 (dopo riapertura), D6, D7, D8 (dopo riapertura), E1-E6, E7 (4), E7b, E8 (2).
-- `caselleAddestramento.test.ts`: S1, S2, S4, S5, S7.
+- `caselleAddestramento.test.ts`: S1, S2, S4, S5 (lo S7 di oggi, Doppia Classe, è nato dopo).
+- `rimozioneConcessi.test.ts` › correttivo B1: R1, R1b, R3 (sulla punta `8e90c8ed4`); R4 spegnendo il ripiego.
 - Verdi anche prima (controllo che non si rompe ciò che andava): premesse, D5 e D8 a scheda appena aperta, S3, S6, S6b.
 
 ## Da ricontrollare nel browser
@@ -137,13 +139,53 @@ Fixture in `scripts/qa/fixtures/bb1/` (ricette `recipes/bb1-*.json`). A 1440 e 3
 ## Decisioni
 
 - Copie davvero indistinguibili (stesso livello e slot, stesso talento, scheda senza chiavi del piano): si toglie una sola concessione, la prima in ordine di salvataggio per la prima copia. Meglio tenere un talento in più, che si toglie a mano, che perdere una scelta.
-- Voci concesse senza `grantedBy` (schede di inizio 2026): non si tolgono più per nome insieme alla Dedizione; restano rimovibili a mano.
+- Voci concesse senza `grantedBy` (schede di inizio 2026): decisione del coordinatore, ripiego stretto nella sola rimozione della Dedizione (vedi «Correttivo B1»).
 - Una scelta di addestramento diventata gratuita (l'abilità arriva da altro) lascia la casella vuota; alla modifica successiva il valore ridondante viene scartato, come prima.
 - Un valore salvato oltre l'ultima casella (meno caselle di prima) si mostra nella prima libera, così resta visibile e modificabile.
 
 ## Advisor
 
-Due consultazioni.
+Tre consultazioni.
 
 1. Prima del codice: modulo a sé per evitare il ciclo di import; regola a più criteri; lettore per posizione, perché `getSkillTrainingPicks` compatta; guardie `importCycles` e `rawFeatsReads`.
 2. Prima di consegnare: le «Scelta N» non sono a schermo (ricette rifatte, tolto il collegamento per posizione dalla finestra, che nessuna vista leggeva); audit degli archetipi letti e aggiunto D11; `MAPPA-APP.md`; aggiunti E10, E11, D10, S7 e il controllo sul conteggio delle Dedizioni in D1.
+3. Correttivo B1, prima del push: lanciato `rawFeatsReads.audit`; verificata la premessa del ripiego (sotto); aggiunto R4 su ogni Dedizione; corrette le righe stantie di questo report.
+
+## Correttivo B1
+
+Revisione della #794, rilievo B1: nelle schede di inizio 2026 il concesso di una Dedizione può non avere `grantedBy`, e dopo la PR restava orfano togliendo la Dedizione (sul merge-base se ne andava).
+
+**Correzione** (solo `removeDedicationAndArchetypeFeats`): oltre a ciò che è firmato con `grantedBy`, se ne va per nome del `GrantItem` della Dedizione (slug o `_id`) una voce che ha insieme `source: 'bonus'`, nessun `grantedBy` e non è la copia del background. Ciò che quella voce aveva concesso la segue.
+
+Il criterio richiesto era `!isGrantedFeatEntry`: per una voce senza `grantedBy` si riduce alla domanda «è la copia del background?». `backgroundItemFeats` non si può importare da `archetypeDedication` (nuovo ciclo, visto rosso in `importCycles`), quindi quella domanda sta ora nel modulo foglia `utils/backgroundOwnEntry.ts`; `backgroundItemFeats` la riesporta.
+
+| # | Caso (Alchemist Dedication, Alchemical Crafting) | Atteso | Prima del correttivo |
+|---|---|---|---|
+| R1 | Scheda vecchia riaperta (slug) | la voce senza proprietario se ne va | rosso |
+| R1b | La stessa importata e non riaperta (`_id`) | se ne va | rosso |
+| R2 | Copia del background (Alkenstar Tinker), la concessione salta | resta | verde |
+| R2b | Copia del background e voce vecchia insieme | restano entrambe | verde |
+| R3 | Copia presa a mano accanto alla voce vecchia | resta solo quella presa a mano | rosso |
+| R4 | Ogni Dedizione con concessioni fisse, concessi senza `grantedBy` | non resta nulla | rosso (ripiego spento) |
+
+R2 e R2b sono guardie: viste rosse togliendo l'esclusione del background. Con il correttivo la tabella ha **35 casi, 24 rossi prima della correzione**; test nuovi 52 (42 rimozioni, 10 caselle). D5 e D8 restano verdi.
+
+**Premessa del ripiego** («una voce `bonus` senza `grantedBy` non è una scelta del giocatore»), verificata:
+- Il selettore parte da `source: 'bonus'` per le categorie `archetype`, `mythic` e `bonus`, quindi la premessa non vale per ogni talento. Vale per quelli che le Dedizioni concedono: sono tutti `skill`, `class` o `general`, e il selettore salva la categoria.
+- `migrateCharacter` non trasforma in `bonus` una `source` mancante; una sconosciuta diventa il tipo di slot (`bonus` solo con uno slot `bonus`, scheda modificata a mano).
+- Nelle fixture QA le voci `bonus` senza `grantedBy` non del background sono scritte a mano (`automa-L10`, `shadow-L18`: talenti che nessuna Dedizione concede; `stampa-molte-righe-L5`: Conoscenze sintetiche). Nessun codice dell'app le produce.
+- Il ripiego toglie un sottoinsieme di ciò che toglieva il merge-base (per nome, senza condizioni), con un'aggiunta: riconosce anche il `_id` nelle schede non riaperte.
+
+**Residuo (R2b):** background e voce vecchia sono identici per la scheda (`bonus`, senza `grantedBy`, stesso talento). Sul merge-base se ne andavano tutte e due e il ricalcolo rimetteva quella del background; ora restano due voci, e quella in più si toglie a mano.
+
+| Comando | Risultato |
+|---|---|
+| file che citano le strade di rimozione, `caselleAddestramento`, `planChoices`, `importCycles` (16 file) | 278 verdi |
+| `src/startupClosure.test.ts` | 11 verdi |
+| file che citano Alchemist Dedication o Alchemical Crafting (12 file) | 361 verdi |
+| `npm run check:delegato -- --base lavoro/migliorie-6` | verde (tsc 0 errori, eslint 0, 14 file di test, fixture QA) |
+| `src/utils/rawFeatsReads.audit.test.ts` | 11 verdi |
+| stato finale: `rimozioneConcessi`, `importCycles`, `rawFeatsReads.audit`, `tsc -b`, eslint sui file toccati | verdi |
+| `test:guardie` | **non eseguito** (regola del lotto) |
+
+B2 e B3 restano per il lotto bug-banco-2.
