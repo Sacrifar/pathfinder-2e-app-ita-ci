@@ -23,7 +23,7 @@ import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection }
 import { commitCharacterUpdate, prepareCharacterUpdate } from '../../utils/characterUpdate';
 import { CHARACTERS_STORAGE_KEY, flushCharacterStorage, loadCharacters, sameCharacterContent, saveCharacters } from '../../utils/characterStorage';
 import { isBlankCharacter } from '../../utils/blankCharacter';
-import { getDedicationBloodlineKey, getDedicationExemplar } from '../../utils/bloodlineSkills';
+import { getClassExemplar, getDedicationBloodlineKey, getDedicationExemplar } from '../../utils/bloodlineSkills';
 import { applyCharacterChoice, getChoiceSlots, narrowChoiceOptions } from '../../utils/choiceActions';
 import { pickFeat, pickHeritageFeat, selectHeritage } from '../../utils/featActions';
 import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from '../../utils/featChoiceParsing';
@@ -32,6 +32,27 @@ import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { findOpenSlotFeatIndex, grantedChoiceFlag } from '../../utils/featSelection';
 import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
+import { getSpecializationById } from '../../data/classSpecializations';
+import { FATAL_METHODS, GRIM_FASCINATIONS } from '../../data/necromancerData';
+import { ANIMISTIC_PRACTICES } from '../../utils/animistApparitions';
+import { normalizeLoreName } from '../../utils/ancestryBackgroundEffects';
+import { getBackgroundLorePick, getBackgroundWeaponChoice, getHeritageSkillPick, PERSONA_FLAG } from '../../utils/backgroundPickedSkills';
+import { getAnimalChoice } from '../../utils/barbarianAnimalInstinct';
+import { getUnitedCompanion } from '../../utils/beastLord';
+import { getPsychicSubconsciousMind } from '../../utils/characterChoices';
+import { COMPANION_FIELDS, COMPANION_SOURCES } from '../../utils/companionIds';
+import { getDragonDiscipleType } from '../../utils/dragonDisciple';
+import { getFighterFlexibilityState } from '../../utils/fighterCombatFlexibility';
+import { getGhostSummary } from '../../utils/ghostArchetype';
+import { backgroundLoreIsTerrain, getTerrainLoreOptions } from '../../utils/loreSuggestions';
+import { getWidespreadFeatSlots } from '../../utils/necromancerThralls';
+import { getSacredBenefitChoice, SACRED_PICK_KEYS } from '../../utils/sacredSpells';
+import { getSkillTrainingSlotPicks } from '../../utils/skillTrainingSlots';
+import { getSecondaryExemplar } from '../../utils/sorcererCrossblood';
+import { getEvolutionPick } from '../../utils/sorcererEvolutions';
+import { getCharacterArcaneSchool } from '../../utils/wizardArcaneSchool';
+import { getAllArcaneTheses } from '../../utils/wizardArcaneThesis';
+import { getUmtFeatEntry } from '../../utils/wizardUnifiedTheory';
 import { foundrySlug } from '../../utils/foundrySlug';
 import { getHeritageFeatChoices, getHeritageFeatOptions, getOwnedFeatIds, isHeritagePickFeat } from '../../utils/heritageFeatChoices';
 import { applyIntBonusSkills, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
@@ -61,7 +82,7 @@ import { backgroundItemFeatIds, isBackgroundOwnEntry } from '../../utils/backgro
 import { getClassTrainedSkills, findBackgroundClassSkillOverlap } from '../../utils/classTrainedSkills';
 import { CLASS_FEATURE_FEAT_GRANT_PREFIX, getClassFeatureFeatGrants } from '../../utils/classFeatureGrantedFeats';
 import { fixedGrantedLore } from '../../utils/grantedLore';
-import { BACKGROUND_GRANT_PREFIX, HERITAGE_GRANT_PREFIX, getBackgroundGrantedFeatIds, getHeritageGrantedFeatIds, resolveGrantedFeat } from '../../utils/originGrants';
+import { BACKGROUND_GRANT_PREFIX, HERITAGE_GRANT_PREFIX, getBackgroundGrantedFeatIds, getHeritageGrantedFeatIds, getOriginChoices, resolveGrantedFeat } from '../../utils/originGrants';
 import type { Azione, Copione } from './azioni';
 import type { SceltaPiano, TipoPosto } from './piano';
 
@@ -297,10 +318,18 @@ function risposta(c: Character, i: number, box: PlanChoice, valore: string): Pas
     const pos = box.choiceIndex;
     const choices = [...voce.choices ?? []];
     const choiceMap = { ...voce.choiceMap };
+    const domande = parseFeatChoices(feat);
+    // Come setFeatPlanChoice, sostituisci anche gli alias storici (flag nudo o prefisso
+    // con ID Foundry). Per un flag ripetuto le altre posizioni sono risposte distinte.
+    const ripetuto = domande.filter(d => d.flag === flag).length > 1;
+    for (const key of Object.keys(choiceMap)) {
+        if (ripetuto && key !== flag && !key.endsWith(`_${flag}_${pos}`)) continue;
+        if (key === flag || key.endsWith('_' + flag) || key.replace(/_\d+$/, '').endsWith('_' + flag)) delete choiceMap[key];
+    }
     if (pos !== undefined) choices[pos] = valore;
     // Una domanda subordinata mai riempita ha un segnaposto esplicito (eidolonTradition).
     // Una risposta già salvata resta invece vincolante anche quando il piano la nasconde.
-    for (const [j, domanda] of parseFeatChoices(feat).entries()) {
+    for (const [j, domanda] of domande.entries()) {
         if (domanda.showWhen?.flag === flag && domanda.showWhen.value !== valore && choices[j] == null) choices[j] = '';
     }
     choiceMap[pos === undefined ? flag : feat.id + '_' + flag + '_' + pos] = valore;
@@ -458,22 +487,27 @@ function indiceTalento(c: Character, nome: string, copia: number) {
 
 function sostituzioni(c: Character, a: Extract<Azione, { a: 'sostituzioni' }>) {
     const i = indiceTalento(c, a.nome, a.copia);
+    const voce = c.feats[i];
+    const feat = getFeatById(voce.featId)!;
     const iniziali = getFeatPlanChoices(c, etichette, i).filter(b => b.level <= c.level && /-(conditionalSkill_|grantPick_)/.test(b.id));
     const posto = a.nome + '/addestramenti sostitutivi';
     richiedi(c, posto, String(a.minime), iniziali.length >= a.minime);
     const occupate = new Set(a.riservate);
     const passi: Passo[] = [];
     for (const box of iniziali) {
-        if (box.value) continue;
+        // Il piano guida il gesto, solo la risposta precedente decide l'impronta.
+        // Se il piano nasconde una risposta, il confronto deve vedere la sovrascrittura.
+        const salvata = getFeatChoiceValue(voce, feat, flagDi(voce, box), box.choiceIndex);
+        if (salvata && box.value) continue;
         const nuova = richiedi(c, posto, box.id, box.options.find(o => !occupate.has(o.label.toLowerCase())
             && c.skills.some(s => s.name.toLowerCase() === o.label.toLowerCase() && s.proficiency === 'untrained')));
         occupate.add(nuova.label.toLowerCase());
-        const passo = risposta(c, i, box, nuova.value);
-        c = passo.atteso;
+        if (!salvata) c = risposta(c, i, box, nuova.value).atteso;
         passi.push({ atteso: c, applica: pg => {
+            if (box.value) return pg;
             const attuale = richiedi(pg, posto, box.id, getFeatPlanChoices(pg, etichette, i).find(b => b.id === box.id));
             richiedi(pg, posto, nuova.label, attuale.options.some(o => o.value === nuova.value));
-            const dopo = passo.applica(pg);
+            const dopo = box.select(pg, nuova.value);
             richiedi(dopo, posto, nuova.label, dopo.skills.some(s => s.name.toLowerCase() === nuova.label.toLowerCase() && s.proficiency === 'trained'));
             return dopo;
         } });
@@ -717,11 +751,131 @@ export function campiSalvati(pg: Character): Campi {
     return dati;
 }
 
+// Elenco chiuso dei lettori di getFeaturePlanChoices. Nessuna casella esclusa:
+// un nuovo id senza lettore deve rendere visibile il buco nel banco.
+function leggiPrivilegio(c: Character, box: PlanChoice, addestramenti: string[]): string | undefined {
+    const { id } = box;
+    const specializzazione = () => typeof c.classSpecializationId === 'string'
+        ? getSpecializationById(c.classSpecializationId)?.name : undefined;
+    switch (id) {
+        case 'classSpecialization':
+        case 'secondaryClassSpecialization': {
+            const scelta = id === 'classSpecialization' ? c.classSpecializationId : c.secondaryClassSpecializationId;
+            return Array.isArray(scelta) ? scelta.find(v => box.options.some(o => o.value === v)) : scelta;
+        }
+        case 'oracle-mystery-lore':
+        case 'second-oracle-mystery-lore': return c.oracleMysteryLore;
+        case 'sorcerer-exemplar':
+        case 'second-sorcerer-exemplar': return getClassExemplar(c);
+        case 'wizard-element':
+        case 'second-wizard-element': return c.wizardElement;
+        case 'second-psychic-subconscious': return getPsychicSubconsciousMind(c)?.id;
+        case 'second-class-skill': return c.secondaryClassSkillChoice;
+        case 'class-skill': return c.classSkillChoice;
+        case 'deity-skill': return c.deitySkillChoice;
+        case 'witch-hex': return c.witchHexSpell || 'patrons-puppet';
+        case 'barbarian-animal': return getAnimalChoice(c);
+        case 'druid-voice-of-nature': return c.druidVoiceOfNature;
+        case 'champion-devotion': return c.championDevotionChoice;
+        case 'monk-qi-tradition': return c.monkQiTradition;
+        case 'cleric-font': return c.divineFontChoice;
+        case 'empiricism-skill': return c.empiricismSkill;
+        case 'esoterica-skill': return c.esoterica?.skill;
+        case 'esoterica-divine': return c.esoterica?.divineCantrip;
+        case 'esoterica-occult': return c.esoterica?.occultCantrip;
+        case 'wizard-school': return getCharacterArcaneSchool(c)?.id;
+        case 'wizard-thesis': return c.wizardArcaneThesis || getAllArcaneTheses().find(t => t.name === specializzazione())?.id;
+        case 'wizard-exp-feat': return c.feats.find(f => f.grantedBy === 'experimental-spellshaping')?.featId;
+        case 'wizard-exp-daily': return c.wizardDailySpellshape?.selectedFeatId;
+        case 'wizard-umt-feat': return getUmtFeatEntry(c)?.featId;
+        case 'wizard-umt-spell': return c.wizardUmtSpell;
+        case 'animist-practice': return c.animistApparitions?.animisticPractice
+            || Object.values(ANIMISTIC_PRACTICES).find(p => p.name === specializzazione())?.id;
+        case 'necromancer-fatalMethod':
+        case 'necromancer-grimFascination': {
+            const scelte = [c.classSpecializationId].flat();
+            const opzioni = id === 'necromancer-fatalMethod' ? FATAL_METHODS : GRIM_FASCINATIONS;
+            return opzioni.find(o => scelte.includes(o.id))?.id;
+        }
+        case 'exemplar-epithet-root': return c.exemplarEpithets?.root;
+        case 'exemplar-epithet-dominion': return c.exemplarEpithets?.dominion;
+        case 'exemplar-epithet-sovereignty': return c.exemplarEpithets?.sovereignty;
+        case 'background-zodiac': return c.backgroundChoice;
+        case 'background-overlap': return c.skillIncreases?.[0];
+        case 'background-lore': {
+            const lore = getBackgroundLorePick(c, 0);
+            const background = backgrounds.find(b => b.id === c.backgroundId);
+            if (!lore || !backgroundLoreIsTerrain(background?.description)) return lore;
+            const terreno = normalizeLoreName(lore);
+            return getTerrainLoreOptions(c, 'en', background?.description, lore).some(o => o.value === terreno) ? terreno : lore;
+        }
+        case 'heritage-skill': return getHeritageSkillPick(c);
+        case 'heritage-spell':
+        case 'heritage-tradition': return c.heritageChoice;
+    }
+
+    const indicizzata = /^(.+)-(\d+)$/.exec(id);
+    if (indicizzata) {
+        const i = Number(indicizzata[2]);
+        switch (indicizzata[1]) {
+            case 'class-training': return addestramenti[i];
+            case 'fighter-flexibility': return getFighterFlexibilityState(c).temporaryFeats[i]?.featId;
+            case 'widespread': return getWidespreadFeatSlots(c).find(s => s.index === i)?.fascination;
+            case 'exemplar-ikon': return c.exemplarIkons?.selectedIkons?.[i];
+            case 'background-lore': return getBackgroundLorePick(c, i - 1);
+            case 'heritage-grant': return c.heritageGrantPicks?.[i];
+            case 'eternal-guide': return c.animistApparitions?.eternalGuideSettlement;
+            case 'runic-tattoo': return c.runesmithData?.tattoo || '__none';
+            case 'deep-lore': return c.spellbook?.deepLore?.extraSpells?.[i];
+            case 'arcane-evolution-spell': return getEvolutionPick(c, 'arcane');
+            case 'occult-evolution-spell': return getEvolutionPick(c, 'occult');
+            case 'crossblooded-exemplar': return getSecondaryExemplar(c);
+            case 'sacred-spells-benefit': return getSacredBenefitChoice(c);
+        }
+    }
+    // Le altre domande dell'origine hanno il flag del dato dopo il prefisso.
+    if (box.parentId === 'background' || box.parentId === 'heritage') {
+        const origine = box.parentId;
+        const flag = nomeCasella(box);
+        const background = origine === 'background';
+        const speciale = background && (flag === PERSONA_FLAG || flag === getBackgroundWeaponChoice(c.backgroundId)?.flag);
+        if (speciale || getOriginChoices(origine, background ? c.backgroundId : c.heritageId).some(o => o.flag === flag)) {
+            return (background ? c.backgroundChoices : c.heritageChoices)?.[flag];
+        }
+    }
+    const doppia = /^(blessed-blood|sacred-spells|greater-crossblooded-gift)-(\d+)-(\d+)$/.exec(id);
+    if (doppia) {
+        const mappa = c.feats[Number(doppia[2])]?.choiceMap;
+        const posto = Number(doppia[3]);
+        const flag = doppia[1] === 'sacred-spells' ? SACRED_PICK_KEYS[posto]
+            : (doppia[1] === 'blessed-blood' ? 'blessed' : 'crossGift') + posto;
+        return mappa?.[flag];
+    }
+    switch (/^legacy-\d+-(.+)$/.exec(id)?.[1]) {
+        case 'boundSite': return getGhostSummary(c).boundSite;
+        case 'unfinishedBusiness': return getGhostSummary(c).unfinishedBusiness;
+        case 'unitedCompanion': return getUnitedCompanion(c)?.name;
+        case 'dragonType': return getDragonDiscipleType(c);
+    }
+    for (const fonte of COMPANION_SOURCES) {
+        const stato = c[COMPANION_FIELDS[fonte]];
+        if (id === `companion-${fonte}-type`) return stato?.companionTypeId;
+        if (id === `companion-${fonte}-advancement`) return stato?.incredibleChoice;
+    }
+    throw new Error('Casella del piano senza lettore R6: ' + id);
+}
+
 // R6 è indipendente dalla conservazione. Il piano non decide mai quali chiavi confrontare.
 function verificaPiano(c: Character) {
-    if (typeof c.classSpecializationId === 'string' && c.classSpecializationId) {
-        const box = getFeaturePlanChoices(c, etichette).find(b => b.id === 'classSpecialization' && b.level <= c.level);
-        if (box && box.value !== c.classSpecializationId) throw new NonOfferta(c, 'risposta incoerente', box.id);
+    const addestramenti = getSkillTrainingSlotPicks(c);
+    for (const box of getFeaturePlanChoices(c, etichette)) {
+        if (box.level > c.level) continue;
+        const letto = leggiPrivilegio(c, box, addestramenti) ?? '';
+        if (box.value === letto) continue;
+        // Il piano può esporre l'ID Foundry di un talento salvato con lo slug.
+        const talento = /^fighter-flexibility-|^wizard-(exp-feat|exp-daily|umt-feat)$/.test(box.id);
+        if (talento && letto && box.value && slug(box.value) === slug(letto)) continue;
+        throw new NonOfferta(c, 'risposta incoerente', box.id, 'piano: ' + box.value + ', lettore: ' + letto);
     }
     for (const [i, f] of c.feats.entries()) {
         if (f.level > c.level || (!f.choices?.length && !f.choiceMap)) continue;

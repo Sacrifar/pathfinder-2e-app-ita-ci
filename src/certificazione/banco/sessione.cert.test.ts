@@ -25,6 +25,7 @@ import { ANIMIST_APPARITIONS, isAnimist } from '../../utils/animistApparitions';
 import { getBoostSources } from '../../utils/boostActions';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import * as pianoTalenti from '../../utils/featPlanChoices';
+import * as pianoPrivilegi from '../../utils/featurePlanChoices';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY, flushCharacterStorage } from '../../utils/characterStorage';
 import { commitCharacterUpdate } from '../../utils/characterUpdate';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
@@ -349,6 +350,17 @@ it('R3 rifiuta una prima lingua diversa da quella dichiarata anche se attiva', (
     expect(() => s.esegui({ a: 'lingue', livello: 1 })).toThrow(/chosenLanguages/);
 });
 
+it('R6 rifiuta Nature nel piano se il primo addestramento del Ladro è Arcana', () => {
+    const s = ladro();
+    const prima = s.esegui({ a: 'addestramento', livello: 1, nomi: ['arcana'], completa: false, riservate: [] });
+    expect(prima.manualSkillTraining?.[0]).toBe('Arcana');
+    const leggi = pianoPrivilegi.getFeaturePlanChoices;
+    vi.spyOn(pianoPrivilegi, 'getFeaturePlanChoices').mockImplementation((...args) =>
+        leggi(...args).map(b => b.id === 'class-training-0' ? { ...b, value: 'Nature' } : b));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/incoerente.*class-training-0/);
+    expect(s.personaggio.manualSkillTraining?.[0]).toBe('Arcana');
+});
+
 it('R6 rifiuta il solo valore errato del piano con entrambe le risposte salvate intatte', () => {
     const s = truffatoreConStirpe('imperial');
     const leggi = pianoTalenti.getFeatPlanChoices;
@@ -412,6 +424,21 @@ it('sostituisce solo la risposta richiesta e rifiuta la perdita di una lingua sa
     expect(() => s.esegui(scelta('Mastermind', 'mastermind', 'nature'))).toThrow(/chosenLanguages/);
     vi.restoreAllMocks();
     verificaRiapertura(prima);
+});
+
+it('A2 sostituisce Dogslicer salvato con il flag storico weapon', () => {
+    const s = umano();
+    const nome = 'Unconventional Weaponry';
+    s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome });
+    const prima = s.esegui(scelta(nome, 'arma', 'Dogslicer'));
+    const indice = prima.feats.findIndex(f => getFeatById(f.featId)?.name === nome);
+    const storico = { ...prima, feats: prima.feats.map((f, i) => i === indice
+        ? { ...f, choices: ['Dogslicer'], choiceMap: { weapon: 'Dogslicer' } } : f) };
+    vi.spyOn(s, 'personaggio', 'get').mockReturnValueOnce(storico);
+    const dopo = s.esegui(scelta(nome, 'arma', 'Horsechopper'));
+    expect(dopo.feats[indice].choices).toEqual(['Horsechopper']);
+    expect(dopo.feats[indice].choiceMap).toEqual({ 'unconventional-weaponry_weapon_0': 'Horsechopper' });
+    verificaRiapertura(dopo);
 });
 
 it('sostituisce la risposta nella casella del talento e nella mappa della stessa copia', () => {
@@ -615,6 +642,24 @@ it('R3 rifiuta il concedente sbagliato alla prima selezione della musa', () => {
     guasto(c => ({ ...c, feats: c.feats.map(f => ({ ...f, grantedBy: 'altra-fonte' })) }));
     expect(() => s.esegui({ a: 'specializzazione', livello: 1, nome: 'Maestro' })).toThrow(/Lingering Composition/);
     vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('R1 rifiuta la sovrascrittura se il piano mostra vuoto un addestramento già salvato', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.giaAddestrato?.fonte === 'Bard Dedication')!;
+    const azioni = copione('Rogue', { ...p, chiave: 'dex' });
+    const s = new Sessione();
+    const i = azioni.findIndex(a => a.a === 'sostituzioni');
+    expect(i).toBeGreaterThan(0);
+    for (const a of azioni.slice(0, i + 1)) s.esegui(a);
+    const prima = s.personaggio;
+    const leggi = pianoTalenti.getFeatPlanChoices;
+    const risposte = leggi(prima, { language: 'en', t: k => en[k] || k, getName: e => e.name })
+        .filter(b => b.id.includes('conditionalSkill_') && b.value);
+    expect(risposte).toHaveLength(2);
+    vi.spyOn(pianoTalenti, 'getFeatPlanChoices').mockImplementationOnce((...args) =>
+        leggi(...args).map(b => b.id === risposte[0].id ? { ...b, value: '' } : b));
+    expect(() => s.esegui(azioni[i])).toThrow(/Bard Dedication.*(choices|choiceMap)/);
     verificaRiapertura(prima);
 });
 

@@ -565,3 +565,58 @@ Dopo questi riscontri sono state aggiunte le prove sul concedente, sulla sostitu
 ### Non verificato
 
 La verifica riguarda i comandi e i campi del pilota L6. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. Rimane il rinvio del selettore delle formule alla #804. Nessun altro seme, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.
+
+## PR #802 — Correttivo della conservazione per dichiarazione
+
+Base `346898e5b` sul branch `claude/cert-l6`. Le modifiche riguardano il banco e le sue prove. La specifica R/A resta invariata.
+
+### Test visti rossi prima del fix
+
+In `sessione.cert.test.ts` le tre prove nuove sono fallite sulla base nello stesso giro con `vitest.cert.config.ts`.
+
+- **R1** — Il Ladro aveva già entrambe le risposte di Bard Dedication. Il piano mostrava vuota la prima solo alla lettura iniziale. Il banco ha accettato la sovrascrittura.
+- **R6** — Al salvataggio del Ladro il piano mostrava Nature in `class-training-0`, mentre in `manualSkillTraining[0]` era rimasta Arcana. Il banco ha accettato la scheda.
+- **A2** — Unconventional Weaponry aveva Dogslicer sia nell'array sia in `choiceMap.weapon`. Il banco ha rifiutato Horsechopper durante la proiezione dell'attesa per la discordanza con il vecchio flag.
+
+### File e comportamento
+
+In `sessione.ts`, `sostituzioni` legge il dato sulla copia iniziale con `getFeatChoiceValue`. La risposta già salvata resta vincolante anche se il piano induce a selezionare un'altra opzione. Il confronto rifiuta la sovrascrittura prima della conferma. In `risposta` l'attesa elimina gli alias della casella sostituita e conserva le altre posizioni dei flag ripetuti. Il controllo R4 resta invariato. Verdi le cinque prove mirate su R1, A2, sostituzione errata e compilazione ordinaria.
+
+Per R6 `verificaPiano` visita tutte le caselle di `getFeaturePlanChoices` presenti al livello corrente. `leggiPrivilegio` distingue gli ID fissi, gli indici di posizione e copia, i flag delle origini e le scelte dei compagni. Per `class-training-N` usa `getSkillTrainingSlotPicks`, che legge `manualSkillTraining` tenendo conto di posti liberi, duplicati e risposte oltre il limite. Per i selettori di talenti del Guerriero e del Mago confronta anche le forme equivalenti slug e ID Foundry.
+
+**Elenco chiuso delle caselle senza lettore** — Vuoto. Per tutte le famiglie attuali è identificabile il campo salvato o il lettore dell'app. Un ID sconosciuto al livello corrente interrompe la prova con il nome della casella. Le caselle assenti o sopra il livello restano fuori da R6.
+
+Altri lettori controllati: `getFeatPlanChoices`, `setFeatPlanChoice`, `getFeatChoiceValue`, `verificaMappa`, `mappaSalvata`, `getSkillTrainingSlotPicks`, `getHeritageSkillPick`, `getBackgroundLorePick`, `getOriginChoices`, `getClassExemplar`, `getSecondaryExemplar`, `getDragonDiscipleType`, `getGhostSummary` e `getUnitedCompanion`.
+
+### Esito e verifiche
+
+**R1, R6 e A2 chiusi.** Tutte e tre le regressioni sono verdi dopo la correzione. Restano verdi i nove casi storici. Nel seme 1 raggiungono il 20° e superano la riapertura 9 Ladri su 35 e 6 Bardi su 20. I primi rifiuti coincidono con le 26 voci del Ladro e le 14 del Bardo. Nessuna modifica a `eccezioni.json` o a `NUMERO_VOCI = 40`.
+
+Comandi eseguiti in sequenza sullo stato finale del codice, **226/226 test verdi**.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 61/61 in 186,94 s, inclusi i 55 copioni in 135,53 s.
+- `npx vitest run src/certificazione/eccezioni.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 165/165 in 16,97 s. Configurazione ordinaria come nella specifica originale perché `vitest.cert.config.ts` include solo i file `*.cert.test.ts(x)`.
+- `npx tsc -b --noEmit`, `npx eslint src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
+
+### Checklist del correttivo
+
+1. **Rossi** — Sì, tre prove fallite sulla base per i tre motivi indicati.
+2. **Stringhe bilingui** — N.a. Solo diagnostica interna.
+3. **Interfaccia italiana** — N.a. Nessuna modifica alla UI.
+4. **Identificativi** — Sì, resta verde A4 sulla normalizzazione degli ID.
+5. **Livello** — Sì, discesa, risalita e riapertura nei test della sessione.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Nessuna schermata modificata.
+9. **Doppia applicazione** — N.a. Nessun effetto di gioco aggiunto.
+10. **Report** — Sì, conteggi verificati sul registro e sui due file di test.
+11. **Manuali** — N.a. Nessuna regola di gioco modificata.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Estensioni ad altri oggetti** — N.a.
+14. **Test dell'area** — Sì per i due file del brief. Nessuna apertura di PR, `test:guardie` non eseguito.
+15. **Lettori** — Sì, confronto con i produttori delle caselle fisse e dinamiche.
+16. **Collisioni** — Sì, la prova A2 verifica che resti solo la chiave canonica e R4 continua a rifiutare i valori discordanti.
+
+### Non verificato
+
+Le famiglie di caselle esterne ai copioni sono state controllate sui sorgenti. Il guasto nuovo per R6 riguarda `class-training-0`. Nessun altro seme, browser, suite completa, build, audit o CI. `check:delegato` non eseguito perché il comando interno per i test vicini imposta `maxForks=3` e usa la configurazione che esclude il test di sessione. Nessuna decisione richiesta.

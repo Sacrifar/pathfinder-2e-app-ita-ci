@@ -508,8 +508,9 @@ function findGrantingFunctions(text: string): string[] {
 describe('Copertura dei meccanismi che concedono talenti', () => {
     // Tutto src (non solo src/utils): chi scrive voci concesse da una pagina, un componente o un hook conta come uno di utils.
     // Esclusi i test, i dati Foundry e il codice legacy che tsconfig non compila (CLAUDE.md, Gotchas).
+    // Escluso anche il banco di certificazione, che riproduce le concessioni per confrontarle con quelle dell'app.
     const sources = import.meta.glob(
-        ['../**/*.{ts,tsx}', '!../**/*.test.*', '!../**/__fixtures__/**', '!../data/pf2e/**', '!../data/module/**', '!../data/scripts/**', '!../data/util/**'],
+        ['../**/*.{ts,tsx}', '!../**/*.test.*', '!../**/__fixtures__/**', '!../certificazione/**', '!../data/pf2e/**', '!../data/module/**', '!../data/scripts/**', '!../data/util/**'],
         { query: '?raw', import: 'default', eager: true },
     ) as Record<string, string>;
     /** Chiave di WRITER_FILES: nome base per i file di src/utils (come prima), percorso relativo a src per gli altri. */
