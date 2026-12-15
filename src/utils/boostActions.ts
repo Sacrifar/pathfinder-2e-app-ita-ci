@@ -38,12 +38,12 @@ export function buildAncestryBoostSource(
     savedPicks: AbilityName[],
 ): BoostSource {
     const effective = getEffectiveAncestryBoosts(ancestry, alternate);
-    const boosts = effective.boosts as (AbilityName | 'free')[];
+    const boosts = [...effective.boosts] as (AbilityName | 'free')[];
     const fixed = boosts.filter(b => b !== 'free') as AbilityName[];
     return {
         id: 'ancestry',
         boosts,
-        flaws: effective.flaws,
+        flaws: [...effective.flaws],
         selected: [...fixed, ...savedPicks.filter(b => !!b && !fixed.includes(b))].slice(0, boosts.length),
         required: boosts.length,
         locked: fixed,
@@ -63,17 +63,17 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
     }
 
     // Background boosts - special handling
-    // Background gives: 1 boost from 2 options, 1 free boost (not from those 2)
+    // Background gives: 1 boost from 2 options, 1 free boost (it can be any attribute but the one picked from the options)
     if (background) {
         const backgroundBoosts = background.abilityBoosts as (AbilityName | 'free')[];
         const backgroundOptions = backgroundBoosts.filter(b => b !== 'free') as AbilityName[];
         const hasFree = backgroundBoosts.includes('free');
-        let bgBoosts = character.abilityBoosts.background;
+        let bgBoosts = [...character.abilityBoosts.background];
         // A single fixed option (e.g. Con only) is not a choice: propose it
         if (backgroundOptions.length === 1 && !bgBoosts[0]) bgBoosts = [backgroundOptions[0], bgBoosts[1] ?? ('' as AbilityName)];
 
         // bgBoosts[0] is chosen from the 2 options
-        // bgBoosts[1] is free (but can't be one of the 2 options)
+        // bgBoosts[1] is free (any attribute except the one picked in bgBoosts[0], which may or may not be one of the options)
 
         // Rare backgrounds (Amnesiac, Discarded Duplicate) give three completely free boosts
         const freeCount = backgroundBoosts.filter(b => b === 'free').length;
@@ -94,7 +94,7 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
     // Class boost
     if (classData) {
         // Psychic has no key attribute in the data: Intelligence or Charisma
-        const keyAbility = getClassKeyAbilityOptions(classData.id, classData.keyAbility) as (AbilityName | 'free')[];
+        const keyAbility = [...getClassKeyAbilityOptions(classData.id, classData.keyAbility)] as (AbilityName | 'free')[];
 
         // Validate saved class boost against current class options
         const savedClassBoost = character.abilityBoosts.class;
@@ -118,9 +118,9 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
 
         sources.push({
             id: 'class',
-            boosts: keyAbility.length > 1 ? ['free' as const] : keyAbility,
+            boosts: keyAbility.length > 1 ? ['free' as const] : [...keyAbility],
             // Several options (Fighter, Psychic): only those can be picked, not any attribute
-            choices: keyAbility.length > 1 ? (keyAbility as AbilityName[]) : undefined,
+            choices: keyAbility.length > 1 ? ([...keyAbility] as AbilityName[]) : undefined,
             selected: validSelected,
             required: 1,
         });
@@ -130,14 +130,17 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
     sources.push({
         id: 'free',
         boosts: ['free', 'free', 'free', 'free'],
-        selected: character.abilityBoosts.free,
+        selected: [...character.abilityBoosts.free],
         required: 4,
     });
 
     return sources;
 }
 
-/** The source after clicking `ability`. `slotIndex` is used by a background with options (0: the option, 1: the free boost) */
+/**
+ * The source after clicking `ability`. `slotIndex` is used by a background with options (0: the option, 1: the free boost).
+ * A click the window disables (an ability the source does not offer, or one it always gives) changes nothing.
+ */
 export function toggleBoostSource<T extends BoostSource>(source: T, ability: AbilityName, slotIndex?: number): T {
     // Special handling for background
     if (source.id === 'background' && source.backgroundOptions) {
@@ -156,6 +159,12 @@ export function toggleBoostSource<T extends BoostSource>(source: T, ability: Abi
         }
         return source;
     }
+
+    // Only the abilities the source offers: its key abilities when it lists them (class), any when it has a free boost.
+    // The ones it names itself (class with a single key attribute, fixed ancestry boosts) are always given: not a pick
+    const offered = source.choices ? source.choices.includes(ability) : source.boosts.includes('free') || source.boosts.includes(ability);
+    const given = !source.choices && source.boosts.includes(ability);
+    if (!offered || given) return source;
 
     // Locked boosts (ancestry fixed ones) always stay: only the picks beside them change
     const locked = source.locked ?? [];
@@ -320,8 +329,10 @@ export function getLevelUpBoostRules(
     return { gradual, required: gradual ? 1 : 4, usedInBlock };
 }
 
-export function toggleLevelUpBoost(selected: AbilityName[], ability: AbilityName, required: number): AbilityName[] {
+/** The picks after clicking `ability`: gradual boosts cannot add an ability already boosted in the block (`usedInBlock`) */
+export function toggleLevelUpBoost(selected: AbilityName[], ability: AbilityName, required: number, usedInBlock: AbilityName[] = []): AbilityName[] {
     if (selected.includes(ability)) return selected.filter(a => a !== ability);
+    if (usedInBlock.includes(ability)) return selected;
     return selected.length < required ? [...selected, ability] : selected;
 }
 

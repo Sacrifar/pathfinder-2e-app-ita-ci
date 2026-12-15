@@ -70,7 +70,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
     }, [currentScores, selectedBoosts]);
 
     const toggleBoost = (ability: AbilityName) => {
-        setSelectedBoosts(prev => toggleLevelUpBoost(prev, ability, requiredBoosts));
+        setSelectedBoosts(prev => toggleLevelUpBoost(prev, ability, requiredBoosts, usedAbilitiesInBlock));
     };
 
     const handleApply = () => {

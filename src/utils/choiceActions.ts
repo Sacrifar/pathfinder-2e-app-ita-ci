@@ -44,7 +44,8 @@ const WARRIOR_OF_LEGEND = ['none', 'bludgeoning', 'piercing', 'slashing'];
 
 /** The slots of the window. ABP slots offer nothing here: their values depend on the picks (`narrowChoiceOptions`) */
 export function getChoiceSlots(character: Character, kind: CharacterChoiceKind, level?: number): ChoiceSlot[] {
-    const one = (value: string | undefined, options: string[]): ChoiceSlot[] => [{ key: 's0', value: value || '', options }];
+    // Every list is a copy: whoever changes one does not change the data or the next call
+    const one = (value: string | undefined, options: string[]): ChoiceSlot[] => [{ key: 's0', value: value || '', options: [...options] }];
     const weaponGroups = () => listWeaponGroups(getWeapons());
 
     switch (kind) {
@@ -64,7 +65,7 @@ export function getChoiceSlots(character: Character, kind: CharacterChoiceKind, 
         case 'languages': {
             const { chosenLanguages: chosen, fixedLanguages: fixed, totalSlots } = getLanguageChoices(character);
             return Array.from({ length: totalSlots }, (_, i) => ({
-                key: `lang${i}`, value: chosen[i] || '', options: availableLanguages(fixed, chosen[i]),
+                key: `lang${i}`, value: chosen[i] || '', options: [...availableLanguages(fixed, chosen[i])],
             }));
         }
         case 'backgroundSkill': {
@@ -99,9 +100,9 @@ export function narrowChoiceOptions(
         const lv = level ?? 3;
         const local = { ...(character.abpSkillChoices || {}), [lv]: values };
         const ids = abpSkillSlotOptions(lv, index, local, allSkills.filter(s => s.id !== 'lore').map(s => s.id));
-        return values[index] && !ids.includes(values[index]) ? [...ids, values[index]] : ids;
+        return values[index] && !ids.includes(values[index]) ? [...ids, values[index]] : [...ids];
     }
-    return options;
+    return [...options];
 }
 
 /** Heritage / background ChoiceSets shown with these picks (Magical Experiment); undefined for the other kinds */

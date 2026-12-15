@@ -6,6 +6,7 @@ import {
     applyAbilityBoosts, applyLevelUpBoosts, boostsFromSources, getBoostSources, getLevelUpBoostRules, previewBoostScores,
     toggleBoostSource, toggleLevelUpBoost, toggleVoluntaryFlaw,
 } from './boostActions';
+import { ancestries } from '../data';
 import type { Character } from '../types';
 
 const fixture = (name: string): Character => JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', `${name}.json`), 'utf8'));
@@ -32,8 +33,50 @@ describe('aumenti al 1°', () => {
         expect(sources[3].required).toBe(4);
     });
 
+    it('stirpe con aumenti fissi (Elfo: Destrezza e Intelligenza): bloccati, uno libero, il difetto in vista', () => {
+        const elf = ancestries.find(a => a.name === 'Elf')!;
+        const sheet = { ...fixture('Q19b-investigatore-L9'), ancestryId: elf.id };
+        const ancestry = getBoostSources({ ...sheet, abilityBoosts: { ...sheet.abilityBoosts, ancestry: ['wis'] } })[0];
+        expect(ancestry.locked).toEqual(['dex', 'int']);
+        expect(ancestry.selected).toEqual(['dex', 'int', 'wis']);
+        expect(ancestry.required).toBe(3);
+        expect(ancestry.flaws).toEqual(['con']);
+        // i fissi non si tolgono né si sostituiscono con un clic
+        expect(toggleBoostSource(ancestry, 'dex').selected).toEqual(['dex', 'int', 'wis']);
+        expect(toggleBoostSource(ancestry, 'cha').selected).toEqual(['dex', 'int', 'cha']);
+    });
+
+    it('i clic fuori dalle regole della fonte non cambiano nulla (come i pulsanti spenti della finestra)', () => {
+        const fighter = getBoostSources(fixture('DC2-guerriero-mago-L5')).find(s => s.id === 'class')!;
+        expect(fighter.choices).toBeDefined();
+        expect(toggleBoostSource(fighter, 'int')).toEqual(fighter);
+        const investigator = getBoostSources(fixture('Q19b-investigatore-L9')).find(s => s.id === 'class')!;
+        expect(investigator.selected).toEqual(['int']);
+        expect(toggleBoostSource(investigator, 'int').selected).toEqual(['int']);
+        expect(toggleBoostSource(investigator, 'str').selected).toEqual(['int']);
+        // dentro le regole il clic funziona
+        const dex = fighter.choices!.find(a => !fighter.selected.includes(a))!;
+        expect(toggleBoostSource(fighter, dex).selected).toEqual([dex]);
+    });
+
+    it('le fonti restituite sono copie: modificarle non cambia le chiamate successive né la scheda', () => {
+        const sheet = fixture('DC2-guerriero-mago-L5');
+        const clean = structuredClone(getBoostSources(sheet));
+        const picked = structuredClone(sheet.abilityBoosts);
+        for (const source of getBoostSources(sheet)) {
+            source.selected.push('cha');
+            source.boosts.push('free');
+            source.choices?.pop();
+            source.locked?.push('cha');
+            source.backgroundOptions?.pop();
+            source.flaws?.push('cha');
+        }
+        expect(getBoostSources(sheet)).toEqual(clean);
+        expect(sheet.abilityBoosts).toEqual(picked);
+    });
+
     it('il clic su una fonte piena scarta la scelta più vecchia; ripremuta la toglie', () => {
-        const free = { id: 'free' as const, boosts: [], selected: ['str', 'dex', 'con', 'int'] as const, required: 4 };
+        const free = { id: 'free' as const, boosts: ['free' as const, 'free' as const, 'free' as const, 'free' as const], selected: ['str', 'dex', 'con', 'int'] as const, required: 4 };
         const source = { ...free, selected: [...free.selected] };
         expect(toggleBoostSource(source, 'wis').selected).toEqual(['dex', 'con', 'int', 'wis']);
         expect(toggleBoostSource(source, 'str').selected).toEqual(['dex', 'con', 'int']);
@@ -83,6 +126,12 @@ describe('aumenti ai livelli successivi', () => {
         expect(toggleLevelUpBoost(['str'], 'dex', 1)).toEqual(['str']);
         expect(toggleLevelUpBoost(['str'], 'str', 1)).toEqual([]);
         expect(toggleLevelUpBoost([], 'dex', 1)).toEqual(['dex']);
+    });
+
+    it('una caratteristica già usata nel blocco non si aggiunge, ma si può togliere', () => {
+        expect(toggleLevelUpBoost([], 'str', 1, ['str'])).toEqual([]);
+        expect(toggleLevelUpBoost([], 'dex', 1, ['str'])).toEqual(['dex']);
+        expect(toggleLevelUpBoost(['str'], 'str', 1, ['str'])).toEqual([]);
     });
 
     it('tolta l\'Intelligenza del livello, va via l\'abilità che pagava; la scheda in ingresso resta intera', () => {

@@ -221,7 +221,8 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
                                 onChange={e => setValues(prev => {
                                     const next = [...prev];
                                     next[i] = e.target.value;
-                                    // ABP: later slots of this level may depend on this one; drop picks that became invalid
+                                    // ABP: the options of later slots depend on this one (narrowChoiceOptions); a later pick that
+                                    // became invalid is not removed: it stays listed, selected, until it is changed
                                     return next;
                                 })}
                             >

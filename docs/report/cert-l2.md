@@ -6,6 +6,8 @@ Fatto: le tre voci di L2 sono funzioni; la pagina e le cinque finestre le chiama
 
 Ramo `claude/cert-l2`, da `origin/lavoro/migliorie-6` (`250aed13a`, contiene #794, #795, #796).
 
+Dopo la prima consegna (punta `5f79840e0`) Codex ha dato 48 rilievi: la sezione «Correttivo» sotto dice quali erano già nel codice di prima (non toccati) e quali sono corretti qui. Il correttivo **cambia codice** (non solo test): vedi «Differenze».
+
 ## File cambiati e comportamento
 
 | File | Cosa fa |
@@ -41,7 +43,7 @@ Schede per funzione nel confronto con pagina e finestre:
 | aumenti successivi | investigatore, cineta, guerriero/mago |
 | addestramento | investigatore, guerriero/mago, cavaliere |
 | aumento di abilità e aggiunto a mano | investigatore, guerriero/mago, psichico |
-| finestra delle scelte | ogni tipo su una scheda sola (cinque schede in tutto) |
+| finestra delle scelte | ogni tipo su una scheda sola; dopo il correttivo il monaco gira su una scheda di Monaco al 15° (cavaliere con classe cambiata) e l'ABP su guerriero/mago al 20° con variante accesa |
 
 Schede: `Q19b-investigatore-L9`, `DC2-guerriero-mago-L5`, `Q21d-psichico-L14`, `A-guerriero-unicorn-rider-L2`, `E-cineta-weapon-infusion-L5`, `I4e-sangue-di-drago-forma-L18`, con campi aggiunti nel test dove nessuna fixture li ha (ABP, difetti volontari, stirpe elfo, background di tre aumenti liberi).
 
@@ -49,11 +51,73 @@ Schede: `Q19b-investigatore-L9`, `DC2-guerriero-mago-L5`, `Q21d-psichico-L14`, `
 
 - La pagina **modificava la scheda in ingresso**: scriveva `proficiency = 'untrained'` su un oggetto di `character.skills` (aumenti al 1°) e faceva `delete` su `character.intBonusSkills` (livelli successivi). Le funzioni copiano, come chiede il brief (pure e immutabili). Il risultato salvato è lo stesso.
 - Tolti i quattro `console.log` di `handleApplySkillIncrease` (in produzione erano già rimossi).
+- Correttivo (rilievi 25 e 26): `toggleBoostSource` e `toggleLevelUpBoost` ora **rifiutano** i clic che i pulsanti della finestra già spegnevano (abilità che la fonte non offre, fissi, caratteristica già usata nel blocco graduale); il codice di prima, chiamato direttamente, li accettava. A schermo nulla cambia (i pulsanti erano spenti con le stesse condizioni). Le funzioni di offerta restituiscono copie invece di riferimenti ai dati.
+- I casi di test aggiunti nel correttivo **non sono mai girati sul codice intatto di prima**: provano le funzioni e il collegamento, non l'equivalenza (quella è dei 31 casi originali, che restano verdi).
 
 ## Difetti dell'app trovati (copiati com'erano, non corretti)
 
-1. **Aumenti al 1° e difetto volontario nella stessa conferma** (`src/utils/boostActions.ts:253`, `applyAbilityBoosts`): per decidere se un'abilità di Intelligenza di un livello resta, i posti sono calcolati con gli aumenti nuovi ma con `voluntaryFlaws` e `alternateAncestryBoosts` **vecchi**. Scenario: un difetto su Intelligenza messo insieme agli aumenti può cambiare se un mezzo aumento (18+) dà un posto. Trovato leggendo il codice, non riprodotto.
-2. **Blocco inerte** (`src/utils/skillActions.ts:83`, `toggleSkillPick`): confronta il nome («Society») con le abilità di classe in minuscolo («society»), quindi sulle schede provate non scatta mai. A schermo non si vede: il pulsante è spento da un altro controllo.
+1. **Aumenti al 1° e difetto volontario nella stessa conferma** (`src/utils/boostActions.ts:262`, `applyAbilityBoosts`; prima `CharacterSheetPage.tsx:288`): per decidere se un'abilità di Intelligenza di un livello resta, i posti sono calcolati con gli aumenti nuovi ma con `voluntaryFlaws` e `alternateAncestryBoosts` **vecchi**. Scenario: un difetto su Intelligenza messo insieme agli aumenti può cambiare se un mezzo aumento (18+) dà un posto. Trovato leggendo il codice, non riprodotto.
+2. **Blocco inerte** (`src/utils/skillActions.ts:84`, `toggleSkillPick`; prima `SkillTrainingModal.tsx:78`): confronta il nome («Society») con le abilità di classe in minuscolo («society»), quindi sulle schede provate non scatta mai. A schermo non si vede: il pulsante è spento da un altro controllo.
+
+## Correttivo: i 48 rilievi di Codex sulla punta `5f79840e0`
+
+Divisione chiesta dal coordinatore: i rilievi 1-23 e 27-29 sono difetti dell'app, **non corretti qui**; ho solo controllato se il codice di `250aed13a` (base del ramo) faceva già lo stesso, leggendo i file di allora. L'esistenza del difetto descritto da Codex (la regola di gioco, lo scenario) **non l'ho riprodotta**: ho verificato soltanto che la logica era già lì, riga per riga. Nessuno di questi è stato introdotto dall'estrazione.
+
+### Preesistenti (nel codice di `250aed13a`), per il lotto di bug a parte
+
+| # | Dove stava prima (file:riga a `250aed13a`) | Riga a `5f79840e0`, come la cita Codex (dopo il correttivo le righe di `boostActions.ts` e `skillActions.ts` si sono spostate) | Introdotto dall'estrazione? |
+|---|---|---|---|
+| 1 | `CharacterSheetPage.tsx:288` (`handleApplyBoosts`: posti di Intelligenza con le regole facoltative vecchie) | `boostActions.ts:253` | No, identico |
+| 2 | `AbilityBoostModal.tsx:249-256` (la casella libera controlla solo la prima, non l'ordine inverso) | `boostActions.ts:151-156` | No |
+| 3 | `SkillTrainingModal.tsx:62-66,72-73` e il pulsante spento `:190-205` (le abilità «già addestrate» includono gli aumenti dei livelli dopo) | `skillActions.ts:64-65,79` | No |
+| 4 | `AbilityBoostModal.tsx:152-184` (aumento di classe: solo le caratteristiche chiave dei dati; il Ladro ne ha una) | `boostActions.ts:97-125` | No |
+| 5, 6, 7 | `AbilityBoostModal.tsx:118-148` (background: le due liste dei dati lette come «opzioni + libero») | `boostActions.ts:68-91` | No |
+| 8 | `AbilityBoostModal.tsx:161-169` (mente subconscia proposta ma modificabile; commento «still editable» già lì) | `boostActions.ts:105-123` | No |
+| 9 | `LevelUpBoostModal.tsx:57-74` (`usedAbilitiesInBlock` guarda solo i livelli prima) | `boostActions.ts:314-318` | No |
+| 10 | `CharacterSheetPage.tsx:280-300` (validazione delle abilità di Intelligenza su tutti i livelli, graduali spenti compresi) | `boostActions.ts:245-280` | No |
+| 11 | `AbilityBoostModal.tsx:210-216` (anteprima senza aumenti personalizzati né Custom Pack) | `boostActions.ts:206-212` | No |
+| 12 | `LevelUpBoostModal.tsx:82-94` (calcolo «prima» che sottrae 1 a 18+) | `LevelUpBoostModal.tsx:49-68` | No |
+| 13 | `SkillTrainingModal.tsx:41-43,72-73` e il pulsante spento `:190-205` (`classSkillChoice` salvata vale anche per la classe nuova) | `skillActions.ts:59,75` | No |
+| 14 | `SkillTrainingModal.tsx:62-66,69` (`bonusSkill`) e il pulsante spento `:190-205` | `skillActions.ts:66,77` | No |
+| 15 | `SkillTrainingModal.tsx:35-38,62-66` e il pulsante spento `:190-205` | `skillActions.ts:61-67` | No |
+| 16, 17, 18 | `SkillIncreaseModal.tsx:64-81,95-105` (Conoscenze solo quelle già in `ranksBefore`, gradi dal ricalcolo) | `skillActions.ts:162-176` | No |
+| 19 | `SkillIncreaseModal.tsx:57-61,107-116` (aumento salvato diventato illegale resta confermabile) | `skillActions.ts:148-151`, `SkillIncreaseModal.tsx:48-55,127` | No |
+| 20 | `CharacterChoiceModal.tsx:136-147` (ogni gruppo di armi per il Guerriero della Leggenda) | `choiceActions.ts:51-56` | No |
+| 21 | `CharacterChoiceModal.tsx:232-238` (la scelta ABP non più valida si rimette fra le opzioni) | `choiceActions.ts:98-102,115-117` | No |
+| 22 | `CharacterChoiceModal.tsx:267-273` (si salvano solo i `ChoiceSet` con opzioni statiche) | `choiceActions.ts:144-149` | No |
+| 23 | `CharacterChoiceModal.tsx:260-264` (`filter(Boolean).concat(...)` delle lingue) | `choiceActions.ts:135-138` | No |
+| 24 | già dichiarato sopra (difetto 2) | `skillActions.ts:83` | No (lasciato) |
+| 27 | `SkillIncreaseModal.tsx:57-61,155` (preselezione con uguaglianza esatta) | `skillActions.ts:148-151`, `SkillIncreaseModal.tsx:96` | No |
+| 28 | `LevelUpBoostModal.tsx:191` («Regola Gradual» nel testo italiano) | `LevelUpBoostModal.tsx:148` | No |
+| 29 | `SkillIncreaseModal.tsx:145` («Max livello a N») | `SkillIncreaseModal.tsx:86` | No |
+
+### Corretti qui (25, 26, 30-48), ognuno verificato
+
+| # | Verdetto | Cosa è cambiato | Prova |
+|---|---|---|---|
+| 25 | Vero: i vincoli dei pulsanti stavano nel JSX, non nelle funzioni | `toggleBoostSource` non muove un'abilità che la fonte non offre (classe con scelte, classe con una sola caratteristica, fissi) e `toggleLevelUpBoost` non aggiunge una caratteristica già usata nel blocco (`usedInBlock`, quarto parametro; la finestra lo passa). A schermo nulla cambia: quei pulsanti erano già spenti | rossi prima: «i clic fuori dalle regole della fonte non cambiano nulla», «una caratteristica già usata nel blocco…»; nel confronto con la finestra i pulsanti spenti coincidono con i clic che la funzione non muove |
+| 26 | Vero: elenchi dei dati o costanti restituiti per riferimento (`WARRIOR_OF_LEGEND`, `skillChoices` del background, `classChoiceOptions` della classe, `choices`/`boosts` delle fonti, le voci di `allSkills` in `getIncreasableSkills`) | Tutte le funzioni di offerta restituiscono copie | rossi prima: «le fonti restituite sono copie», «le caselle restituite sono copie», «l'offerta restituita è una copia», «le abilità offerte sono copie» |
+| 30 | Vero: l'aumento aggiunto a mano era provato su caselle che non esistono | I casi DOM e unitari usano `extraSkillIncreases: { 5: 2 }` e controllano che il grado salga | guasto: slot sbagliato in `applyExtraSkillIncrease` → rossi |
+| 31 | Vero: l'aumento ordinario era provato solo sul nome salvato | I casi controllano il grado nella scheda (unitario) e nella scheda mostrata (DOM) | guasto: `applySkillIncrease` senza ricalcolo → rossi |
+| 32 | Vero: Dragonblood non ha scelte nascoste | Prova con Magical Experiment (caselle nell'ordine dei dati: beneficio, energia 1, senso, energia 2), visibili con i benefici e salvate solo quelle visibili, atteso scritto a mano | guasto: tolto il filtro sulle visibili → rossi |
+| 33 | Vero: `choose` saltava le caselle assenti con la stessa funzione della finestra | Prova DOM dedicata su Magical Experiment: il numero di caselle in finestra cambia col beneficio (1 → 3 → 2) e si salva ciò che si vede | idem |
+| 34 | Vero: i tre casi del Guerriero confrontavano due volte la stessa funzione | Aggiunta l'asserzione sul campo cambiato (`fighterWeaponGroup`, `fighterWeaponLegendGroup`, `fighterWarriorOfLegend`) | guasto: `fighterWeaponLegendGroup` non salvato → rosso |
+| 35 | Vero: monaco e ABP erano provati su un Guerriero/Mago di 5° con ABP spenta | Monaco: scheda di Monaco al 15°, si controllano le salvezze (maestra/leggendaria) e che ce ne sia una per grado; ABP: variante accesa, bonus per abilità calcolati con `computeAbpSkillPotency` (unitario con atteso a mano) | guasto: `applyCharacterChoice` senza ricalcolo → rossi i tre casi del monaco e quello unitario. Limite: per ABP l'asserzione guarda le scelte salvate lette con `computeAbpSkillPotency`, non un campo ricalcolato; variante accesa e livello 20 non cambiano ciò che si prova |
+| 36 | Vero: i background con opzioni erano saltati | Il confronto controlla ora anche le due caselle del background (pulsante selezionato) e c'è un caso con Acolyte (opzioni `int`/`wis`, libero) | guasto: `hasFreeBoost` falso → rossi i casi di aumenti al 1° |
+| 37 | Vero: l'Umano non ha fissi | Prova unitaria con l'Elfo: fissi `dex`, `int`, un libero, difetto `con`, scelte e fissi non sostituibili | guasto: `locked: []` → rosso |
+| 38 | Vero: non si controllava lo stato spento | Il confronto controlla che ogni pulsante spento sia uno che la funzione non muove; caso Elfo/Guerriero con i pulsanti spenti scritti a mano (`dex`,`int` / `con`,`int`,`wis`,`cha`) e clic su pulsanti spenti | guasto: `disabled` tolto dai pulsanti della fonte → rossi |
+| 39 | Vero: la prova scelse una caratteristica già usata al 5° | Sceglie una caratteristica libera in tutto il blocco; l'elenco delle spente del 4° è scritto a mano (livelli 2 e 3 della scheda) | nuovo (la controprova del 9, preesistente, resta non corretta) |
+| 40 | Vero | Caso con *Scout*: Sopravvivenza gratuita, non scelta, addestrata dopo «Applica» | guasto: `backgroundSkills` vuoto → rosso |
+| 41 | Vero | Caso nei due sensi (Intelligenza → Carisma con *Wandering Reverie* → Intelligenza) con atteso a mano, unitario e DOM | guasto: aumento di classe non seguito → rossi |
+| 42 | Vero | Caso con aumenti salvati (`Athletics` al 3°, una abilità offerta nella casella aggiunta del 5°) e preselezione letta dalla finestra, atteso scritto a mano; test unitario di `getSavedSkillIncrease`. Non coperto: Conoscenza salvata in italiano | guasto: `getSavedSkillIncrease` sempre `null` → rossi (DOM e unitario) |
+| 43 | Vero | `applySame` forza la scrittura (`flushCharacterStorage`) e confronta il testo scritto in `localStorage` | nuovo, senza guasto di prova. Limite dichiarato: legge il testo scritto, **non** la scheda ricaricata attraverso la migrazione (il caso di Codex, con una sola casella libera del background); quello resta non provato |
+| 44 | Vero | Aggiunto un blocco in italiano (dizionario e nomi italiani veri): titoli dal dizionario, opzioni senza chiavi grezze, salvezze e abilità col nome italiano. Gruppi di armi, menti subconsce e lingue sono confrontati con le tabelle italiane dei dati. Non coperto con atteso a mano: i nomi delle scelte di retaggio e background e i titoli oltre quelli provati (solo «non è una chiave grezza»). Le etichette erano già state confrontate col codice vecchio in IT ed EN (test temporaneo) | guasto: lingua forzata a inglese nella finestra delle scelte → rosso |
+| 45 | Vero | `IS_REACT_ACT_ENVIRONMENT` impostato in `beforeAll` e ripristinato in `afterAll` | n.a. |
+| 46 | Vero | L'offerta si costruisce in ogni prova, non una volta alla raccolta | n.a. |
+| 47 | Vero (commento) | Il commento dice la regola vera: l'aumento libero può essere una delle due opzioni, purché non sia quello già scelto | n.a. |
+| 48 | Vero (commento) | Il commento dice quello che il codice fa: le scelte ABP non più valide non si tolgono | n.a. |
+
+Cosa non è coperto dalle nuove prove: una Conoscenza salvata in italiano (42); la persistenza non ha un guasto di prova (43).
 
 ## Comandi eseguiti
 
@@ -61,13 +125,14 @@ Schede: `Q19b-investigatore-L9`, `DC2-guerriero-mago-L5`, `Q21d-psichico-L14`, `
 - Confronto su pagina intatta e poi collegata: 31 verdi.
 - Dopo il collegamento: 16 file (i 15 più il confronto), 191 verdi; i tre file di test delle funzioni, 21 verdi.
 - `npx tsc -b`: pulito. `npm run lint`: 0 errori, 60 avvisi (quanti ce n'erano).
-- `npm run test:guardie` su `149e36c63`: verde (principale 95 file e 5872 test in 295 s, audit 14 file in 183 s, isolati 3 file in 66 s). Le funzioni `apply*` nuove non fanno scattare l'audit dei talenti concessi. La punta differisce da `149e36c63` per il report, il caso esteso a tre schede, l'uso di `BoostRuleOptions` al posto di due forme scritte in linea e un commento.
-- `npm run check:delegato -- --base lavoro/migliorie-6` (senza `--audit`): **verde** (16 file cambiati; `tsc -b` 0 errori, eslint 0 problemi su 13 file, fixture QA e 9 file di test cambiati verdi; «area» saltata, manca `--allow`).
-- Advisor: due consultazioni, prima del codice e prima della consegna. La seconda ha chiesto i due guasti al 1°, il giro del caso esteso, il tipo unico e la prova delle etichette.
+- `npm run test:guardie` su `149e36c63`: verde (principale 95 file e 5872 test in 295 s, audit 14 file in 183 s, isolati 3 file in 66 s). Le funzioni `apply*` nuove non fanno scattare l'audit dei talenti concessi. Rilanciato sul codice del correttivo (punta `4d5a7ce4f`, prima di questa riga di report): verde (principale 95 file e 5872 test in 396 s, audit 14 file in 147 s, isolati 3 file in 70 s). Dal primo giro la punta ha cambiato codice in tre utils e due finestre (correttivo).
+- `npm run check:delegato -- --base lavoro/migliorie-6` (senza `--audit`): **verde** anche sulla punta del correttivo `4d5a7ce4f` (16 file cambiati; `tsc -b` 0 errori, eslint 0 problemi su 13 file, fixture QA e 9 file di test cambiati verdi; «area» saltata, manca `--allow`).
+- Correttivo: i quattro file di test (tre delle funzioni e il confronto con le finestre) 74 verdi; 18 file collegati (finestre, piano, pagina, importCycles, audit dei talenti concessi) 372 verdi.
+- Advisor: tre consultazioni (prima del codice, prima della consegna, prima della consegna del correttivo; quest'ultima ha chiesto il secondo giro di guasti, le righe aggiornate e le guardie sul codice nuovo). La seconda ha chiesto i due guasti al 1°, il giro del caso esteso, il tipo unico e la prova delle etichette.
 
 ## Checklist
 
-1. Test rosso prima del fix: **n.a.** Nessuna correzione; i test sono di equivalenza e nascono verdi. Alcuni visti rossi con guasti di prova (sotto).
+1. Test rosso prima del fix: **sì per il correttivo** (25 e 26: 7 test rossi prima delle correzioni); **n.a.** per l'estrazione, i cui test di equivalenza nascono verdi (visti rossi con guasti di prova, sotto).
 2. Stringhe EN e IT: **n.a.** Nessun testo nuovo.
 3. Nomi inglesi nell'interfaccia italiana: **n.a.** Nessun testo a schermo cambiato.
 4. Slug e `_id`: **n.a.** Nessun confronto di identificativi nuovo.
@@ -91,6 +156,10 @@ Non c'è un fix. Visti rossi guastando apposta il codice, poi ripristinato:
 - `CharacterSheetPage.statActions.dom.test.tsx`: i due casi «tolta l'Intelligenza, va via l'abilità che pagava», «aumento di abilità di un livello, e quello aggiunto a mano», `monkPath` 11 e 15, `abpSkill` 9, 13, 17 e «seconda del 20°»
 - `boostActions.test.ts`: i due casi sull'abilità tolta ai livelli successivi
 
+Correttivo, secondo giro (guasti su 5 punti insieme, 15 test rossi, poi tolti): `getSavedSkillIncrease` sempre `null`, `hasFreeBoost` falso, `disabled` tolto dai pulsanti della fonte, `applyCharacterChoice` senza ricalcolo, lingua forzata a inglese nella finestra delle scelte.
+
+Correttivo, primo giro (guasti su 7 punti insieme, 12 test rossi, poi tolti): `applySkillIncrease` senza ricalcolo, `applyExtraSkillIncrease` sulla casella sbagliata, `backgroundSkills` vuoto, `fighterWeaponLegendGroup` non salvato, l'aumento di classe dello Psichico non seguito, il filtro sulle scelte visibili tolto, `locked` vuoto. Per 25 e 26 i test nuovi erano rossi prima delle correzioni (7 rossi su 34).
+
 ## Cosa NON è verificato
 
 - Nessuna prova nel browser (la fa il QA).
@@ -113,7 +182,7 @@ Da importare in `#/characters`. A 1440 e 375, in IT ed EN; il risultato deve ess
 
 - Sulle scelte di retaggio e background la finestra ordina le opzioni con `originOptionList`, `getChoiceSlots` no: stesso insieme, ordine diverso.
 - Gli `apply*` non controllano la legalità: prima si chiede l'offerta (`getBoostSources`, `getLevelUpBoostRules`, `getSkillTrainingOffer` + `isSkillAlreadyTrained`, `getIncreasableSkills`, `getChoiceSlots` + `narrowChoiceOptions`).
-- `toggleSkillPick` non blocca un'abilità già addestrata (difetto 2): controllare `isSkillAlreadyTrained`.
+- `toggleSkillPick` non blocca un'abilità già addestrata (difetto 2): controllare `isSkillAlreadyTrained`. Le funzioni di clic degli aumenti (`toggleBoostSource`, `toggleLevelUpBoost` con `usedInBlock`) invece rispettano i vincoli dei pulsanti, e tutte le funzioni di offerta restituiscono copie.
 - Le caselle ABP di `getChoiceSlots` non hanno valori propri: li dà `narrowChoiceOptions`. Le scelte non controllano la classe della scheda.
 - Restano fuori, perché già pure e in file non miei: Intelligenza (`applyIntBonusSkills`) e una sola lingua (`applyLanguageSlot` + `recalculateCharacter`, in `LanguagePickerModal.tsx`).
 

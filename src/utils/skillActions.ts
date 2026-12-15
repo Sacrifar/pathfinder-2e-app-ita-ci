@@ -52,10 +52,11 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
         }
     }
 
+    // Every list is a copy: whoever changes the offer does not change the game data or the next offer
     return {
         classSkillSlots, intMod, overlapSlots, totalSlots,
-        autoTrainedSkills,
-        classChoiceOptions: selectedClass?.skillChoices?.options || [],
+        autoTrainedSkills: [...autoTrainedSkills],
+        classChoiceOptions: [...(selectedClass?.skillChoices?.options || [])],
         classSkillChoice: character.classSkillChoice || '',
         backgroundSkills,
         specializationSkills: getSpecializationTrainedSkills(character)
@@ -64,7 +65,7 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
         otherTrainedSkills: new Set(recalculateSkills({ ...character, manualSkillTraining: [] }).skills
             .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase())),
         bonusSkill: character.skillIncreases?.[0]?.toLowerCase() || '',
-        initialPicks: getSkillTrainingPicks({ ...character, manualSkillTraining: character.manualSkillTraining ?? [] }, { classSkills: autoTrainedSkills, backgroundSkills }),
+        initialPicks: [...getSkillTrainingPicks({ ...character, manualSkillTraining: character.manualSkillTraining ?? [] }, { classSkills: autoTrainedSkills, backgroundSkills })],
     };
 }
 
@@ -108,7 +109,7 @@ export function buildSkillTraining(offer: SkillTrainingOffer, selected: string[]
             ability: skill.ability,
             proficiency: trained.includes(skill.name.toLowerCase()) ? 'trained' : 'untrained',
         })),
-        manualSkillTraining: selected,
+        manualSkillTraining: [...selected],
         classSkillChoice: offer.classChoiceOptions.length > 0 ? offer.classSkillChoice || undefined : undefined,
     };
 }
@@ -173,7 +174,7 @@ export function getIncreasableSkills(ranksBefore: SkillProficiency[], level: num
     return ([...base, ...lores] as typeof allSkills).filter(skill => {
         const next = getNextProficiency(getSkillRank(ranksBefore, skill.name));
         return !!next && PROFICIENCY_ORDER.indexOf(next) <= max;
-    });
+    }).map(skill => ({ ...skill })); // copies: the entries of the game data are not handed out
 }
 
 /** The character with the standard skill increase of `level` set to `skillName`, recalculated */

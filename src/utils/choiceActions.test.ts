@@ -5,8 +5,12 @@ import { describe, expect, it } from 'vitest';
 import {
     applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions,
 } from './choiceActions';
+import { computeAbpSkillPotency } from './characterChoices';
+import { getClassIdByName } from '../data/classMetadata';
+import { backgrounds } from '../data';
 import type { Character } from '../types';
 
+const MONK_ID = getClassIdByName('Monk')!;
 const fixture = (name: string): Character => JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', `${name}.json`), 'utf8'));
 const sheet = () => fixture('DC2-guerriero-mago-L5');
 
@@ -42,10 +46,32 @@ describe('scelte in finestra', () => {
         expect(applyCharacterChoice(frozen(character), 'monkPath', 15, ['reflex']).monkPathToPerfection).toEqual(['reflex', 'will', 'reflex']);
     });
 
-    it('psichico: la mente porta con sé l\'aumento di classe', () => {
-        const result = applyCharacterChoice(frozen(fixture('Q21d-psichico-L14')), 'psychicSubconscious', undefined, ['gathered-lore']);
-        expect(result.psychicSubconsciousMind).toBe('gathered-lore');
-        expect(result.abilityBoosts.class).toBe('int');
+    it('cammino del monaco: le salvezze salite a maestro e a leggendario seguono la scelta', () => {
+        const monk = { ...fixture('A-guerriero-unicorn-rider-L2'), classId: MONK_ID, level: 15, monkPathToPerfection: undefined } as Character;
+        // di base (Volontà, Tempra, Volontà): Volontà leggendaria, Tempra maestra, Riflessi esperti
+        expect(applyCharacterChoice(frozen(monk), 'monkPath', 7, ['will']).saves).toEqual({ fortitude: 'master', reflex: 'expert', will: 'legendary' });
+        // il primo cammino passa ai Riflessi: Tempra resta la seconda, il terzo segue il primo
+        const result = applyCharacterChoice(frozen(monk), 'monkPath', 7, ['reflex']);
+        expect(result.monkPathToPerfection).toEqual(['reflex', 'fortitude', 'reflex']);
+        expect(result.saves).toEqual({ fortitude: 'master', reflex: 'legendary', will: 'expert' });
+    });
+
+    it('potenziamento di abilità (ABP): il bonus che ne risulta per ogni abilità', () => {
+        const character = { ...sheet(), abpSkillChoices: { 3: ['acrobatics'], 6: ['athletics'], 9: ['acrobatics'], 13: ['arcana'], 15: ['nature'], 17: ['acrobatics', 'society'] } };
+        const result = applyCharacterChoice(frozen(character), 'abpSkill', 9, ['athletics']);
+        // al 9° Atletica sale a +2 al posto di Acrobazia; al 13° e al 15° l'unico +1 sale a +2, al 17° Acrobazia arriva a +3
+        expect(computeAbpSkillPotency(9, result.abpSkillChoices)).toEqual({ acrobatics: 1, athletics: 2 });
+        expect(computeAbpSkillPotency(17, result.abpSkillChoices)).toEqual({ acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 });
+    });
+
+    it('psichico: la mente porta con sé l\'aumento di classe, nei due sensi', () => {
+        const sheetP = fixture('Q21d-psichico-L14');
+        expect(sheetP.abilityBoosts.class).toBe('int');
+        const toCharisma = applyCharacterChoice(frozen(sheetP), 'psychicSubconscious', undefined, ['wandering-reverie']);
+        expect(toCharisma.psychicSubconsciousMind).toBe('wandering-reverie');
+        expect(toCharisma.abilityBoosts.class).toBe('cha');
+        const back = applyCharacterChoice(frozen(toCharisma), 'psychicSubconscious', undefined, ['gathered-lore']);
+        expect(back.abilityBoosts.class).toBe('int');
     });
 
     it('scelte del retaggio: si salvano solo quelle mostrate, niente chiave se vuote', () => {
@@ -58,6 +84,41 @@ describe('scelte in finestra', () => {
         expect(Object.keys(result.heritageChoices ?? {}).sort()).toEqual(keys.filter(k => visible.has(k)).sort());
         expect(applyCharacterChoice(character, 'heritageChoices', undefined, slots.map(() => '')).heritageChoices).toBeUndefined();
         expect(getVisibleChoiceFlags(character, 'languages', [], [])).toBeUndefined();
+    });
+
+    it('Magical Experiment: le caselle che dipendono dal beneficio compaiono e spariscono, e si salvano solo quelle mostrate', () => {
+        const experiment = backgrounds.find(b => b.name === 'Magical Experiment')!;
+        const character = frozen({ ...sheet(), backgroundId: experiment.id, backgroundChoices: undefined } as Character);
+        const slots = getChoiceSlots(character, 'backgroundChoices');
+        const keys = slots.map(s => s.key);
+        expect(keys).toEqual(['magicalExperiment', 'energy1', 'magicalExperimentSense', 'energy2']);
+        const flags = (benefit: string) => [...getVisibleChoiceFlags(character, 'backgroundChoices', keys, [benefit, '', '', ''])!].sort();
+        expect(flags('')).toEqual(['magicalExperiment']);
+        expect(flags('enhanced-senses')).toEqual(['magicalExperiment', 'magicalExperimentSense']);
+        expect(flags('resistant-skin')).toEqual(['energy1', 'energy2', 'magicalExperiment']);
+        // con il beneficio dei sensi, una resistenza rimasta nelle caselle nascoste non si salva
+        const result = applyCharacterChoice(character, 'backgroundChoices', undefined, ['enhanced-senses', 'fire', 'scent', 'cold']);
+        expect(result.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses', magicalExperimentSense: 'scent' });
+        const skin = applyCharacterChoice(character, 'backgroundChoices', undefined, ['resistant-skin', 'fire', 'scent', 'cold']);
+        expect(skin.backgroundChoices).toEqual({ magicalExperiment: 'resistant-skin', energy1: 'fire', energy2: 'cold' });
+    });
+
+    it('le caselle restituite sono copie: modificarle non cambia le chiamate successive', () => {
+        const character = fixture('Q19b-investigatore-L9');
+        const kinds = ['fighterWeaponGroup', 'fighterWeaponLegend', 'fighterWarriorOfLegend', 'monkPath', 'psychicSubconscious', 'languages', 'backgroundSkill'] as const;
+        const bg = backgrounds.find(b => ((b as { skillChoices?: string[] }).skillChoices?.length ?? 0) > 1)!;
+        const withSkill = { ...character, backgroundId: bg.id };
+        const skillChoices = [...(bg as { skillChoices: string[] }).skillChoices];
+        for (const kind of kinds) {
+            const before = structuredClone(getChoiceSlots(withSkill, kind, 7));
+            for (const slot of getChoiceSlots(withSkill, kind, 7)) { slot.options.pop(); slot.options.push('x'); slot.options.reverse(); }
+            expect(getChoiceSlots(withSkill, kind, 7)).toEqual(before);
+        }
+        expect((bg as { skillChoices: string[] }).skillChoices).toEqual(skillChoices);
+        const origin = fixture('I4e-sangue-di-drago-forma-L18');
+        const originBefore = structuredClone(getChoiceSlots(origin, 'heritageChoices'));
+        for (const slot of getChoiceSlots(origin, 'heritageChoices')) slot.options.length = 0;
+        expect(getChoiceSlots(origin, 'heritageChoices')).toEqual(originBefore);
     });
 
     it('quando si può confermare', () => {

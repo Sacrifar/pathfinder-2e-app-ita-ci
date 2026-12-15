@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -22,21 +22,28 @@ import { getSkillProficienciesBeforeIncrease } from '../utils/characterRecalcula
 import {
     applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions, type CharacterChoiceKind,
 } from '../utils/choiceActions';
-import { _resetCharacterStorageForTests, getCharacter, upsertCharacter } from '../utils/characterStorage';
+import { CHARACTERS_STORAGE_KEY, _resetCharacterStorageForTests, flushCharacterStorage, getCharacter, upsertCharacter } from '../utils/characterStorage';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
+import { it as it_ } from '../i18n/it';
+import { getLanguageInfo } from '../data/languages';
+import { PSYCHIC_SUBCONSCIOUS_MINDS, WEAPON_GROUP_NAMES_IT, computeAbpSkillPotency } from '../utils/characterChoices';
+import { getClassIdByName } from '../data/classMetadata';
 import { getOriginChoices } from '../utils/originGrants';
 import {
     applyExtraSkillIncrease, applySkillIncrease, applySkillTraining, buildSkillTraining, getIncreasableSkills,
-    getSavedSkillIncrease, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick,
+    getSavedSkillIncrease, getSkillRank, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick,
 } from '../utils/skillActions';
 
-const seen = vi.hoisted(() => ({ character: null as unknown, openSlot: null as unknown }));
+const seen = vi.hoisted(() => ({ character: null as unknown, openSlot: null as unknown, language: 'raw' as 'raw' | 'it' }));
 
-vi.mock('../hooks/useLanguage', () => {
-    const t = (k: string) => k;
-    const getName = (e: { name: string }) => e.name;
+/** «raw»: le chiavi e i nomi inglesi, per confrontare i valori; «it»: il dizionario e i nomi italiani, per i testi */
+vi.mock('../hooks/useLanguage', async () => {
+    const { it: itDict } = await import('../i18n/it');
+    const dict = itDict as Record<string, string>;
+    const t = (k: string) => (seen.language === 'it' ? dict[k] ?? k : k);
+    const getName = (e: { name: string; nameIt?: string }) => (seen.language === 'it' ? e.nameIt ?? e.name : e.name);
     return {
-        useLanguage: () => ({ t, language: 'en' }),
+        useLanguage: () => ({ t, language: seen.language === 'it' ? 'it' : 'en' }),
         useLocalizedName: () => getName,
         useLocalizedDescription: () => () => '',
     };
@@ -65,7 +72,13 @@ vi.mock('../components/desktop', async () => {
     };
 });
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const actFlag = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+let previousActFlag: boolean | undefined;
+beforeAll(() => { previousActFlag = actFlag.IS_REACT_ACT_ENVIRONMENT; actFlag.IS_REACT_ACT_ENVIRONMENT = true; });
+afterAll(() => {
+    // con isolate: false il worker passa ai file successivi: si rimette il valore di prima (anche «non impostato»)
+    if (previousActFlag === undefined) delete actFlag.IS_REACT_ACT_ENVIRONMENT; else actFlag.IS_REACT_ACT_ENVIRONMENT = previousActFlag;
+});
 
 let container: HTMLDivElement;
 let root: Root | null = null;
@@ -110,6 +123,10 @@ async function applySame(expected: (before: Character) => Character) {
     const want = prepareCharacterUpdate(expected(structuredClone(before)));
     expect(stored(page())).toEqual(stored(want));
     expect(stored(getCharacter(before.id)!)).toEqual(stored(want));
+    // quello che finisce davvero nel browser: la scrittura è differita, la si forza e si legge il testo salvato
+    expect(flushCharacterStorage().ok).toBe(true);
+    const written = (JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) ?? '[]') as Character[]).find(c => c.id === before.id);
+    expect(stored(written!)).toEqual(stored(want));
     return { before, changed: JSON.stringify(stored(page())) !== JSON.stringify(stored(before)) };
 }
 
@@ -141,9 +158,22 @@ function boostWindow() {
     };
     const check = () => {
         for (const source of sources) {
-            if (source.backgroundOptions) continue;
+            if (source.backgroundOptions) {
+                // un background con opzioni: la prima casella offre le sue opzioni, la seconda ogni caratteristica tranne la scelta
+                const slots = all('.boost-slot', all('.boost-sources > .boost-source')[sources.indexOf(source)]);
+                expect(slots).toHaveLength(source.hasFreeBoost ? 2 : 1);
+                const marked = (slot: Element) => all<HTMLButtonElement>('button', slot).map(b => b.classList.contains('selected'));
+                expect(marked(slots[0])).toEqual(source.backgroundOptions.map(a => a === source.selected[0]));
+                if (source.hasFreeBoost) expect(marked(slots[1])).toEqual(ABILITIES.filter(a => a !== source.selected[0]).map(a => a === source.selected[1]));
+                continue;
+            }
             const selected = ABILITIES.filter(a => button(source.id, a).classList.contains('selected'));
             expect(selected).toEqual(ABILITIES.filter(a => source.selected.includes(a)));
+            // i pulsanti spenti sono quelli che la funzione di clic non muove: stesse regole, dentro la funzione
+            for (const ability of ABILITIES) {
+                const unmoved = JSON.stringify(toggleBoostSource(source, ability).selected) === JSON.stringify(source.selected);
+                expect([source.id, ability, button(source.id, ability).disabled]).toEqual([source.id, ability, unmoved]);
+            }
         }
         const scores = previewBoostScores(character, boosts(), options());
         expect(all('.ability-scores-display .ability-value').map(e => Number(e.textContent))).toEqual(ABILITIES.map(a => scores[a]));
@@ -151,6 +181,16 @@ function boostWindow() {
     return {
         get sources() { return sources; },
         press, check,
+        /** I pulsanti spenti di una fonte, letti nella finestra */
+        disabledOf: (id: BoostSource['id']) => ABILITIES.filter(a => button(id, a).disabled),
+        /** Un clic su un pulsante spento: né la finestra né la funzione cambiano nulla */
+        async pressDisabled(id: BoostSource['id'], ability: AbilityName) {
+            expect(button(id, ability).disabled).toBe(true);
+            const source = sources.find(s => s.id === id)!;
+            await click(button(id, ability));
+            expect(toggleBoostSource(source, ability)).toEqual(source);
+            check();
+        },
         async alternate() {
             await click(container.querySelector('.boost-rule-toggle input')!);
             alternate = !alternate;
@@ -199,7 +239,7 @@ async function levelUpWindow(level: number, clicks: AbilityName[]) {
     for (const ability of clicks) {
         expect(buttons()[ABILITIES.indexOf(ability)].disabled).toBe(false);
         await click(buttons()[ABILITIES.indexOf(ability)]);
-        picks = toggleLevelUpBoost(picks, ability, rules.required);
+        picks = toggleLevelUpBoost(picks, ability, rules.required, rules.usedInBlock);
         check();
     }
     expect(picks).toHaveLength(rules.required);
@@ -245,15 +285,28 @@ async function increaseWindow(level: number, extraIndex?: number) {
     expect(all('.skill-increase-name').map(e => e.textContent)).toEqual(offered.map(s => s.name));
     const saved = getSavedSkillIncrease(character, level, extraIndex);
     expect(all('.skill-increase-option.selected .skill-increase-name').map(e => e.textContent)).toEqual(offered.filter(s => s.name === saved).map(s => s.name));
-    const pick = [...offered].reverse().find(s => s.name !== saved)!.name;
+    // un'abilità che nessun altro aumento o regola alza dopo questo livello: il suo grado finale è quello di prima dell'aumento
+    const ranksBefore = getSkillProficienciesBeforeIncrease(character, level, extraIndex);
+    const final = (name: string) => character.skills.find(s => s.name === name)?.proficiency ?? 'untrained';
+    const pick = [...offered].reverse().find(s => s.name !== saved && getSkillRank(ranksBefore, s.name) === final(s.name))!.name;
     await click(all('.skill-increase-option')[offered.findIndex(s => s.name === pick)]);
     const result = await applySame(before => extraIndex === undefined
         ? applySkillIncrease(before, level, pick)
         : applyExtraSkillIncrease(before, level, extraIndex, pick));
+    // l'aumento ha alzato davvero il grado di una posizione, nella scheda mostrata
+    const rank = (name: string, sheet: Character) => RANKS.indexOf(sheet.skills.find(s => s.name === name)?.proficiency ?? 'untrained');
+    expect(rank(pick, page())).toBe(rank(pick, character) + 1);
     return { pick, result };
 }
 
+const RANKS = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+
 // ---------- finestra delle scelte ----------
+
+const setSelect = (select: HTMLSelectElement, value: string) => act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')!.set!.call(select, value);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+});
 
 /** Sceglie in ogni casella l'ultimo valore offerto diverso da quello che c'è, conferma e confronta con le funzioni */
 async function choose(character: Character, kind: CharacterChoiceKind, level?: number, slotIndex?: number) {
@@ -279,10 +332,7 @@ async function choose(character: Character, kind: CharacterChoiceKind, level?: n
         expect(all<HTMLOptionElement>('option', select).map(o => o.value).slice(1)).toEqual(offered);
         expect(select.value).toBe(values[i]);
         const value = [...offered].reverse().find(v => v !== values[i])!;
-        await act(async () => {
-            Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')!.set!.call(select, value);
-            select.dispatchEvent(new Event('change', { bubbles: true }));
-        });
+        await setSelect(select, value);
         values[i] = value;
         touched++;
         expect(all('select.choice-select')).toHaveLength(shown().length);
@@ -343,6 +393,37 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         expect(page().voluntaryFlaws).toEqual(['str', 'dex']);
     });
 
+    it('aumenti al 1°: i pulsanti spenti sono i fissi della stirpe e quel che la classe non offre', async () => {
+        const elf = ancestries.find(a => a.name === 'Elf')!;
+        await open({ ...dualClass(), ancestryId: elf.id, abilityBoosts: { ...dualClass().abilityBoosts, ancestry: [] } });
+        await openSlot('boost');
+        const w = boostWindow();
+        expect(w.disabledOf('ancestry')).toEqual(['dex', 'int']);
+        expect(w.disabledOf('class')).toEqual(['con', 'int', 'wis', 'cha']);
+        expect(w.disabledOf('free')).toEqual([]);
+        for (const ability of ['dex', 'int'] as const) await w.pressDisabled('ancestry', ability);
+        for (const ability of ['con', 'int', 'wis', 'cha'] as const) await w.pressDisabled('class', ability);
+        await w.press('ancestry', 'cha');
+        expect(w.sources.find(s => s.id === 'ancestry')!.selected).toEqual(['dex', 'int', 'cha']);
+        expect((await w.apply()).changed).toBe(true);
+    });
+
+    it('aumenti al 1° con un background a opzioni (Acolyte): le due caselle, la scelta e quella libera', async () => {
+        const acolyte = backgrounds.find(b => b.name === 'Acolyte')!;
+        const sheet = investigator();
+        await open({ ...sheet, backgroundId: acolyte.id, abilityBoosts: { ...sheet.abilityBoosts, background: [] } });
+        await openSlot('boost');
+        const w = boostWindow();
+        const source = () => w.sources.find(s => s.id === 'background')!;
+        expect(source().backgroundOptions).toEqual(['int', 'wis']);
+        expect(source().hasFreeBoost).toBe(true);
+        await w.press('background', 'wis', 0);
+        await w.press('background', 'cha', 1);
+        expect(source().selected).toEqual(['wis', 'cha']);
+        expect((await w.apply()).changed).toBe(true);
+        expect(page().abilityBoosts.background).toEqual(['wis', 'cha']);
+    });
+
     it('aumenti al 1° con un background di tre aumenti liberi', async () => {
         const amnesiac = backgrounds.find(b => b.abilityBoosts.filter((x: string) => x === 'free').length === 3)!;
         await open({ ...investigator(), backgroundId: amnesiac.id });
@@ -378,11 +459,19 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         await open(gradualKineticist());
         await openSlot('boost4');
         const character = page();
-        const rules = getLevelUpBoostRules(character.variantRules, character.abilityBoosts.levelUp, 4);
+        const levelUp = character.abilityBoosts.levelUp;
+        const rules = getLevelUpBoostRules(character.variantRules, levelUp, 4);
         expect(rules.gradual).toBe(true);
+        // il blocco 2-5: il 4° vede solo i livelli prima di lui (2° e 3°)
+        expect(rules.usedInBlock).toEqual([...(levelUp[2] ?? []), ...(levelUp[3] ?? [])]);
         expect(rules.usedInBlock.length).toBeGreaterThan(0);
-        const picks = character.abilityBoosts.levelUp[4] ?? [];
-        const free = ABILITIES.find(a => !rules.usedInBlock.includes(a) && !picks.includes(a))!;
+        const picks = levelUp[4] ?? [];
+        // la scelta di prova non è nemmeno usata dai livelli dopo di lui: nessun blocco illegale viene accettato
+        const inBlock = [2, 3, 4, 5].flatMap(l => levelUp[l as 2] ?? []);
+        const free = ABILITIES.find(a => !inBlock.includes(a))!;
+        // tolta la scelta del 4°, restano spente nella finestra proprio le caratteristiche già usate nel blocco
+        for (const ability of picks) await click(all<HTMLButtonElement>('.level-up-boost')[ABILITIES.indexOf(ability)]);
+        expect(all<HTMLButtonElement>('.level-up-boost').flatMap((b, i) => b.disabled ? [ABILITIES[i]] : []).sort()).toEqual([...rules.usedInBlock].sort());
         await act(async () => { root!.unmount(); });
         await open(gradualKineticist());
         const { result } = await levelUpWindow(4, [...picks, free]);
@@ -419,14 +508,29 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         ['investigatore', investigator],
         ['guerriero/mago (Doppia Classe)', dualClass],
         ['psichico', psychic],
-    ])('aumento di abilità di un livello, e quello aggiunto a mano: %s', async (_name, sheet) => {
-        await open(sheet());
+    ])('aumento di abilità di un livello, e quello aggiunto a mano (due in più al 5°): %s', async (_name, sheet) => {
+        await open({ ...sheet(), extraSkillIncreases: { 5: 2 } });
         const standard = await increaseWindow(3);
         expect(standard.result.changed).toBe(true);
         expect(page().skillIncreases?.[3]).toBe(standard.pick);
         const extra = await increaseWindow(5, 1);
         expect(extra.result.changed).toBe(true);
         expect(page().extraSkillIncreaseChoices?.[5]).toEqual(['', extra.pick]);
+    });
+
+    it('aumento di abilità già scelto: la finestra lo riapre preselezionato (anche in una casella aggiunta)', async () => {
+        const base = { ...investigator(), extraSkillIncreases: { 5: 2 } };
+        // un'abilità che il 5° offre davvero nella casella aggiunta (scelta fra le offerte, il nome scritto come nei dati)
+        const offered = getIncreasableSkills(getSkillProficienciesBeforeIncrease(base, 5, 1), 5).map(s => s.name);
+        const extra = offered.at(-1)!;
+        const sheet = { ...base, skillIncreases: { ...base.skillIncreases, 3: 'Athletics' }, extraSkillIncreaseChoices: { 5: ['', extra] } };
+        await open(sheet);
+        await openSlot('skillIncrease', 3);
+        expect(all('.skill-increase-option.selected .skill-increase-name').map(e => e.textContent)).toEqual(['Athletics']);
+        await act(async () => { root!.unmount(); });
+        await open(sheet);
+        await openSlot('extraSkillIncrease', 5, 1);
+        expect(all('.skill-increase-option.selected .skill-increase-name').map(e => e.textContent)).toEqual([extra]);
     });
 
     it('aumento di abilità al 7° su un\'altra scheda (tetto Maestro)', async () => {
@@ -449,23 +553,41 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
         document.body.innerHTML = '';
     });
 
+    const abpOn = (sheet: Character): Character => ({ ...sheet, level: 20, variantRules: { ...sheet.variantRules, automaticBonusProgression: true }, abpSkillChoices: abpPicks() });
+    const monk = (): Character => ({ ...rider(), classId: getClassIdByName('Monk')!, level: 15, monkPathToPerfection: undefined, classSpecializationId: undefined });
+
     it.each([
-        ['fighterWeaponGroup', undefined],
-        ['fighterWarriorOfLegend', undefined],
-        ['fighterWeaponLegend', undefined],
-        ['monkPath', 7],
-        ['monkPath', 11],
-        ['monkPath', 15],
-        ['abpSkill', 3],
-        ['abpSkill', 9],
-        ['abpSkill', 13],
-        ['abpSkill', 17],
-    ] as const)('%s (livello %s)', async (kind, level) => {
-        await choose({ ...dualClass(), abpSkillChoices: abpPicks() }, kind, level);
+        ['fighterWeaponGroup'],
+        ['fighterWarriorOfLegend'],
+        ['fighterWeaponLegend'],
+    ] as const)('%s: il valore scelto è quello salvato nel suo campo', async kind => {
+        const { result, values } = await choose(dualClass(), kind);
+        const field = { fighterWeaponGroup: result.fighterWeaponGroup, fighterWarriorOfLegend: result.fighterWarriorOfLegend ?? 'none', fighterWeaponLegend: result.fighterWeaponLegendGroup }[kind];
+        expect(values[0]).not.toBe('');
+        expect(field).toBe(values[0]);
+    });
+
+    it.each([[7], [11], [15]] as const)('cammino del monaco (livello %s): la scelta cambia le salvezze maestre e leggendarie', async level => {
+        const { result, values } = await choose(monk(), 'monkPath', level);
+        const index = level === 7 ? 0 : level === 11 ? 1 : 2;
+        expect(result.monkPathToPerfection?.[index]).toBe(values[0]);
+        // la salvezza scelta è sopra «esperto»; in tutto una maestra e una leggendaria, mai di più
+        expect(['master', 'legendary']).toContain(result.saves[values[0] as 'fortitude']);
+        const ranks = Object.values(result.saves);
+        expect(ranks.filter(r => r === 'legendary')).toHaveLength(1);
+        expect(ranks.filter(r => r === 'master')).toHaveLength(1);
+    });
+
+    it.each([[3], [9], [13], [17]] as const)('potenziamento di abilità (ABP) al %s°, con la variante accesa: i bonus che ne risultano', async level => {
+        const sheet = abpOn(dualClass());
+        const { result, values } = await choose(sheet, 'abpSkill', level);
+        expect(result.abpSkillChoices?.[level]).toEqual(values);
+        expect(computeAbpSkillPotency(20, result.abpSkillChoices)).toEqual(computeAbpSkillPotency(20, { ...abpPicks(), [level]: values }));
     });
 
     it('scelta di una sola casella (ABP, seconda del 20°)', async () => {
-        await choose({ ...dualClass(), abpSkillChoices: abpPicks() }, 'abpSkill', 20, 1);
+        const { result, values } = await choose(abpOn(dualClass()), 'abpSkill', 20, 1);
+        expect(result.abpSkillChoices?.[20]?.[1]).toBe(values[1]);
     });
 
     it('psichico: la mente cambia anche l\'aumento di classe', async () => {
@@ -493,5 +615,106 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
     it('scelte del background', async () => {
         const background = backgrounds.find(b => getOriginChoices('background', b.id).length > 0)!;
         await choose({ ...rider(), backgroundId: background.id, backgroundChoices: undefined }, 'backgroundChoices');
+    });
+
+    it('Magical Experiment: le caselle dipendono dal beneficio, la finestra le mostra e le toglie, e si salva ciò che si vede', async () => {
+        const experiment = backgrounds.find(b => b.name === 'Magical Experiment')!;
+        const results: Character[] = [];
+        root = createRoot(container);
+        await act(async () => {
+            root!.render(<CharacterChoiceModal kind="backgroundChoices" character={{ ...rider(), backgroundId: experiment.id, backgroundChoices: undefined }}
+                onCharacterUpdate={c => results.push(c)} onClose={() => {}} />);
+        });
+        const selects = () => all<HTMLSelectElement>('select.choice-select');
+        const set = async (index: number, value: string) => setSelect(selects()[index], value);
+        expect(selects()).toHaveLength(1);
+        await set(0, 'resistant-skin');
+        expect(selects()).toHaveLength(3);
+        await set(1, 'fire');
+        await set(2, 'cold');
+        await set(0, 'enhanced-senses');
+        expect(selects()).toHaveLength(2);
+        await set(1, 'scent');
+        await click(container.querySelector('.modal-footer .modal-btn-primary')!);
+        expect(results).toHaveLength(1);
+        expect(results[0].backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses', magicalExperimentSense: 'scent' });
+    });
+});
+
+describe('CharacterChoiceModal in italiano: titoli e nomi non sono chiavi né inglese', () => {
+    const itDict = it_ as Record<string, string>;
+    beforeEach(() => {
+        seen.language = 'it';
+        container = document.createElement('div');
+        document.body.appendChild(container);
+    });
+
+    afterEach(async () => {
+        seen.language = 'raw';
+        if (root) await act(async () => { root!.unmount(); });
+        root = null;
+        container.remove();
+        document.body.innerHTML = '';
+    });
+
+    const show = async (character: Character, kind: CharacterChoiceKind, level?: number) => {
+        root = createRoot(container);
+        await act(async () => { root!.render(<CharacterChoiceModal kind={kind} level={level} character={character} onCharacterUpdate={() => {}} onClose={() => {}} />); });
+        const selects = all<HTMLSelectElement>('select.choice-select');
+        return {
+            title: container.querySelector('h2')!.textContent,
+            options: selects.map(s => all<HTMLOptionElement>('option', s).slice(1).map(o => o.textContent ?? '')),
+            values: selects.map(s => all<HTMLOptionElement>('option', s).slice(1).map(o => o.value)),
+        };
+    };
+    const rawKey = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)+$/;
+
+    it('titoli dal dizionario italiano, opzioni senza chiavi grezze', async () => {
+        const sheet = { ...dualClass(), abpSkillChoices: abpPicks() };
+        for (const [kind, key] of [['fighterWeaponGroup', 'choice.fighterWeaponGroup'], ['fighterWarriorOfLegend', 'choice.fighterWarriorOfLegend'], ['psychicSubconscious', 'choice.psychicSubconscious'], ['languages', 'choice.languages']] as const) {
+            const shown = await show(kind === 'languages' ? investigator() : sheet, kind);
+            expect(shown.title).toBe(itDict[key]);
+            expect(shown.options.length).toBeGreaterThan(0);
+            for (const text of shown.options.flat()) { expect(text).not.toBe(''); expect(text).not.toMatch(rawKey); }
+            await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
+        }
+    });
+
+    it('i nomi vengono dalle tabelle italiane dei dati: gruppi di armi, menti subconsce, lingue', async () => {
+        const groups = await show(dualClass(), 'fighterWeaponGroup');
+        groups.values[0].forEach((value, i) => expect(groups.options[0][i]).toBe(WEAPON_GROUP_NAMES_IT[value] ?? value.charAt(0).toUpperCase() + value.slice(1)));
+        expect(groups.options[0].some((text, i) => text !== groups.values[0][i].charAt(0).toUpperCase() + groups.values[0][i].slice(1))).toBe(true);
+        await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
+        const minds = await show(psychic(), 'psychicSubconscious');
+        minds.values[0].forEach((value, i) => expect(minds.options[0][i].startsWith(PSYCHIC_SUBCONSCIOUS_MINDS.find(m => m.id === value)!.nameIt)).toBe(true));
+        await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
+        const languages = await show(investigator(), 'languages');
+        expect(languages.values[0].length).toBeGreaterThan(5);
+        languages.values[0].forEach((value, i) => expect(languages.options[0][i].startsWith(getLanguageInfo(value)!.nameIt ?? value)).toBe(true));
+        // almeno una lingua ha un nome italiano diverso dall'inglese: l'inglese non passerebbe
+        expect(languages.values[0].some(value => getLanguageInfo(value)!.nameIt !== getLanguageInfo(value)!.name)).toBe(true);
+    });
+
+    it('cammino del monaco: le salvezze col nome italiano; ABP: abilità col nome italiano', async () => {
+        const monkShown = await show(dualClass(), 'monkPath', 7);
+        expect(monkShown.title).toBe(`${itDict['choice.monkPath']} (${itDict['character.level']} 7)`);
+        expect([...monkShown.options[0]].sort()).toEqual(['fortitude', 'reflex', 'will'].map(s => itDict[`choice.${s}`]).sort());
+        await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
+        const abp = await show({ ...dualClass(), abpSkillChoices: abpPicks() }, 'abpSkill', 3);
+        const skillsIt = allSkills.filter(s => s.id !== 'lore').map(s => s.nameIt ?? s.name);
+        expect([...abp.options[0]].sort()).toEqual([...skillsIt].sort());
+        expect(abp.options[0]).not.toContain('Acrobatics');
+    });
+
+    it('scelte del retaggio e del background: i nomi delle opzioni sono quelli italiani dei dati', async () => {
+        const dragon = await show(fixture('I4e-sangue-di-drago-forma-L18'), 'heritageChoices');
+        expect(dragon.title).toBe(itDict['choice.heritageChoices']);
+        for (const text of dragon.options.flat()) expect(text).not.toMatch(rawKey);
+        await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
+        const experiment = backgrounds.find(b => b.name === 'Magical Experiment')!;
+        const shown = await show({ ...rider(), backgroundId: experiment.id, backgroundChoices: undefined }, 'backgroundChoices');
+        expect(shown.title).toBe(itDict['choice.backgroundChoices']);
+        expect(shown.options[0].length).toBeGreaterThan(1);
+        for (const text of shown.options[0]) expect(text).not.toMatch(rawKey);
     });
 });
