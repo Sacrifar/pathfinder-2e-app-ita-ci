@@ -276,14 +276,18 @@ function testiAttesi(inv: Inventario, p: Personaggio): Array<{ fonte: string; fl
         // Automatic Knowledge dato da Enigma's Knowledge: «with any skill», si sceglie giocando
         if (nome === 'Automatic Knowledge' && p.concessi.some(c => c.talento === nome) && p.posti.some(x => x.talento === 'Enigma\'s Knowledge') && !p.posti.some(x => x.talento === nome)) return [];
         const copie = nomi.filter(n => n === nome).length;
-        const decisioni = new Map<string, number>();
-        for (const t of inv.testiConScelta.filter(x => x.fonte === nome)) decisioni.set(t.oggetto ?? 'altro', (decisioni.get(t.oggetto ?? 'altro') ?? 0) + 1);
         const scelte = talenti.get(nome)?.scelte ?? [];
-        return [...decisioni]
-            .filter(([oggetto]) => !['tavolo', 'chiave', 'sottoclasse'].includes(oggetto)
-                && !scelte.some(c => oggetto === 'altro' || oggetto === 'elenco' || c.copre.includes(oggetto))
-                && !(['divinita', 'percorso'].includes(oggetto) && SOTTOSCELTE[nome]))
-            .map(([oggetto, n]) => ({ fonte: nome, flag: `testo:${oggetto}`, quante: n * copie }));
+        const coperte = new Set(scelte.flatMap(c => c.copre));
+        if (SOTTOSCELTE[nome]) { coperte.add('divinita'); coperte.add('percorso'); }
+        return inv.testiConScelta.filter(t => t.fonte === nome).flatMap(t => {
+            const oggetto = t.oggetto ?? 'altro';
+            if (['tavolo', 'chiave', 'sottoclasse'].includes(oggetto) || coperte.has(oggetto)) return [];
+            // Riscontro diretto con Impossible Magic, p. 241, indipendente dal requisito nella revisione.
+            if (nome === 'Tattoo Artist' && t.decisione === '7'
+                && !p.aumenti.some(a => a.abilita === 'crafting' && ['master', 'legendary'].includes(a.grado))) return [];
+            const flag = ['testo', oggetto, t.decisione].filter(Boolean).join(':');
+            return [{ fonte: nome, flag, quante: copie }];
+        });
     });
 }
 const testiRichiesti = (inv: Inventario, personaggi: Personaggio[]): number => personaggi.flatMap(p => testiAttesi(inv, p)).length;
@@ -455,6 +459,16 @@ function errori(inv: Inventario, p: Personaggio): string[] {
             const quante = p.scelte.filter(s => s.fonte === nome && s.flag === c.flag).length;
             if (quante !== n) esito.push(`${nome}: ${quante} caselle «${c.flag}» per ${n} copie`);
         }
+    }
+    // Anche una casella testuale in più è illegale (es. formule da maestro senza il grado).
+    const residue = new Map(testiAttesi(inv, p).map(t => [`${t.fonte}|${t.flag}`, t.quante]));
+    for (const s of p.scelte) {
+        if (!copie.has(s.fonte) || !s.flag.startsWith('testo:')) continue;
+        const chiave = `${s.fonte}|${s.flag}`;
+        residue.set(chiave, (residue.get(chiave) ?? 0) - 1);
+    }
+    for (const [chiave, n] of residue) {
+        if (n !== 0) esito.push(`${chiave}: ${Math.abs(n)} caselle ${n > 0 ? 'mancanti' : 'in eccesso'}`);
     }
     // Consult the Spirits: ogni copia un'abilità diversa, in cui si è maestri al suo livello (un abbinamento posti → abilità)
     const livelliConsult = p.posti.filter(x => x.talento === 'Consult the Spirits').map(x => x.livello);
@@ -926,16 +940,72 @@ describe('scelte scritte solo nel testo', () => {
         ['Rogue', 'Multilingual', ['testo:lingua']], // le lingue
         ['Rogue', 'Minor Magic', ['testo:incantesimo', 'testo:tradizione']], // la tradizione e i due trucchetti
         ['Rogue', 'Quah Bond', ['testo:abilita']], // l'abilità del quah, o un'altra se già addestrato
+        ['Rogue', 'Adopted Ancestry', []], ['Rogue', 'Canny Acumen', []], ['Rogue', 'Specialty Crafting', []],
+        ['Rogue', 'Terrain Stalker', []], ['Rogue', 'Virtuosic Performer', []], ['Rogue', 'Wilderness Spotter', []],
         ['Rogue', 'Psychic Dedication', ['testo:incantesimo']], // il trucchetto psi, oltre alla mente cosciente
         ['Rogue', 'Witch Dedication', ['testo:incantesimo']], // i due trucchetti del famiglio, oltre al patrono
         ['Rogue', 'Bard Dedication', ['testo:incantesimo']], // «spell repertoire with two common cantrips»
         ['Rogue', 'Oracle Dedication', ['testo:incantesimo']],
         ['Rogue', 'Sorcerer Dedication', ['testo:incantesimo']],
         ['Rogue', 'Wizard Dedication', ['testo:incantesimo', 'testo:scuola']], // i quattro trucchetti e la scuola (non un talento)
-        ['Rogue', 'Tattoo Artist', ['testo:formula', 'testo:formula']], // due concessioni distinte: alla presa e da maestro in Artigianato
-        ['Rogue', 'Pet', ['testo:altro', 'testo:altro', 'testo:elenco']], // il tipo di animale, se acquatico, le due capacità
+        ['Rogue', 'Pet', ['testo:altro:acquatico', 'testo:altro:tipo', 'testo:elenco']], // il tipo di animale, se acquatico, le due capacità
     ])('%s, %s: %j', (classe, talento, attese) => {
         for (const lista of caselle(classe, talento)) expect(lista, talento).toEqual(attese);
+    });
+
+    it.each([['Secret Speech', 'testo:altro'], ['Pet', 'testo:elenco']])('%s: una ChoiceSet di abilità non copre %s', (fonte, flag) => {
+        const base = inventarioPiano('Rogue');
+        const aggiungi = (t: Talento) => (t.nome === fonte
+            ? { ...t, scelte: [...t.scelte, { fonte, flag: 'skill', opzioni: null, copre: ['abilita'] }] } : t);
+        const inv = { ...base, riempimento: {
+            ...base.riempimento, skill: base.riempimento.skill.map(aggiungi), general: base.riempimento.general.map(aggiungi),
+        } };
+        const conTalento = pianifica(inv, SEME).personaggi.filter(p => p.posti.some(x => x.talento === fonte));
+        expect(conTalento.length).toBeGreaterThan(0);
+        const cercata = (s: SceltaPiano) => s.fonte === fonte && s.flag === flag;
+        const senza = conTalento.map(p => ({ ...p, scelte: p.scelte.filter(s => !cercata(s)) }));
+        expect.soft(testiMancanti(inv, senza)).toEqual(conTalento.map(p => `${p.id}: ${fonte}|${flag}`));
+        expect(errori(inv, senza[0]).join()).toContain(`${fonte}|${flag}`);
+        for (const p of conTalento) {
+            expect(p.scelte.some(s => s.fonte === fonte && s.flag === 'skill')).toBe(true);
+            expect(p.scelte.some(cercata), p.id).toBe(true);
+        }
+    });
+
+    it.each(CLASSI)('%s: Tattoo Artist prova due valori per ciascuna concessione di formule', classe => {
+        const { piano, inv } = piani.get(classe)!;
+        const fonte = 'Tattoo Artist';
+        const conTalento = piano.personaggi.filter(p => p.posti.some(x => x.talento === fonte));
+        const formule = conTalento.flatMap(p => p.scelte.filter(s => s.fonte === fonte));
+        expect([...new Set(formule.map(s => s.flag))].sort()).toEqual(['testo:formula:2', 'testo:formula:7']);
+        for (const flag of ['testo:formula:2', 'testo:formula:7']) {
+            const scelte = formule.filter(s => s.flag === flag);
+            expect(duePerScelta(scelte), flag).toBe(true);
+            expect(scelte.slice(0, 2).map(s => s.variante)).toEqual([0, 1]);
+        }
+        for (const p of conTalento) {
+            const maestro = p.aumenti.some(a => a.abilita === 'crafting' && a.grado === 'master');
+            const attese = maestro ? ['testo:formula:2', 'testo:formula:7'] : ['testo:formula:2'];
+            expect(p.scelte.filter(s => s.fonte === fonte).map(s => s.flag), p.id).toEqual(attese);
+            expect(testiAttesi(inv, p).filter(s => s.fonte === fonte).map(s => s.flag), p.id).toEqual(attese);
+        }
+    });
+
+    it('Bardo, seme 3: Tattoo Artist senza maestro in Artigianato dà solo la prima concessione', () => {
+        const inv = inventarioPiano('Bard');
+        const piano = pianifica(inv, 3);
+        const p = piano.personaggi.find(x => x.id === 'bard-05')!;
+        const fonte = 'Tattoo Artist';
+        expect(p.posti.find(x => x.talento === fonte)?.livello).toBe(8);
+        expect(p.aumenti.some(a => a.abilita === 'crafting' && a.grado !== 'trained')).toBe(false);
+        expect.soft(p.scelte.filter(s => s.fonte === fonte)).toHaveLength(1);
+        expect.soft(testiAttesi(inv, p).filter(s => s.fonte === fonte).map(s => s.quante)).toEqual([1]);
+        expect(p.scelte.filter(s => s.fonte === fonte).map(s => s.flag)).toEqual(['testo:formula:2']);
+        expect(errori(inv, p)).toEqual([]);
+        const indebita = { fonte, flag: 'testo:formula:7', valore: null, variante: 0 };
+        expect(errori(inv, { ...p, scelte: [...p.scelte, indebita] }).join()).toContain('Tattoo Artist|testo:formula:7');
+        expect(testiMancanti(inv, piano.personaggi)).toEqual([]);
+        expect(piano.aperteScoperte).toEqual([]);
     });
 
     it('la sottoclasse che dà la Dedizione non chiede di sceglierne un\'altra', () => {
@@ -1011,7 +1081,12 @@ describe('scelte scritte solo nel testo', () => {
                 expect(perche.length, fonte).toBeGreaterThan(5);
                 // glossario: Lore = Conoscenza (non Sapienza né Sapere)
                 expect(perche, fonte).not.toMatch(/Sapienza|Sapere/);
-                for (const o of oggetti) expect(noti.has(o), `${fonte}: ${o}`).toBe(true);
+                const chiavi = oggetti.map(o => typeof o === 'string' ? o : `${o.oggetto}:${o.decisione}`);
+                expect(new Set(chiavi).size, fonte).toBe(oggetti.length);
+                for (const o of oggetti) {
+                    const oggetto = typeof o === 'string' ? o : o.oggetto;
+                    expect(noti.has(oggetto), `${fonte}: ${oggetto}`).toBe(true);
+                }
             }
         });
 

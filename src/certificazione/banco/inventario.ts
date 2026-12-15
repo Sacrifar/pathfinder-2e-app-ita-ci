@@ -88,6 +88,8 @@ export interface SceltaNelTesto {
     fonte: string;
     frase: string;
     oggetto: string | null;
+    decisione?: string;
+    maestroIn?: string;
 }
 
 /** Dove una frase fa scegliere; «select this feat» è l'atto di prendere il talento, non una scelta */
@@ -117,12 +119,11 @@ export function scelteNelTesto(fonte: string, html: string, conGiaAddestrato = f
         const frasiDaDire = viste.length ? viste : candidate.length ? candidate : [`la revisione prevedeva ${voce![0]} frasi di scelta, il testo non ne ha`];
         return frasiDaDire.map(frase => ({ fonte, frase, oggetto: null }));
     }
-    // una casella per oggetto, dalla prima frase che ne ha una (la revisione dice gli oggetti, non quali frasi)
-    return voce[1].map(oggetto => ({ fonte, frase: voce[2], oggetto }));
+    return voce[1].map(s => ({ fonte, frase: voce[2], ...(typeof s === 'string' ? { oggetto: s } : s) }));
 }
 
 /** Che cosa copre una ChoiceSet, dalla sua casella: le frasi dello stesso oggetto non sono un'altra scelta */
-export function copreDi(flag: string, opzioni: string[] | null): string[] {
+export function copreDi(flag: string, opzioni: string[] | null, fonte?: string): string[] {
     const per: Array<[RegExp, string[]]> = [
         [/deity/i, ['divinita']], [/muse|racket/i, ['sottoclasse']], [/spell|cantrip/i, ['incantesimo', 'scuola']],
         [/skill|assurance|lore/i, ['abilita']], [/feat|ambition|talent|training/i, ['talento']], [/weapon|arma/i, ['arma']],
@@ -130,6 +131,14 @@ export function copreDi(flag: string, opzioni: string[] | null): string[] {
         [/order|mind|bloodline|patron|mystery|eidolon|apparition|lesson|school|ancestry/i, ['percorso', 'scuola']],
     ];
     const dalNome = per.filter(([forma]) => forma.test(flag)).flatMap(([, oggetti]) => oggetti);
+    // Per «altro» ed «elenco» serve il riscontro della casella specifica della fonte.
+    if (fonte === 'Adopted Ancestry' && flag === 'ancestry') dalNome.push('altro');
+    if ((fonte === 'Canny Acumen' && flag === 'cannyAcumen')
+        || (fonte === 'Specialty Crafting' && flag === 'specialtyCrafting')
+        || (fonte === 'Virtuosic Performer' && flag === 'performanceType')
+        || (fonte === 'Wilderness Spotter' && flag === 'terrain')
+        // Terrain Stalker non ha flag nel JSON.
+        || (fonte === 'Terrain Stalker' && opzioni?.join(',') === 'rubble,snow,underbrush')) dalNome.push('elenco');
     const abilita = opzioni?.length && opzioni.every(o => (ABILITA as readonly string[]).includes(o)) ? ['abilita'] : [];
     // la Dedizione che una sottoclasse fa scegliere (Truffatore Mistico)
     const dedizioni = opzioni?.length && opzioni.every(o => / Dedication$/.test(o)) ? ['talento'] : [];
@@ -285,7 +294,7 @@ const scelteDi = (fonte: string, regole: Regola[] | undefined, conEtichetta: (e:
             const flag = r.flag ?? `scelta${i}`;
             const opzioni = opzioniDi(r, conEtichetta);
             return {
-                fonte, flag, opzioni, copre: copreDi(flag, opzioni),
+                fonte, flag, opzioni, copre: copreDi(flag, opzioni, fonte),
                 ...(Array.isArray(r.choices) && JSON.stringify(r.choices).includes('"defense:') ? { difese: true } : {}),
             };
         });

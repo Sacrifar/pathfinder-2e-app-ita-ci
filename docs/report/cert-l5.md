@@ -2,7 +2,7 @@
 
 ## Esito
 
-Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 18 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno, ogni scelta aperta (anche quelle scritte solo nel testo) ha due valori e ogni posto è pieno. Impronte del piano: Ladro `66917575`, Bardo `4ed52b7f` (dopo il quinto correttivo; dopo il quarto erano `667a868d` e `dfc44699`).
+Fatto. Con il seme 1 il piano assegna l'inventario a **35 Ladri e 18 Bardi**. Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo. Ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno. Ogni scelta aperta, incluse quelle scritte solo nel testo, ha almeno due valori e ogni posto è pieno. Dopo il sesto correttivo le impronte sono `f22adae8` per il Ladro e `db549f9c` per il Bardo.
 
 Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo era passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una). **Dopo il quarto correttivo il Bardo passa da 12 a 18 (+50%)**: è la conseguenza diretta del rilievo 17 (le 14 caselle scritte solo nel testo del Bardo, che prima avevano un solo personaggio, ora ne chiedono due: Kreighton's, Additional Lore, Quah Bond, le formule dei talenti di mestiere, Secret Speech, Multilingual, Weapon Proficiency, Pet). Il Ladro resta a 35. Vedi «Quarto correttivo». **Decisione del coordinatore:** il Bardo a 18 va bene, perché la copertura dei due valori viene prima della dimensione del piano; le caselle di testo del riempimento restano contate.
 
@@ -180,6 +180,34 @@ Elenco di Codex: aperti 7, 21, 28, N1, N4, N5; nuovi D1 e D2 (di questo giro, no
 
 Piano: Ladro 35, Bardo 18 (non cresce), impronte Ladro `66917575`, Bardo `4ed52b7f`; scoperto solo Chorus Companion. Test: `piano.test.ts` 152 verdi (`--poolOptions.forks.maxForks=2`).
 
+## Sesto correttivo (Codex)
+
+Base `babd54ddc`, ramo `claude/cert-l5`. Ho eseguito le prove prima di modificare i sorgenti. Cinque test rossi e 151 verdi in `piano.test.ts`.
+
+| Rilievo | Prova rossa su `babd54ddc` | Correzione e prova verde |
+|---|---|---|
+| 28 | `una ChoiceSet di abilità non copre…` aggiunge `skill` con `copre: ['abilita']`. Spariscono la società di Secret Speech e l'elenco di Pet. Anche togliendo le caselle, la guardia restituisce `[]`. | `copreDi` identifica le caselle effettive. Il piano conserva le decisioni indipendenti e `testiMancanti` segnala ogni rimozione. Verdi i due casi, le sei prove contro le duplicazioni e le due guardie di classe. |
+| D1 | `Tattoo Artist prova due valori per ciascuna concessione di formule` trova un'unica chiave `testo:formula` in entrambe le classi. | Verdi entrambi i test con seme 1. `testo:formula:2` e `testo:formula:7` hanno ciascuna le varianti 0 e 1. La priorità per la seconda occorrenza si applica a ogni decisione. |
+| D2 | `Bardo, seme 3` trova due caselle generate e due richieste in `bard-05`, addestrato in Artigianato con talento all'8°. | Verde con una sola casella `testo:formula:2`. Il piano consulta gli aumenti di tutta la progressione. La guardia verifica il grado indipendentemente da `maestroIn`. Al seme 1 sono provati anche i maestri. |
+
+Per il 28 ho controllato le description e le ChoiceSet. Adopted Ancestry sceglie l'ascendenza (`ancestry`), Canny Acumen il tiro salvezza o Percezione (`cannyAcumen`), Specialty Crafting e Virtuosic Performer una specialità (`specialtyCrafting` e `performanceType`), Wilderness Spotter e Terrain Stalker un terreno (`terrain` e, in assenza di flag, l'elenco `rubble,snow,underbrush`). Una scelta di abilità lascia invece da decidere «Choose a secret society» e «When you gain your pet, choose two of the following abilities».
+
+Tattoo Artist, *Impossible Magic*, p. 241, righe 17579–17584 del manuale locale. Alla presa si scelgono quattro formule fino al 2° livello. Il grado maestro concede altre quattro formule fino al 7°, anche se arriva dopo il talento. Le frasi del JSON sono «When you select this feat, you gain the formulas for four common magical tattoos of 2nd level or lower.» e «If you're a master in Crafting, this bonus increases to +2, and you gain the formulas for four common magical tattoos of 7th level or lower.»
+
+Ho distinto anche le due decisioni dello stesso tipo di Pet («a Tiny animal of a type you choose» e «You can choose to instead have an aquatic pet»). La prova `Rogue, Pet` controlla ancora le tre caselle. Il controllo delle scelte aperte conta i valori di ciascuna separatamente e la revisione rifiuta chiavi duplicate.
+
+Il piano ufficiale resta a **35 Ladri e 18 Bardi**. Cambiano le chiavi e le varianti, con impronte `f22adae8` e `db549f9c`. Nessuna scelta aperta od opzione chiusa scoperta. Rimane il solo talento di classe Chorus Companion.
+
+Altri lettori controllati: `scelteNelTesto`, `copreDi`, `annota`, priorità dei talenti di riempimento, avanzamento, `aperteScoperte`, `testiAttesi`, `testiMancanti`, `errori` e `duePerScelta`. Le chiavi sono interne al banco. Ho aggiornato le indicazioni per L6.
+
+Il comando Vitest del brief seleziona solo `piano.test.ts`. Il percorso corretto del glossario è `src/i18n/glossarioVietati.test.ts`. Ho usato entrambi i file con `--poolOptions.forks.maxForks=2`. Gli avvisi su `localStorage` nei test dei pacchetti personalizzati erano presenti già sulla base.
+
+Nessuna modifica all'app o ai dati Foundry. Nessuna verifica a schermo necessaria. Non ho eseguito `test:guardie`, suite completa, build o audit in questo giro, in accordo con il perimetro del brief. Nessuna consultazione di Advisor, strumento non disponibile.
+
+Ho verificato anche `errori()` su tre piani alterati. Prima del controllo di cardinalità testuale accettava le omissioni di Secret Speech e Pet e la concessione indebita da maestro in `bard-05`. Ora segnala tutte e tre le chiavi. Verdi **233/233 test** (162 del piano, 71 del glossario) in 58,36 s ed ESLint sui quattro file TypeScript.
+
+`npx tsc -b --noEmit` è terminato senza errori. Verde anche `npm run check:delegato -- --base babd54ddc --allow "src/certificazione/banco/**,docs/report/cert-l5.md" --no-tsc`, con tipi già verificati a parte, fixture QA e test del piano superati. `git diff --check` pulito. Nessun commit o push.
+
 ## Valori scritti a mano e loro fonte
 
 Il lotto non scrive `atteso/*.json` né `eccezioni.json`. Ciò che è scritto a mano e decide un esito:
@@ -213,7 +241,7 @@ Il test gira nella suite normale (non è un `*.cert.test.ts`): un talento di cla
 
 ## Cosa la sessione (L6) deve sapere
 
-- `valore: null`: elenco aperto o scelta solo nel testo (casella `testo:<oggetto>`; `testo:altro` = forma non classificata, solo nei talenti di riempimento). `variante` diversa = valore diverso.
+- Per `valore: null` la sessione sceglie un valore diverso per ogni variante della stessa coppia fonte e casella. Le scelte del testo hanno chiave `testo:<oggetto>` oppure `testo:<oggetto>:<decisione>`. Tattoo Artist usa `testo:formula:2` e, da maestro in Artigianato, `testo:formula:7`. Pet usa `testo:altro:tipo`, `testo:altro:acquatico` e `testo:elenco`.
 - Le scelte nel testo che si fanno giocando (bersaglio, alleato, debilitazione, incantesimo da controbilanciare, preparativi del giorno) non sono nel piano.
 - `posti` è in ordine di acquisizione dentro un livello; `concessi` comprende anche i talenti dati da altri talenti (Predictive Purchase, Clever Improviser, Quah Bond). Armor Proficiency porta nella scelta il tipo di armatura; Consult the Spirits porta l'abilità che soddisfa il prerequisito (e una casella `testo:abilita` per Quah Bond).
 - Le caselle di ordine, mistero, stirpe, patrono, eidolon e divinità hanno già il valore deciso dal piano, anche nei casi «già» e «non addestrata».

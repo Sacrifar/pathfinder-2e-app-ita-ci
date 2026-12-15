@@ -651,24 +651,24 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         const liberi = new Set(tutti.flatMap(n => perNome.get(n)?.concedeLiberi ?? []));
         // la sottoclasse che dà o fa scegliere una Dedizione: «scegli un talento» è già deciso dalla concessione
         const conDedizione = inv.dedizioni.some(d => usati.has(d.nome));
-        // lo stesso oggetto scritto più volte nella revisione di una fonte sono decisioni distinte (Tattoo Artist: due concessioni di formule)
-        const viste = new Map<string, number>();
+        const abilita = programma(stato.richieste, baseDi(v), libereDi(v), obbligate(v), inv.posti.aumenti);
+        if (!abilita) throw new Error(`${p.id}: abilità non programmabili`);
+        p.abilitaIniziali = abilita.iniziali;
+        p.aumenti = abilita.aumenti;
         for (const testo of inv.testiConScelta) {
-            const chiaveVista = `${testo.fonte}|${testo.oggetto}`;
-            const decisione = (viste.get(chiaveVista) ?? 0) + 1;
-            viste.set(chiaveVista, decisione);
-            // una ChoiceSet copre le frasi dello stesso oggetto (o di un elenco o di una scelta senza oggetto noto); le altre sono scelte a parte
+            if (!usati.has(testo.fonte) || liberi.has(testo.fonte) || DECISE_ALTROVE.has(testo.oggetto)) continue;
+            if (testo.maestroIn && !p.aumenti.some(a => a.abilita === testo.maestroIn && a.grado === 'master')) continue;
+            // Una ChoiceSet risolve soltanto le decisioni che copre esplicitamente.
             const scelteFonte = perNome.get(testo.fonte)?.scelte ?? (testo.fonte === p.sottoclasse ? v.sottoclasse.scelte : []);
-            const conRegole = scelteFonte.some(c => testo.oggetto === 'altro' || testo.oggetto === 'elenco' || (testo.oggetto !== null && c.copre.includes(testo.oggetto)))
+            const conRegole = scelteFonte.some(c => testo.oggetto !== null && c.copre.includes(testo.oggetto))
                 // la divinità o l'eidolon che il piano ha già fissato
                 || (['divinita', 'percorso'].includes(testo.oggetto ?? '') && v.sottoscelte.some(x => x.fonte === testo.fonte))
                 || (testo.fonte === p.sottoclasse && testo.oggetto === 'talento' && conDedizione);
-            if (usati.has(testo.fonte) && !liberi.has(testo.fonte) && !conRegole && !DECISE_ALTROVE.has(testo.oggetto)) {
-                // una casella per decisione e per copia del talento
-                const flag = `testo:${testo.oggetto ?? 'altro'}`;
-                const copie = tutti.filter(n => n === testo.fonte).length || 1;
-                if (p.scelte.filter(s => s.fonte === testo.fonte && s.flag === flag).length < copie * decisione) annota(p, testo.fonte, flag, null);
-            }
+            if (conRegole) continue;
+            // Una chiave per decisione e una casella per copia del talento.
+            const flag = `testo:${testo.oggetto ?? 'altro'}` + (testo.decisione ? `:${testo.decisione}` : '');
+            const copie = tutti.filter(n => n === testo.fonte).length || 1;
+            for (let i = 0; i < copie; i++) annota(p, testo.fonte, flag, null);
         }
         // il valore scelto in una casella è lo stesso di un'altra («una abilità… e Assurance in quella abilità»)
         for (const nome of tutti) {
@@ -679,10 +679,6 @@ export function pianifica(inv: Inventario, seme: number): Piano {
                 if (origine && casella) casella.stessaDi = `${origine.fonte}|${origine.flag}`;
             }
         }
-        const abilita = programma(stato.richieste, baseDi(v), libereDi(v), obbligate(v), inv.posti.aumenti);
-        if (!abilita) throw new Error(`${p.id}: abilità non programmabili`);
-        p.abilitaIniziali = abilita.iniziali;
-        p.aumenti = abilita.aumenti;
         p.caratteristicheMinime = stato.minimi;
         presenti.add(p.sottoclasse);
         for (const nome of tutti) presenti.add(nome);
