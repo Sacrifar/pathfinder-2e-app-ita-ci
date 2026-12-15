@@ -15,6 +15,7 @@ import {
 import { isFeatAvailableForCharacter, hasDedicationFor } from './featAvailability';
 import { ARCHETYPE_ADDITIONAL_FEATS, getAdditionalFeatOffer } from '../data/archetypeAdditionalFeats';
 import { getClassIdByName } from '../data/classMetadata';
+import { ensureClassArchetypeDedication } from './classArchetypeDedication';
 import { removeDedicationAndArchetypeFeats, getArchetypeNameFromDedication } from './archetypeDedication';
 
 const feat = (name: string) => {
@@ -206,6 +207,20 @@ describe('findIrregularDedications (whole build, level by level)', () => {
         expect(findIrregularDedications(ch)).toEqual([]);
         // counted again: one of the two level-2 Dedications is irregular whichever order they are picked in
         expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toHaveLength(1);
+    });
+
+    it('reports Pathfinder Agent at level 4 only when the automatic Palatine Detective Dedication counts', () => {
+        const ch = ensureClassArchetypeDedication(withFeats([['Pathfinder Agent Dedication', 4, { slotType: 'class' }]], {
+            classId: getClassIdByName('Investigator')!, classSpecializationId: 'method_esoterica', level: 4,
+        }));
+        expect(ch.feats).toContainEqual(expect.objectContaining({
+            featId: 'palatine-detective-dedication', level: 2, grantedBy: 'class-archetype:palatine-detective:dedication',
+        }));
+        expect(findIrregularDedications(ch)).toEqual([]);
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toEqual([expect.objectContaining({
+            featName: 'Pathfinder Agent Dedication', level: 4,
+            constraints: [expect.objectContaining({ archetypeName: 'palatine detective', remainingFeatsNeeded: 2 })],
+        })]);
     });
 });
 

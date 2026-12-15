@@ -428,3 +428,8 @@ npm run test:guardie
 14. Sì, i due file del brief, il giro integrato precedente e i test adiacenti su posti e rimozione.
 15. Sì, lettori riportati sopra.
 16. Sì, entrambe le provenienze nello stesso tipo di posto e coppie con abilità in comune.
+
+## Ultimo correttivo della #801
+
+- D2: il test in `dedicationRule.test.ts`, rosso prima della correzione, ora conferma che la Dedizione del Detective Palatino concessa automaticamente all’Investigatore al 2° fa segnalare la Dedizione dell’Agente della Società dei Cercatori al 4° solo con `countClassArchetypeDedications` attiva. Verifiche mirate verdi, 125/125.
+- D1: solo con Archetipo Gratuito, rinviato alla fase delle varianti (analisi-801.md del revisore).

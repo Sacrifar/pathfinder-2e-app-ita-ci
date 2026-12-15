@@ -800,8 +800,9 @@ function evaluateDedications(
     interface Entry { featId: string; level: number; feat: LoadedFeat; granted: boolean; owner?: string }
     const entries: Entry[] = [];
     const dedications = { ...initial, ...plan.dedications };
+    const countClass = warnings?.countClassArchetypeDedications ?? CLASS_ARCHETYPE_DEDICATION_COUNTS_IN_RULE;
     for (const charFeat of plan.active) {
-        if (isClassArchetypeDedicationGrant(charFeat.grantedBy)) continue;
+        if (!countClass && isClassArchetypeDedicationGrant(charFeat.grantedBy)) continue;
         const feat = getFeatById(charFeat.featId);
         if (!feat) continue;
         const dedication = isArchetypeDedication(feat) || isArchetypeEntryFeat(feat);
