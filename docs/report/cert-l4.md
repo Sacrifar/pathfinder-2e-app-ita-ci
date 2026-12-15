@@ -2,7 +2,7 @@
 
 ## Esito
 
-Fatto, con il correttivo della revisione (sotto; in `22735ead6` e nel commit successivo). Branch `claude/cert-l4`, PR in bozza
+Fatto, con il correttivo della revisione (sotto; in `22735ead6`, `9536debd6` e nel commit di N1). Branch `claude/cert-l4`, PR in bozza
 [#798](https://github.com/Sacrifar/pathfinder-2e-app-ita/pull/798) verso `lavoro/migliorie-6`. Nessun codice dell'app toccato.
 
 ## File e comportamento
@@ -34,7 +34,7 @@ nessuno, numeri delle scelte uguali a quelli che ripetono, ogni talento citato i
 
 | Rilievo | Cosa fatto | Fonte |
 |---|---|---|
-| M1 prova positiva | `prova.test` deve essere il titolo esatto di un `it`/`test` che gira (analisi del sorgente con `typescript`): commenti, stringhe, pezzi di nome, `skip`/`todo`/`skipIf` e `describe` spenti non contano; un titolo di soli segnaposto (`%s`) è respinto; `eccezioni.test.ts` non vale come prova, neanche con `.`, `..` o un'altra maiuscola nel percorso | progetto del banco §2.4 |
+| M1 prova positiva | `prova.test` deve essere il titolo esatto di un `it`/`test` che gira (analisi del sorgente con `typescript`): commenti, stringhe, pezzi di nome, `skip`/`todo`/`skipIf` e `describe` spenti non contano, anche spenti con le opzioni (`{ skip: true }`, `{ todo: true }`, opzioni non scritte sul posto: N1 della revisione mirata); un titolo di soli segnaposto (`%s`) è respinto; `eccezioni.test.ts` non vale come prova, neanche con `.`, `..` o un'altra maiuscola nel percorso | progetto del banco §2.4 |
 | M2 talenti imposti | il livello dei `forcedFeats` è quello della voce e lì c'è un talento di classe; in più il livello è quello scritto nel privilegio | `class-features/avenger.json`, `wellspring-magic.json` («as your 2nd-level class feat») |
 | M3 numeri delle scelte | incantesimi di 1° e 10° = repertorio al livello in cui il rango compare; trucchetti = repertorio e, cumulati, `state.cantrips`; distintivi cumulati = `signatureSpells`; `N+Int` = `additionalBeforeInt` di classe e Avenger; racket o musa e caratteristica: una al 1°; debilitazioni: una dove arriva Debilitating Strike, due dove arriva Double Debilitation («apply two debilitations simultaneously»). Anche una di queste scelte tolta è un errore | Player Core .txt 7727-7731; `classes/rogue.json`, `bard.json`; `class-features/avenger.json`, `debilitating-strike.json`, `double-debilitation.json` |
 | B2 Conoscenza Bardica | ogni `<x>-lore` di una sottoclasse vuole un talento concesso con `lore:<x>` nella voce; `atteso/` non toccato | `feats/class/bard/level-1/bardic-lore.json` (`system.skills.bardic-lore`) |
@@ -88,6 +88,8 @@ Il lotto non aggiunge regole di gioco: la tabella dei casi è quella dei test (`
   c'è», «nome mai scritto».
 - Altri **10 rossi** sul codice di `22735ead6`, trovati prima di consegnare: titolo `%s` e percorsi con `.`, `..` o maiuscola
   (5); scelta di musa, racket, caratteristica e delle due debilitazioni tolta (5).
+- N1: il caso «contano solo i titoli di test che girano», con le righe delle opzioni e di `suite.skip`, rosso sul codice di
+  `9536debd6`.
 - Cambiato un caso esistente: la «statistica inventata» era `ac`, che nel vocabolario unico è valida; ora è `fortuna`.
 
 ## Comandi eseguiti
@@ -140,6 +142,8 @@ Niente: il lotto non tocca l'app.
 - La prova positiva dimostra che un test con quel nome esiste e non è spento, non che provi davvero l'eccezione: quello resta
   alla revisione. Non controlla nemmeno che il file giri in una configurazione di vitest; `it.concurrent`, `it.for` e i
   titoli calcolati non sono riconosciuti (l'errore va verso il rosso).
+- Con un `subclassTag` che non finisce in `muse` o `racket` (una classe nuova) l'invariante «una scelta di sottoclasse al 1°»
+  si spegne senza errore.
 - Fino a L5 un'eccezione superata diventa rossa solo se qualcuno chiama `confrontaEccezioni` (B1).
 
 ## Candidato strumento

@@ -20,8 +20,24 @@ const CERTIFICATE: Classe[] = [];
 const radice = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
+ * Le opzioni di vitest (dopo il titolo: secondo argomento, o in coda) possono spegnere un test o un gruppo: `skip`/`todo`
+ * che non siano `false` scritto, opzioni sparse con `...`, o non scritte sul posto. Nel dubbio è spento.
+ */
+function spentoDalleOpzioni([, ...resto]: ts.NodeArray<ts.Expression>): boolean {
+    const [primo, poi] = resto;
+    // `it(titolo, opzioni, funzione)` con le opzioni in una variabile: non si sa che cosa dicano.
+    if (poi && (ts.isArrowFunction(poi) || ts.isFunctionExpression(poi)) && !ts.isObjectLiteralExpression(primo)) return true;
+    return resto.filter(ts.isObjectLiteralExpression).some((opzioni) => opzioni.properties.some((p) => {
+        if (ts.isSpreadAssignment(p)) return true;
+        const chiave = p.name && (ts.isIdentifier(p.name) || ts.isStringLiteralLike(p.name)) ? p.name.text : null;
+        if (chiave !== null && chiave !== 'skip' && chiave !== 'todo') return false;
+        return !(ts.isPropertyAssignment(p) && p.initializer.kind === ts.SyntaxKind.FalseKeyword);
+    }));
+}
+
+/**
  * Titoli dei test che girano in un sorgente: primo argomento testuale di `it`/`test` (anche `.each`), fuori dai gruppi
- * `describe` spenti o condizionati. Commenti, stringhe e `it.skip`/`it.todo` non contano.
+ * `describe` spenti o condizionati. Commenti, stringhe, `it.skip`/`it.todo` e le opzioni che spengono non contano.
  */
 function titoliDiTest(sorgente: string): string[] {
     const file = ts.createSourceFile('prova.test.tsx', sorgente, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -29,9 +45,12 @@ function titoliDiTest(sorgente: string): string[] {
     const visita = (nodo: ts.Node): void => {
         if (ts.isCallExpression(nodo)) {
             const chiamato = nodo.expression.getText(file);
-            if (/^describe(\.\w+)*\.(skip|todo|skipIf|runIf)\b/.test(chiamato)) return;
+            const gruppo = /^(describe|suite)\b/.test(chiamato);
+            if (/^(describe|suite)(\.\w+)*\.(skip|todo|skipIf|runIf)\b/.test(chiamato)) return;
+            if (gruppo && spentoDalleOpzioni(nodo.arguments)) return;
             const titolo = nodo.arguments[0];
-            if (/^(it|test)(\.each\b.*)?$/s.test(chiamato) && titolo && ts.isStringLiteralLike(titolo)) titoli.push(titolo.text);
+            const diTest = /^(it|test)(\.each\b.*)?$/s.test(chiamato) && !spentoDalleOpzioni(nodo.arguments);
+            if (diTest && titolo && ts.isStringLiteralLike(titolo)) titoli.push(titolo.text);
         }
         ts.forEachChild(nodo, visita);
     };
@@ -131,8 +150,20 @@ describe('la prova positiva è un test vero', () => {
             '});',
             'describe.skip(\'spento\', () => { it(\'dentro un gruppo spento\', f); });',
             'describe.skipIf(x)(\'forse spento\', () => { it(\'dentro un gruppo forse spento\', f); });',
+            'it(\'saltato con opzioni\', { skip: true }, f);',
+            'it(\'da fare con opzioni\', { todo: true }, f);',
+            'it(\'forse saltato con opzioni\', { skip: cond }, f);',
+            'it(\'forse saltato, abbreviato\', { skip }, f);',
+            'it(\'opzioni sparse\', { ...opzioni }, f);',
+            'it(\'opzioni in una variabile\', opzioni, () => {});',
+            'it(\'opzioni in coda\', f, { skip: true });',
+            'it.each([1])(\'a tabella spenta\', { skip: true }, f);',
+            'describe(\'spento con opzioni\', { skip: true }, () => { it(\'dentro un gruppo con skip\', f); });',
+            'describe(\'da fare con opzioni\', { todo: true }, () => { it(\'dentro un gruppo con todo\', f); });',
+            'suite.skip(\'alias di describe\', () => { it(\'dentro una suite spenta\', f); });',
+            'it(\'acceso con opzioni\', { skip: false, timeout: 10 }, f);',
         ].join('\n');
-        expect(titoliDiTest(sorgente)).toEqual(['vero', 'anche questo', 'a tabella %s']);
+        expect(titoliDiTest(sorgente)).toEqual(['vero', 'anche questo', 'a tabella %s', 'acceso con opzioni']);
     });
 });
 
