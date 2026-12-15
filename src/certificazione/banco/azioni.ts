@@ -19,33 +19,6 @@ type Comando =
 export type Azione = Comando & { livello: number };
 export type Copione = Azione[];
 
-/** Campi che il comando riscrive. La sessione risolve le caselle e le concessioni sulla copia effettiva. */
-export function campiSostituiti(a: Azione): string[] {
-    switch (a.a) {
-        case 'stirpe': return ['ancestryId'];
-        case 'background': return ['backgroundId'];
-        case 'classe': return ['classId', 'abilityBoosts.class'];
-        case 'retaggio': return ['heritageId'];
-        case 'talento retaggio': return ['heritageChoice'];
-        case 'specializzazione': return ['classSpecializationId'];
-        case 'aumenti iniziali': return ['abilityBoosts.ancestry', 'abilityBoosts.background', 'abilityBoosts.class', 'abilityBoosts.free'];
-        case 'aumenti': return ['abilityBoosts.levelUp.' + a.livello];
-        case 'abilità': return ['skillIncreases.' + a.livello];
-        case 'intelligenza': return ['intBonusSkills.' + a.livello];
-        case 'scelta':
-            switch (a.scelta.flag) {
-                case 'mastermind': return ['mastermindSkill'];
-                case 'eldritchTrickster': return ['eldritchTricksterArchetype'];
-                case 'deity': return ['deityId'];
-                default: return [];
-            }
-        // Queste azioni verificano o riempiono posti liberi, senza riscrivere decisioni.
-        case 'nuovo': case 'livello': case 'salva': case 'concessione': case 'talento':
-        case 'addestramento': case 'sostituzioni': case 'lingue': case 'repertorio':
-        case 'incantesimo': case 'firma': return [];
-    }
-}
-
 const attributi: AbilityName[] = ['dex', 'con', 'wis', 'cha', 'str', 'int'];
 
 // Umano e Tomb Born (Des, Cos libera). Due incrementi di Cos per Fast Recovery.

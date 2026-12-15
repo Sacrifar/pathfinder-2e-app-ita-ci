@@ -2,6 +2,10 @@
 
 ## Esito
 
+**Aggiornamento dopo la #803** — Il [terzo correttivo](#terzo-correttivo-della-pr-802) porta a **15 su 55** i personaggi del seme 1 che raggiungono il 20° e superano la riapertura. I 40 primi rifiuti restano gli stessi. Le sezioni seguenti documentano anche i giri precedenti.
+
+### Giro iniziale
+
 Parziale sul branch `claude/cert-l6`, senza commit. Tutti i 53 copioni del seme 1 sono stati avviati. Arrivano al 20° e si riaprono **9 Ladri su 35** (01, 02, 13, 15, 17, 19, 24, 26, 31) e **4 Bardi su 18** (01, 02, 03, 06). I 40 primi rifiuti osservati dipendono dall'app. Nessuna regola mancante del piano accertata. Una sessione si ferma al primo rifiuto, perciò le azioni successive di quei 40 personaggi restano da verificare.
 
 ## File e comportamento
@@ -230,3 +234,67 @@ Non verificati tutti gli incroci tra cambi di origine, classe e scelte dipendent
 ### Seguito
 
 Il **rilievo 16 resta aperto**. Un elenco dedicato di formule con righe `div` cliccabili potrebbe sfuggire alla prova sul DOM. Nel lotto `bug-banco-2` il selettore passerà a una funzione pura e la sessione userà quella funzione al posto del DOM. Nessun intervento sulle formule in questo correttivo.
+
+## Terzo correttivo della PR #802
+
+Base `b801ce77b` su `claude/cert-l6`, dopo l'integrazione della #803. Il piano del seme 1 comprende 35 Ladri e 20 Bardi. Nessuna modifica all'app o al piano.
+
+### Test visti rossi prima del fix
+
+In `src/certificazione/banco/sessione.cert.test.ts` ho riprodotto i tre rilievi della seconda verifica.
+
+- «sceglie Psychic lasciando vuota la chiave provvisoria incompatibile» falliva su `abilityBoosts.class=str`. La scelta di classe ora attende l'identificativo offerto e la chiave calcolata da `getClassKeyAbilityOptions` e `sanitizeClassBoost`. Per Psychic la chiave resta vuota anche dopo la riapertura.
+- «rifiuta Medicine al posto di Religion già al primo ricalcolo della sostituzione» non sollevava errori. Con Nature al 3° il guasto sostituiva Religion con Medicine. Ora il banco pretende `skillIncreases.3=Religion` e la scheda precedente resta intatta in memoria e nello storage.
+- «sostituisce l’esemplare draconico anche se la casella e il dato hanno nomi diversi» pretendeva ancora `choiceMap.draconicExemplar=arcane` dopo la scelta di `primal`. La prova usa Sorcerer Dedication su un Truffatore Mistico umano e controlla l'esemplare tramite `getDedicationExemplar`.
+
+La prova del seme 1 si fermava al conteggio dei Bardi (20 contro 18). Aggiornato il conteggio, entrambi i nuovi Bardi fallivano su `Beastmaster Dedication/companionType` al 2°. Anche la prova «sceglie due compagni di Zoofonia diversi e li ritrova maturi con Chorus Companion» falliva su quella casella. Le quattro prove mirate sono poi passate.
+
+### File e comportamento
+
+`azioni.ts` non concede più permessi generici di sostituzione. In `sessione.ts` il valore atteso viene dall'opzione scelta prima del ricalcolo. Aumenti e abilità conservano la posizione e il livello. Il banco identifica la risposta con la copia del talento e la casella del piano. Ne legge il valore tramite `getFeatPlanChoices`, che usa `getFeatChoiceValue` per le ChoiceSet e i lettori specifici per le altre caselle. Lo stesso confronto vale dopo la trasformazione, alla conferma e alla riapertura.
+
+Per il compagno il banco controlla l'accesso alla linguetta, filtra i tipi come `PetAddModal` e usa `createAnimalCompanion` e `markCompanionsSeparate` come `PetsPanel`. Come nome obbligatorio usa quello del tipo scelto. Conserva identificativo, nome e tipo. La prova dedicata segue i due copioni fino a Chorus Companion e controlla i tre posti di classe alla riapertura. Il giro generale prosegue fino al 20°.
+
+| Livello | Fonte e riscontro | Controllo della sessione |
+|---|---|---|
+| 2° | `beastmaster-dedication.json` «You gain the service of a young animal companion» (*Player Core 2* p. 188). *Player Core* p. 206 prevede la scelta della specie. | Con Natura addestrata, Dedizione nel posto di classe. I primi due tipi disponibili sono lupo e orso. Compagno giovane, uno per Bardo. |
+| 4° | `mature-beastmaster-companion.json` «All of your animal companions grow up, becoming mature animal companions» (*Player Core 2* p. 188). | La carta ricava lo stadio maturo dal talento. Il tipo scelto resta salvato. |
+| 12° | `chorus-companion.json`, prerequisiti «zoophonia muse» e «mature animal companion» (*Howl of the Wild* p. 65). | Chorus Companion viene offerto e acquisito nel posto di classe. |
+
+Altri lettori controllati: `clearPreviousClassState`, `applyClassSelection`, `boostsFromSources`, `applySkillIncrease`, `normalizeIntBonusPick`, `setFeatPlanChoice`, `getDedicationExemplar`, `hasCompanionSource`, `PetAddModal`, `PetsPanel`, `resolveCompanionStage`, `calculateCompanionStats`, `commitCharacterUpdate` e `prepareStoredCharacter`.
+
+### Esito del registro e verifiche del terzo correttivo
+
+Al 20° con riapertura arrivano **9 Ladri su 35** (01, 02, 13, 15, 17, 19, 24, 26, 31) e **6 Bardi su 20** (01, 02, 03, 06, 19, 20). Le 26 eccezioni del Ladro e le 14 del Bardo coincidono con i primi rifiuti osservati. Nessun rifiuto nuovo o superato. Restano valide le quattro prove positive. `eccezioni.json` e `NUMERO_VOCI = 40` in `eccezioni.test.ts` sono già allineati.
+
+**381/381 test verdi** nelle due esecuzioni esplicite del brief.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 37/37 in 174,08 s. I 55 copioni impiegano 134,94 s contro 157,72 s alla prima esecuzione verde. La sessione conserva le decisioni confermate e passa alla conferma quelle appena lette, evitando di ricostruire gli stessi menu due volte.
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 344/344 in 50,54 s (165 registro, 171 piano, 8 cicli). Avvisi di `localStorage` assente in Node nelle prove del piano.
+- `npx tsc -b --noEmit`, `npx eslint src/certificazione/banco/azioni.ts src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
+- `npm run check:delegato -- --base b801ce77b --allow "src/certificazione/banco/azioni.ts,src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,src/certificazione/eccezioni.json,src/certificazione/eccezioni.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. L'unico file di test modificato è escluso da `vitest.config.ts:17`. Eseguito sopra con la configurazione dedicata. Verdi area, residui, sezioni, stili, dati, i18n, lint e fixture QA. Tipi verificati separatamente.
+
+**Candidato strumento** — Smistare i file `*.cert.test.ts` di `check:delegato` a `vitest.cert.config.ts`, come già avviene per i test isolati.
+
+### Checklist del terzo correttivo
+
+1. **Rossi** — Sì per i tre difetti e la scelta dell'animale. Le verifiche supplementari del formato storico delle risposte e dello stadio al 4° sono state aggiunte dopo.
+2. **Stringhe bilingui** — N.a. Nessuna stringa UI.
+3. **Interfaccia italiana** — N.a. Nessun testo a schermo modificato.
+4. **Identificativi** — Sì, risoluzione dei talenti con `getFeatById` anche dopo la migrazione.
+5. **Livello** — Sì, compagno al 2°, 4° e 12°, copioni fino al 20° e prova preesistente 5° → 4° → 5°.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Nessun componente modificato.
+9. **Doppioni** — Sì, un solo compagno dopo la Dedizione per ciascun Bardo.
+10. **Report** — Sì, confronto per classe e verifica degli identificativi nel registro.
+11. **Manuali** — Sì, fonti del percorso Beastmaster indicate sopra. Nessuna regola dell'app modificata.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — I quattro file del brief. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, due varianti del compagno, risposte per copia, confronto delle risposte salvate con e senza prefisso e controllo degli altri livelli.
+
+### Non verificato nel terzo correttivo
+
+Il **rilievo 16 resta rinviato a `bug-banco-2`**. Nessuna modifica al selettore delle formule. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. La prova di Chorus Companion riguarda l'acquisizione, senza verificare il grado di Intrattenere del compagno o l'origine della composizione. Nessun altro seme della sessione, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.

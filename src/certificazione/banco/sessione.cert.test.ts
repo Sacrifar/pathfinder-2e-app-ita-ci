@@ -6,6 +6,10 @@ import { createRoot } from 'react-dom/client';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { RogueModal } from '../../components/desktop/RogueModal';
 import { getFeatById } from '../../data';
+import { getClassIdByName } from '../../data/classMetadata';
+import { getDedicationExemplar } from '../../utils/bloodlineSkills';
+import { resolveCompanionStage } from '../../utils/companionStage';
+import { isAnimalCompanionPet } from '../../utils/petStats';
 import { getCharacterActions } from '../../utils/characterActions';
 import * as ricalcolo from '../../utils/characterRecalculator';
 import * as caselle from '../../utils/choiceActions';
@@ -65,7 +69,10 @@ function riapri() {
     expect(flushCharacterStorage().ok).toBe(true);
     const pg: Character[] = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY)!);
     expect(pg).toHaveLength(1);
-    const c = prepareStoredCharacter(pg[0]);
+    return prepareStoredCharacter(pg[0]);
+}
+
+function senzaDate(c: Character) {
     return { ...c, createdAt: undefined, updatedAt: undefined };
 }
 
@@ -140,7 +147,7 @@ it('confronta il salvataggio del piano e di RogueModal dopo la prima apertura di
             if (nome === 'Mastermind') expect(piano.mastermindSkill).toBe('arcana');
             if (nome === 'Eldritch Trickster') expect(piano.eldritchTricksterArchetype).toBe('bard');
             pulisci();
-            expect(await dallaFinestra(base, nome, valore?.replace(/ Dedication$/, '')), nome).toEqual(piano);
+            expect(senzaDate(await dallaFinestra(base, nome, valore?.replace(/ Dedication$/, ''))), nome).toEqual(senzaDate(piano));
         }
     } finally {
         if (lingua === null) localStorage.removeItem('pf2e-language');
@@ -294,6 +301,16 @@ it('conserva lingua, talento e scelta del 5° livello scendendo al 4° e risalen
     expect(decisioni(ritorno)).toEqual(decisioni(quinto));
 });
 
+it('sceglie Psychic lasciando vuota la chiave provvisoria incompatibile', () => {
+    const s = new Sessione();
+    const vuota = s.esegui({ a: 'nuovo', livello: 1, nome: 'Prova' });
+    expect(vuota.abilityBoosts.class).toBe('str');
+    const dopo = s.esegui({ a: 'classe', livello: 1, nome: 'Psychic' });
+    expect(dopo.classId).toBe(getClassIdByName('Psychic'));
+    expect(dopo.abilityBoosts.class).toBe('');
+    verificaRiapertura(dopo);
+});
+
 it('sostituisce esplicitamente Arcana con Nature per la Mente', () => {
     const s = umano();
     s.esegui({ a: 'specializzazione', nome: 'Mastermind', livello: 1 });
@@ -321,6 +338,11 @@ it('sostituisce la risposta nella casella del talento e nella mappa della stessa
     s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome });
     const prima = s.esegui(scelta(nome, 'arma', 'Dogslicer'));
     const indice = prima.feats.findIndex(f => getFeatById(f.featId)?.name === nome);
+    // Il lettore riconosce anche le vecchie schede con il solo array o il flag senza prefisso.
+    for (const risposta of [{ choices: ['Dogslicer'], choiceMap: undefined }, { choices: undefined, choiceMap: { weapon: 'Dogslicer' } }]) {
+        const feats = prima.feats.map((f, i) => i === indice ? { ...f, ...risposta } : f);
+        expect(decisioni({ ...prima, feats })).toEqual(decisioni(prima));
+    }
     const [casella] = getFeatPlanChoices(prima, { language: 'en', t: k => en[k] || k, getName: e => e.name }, indice);
     const altra = casella.options.find(o => o.value !== casella.value)!;
     const dopo = s.esegui(scelta(nome, 'arma', altra.value));
@@ -338,6 +360,33 @@ it('sostituisce la Dedizione del Truffatore Mistico quando cambia archetipo', ()
     expect(dopo.eldritchTricksterArchetype).toBe('sorcerer');
     expect(dopo.feats.map(f => getFeatById(f.featId)?.name)).not.toContain('Bard Dedication');
     verificaRiapertura(dopo);
+});
+
+it('sostituisce l’esemplare draconico anche se la casella e il dato hanno nomi diversi', () => {
+    const s = umano();
+    const nome = 'Sorcerer Dedication';
+    s.esegui({ ...iniziali, stirpe: ['dex', 'cha'] });
+    s.esegui({ a: 'specializzazione', nome: 'Eldritch Trickster', livello: 1 });
+    s.esegui(scelta('Eldritch Trickster', 'eldritchTrickster', nome));
+    s.esegui(scelta(nome, 'bloodline', 'draconic'));
+    const esemplare = (c: Character) => getDedicationExemplar(c, c.feats.find(f => getFeatById(f.featId)?.name === nome)!);
+    expect(esemplare(s.esegui(scelta(nome, 'exemplar', 'arcane')))).toBe('arcane');
+    const dopo = s.esegui(scelta(nome, 'exemplar', 'primal'));
+    expect(esemplare(dopo)).toBe('primal');
+    verificaRiapertura(dopo);
+});
+
+it('rifiuta Medicine al posto di Religion già al primo ricalcolo della sostituzione', () => {
+    const s = umano();
+    s.esegui({ a: 'livello', livello: 3 });
+    const prima = s.esegui({ a: 'abilità', livello: 3, nome: 'nature', riservate: [] });
+    expect(prima.skillIncreases?.[3]).toBe('Nature');
+    guasto(c => c.skillIncreases?.[3] === 'Religion'
+        ? { ...c, skillIncreases: { ...c.skillIncreases, 3: 'Medicine' } } : c);
+    expect(() => s.esegui({ a: 'abilità', livello: 3, nome: 'religion', riservate: [] })).toThrow(/skillIncreases\.3=Religion/);
+    vi.restoreAllMocks();
+    expect(s.personaggio).toBe(prima);
+    verificaRiapertura(prima);
 });
 
 it('sostituisce un aumento di abilità senza cambiare quello del livello precedente', () => {
@@ -519,12 +568,47 @@ it('ripristina la lingua anche quando il pannello rifiuta una formula', () => {
     expect(localStorage.getItem('pf2e-language')).toBeNull();
 });
 
+it('sceglie due compagni di Zoofonia diversi e li ritrova maturi con Chorus Companion', () => {
+    const tipi = new Set<string>();
+    const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+    const bardi = copioni(pianoPilota('Bard')).filter(azioni => azioni.some(a => a.a === 'talento' && a.nome === via[2]));
+    expect(bardi).toHaveLength(2);
+    for (const azioni of bardi) {
+        pulisci();
+        const s = new Sessione();
+        for (const a of azioni) {
+            const c = s.esegui(a);
+            if (a.a === 'scelta' && a.scelta.flag === 'companionType') {
+                expect(c.level).toBe(2);
+                const animali = c.pets?.filter(isAnimalCompanionPet) ?? [];
+                expect(animali).toHaveLength(1);
+                const { data } = animali[0];
+                expect(resolveCompanionStage(c, data.stage, data)).toBe('young');
+                tipi.add(data.companionType);
+                verificaRiapertura(c);
+            }
+            if (a.a === 'talento' && a.nome === via[1]) {
+                verificaRiapertura(c);
+                const { data } = c.pets!.filter(isAnimalCompanionPet)[0];
+                expect(c.level).toBe(4);
+                expect(resolveCompanionStage(c, data.stage, data)).toBe('mature');
+            }
+            if (a.a === 'talento' && a.nome === via[2]) break;
+        }
+        const c = riapri();
+        expect(c.level).toBe(12);
+        const posti = c.feats.filter(f => f.slotType === 'class').map(f => [f.level, getFeatById(f.featId)?.name]);
+        expect(posti).toEqual(expect.arrayContaining([[2, via[0]], [4, via[1]], [12, via[2]]]));
+    }
+    expect(tipi.size).toBe(2);
+});
+
 it('costruisce i personaggi del seme 1 e confronta ogni primo rifiuto con il registro', () => {
     const registro = caricaEccezioni();
     const esiti = [];
     for (const classe of ['Rogue', 'Bard']) {
         const elenco = copioni(pianoPilota(classe));
-        expect(elenco).toHaveLength(classe === 'Rogue' ? 35 : 18);
+        expect(elenco).toHaveLength(classe === 'Rogue' ? 35 : 20);
         const problemi: string[] = [];
         for (const azioni of elenco) {
             pulisci();

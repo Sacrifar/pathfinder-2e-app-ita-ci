@@ -5,13 +5,18 @@ import { createRoot } from 'react-dom/client';
 import { CraftingPanel } from '../../components/desktop/CraftingPanel';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { peekDictionary } from '../../i18n/dictionaries';
-import { ancestries, backgrounds, classes, getFeatById, getFeats, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
+import { ancestries, backgrounds, classes, createAnimalCompanion, getAnimalCompanionTemplates, getFeatById, getFeats, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
 import { getDeities } from '../../data/deities';
 import { en } from '../../i18n/en';
 import type { AbilityName, Character } from '../../types';
 import { createEmptyCharacter } from '../../types/character';
 import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions, getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
 import { getCharacterClassArchetype } from '../../utils/classArchetypeDedication';
+import { markCompanionsSeparate } from '../../utils/classCompanionPets';
+import { getClassKeyAbilityOptions, sanitizeClassBoost } from '../../utils/classKeyAbility';
+import { isCompanionTemplateAvailable } from '../../utils/companionStage';
+import { isAnimalCompanionPet } from '../../utils/petStats';
+import { hasCompanionSource } from '../../utils/sheetTabs';
 import { applyAbilityBoosts, applyLevelUpBoosts, boostsFromSources, getBoostSources, getLevelUpBoostRules, previewBoostScores, toggleBoostSource, toggleLevelUpBoost } from '../../utils/boostActions';
 import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection } from '../../utils/characterSelections';
@@ -28,7 +33,7 @@ import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { foundrySlug } from '../../utils/foundrySlug';
 import { getHeritageFeatChoices, getHeritageFeatOptions, getOwnedFeatIds, isHeritagePickFeat } from '../../utils/heritageFeatChoices';
-import { applyIntBonusSkills, getIntBonusUnavailableSkills } from '../../utils/intBonusSkills';
+import { applyIntBonusSkills, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
 import { getKnownLoreNames } from '../../utils/knownLore';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from '../../utils/levelingSchedule';
 import type { PlanChoice, PlanChoiceLabels } from '../../utils/planChoiceTypes';
@@ -45,7 +50,7 @@ import { getCantripsKnownLimit, getSpellsKnownLimits, getValidKnownSpellIds, gro
 import { DEFAULT_SPELL_BROWSER_FILTERS, getEmptySpellCount, getOfferedSpells, getRankSpellLimit } from '../../utils/spellOffers';
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { addBrowserSpellTo, canMakeSignatureSpell, toggleSignatureSpellOf } from '../../utils/spellsPanelState';
-import { campiSostituiti, type Azione, type Copione } from './azioni';
+import type { Azione, Copione } from './azioni';
 import type { SceltaPiano, TipoPosto } from './piano';
 
 const etichette: PlanChoiceLabels = { language: 'en', t: k => en[k] || k, getName: e => e.name };
@@ -68,7 +73,7 @@ function perNome<T extends { name: string }>(c: Character, posto: string, nome: 
     return richiedi(c, posto, nome, lista.find(v => v.name === nome));
 }
 
-function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Character {
+function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string, passo: Passo): Character {
     const level = c.level;
     const slotCategory = posto === 'retaggio' ? undefined : posto;
     let allowedFeatIds: string[] | undefined;
@@ -97,13 +102,14 @@ function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Cha
         ownedFeatIds: getOwnedFeatIds(c.feats), aboveSlotLevel: featLevelFor(c, feat) > level, prerequisitesMet: prereq.met,
     }), JSON.stringify(prereq));
     const grantedItems = parseGrantedItems(feat);
+    if (posto === 'retaggio') passo.attese.heritageChoice = feat.id;
     const aggiornato = posto === 'retaggio' ? pickHeritageFeat(c, feat.id, { feat, grantedItems })
         : pickFeat(c, { selectionType: posto + 'Feat', selectionLevel: level, selectionSlotIndex: 0, entryIndex: null },
             { feat, source: getPickedFeatSource(feat, posto), grantedItems });
     return richiedi(c, posto, nome, aggiornato);
 }
 
-function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }>) {
+function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }>, passo: Passo) {
     const fonti = getBoostSources(c).map(fonte => {
         const scelte = { class: [azione.chiave], ancestry: azione.stirpe, background: azione.background, free: azione.liberi }[fonte.id];
         const posto = fonte.id === 'class' ? 'chiave' : 'aumenti ' + fonte.id;
@@ -123,6 +129,7 @@ function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }
     });
     richiedi(c, 'aumenti', 'quattro fonti', fonti.length === 4);
     const boosts = boostsFromSources(fonti, c.abilityBoosts.levelUp);
+    registra(passo.attese, 'abilityBoosts', boosts);
     const regole = { alternateAncestryBoosts: false, voluntaryFlaws: [] };
     return applyAbilityBoosts(c, previewBoostScores(c, boosts, regole), boosts, regole);
 }
@@ -174,7 +181,6 @@ function lingue(c: Character, variante = 0) {
 
 interface Controllo {
     attese: Record<string, string>;
-    campi?: string[];
     concessioniSostituite?: string[];
 }
 
@@ -183,18 +189,16 @@ interface Passo extends Controllo {
     concessioniSostituite: string[];
 }
 
-function sostituisciRisposta(c: Character, i: number, casella: PlanChoice, valore: string, passo: Passo) {
+// La posizione della copia può cambiare alla riapertura. Il suffisso identifica la casella
+// del piano anche quando il lettore della scheda usa un altro nome nel salvataggio.
+function chiaveRisposta(copia: string, casella: PlanChoice) {
+    return copia + '.risposta.' + casella.id.slice(casella.parentId.length + 1);
+}
+
+function attendiRisposta(c: Character, i: number, casella: PlanChoice, valore: string, passo: Passo) {
     const chiavi = chiaviTalenti(c);
-    const prefisso = chiavi[i];
-    const flag = casella.id.slice(casella.parentId.length + 1);
-    const index = casella.choiceIndex;
-    // Una risposta può essere salvata sia per indice sia per flag sulla stessa copia.
-    if (index !== undefined) passo.attese[prefisso + '.choices.' + index] = valore;
-    for (const k of Object.keys(c.feats[i].choiceMap ?? {})) {
-        if (k === flag || (index !== undefined && k.endsWith('_' + flag.replace(/-\d+$/, '') + '_' + index))) {
-            passo.attese[prefisso + '.choiceMap.' + k] = valore;
-        }
-    }
+    passo.attese[chiaveRisposta(chiavi[i], casella)] = valore;
+    if (!casella.value || casella.value === valore) return;
     const genitore = c.feats[i].planChoiceId;
     const precedente = casella.grantsFeat && getFeatById(casella.value);
     if (!genitore || !precedente) return;
@@ -216,14 +220,8 @@ function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, passo: Passo
         || o.value === 'system.skills.' + valore + '.rank');
     const opzione = richiedi(c, s.fonte + '/' + s.flag, valore ?? 'variante ' + variante, richiesta,
         JSON.stringify(opzioni.slice(0, 5).map(o => [o.label, o.value])));
-    if (casella.value && casella.value !== opzione.value) {
-        sostituisciRisposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value, passo);
-    }
+    attendiRisposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value, passo);
     const nuovo = casella.select(c, opzione.value);
-    const indice = indiceTalento(nuovo, s.fonte, copia);
-    const riletta = getFeatPlanChoices(nuovo, etichette, indice).find(b =>
-        b.id.slice(b.parentId.length) === casella.id.slice(casella.parentId.length));
-    richiedi(c, 'risposta ' + casella.id, opzione.value, riletta?.value === opzione.value);
     passo.risposte.set(s.fonte + '|' + s.flag, opzione.value);
     return nuovo;
 }
@@ -328,19 +326,32 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: P
     const nome = valore ?? 'variante ' + s.variante;
     if (flag === 'mastermind') {
         const skill = richiedi(c, posto, nome, getMastermindSkillOptions(c)?.find(x => x.toLowerCase() === nome));
-        const nuovo = chooseMastermindSkill(c, skill);
-        richiedi(c, 'risposta ' + posto, nome, nuovo.mastermindSkill === skill);
-        return nuovo;
+        passo.attese.mastermindSkill = skill;
+        return chooseMastermindSkill(c, skill);
     }
     if (flag === 'eldritchTrickster') {
         const archetipo = richiedi(c, posto, nome, getEldritchArchetypeOptions(c).find(x => x.en + ' Dedication' === nome));
+        passo.attese.eldritchTricksterArchetype = archetipo.id;
         const nuovo = chooseEldritchArchetype(c, archetipo.id);
-        richiedi(c, 'risposta ' + posto, nome, nuovo.eldritchTricksterArchetype === archetipo.id);
         indiceTalento(nuovo, nome, 0);
         return nuovo;
     }
-    if (flag === 'deity') return { ...c, deityId: perNome(c, posto, nome, getDeities()).id };
+    if (flag === 'deity') {
+        passo.attese.deityId = perNome(c, posto, nome, getDeities()).id;
+        return { ...c, deityId: passo.attese.deityId };
+    }
     const indice = indiceTalento(c, fonte, copia);
+    if (flag === 'companionType' && fonte === 'Beastmaster Dedication') {
+        // Stessa offerta di PetAddModal e conferma di PetsPanel. Il nome è obbligatorio nella finestra.
+        richiedi(c, posto, nome, hasCompanionSource(c, id => getFeatById(id)?.name));
+        const disponibili = getAnimalCompanionTemplates().filter(t => (!t.minLevel || c.level >= t.minLevel)
+            && isCompanionTemplateAvailable(c, t));
+        const tipo = valore === null ? richiedi(c, posto, nome, disponibili[s.variante % disponibili.length])
+            : perNome(c, posto, valore, disponibili);
+        const animale = createAnimalCompanion(tipo.name, tipo.id, c.level);
+        richiedi(c, posto, nome, isAnimalCompanionPet(animale) && animale.data.companionType === tipo.id);
+        return { ...markCompanionsSeparate(c), pets: [...(c.pets ?? []), animale] };
+    }
     if (flag === 'testo:lingua') {
         richiedi(c, posto, nome, getChoiceSlots(c, 'languages').some(p => !p.value));
         return lingue(c, s.variante);
@@ -443,28 +454,37 @@ function chiaviTalenti(c: Pick<Character, 'feats'>) {
     });
 }
 
+function registra(dati: Record<string, string>, chiave: string, valore: unknown) {
+    if (valore == null || (valore === '' && chiave !== 'abilityBoosts.class')) return;
+    if (typeof valore === 'object') {
+        for (const [k, v] of Object.entries(valore)) registra(dati, chiave + '.' + k, v);
+    } else dati[chiave] = String(valore);
+}
+
 /** Decisioni del copione. La riapertura può trasformare gli _id in slug e riordinare le concessioni. */
-export function decisioni(c: Omit<Character, 'createdAt' | 'updatedAt'>) {
+export function decisioni(c: Character) {
     const dati: Record<string, string> = {};
-    const registra = (chiave: string, valore: unknown) => {
-        if (valore == null || valore === '') return;
-        if (typeof valore === 'object') {
-            for (const [k, v] of Object.entries(valore)) registra(chiave + '.' + k, v);
-        } else dati[chiave] = String(valore);
-    };
     for (const k of ['id', 'name', 'ancestryId', 'backgroundId', 'classId', 'heritageId', 'heritageChoice', 'heritageChoices',
         'classSpecializationId', 'mastermindSkill', 'eldritchTricksterArchetype', 'deityId', 'abilityBoosts',
         'manualSkillTraining', 'classSkillChoice', 'skillIncreases', 'intBonusSkills', 'chosenLanguages', 'formulas'] as const) {
-        registra(k, c[k]);
+        registra(dati, k, c[k]);
     }
-    registra('knownSpells', c.spellcasting?.knownSpells);
-    registra('signatureSpells', c.spellcasting?.signatureSpells);
+    registra(dati, 'knownSpells', c.spellcasting?.knownSpells);
+    registra(dati, 'signatureSpells', c.spellcasting?.signatureSpells);
+    for (const animale of c.pets?.filter(isAnimalCompanionPet) ?? []) {
+        registra(dati, 'compagno.' + animale.id, { nome: animale.name, tipo: animale.data.companionType });
+    }
     const chiavi = chiaviTalenti(c);
     for (const [i, f] of c.feats.entries()) {
         const nome = getFeatById(f.featId)?.name ?? f.featId;
         // Il primo select può assegnare gli identificativi di parentela a voci già presenti.
-        registra(chiavi[i], { nome, choices: f.choices, choiceMap: f.choiceMap,
-            planChoiceId: f.planChoiceId, choiceParentId: f.choiceParentId });
+        registra(dati, chiavi[i], { nome, planChoiceId: f.planChoiceId, choiceParentId: f.choiceParentId });
+        // Il piano usa getFeatChoiceValue per le ChoiceSet e i lettori dedicati per le altre caselle.
+        if (f.choices?.length || f.choiceMap) {
+            for (const box of getFeatPlanChoices(c, etichette, i)) {
+                registra(dati, chiaveRisposta(chiavi[i], box), box.value);
+            }
+        }
     }
     return dati;
 }
@@ -481,15 +501,14 @@ function concessioniSostituite(c: Character, a: Azione, dopo: Character): string
     return chiaviTalenti(c).filter((_, i) => c.feats[i].grantedBy === concessione);
 }
 
-function conserva(c: Character, { attese, campi, concessioniSostituite }: Controllo) {
+function conserva(c: Character, { attese, concessioniSostituite }: Controllo) {
     const dopo = decisioni(c);
     for (const [chiave, valore] of Object.entries(attese)) {
         if (dopo[chiave] === valore) continue;
         if (concessioniSostituite?.some(k => chiave.startsWith(k + '.'))) continue;
-        // Il valore nuovo deve esserci. Alla conferma diventa a sua volta obbligatorio, senza eccezioni.
-        const sostituita = campi?.some(k => chiave === k || chiave.startsWith(k + '.'));
-        richiedi(c, 'decisione persa', chiave + '=' + valore, sostituita && dopo[chiave] !== undefined);
+        throw new NonOfferta(c, 'decisione persa', chiave + '=' + valore);
     }
+    return dopo;
 }
 
 function verificaSalvataggio(c: Character) {
@@ -506,15 +525,14 @@ function verificaSalvataggio(c: Character) {
     }
 }
 
-function conferma(aggiornato: Character) {
-    const attese = decisioni(aggiornato);
+function conferma(aggiornato: Character, attese = decisioni(aggiornato)) {
     const prima = loadCharacters();
     try {
         const confermato = commitCharacterUpdate(aggiornato);
-        conserva(confermato, { attese });
+        const salvate = conserva(confermato, { attese });
         richiedi(confermato, 'livello', String(aggiornato.level), confermato.level === aggiornato.level);
         verificaSalvataggio(confermato);
-        return confermato;
+        return { personaggio: confermato, salvate };
     } catch (errore) {
         // Il commit ricalcola ancora. Se proprio lì sparisce una risposta, ripristina anche la cache.
         if (!saveCharacters(prima, { immediate: true }).ok) throw new Error(aggiornato.name + ': ripristino fallito');
@@ -525,11 +543,15 @@ function conferma(aggiornato: Character) {
 /** Una sessione conserva le risposte fra azioni, anche se il livello cambia. */
 export class Sessione {
     private risposte = new Map<string, string>();
-    private corrente?: Character;
+    private corrente?: ReturnType<typeof conferma>;
 
-    get personaggio() {
+    private get stato() {
         if (!this.corrente) throw new Error('Il copione deve iniziare con un personaggio nuovo');
         return this.corrente;
+    }
+
+    get personaggio() {
+        return this.stato.personaggio;
     }
 
     esegui(azione: Azione): Character {
@@ -537,15 +559,16 @@ export class Sessione {
             this.corrente = conferma(prepareStoredCharacter({ ...createEmptyCharacter(), name: azione.nome }));
             this.risposte.clear();
         } else {
-            const c = this.personaggio;
+            const { personaggio: c, salvate } = this.stato;
             if (azione.a !== 'livello' && c.level !== azione.livello) throw new NonOfferta(c, azione.a, 'livello ' + azione.livello);
             const passo: Passo = {
-                risposte: new Map(this.risposte), attese: decisioni(c),
-                campi: campiSostituiti(azione), concessioniSostituite: [],
+                // La copia delle decisioni confermate evita di ricostruire due volte gli stessi menu.
+                risposte: new Map(this.risposte), attese: { ...salvate },
+                concessioniSostituite: [],
             };
             const aggiornato = this.trasforma(c, azione, passo);
             passo.concessioniSostituite.push(...concessioniSostituite(c, azione, aggiornato));
-            conserva(aggiornato, passo);
+            const selezionate = conserva(aggiornato, passo);
             if (azione.a === 'talento' || azione.a === 'talento retaggio') {
                 richiedi(c, 'talento acquisito', azione.nome, aggiornato.feats.some(f => f.level === c.level
                     && getFeatById(f.featId)?.name === azione.nome
@@ -553,7 +576,7 @@ export class Sessione {
             }
             // Una sola scrittura per azione. Anche le risposte restano provvisorie fino alla conferma.
             if (aggiornato === c && azione.a !== 'salva') verificaSalvataggio(c);
-            else this.corrente = conferma(aggiornato);
+            else this.corrente = conferma(aggiornato, selezionate);
             this.risposte = passo.risposte;
         }
         return this.personaggio;
@@ -566,21 +589,33 @@ export class Sessione {
                 richiedi(c, 'livello', String(lv), Number.isInteger(lv) && lv >= 1 && lv <= 20);
                 return { ...c, level: lv };
             case 'salva': return c;
-            case 'stirpe': return applyAncestrySelection(c, perNome(c, a.a, a.nome, ancestries).id);
+            case 'stirpe': {
+                passo.attese.ancestryId = perNome(c, a.a, a.nome, ancestries).id;
+                return applyAncestrySelection(c, passo.attese.ancestryId);
+            }
             case 'background': {
                 const bg = perNome(c, a.a, a.nome, backgrounds);
+                passo.attese.backgroundId = bg.id;
                 return richiedi(c, a.a, a.nome, applyBackgroundSelection(c, bg.id, undefined, undefined));
             }
-            case 'classe': return applyClassSelection(c, perNome(c, a.a, a.nome, classes).id);
-            case 'retaggio': return selectHeritage(c, perNome(c, a.a, a.nome, [...getHeritagesForAncestry(c.ancestryId), ...getVersatileHeritages()]).id);
-            case 'talento retaggio': return talento(c, 'retaggio', a.nome);
-            case 'talento': return talento(c, a.posto, a.nome);
+            case 'classe': {
+                const classe = perNome(c, a.a, a.nome, classes);
+                passo.attese.classId = classe.id;
+                const opzioni = getClassKeyAbilityOptions(classe.id, classe.keyAbility);
+                passo.attese['abilityBoosts.class'] = sanitizeClassBoost(c.abilityBoosts.class, opzioni);
+                return applyClassSelection(c, classe.id);
+            }
+            case 'retaggio': {
+                passo.attese.heritageId = perNome(c, a.a, a.nome, [...getHeritagesForAncestry(c.ancestryId), ...getVersatileHeritages()]).id;
+                return selectHeritage(c, passo.attese.heritageId);
+            }
+            case 'talento retaggio': return talento(c, 'retaggio', a.nome, passo);
+            case 'talento': return talento(c, a.posto, a.nome, passo);
             case 'specializzazione': {
                 const box = richiedi(c, a.a, a.nome, getFeaturePlanChoices(c, etichette).find(b => b.id === 'classSpecialization'));
                 const id = richiedi(c, a.a, a.nome, box.options.find(o => o.label === a.nome)).value;
-                const nuovo = box.select(c, id);
-                richiedi(c, 'risposta ' + a.a, a.nome, nuovo.classSpecializationId === id);
-                return nuovo;
+                passo.attese.classSpecializationId = id;
+                return box.select(c, id);
             }
             case 'concessione': {
                 const voce = c.feats[indiceTalento(c, a.nome, a.copia)];
@@ -592,11 +627,12 @@ export class Sessione {
             case 'incantesimo': return repertorio(c, a);
             case 'firma': return firma(c, a.variante);
             case 'scelta': return scelta(c, a, passo);
-            case 'aumenti iniziali': return aumenti(c, a);
+            case 'aumenti iniziali': return aumenti(c, a, passo);
             case 'aumenti': {
                 const { required, usedInBlock } = getLevelUpBoostRules(c.variantRules, c.abilityBoosts.levelUp, lv);
                 const scelti = a.nomi.reduce<AbilityName[]>((v, nome) => toggleLevelUpBoost(v, nome, required, usedInBlock), []);
                 richiedi(c, a.a, a.nomi.join(','), hasAbilityBoostAtLevel(lv) && scelti.length === required && a.nomi.length === required);
+                registra(passo.attese, 'abilityBoosts.levelUp.' + lv, scelti);
                 return applyLevelUpBoosts(c, lv, scelti);
             }
             case 'addestramento': return addestramento(c, a);
@@ -606,6 +642,7 @@ export class Sessione {
                 const abilita = opzioni.find(s => a.nome ? s.name.toLowerCase() === a.nome : !a.riservate.includes(s.name.toLowerCase()));
                 const presa = richiedi(c, a.a, a.nome ?? 'libera', getCharacterSkillIncreaseLevels(c).includes(lv) && abilita);
                 if (a.grado) richiedi(c, a.a, presa.name + ' ' + a.grado, getNextProficiency(getSkillRank(prima, presa.name)) === a.grado);
+                passo.attese['skillIncreases.' + lv] = presa.name;
                 return applySkillIncrease(c, lv, presa.name);
             }
             case 'intelligenza': {
@@ -614,6 +651,7 @@ export class Sessione {
                 const vietate = getIntBonusUnavailableSkills(c, lv);
                 const nomi = getKnownLoreNames().filter(nome => !vietate.has(nome.toLowerCase())).slice(0, n);
                 richiedi(c, a.a, 'Conoscenze', nomi.length === n);
+                registra(passo.attese, 'intBonusSkills.' + lv, nomi.map(normalizeIntBonusPick));
                 return applyIntBonusSkills(c, { ...c.intBonusSkills, [lv]: nomi });
             }
             case 'lingue': return lingue(c);

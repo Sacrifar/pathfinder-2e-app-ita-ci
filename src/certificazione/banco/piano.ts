@@ -7,7 +7,7 @@
  * sessione ciò che i dati non decidono (`valore: null`).
  */
 import type { GiaAddestrato, Inventario, SceltaInventario, Sottoclasse, Talento } from './inventario';
-import { ABILITA, LIVELLO_MINIMO, GRADI, type Grado, type Requisito } from './prerequisiti';
+import { ABILITA, LIVELLO_MINIMO, GRADI, viaCompletata, vieArchetipo, type Grado, type Requisito } from './prerequisiti';
 import { confronta, sorte } from './seme';
 
 export type TipoPosto = 'class' | 'skill' | 'general' | 'ancestry';
@@ -236,7 +236,7 @@ const talentiChiesti = (r: Requisito): string[] =>
 
 export function pianifica(inv: Inventario, seme: number): Piano {
     const perNome = new Map<string, Talento>();
-    for (const t of [...inv.talenti, ...inv.riempimento.ancestry, ...inv.riempimento.general, ...inv.riempimento.skill, ...inv.dedizioni]) {
+    for (const t of [...inv.talenti, ...inv.riempimento.ancestry, ...inv.riempimento.general, ...inv.riempimento.skill, ...inv.dedizioni, ...inv.archetipi]) {
         if (!perNome.has(t.nome)) perNome.set(t.nome, t);
     }
     const diClasse = new Set(inv.talenti.map(t => t.nome));
@@ -264,7 +264,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const livelloDi = (s: Sottoclasse, t: Talento) => s.livelliRidotti[t.nome] ?? t.livello;
     const libereDi = (v: Variante) => v.sottoclasse.abilitaLibere ?? inv.abilitaLibere;
     /** I requisiti di `t` sono compatibili con la sottoclasse; `conAltre`: contando le muse che «Multifarious Muse» può aggiungere */
-    const compatibile = (conAltre: boolean) => (s: Sottoclasse, t: Talento) => t.requisiti.every(function ok(r: Requisito): boolean {
+    const compatibile = (conAltre: boolean, conArchetipo = false) => (s: Sottoclasse, t: Talento) => t.requisiti.every(function ok(r: Requisito): boolean {
+        if (r.tipo === 'archetipo') return conArchetipo;
         if (r.tipo === 'sottoclasse') return r.nome === s.nome.toLowerCase() || (conAltre && diClasse.has('Multifarious Muse') && nomiSottoclassi.includes(r.nome));
         if (r.tipo === 'oppure') return r.alternative.some(ok);
         if (r.tipo === 'arma') return !viaDivina(r.arma) || s.armaDivina;
@@ -272,6 +273,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     });
     const puo = compatibile(true);
     const sua = compatibile(false);
+    const conVia = compatibile(false, true);
     /** Voci (sottoclassi, talenti, concessi) che almeno un personaggio finito ha */
     const presenti = new Set<string>();
     /** Una scelta aperta di una voce che il piano usa, ma con meno di due valori (anche nessuno: una casella sparita) */
@@ -288,6 +290,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
 
     const soddisfa = (stato: Stato, v: Variante, r: Requisito, livello: number, profondita = 0): Stato | null => {
         switch (r.tipo) {
+            case 'archetipo':
+                return viaCompletata(r.talenti, stato.posseduti, livello) ? stato : null;
             case 'sottoclasse':
                 return r.nome === v.sottoclasse.nome.toLowerCase() || (stato.muse.get(r.nome) ?? 99) <= livello ? stato : null;
             case 'privilegio':
@@ -435,7 +439,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         return esito;
     }
 
-    function costruisci(v: Variante, numero: number): Personaggio {
+    function costruisci(v: Variante, numero: number, percorso: Talento[] = []): Personaggio | null {
         const p: Personaggio = {
             id: `${inv.classe.toLowerCase()}-${String(numero).padStart(2, '0')}`, sottoclasse: v.sottoclasse.nome, chiave: v.chiave,
             caratteristicheMinime: {}, abilitaIniziali: [], aumenti: [], concessi: [], posti: [], scelte: [],
@@ -502,6 +506,20 @@ export function pianifica(inv: Inventario, seme: number): Piano {
 
         // posti di classe, dal più basso (a pari livello quello di Ambizione, che accetta solo talenti di 1°)
         const diClassePosti = () => stato.vuoti.filter(u => u.tipo === 'class').sort((a, b) => a.livello - b.livello || a.massimo - b.massimo);
+        // Una sola Dedizione nel percorso. Se la sottoclasse ne dà già una, non apriamo un secondo archetipo
+        // (Player Core p. 215). Riserviamo i primi posti ordinari validi prima di riempire il resto.
+        if (percorso.length && inv.dedizioni.some(d => stato.posseduti.has(d.nome))) return null;
+        let ultimoLivello = 0;
+        for (const t of percorso) {
+            const u = diClassePosti().find(x => !x.origine && x.livello > ultimoLivello && x.massimo >= livelloDi(v.sottoclasse, t));
+            if (!u) return null;
+            const esito = prendi(stato, v, t, u);
+            if (!esito) return null;
+            stato = esito;
+            ultimoLivello = u.livello;
+            if (diClasse.has(t.nome)) coperti.add(t.nome);
+            sceltaTalento(t, u.livello);
+        }
         const saltati = new Set<Vuoto>();
         for (;;) {
             const u = diClassePosti().find(x => !saltati.has(x));
@@ -685,7 +703,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         return p;
     }
 
-    const chiuse = [...inv.sottoclassi.flatMap(s => s.scelte), ...inv.talenti.flatMap(t => t.scelte)];
+    const chiuse = [...inv.sottoclassi.flatMap(s => s.scelte), ...inv.talenti.flatMap(t => t.scelte), ...inv.archetipi.flatMap(t => t.scelte)];
     /** Le scelte di una lista di voci, ognuna una volta sola (un talento può stare in più elenchi di riempimento) */
     const senzaDoppi = (scelte: SceltaInventario[]) => [...new Map(scelte.map(c => [`${c.fonte}|${c.flag}`, c] as const)).values()];
     const riempimento = [...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry];
@@ -717,14 +735,24 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         };
     };
     /** Un personaggio in più: la prima variante della sottoclasse che copre qualcosa di nuovo */
-    const inPiu = (s: Sottoclasse): boolean => tutte.get(s.nome)!.some(variante => {
+    const inPiu = (s: Sottoclasse, percorso?: Talento[]): boolean => tutte.get(s.nome)!.some(variante => {
         const prima = avanzamento();
         const annulla = istantanea();
-        const p = costruisci(variante, personaggi.length + 1);
-        if (avanzamento() > prima) { personaggi.push(p); return true; }
+        const p = costruisci(variante, personaggi.length + 1, percorso);
+        if (p && avanzamento() > prima) { personaggi.push(p); return true; }
         annulla();
         return false;
     });
+    // Solo dopo la copertura ordinaria: i prerequisiti d'archetipo non spostano i personaggi già pianificati.
+    // Ripetiamo il percorso anche quando resta una scelta aperta della Dedizione con un solo valore.
+    const percorsi = inv.talenti.flatMap(t => t.requisiti.flatMap(vieArchetipo).flatMap(via => {
+        const passi = via.map(n => inv.archetipi.find(a => a.nome === n));
+        if (!passi.every((a): a is Talento => !!a)) return [];
+        return [[...passi, t]];
+    }));
+    const aggiungiPercorso = () => percorsi.some(percorso =>
+        percorso.some(t => !presenti.has(t.nome) || t.scelte.some(manca) || testoUnaSola(t))
+        && inv.sottoclassi.some(s => percorso.every(t => conVia(s, t)) && inPiu(s, percorso)));
     while (personaggi.length < 200) {
         const inAttesa = inv.sottoclassi.filter(s => code.get(s.nome)!.length > 0);
         // talenti scoperti più opzioni scoperte che questa sottoclasse può scegliere (la propria musa non si sceglie di nuovo)
@@ -739,11 +767,11 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             .map(s => ({ s, mancanti: mancanti(s) }))
             .sort((a, b) => b.mancanti - a.mancanti || confronta(a.s.nome, b.s.nome));
         if (inAttesa.length) {
-            personaggi.push(costruisci(code.get(ordine[0].s.nome)!.shift()!, personaggi.length + 1));
+            personaggi.push(costruisci(code.get(ordine[0].s.nome)!.shift()!, personaggi.length + 1)!);
             continue;
         }
         // nessuna variante di nessuna sottoclasse aggiunge qualcosa: ciò che resta non si può prendere
-        if (!ordine.some(o => o.mancanti > 0 && inPiu(o.s))) break;
+        if (!ordine.some(o => o.mancanti > 0 && inPiu(o.s)) && !aggiungiPercorso()) break;
     }
 
     const usati = new Set(personaggi.flatMap(p => p.posti.map(x => x.talento)));

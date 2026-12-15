@@ -6,7 +6,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import * as loader from '../../data/pf2e-loader';
 import { getDeityData } from '../../data/deities';
 import { getGameData } from '../../data/gameDataStore';
 import { emptyCustomPack, getCustomPack, setCustomPack } from '../../utils/customPack';
@@ -19,14 +20,10 @@ import { confronta, impronta, mulberry32 } from './seme';
 const SEME = 1;
 const CLASSI = ['Rogue', 'Bard'];
 
-/**
- * Voci che il piano oggi non può coprire, a cricchetto: rosso se una diventa copribile o se ne compare un'altra.
- * Dopo L4 passano in `eccezioni.json`.
- */
+/** Voci non coperte, a cricchetto: rosso se una sparisce o se ne compare un'altra. */
 const SCOPERTE: Record<string, string[]> = {
     Rogue: [],
-    // chiede «mature animal companion», che un Bardo ottiene solo con talenti d'archetipo (fuori dal pilota)
-    Bard: ['Chorus Companion'],
+    Bard: [],
 };
 
 /** Il banco legge i dati per conto suo: non passa dal codice che deve controllare */
@@ -72,6 +69,7 @@ describe('lettura dei prerequisiti', () => {
         ['Dexterity 14', { tipo: 'caratteristica', alternative: [{ car: 'dex', minimo: 2 }] }],
         ['eldritch trickster racket', { tipo: 'sottoclasse', nome: 'eldritch trickster' }],
         ['maestro muse', { tipo: 'sottoclasse', nome: 'maestro' }],
+        ['mature animal companion', { tipo: 'archetipo', talenti: ['Beastmaster Dedication', 'Mature Beastmaster Companion'] }],
         ['sneak attack 2d6', { tipo: 'dadi', nome: 'sneak attack', dadi: 2 }],
         // i dadi dell'Attacco Furtivo sono d6: un'altra faccia è una forma che il lettore non conosce
         ['sneak attack 2d8', { tipo: 'ignoto', testo: 'sneak attack 2d8' }],
@@ -107,6 +105,12 @@ describe('lettura dei prerequisiti', () => {
         expect(risolviNome('surprise attack', 'rogue', perNome, privilegi)).toEqual({ tipo: 'privilegio', nome: 'surprise attack', livello: 1 });
         expect(risolviNome('nimble dodge', 'rogue', perNome, privilegi)).toEqual({ tipo: 'talento', nome: 'Nimble Dodge' });
         expect(risolviNome('surprise attack', 'rogue', perNome, {})).toEqual({ tipo: 'talento', nome: 'Surprise Attack' });
+    });
+
+    it.each(['Druid', 'Ranger'])('Incredible Companion (%s) richiede il talento della propria classe', classe => {
+        const inv = inventario(classe);
+        const incredibile = inv.talenti.find(t => t.nome === `Incredible Companion (${classe})`);
+        expect(incredibile?.requisiti).toEqual([{ tipo: 'talento', nome: `Mature Animal Companion (${classe})` }]);
     });
 
     it('una ChoiceSet con l\'elenco scritto in linea non rompe la ricerca delle sottoclassi', () => {
@@ -150,6 +154,9 @@ interface Grezzo {
     type?: string;
     system: {
         category?: string;
+        level?: { value: number };
+        prerequisites?: { value: Array<{ value: string }> };
+        description?: { value: string };
         traits?: { value?: string[]; otherTags?: string[] };
         rules?: Array<{ key?: string; path?: string; uuid?: string; predicate?: unknown; choices?: { filter?: Array<{ nor?: string[] }> } }>;
     };
@@ -194,7 +201,7 @@ function abilitaDellaScelta(fonte: string, valore: string): string[] {
 }
 
 const talentiDi = (inv: Inventario) => new Map(
-    [...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry, ...inv.dedizioni, ...inv.talenti].map(t => [t.nome, t]));
+    [...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry, ...inv.dedizioni, ...inv.archetipi, ...inv.talenti].map(t => [t.nome, t]));
 
 const CAR = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 const combinazioni = (voci: string[], quante: number): string[][] => (quante === 0 ? [[]]
@@ -231,8 +238,12 @@ const chiedeMusa = (t: Talento, musa: string): boolean => t.requisiti.some(funct
  * Le scelte aperte di una voce usata danno due valori diversi. Una casella con un valore concreto conta per il suo valore (due uguali
  * sono uno solo, qualunque la variante); una con `valore: null` lo lascia alla sessione, e ogni variante è un valore a parte
  */
-const duePerScelta = (caselle: SceltaPiano[]): boolean =>
-    new Set(caselle.map(s => (s.valore !== null ? `valore:${s.valore}` : `sessione:${s.variante}`))).size >= 2;
+const duePerScelta = (caselle: SceltaPiano[]): boolean => {
+    if (caselle[0]?.fonte === 'Beastmaster Dedication' && caselle[0].flag === 'companionType') {
+        return caselle.length === 2 && caselle.every((s, i) => s.valore === null && s.variante === i);
+    }
+    return new Set(caselle.map(s => (s.valore !== null ? `valore:${s.valore}` : `sessione:${s.variante}`))).size >= 2;
+};
 
 /** Le ChoiceSet con l'elenco scritto in linea nei JSON grezzi (non quelle con un filtro) hanno nell'inventario esattamente quelle opzioni */
 function elenchiInLinea(inv: Inventario): string[] {
@@ -379,6 +390,7 @@ function errori(inv: Inventario, p: Personaggio): string[] {
             case 'caratteristica': return r.alternative.some(a => (p.caratteristicheMinime[a.car] ?? 0) >= a.minimo);
             case 'sottoclasse': return (muse.get(r.nome) ?? 99) <= livello;
             case 'talento': return (posseduti.get(r.nome) ?? 99) <= livello;
+            case 'archetipo': return r.talenti.every(n => (posseduti.get(n) ?? 99) <= livello);
             case 'privilegio': return r.livello <= livello && !sotto.privilegiTolti.includes(r.nome);
             case 'oppure': return r.alternative.some(a => soddisfatto(a, livello));
             default: return false;
@@ -411,7 +423,7 @@ function errori(inv: Inventario, p: Personaggio): string[] {
             }
             const minimoSuo = sotto.livelliRidotti[t.nome] ?? t.livello;
             if (minimoSuo > (posto.origine ? 1 : posto.livello)) esito.push(`${t.nome}: livello ${minimoSuo} in un posto di ${posto.livello}`);
-            const dove = posto.tipo === 'class' ? inv.talenti : inv.riempimento[posto.tipo];
+            const dove = posto.tipo === 'class' ? [...inv.talenti, ...inv.archetipi] : inv.riempimento[posto.tipo];
             if (!dove.some(x => x.nome === t.nome)) esito.push(`${t.nome} non è un talento di posto ${posto.tipo}`);
             controlla(t, posto.livello);
         }
@@ -837,6 +849,116 @@ describe('regole delle muse', () => {
         piano = pianifica(inv, SEME);
     }, 60_000);
 
+    it('la via del compagno maturo corrisponde ai prerequisiti e agli effetti dei JSON grezzi', () => {
+        const dati = new Map(grezzi().map(f => [f.name, f.system]));
+        const coro = dati.get('Chorus Companion')!;
+        expect(coro.level?.value).toBe(12);
+        expect(coro.prerequisites?.value.map(r => r.value)).toEqual(['zoophonia muse', 'mature animal companion']);
+        const via = leggiPrerequisito(coro.prerequisites!.value[1].value);
+        expect(via.tipo).toBe('archetipo');
+        if (via.tipo !== 'archetipo') return;
+        const [dedizione, maturo] = via.talenti.map(n => dati.get(n)!);
+        expect(dedizione).toMatchObject({
+            category: 'class', level: { value: 2 }, traits: { value: ['archetype', 'dedication'] },
+            prerequisites: { value: [{ value: 'trained in Nature' }] },
+        });
+        expect(dedizione.description?.value).toContain('gain the service of a young animal companion');
+        expect(maturo).toMatchObject({
+            category: 'class', level: { value: 4 }, traits: { value: ['archetype'] },
+            prerequisites: { value: [{ value: via.talenti[0] }] },
+        });
+        expect(maturo.description?.value).toContain('becoming mature animal companions');
+    });
+
+    it('Chorus Companion usa i posti ordinari di classe e prova due tipi di compagno', () => {
+        const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+        const dedizioni = new Set(grezzi().filter(f => f.system.traits?.value?.includes('dedication')).map(f => f.name));
+        const bardi = piano.personaggi.filter(p => p.posti.some(x => via.includes(x.talento)));
+        expect(bardi).toHaveLength(2);
+        for (const p of bardi) {
+            expect(p.sottoclasse).toBe('Zoophonia');
+            expect(p.abilitaIniziali).toContain('nature');
+            expect([...p.posti, ...p.concessi].map(x => x.talento).filter(n => dedizioni.has(n))).toEqual([via[0]]);
+            expect(p.posti.filter(x => via.includes(x.talento))).toEqual(via.map((talento, i) => ({
+                tipo: 'class', livello: [2, 4, 12][i], talento,
+            })));
+            expect(p.scelte.filter(s => s.fonte === via[0] && s.flag === 'companionType')).toHaveLength(1);
+            expect(errori(inv, p)).toEqual([]);
+            const senza = (nome: string) => errori(inv, { ...p, posti: p.posti.filter(x => x.talento !== nome) }).join();
+            expect(senza(via[0])).toContain('Mature Beastmaster Companion al 4: manca');
+            expect(senza(via[1])).toContain('Chorus Companion al 12: manca');
+            const tardi = p.posti.map(x => x.talento === via[1] ? { ...x, livello: 14 } : x).sort((a, b) => a.livello - b.livello);
+            expect(errori(inv, { ...p, posti: tardi }).join()).toContain('Chorus Companion al 12: manca');
+            expect(errori(inv, { ...p, abilitaIniziali: p.abilitaIniziali.filter(a => a !== 'nature') }).join())
+                .toContain('Beastmaster Dedication al 2: manca');
+            expect(errori(inv, { ...p, scelte: p.scelte.filter(s => s.fonte !== via[0]) }).join()).toContain('0 caselle «companionType»');
+        }
+        const tipi = bardi.flatMap(p => p.scelte.filter(s => s.fonte === via[0] && s.flag === 'companionType'));
+        expect(duePerScelta(tipi)).toBe(true);
+        expect(duePerScelta(tipi.map((s, i) => ({ ...s, valore: i ? 'inesistente-B' : 'inesistente-A' })))).toBe(false);
+        expect(duePerScelta(tipi.map(s => ({ ...s, variante: s.variante + 1 })))).toBe(false);
+    });
+
+    it('con la maturità al 14° riserva il primo posto successivo per Chorus Companion', () => {
+        const archetipi = inv.archetipi.map(t => t.nome === 'Mature Beastmaster Companion' ? { ...t, livello: 14 } : t);
+        const tardivo = { ...inv, archetipi };
+        const risultato = pianifica(tardivo, SEME);
+        expect(risultato.scoperti).toEqual([]);
+        const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+        const bardi = risultato.personaggi.filter(p => p.posti.some(x => via.includes(x.talento)));
+        expect(bardi).toHaveLength(2);
+        for (const p of bardi) {
+            expect(p.posti.filter(x => via.includes(x.talento))).toEqual(via.map((talento, i) => ({
+                tipo: 'class', livello: [2, 14, 16][i], talento,
+            })));
+            expect(errori(tardivo, p)).toEqual([]);
+        }
+    });
+
+    it('trova la via anche in un’alternativa quando Natura leggendaria è irraggiungibile al 12°', () => {
+        const feats = loader.getFeats().map(f => f.name === 'Chorus Companion'
+            ? { ...f, prerequisites: ['zoophonia muse', 'mature animal companion or legendary in Nature'] } : f);
+        const lettura = vi.spyOn(loader, 'getFeats').mockReturnValueOnce(feats);
+        let alternativo: Inventario;
+        try {
+            alternativo = inventario('Bard');
+        } finally {
+            lettura.mockRestore();
+        }
+        expect(alternativo.archetipi.map(t => t.nome)).toEqual(['Beastmaster Dedication', 'Mature Beastmaster Companion']);
+        const risultato = pianifica(alternativo, SEME);
+        const bardi = risultato.personaggi.filter(p => p.posti.some(x => x.talento === 'Chorus Companion' && x.livello === 12));
+        expect(bardi).toHaveLength(2);
+        for (const p of bardi) expect(errori(alternativo, p)).toEqual([]);
+    });
+
+    it('Zoophonia con una Dedizione incompatibile non acquisisce neanche parte della via', () => {
+        const nome = 'Altra Dedication';
+        const altra = { ...inv.archetipi[0], nome, requisiti: [], scelte: [], concede: [], giaAddestrato: null };
+        const sottoclassi = inv.sottoclassi.map(s => s.nome === 'Zoophonia'
+            ? { ...s, talentiDati: [...s.talentiDati, { nome, livello: 1 }] } : s);
+        const risultato = pianifica({ ...inv, sottoclassi, dedizioni: [altra] }, SEME);
+        expect(risultato.personaggi.some(p => p.sottoclasse === 'Zoophonia' && p.concessi.some(c => c.talento === nome))).toBe(true);
+        expect(risultato.scoperti).toEqual(['Chorus Companion']);
+        const via = ['Beastmaster Dedication', 'Mature Beastmaster Companion', 'Chorus Companion'];
+        for (const p of risultato.personaggi) {
+            expect([...p.posti, ...p.concessi].some(x => via.includes(x.talento))).toBe(false);
+            expect(p.scelte.some(s => via.includes(s.fonte))).toBe(false);
+        }
+    });
+
+    it('la via dipende dal prerequisito e viene scartata se la maturità occupa l’ultimo posto', () => {
+        const nome = 'Talento di prova';
+        const talenti = inv.talenti.map(t => t.nome === 'Chorus Companion' ? { ...t, nome } : t);
+        const altro = pianifica({ ...inv, talenti }, SEME);
+        expect(altro.scoperti).toEqual([]);
+        expect(altro.personaggi.filter(p => p.posti.some(x => x.talento === nome))).toHaveLength(2);
+        const archetipi = inv.archetipi.map(t => t.nome === 'Mature Beastmaster Companion' ? { ...t, livello: 20 } : t);
+        const senzaPosto = pianifica({ ...inv, talenti, archetipi }, SEME);
+        expect(senzaPosto.scoperti).toEqual([nome]);
+        expect(senzaPosto.personaggi.some(p => p.posti.some(x => x.talento === 'Beastmaster Dedication'))).toBe(false);
+    });
+
     it('ogni musa dà il suo talento, una volta sola', () => {
         // scritti a mano da `class-features/bard/*.json` (una musa = un privilegio con il suo GrantItem)
         const doni: Record<string, string> = {
@@ -1116,7 +1238,8 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
         inv = inventario(nomeClasse);
         piano = pianifica(inv, SEME);
         console.info(`[piano ${nomeClasse}] ${inv.sottoclassi.length} sottoclassi, ${inv.talenti.length} talenti di classe, `
-            + `${inv.dedizioni.length} dedizioni, ${piano.personaggi.length} personaggi, impronta ${impronta(JSON.stringify(piano)).toString(16)}; `
+            + `${inv.dedizioni.length} dedizioni di sottoclasse, ${inv.archetipi.length} talenti d'archetipo per i prerequisiti, `
+            + `${piano.personaggi.length} personaggi, impronta ${impronta(JSON.stringify(piano)).toString(16)}; `
             + `scoperti: ${piano.scoperti.join(', ') || 'nessuno'}; opzioni: ${piano.opzioniScoperte.join(', ') || 'tutte'}`);
     }, 60_000);
 
@@ -1192,7 +1315,7 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
     });
 
     it('i prerequisiti dei talenti di classe e delle dedizioni si leggono tutti, salvo quelli delle voci scoperte', () => {
-        const ignoti = [...inv.talenti, ...inv.dedizioni]
+        const ignoti = [...inv.talenti, ...inv.dedizioni, ...inv.archetipi]
             .filter(t => JSON.stringify(t.requisiti).includes('"ignoto"'))
             .map(t => t.nome);
         expect(ignoti.filter(n => !SCOPERTE[nomeClasse].includes(n))).toEqual([]);
@@ -1204,6 +1327,8 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
 
     it('copre ogni talento di classe e ogni opzione degli elenchi chiusi', () => {
         expect(piano.scoperti).toEqual(SCOPERTE[nomeClasse]);
+        const presi = new Set(piano.personaggi.flatMap(p => [...p.posti, ...p.concessi].map(x => x.talento)));
+        expect(inv.talenti.filter(t => !presi.has(t.nome)).map(t => t.nome)).toEqual(SCOPERTE[nomeClasse]);
         expect(piano.opzioniScoperte).toEqual([]);
         expect(new Set(piano.personaggi.map(p => p.sottoclasse))).toEqual(new Set(inv.sottoclassi.map(s => s.nome)));
     });
@@ -1270,6 +1395,7 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
     it('prova due valori per ogni scelta aperta di ciò che usa (classe, sottoclassi, Dedizioni e riempimento)', () => {
         const aperte = [
             ...inv.sottoclassi.flatMap(s => s.scelte), ...inv.talenti.flatMap(t => t.scelte), ...inv.dedizioni.flatMap(d => d.scelte),
+            ...inv.archetipi.flatMap(t => t.scelte),
             ...[...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry].flatMap(t => t.scelte),
         ].filter(c => !c.opzioni);
         const ha = (p: Personaggio, fonte: string) => p.sottoclasse === fonte || p.posti.some(x => x.talento === fonte) || p.concessi.some(c => c.talento === fonte);

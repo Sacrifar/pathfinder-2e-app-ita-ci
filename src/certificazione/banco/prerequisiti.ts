@@ -32,11 +32,30 @@ export type Requisito =
     | { tipo: 'nome'; nome: string }
     | { tipo: 'dadi'; nome: string; dadi: number }
     | { tipo: 'talento'; nome: string }
+    /** Talenti da possedere, in ordine di acquisizione, dalla Dedizione in poi. */
+    | { tipo: 'archetipo'; talenti: readonly string[] }
     | { tipo: 'privilegio'; nome: string; livello: number }
     | { tipo: 'oppure'; alternative: Requisito[] }
     | { tipo: 'ignoto'; testo: string };
 
 const GRADO = '(trained|expert|master|legendary)';
+
+// Capacità che le classi del pilota possono ottenere nei posti di classe tramite un archetipo.
+// La via dipende dal prerequisito, non dal talento che lo chiede (Player Core 2, p. 188).
+const VIE_ARCHETIPO = new Map<string, readonly string[]>([
+    ['mature animal companion', ['Beastmaster Dedication', 'Mature Beastmaster Companion']],
+]);
+
+/** Ogni via resta una sequenza distinta, anche dentro un'alternativa. */
+export function vieArchetipo(r: Requisito): (readonly string[])[] {
+    if (r.tipo === 'oppure') return r.alternative.flatMap(vieArchetipo);
+    return r.tipo === 'archetipo' ? [r.talenti] : [];
+}
+
+/** La Dedizione da sola non basta: tutti i passi devono essere già stati acquisiti al livello del posto. */
+export function viaCompletata(talenti: readonly string[], posseduti: ReadonlyMap<string, number>, livello: number): boolean {
+    return talenti.length > 0 && talenti.every(nome => (posseduti.get(nome) ?? Infinity) <= livello);
+}
 
 /** «Arcana, Nature, Occultism, or Religion» → le quattro abilità; `null` se una voce non è un'abilità */
 function elencoAbilita(testo: string): string[] | null {
@@ -45,13 +64,18 @@ function elencoAbilita(testo: string): string[] | null {
 }
 
 /** `armi` = nomi inglesi (singolari, minuscoli) delle armi dei dati, per distinguere «trained in sawtooth sabers» da un testo ignoto */
-export function leggiPrerequisito(testo: string, armi: ReadonlySet<string> = new Set()): Requisito {
+export function leggiPrerequisito(testo: string, armi: ReadonlySet<string> = new Set(), talentiClasse?: ReadonlyMap<string, string>): Requisito {
     const t = testo.trim();
     const ignoto: Requisito = { tipo: 'ignoto', testo };
+    const via = VIE_ARCHETIPO.get(t.toLowerCase());
+    if (via) {
+        const omonimo = talentiClasse?.get(t.toLowerCase());
+        return omonimo ? { tipo: 'talento', nome: omonimo } : { tipo: 'archetipo', talenti: via };
+    }
 
     // «legendary in Thievery or master in Arcana, …»: due richieste con il proprio grado
     const alternative = t.split(/\s+or\s+(?=(?:trained|expert|master|legendary) in )/i);
-    if (alternative.length > 1) return { tipo: 'oppure', alternative: alternative.map(a => leggiPrerequisito(a, armi)) };
+    if (alternative.length > 1) return { tipo: 'oppure', alternative: alternative.map(a => leggiPrerequisito(a, armi, talentiClasse)) };
 
     // «trained in at least one skill» (Assurance): addestrato in una qualsiasi abilità
     if (/^trained in at least one skill$/i.test(t)) return { tipo: 'abilita', abilita: [...ABILITA], grado: 'trained' };

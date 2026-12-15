@@ -8,7 +8,7 @@ import { loadClassFeatures, type ClassFeature } from '../../data/classFeatures';
 import { getGameData } from '../../data/gameDataStore';
 import { getDeityData } from '../../data/deities';
 import { foundrySlug } from '../../utils/foundrySlug';
-import { ABILITA, CARATTERISTICHE, leggiPrerequisito, type Requisito } from './prerequisiti';
+import { ABILITA, CARATTERISTICHE, leggiPrerequisito, vieArchetipo, type Requisito } from './prerequisiti';
 import { confronta } from './seme';
 import { REVISIONE, type VoceTesto } from './scelteTesto';
 
@@ -152,6 +152,8 @@ export interface Inventario {
     /** Talenti di classe che «Natural Ambition» non può dare (esclusioni della sua ChoiceSet) */
     esclusiAmbizione: string[];
     dedizioni: Dedizione[];
+    /** Vie richieste dai talenti di classe, distinte dalle Dedizioni concesse dalle sottoclassi. */
+    archetipi: Talento[];
     riempimento: { skill: Talento[]; general: Talento[]; ancestry: Talento[] };
     /** Nome (minuscolo) di privilegio, azione o incantesimo di classe → livello a cui lo si ha */
     privilegi: Record<string, number>;
@@ -401,6 +403,13 @@ export function inventario(nomeClasse: string): Inventario {
         return risolviNome(r.nome, tratto, perNome, privilegi);
     };
 
+    const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
+    // Il prerequisito omette il suffisso di classe, per esempio «Mature Animal Companion (Druid)».
+    const suffisso = ` (${tratto})`;
+    const talentiClasse = new Map(featDiClasse.map(f => {
+        const nome = f.name.toLowerCase();
+        return [nome.endsWith(suffisso) ? nome.slice(0, -suffisso.length) : nome, f.name];
+    }));
     const talento = (f: LoadedFeat): Talento => {
         const concede = ((f.rules ?? []) as Regola[])
             .filter(r => r.key === 'GrantItem' && !r.predicate && /feats-srd/.test(r.uuid ?? ''))
@@ -411,7 +420,7 @@ export function inventario(nomeClasse: string): Inventario {
         return {
             nome: f.name,
             livello: f.level,
-            requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi))),
+            requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi, talentiClasse))),
             volte: f.maxTakable === null ? 20 : f.maxTakable ?? 1,
             scelte: scelteDi(f.name, f.rules as Regola[] | undefined, conEtichetta),
             concede,
@@ -420,10 +429,22 @@ export function inventario(nomeClasse: string): Inventario {
         };
     };
 
-    const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
     const talenti = featDiClasse.map(f => {
         leggiTesto(f.name, f.rawDescription ?? f.description, true);
         return talento(f);
+    });
+    const nomiVia = new Set(talenti.flatMap(t => t.requisiti.flatMap(vieArchetipo)).flat());
+    const archetipi = [...nomiVia].map(nome => {
+        const f = perNome.get(nome.toLowerCase());
+        if (!f || f.category !== 'class' || !f.traits.includes('archetype')) throw new Error(`Talento d'archetipo mancante: ${nome}`);
+        const t = talento(f);
+        const testo = f.rawDescription ?? f.description;
+        leggiTesto(f.name, testo, true);
+        // Il tipo si sceglie quando si ottiene il compagno (Player Core p. 206), anche senza ChoiceSet.
+        if (/gain the service of a young animal companion/i.test(testoSemplice(testo)) && !t.scelte.some(c => c.flag === 'companionType')) {
+            t.scelte.push({ fonte: nome, flag: 'companionType', opzioni: null, copre: [] });
+        }
+        return t;
     });
     // «item:<slug>» dentro il `nor` della scelta di Ambizione Naturale
     const esclusi = new Set(((perNome.get('natural ambition')?.rules ?? []) as Regola[])
@@ -491,6 +512,7 @@ export function inventario(nomeClasse: string): Inventario {
         talenti,
         esclusiAmbizione: featDiClasse.filter(f => esclusi.has(f.id)).map(f => f.name),
         dedizioni,
+        archetipi,
         riempimento: {
             skill: altri(f => f.category === 'skill'),
             general: altri(f => haTratto(f, 'general')),

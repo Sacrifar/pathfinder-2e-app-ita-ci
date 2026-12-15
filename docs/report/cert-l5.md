@@ -6,7 +6,7 @@ Fatto. Con il seme 1 il piano assegna l'inventario a **35 Ladri e 18 Bardi**. Co
 
 Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo era passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una). **Dopo il quarto correttivo il Bardo passa da 12 a 18 (+50%)**: è la conseguenza diretta del rilievo 17 (le 14 caselle scritte solo nel testo del Bardo, che prima avevano un solo personaggio, ora ne chiedono due: Kreighton's, Additional Lore, Quah Bond, le formule dei talenti di mestiere, Secret Speech, Multilingual, Weapon Proficiency, Pet). Il Ladro resta a 35. Vedi «Quarto correttivo». **Decisione del coordinatore:** il Bardo a 18 va bene, perché la copertura dei due valori viene prima della dimensione del piano; le caselle di testo del riempimento restano contate.
 
-Resta scoperto **Chorus Companion** (chiede «mature animal companion», che un Bardo ha solo con talenti d'archetipo, fuori dal pilota): da aggiungere a `eccezioni.json` dopo L4.
+Aggiornamento del 15 dicembre 2026. Con [Chorus Companion](#chorus-companion) il Bardo passa a **20 personaggi e 96 talenti su 96**. Il Ladro resta invariato. Nessuna eccezione da aggiungere.
 
 Ramo `claude/cert-l5`.
 
@@ -208,21 +208,94 @@ Ho verificato anche `errori()` su tre piani alterati. Prima del controllo di car
 
 `npx tsc -b --noEmit` è terminato senza errori. Verde anche `npm run check:delegato -- --base babd54ddc --allow "src/certificazione/banco/**,docs/report/cert-l5.md" --no-tsc`, con tipi già verificati a parte, fixture QA e test del piano superati. `git diff --check` pulito. Nessun commit o push.
 
+## Chorus Companion
+
+Fatto sul ramo `claude/cert-chorus`, base `8791d18b3`, senza commit né push. Con seme 1, `SCOPERTE` è vuoto per entrambe le classi. Il controllo confronta anche l'inventario con i nomi effettivi nei posti e nelle concessioni.
+
+| Classe | Talenti coperti | Personaggi | Impronta precedente | Impronta nuova |
+|---|---:|---:|---|---|
+| Ladro | 111/111 | 35 → 35 | `f22adae8` | `f22adae8` |
+| Bardo | 96/96 | 18 → 20 | `db549f9c` | `43c23964` |
+
+Ho ricostruito la vecchia impronta sui primi 18 Bardi ripristinando nel confronto la sola voce scoperta. Il risultato è `db549f9c`. Servono due Bardi in più per provare due tipi di animale senza modificare i primi 18. Entrambi hanno Zoophonia e Natura fra le abilità iniziali. Tutti i posti sono pieni, senza opzioni chiuse o scelte aperte scoperte.
+
+| Posto di classe | Talento e regola | Fonte |
+|---|---|---|
+| 2° | Beastmaster Dedication richiede Natura addestrata. «You gain the service of a young animal companion that travels with you and obeys your commands.» Il tipo di animale si sceglie alla presa. | `beastmaster-dedication.json`, *Player Core 2* p. 188 e *Player Core* p. 206 |
+| 4° | Mature Beastmaster Companion richiede la Dedizione. «All of your animal companions grow up, becoming mature animal companions and gaining additional capabilities.» | `mature-beastmaster-companion.json`, *Player Core 2* p. 188 |
+| 12° | Chorus Companion richiede «zoophonia muse» e «mature animal companion». «Your animal companion becomes trained in Performance (or expert if it was already trained).» | `chorus-companion.json`, *Howl of the Wild* p. 65 |
+
+*Player Core* p. 215 consente di spendere i normali posti di classe per l'archetipo. Servono due altri talenti dello stesso archetipo prima di prendere una Dedizione diversa. Qui c'è una sola Dedizione e Chorus Companion è un talento del Bardo. La differenza fra manuale locale e JSON sulle azioni di movimento del compagno maturo è risolta da [Archives of Nethys, Beastmaster](https://2e.aonprd.com/Archetypes.aspx?ID=241) a favore del JSON. Non cambia la progressione.
+
+**File e comportamento.** `prerequisiti.ts` associa il requisito alla via d'archetipo e verifica che tutti i passi siano già acquisiti. `inventario.ts` legge livelli e prerequisiti dai dati e registra la scelta aperta del tipo. In `piano.ts` la via viene dopo la copertura ordinaria. Il piano riserva i primi posti di classe idonei, scarta i tentativi incompleti e ripete la via per le scelte mancanti. Nel pilota evita di aprire un secondo archetipo se la sottoclasse ha già dato una Dedizione. `piano.test.ts` verifica la tabella sui JSON grezzi, la legalità, le omissioni e la copertura anche cambiando nome al talento.
+
+**Per L6 e atteso-2/L7.** La sessione sceglierà due animali diversi per `Beastmaster Dedication|companionType` (`valore: null`, variante 0 in `bard-19`, 1 in `bard-20`). Verificare l'offerta nei posti di classe e la crescita da giovane a maturo. Con Chorus Companion il compagno diventa addestrato in Intrattenere, oppure esperto se era già addestrato. Verificare anche la possibilità di far partire la composizione dal compagno entro 9 m. Con un solo compagno non si soddisfa la condizione per Call Companion, benché il JSON abbia un GrantItem senza predicato. Nessuna modifica all'atteso, all'app o ai dati Foundry.
+
+Altri lettori controllati: `risolviNome`, `compatibile`, `soddisfa`, `prendi`, `sceltaTalento`, `avanzamento`, `aperteScoperte`, `talentiDi`, `errori`, `duePerScelta` e la guardia sugli import.
+
+### Correttivo della revisione della PR #803
+
+Sei rilievi confermati su `12cdea934`, nessun falso positivo e nessun caso fuori ambito. Le prove sul piano sono in `piano.test.ts`.
+
+| Rilievo | Prova vista rossa | Correzione |
+|---|---|---|
+| 1. Ordine dei posti | Con la maturità al 14° il piano lasciava scoperto Chorus Companion perché lo tentava al 12°. | `piano.ts` cerca ogni posto dopo quello precedente. La prova verifica 2°/14°/16° su due Bardi. Al 20° resta impossibile completare la via. |
+| 2. Talento omonimo | Entrambi i casi di Incredible Companion ricevevano la via Beastmaster. | `inventario.ts` passa al lettore i nomi dei talenti di classe anche senza suffisso. `prerequisiti.ts` preferisce Mature Animal Companion (Druid) o (Ranger) quando presente. |
+| 3. Alternative | Con «mature animal companion or legendary in Nature» mancavano entrambi i talenti nell'inventario. Corretto solo quello, nessun Bardo prendeva Chorus Companion al 12°. | Inventario e piano usano la stessa visita ricorsiva di `oppure`. Due Bardi completano la via al 12°, prima che Natura possa essere leggendaria. Il test ripristina il loader in `finally`. |
+| 4. Tipo di compagno | `duePerScelta` accettava due valori inventati diversi. | Per questa casella la guardia richiede esattamente due valori nulli con varianti 0 e 1, e respinge anche le varianti 1 e 2. |
+| 5. Seconda Dedizione | Tolto temporaneamente il blocco, Zoophonia con una Dedizione sintetica otteneva anche Chorus Companion. | Ripristinato il blocco esistente. Il nuovo test esclude anche acquisizioni parziali nei posti, nelle concessioni e nelle scelte. |
+| 6. Glossario | Il controllo testuale della riga L6/L7 falliva con «Esibizione». | Verificata la dicitura corretta «addestrato in Intrattenere, oppure esperto se era già addestrato» (`GLOSSARIO-IT.md`, riga 124). |
+
+Per il secondo rilievo, *Player Core* pp. 130 e 132 (Druido), 159–161 (Ranger) e i rispettivi JSON di Incredible Companion indicano «Prerequisites Mature Animal Companion». Il talento del Druido descrive «becoming a mature animal companion» e quello del Ranger «Your animal companion becomes a mature animal companion». La verifica riguarda i prerequisiti nei due inventari. Il pilota resta Ladro e Bardo.
+
+### Test visti rossi prima del fix
+
+Cinque rossi su `8791d18b3` in `piano.test.ts`. Il lettore restituiva un nome, la prova sui JSON non trovava la via, nessun Bardo seguiva la sequenza e le due guardie del Bardo segnalavano il prerequisito ignoto e il talento scoperto. Le prove aggiuntive sulla maturità tardiva, sul cambio di nome e sul conteggio dai posti sono successive al primo verde.
+
+### Verifiche
+
+**Dopo il correttivo** su `12cdea934`, **545/545 test verdi** in 57,07 s con massimo due processi. Sono 171 test del piano, 165 delle eccezioni, 201 dello schema e 8 degli import. Restano gli avvisi già noti su `localStorage`. Verdi `npx tsc -b --noEmit` ed ESLint sui quattro file TypeScript. La ripetizione con seme 1 conferma conteggi e impronte invariati rispetto alla PR. Ladro 35 (`f22adae8`), Bardo 20 (`43c23964`), nessun talento o opzione scoperti.
+
+Verde anche `npm run check:delegato -- --base 12cdea934` con i cinque file autorizzati in `--allow`, senza audit. Superati i controlli sull'area, sui residui, sui tipi, sul lint, sulle fixture QA e sul test del piano. `git diff --check` pulito. Nessun commit o push.
+
+Prima della revisione, `npx vitest --run` con massimo due processi ha superato **540/540 test** in 49,38 s nei quattro file del brief. Sono 166 del piano, 165 delle eccezioni, 201 dello schema e 8 degli import. Gli avvisi su `localStorage` nei test dei pacchetti personalizzati erano già documentati nel sesto correttivo. Verdi `npx tsc -b --noEmit` ed ESLint sui quattro file TypeScript modificati.
+
+Altri **188/188 test** verdi in 19,10 s nei cinque file che citano Beastmaster in `src/utils` (`archetypeFeatFocusSpells`, `classCompanionUnified`, `eldritchResearcherCasting`, `sheetTabs`, `slugIgnotiResidui.featId`). Verde `npm run check:delegato -- --base origin/lavoro/migliorie-6` con i cinque file modificati in `--allow`, senza audit. Superati anche i controlli su fixture QA, area e residui. `git diff --check` pulito.
+
+### Checklist
+
+1. Test rosso prima del fix — sì, prove iniziali e riscontri dei sei rilievi documentati sopra.
+2. Stringhe EN e IT — n.a., nessun testo dell'app.
+3. Nomi inglesi a schermo — n.a., nomi interni al banco.
+4. Slug e identificativi Foundry — n.a., il piano usa nomi.
+5. Livello — sì, progressioni 2/4/12 e 2/14/16, maturità al 20° senza posto successivo.
+6. Pannello situazionale — n.a., invariato.
+7. Inventario salvato — n.a., nessuna scrittura sul personaggio dell'app.
+8. Desktop e mobile — n.a., nessuna modifica visiva.
+9. Doppia applicazione — n.a., il banco non applica effetti.
+10. Report e codice — sì, conteggi e impronte letti da Vitest.
+11. Manuali e description — sì, fonti e casi limite sopra.
+12. Advisor — n.a., strumento non disponibile, nessuna consultazione.
+13. Estensione ad altri talenti — sì, verificati separatamente i due prerequisiti di Incredible Companion.
+14. Test dell'area — sì, ricerca per nome e slug e test mirati.
+15. Lettori — sì, elencati sopra.
+16. Collisioni — sì, una sola Dedizione, una casella per copia e due varianti diverse.
+
+**Non verificato.** L'esecuzione nella scheda e i numeri del compagno restano ai lotti indicati. Nessun controllo nel browser necessario per la modifica al banco. `test:guardie` non eseguito in questo giro senza PR. Suite completa, audit, build e CI non eseguiti. Nessuna decisione richiesta.
+
 ## Valori scritti a mano e loro fonte
 
 Il lotto non scrive `atteso/*.json` né `eccezioni.json`. Ciò che è scritto a mano e decide un esito:
 
 | Valore | JSON (`src/data/pf2e/`) | Manuale (`Manuali txt`) |
 |---|---|---|
-| **Cricchetto `SCOPERTE`: Bardo, «Chorus Companion»** (`piano.test.ts`) | `feats/class/bard/level-12/chorus-companion.json`: description (r. 15) e prerequisiti «zoophonia muse», «mature animal companion» (r. 26) | `PF 2e - Howl of the Wild.txt`, r. 4291-4301 (Chorus Companion, talento 12) |
+| Via di «mature animal companion» (`prerequisiti.ts`) | `feats/class/bard/level-12/chorus-companion.json` e i due talenti di Beastmaster sopra | *Howl of the Wild* p. 65 e *Player Core 2* p. 188 |
 | Maestro dal 7°, leggendario dal 15° (`LIVELLO_MINIMO` e controllo nel test) | livelli degli aumenti dal JSON della classe | `PF 2e - Player Core.txt`, r. 14169-14173 |
 | Ambizione Naturale: un talento di classe di 1° | `feats/ancestry/human/level-1/natural-ambition.json` (le esclusioni sono nel `nor`, r. 45-58; il test le rilegge dal grezzo) | `PF 2e - Player Core.txt`, r. 5374 |
 | Addestramento Generale: un talento generale di 1° | `feats/ancestry/human/level-1/general-training.json` | `PF 2e - Player Core.txt`, r. 5350 |
 | «Unconventional Weaponry» per un'arma non abituale | `feats/ancestry/human/level-1/unconventional-weaponry.json` | `PF 2e - Player Core.txt`, r. 5392 |
 | Al più +4 alla chiave e +3 alle altre al 1° | — | `PF 2e - Player Core.txt`, r. 1880 |
 | Test di sottoclasse: 3 abilità libere dell'Avenger, Achaekek, Magical Trickster al 2°, caratteristica da incantesimo di ogni Dedizione | quelli della tabella del correttivo | idem |
-
-«Chorus Companion» non è impossibile nel gioco: un Bardo ottiene il compagno maturo con un archetipo (per esempio Beastmaster, `feats/archetype/beastmaster/level-4/mature-beastmaster-companion.json`). È fuori dal pilota, che prende archetipi solo dove la sottoclasse li impone. Da spostare in `eccezioni.json` quando L4 è unita, col suo test positivo.
 
 ## File e comportamento
 
