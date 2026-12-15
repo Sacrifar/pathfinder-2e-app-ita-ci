@@ -78,8 +78,6 @@ const ALLOWED: Record<string, string> = {
     'utils/mobileSheetUpdates.ts': 'deve vedere tutto: aggiorna una voce di talento per indice',
     'components/mobile/MobileCharacterSheet.tsx': 'deve vedere tutto: legge la voce per indice (featEntryIndex) del piano',
     'pages/CharacterSheetPage.tsx': 'deve vedere tutto: aggiunge/sostituisce/rimuove voci negli slot (modifica l\'elenco)',
-    // Le letture di scelta e rimozione passate dalla pagina: voce aperta per indice, indici del posto, riga cliccata, voce concessa
-    'utils/featActions.ts': 'deve vedere tutto: aggiunge/sostituisce/rimuove voci negli slot (modifica l\'elenco)',
     // Piani e scelte per indice: gli indici puntano a character.feats completo, non all\'elenco filtrato.
     'utils/featPlanChoices.ts': 'deve vedere tutto: scelte del piano indicizzate sulle voci di character.feats',
     'utils/featurePlanChoices.ts': 'deve vedere tutto: scelte del piano indicizzate sulle voci di character.feats',

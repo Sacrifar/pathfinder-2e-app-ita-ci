@@ -2,6 +2,7 @@
  * The feat and heritage edits of the sheet page, as functions of the sheet: the page and the certification bench
  * (docs/certificazione/progetto-banco.md, §2.2) call the same ones. None of them saves (commitCharacterUpdate does).
  */
+import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
 import { getFeats, type LoadedFeat } from '../data/pf2e-loader';
 import type { Character, CharacterFeat } from '../types';
 import {
@@ -41,7 +42,7 @@ export interface FeatPick {
 export function pickFeat(character: Character, place: FeatPickerPlace, pick: FeatPick): Character | null {
     const { feat, source, choices, grantedItems } = pick;
     const { selectionType, selectionSlotIndex, entryIndex } = place;
-    const openedEntry = entryIndex !== null ? character.feats[entryIndex] : undefined;
+    const openedEntry = entryIndex !== null ? character.feats[entryIndex] : undefined; // feats-grezzo: la voce della riga aperta, anche se inattiva
 
     // Use selectionLevel if set, otherwise fall back to character.level
     const targetLevel = place.selectionLevel ?? character.level;
@@ -78,16 +79,16 @@ export function removeFeat(character: Character, place: FeatPickerPlace, featId:
     // Index of the feat in the opened slot, when it can be identified
     const openSlotType = selectionType ? FEAT_PICKER_SLOT[selectionType] : undefined;
     const slotIdxs = openSlotType
-        ? character.feats.map((f, i) => (f.level === (selectionLevel ?? character.level) && f.slotType === openSlotType ? i : -1)).filter(i => i >= 0)
+        ? character.feats.map((f, i) => (f.level === (selectionLevel ?? character.level) && f.slotType === openSlotType ? i : -1)).filter(i => i >= 0) // feats-grezzo: indici nell'elenco completo
         : [];
     const candidate = slotIdxs[selectionSlotIndex];
     const isTargetFeat = (storedId: string | undefined) => storedId === featToRemove.id || (!!featToRemove.rawId && storedId === featToRemove.rawId);
     // The row that opened the picker wins over the slot guess (unless another feat was then picked in the list)
-    const clicked = entryIndex !== null && isTargetFeat(character.feats[entryIndex]?.featId) ? entryIndex : undefined;
+    const clicked = entryIndex !== null && isTargetFeat(character.feats[entryIndex]?.featId) ? entryIndex : undefined; // feats-grezzo: la voce della riga aperta
     // A granted copy follows its source: from its row «Remove» takes the player's own copies (-1)
     const named = clicked !== undefined ? clicked
-        : candidate !== undefined && isTargetFeat(character.feats[candidate]?.featId) ? candidate : undefined;
-    const removeIdx = named !== undefined && !isGrantedFeatEntry(character, character.feats[named]) ? named : -1;
+        : candidate !== undefined && isTargetFeat(character.feats[candidate]?.featId) ? candidate : undefined; // feats-grezzo: la voce del posto
+    const removeIdx = named !== undefined && !isGrantedFeatEntry(character, character.feats[named]) ? named : -1; // feats-grezzo: la voce da togliere
     if (hasOnlyGrantedCopies(character, featToRemove)) return null;
 
     if (isArchetypeDedication(featToRemove) || isArchetypeEntryFeat(featToRemove)) {
@@ -130,22 +131,13 @@ export function selectHeritage(character: Character, heritageId: string): Charac
     });
 }
 
-/** The feat taken through the heritage (Versatile Human and the like), as the heritage window returns it */
-export interface HeritagePick {
-    feat: LoadedFeat;
-    choices?: Record<string, string>;
-    grantedItems?: Array<{ uuid: string; type: string }>;
-}
-
-/** Null: nothing to change (no heritage, no pick, or the same feat again) */
-export function pickHeritageFeat(character: Character, featId: string, pick?: HeritagePick): Character | null {
+/** The feat taken through the heritage (Versatile Human and the like). Null: nothing to change (no heritage, no pick, or the same feat again) */
+export function pickHeritageFeat(character: Character, featId: string, pick?: HeritageFeatPick): Character | null {
     const heritageId = character.heritageId;
     if (!heritageId || !pick) return null;
 
     const current = getHeritagePickFeat(character);
-    if (current && heritageId === character.heritageId && (current.featId === pick.feat.id || current.featId === pick.feat.rawId)) {
-        return null;
-    }
+    if (current && (current.featId === pick.feat.id || current.featId === pick.feat.rawId)) return null;
 
     // The pick goes through the regular feat selection (ChoiceSets, granted feats, dedication tracking)
     // and is tagged grantedBy = heritage so a heritage swap drops it
@@ -153,7 +145,6 @@ export function pickHeritageFeat(character: Character, featId: string, pick?: He
         ...removeHeritagePickFeats(character),
         heritageId,
         heritageChoice: featId,
-        heritageChoices: heritageId === character.heritageId ? character.heritageChoices : undefined,
     };
     return applyFeatSelection(base, {
         feat: pick.feat,
