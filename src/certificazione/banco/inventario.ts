@@ -6,6 +6,7 @@
 import { getClasses, getFeats, getWeapons, type LoadedFeat } from '../../data/pf2e-loader';
 import { loadClassFeatures, type ClassFeature } from '../../data/classFeatures';
 import { getGameData } from '../../data/gameDataStore';
+import { getDeityData } from '../../data/deities';
 import { ABILITA, CARATTERISTICHE, leggiPrerequisito, type Requisito } from './prerequisiti';
 import { confronta } from './seme';
 
@@ -45,6 +46,14 @@ export interface Sottoclasse {
     giaAddestrato: GiaAddestrato | null;
     /** La chiave può essere la caratteristica da incantesimo della dedizione scelta (Truffatore Mistico) */
     chiaveDaDedizione: boolean;
+    /** Abilità libere al 1° quando la sottoclasse sostituisce quelle della classe («instead of», Avenger) */
+    abilitaLibere?: number;
+    /** Privilegi di classe che la sottoclasse non dà (minuscoli) */
+    privilegiTolti: string[];
+    /** Addestra nell'arma preferita della divinità */
+    armaDivina: boolean;
+    /** Talento → livello del prerequisito per questa sottoclasse, più basso di quello del talento */
+    livelliRidotti: Record<string, number>;
 }
 
 export interface Dedizione extends Talento {
@@ -92,6 +101,10 @@ export interface Inventario {
     percezione: { base: number; master?: number; legendary?: number };
     armi: Record<string, string>;
     competenzeArmi: Record<string, number>;
+    /** Arma → divinità che l'hanno come preferita */
+    armiDivine: Record<string, string[]>;
+    /** Divinità → la sua abilità divina */
+    abilitaDivine: Record<string, string[]>;
     /** Scelte scritte solo nel testo di privilegi, sottoclassi, talenti di classe, dedizioni e talenti di riempimento */
     testiConScelta: SceltaNelTesto[];
     /** Nomi dei privilegi di classe: ogni personaggio li ha */
@@ -129,6 +142,16 @@ function etichette(): Map<string, string[]> {
         const raw = ((modulo as { default?: unknown }).default ?? modulo) as { name?: string; system?: { traits?: { otherTags?: string[] } } };
         if (raw.name && raw.system?.traits?.otherTags?.length) esito.set(raw.name, raw.system.traits.otherTags);
     }
+    return esito;
+}
+
+/** Le armi preferite delle divinità, per arma */
+function preferite(): Record<string, string[]> {
+    const esito: Record<string, string[]> = {};
+    for (const divinita of getDeityData()) {
+        for (const arma of divinita.weapons ?? []) (esito[arma.id.replace(/-/g, ' ')] ??= []).push(divinita.name);
+    }
+    for (const nomi of Object.values(esito)) nomi.sort(confronta);
     return esito;
 }
 
@@ -260,6 +283,8 @@ export function inventario(nomeClasse: string): Inventario {
         const testo = testoSemplice(p.description);
         const posto = /as your (\d+)(?:st|nd|rd|th)-level class feat/i.exec(testo);
         const altraChiave = /choose (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) as your key attribute/i.exec(testo)?.[1];
+        const libere = /additional skills equal to (\d+) plus your Intelligence modifier, instead of/i.exec(testo)?.[1];
+        const ridotto = new RegExp(`the ([^.,]+?) ${tratto} feat has a prerequisite of (\\d+)(?:st|nd|rd|th) level instead of`, 'i').exec(testo);
         return {
             nome: p.name,
             abilita: regole.filter(r => r.key === 'ActiveEffectLike' && r.value === 1)
@@ -273,6 +298,10 @@ export function inventario(nomeClasse: string): Inventario {
             scelte: scelteDi(p.name, regole, conEtichetta),
             giaAddestrato: leggiTesto(p.name, p.description),
             chiaveDaDedizione: /spellcasting ability score[^.]*as your key ability/i.test(testo),
+            ...(libere ? { abilitaLibere: Number(libere) } : {}),
+            privilegiTolti: [...testo.matchAll(/You do not gain the ([^.]+?) class feature/gi)].map(m => m[1].toLowerCase()),
+            armaDivina: /trained in your deity.s favored weapon/i.test(testo),
+            livelliRidotti: ridotto ? { [ridotto[1]]: Number(ridotto[2]) } : {},
         };
     });
 
@@ -322,6 +351,8 @@ export function inventario(nomeClasse: string): Inventario {
         percezione: { base: classe.perception, master: privilegi['perception mastery'], legendary: privilegi['perception legend'] },
         armi,
         competenzeArmi: { ...classe.attacks },
+        armiDivine: preferite(),
+        abilitaDivine: Object.fromEntries(getDeityData().map(d => [d.name, d.skills ?? []])),
         testiConScelta,
         privilegiDiClasse: delaClasse.map(x => x.privilegio.name),
         nonClassificate,

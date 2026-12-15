@@ -7,7 +7,7 @@
  * sessione ciò che i dati non decidono (`valore: null`).
  */
 import type { GiaAddestrato, Inventario, SceltaInventario, Sottoclasse, Talento } from './inventario';
-import { LIVELLO_MINIMO, GRADI, type Grado, type Requisito } from './prerequisiti';
+import { ABILITA, LIVELLO_MINIMO, GRADI, type Grado, type Requisito } from './prerequisiti';
 import { confronta, sorte } from './seme';
 
 export type TipoPosto = 'class' | 'skill' | 'general' | 'ancestry';
@@ -117,12 +117,18 @@ export function varianti(inv: Inventario, s: Sottoclasse): Variante[] {
         dimensioni.push(c.opzioni.flatMap(valore => {
             const d = dedizione.get(valore);
             const voce: Voce = { scelta: { fonte: c.fonte, flag: c.flag, valore }, ...(d ? { dedizione: valore } : {}) };
-            if (!d?.giaAddestrato) return [voce];
-            // la seconda variante prende anche la chiave da incantesimo, dove la sottoclasse lo consente
-            const magica = s.chiaveDaDedizione
-                ? d.requisiti.flatMap(r => (r.tipo === 'caratteristica' ? [r.alternative[0].car] : [])).pop()
-                : undefined;
-            return [voce, { ...voce, gia: { ...d.giaAddestrato, fonte: d.nome }, ...(magica ? { chiave: magica } : {}) }];
+            if (!d) return [voce];
+            const casi: Voce[] = d.giaAddestrato ? [voce, { ...voce, gia: { ...d.giaAddestrato, fonte: d.nome } }] : [voce];
+            // la caratteristica da incantesimo è l'ultimo requisito di caratteristica della dedizione
+            const magiche = s.chiaveDaDedizione
+                ? d.requisiti.flatMap(r => (r.tipo === 'caratteristica' ? [r.alternative.map(a => a.car)] : [])).pop() ?? []
+                : [];
+            // ogni caso «già addestrata» e ogni chiave almeno una volta: quella della classe o una da incantesimo
+            const chiavi = [undefined, ...magiche];
+            return Array.from({ length: Math.max(casi.length, chiavi.length) }, (_, i): Voce => {
+                const chiave = chiavi[i % chiavi.length];
+                return { ...casi[i % casi.length], ...(chiave ? { chiave } : {}) };
+            });
         }));
     }
     if (s.giaAddestrato) dimensioni.push([{}, { gia: { ...s.giaAddestrato, fonte: s.nome } }]);
@@ -163,11 +169,13 @@ interface Stato {
     muse: Set<string>;
     /** Armi non abituali rese disponibili da «Unconventional Weaponry» */
     armi: string[];
+    /** Divinità che la sessione deve scegliere (per la sua arma preferita) */
+    divinita?: string;
 }
 
 const copia = (s: Stato): Stato => ({
     vuoti: [...s.vuoti], posti: [...s.posti], posseduti: new Map(s.posseduti), copie: new Map(s.copie),
-    richieste: [...s.richieste], minimi: { ...s.minimi }, muse: new Set(s.muse), armi: [...s.armi],
+    richieste: [...s.richieste], minimi: { ...s.minimi }, muse: new Set(s.muse), armi: [...s.armi], divinita: s.divinita,
 });
 
 /** I nomi di talento che un requisito può chiedere */
@@ -186,6 +194,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const coperti = new Set<string>();
     const usi = new Map<string, number>(); // talento → copie nel piano
     const scelte = new Map<string, Map<string | null, number>>(); // «fonte|flag» → valore → quante volte
+    const anticipati = new Set<string>(); // talenti già messi al livello ridotto dalla sottoclasse
     const comparse = (chiave: string) => [...(scelte.get(chiave)?.values() ?? [])].reduce((a, b) => a + b, 0);
     const opzioniMancanti = (c: SceltaInventario) => (c.opzioni ?? []).filter(o => !scelte.get(`${c.fonte}|${c.flag}`)?.has(o));
     const annota = (p: Personaggio, fonte: string, flag: string, valore: string | null) => {
@@ -197,10 +206,16 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     };
 
     const nomiSottoclassi = inv.sottoclassi.map(s => s.nome.toLowerCase());
+    /** L'arma fuori competenza ha una strada senza giudizio del GM: l'arma preferita di una divinità */
+    const viaDivina = (arma: string) => !((inv.competenzeArmi[inv.armi[arma]] ?? 0) > 0)
+        && !!inv.armiDivine[arma] && inv.sottoclassi.some(s => s.armaDivina);
+    const livelloDi = (s: Sottoclasse, t: Talento) => s.livelliRidotti[t.nome] ?? t.livello;
+    const libereDi = (v: Variante) => v.sottoclasse.abilitaLibere ?? inv.abilitaLibere;
     /** I requisiti di `t` sono compatibili con la sottoclasse; `conAltre`: contando le muse che «Multifarious Muse» può aggiungere */
     const compatibile = (conAltre: boolean) => (s: Sottoclasse, t: Talento) => t.requisiti.every(function ok(r: Requisito): boolean {
         if (r.tipo === 'sottoclasse') return r.nome === s.nome.toLowerCase() || (conAltre && diClasse.has('Multifarious Muse') && nomiSottoclassi.includes(r.nome));
         if (r.tipo === 'oppure') return r.alternative.some(ok);
+        if (r.tipo === 'arma') return !viaDivina(r.arma) || s.armaDivina;
         return r.tipo !== 'ignoto' && r.tipo !== 'nome';
     });
     const puo = compatibile(true);
@@ -214,7 +229,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             case 'sottoclasse':
                 return r.nome === v.sottoclasse.nome.toLowerCase() || stato.muse.has(r.nome) ? stato : null;
             case 'privilegio':
-                return r.livello <= livello ? stato : null;
+                return r.livello <= livello && !v.sottoclasse.privilegiTolti.includes(r.nome) ? stato : null;
             case 'percezione': {
                 const gradoBase = inv.percezione.base;
                 const sale = r.grado === 'master' ? inv.percezione.master : r.grado === 'legendary' ? inv.percezione.legendary : undefined;
@@ -227,7 +242,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
                     Number(!base.has(a)) - Number(!base.has(b)) || Number(!stato.richieste.some(x => x.abilita === a)) - Number(!stato.richieste.some(x => x.abilita === b)) || confronta(a, b));
                 for (const abilita of preferite) {
                     const richieste = [...stato.richieste, { abilita, grado: r.grado, entro: livello }];
-                    if (programma(richieste, base, inv.abilitaLibere, obbligate(v), inv.posti.aumenti)) return { ...stato, richieste };
+                    if (programma(richieste, base, libereDi(v), obbligate(v), inv.posti.aumenti)) return { ...stato, richieste };
                 }
                 return null;
             }
@@ -236,11 +251,19 @@ export function pianifica(inv: Inventario, seme: number): Piano {
                 if (gia) return stato;
                 const chiave = v.chiave ?? inv.chiaveClasse[0];
                 const scelta = r.alternative.find(a => a.car === chiave) ?? [...r.alternative].sort((a, b) => confronta(a.car, b.car))[0];
-                return scelta.minimo <= 4 ? { ...stato, minimi: { ...stato.minimi, [scelta.car]: scelta.minimo } } : null;
+                // al 1° solo la chiave arriva a +4, le altre a +3
+                return scelta.minimo <= (scelta.car === chiave ? 4 : 3)
+                    ? { ...stato, minimi: { ...stato.minimi, [scelta.car]: scelta.minimo } } : null;
             }
             case 'arma': {
                 const categoria = inv.armi[r.arma];
                 if ((inv.competenzeArmi[categoria] ?? 0) > 0) return stato;
+                if (viaDivina(r.arma)) {
+                    // il dio scelto decide anche il caso «già addestrata»: la sua abilità divina è già nella base oppure no
+                    const giaSua = v.gia?.fonte === v.sottoclasse.nome;
+                    const dio = stato.divinita ?? inv.armiDivine[r.arma].find(d => (inv.abilitaDivine[d] ?? []).some(a => baseDi(v).has(a)) === giaSua);
+                    return v.sottoclasse.armaDivina && dio && inv.armiDivine[r.arma].includes(dio) ? { ...stato, divinita: dio } : null;
+                }
                 const esito = soddisfa(stato, v, { tipo: 'talento', nome: ARMI_INSOLITE }, livello, profondita);
                 return esito && { ...esito, armi: [...esito.armi, r.arma] };
             }
@@ -274,7 +297,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
 
     /** Mette `t` nel posto `u` se i requisiti si possono soddisfare */
     const prendi = (stato: Stato, v: Variante, t: Talento, u: Vuoto, profondita = 0): Stato | null => {
-        if ((stato.copie.get(t.nome) ?? 0) >= t.volte || t.livello > u.massimo) return null;
+        if ((stato.copie.get(t.nome) ?? 0) >= t.volte || livelloDi(v.sottoclasse, t) > u.massimo) return null;
         let esito: Stato | null = { ...copia(stato), vuoti: stato.vuoti.filter(x => x !== u) };
         for (const r of t.requisiti) {
             esito = soddisfa(esito, v, r, u.livello, profondita);
@@ -290,6 +313,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     // nel caso «già addestrata» le abilità della dedizione non stanno nella base: si prendono prima, con le scelte libere
     const baseDi = (v: Variante) => new Set([
         ...inv.abilitaClasse, ...v.sottoclasse.abilita,
+        // l'abilità che la sottoclasse fa scegliere (Mastermind) è data, non va presa di nuovo
+        ...v.scelte.flatMap(s => (s.valore && (ABILITA as readonly string[]).includes(s.valore) ? [s.valore] : [])),
         ...(v.gia && v.gia.fonte === v.dedizione ? [] : inv.dedizioni.find(d => d.nome === v.dedizione)?.giaAddestrato?.abilita ?? []),
     ]);
     const obbligate = (v: Variante) => v.gia?.abilita ?? [];
@@ -344,6 +369,19 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         stato = conAmbizione;
         stato.vuoti.push({ tipo: 'class', livello: stirpe.livello, massimo: 1, origine: 'ambizione' });
 
+        // un talento che la sottoclasse anticipa va provato al livello ridotto, almeno una volta
+        for (const [nome, livello] of Object.entries(v.sottoclasse.livelliRidotti)) {
+            const t = perNome.get(nome);
+            const u = stato.vuoti.find(x => x.tipo === 'class' && x.livello === livello && !x.origine);
+            if (!t || !u || anticipati.has(nome)) continue;
+            const esito = prendi(stato, v, t, u);
+            if (!esito) continue;
+            stato = esito;
+            anticipati.add(nome);
+            coperti.add(nome);
+            sceltaTalento(t, livello);
+        }
+
         // posti di classe, dal più basso (a pari livello quello di Ambizione, che accetta solo talenti di 1°)
         const diClassePosti = () => stato.vuoti.filter(u => u.tipo === 'class').sort((a, b) => a.livello - b.livello || a.massimo - b.massimo);
         const saltati = new Set<Vuoto>();
@@ -361,7 +399,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
                 return Math.min(proprie, ...altrui);
             };
             const candidati = inv.talenti
-                .filter(t => t.livello <= u.massimo && (stato.copie.get(t.nome) ?? 0) < t.volte)
+                .filter(t => livelloDi(v.sottoclasse, t) <= u.massimo && (stato.copie.get(t.nome) ?? 0) < t.volte)
                 .filter(t => u.origine !== 'ambizione' || !inv.esclusiAmbizione.includes(t.nome))
                 .filter(t => !stato.copie.has(t.nome) || t.scelte.some(c => opzioniMancanti(c).length > 0))
                 .map(t => ({ t, urgenza: urgenza(t), sorte: sorte(seme, t.nome) }))
@@ -454,14 +492,20 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             }
         }
         // le scelte scritte solo nel testo di ciò che il personaggio ha: il valore lo sceglie la sessione
-        const usati = new Set([...inv.privilegiDiClasse, p.sottoclasse, ...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)]);
+        if (stato.divinita) {
+            const casella = p.scelte.find(s => s.fonte === p.sottoclasse && s.flag === 'deity');
+            if (!casella) throw new Error(`${p.id}: manca la casella della divinità`);
+            casella.valore = stato.divinita;
+        }
+        const suoi = inv.privilegiDiClasse.filter(n => !v.sottoclasse.privilegiTolti.includes(n.toLowerCase()));
+        const usati = new Set([...suoi, p.sottoclasse, ...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)]);
         for (const testo of inv.testiConScelta) {
             const conRegole = perNome.get(testo.fonte)?.scelte.length || (testo.fonte === p.sottoclasse && v.sottoclasse.scelte.length);
             if (usati.has(testo.fonte) && !conRegole && !DECISE_ALTROVE.has(testo.oggetto)) {
                 annota(p, testo.fonte, `testo:${testo.oggetto ?? 'altro'}`, null);
             }
         }
-        const abilita = programma(stato.richieste, baseDi(v), inv.abilitaLibere, obbligate(v), inv.posti.aumenti);
+        const abilita = programma(stato.richieste, baseDi(v), libereDi(v), obbligate(v), inv.posti.aumenti);
         if (!abilita) throw new Error(`${p.id}: abilità non programmabili`);
         p.abilitaIniziali = abilita.iniziali;
         p.aumenti = abilita.aumenti;
@@ -473,25 +517,44 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const avanzamento = () => coperti.size - chiuse.reduce((n, c) => n + opzioniMancanti(c).length, 0);
     const code = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
     const tutte = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
-    const fatti = new Map<string, number>();
     const personaggi: Personaggio[] = [];
+    /** Ricorda la copertura, per annullare un personaggio di prova che non ne aggiunge */
+    const istantanea = () => {
+        const foto = {
+            coperti: [...coperti], usi: [...usi], anticipati: [...anticipati],
+            scelte: [...scelte].map(([k, v]) => [k, [...v]] as const),
+        };
+        return () => {
+            coperti.clear(); for (const x of foto.coperti) coperti.add(x);
+            anticipati.clear(); for (const x of foto.anticipati) anticipati.add(x);
+            usi.clear(); for (const [k, v] of foto.usi) usi.set(k, v);
+            scelte.clear(); for (const [k, v] of foto.scelte) scelte.set(k, new Map(v));
+        };
+    };
+    /** Un personaggio in più: la prima variante della sottoclasse che copre qualcosa di nuovo */
+    const inPiu = (s: Sottoclasse): boolean => tutte.get(s.nome)!.some(variante => {
+        const prima = avanzamento();
+        const annulla = istantanea();
+        const p = costruisci(variante, personaggi.length + 1);
+        if (avanzamento() > prima) { personaggi.push(p); return true; }
+        annulla();
+        return false;
+    });
     while (personaggi.length < 200) {
         const inAttesa = inv.sottoclassi.filter(s => code.get(s.nome)!.length > 0);
         // talenti scoperti più opzioni scoperte che questa sottoclasse può scegliere (la propria musa non si sceglie di nuovo)
         const mancanti = (s: Sottoclasse) => inv.talenti.filter(t => !coperti.has(t.nome) && sua(s, t)).length
             + inv.talenti.filter(t => sua(s, t)).flatMap(t => t.scelte.flatMap(opzioniMancanti))
                 .filter(o => o.toLowerCase() !== s.nome.toLowerCase()).length;
-        const scelta = (inAttesa.length ? inAttesa : inv.sottoclassi)
+        const ordine = (inAttesa.length ? inAttesa : inv.sottoclassi)
             .map(s => ({ s, mancanti: mancanti(s) }))
-            .sort((a, b) => b.mancanti - a.mancanti || confronta(a.s.nome, b.s.nome))[0];
-        if (!scelta || (!inAttesa.length && scelta.mancanti === 0)) break;
-        const fatte = fatti.get(scelta.s.nome) ?? 0;
-        const variante = code.get(scelta.s.nome)!.shift() ?? tutte.get(scelta.s.nome)![fatte % tutte.get(scelta.s.nome)!.length];
-        const prima = avanzamento();
-        personaggi.push(costruisci(variante, personaggi.length + 1));
-        fatti.set(scelta.s.nome, fatte + 1);
-        // nessuna voce né opzione nuova senza più varianti da fare: ciò che resta non si può prendere
-        if (!inAttesa.length && avanzamento() === prima) { personaggi.pop(); break; }
+            .sort((a, b) => b.mancanti - a.mancanti || confronta(a.s.nome, b.s.nome));
+        if (inAttesa.length) {
+            personaggi.push(costruisci(code.get(ordine[0].s.nome)!.shift()!, personaggi.length + 1));
+            continue;
+        }
+        // nessuna variante di nessuna sottoclasse aggiunge qualcosa: ciò che resta non si può prendere
+        if (!ordine.some(o => o.mancanti > 0 && inPiu(o.s))) break;
     }
 
     return {

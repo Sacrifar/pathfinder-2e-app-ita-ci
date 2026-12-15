@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getGameData } from '../../data/gameDataStore';
 import { inventario, leggiGiaAddestrato, type Inventario, type Talento } from './inventario';
 import { pianifica, programma, type Personaggio, type Piano } from './piano';
-import { GRADI, leggiPrerequisito, type Requisito } from './prerequisiti';
+import { ABILITA, GRADI, leggiPrerequisito, type Requisito } from './prerequisiti';
 import { confronta, impronta, mulberry32 } from './seme';
 
 const SEME = 1;
@@ -146,15 +146,19 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     const muse = new Set([sotto.nome.toLowerCase(), ...p.scelte.filter(s => s.fonte === 'Multifarious Muse' && s.flag === 'muse').map(s => s.valore!.toLowerCase())]);
 
     const base = new Set([...inv.abilitaClasse, ...sotto.abilita,
+        ...p.scelte.flatMap(s => (s.fonte === sotto.nome && s.valore && (ABILITA as readonly string[]).includes(s.valore) ? [s.valore] : [])),
         ...(p.giaAddestrato && p.giaAddestrato.fonte === dedizione?.nome ? [] : dedizione?.giaAddestrato?.abilita ?? [])]);
     const grado = (abilita: string, livello: number) =>
         (base.has(abilita) || p.abilitaIniziali.includes(abilita) ? 0 : -1) + p.aumenti.filter(a => a.abilita === abilita && a.livello <= livello).length;
 
     const esito: string[] = [];
-    // al 1° ogni caratteristica arriva al più a +4, con nove incrementi in tutto (stirpe, background, classe, quattro liberi)
-    const minimi = Object.values(p.caratteristicheMinime);
-    if (minimi.some(m => m > 4) || minimi.reduce((a, b) => a + b, 0) > 9) esito.push(`caratteristiche impossibili: ${JSON.stringify(p.caratteristicheMinime)}`);
-    if (p.abilitaIniziali.length > inv.abilitaLibere) esito.push('troppe abilità iniziali');
+    // al 1° solo la chiave arriva a +4, le altre a +3, con nove incrementi in tutto (stirpe, background, classe, quattro liberi)
+    const chiaveSua = p.chiave ?? inv.chiaveClasse[0];
+    const minimi = Object.entries(p.caratteristicheMinime);
+    if (minimi.some(([car, m]) => m > (car === chiaveSua ? 4 : 3)) || minimi.reduce((a, [, m]) => a + m, 0) > 9) {
+        esito.push(`caratteristiche impossibili: ${JSON.stringify(p.caratteristicheMinime)}`);
+    }
+    if (p.abilitaIniziali.length > (sotto.abilitaLibere ?? inv.abilitaLibere)) esito.push('troppe abilità iniziali');
     for (const a of p.abilitaIniziali) if (base.has(a)) esito.push(`abilità iniziale già data: ${a}`);
     for (const a of p.giaAddestrato?.abilita ?? []) if (!base.has(a) && !p.abilitaIniziali.includes(a)) esito.push(`caso «già addestrata» senza ${a}`);
     if (new Set(p.aumenti.map(a => a.livello)).size !== p.aumenti.length) esito.push('due aumenti allo stesso livello');
@@ -169,11 +173,12 @@ function errori(inv: Inventario, p: Personaggio): string[] {
             case 'abilita': return r.abilita.some(a => grado(a, livello) >= GRADI.indexOf(r.grado));
             case 'percezione': return GRADI.indexOf(r.grado) < inv.percezione.base
                 || (r.grado === 'master' ? inv.percezione.master ?? 99 : inv.percezione.legendary ?? 99) <= livello;
-            case 'arma': return inv.competenzeArmi[inv.armi[r.arma]] > 0 || (posseduti.get('Unconventional Weaponry') ?? 99) <= livello;
+            case 'arma': return inv.competenzeArmi[inv.armi[r.arma]] > 0 || (posseduti.get('Unconventional Weaponry') ?? 99) <= livello
+                || (sotto.armaDivina && p.scelte.some(s => s.flag === 'deity' && !!inv.armiDivine[r.arma]?.includes(s.valore ?? '')));
             case 'caratteristica': return r.alternative.some(a => (p.caratteristicheMinime[a.car] ?? 0) >= a.minimo);
             case 'sottoclasse': return muse.has(r.nome);
             case 'talento': return (posseduti.get(r.nome) ?? 99) <= livello;
-            case 'privilegio': return r.livello <= livello;
+            case 'privilegio': return r.livello <= livello && !sotto.privilegiTolti.includes(r.nome);
             case 'oppure': return r.alternative.some(a => soddisfatto(a, livello));
             default: return false;
         }
@@ -181,6 +186,11 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     const controlla = (t: Talento, livello: number) => {
         for (const r of t.requisiti) if (!soddisfatto(r, livello)) esito.push(`${t.nome} al ${livello}: manca ${JSON.stringify(r)}`);
     };
+
+    const dio = sotto.armaDivina ? p.scelte.find(s => s.flag === 'deity')?.valore : undefined;
+    if (dio && (inv.abilitaDivine[dio] ?? []).some(a => base.has(a)) !== (p.giaAddestrato?.fonte === sotto.nome)) {
+        esito.push(`caso «già addestrata» discorde con ${dio}`);
+    }
 
     const copie = new Map<string, number>();
     for (const posto of p.posti) {
@@ -195,7 +205,8 @@ function errori(inv: Inventario, p: Personaggio): string[] {
         if (posto.origine === 'addestramento generale' && !p.scelte.some(s => s.fonte === 'General Training' && s.valore === t.nome)) {
             esito.push(`casella di Addestramento Generale senza ${t.nome}`);
         }
-        if (t.livello > (posto.origine ? 1 : posto.livello)) esito.push(`${t.nome}: livello ${t.livello} in un posto di ${posto.livello}`);
+        const minimoSuo = sotto.livelliRidotti[t.nome] ?? t.livello;
+        if (minimoSuo > (posto.origine ? 1 : posto.livello)) esito.push(`${t.nome}: livello ${minimoSuo} in un posto di ${posto.livello}`);
         const dove = posto.tipo === 'class' ? inv.talenti : inv.riempimento[posto.tipo];
         if (!dove.some(x => x.nome === t.nome)) esito.push(`${t.nome} non è un talento di posto ${posto.tipo}`);
         controlla(t, posto.livello);
@@ -214,6 +225,89 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     if (JSON.stringify(attesi) !== JSON.stringify(pieni)) esito.push(`posti: attesi ${attesi.length}, pieni ${pieni.length}`);
     return esito;
 }
+
+/** Regole delle sottoclassi del Ladro; i valori attesi sono scritti a mano da JSON e manuale (fonti nel report) */
+describe('regole di sottoclasse del Ladro', () => {
+    let inv: Inventario;
+    let piano: Piano;
+    const di = (sottoclasse: string) => piano.personaggi.filter(p => p.sottoclasse === sottoclasse);
+
+    beforeAll(() => {
+        inv = inventario('Rogue');
+        piano = pianifica(inv, SEME);
+    }, 60_000);
+
+    it('l\'Avenger ha 3 abilità libere iniziali, non le 7 della classe', () => {
+        expect(di('Avenger').length).toBeGreaterThan(0);
+        for (const p of di('Avenger')) expect(p.abilitaIniziali.length, p.id).toBeLessThanOrEqual(3);
+        const quattro = { ...di('Avenger')[0], abilitaIniziali: ['acrobatics', 'arcana', 'athletics', 'crafting'] };
+        expect(errori(inv, quattro).join()).toContain('troppe abilità iniziali');
+    });
+
+    it('il Mastermind non ripete fra le iniziali l\'abilità che ha scelto', () => {
+        expect(di('Mastermind').length).toBeGreaterThan(0);
+        for (const p of di('Mastermind')) {
+            const scelta = p.scelte.find(s => s.fonte === 'Mastermind')!.valore!;
+            expect(p.abilitaIniziali, p.id).not.toContain(scelta);
+            const doppia = { ...p, abilitaIniziali: [...p.abilitaIniziali.slice(1), scelta] };
+            expect(errori(inv, doppia).join(), p.id).toContain(`abilità iniziale già data: ${scelta}`);
+        }
+    });
+
+    it('Sawtooth Grapple arriva dall\'Avenger di Achaekek, senza il giudizio del GM', () => {
+        const lo = piano.personaggi.filter(p => p.posti.some(x => x.talento === 'Sawtooth Grapple'));
+        expect(lo.length).toBeGreaterThan(0);
+        for (const p of lo) {
+            expect(p.sottoclasse, p.id).toBe('Avenger');
+            expect(p.scelte.find(s => s.flag === 'deity')?.valore, p.id).toBe('Achaekek');
+            expect(p.posti.map(x => x.talento), p.id).not.toContain('Unconventional Weaponry');
+        }
+        const senzaDio = { ...lo[0], scelte: lo[0].scelte.filter(s => s.flag !== 'deity') };
+        expect(errori(inv, senzaDio).join()).toContain('Sawtooth Grapple');
+        // Achaekek dà Furtività, che il Ladro ha già: quel personaggio è nel caso «già addestrata»
+        for (const p of lo) expect(p.giaAddestrato?.fonte, p.id).toBe('Avenger');
+        expect(errori(inv, { ...lo[0], giaAddestrato: null }).join()).toContain('caso «già addestrata» discorde con Achaekek');
+        expect(di('Avenger').some(p => !p.giaAddestrato)).toBe(true);
+    });
+
+    it('un Truffatore Mistico prende Magical Trickster al 2°, gli altri no', () => {
+        const presto = (p: Personaggio) => p.posti.some(x => x.talento === 'Magical Trickster' && x.livello === 2);
+        expect(di('Eldritch Trickster').some(presto)).toBe(true);
+        const ladro = di('Thief')[0];
+        const posti = ladro.posti.map(x => (x.tipo === 'class' && x.livello === 2 ? { ...x, talento: 'Magical Trickster' } : x));
+        expect(errori(inv, { ...ladro, posti }).join()).toContain('Magical Trickster: livello 4');
+    });
+
+    const INCANTESIMO: Array<[string, string[]]> = [
+        ['Animist', ['wis']], ['Bard', ['cha']], ['Cleric', ['wis']], ['Druid', ['wis']], ['Magus', ['int']], ['Oracle', ['cha']],
+        ['Psychic', ['int', 'cha']], ['Sorcerer', ['cha']], ['Summoner', ['cha']], ['Witch', ['int']], ['Wizard', ['int']],
+    ];
+
+    it('la tabella delle caratteristiche da incantesimo ha tutte le Dedizioni del Truffatore Mistico', () => {
+        const opzioni = inv.sottoclassi.find(s => s.nome === 'Eldritch Trickster')!.scelte.flatMap(c => c.opzioni ?? []);
+        expect(INCANTESIMO.map(([classe]) => `${classe} Dedication`).sort()).toEqual([...opzioni].sort());
+    });
+
+    it.each(INCANTESIMO)('il Truffatore Mistico con %s Dedication usa Destrezza e la caratteristica da incantesimo', (classe, caratteristiche) => {
+        const chiavi = new Set(di('Eldritch Trickster')
+            .filter(p => p.concessi.some(c => c.talento === `${classe} Dedication`)).map(p => p.chiave));
+        expect([...chiavi].map(String).sort()).toEqual(['null', ...caratteristiche].sort());
+    });
+
+    it('l\'Avenger non ha Surprise Attack', () => {
+        const finto = { nome: 'Finto', livello: 1, volte: 1, scelte: [], requisiti: [{ tipo: 'privilegio' as const, nome: 'surprise attack', livello: 1 }] };
+        const con = { ...inv, riempimento: { ...inv.riempimento, general: [...inv.riempimento.general, finto] } };
+        const conLui = (p: Personaggio) => errori(con, { ...p, posti: [...p.posti, { livello: 3, tipo: 'general', talento: 'Finto' }] }).join();
+        expect(conLui(di('Avenger')[0])).toContain('Finto al 3: manca');
+        expect(conLui(di('Thief')[0])).not.toContain('Finto al 3: manca');
+    });
+
+    it('al 1° solo la caratteristica chiave arriva a +4', () => {
+        const ladro = di('Thief')[0];
+        expect(errori(inv, { ...ladro, caratteristicheMinime: { dex: 4, cha: 4 } }).join()).toContain('caratteristiche impossibili');
+        expect(errori(inv, { ...ladro, caratteristicheMinime: { dex: 4, cha: 3 } }).join()).not.toContain('caratteristiche impossibili');
+    });
+});
 
 describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
     let inv: Inventario;

@@ -16,7 +16,7 @@ export type Grado = 'trained' | 'expert' | 'master' | 'legendary';
 export const GRADI: Grado[] = ['trained', 'expert', 'master', 'legendary'];
 
 /**
- * Livello minimo per portare un'abilità a quel grado con un aumento di abilità (Player Core 2, «Skill Increases» delle classi:
+ * Livello minimo per portare un'abilità a quel grado con un aumento di abilità (Player Core, «Skill Increases» delle classi:
  * maestro dal 7°, leggendario dal 15°).
  */
 export const LIVELLO_MINIMO: Record<Grado, number> = { trained: 1, expert: 2, master: 7, legendary: 15 };
