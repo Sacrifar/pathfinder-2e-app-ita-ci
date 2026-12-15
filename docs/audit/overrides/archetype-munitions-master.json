@@ -1,0 +1,32 @@
+{
+ "Burrowing Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Focused Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Munitions Master Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem dell'azione Engineer's Efficiency non risolto; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Recoiling Relocation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Siege Celerity": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wrapped In Smoke": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
