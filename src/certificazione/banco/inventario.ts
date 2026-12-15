@@ -45,6 +45,10 @@ export interface Talento {
     scelte: SceltaInventario[];
     /** Talenti che le sue regole danno sempre (GrantItem senza condizioni) */
     concede: string[];
+    /** Fra i concessi: quelli che il testo dà «con qualsiasi abilità» (Enigma's Knowledge): la scelta si fa giocando */
+    concedeLiberi: string[];
+    /** Fra i concessi: quelli che il testo dà «nella stessa abilità» scelta qui (Quah Bond → Assurance) */
+    concedeStessaAbilita: string[];
 }
 
 export interface Sottoclasse {
@@ -84,43 +88,70 @@ export interface SceltaNelTesto {
     oggetto: string | null;
 }
 
-/** Che cosa si sceglie, dal nome scelto (non dalla prima parola chiave della frase) */
+/** Che cosa si sceglie, dal nome scelto: vale la parola chiave più vicina a «choose» (o a «of your choice»), non la prima dell'elenco */
 const OGGETTI: Array<[string, RegExp]> = [
     ['chiave', /\bkey (attribute|ability)\b/i],
     ['scuola', /\bschools?\b/i],
-    ['abilita', /\bskills?\b|\blore\b/i], ['talento', /\bfeats?\b/i], ['arma', /\bweapons?\b/i],
+    ['formula', /\bformulas?\b/i],
+    ['abilita', new RegExp(`\\bskills?\\b|\\blore\\b|\\b(${ABILITA.join('|')})\\b`, 'i')],
+    ['talento', /\bfeats?\b/i], ['arma', /\bweapons?\b/i],
     ['lingua', /\blanguages?\b/i], ['divinita', /\bdeity\b/i], ['danno', /\b(damage|energy) types?\b/i],
-    // «Choose arcane, divine, occult, or primal magic»
-    ['tradizione', /\btraditions?\b|\b(arcane|divine|occult|primal)(?:,| or )/i],
+    // «Choose arcane, divine, occult, or primal magic»: la tradizione si sceglie solo se è la prima cosa nominata
+    ['tradizione', /\btraditions?\b|^(?:choose|select) (?:an? |one )?(?:arcane|divine|occult|primal)(?:,| or )/i],
     ['incantesimo', /\b(spells?|cantrips?)\b/i],
     ['sottoclasse', /\b(muse|racket)\b/i],
     // il percorso di una Dedizione da incantatore: scelta di costruzione, resta alla sessione
     ['percorso', /\b(apparition|druidic order|conscious mind|bloodline|eidolon|patron)\b/i],
 ];
-/** Scelte che si fanno giocando (bersaglio, alleato, bersaglio di un contrasto): forme strette, una forma nuova resta da classificare */
-const TAVOLO = /list you can choose from|choose (a|one) target\b|choose a new creature|choose an ally|(creature|enemy|ally) of your choice|choose to exclude any senses|choose one item that a creature|choose one of the following traits|spell of your choice active|choose whether to treat/i;
+/**
+ * Scelte che si fanno giocando (bersaglio, alleato, debilitazione, incantesimo da controbilanciare, preparativi del giorno):
+ * forme strette, una forma nuova resta da classificare.
+ */
+const TAVOLO = new RegExp([
+    'list you can choose from', 'choose (a|one) target\\b', 'choose a single target', 'choose a new creature', 'choose an ally',
+    '(creature|enemy|ally|foe|target|audience|onlooker)s? of your choice', 'choose to exclude any senses', 'choose one item that a creature',
+    'choose one of the following traits', 'spell of your choice active', 'choose whether to', '\\bchoose to\\b', 'unless you choose\\b',
+    'choose a (foe|wild animal|large or larger corpse)', 'choose up to\\b', 'choose only one\\b', 'you choose one creature', 'must choose which creature',
+    'to choose them', 'light you choose', 'you can either select a basic action', 'choose an item quirk', 'you choose a spell available to you',
+    // i preparativi del giorno e le azioni di una scena non sono una scelta di costruzione
+    'choose a single spell', 'choose any one spell', 'choose a composition cantrip',
+].join('|'), 'i');
 /** Dove una frase fa scegliere; «select this feat» è l'atto di prendere il talento, non una scelta */
-const ANCORA = /\bchoose\b|\bselect\b(?! (?:this|the|it)\b)|\bof your choice\b|\bchosen from\b/gi;
-/** «Each time you select it, a different …»: la frase di ripetibilità non crea caselle */
-const RIPETIBILE = /\bmore than once\b|\bmultiple times\b|\beach time\b|\bevery time\b/i;
+const ANCORA = /\bchoose\b|\bselect\b(?! (?:this|the|it)\b)|\bof your choice\b|\bchosen from\b|\bspell repertoire with\b|\b(?:add|gain) (?:the )?formulas\b/gi;
+/** Frasi che nominano una scelta senza chiederla: ripetibilità, rimandi, sostituzioni, permessi, effetti legati alla creazione del personaggio */
+const RIPETIBILE = new RegExp([
+    '\\bmore than once\\b', '\\bmultiple times\\b', '\\beach time\\b', '\\bevery time\\b',
+    '\\bif you select\\b', '\\bduring character creation\\b', 'you can select (?:ancestry )?feats\\b', 'the cantrips you choose with\\b', '\\bswap out\\b',
+].join('|'), 'i');
 
-/** Le parole che dicono che cosa si sceglie: dopo «choose» o «select», prima di «of your choice» o «chosen from» */
-function finestra(clausola: string, m: RegExpMatchArray): string {
+/** Le parole che dicono che cosa si sceglie: dopo l'ancora (compresa), o prima di «of your choice» / «chosen from» */
+function finestra(clausola: string, m: RegExpMatchArray): { testo: string; indietro: boolean } {
     const prima = clausola.slice(0, m.index).split(/\s+/).filter(Boolean);
-    const dopo = clausola.slice(m.index! + m[0].length).split(/\s+/).filter(Boolean);
+    const dopo = clausola.slice(m.index!).split(/\s+/).filter(Boolean);
     const ancora = m[0].toLowerCase();
-    return ancora === 'of your choice' ? prima.slice(-3).join(' ') : ancora === 'chosen from' ? prima.slice(-6).join(' ') : dopo.slice(0, 8).join(' ');
+    if (ancora === 'of your choice') return { testo: prima.slice(-3).join(' '), indietro: true };
+    if (ancora === 'chosen from') return { testo: prima.slice(-6).join(' '), indietro: true };
+    return { testo: dopo.slice(0, 9).join(' '), indietro: false };
+}
+
+/** L'oggetto la cui parola chiave sta più vicina all'ancora: la prima nel testo, o l'ultima se l'ancora segue */
+function oggettoVicino(testo: string, indietro: boolean): string | undefined {
+    const posizioni = OGGETTI.flatMap(([nome, forma], ordine) => [...testo.matchAll(new RegExp(forma.source, 'ig'))]
+        .map(m => ({ nome, ordine, posto: m.index! })));
+    return posizioni.sort((a, b) => (indietro ? b.posto - a.posto : a.posto - b.posto) || a.ordine - b.ordine)[0]?.nome;
 }
 
 /** Che cosa sceglie una frase: `tavolo`, uno o più oggetti, o `null` se non si riconosce */
 export function oggettiDi(clausola: string): Array<string | null> {
-    if (TAVOLO.test(clausola)) return ['tavolo'];
+    // «You can choose Strength as your key attribute» è una scelta di costruzione, non di tavolo
+    if (TAVOLO.test(clausola) && !/\bkey (attribute|ability)\b/i.test(clausola)) return ['tavolo'];
     const trovati: string[] = [];
     for (const m of clausola.matchAll(ANCORA)) {
-        const oggetto = OGGETTI.find(([, forma]) => forma.test(finestra(clausola, m)))?.[0];
+        const { testo, indietro } = finestra(clausola, m);
+        const oggetto = oggettoVicino(testo, indietro);
         if (oggetto && !trovati.includes(oggetto)) trovati.push(oggetto);
     }
-    if (!trovati.length) return [OGGETTI.find(([, forma]) => forma.test(clausola))?.[0] ?? null];
+    if (!trovati.length) return [oggettoVicino(clausola, false) ?? null];
     // la tradizione da scegliere e gli incantesimi che dà: due caselle
     if (trovati.includes('tradizione') && !trovati.includes('incantesimo') && /\b(cantrips?|spells?)\b/i.test(clausola)) trovati.push('incantesimo');
     return trovati;
@@ -149,7 +180,9 @@ export function copreDi(flag: string, opzioni: string[] | null): string[] {
     ];
     const dalNome = per.filter(([forma]) => forma.test(flag)).flatMap(([, oggetti]) => oggetti);
     const abilita = opzioni?.length && opzioni.every(o => (ABILITA as readonly string[]).includes(o)) ? ['abilita'] : [];
-    return [...new Set([...dalNome, ...abilita])];
+    // la Dedizione che una sottoclasse fa scegliere (Truffatore Mistico)
+    const dedizioni = opzioni?.length && opzioni.every(o => / Dedication$/.test(o)) ? ['talento'] : [];
+    return [...new Set([...dalNome, ...abilita, ...dedizioni])];
 }
 
 export interface Inventario {
@@ -270,6 +303,10 @@ function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]
         return valori.length <= 20 ? valori.sort(confronta) : null;
     }
     const filtro = (c as { filter?: unknown[] } | undefined)?.filter;
+    // un elenco scritto come `{ or: ['item:slug:shield', …] }` (Arcane Tattoos): i valori sono gli slug
+    const slug = (filtro ?? []).flatMap(x => ((x as { or?: unknown[] } | null)?.or ?? []).map(y => /^item:slug:(.+)$/.exec(String(y))?.[1]))
+        .filter((y): y is string => !!y);
+    if (slug.length) return slug.length <= 20 ? slug.sort(confronta) : null;
     const etichetta = filtro?.length === 1 && typeof filtro[0] === 'string' ? /^item:tag:(.+)$/.exec(filtro[0])?.[1] : undefined;
     const valori = etichetta ? conEtichetta(etichetta) : [];
     return valori.length && valori.length <= 20 ? valori : null;
@@ -388,16 +425,24 @@ export function inventario(nomeClasse: string): Inventario {
         return risolviNome(r.nome, tratto, perNome, privilegi);
     };
 
-    const talento = (f: LoadedFeat): Talento => ({
-        nome: f.name,
-        livello: f.level,
-        requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi))),
-        volte: f.maxTakable === null ? 20 : f.maxTakable ?? 1,
-        scelte: scelteDi(f.name, f.rules as Regola[] | undefined, conEtichetta),
-        concede: ((f.rules ?? []) as Regola[])
+    const talento = (f: LoadedFeat): Talento => {
+        const concede = ((f.rules ?? []) as Regola[])
             .filter(r => r.key === 'GrantItem' && !r.predicate && /feats-srd/.test(r.uuid ?? ''))
-            .map(r => nomeConcesso(r.uuid)!).filter(n => perNome.has(n.toLowerCase())),
-    });
+            .map(r => nomeConcesso(r.uuid)!).filter(n => perNome.has(n.toLowerCase()));
+        const testo = testoSemplice(f.rawDescription ?? f.description);
+        // «You gain the benefits of the Automatic Knowledge skill feat with any skill …» / «the Assurance skill feat in that skill»
+        const nominati = (forma: RegExp) => [...testo.matchAll(forma)].map(m => m[1]).filter(n => concede.includes(n));
+        return {
+            nome: f.name,
+            livello: f.level,
+            requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi))),
+            volte: f.maxTakable === null ? 20 : f.maxTakable ?? 1,
+            scelte: scelteDi(f.name, f.rules as Regola[] | undefined, conEtichetta),
+            concede,
+            concedeLiberi: nominati(/benefits of the ([A-Z][\w' ]+?) (?:skill )?feat with any skill\b/g),
+            concedeStessaAbilita: nominati(/\bgain the ([A-Z][\w' ]+?) (?:skill )?feat in (?:that|the same) skill\b/g),
+        };
+    };
 
     const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
     const talenti = featDiClasse.map(f => {

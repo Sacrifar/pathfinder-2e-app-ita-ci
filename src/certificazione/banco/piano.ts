@@ -14,7 +14,15 @@ export type TipoPosto = 'class' | 'skill' | 'general' | 'ancestry';
 
 export interface Posto { livello: number; tipo: TipoPosto; talento: string; origine?: 'ambizione' | 'addestramento generale' }
 export interface Aumento { livello: number; abilita: string; grado: Grado }
-export interface SceltaPiano { fonte: string; flag: string; valore: string | null; /** quante volte la stessa casella è già comparsa */ variante: number }
+export interface SceltaPiano {
+    fonte: string;
+    flag: string;
+    valore: string | null;
+    /** quante volte la stessa casella è già comparsa */
+    variante: number;
+    /** «fonte|casella» di un'altra scelta che dà lo stesso valore: l'abilità di Quah Bond è anche quella di Assurance */
+    stessaDi?: string;
+}
 
 export interface Personaggio {
     id: string;
@@ -193,8 +201,8 @@ interface Stato {
     posseduti: Map<string, number>;
     copie: Map<string, number>;
     concessi: Personaggio['concessi'];
-    /** Talento → abilità con cui ha soddisfatto il suo prerequisito (lega la casella di Consult the Spirits) */
-    legate: Map<string, string>;
+    /** Talento → abilità con cui ha soddisfatto il suo prerequisito, una per copia (lega la casella di Consult the Spirits) */
+    legate: Map<string, Array<{ livello: number; abilita: string }>>;
     richieste: Richiesta[];
     minimi: Record<string, number>;
     /** Musa aggiunta → livello da cui si ha */
@@ -205,13 +213,15 @@ interface Stato {
     divinita?: string;
     /** Opzioni ancora mai scelte del talento che si sta prendendo: se sono abilità, le preferisce a un'altra che soddisfa lo stesso requisito */
     preferenza?: string[];
+    /** Abilità già usate dalle altre copie dello stesso talento: una copia nuova ne sceglie un'altra */
+    escluse?: string[];
 }
 
 const copia = (s: Stato): Stato => ({
     vuoti: [...s.vuoti], posti: [...s.posti], posseduti: new Map(s.posseduti), copie: new Map(s.copie),
-    concessi: [...s.concessi], legate: new Map(s.legate),
+    concessi: [...s.concessi], legate: new Map([...s.legate].map(([k, x]) => [k, [...x]])),
     richieste: [...s.richieste], minimi: { ...s.minimi }, muse: new Map(s.muse), armi: [...s.armi], divinita: s.divinita,
-    preferenza: s.preferenza,
+    preferenza: s.preferenza, escluse: s.escluse,
 });
 
 /** I nomi di talento che un requisito può chiedere */
@@ -256,8 +266,10 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     });
     const puo = compatibile(true);
     const sua = compatibile(false);
-    /** Una scelta aperta già usata, ma con un valore solo */
-    const unaSola = (c: SceltaInventario) => !c.opzioni && comparse(`${c.fonte}|${c.flag}`) === 1;
+    /** Voci (sottoclassi, talenti, concessi) che almeno un personaggio finito ha */
+    const presenti = new Set<string>();
+    /** Una scelta aperta di una voce che il piano usa, ma con meno di due valori (anche nessuno: una casella sparita) */
+    const unaSola = (c: SceltaInventario) => !c.opzioni && (coperti.has(c.fonte) || presenti.has(c.fonte)) && comparse(`${c.fonte}|${c.flag}`) < 2;
     const manca = (c: SceltaInventario) => opzioniMancanti(c).length > 0 || unaSola(c);
     const scoperta = (t: Talento) => !coperti.has(t.nome) || t.scelte.some(manca);
     /** La prima armatura in cui il personaggio non è ancora addestrato */
@@ -278,10 +290,11 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             }
             case 'abilita': {
                 const base = baseDi(v);
-                if (r.grado === 'trained' && r.abilita.some(a => base.has(a))) return stato;
+                const consentite = r.abilita.filter(a => !stato.escluse?.includes(a));
+                if (r.grado === 'trained' && consentite.some(a => base.has(a))) return stato;
                 // l'abilità che è anche una scelta ancora mai fatta del talento (Consult the Spirits) va per prima
                 const voluta = (a: string) => Number(!stato.preferenza?.includes(a));
-                const preferite = [...r.abilita].sort((a, b) =>
+                const preferite = [...consentite].sort((a, b) =>
                     voluta(a) - voluta(b) || Number(!base.has(a)) - Number(!base.has(b)) || Number(!stato.richieste.some(x => x.abilita === a)) - Number(!stato.richieste.some(x => x.abilita === b)) || confronta(a, b));
                 for (const abilita of preferite) {
                     const richieste = [...stato.richieste, { abilita, grado: r.grado, entro: livello }];
@@ -359,16 +372,18 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     const prendi = (stato: Stato, v: Variante, t: Talento, u: Vuoto, profondita = 0): Stato | null => {
         if ((stato.copie.get(t.nome) ?? 0) >= t.volte || livelloDi(v.sottoclasse, t) > u.massimo) return null;
         if (t.scelte.some(c => c.difese) && !armaturaDi(v)) return null;
-        let esito: Stato | null = { ...copia(stato), vuoti: stato.vuoti.filter(x => x !== u), preferenza: t.scelte.flatMap(opzioniMancanti) };
+        // un talento con più copie e un'abilità per copia (Consult the Spirits): ogni copia chiede un'abilità diversa
+        const escluse = t.volte > 1 ? stato.legate.get(t.nome)?.map(x => x.abilita) : undefined;
+        let esito: Stato | null = { ...copia(stato), vuoti: stato.vuoti.filter(x => x !== u), preferenza: t.scelte.flatMap(opzioniMancanti), escluse };
         let legata: string | undefined;
         for (const r of t.requisiti) {
             const prima: number = esito.richieste.length;
             esito = soddisfa(esito, v, r, u.livello, profondita);
             if (!esito) return null;
-            if (r.tipo === 'abilita') legata = esito.richieste[prima]?.abilita ?? r.abilita.find(a => baseDi(v).has(a));
+            if (r.tipo === 'abilita') legata = esito.richieste[prima]?.abilita ?? r.abilita.find(a => baseDi(v).has(a) && !escluse?.includes(a));
         }
-        esito = { ...copia(esito), preferenza: undefined };
-        if (legata) esito.legate.set(t.nome, legata);
+        esito = { ...copia(esito), preferenza: undefined, escluse: undefined };
+        if (legata) esito.legate.set(t.nome, [...(esito.legate.get(t.nome) ?? []), { livello: u.livello, abilita: legata }]);
         esito.posti.push({ livello: u.livello, tipo: u.tipo, talento: t.nome, ...(u.origine ? { origine: u.origine } : {}) });
         esito.copie.set(t.nome, (esito.copie.get(t.nome) ?? 0) + 1);
         esito.posseduti.set(t.nome, Math.min(esito.posseduti.get(t.nome) ?? 99, u.livello));
@@ -424,7 +439,10 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             posti: [], posseduti: new Map(), copie: new Map(), concessi: [], legate: new Map(), richieste: [], minimi: {},
             muse: new Map(), armi: [],
         };
-        const concedi = (nome: string, livello: number) => { concede(stato, nome, livello); };
+        // una concessione obbligatoria che non si può dare (talento non ripetibile già dato) è un errore del piano, non si scarta
+        const concedi = (nome: string, livello: number) => {
+            if (!concede(stato, nome, livello)) throw new Error(`${p.id}: «${nome}» è già stato dato e non si ripete`);
+        };
         for (const c of v.scelte) annota(p, c.fonte, c.flag, c.valore);
         for (const dato of v.sottoclasse.talentiDati) {
             const u = dato.posto === undefined ? undefined : stato.vuoti.find(x => x.tipo === 'class' && x.livello === dato.posto);
@@ -434,6 +452,8 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             stato.posti.push({ livello: u.livello, tipo: 'class', talento: dato.nome });
             stato.posseduti.set(dato.nome, u.livello);
             stato.copie.set(dato.nome, 1);
+            // ciò che il talento imposto dà a sua volta
+            for (const dato2 of perNome.get(dato.nome)?.concede ?? []) concedi(dato2, u.livello);
         }
         const dedizione = inv.dedizioni.find(d => d.nome === v.dedizione);
         if (dedizione) {
@@ -548,10 +568,16 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         // stesso talento tante copie quante opzioni restano (una per posto, ognuna con la sua)
         const chiusa = (t: Talento) => t.scelte.filter(c => c.opzioni && !c.difese);
         const libere = (t: Talento) => Math.max(0, ...chiusa(t).map(c => opzioniMancanti(c).length)) - (stato.copie.get(t.nome) ?? 0);
+        // il tipo di armatura che dà Armor Proficiency dipende dalla sottoclasse: ogni tipo possibile va provato (media per chi ha la leggera,
+        // pesante per chi ha già la media)
+        const armaturaNuova = (t: Talento) => t.scelte.some(c => c.difese && !scelte.get(`${c.fonte}|${c.flag}`)?.has(armaturaDi(v) ?? ''));
         const punteggio = (t: Talento) => {
             const volte = usi.get(t.nome) ?? 0;
+            if (armaturaNuova(t)) return -101;
             // i talenti che si prendono una volta sola per personaggio (Specialty Crafting, 12 opzioni) prima di quelli ripetibili
             if (chiusa(t).length && libere(t) > 0) return -100 + Math.min(t.volte, 50);
+            // una scelta aperta già vista una volta sola (anche data da un altro talento) chiede un secondo valore
+            if (t.scelte.some(unaSola)) return -50;
             if (t.scelte.length && volte === 1) return 0;
             if (t.scelte.length && volte === 0) return 1;
             return 2 + volte;
@@ -576,16 +602,21 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         for (const c of p.concessi) if (diClasse.has(c.talento)) coperti.add(c.talento);
         for (const posto of p.posti) usi.set(posto.talento, (usi.get(posto.talento) ?? 0) + 1);
         // le scelte dei talenti di riempimento e dei talenti dati da altri talenti (quelle di classe sono già annotate)
-        const daAltri = p.concessi.filter(c => !diClasse.has(c.talento) && c.talento !== dedizione?.nome)
+        // (anche i talenti di classe dati senza posto: una scelta che hanno non sparisce perché il posto non c'è)
+        const daAltri = p.concessi.filter(c => c.talento !== dedizione?.nome)
             .map(c => ({ livello: c.livello, tipo: 'general' as TipoPosto, talento: c.talento }));
+        const copieViste = new Map<string, number>();
         for (const posto of [...p.posti, ...daAltri]) {
             if (posto.tipo === 'class') continue;
             if (posto.talento === ARMI_INSOLITE) { annota(p, ARMI_INSOLITE, 'arma', stato.armi[0] ?? null); continue; }
+            const copia = copieViste.get(posto.talento) ?? 0;
+            copieViste.set(posto.talento, copia + 1);
             // la scelta di questi due è il talento che il piano mette nel posto che danno
             const dato = posto.talento === AMBIZIONE ? 'ambizione' : posto.talento === ADDESTRAMENTO_GENERALE ? 'addestramento generale' : undefined;
             for (const c of perNome.get(posto.talento)?.scelte ?? []) {
                 const volte = comparse(`${c.fonte}|${c.flag}`);
-                const legata = stato.legate.get(posto.talento);
+                // la copia i-esima, nell'ordine dei livelli, ha l'abilità che soddisfa il suo prerequisito
+                const legata = [...(stato.legate.get(posto.talento) ?? [])].sort((a, b) => a.livello - b.livello)[copia]?.abilita;
                 const valore = dato ? p.posti.find(x => x.origine === dato)?.talento ?? null
                     : c.difese ? armaturaDi(v) ?? null
                         : c.opzioni && legata && c.opzioni.includes(legata) ? legata
@@ -603,15 +634,33 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         if (stato.divinita && !v.sottoscelte.some(x => x.fonte === p.sottoclasse)) throw new Error(`${p.id}: manca la casella della divinità`);
         // le scelte scritte solo nel testo di ciò che il personaggio ha: il valore lo sceglie la sessione
         const suoi = inv.privilegiDiClasse.filter(n => !v.sottoclasse.privilegiTolti.includes(n.toLowerCase()));
-        const usati = new Set([...suoi, p.sottoclasse, ...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)]);
+        const tutti = [...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)];
+        const usati = new Set([...suoi, p.sottoclasse, ...tutti]);
+        // i talenti che un altro dà «con qualsiasi abilità»: la scelta si fa giocando
+        const liberi = new Set(tutti.flatMap(n => perNome.get(n)?.concedeLiberi ?? []));
+        // la sottoclasse che dà o fa scegliere una Dedizione: «scegli un talento» è già deciso dalla concessione
+        const conDedizione = inv.dedizioni.some(d => usati.has(d.nome));
         for (const testo of inv.testiConScelta) {
             // una ChoiceSet copre le frasi dello stesso oggetto (o non classificate); le altre sono scelte a parte
             const scelteFonte = perNome.get(testo.fonte)?.scelte ?? (testo.fonte === p.sottoclasse ? v.sottoclasse.scelte : []);
             const conRegole = scelteFonte.some(c => testo.oggetto === null || c.copre.includes(testo.oggetto))
                 // la divinità o l'eidolon che il piano ha già fissato
-                || (['divinita', 'percorso'].includes(testo.oggetto ?? '') && v.sottoscelte.some(x => x.fonte === testo.fonte));
-            if (usati.has(testo.fonte) && !conRegole && !DECISE_ALTROVE.has(testo.oggetto)) {
-                annota(p, testo.fonte, `testo:${testo.oggetto ?? 'altro'}`, null);
+                || (['divinita', 'percorso'].includes(testo.oggetto ?? '') && v.sottoscelte.some(x => x.fonte === testo.fonte))
+                || (testo.fonte === p.sottoclasse && testo.oggetto === 'talento' && conDedizione);
+            if (usati.has(testo.fonte) && !liberi.has(testo.fonte) && !conRegole && !DECISE_ALTROVE.has(testo.oggetto)) {
+                // una frase per casella: la stessa scelta scritta due volte non è due scelte
+                const flag = `testo:${testo.oggetto ?? 'altro'}`;
+                const copie = tutti.filter(n => n === testo.fonte).length || 1;
+                if (p.scelte.filter(s => s.fonte === testo.fonte && s.flag === flag).length < copie) annota(p, testo.fonte, flag, null);
+            }
+        }
+        // il valore scelto in una casella è lo stesso di un'altra («una abilità… e Assurance in quella abilità»)
+        for (const nome of tutti) {
+            for (const dato of perNome.get(nome)?.concedeStessaAbilita ?? []) {
+                const origine = p.scelte.find(s => s.fonte === nome && s.flag === 'testo:abilita');
+                // la casella del talento dato viene dopo quelle dei talenti presi ai posti
+                const casella = [...p.scelte].reverse().find(s => s.fonte === dato && !s.stessaDi);
+                if (origine && casella) casella.stessaDi = `${origine.fonte}|${origine.flag}`;
             }
         }
         const abilita = programma(stato.richieste, baseDi(v), libereDi(v), obbligate(v), inv.posti.aumenti);
@@ -619,28 +668,36 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         p.abilitaIniziali = abilita.iniziali;
         p.aumenti = abilita.aumenti;
         p.caratteristicheMinime = stato.minimi;
+        presenti.add(p.sottoclasse);
+        for (const nome of tutti) presenti.add(nome);
         return p;
     }
 
     const chiuse = [...inv.sottoclassi.flatMap(s => s.scelte), ...inv.talenti.flatMap(t => t.scelte)];
+    /** Le scelte di una lista di voci, ognuna una volta sola (un talento può stare in più elenchi di riempimento) */
+    const senzaDoppi = (scelte: SceltaInventario[]) => [...new Map(scelte.map(c => [`${c.fonte}|${c.flag}`, c] as const)).values()];
+    const riempimento = [...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry];
     // gli elenchi chiusi dei talenti di riempimento (un solo elenco per talento, anche se sta in più elenchi di riempimento)
-    const diRiempimento = [...new Map([...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry]
-        .flatMap(t => t.scelte.filter(c => c.opzioni && !c.difese)).map(c => [`${c.fonte}|${c.flag}`, c] as const)).values()];
+    const diRiempimento = senzaDoppi(riempimento.flatMap(t => t.scelte.filter(c => c.opzioni && !c.difese)));
     const mancantiRiempimento = () => diRiempimento.reduce((n, c) => n + opzioniMancanti(c).length, 0);
+    // le scelte aperte di riempimento e di Dedizioni contano come quelle di classe: due valori ciascuna
+    const aperteExtra = senzaDoppi([...riempimento, ...inv.dedizioni].flatMap(t => t.scelte.filter(c => !c.opzioni)));
+    const tutteAperte = [...chiuse, ...aperteExtra].filter(c => !c.opzioni);
     // una scelta aperta vale per due valori: il secondo conta come avanzamento
     const avanzamento = () => coperti.size - chiuse.reduce((n, c) => n + opzioniMancanti(c).length, 0) - mancantiRiempimento()
-        + chiuse.reduce((n, c) => n + (c.opzioni ? 0 : Math.min(comparse(`${c.fonte}|${c.flag}`), 2)), 0);
+        + senzaDoppi(tutteAperte).reduce((n, c) => n + Math.min(comparse(`${c.fonte}|${c.flag}`), 2), 0);
     const code = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
     const tutte = new Map(inv.sottoclassi.map(s => [s.nome, varianti(inv, s)]));
     const personaggi: Personaggio[] = [];
     /** Ricorda la copertura, per annullare un personaggio di prova che non ne aggiunge */
     const istantanea = () => {
         const foto = {
-            coperti: [...coperti], usi: [...usi], anticipati: [...anticipati],
+            coperti: [...coperti], usi: [...usi], anticipati: [...anticipati], presenti: [...presenti],
             scelte: [...scelte].map(([k, v]) => [k, [...v]] as const),
         };
         return () => {
             coperti.clear(); for (const x of foto.coperti) coperti.add(x);
+            presenti.clear(); for (const x of foto.presenti) presenti.add(x);
             anticipati.clear(); for (const x of foto.anticipati) anticipati.add(x);
             usi.clear(); for (const [k, v] of foto.usi) usi.set(k, v);
             scelte.clear(); for (const [k, v] of foto.scelte) scelte.set(k, new Map(v));
@@ -662,7 +719,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
             + inv.talenti.filter(t => sua(s, t)).flatMap(t => t.scelte.flatMap(opzioniMancanti))
                 .filter(o => o.toLowerCase() !== s.nome.toLowerCase()).length
             + inv.talenti.filter(t => sua(s, t)).flatMap(t => t.scelte.filter(unaSola)).length
-            + mancantiRiempimento();
+            + mancantiRiempimento() + aperteExtra.filter(unaSola).length;
         const ordine = (inAttesa.length ? inAttesa : inv.sottoclassi)
             .map(s => ({ s, mancanti: mancanti(s) }))
             .sort((a, b) => b.mancanti - a.mancanti || confronta(a.s.nome, b.s.nome));
@@ -675,15 +732,16 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     }
 
     const usati = new Set(personaggi.flatMap(p => p.posti.map(x => x.talento)));
-    const riempimentoUsato = [...inv.riempimento.skill, ...inv.riempimento.general, ...inv.riempimento.ancestry].filter(t => usati.has(t.nome));
+    const riempimentoUsato = riempimento.filter(t => usati.has(t.nome));
 
     return {
         classe: inv.classe,
         personaggi,
         scoperti: inv.talenti.filter(t => !coperti.has(t.nome)).map(t => t.nome).sort(confronta),
-        // anche i talenti di riempimento che il piano usa (Armor Proficiency no: il tipo lo decidono le armature già addestrate)
-        opzioniScoperte: [...chiuse, ...riempimentoUsato.flatMap(t => t.scelte.filter(c => !c.difese))]
-            .flatMap(c => opzioniMancanti(c).map(o => `${c.fonte}: ${o}`)).sort(confronta),
-        aperteScoperte: chiuse.filter(unaSola).map(c => `${c.fonte}|${c.flag}`).sort(confronta),
+        // anche i talenti di riempimento che il piano usa (Armor Proficiency no: il tipo lo decidono le armature già addestrate);
+        // un talento sta in più elenchi di riempimento: ogni opzione si dice una volta sola
+        opzioniScoperte: [...new Set([...chiuse, ...riempimentoUsato.flatMap(t => t.scelte.filter(c => !c.difese))]
+            .flatMap(c => opzioniMancanti(c).map(o => `${c.fonte}: ${o}`)))].sort(confronta),
+        aperteScoperte: [...new Set([...chiuse, ...aperteExtra].filter(unaSola).map(c => `${c.fonte}|${c.flag}`))].sort(confronta),
     };
 }

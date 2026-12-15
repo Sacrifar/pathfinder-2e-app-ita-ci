@@ -53,6 +53,9 @@ export function leggiPrerequisito(testo: string, armi: ReadonlySet<string> = new
     const alternative = t.split(/\s+or\s+(?=(?:trained|expert|master|legendary) in )/i);
     if (alternative.length > 1) return { tipo: 'oppure', alternative: alternative.map(a => leggiPrerequisito(a, armi)) };
 
+    // «trained in at least one skill» (Assurance): addestrato in una qualsiasi abilità
+    if (/^trained in at least one skill$/i.test(t)) return { tipo: 'abilita', abilita: [...ABILITA], grado: 'trained' };
+
     const conGrado = new RegExp(`^${GRADO} in (.+)$`, 'i').exec(t);
     if (conGrado) {
         const grado = conGrado[1].toLowerCase() as Grado;
