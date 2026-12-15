@@ -6,10 +6,11 @@
 import type { Character, PreparedSlot } from '../types/character';
 import { getClassNameById } from '../data/classSpecializations';
 import { getBookSpellIds, resolveSpell } from './wizardSpellbook';
-import { getSecondSpellMode } from './wizardBond';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { getGameData } from '../data/gameDataStore';
-import { getDeityClericSpellNames } from './classSpellExtras';
+// Entrambi i moduli tornano qui via secondaryClassView. Il chiamante passa le regole di classe.
+import type { getSecondSpellMode } from './wizardBond';
+import type { getDeityClericSpellNames } from './classSpellExtras';
 import { getActiveFeats } from './featSlotUsage';
 import { getSacredListSpellIds, getSacredPreparableIds } from './sacredSpells';
 
@@ -135,6 +136,7 @@ function normalizeTarget(text: string): string {
         .replace(/\b(large|medium|gargantuan) or smaller/g, 'size<=$1')
         .replace(/\bcreature with the minion trait\b/g, 'minion')
         .replace(/\bwork of art\b/g, 'artwork')
+        .replace(/\bthat is (?:either )?unattended or (?:is )?wielded by\b/g, 'that is unattended or wielded by')
         .replace(/\b(?:piece|sheet|suit) of /g, '').replace(/\bof your /g, 'your ')
         .replace(/\b(creature|object|item|weapon|stone|bullet|animal|companion|thrall)s\b/g, '$1')
         .replace(/\balli(?:ed|es)\b/g, 'ally').replace(/\bfoe\b/g, 'enemy')
@@ -164,6 +166,11 @@ function targetForm(part: string): TargetForm | undefined {
         // Il complemento rimane una restrizione intera, mai un nuovo bersaglio.
         const tail = words.slice(index + 1).join(' ');
         if (tail) qualifiers.add(tail);
+        // Player Core p. 411: il corpo è un oggetto. "Undead" da solo resta una creatura.
+        if (kind === 'creature') {
+            if (qualifiers.delete('dead')) qualifiers.add('corpse');
+            if (qualifiers.has('corpse') || qualifiers.has('destroyed')) return { kind: 'object', qualifiers };
+        }
         return { kind, qualifiers };
     }
 }
@@ -175,7 +182,7 @@ function targetAlternatives(text: string): string[] {
     if (shared && modifiers.has(shared[1]) && modifiers.has(shared[2])) {
         return [shared[1] + ' ' + shared[3], shared[2] + ' ' + shared[3]];
     }
-    const suffix = text.search(/ (?:that\b|which\b|whose\b|currently\b|with\b|without\b|you\b|held by\b|touching\b|\(|on the ground|tracked)/);
+    const suffix = text.search(/ (?:made of\b|that\b|which\b|whose\b|currently\b|with\b|without\b|you\b|held by\b|touching\b|\(|on the ground|tracked)/);
     const parts = (suffix < 0 ? text : text.slice(0, suffix)).split(/, (?:or )?| or (?!more\b)/);
     const prefix = /^(?:1 )?(your|metal|non-magical|size<=\w+) /.exec(parts[0]);
     if (prefix) {
@@ -187,7 +194,8 @@ function targetAlternatives(text: string): string[] {
         // "club or staff you hold" condivide la condizione, "1 creature or 1
         // corpse that died ..." introduce un nuovo soggetto con il suo numero.
         const last = parts.length - 1;
-        let from = last;
+        // Il materiale vale per tutta la lista. "Stone or earth" è un vincolo unico.
+        let from = text.startsWith(' made of ', suffix) ? 0 : last;
         while (from > 0 && !parts[from].includes(' ')) from--;
         for (let i = from; i <= last; i++) parts[i] += text.slice(suffix);
     }
@@ -202,7 +210,9 @@ export function combinationTarget(spell: LoadedSpell): CombinationTarget {
         || /\band (?:\d+ (?!feet )|the |either |its |all |allies )/i.test(raw)) return 'none';
     const forms: TargetForm[] = [];
     for (const part of targetAlternatives(normalizeTarget(raw))) {
-        if (/\b(?:area|spell effect|hazard)$/.test(part)) continue;
+        // Scarta le alternative non singole (Locate ammette anche un tipo di oggetto).
+        // Un frammento ignoto può invece essere parte di una restrizione condivisa.
+        if (/\b(?:area|spell effect|hazard|type of object)(?: made of .+)?$/.test(part)) continue;
         const form = targetForm(part);
         if (!form) return 'unknown';
         forms.push(form);
@@ -243,10 +253,13 @@ export function combinationPartner(firstId: string, rank: number): (spell: Loade
 }
 
 /** Wizard (Split Slot / Spell Combination): prepares the second spell of a slot. `combined` = Spell Combination. */
-export function prepareAltSpellInSlot(character: Character, rank: number, index: number, spellId: string, spellRank: number, combined: boolean): Character {
+export function prepareAltSpellInSlot(
+    character: Character, rank: number, index: number, spellId: string, spellRank: number, combined: boolean,
+    secondSpellMode: typeof getSecondSpellMode,
+): Character {
     const slot = character.spellcasting?.preparedSlots?.[rank]?.[index];
     if (!character.spellcasting || !slot?.spellId || slot.expended || spellRank < 1 || spellRank > (combined ? rank - 2 : rank)) return character;
-    if (getSecondSpellMode(character, rank, index) !== (combined ? 'combination' : 'split')) return character;
+    if (secondSpellMode(character, rank, index) !== (combined ? 'combination' : 'split')) return character;
     if (combined) {
         const second = resolveSpell(spellId);
         if (!second || !combinationPartner(slot.spellId, rank)(second)) return character;
@@ -536,12 +549,14 @@ export function clearMiraculousSlot(character: Character): Character {
 }
 
 /** Il Chierico conosce i comuni divini, i doni della divinità e gli incantesimi cui ha acquisito accesso. */
-export function miraculousSpellFilter(character: Character, rank: number, index: number): (spell: LoadedSpell) => boolean {
+export function miraculousSpellFilter(
+    character: Character, rank: number, index: number, deitySpellNames: typeof getDeityClericSpellNames,
+): (spell: LoadedSpell) => boolean {
     const sc = character.spellcasting;
     const slot = sc?.preparedSlots?.[rank]?.[index];
     if (!slot?.miraculous || slot.expended || !hasMiraculousPossibility(character)
         || index >= (sc?.spellSlots[rank]?.max ?? 0)) return () => false;
-    const deity = new Set(getDeityClericSpellNames(character));
+    const deity = new Set(deitySpellNames(character));
     const sacred = new Set(getSacredListSpellIds(character));
     const known = new Set(sc?.knownSpells?.map(id => resolveSpell(id)?.id));
     return s => !s.isRitual && s.rank >= 1 && s.rank <= miraculousSpellRank(rank)
@@ -549,9 +564,12 @@ export function miraculousSpellFilter(character: Character, rank: number, index:
 }
 
 /** Cast any known divine spell of rank <= slot rank - 2 from the designated slot: the slot is expended. */
-export function castMiraculousSlot(character: Character, rank: number, index: number, spellId: string, spellRank: number): Character {
+export function castMiraculousSlot(
+    character: Character, rank: number, index: number, spellId: string, spellRank: number,
+    deitySpellNames: typeof getDeityClericSpellNames,
+): Character {
     const spell = resolveSpell(spellId);
-    if (!spell || spellRank !== spell.rank || !miraculousSpellFilter(character, rank, index)(spell)) return character;
+    if (!spell || spellRank !== spell.rank || !miraculousSpellFilter(character, rank, index, deitySpellNames)(spell)) return character;
     character = snapshotPreparationOnFirstUse(character);
     const slots = [...character.spellcasting!.preparedSlots![rank]];
     slots[index] = { spellId, miraculous: true, expended: true };

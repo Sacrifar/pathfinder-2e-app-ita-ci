@@ -166,6 +166,10 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         ['Restyle', 3, 'Invisible Item', 'Ant Haul'],
         ['Shadow Zombie', 4, 'Fear', 'Laughing Fit'],
         ['Peaceful Rest', 4, 'Invisible Item', 'Knock'],
+        ['Weaken Earth', 5, 'Slow', 'Haste'],
+        ['Locate', 5, 'Invisible Item', 'Haste'],
+        ['Haste', 6, 'Ant Haul', 'Detect Creator'],
+        ['Conductive Weapon', 5, 'Ghostly Weapon', 'Haste'],
     ] as const)('%s nello slot di rango %i offre %s ma esclude %s', async (nome, rango, incluso, escluso) => {
         const base = fixture('Q21-mago-bastone-del-fuoco-L5');
         const mago = recalculateCharacter({ ...base, level: 20, feats: [

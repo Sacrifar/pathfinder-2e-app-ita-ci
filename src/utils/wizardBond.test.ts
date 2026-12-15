@@ -156,7 +156,7 @@ describe('Split Slot e Spell Combination (secondo incantesimo nello slot, solo M
         expect(getSecondSpellMode(c, 5, 0)).toBeNull(); // rango massimo
         expect(getSecondSpellMode(c, 3, 1)).toBe('split');
         c = prepareSpellInSlot(c, 3, 1, 'spell-a', 3);
-        c = prepareAltSpellInSlot(c, 3, 1, 'spell-b', 2, false);
+        c = prepareAltSpellInSlot(c, 3, 1, 'spell-b', 2, false, getSecondSpellMode);
         expect(c.spellcasting!.preparedSlots![3][1]).toMatchObject({ spellId: 'spell-a', altSpellId: 'spell-b' });
         expect(getSecondSpellMode(c, 3, 1)).toBe('split');
         expect(getSecondSpellMode(c, 1, 0)).toBeNull(); // gia usato un altro slot
@@ -165,7 +165,7 @@ describe('Split Slot e Spell Combination (secondo incantesimo nello slot, solo M
     it('Split Slot: il lancio sceglie un incantesimo e l altro svanisce; riposo e ripristino lo mantengono', () => {
         let c = base([feat('split-slot', 6)]);
         c = prepareSpellInSlot(c, 3, 0, 'spell-a', 3);
-        c = prepareAltSpellInSlot(c, 3, 0, 'spell-b', 3, false);
+        c = prepareAltSpellInSlot(c, 3, 0, 'spell-b', 3, false, getSecondSpellMode);
         const castAlt = castPreparedSlot(c, 3, 0, 'alt');
         expect(castAlt.spellcasting!.preparedSlots![3][0]).toEqual({ spellId: 'spell-b', expended: true });
         expect(castAlt.spellcasting!.spellSlots[3].used).toBe(1);
@@ -182,8 +182,8 @@ describe('Split Slot e Spell Combination (secondo incantesimo nello slot, solo M
         const first = spellId('Fear');
         const second = spellId('Charm');
         c = prepareSpellInSlot(c, 5, 0, first, 1);
-        expect(prepareAltSpellInSlot(c, 5, 0, second, 4, true)).toBe(c); // rango 4 non e 2 ranghi sotto
-        c = prepareAltSpellInSlot(c, 5, 0, second, 1, true);
+        expect(prepareAltSpellInSlot(c, 5, 0, second, 4, true, getSecondSpellMode)).toBe(c); // rango 4 non e 2 ranghi sotto
+        c = prepareAltSpellInSlot(c, 5, 0, second, 1, true, getSecondSpellMode);
         expect(c.spellcasting!.preparedSlots![5][0]).toMatchObject({ altSpellId: second, combined: true });
         const cast = castPreparedSlot(c, 5, 0);
         expect(cast.spellcasting!.preparedSlots![5][0]).toMatchObject({ spellId: first, altSpellId: second, combined: true, expended: true });

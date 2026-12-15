@@ -4,6 +4,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { getSpells } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { initializeSpellcastingForClass } from './spellcastingInitializer';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import {
     getPreparationSource, getPreparableSpellIds, getVisiblePreparedSlots, prepareSpellInSlot, clearPreparedSlot,
     castPreparedSlot, restorePreparedSlot, resetPreparedSlots, migratePreparedSlots, isPreparedCaster,
@@ -36,6 +37,17 @@ describe('bersagli di Combinazione di Incantesimi', () => {
             return typeof target === 'string' ? target : target.map(f => [f.kind, ...[...f.qualifiers].sort()]);
         };
         expect(forms('Slow')).toEqual([['creature']]);
+        expect.soft(forms('Weaken Earth')).toEqual([
+            ['creature', 'made of stone or earth'],
+            ['object', 'made of stone or earth', 'unattended'],
+            ['object', 'made of stone or earth', 'structure'],
+        ]);
+        expect.soft(forms('Locate')).toEqual([['object', 'specific']]);
+        expect.soft(forms('Detect Creator')).toEqual([['object', 'destroyed', 'undead']]);
+        expect.soft(forms('Raise Dead')).toEqual([['object', 'corpse', 'level <= 13']]);
+        const wielded = 'that is unattended or wielded by you or a willing ally';
+        expect.soft(forms('Conductive Weapon')).toEqual([['object', 'metal', wielded, 'weapon']]);
+        expect.soft(forms('Ghostly Weapon')).toEqual([['object', wielded, 'weapon']]);
         expect(forms('Duplicate Foe')).toEqual([['creature', 'enemy', 'level <= 15']]);
         expect(forms('Rude Awakening')).toEqual([['creature', 'ally']]);
         expect(forms('Unexpected Transposition')).toEqual([['creature', 'other than the triggering enemy']]);
@@ -53,6 +65,7 @@ describe('bersagli di Combinazione di Incantesimi', () => {
         expect(forms('Lock Item')).toBe('none');
         expect(forms('Tortoise and the Hare')).toBe('none');
         expect(forms('Manifold Lives')).toBe('unknown');
+        expect(forms('Split the Tongue')).toBe('unknown'); // "or" separa le prove dell'innesco
     });
 
     it('censisce anche gli automatici fino al rango 8 e chiude le voci non riconosciute', () => {
@@ -78,13 +91,14 @@ describe('bersagli di Combinazione di Incantesimi', () => {
             }
         }
         expect(counts, unknown.sort().join(', ')).toEqual({
-            creature: 736, object: 104, both: 33, none: 461, missing: 537, unknown: 53,
+            creature: 728, object: 113, both: 34, none: 461, missing: 537, unknown: 51,
         });
-        expect(distribution).toEqual({ 0: 437, 1: 309, 2: 175, 3: 36, 4: 4 });
+        expect(distribution).toEqual({ 0: 437, 1: 311, 2: 177, 3: 36, 4: 4 });
         expect(Object.keys(qualifiers)).toHaveLength(232);
         expect(qualifiers).toMatchObject({
             willing: 101, living: 74, undead: 17, minion: 3, 'you control': 3,
-            enemy: 6, ally: 13, metal: 18, zombie: 1, corpse: 10, door: 4, lock: 2,
+            enemy: 6, ally: 13, metal: 18, zombie: 1, corpse: 17, door: 4, lock: 2,
+            'made of stone or earth': 3, specific: 1, 'that is unattended or wielded by you or a willing ally': 2,
         });
     });
 });
@@ -189,11 +203,11 @@ describe('Possibilita miracolosa (Chierico 18)', () => {
         expect(m.getVisiblePreparedSlots(moved, 6)[0].miraculous).toBeFalsy();
         // spell troppo alto rifiutato (rango 6 -> max 4)
         const fireball = idOf('Fireball');
-        expect.soft(m.castMiraculousSlot(held, 6, 0, fireball, 3) === held).toBe(true);
+        expect.soft(m.castMiraculousSlot(held, 6, 0, fireball, 3, getDeityClericSpellNames) === held).toBe(true);
         const blessed = { ...held, deityId: 'deity-sarenrae' };
-        expect(m.castMiraculousSlot(blessed, 6, 0, fireball, 3)).not.toBe(blessed);
-        expect(m.castMiraculousSlot(held, 6, 0, 'x', 5)).toBe(held);
-        const cast = m.castMiraculousSlot(held, 6, 0, idOf('Heal'), 1);
+        expect(m.castMiraculousSlot(blessed, 6, 0, fireball, 3, getDeityClericSpellNames)).not.toBe(blessed);
+        expect(m.castMiraculousSlot(held, 6, 0, 'x', 5, getDeityClericSpellNames)).toBe(held);
+        const cast = m.castMiraculousSlot(held, 6, 0, idOf('Heal'), 1, getDeityClericSpellNames);
         expect(cast.spellcasting!.spellSlots[6].used).toBe(held.spellcasting!.spellSlots[6].used + 1);
         expect(m.getVisiblePreparedSlots(cast, 6)[0]).toEqual({ spellId: idOf('Heal'), miraculous: true, expended: true });
         // ripristino/riposo: lo slot resta designato ma senza incantesimo

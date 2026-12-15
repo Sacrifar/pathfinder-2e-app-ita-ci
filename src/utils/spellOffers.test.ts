@@ -6,6 +6,7 @@ import { getFeats, getSpells } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { prepareAltSpellInSlot, prepareSpellInSlot, setMiraculousSlot } from './preparedSlots';
 import { addBrowserSpellTo } from './spellsPanelState';
+import { getSecondSpellMode } from './wizardBond';
 import { DEFAULT_SPELL_BROWSER_FILTERS, getEmptySpellCount, getOfferedSpells, getRankSpellLimit, getSpellBrowserState, type SpellBrowserQuery } from './spellOffers';
 
 // I casi che il montaggio del pannello non copre (SpellsPanel.offerte.dom.test.tsx copre il resto sulle fixture)
@@ -101,6 +102,16 @@ describe('spellOffers: rango massimo dello slot', () => {
         ['Peaceful Rest', 'Knock', false, 4],
         ['Lock', 'Knock', true, 4],
         ['Restyle', 'Ant Haul', false, 3],
+        ['Weaken Earth', 'Slow', true, 5],
+        ['Weaken Earth', 'Lignify', false, 8],
+        ['Locate', 'Invisible Item', true, 5],
+        ['Return To Essence', 'Invisible Item', false, 9],
+        ['Detect Creator', 'Haste', false, 6],
+        ['Detect Creator', 'Invisible Item', true, 6],
+        ['Raise Dead', 'Haste', false, 8],
+        ["Familiar's Resurrection", 'Haste', false, 5],
+        ['Raise Dead', 'Peaceful Rest', true, 8],
+        ['Conductive Weapon', 'Ghostly Weapon', true, 5],
         ['Slow', 'Tortoise and the Hare', false, 6],
         // Campione a seme fisso 800 (estrazione descritta nel report), attesi letti dai bersagli Foundry.
         ['Illusory Disguise', 'Sand Form', true],
@@ -146,7 +157,7 @@ describe('spellOffers: rango massimo dello slot', () => {
         'primo assente, di area o troppo alto (%s, slot %i)', (name, rank) => {
             const q = combinato(name, rank);
             expect.soft(getOfferedSpells(getSpells(), q, LISTA_COMPLETA)).toHaveLength(0);
-            expect.soft(prepareAltSpellInSlot(q.character, rank, 0, spell('Fear').id, 1, true) === q.character).toBe(true);
+            expect.soft(prepareAltSpellInSlot(q.character, rank, 0, spell('Fear').id, 1, true, getSecondSpellMode) === q.character).toBe(true);
             expect(aggiungi(q, 'Fear') === q.character).toBe(true);
     });
 

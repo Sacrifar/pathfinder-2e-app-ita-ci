@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getClassIdByName } from '../data/classMetadata';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { castMiraculousSlot, getPreparationSource, prepareAltSpellInSlot, prepareSpellInSlot } from './preparedSlots';
+import { getSecondSpellMode } from './wizardBond';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import type { ArchetypeSpellcastingEntry } from '../types/character';
@@ -141,9 +143,9 @@ describe('spellsPanelState: aggiunta dal browser', () => {
         const c = withSpellcasting({ preparedSlots: {} });
         const slot = { ...ctx, slotMode: true, browserSlotRank: 3, browserSlotIndex: 0 };
         expect(addBrowserSpellTo(c, spell, slot)).toEqual(prepareSpellInSlot(c, 3, 0, 's1', 3));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: 'combination' })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, true));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: null })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, false));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserMiraculous: true })).toEqual(castMiraculousSlot(c, 3, 0, 's1', 3));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: 'combination' })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, true, getSecondSpellMode));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: null })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, false, getSecondSpellMode));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserMiraculous: true })).toEqual(castMiraculousSlot(c, 3, 0, 's1', 3, getDeityClericSpellNames));
     });
 
     it('libro (Mago): uno spell fuori dal repertorio con la lista completa viene anche imparato, uno già nel repertorio no', () => {

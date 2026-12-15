@@ -481,3 +481,61 @@ Altri lettori controllati: `CharacterSheetPage.openSlotFeatIndexFor`, `FeatBrows
 - `npx tsc -b --noEmit` e `npx eslint` sui sette file TS/TSX, uscita 0. Corretto il tipo del parametro di rango facoltativo del test parametrico dopo il primo controllo TypeScript.
 - `npm run check:delegato -- --base bd6e9d595 --allow "docs/report/ripasso-796.md,src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/SpellsPanel.offerte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.test.ts,src/utils/preparedSlots.ts,src/utils/spellOffers.test.ts"` verde con `VITEST_MAX_FORKS=2`. Otto file in area, nessun residuo, parità i18n, dati Foundry intatti, tipi, lint, fixture QA e cinque file di test verdi. `git diff --check` pulito.
 - test:guardie: non eseguito, PR già aperta. Nessuna suite completa, build, audit o QA in browser. Nessun CSS toccato. Nessuna decisione richiesta.
+
+## Ciclo di import
+
+PR #800, branch `claude/codex-ripasso-796`, base `6072898d7`. Nessun commit. Il rilievo N1 resta separato come motivato nel secondo correttivo.
+
+### Test visti rossi prima del fix
+
+`importCycles.test.ts` › `has no import cycle outside importCycles.baseline.json` era rosso alla punta. Togliendo solo l'import di `classSpellExtras` restava il percorso `preparedSlots → wizardBond → classFeatureOf → secondaryClassView → preparedSlots`. Ripristinandolo e togliendo solo l'import di `wizardBond` rimaneva il percorso attraverso `classSpellExtras → wizardBond`. Il ritorno passa da `resetPreparedSlots`.
+
+`preparedSlots.ts` ora importa solo i tipi delle due funzioni. `spellOffers.ts` passa il lettore dei doni della divinità e `spellsPanelState.ts` passa lo stesso lettore al lancio o la funzione per lo slot del Mago alla preparazione. La verifica del modo è ancora sulla scheda corrente, anche con una finestra aperta prima di un cambio. Adeguati gli invocanti diretti nei test di wizardBond, preparedSlots, spellOffers e spellsPanelState. Guardia dei cicli 8/8 verde con baseline invariata, primo `npx tsc -b --noEmit` verde.
+
+Per D6, D7 e D8 sono fallite le quattro righe «bersaglio comune» di `spellOffers.test.ts` sia nell'elenco sia al salvataggio, nei due ordini, e le quattro righe «nello slot di rango» di `SpellsPanel.offerte.dom.test.tsx`. Il pannello non mostrava Slow, Invisible Item e Ghostly Weapon e mostrava Detect Creator con Haste. Rossi anche i controlli delle forme in `preparedSlots.test.ts` e le quattro coppie aggiuntive sui resti in `spellOffers.test.ts`. I casi negativi di prudenza Lignify e Return To Essence sono controlli di regressione.
+
+### D6, D7 e D8 nella verifica della PR #800
+
+Player Core pp. 205 e 411. Spell Combination richiede un bersaglio singolo comune, stessa risoluzione e almeno due ranghi di scarto. «If any spell in the combination has further restrictions (such as targeting only living creatures), you must abide by all restrictions». Dopo la morte il corpo è un oggetto, salvo gli effetti che richiedono espressamente una creatura morta.
+
+| Rilievo e slot | Coppia provata nei due ordini | Motivo e dati Foundry |
+|---|---|---|
+| D6, 5 | Weaken Earth e Slow, sì | «You weaken the bonds that hold earth and stone together». Il materiale qualifica sia la creatura sia l'oggetto incustodito e la struttura. Con Slow basta una creatura di pietra, TS su Tempra. Con Lignify al rango 8, no, richiede «1 creature made of flesh». Rage of Elements pp. 97 e 197, Player Core p. 357. |
+| D6, 5 | Locate e Invisible Item, sì | «If the target is a specific object, you must have observed it directly with your own senses». L'alternativa per tipo viene scartata. Resta l'oggetto specifico, compatibile con «1 object». Player Core p. 341, Player Core 2 p. 247. |
+| D7, 6 | Detect Creator e Haste, no | «You examine the remains or spiritual residue of a destroyed undead creature». I resti non agiscono, mentre Haste richiede «1 creature». La coppia con Invisible Item è ammessa per i resti fisici. Knights of Lastwall p. 93, Player Core p. 335. |
+| D7, 8 | Raise Dead e Haste, no. Raise Dead e Peaceful Rest, sì | «requiring the creature's body to be present and relatively intact» e «The targeted corpse». Il limite di livello rimane sul cadavere. Player Core pp. 348, 352 e 411. |
+| D7, 5 | Familiar's Resurrection e Haste, no | «You can channel this connection to resurrect a familiar». Il famiglio morto resta vincolato a proprietario e livello. Impossible Magic p. 137. |
+| D8, 5 | Conductive Weapon e Ghostly Weapon, sì | «through the metal of a weapon» e «The target weapon becomes translucent and ghostly». Le due condizioni di impugnatura sono equivalenti. La normalizzazione lascia intatti il metallo e il vincolo sul portatore. Rage of Elements p. 142, Player Core p. 333. |
+
+Il censimento confronta 1.924 voci fino al rango 8. Rispetto al quarto correttivo, Locate aggiunge un oggetto e Weaken Earth tre forme di entrambi i generi. Otto voci passano da creatura a oggetto, incluse cinque voci rituali che restano escluse dalle combinazioni. I bersagli sono ora 728 solo creatura, 113 solo oggetto, 34 misti, 461 senza bersaglio singolo, 537 assenti e 51 ignoti. Le 965 forme hanno rispettivamente 437, 311, 177, 36 e 4 occorrenze con zero, uno, due, tre e quattro qualificatori. I qualificatori distinti restano 232.
+
+Un tentativo di ignorare ogni frammento sconosciuto ha fatto fallire il censimento su Split the Tongue. In «a Deception or Diplomacy check» si sceglie una prova. Il filtro conserva le alternative riconosciute di D6 trattando esplicitamente il materiale e la scelta per tipo. Resta prudente sui testi ambigui, compreso Return To Essence, dove «magically sealed or warded doorway or chest» non autorizza un forziere qualsiasi. Restano i limiti sull'inclusione dei qualificatori documentati nel quarto correttivo.
+
+Altri lettori controllati: `PreparedSlotGroup`, `SpellsPanel`, `getSpellBrowserState`, `getOfferedSpells`, `addBrowserSpellTo`, `prepareAltSpellInSlot`, `castMiraculousSlot`, `wizardBond`, `classSpellExtras`, `classFeatureOf` e `secondaryClassView`. Nessuna modifica alle preparazioni già salvate.
+
+### Checklist del ciclo di import
+
+1. Sì, guardia e regressioni D6–D8 viste rosse prima della correzione.
+2. N.a., nessun nuovo testo UI.
+3. N.a., nessuna etichetta modificata.
+4. Sì, Spell Combination per slug nel DOM e ID Foundry nelle funzioni.
+5. Sì, controlli di livello, rango e ripristino degli slot nei test esistenti.
+6. N.a., nessuna spunta situazionale.
+7. N.a., nessuna scrittura in inventario.
+8. Parziale, verificato il pannello condiviso in happy-dom, senza QA in browser.
+9. Sì, una sola regola per l'offerta e il salvataggio, nessuna duplicazione dei benefici.
+10. Sì, risultati dal giro integrato e conteggi dal censimento.
+11. Sì, fonti e casi limite sopra. Durate, danni e gradi di successo invariati.
+12. N.a., Advisor indisponibile, nessuna consultazione.
+13. Sì, altri bersagli morti dettagliati in tabella. I rituali contano solo nel censimento.
+14. Sì, ripetuti i file dei quattro correttivi e i test pertinenti ai lettori.
+15. Sì, verificati il pannello, l'elenco, il salvataggio e il lancio miracoloso.
+16. Sì, entrambe le direzioni di ogni coppia, vincoli e modi dello slot separati.
+
+### Verifiche e limiti del ciclo di import
+
+- `npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent <file>` con `RILEVA=0`. **971/971 verdi in 50 file** (64,08 s). Unione dei file dei quattro correttivi più importCycles, printSpells, secondaryClassSpellcasting, weaponChoiceEffects.lasciatiFuori, classSpells, itemSpells.weaponsDefenses, runelordMythic, SpellsPanel.innateSources.dom e SpellsPanel.restrictedRows.dom.
+- `npx tsc -b --noEmit` e `npx eslint` sugli otto file TS/TSX, uscita 0. `git diff --check` pulito. Nessuna differenza in `importCycles.baseline.json` rispetto alla base.
+- `npm run check:delegato -- --base 6072898d7 --allow "docs/report/ripasso-796.md,src/components/desktop/SpellsPanel.offerte.dom.test.tsx,src/utils/preparedSlots.test.ts,src/utils/preparedSlots.ts,src/utils/spellOffers.test.ts,src/utils/spellOffers.ts,src/utils/spellsPanelState.test.ts,src/utils/spellsPanelState.ts,src/utils/wizardBond.test.ts"` verde con `VITEST_MAX_FORKS=2`. Tutti i nove file in area, nessun residuo, parità i18n, dati Foundry intatti, tipi e lint puliti, fixture QA e cinque file di test verdi. Le ripetizioni dello script non entrano nel totale.
+- test:guardie: non eseguito, PR già aperta. Nessuna suite completa, build, audit, suite isolata o prova manuale nel browser. Nessun CSS modificato.
+- Candidato strumento: il censimento numerico rileva le riclassificazioni ma non ne identifica sempre i nomi. Un confronto per ID delle forme cambiate renderebbe immediata la revisione delle sole differenze.

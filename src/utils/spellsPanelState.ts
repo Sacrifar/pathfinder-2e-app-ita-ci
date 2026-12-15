@@ -10,6 +10,8 @@ import { setItemNoRetry } from './safeStorage';
 import { applySpellshapesOnCast, consumeArmedSpellshape } from './spellshapeBar';
 import { getPreparableSpellIds, getPreparationSource, castMiraculousSlot, prepareAltSpellInSlot, prepareSpellInSlot, isSpellInPreparationBook, repeatLastPreparation } from './preparedSlots';
 import { hasCurriculumSlot, isCurriculumSpell } from './wizardCurriculumSlot';
+import { getSecondSpellMode } from './wizardBond';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import { getAvailableWizardSpellshapes, getWizardSpellshapeResistances, hasIrresistibleMagic } from './wizardSpellshape';
 import { getSignatureRefusal } from './signatureSpellRules';
 import type { LoadedSpell } from '../data/pf2e-loader';
@@ -198,12 +200,12 @@ export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx
     }
     if (ctx.slotMode && ctx.browserMiraculous) {
         // Miraculous Possibility: cast the chosen spell from the designated slot
-        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, getDeityClericSpellNames);
     }
     if (ctx.slotMode) {
         // Prepare in the chosen slot; a spell from outside the repertoire (full list) is also learned into it
         const next = ctx.browserSlotAlt
-            ? prepareAltSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination')
+            ? prepareAltSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination', getSecondSpellMode)
             : prepareSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
         if (next === character) return character;
         const keys = getRepertoireKeys(character);

@@ -101,7 +101,7 @@ export function getOfferedSpells(
             if (!altMode || !slot?.spellId || slot.expended) return [];
             if (altMode === 'combination') spells = spells.filter(combinationPartner(slot.spellId, browserSlotRank));
         }
-        if (query.browserMiraculous) spells = spells.filter(miraculousSpellFilter(character, browserSlotRank, browserSlotIndex));
+        if (query.browserMiraculous) spells = spells.filter(miraculousSpellFilter(character, browserSlotRank, browserSlotIndex, getDeityClericSpellNames));
         if (getPreparationSource(character) === 'book' && !showFullList) {
             spells = spells.filter(s => isSpellInPreparationBook(character, s));
         }
