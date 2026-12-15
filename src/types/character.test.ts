@@ -3,6 +3,7 @@ import { createEmptyCharacter, migrateCharacter } from './character';
 import { backgrounds } from '../data';
 import { getArmorMaterialOptions, getWeaponShieldMaterialOptions } from '../utils/armorMaterialOptions';
 import { isEasyToWearMaterial } from '../utils/armorPenalties';
+import { recalculateCharacter } from '../utils/characterRecalculator';
 import { getMaterialItemLevel, getMaterialItemPrice } from '../utils/materialCost';
 
 describe('imported character sheet data', () => {
@@ -21,6 +22,27 @@ describe('imported character sheet data', () => {
         expect(migrateCharacter({
             backgroundId: amnesiac.id, abilityBoosts: { background: ['', 'cha'] },
         }).abilityBoosts.background).toEqual(['cha']);
+    });
+
+    it('applies the fixed Constitution boost of Magical Experiment only once after import', () => {
+        const character = migrateCharacter({
+            backgroundId: 'WIWR8jURAdSAzxIh', abilityBoosts: { background: ['', 'con'] },
+        });
+        expect(recalculateCharacter(character).abilityScores.con).toBe(12);
+        expect(character.abilityBoosts.background).toEqual(['con']);
+    });
+
+    it.each([
+        ['Acolyte', ['', 'cha'], ['', 'cha']],
+        ['Acolyte', ['wis', ''], ['wis', '']],
+        ['Acolyte', ['', 'cha', 'wis'], ['cha', 'wis']],
+        ['Feral Child', ['dex', ''], ['dex']],
+        ['Energy Scarred', ['con', ''], ['con', '']],
+        ['Energy Scarred', ['', 'con'], ['con']],
+        ['Energy Scarred', ['con', 'con'], ['con']],
+    ] as const)('respects the boost slots of %s when importing %j', (name, background, expected) => {
+        const backgroundId = backgrounds.find(b => b.name === name)!.id;
+        expect(migrateCharacter({ backgroundId, abilityBoosts: { background } }).abilityBoosts.background).toEqual(expected);
     });
 
     it('repairs null and partial nested fields without mutating the export', () => {

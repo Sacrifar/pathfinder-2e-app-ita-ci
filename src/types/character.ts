@@ -2773,13 +2773,26 @@ export function migrateCharacter(data: object | null | undefined): Character {
     const abilities = Object.keys(defaults.abilityScores);
     const isAbility = (entry: unknown): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry);
     const boosts = (value: unknown): AbilityName[] => Array.isArray(value) ? value.filter(isAbility) : [];
-    // Like boostActions, store '' in AbilityName[] for an empty background slot. Preserve positions until data loads.
-    // All-free backgrounds use a compact list instead, just like ancestry, free and level-up picks.
+    // boostActions uses '' for an unfilled choice. Preserve positions until the background is known.
     const savedBackground: unknown[] = Array.isArray(character.abilityBoosts.background) ? character.abilityBoosts.background : [];
-    const backgroundBoosts = savedBackground.includes('') && character.backgroundId && isGameDataReady()
+    const backgroundBoosts = character.backgroundId && isGameDataReady()
         ? getBackgroundById(character.backgroundId)?.boosts : undefined;
-    const allFree = backgroundBoosts && backgroundBoosts.length >= 2 && backgroundBoosts.every(b => b === 'free');
-    character.abilityBoosts.background = savedBackground.filter(entry => isAbility(entry) || (!allFree && entry === '')) as AbilityName[];
+    let keepEmptySlots = true;
+    let fixedBoost: string | undefined;
+    if (backgroundBoosts) {
+        // All named options share slot 0. Only a free boost alongside them uses slot 1.
+        const options = backgroundBoosts.filter(b => b !== 'free');
+        if (options.length === 1) fixedBoost = options[0];
+        const slotCount = backgroundBoosts.includes('free') ? 2 : 1;
+        keepEmptySlots = savedBackground.length <= slotCount && savedBackground.every((entry, index) => {
+            if (index === 0) return entry === '' ? options.length > 1 : isAbility(entry) && options.includes(entry);
+            return entry === '' || isAbility(entry);
+        });
+    }
+    character.abilityBoosts.background = savedBackground.filter((entry, index) => {
+        if (entry === '') return keepEmptySlots;
+        return isAbility(entry) && (entry !== fixedBoost || index === savedBackground.indexOf(entry));
+    }) as AbilityName[];
     character.abilityBoosts.ancestry = boosts(character.abilityBoosts.ancestry);
     character.abilityBoosts.free = boosts(character.abilityBoosts.free);
     character.abilityBoosts.levelUp = Object.fromEntries(Object.entries(storedRecord(character.abilityBoosts.levelUp))
