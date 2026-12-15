@@ -49,7 +49,7 @@ Regola applicata: togliere un talento porta via solo le voci che quella copia av
 
 Fatto: tre difetti corretti sul ramo `claude/fix-bug-banco-1` (base `lavoro/migliorie-6`).
 
-Casi: 29 righe nella tabella, di cui 20 rosse prima della correzione. Test nuovi: 46 (36 rimozioni, 10 caselle). Con il correttivo B1 (in fondo): 35 casi, 24 rossi, 52 test.
+Casi: 29 righe nella tabella, di cui 20 rosse prima della correzione. Test nuovi: 46 (36 rimozioni, 10 caselle). Con il correttivo B1 (in fondo): 39 casi, 29 rossi, 56 test.
 
 **Il difetto 3 non si vede a schermo.** Le «Scelta N» dell'addestramento iniziale esistono nei dati (`getFeaturePlanChoices`, usato dal banco di certificazione) ma `levelSections.ts` le raccoglie in un'unica riga che apre la finestra «Addestramento abilità», su desktop e su mobile. Il fix vale per le caselle; la finestra non è cambiata. Il banco («si sceglie nella prima vuota a schermo») dà per visibili caselle che non lo sono.
 
@@ -113,7 +113,7 @@ Altri lettori controllati: `manualSkillTraining` (`recalcAbilitiesSkills.ts`, `S
 
 - `rimozioneConcessi.test.ts`: D1, D2, D3, D4, D5 (dopo riapertura), D6, D7, D8 (dopo riapertura), E1-E6, E7 (4), E7b, E8 (2).
 - `caselleAddestramento.test.ts`: S1, S2, S4, S5 (lo S7 di oggi, Doppia Classe, è nato dopo).
-- `rimozioneConcessi.test.ts` › correttivo B1: R1, R1b, R3 (sulla punta `8e90c8ed4`); R4 spegnendo il ripiego.
+- `rimozioneConcessi.test.ts` › correttivo B1: R1, R1b, R3 (sulla punta `8e90c8ed4`); R4 spegnendo il ripiego; R2b, R2c, R5, R5b, R6 (con la condizione di `7fedc1a88`).
 - Verdi anche prima (controllo che non si rompe ciò che andava): premesse, D5 e D8 a scheda appena aperta, S3, S6, S6b.
 
 ## Da ricontrollare nel browser
@@ -145,7 +145,7 @@ Fixture in `scripts/qa/fixtures/bb1/` (ricette `recipes/bb1-*.json`). A 1440 e 3
 
 ## Advisor
 
-Tre consultazioni.
+Quattro consultazioni (la quarta nel giro C1: aggiunte le prove dopo la riapertura, precisato il residuo, allineati conteggi e comandi).
 
 1. Prima del codice: modulo a sé per evitare il ciclo di import; regola a più criteri; lettore per posizione, perché `getSkillTrainingPicks` compatta; guardie `importCycles` e `rawFeatsReads`.
 2. Prima di consegnare: le «Scelta N» non sono a schermo (ricette rifatte, tolto il collegamento per posizione dalla finestra, che nessuna vista leggeva); audit degli archetipi letti e aggiunto D11; `MAPPA-APP.md`; aggiunti E10, E11, D10, S7 e il controllo sul conteggio delle Dedizioni in D1.
@@ -155,7 +155,7 @@ Tre consultazioni.
 
 Revisione della #794, rilievo B1: nelle schede di inizio 2026 il concesso di una Dedizione può non avere `grantedBy`, e dopo la PR restava orfano togliendo la Dedizione (sul merge-base se ne andava).
 
-**Correzione** (solo `removeDedicationAndArchetypeFeats`): oltre a ciò che è firmato con `grantedBy`, se ne va per nome del `GrantItem` della Dedizione (slug o `_id`) una voce che ha insieme `source: 'bonus'`, nessun `grantedBy` e non è la copia del background. Ciò che quella voce aveva concesso la segue.
+**Correzione** (solo `removeDedicationAndArchetypeFeats`): oltre a ciò che è firmato con `grantedBy`, se ne va per nome del `GrantItem` della Dedizione (slug o `_id`) una voce che ha insieme `source: 'bonus'`, nessun `grantedBy` e non è la copia del background **al 1° livello** (il background scrive sempre `level: 1`; la stessa voce salvata più in alto è della Dedizione). Ciò che quella voce aveva concesso la segue.
 
 Il criterio richiesto era `!isGrantedFeatEntry`: per una voce senza `grantedBy` si riduce alla domanda «è la copia del background?». `backgroundItemFeats` non si può importare da `archetypeDedication` (nuovo ciclo, visto rosso in `importCycles`), quindi quella domanda sta ora nel modulo foglia `utils/backgroundOwnEntry.ts`; `backgroundItemFeats` la riesporta.
 
@@ -164,11 +164,15 @@ Il criterio richiesto era `!isGrantedFeatEntry`: per una voce senza `grantedBy` 
 | R1 | Scheda vecchia riaperta (slug) | la voce senza proprietario se ne va | rosso |
 | R1b | La stessa importata e non riaperta (`_id`) | se ne va | rosso |
 | R2 | Copia del background (Alkenstar Tinker), la concessione salta | resta | verde |
-| R2b | Copia del background e voce vecchia insieme | restano entrambe | verde |
+| R2b | Copia del background al 1° e voce vecchia al 2° | resta solo quella del background | rosso |
 | R3 | Copia presa a mano accanto alla voce vecchia | resta solo quella presa a mano | rosso |
 | R4 | Ogni Dedizione con concessioni fisse, concessi senza `grantedBy` | non resta nulla | rosso (ripiego spento) |
+| R5 | Additional Lore (ripetibile) del background e della Dedizione vecchia | resta quella del background; la Conoscenza del Duello non è più addestrata | rosso |
+| R6 | La voce vecchia al 2° fa anche da unica copia del background | se ne va e il ricalcolo la rimette al 1° | rosso |
+| R2c | R2b dopo una riapertura | resta solo quella del background | rosso |
+| R5b | R5 dopo una riapertura | come R5 | rosso |
 
-R2 e R2b sono guardie: viste rosse togliendo l'esclusione del background. Con il correttivo la tabella ha **35 casi, 24 rossi prima della correzione**; test nuovi 52 (42 rimozioni, 10 caselle). D5 e D8 restano verdi.
+R2 è la guardia: vista rossa togliendo l'esclusione del background. Con il correttivo la tabella ha **39 casi, 29 rossi prima della correzione**; test nuovi 56 (46 rimozioni, 10 caselle). D5 e D8 restano verdi.
 
 **Premessa del ripiego** («una voce `bonus` senza `grantedBy` non è una scelta del giocatore»), verificata:
 - Il selettore parte da `source: 'bonus'` per le categorie `archetype`, `mythic` e `bonus`, quindi la premessa non vale per ogni talento. Vale per quelli che le Dedizioni concedono: sono tutti `skill`, `class` o `general`, e il selettore salva la categoria.
@@ -176,7 +180,9 @@ R2 e R2b sono guardie: viste rosse togliendo l'esclusione del background. Con il
 - Nelle fixture QA le voci `bonus` senza `grantedBy` non del background sono scritte a mano (`automa-L10`, `shadow-L18`: talenti che nessuna Dedizione concede; `stampa-molte-righe-L5`: Conoscenze sintetiche). Nessun codice dell'app le produce.
 - Il ripiego toglie un sottoinsieme di ciò che toglieva il merge-base (per nome, senza condizioni), con un'aggiunta: riconosce anche il `_id` nelle schede non riaperte.
 
-**Residuo (R2b):** background e voce vecchia sono identici per la scheda (`bonus`, senza `grantedBy`, stesso talento). Sul merge-base se ne andavano tutte e due e il ricalcolo rimetteva quella del background; ora restano due voci, e quella in più si toglie a mano.
+**Revisione del correttivo (C1).** La prima stesura lasciava insieme le due voci di R2b e qui diceva che quella in più si toglieva a mano: **era falso**, e non l'avevo verificato. Per la scheda sono tutte e due «copie del background», quindi né «Rimuovi» né «Svuota» le toccano. La condizione sul livello chiude il caso.
+
+**Residuo:** per una Dedizione avuta al 1° livello, una sua voce vecchia sarebbe al 1° come quella del background: con un background che dà lo stesso talento resterebbero due voci non removibili. Secondo il revisore nessuna strada dell'app ha mai scritto il concesso di una Dedizione senza `grantedBy`. Le voci degli archetipi di classe (`classArchetypeDedication`) sono firmate e non entrano nel ripiego.
 
 | Comando | Risultato |
 |---|---|
@@ -185,7 +191,10 @@ R2 e R2b sono guardie: viste rosse togliendo l'esclusione del background. Con il
 | file che citano Alchemist Dedication o Alchemical Crafting (12 file) | 361 verdi |
 | `npm run check:delegato -- --base lavoro/migliorie-6` | verde (tsc 0 errori, eslint 0, 14 file di test, fixture QA) |
 | `src/utils/rawFeatsReads.audit.test.ts` | 11 verdi |
-| stato finale: `rimozioneConcessi`, `importCycles`, `rawFeatsReads.audit`, `tsc -b`, eslint sui file toccati | verdi |
+| fine del primo giro (`7fedc1a88`): `rimozioneConcessi`, `importCycles`, `rawFeatsReads.audit`, `tsc -b`, eslint sui file toccati | verdi |
+| giro C1: tutti i file dell'area con `importCycles`, `startupClosure`, `rawFeatsReads.audit` (29 file) | 623 verdi |
+| giro C1: `rimozioneConcessi` dopo le prove con riapertura | 46 verdi |
+| giro C1: `npm run check:delegato -- --base lavoro/migliorie-6` (stato finale) | verde |
 | `test:guardie` | **non eseguito** (regola del lotto) |
 
 B2 e B3 restano per il lotto bug-banco-2.

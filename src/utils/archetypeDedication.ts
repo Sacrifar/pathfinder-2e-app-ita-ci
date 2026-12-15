@@ -491,11 +491,13 @@ export function removeDedicationAndArchetypeFeats(
             || ((isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) && archetypeNameOfEntry(feat) === archName);
     });
     // Sheets saved before `grantedBy` hold the Dedication's grants untagged: those alone are still found by the GrantItem's
-    // name. An untagged `bonus` entry is never a pick of the player, and the background's own one stays
+    // name. An untagged `bonus` entry is never a pick of the player. The background's own one stays: it is the 1st-level
+    // one, and the same feat saved higher is the Dedication's (both untagged, the sheet could not remove it otherwise)
     const grantNames = (dedicationFeat.rules ?? []).flatMap(rule => (rule.key === 'GrantItem' && rule.uuid
         ? [rule.uuid.split('.').pop()!.toLowerCase().replace(/\s+/g, '-')] : []));
     const untagged = character.feats.filter(f => f.source === 'bonus' && !f.grantedBy && !ofArchetype.includes(f)
-        && featAliases(f.featId).some(id => grantNames.includes(id)) && !isBackgroundOwnEntry(character.backgroundId, f));
+        && featAliases(f.featId).some(id => grantNames.includes(id))
+        && !((f.level ?? 1) <= 1 && isBackgroundOwnEntry(character.backgroundId, f)));
     const roots = [...ofArchetype, ...untagged];
     // And what those very entries granted, transitively (Vigilante: Social Purview grants Acrobat Dedication, which grants
     // more). Same rule as removing a single feat from the sheet; the caller may have taken the Dedication off already

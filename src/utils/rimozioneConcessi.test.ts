@@ -11,7 +11,7 @@ import { applyFeatSelection, clearFeatSlotType } from './featSelection';
 import { setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
-import { ensureBackgroundItemFeats, hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
+import { backgroundItemFeatIds, ensureBackgroundItemFeats, hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
 import {
     isArchetypeDedication, isArchetypeEntryFeat, reconcileDedicationTracking, removeDedicationAndArchetypeFeats,
     removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
@@ -201,12 +201,50 @@ describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
     const tinker = () => ensureBackgroundItemFeats({ ...rogue(), backgroundId: getBackgrounds().find(b => b.name === 'Alkenstar Tinker')!.id });
     const byHand: CharacterFeat = { featId: CRAFTING, level: 4, source: 'skill', slotType: 'skill' };
 
+    /** Additional Lore dal background (al 1°) e dalla Dedizione del Duellante, senza il segno di chi l'ha dato (al 2°) */
+    const twoLores = () => {
+        const background = getBackgrounds().find(b => backgroundItemFeatIds(b).map(id => def(id).id).join() === 'additional-lore')!;
+        const sheet = take(ensureBackgroundItemFeats({ ...rogue(), backgroundId: background.id }), ALDORI, 'archetype', 2);
+        return recalculateCharacter({
+            ...sheet, feats: sheet.feats.map(f => {
+                if (f.grantedBy !== ALDORI) return f;
+                const { grantedBy: _gone, ...untagged } = f;
+                return untagged;
+            }),
+        });
+    };
+
+    it.each([
+        ['R5: Additional Lore di background e di Dedizione vecchia: resta solo quella del background', twoLores],
+        ['R5b: la stessa dopo una riapertura', () => reopen(twoLores())],
+    ])('%s', (_name, build) => {
+        const c = build();
+        expect(ranks(c)).toHaveProperty('Dueling Lore');
+        const after = removeFeat(c, ALDORI);
+        expect(lores(after)).toHaveLength(1);
+        expect(given(after, 'additional-lore')[0]).toMatch(/@bonus$/);
+        expect(ranks(after)).not.toHaveProperty('Dueling Lore');
+    });
+
+    it('R2c: R2b dopo una riapertura', () => {
+        const after = removeFeat(reopen(old(alchemist(tinker()))), ALCHEMIST);
+        expect(crafting(after)).toEqual(['bonus@1']);
+    });
+
+    it('R6: la voce vecchia fa anche da copia del background: se ne va e il ricalcolo la rimette al 1°', () => {
+        const sheet = old(alchemist(tinker()));
+        const c = { ...sheet, feats: sheet.feats.filter(f => !(slugOf(f) === CRAFTING && f.level === 1)) };
+        expect(crafting(c)).toEqual(['bonus@2']);
+        expect(crafting(removeDedicationAndArchetypeFeats(c, ALCHEMIST).character)).toEqual([]);
+        expect(crafting(removeFeat(c, ALCHEMIST))).toEqual(['bonus@1']);
+    });
+
     it.each([
         ['R1: scheda riaperta (slug)', () => reopen(old(alchemist())), ['bonus@2'], []],
         ['R1b: scheda importata e non riaperta (_id)', () => old(alchemist(), def(CRAFTING).rawId!), ['bonus@2'], []],
         // La concessione salta (non si prende due volte): sulla scheda c'è solo la copia del background
         ['R2: la copia del background resta', () => alchemist(tinker()), ['bonus@1'], ['bonus@1']],
-        ['R2b: background e copia vecchia insieme sono indistinguibili, restano', () => old(alchemist(tinker()), CRAFTING, []), ['bonus@1', 'bonus@2'], ['bonus@1', 'bonus@2']],
+        ['R2b: la voce vecchia della Dedizione se ne va, quella del background resta', () => old(alchemist(tinker())), ['bonus@1', 'bonus@2'], ['bonus@1']],
         ['R3: la copia presa a mano resta', () => old(alchemist(), CRAFTING, [byHand]), ['bonus@2', 'skill@4'], ['skill@4']],
     ])('%s', (_name, build, before, after) => {
         const c = build();
