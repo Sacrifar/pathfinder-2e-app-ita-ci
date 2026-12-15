@@ -2773,26 +2773,44 @@ export function migrateCharacter(data: object | null | undefined): Character {
     const abilities = Object.keys(defaults.abilityScores);
     const isAbility = (entry: unknown): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry);
     const boosts = (value: unknown): AbilityName[] => Array.isArray(value) ? value.filter(isAbility) : [];
-    // boostActions uses '' for an unfilled choice. Preserve positions until the background is known.
+    // boostActions uses '' in AbilityName[] for an empty slot, even after a single named pick.
     const savedBackground: unknown[] = Array.isArray(character.abilityBoosts.background) ? character.abilityBoosts.background : [];
     const backgroundBoosts = character.backgroundId && isGameDataReady()
         ? getBackgroundById(character.backgroundId)?.boosts : undefined;
-    let keepEmptySlots = true;
-    let fixedBoost: string | undefined;
-    if (backgroundBoosts) {
-        // All named options share slot 0. Only a free boost alongside them uses slot 1.
-        const options = backgroundBoosts.filter(b => b !== 'free');
-        if (options.length === 1) fixedBoost = options[0];
-        const slotCount = backgroundBoosts.includes('free') ? 2 : 1;
-        keepEmptySlots = savedBackground.length <= slotCount && savedBackground.every((entry, index) => {
-            if (index === 0) return entry === '' ? options.length > 1 : isAbility(entry) && options.includes(entry);
-            return entry === '' || isAbility(entry);
-        });
+    function migrateBackgroundBoosts(): AbilityName[] {
+        if (!savedBackground.length) return [];
+        // Until the data is available we cannot tell which positions matter.
+        if (!backgroundBoosts) return savedBackground.filter(b => b === '' || isAbility(b)) as AbilityName[];
+
+        const options = backgroundBoosts.filter(isAbility);
+        const freeCount = backgroundBoosts.filter(b => b === 'free').length;
+        const picks = [...new Set(boosts(savedBackground))];
+        if (!options.length) return picks.slice(0, freeCount);
+
+        const forced = options.length === 1 ? options[0] : undefined;
+        const [first, second] = savedBackground;
+        // A blank first slot lets the recalculator supply the forced boost. Never repeat it in slot 1.
+        const validFirst = first === '' || (isAbility(first) && options.includes(first));
+        const validSecond = savedBackground.length === 1 || second === ''
+            || (freeCount > 0 && isAbility(second) && second !== first && second !== forced);
+        if (savedBackground.length <= 2 && validFirst && validSecond) {
+            return [...savedBackground] as AbilityName[];
+        }
+
+        // Repair foreign lists. The Hunted has two identical option groups flattened by the loader.
+        const allowed = picks.filter(b => options.includes(b));
+        const groupSize = new Set(options).size;
+        if (!freeCount && options.length === 2 * groupSize && options.slice(groupSize).every((b, i) => b === options[i])) {
+            return allowed.slice(0, 2);
+        }
+        const named = forced ?? allowed[0];
+        const result = named ? [named] : [];
+        if (!freeCount) return result;
+        // Prefer a valid free pick already in its slot, then recover a displaced one.
+        const free = isAbility(second) && second !== named ? second : picks.find(b => b !== named);
+        return free ? [named ?? ('' as AbilityName), free] : result;
     }
-    character.abilityBoosts.background = savedBackground.filter((entry, index) => {
-        if (entry === '') return keepEmptySlots;
-        return isAbility(entry) && (entry !== fixedBoost || index === savedBackground.indexOf(entry));
-    }) as AbilityName[];
+    character.abilityBoosts.background = migrateBackgroundBoosts();
     character.abilityBoosts.ancestry = boosts(character.abilityBoosts.ancestry);
     character.abilityBoosts.free = boosts(character.abilityBoosts.free);
     character.abilityBoosts.levelUp = Object.fromEntries(Object.entries(storedRecord(character.abilityBoosts.levelUp))

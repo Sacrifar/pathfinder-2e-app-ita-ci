@@ -1,10 +1,93 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyCharacter, migrateCharacter } from './character';
+import { createEmptyCharacter, migrateCharacter, type AbilityName } from './character';
 import { backgrounds } from '../data';
 import { getArmorMaterialOptions, getWeaponShieldMaterialOptions } from '../utils/armorMaterialOptions';
 import { isEasyToWearMaterial } from '../utils/armorPenalties';
+import { boostsFromSources, getBoostSources, toggleBoostSource, type BoostSource } from '../utils/boostActions';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import { getMaterialItemLevel, getMaterialItemPrice } from '../utils/materialCost';
+import { recalculateAbilityScores } from '../utils/recalcAbilitiesSkills';
+
+const abilities: AbilityName[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+const scoresWith = (picks: readonly string[]) =>
+    Object.fromEntries(abilities.map(a => [a, picks.includes(a) ? 12 : 10]));
+
+describe('background boosts saved by the window', () => {
+    const groups = new Map<string, typeof backgrounds>();
+    for (const bg of backgrounds) {
+        const free = bg.abilityBoosts.filter(b => b === 'free').length;
+        const shape = `${bg.abilityBoosts.length - free} named options + ${free} free`;
+        if (!groups.has(shape)) groups.set(shape, []);
+        groups.get(shape)!.push(bg);
+    }
+
+    for (const [shape, group] of groups) {
+        describe(`${shape} (${group.length} backgrounds)`, () => {
+            it.each(group)('$name keeps each legal selection and applies each boost once', bg => {
+                const sheet = { ...createEmptyCharacter(), backgroundId: bg.id };
+                const source = getBoostSources(sheet).find(s => s.id === 'background')!;
+                const options = bg.abilityBoosts.filter(b => b !== 'free');
+                const free = bg.abilityBoosts.length - options.length;
+                const forced = options.length === 1 ? options : [];
+
+                function checkSaved(saved: string[], picks: AbilityName[], expected = saved) {
+                    const label = `${bg.name} ${JSON.stringify(saved)}`;
+                    const imported = migrateCharacter({ backgroundId: bg.id, abilityBoosts: { background: [...saved] } });
+                    expect(imported.abilityBoosts.background, label).toEqual(expected);
+                    expect(recalculateAbilityScores(imported).abilityScores, label).toEqual(scoresWith([...forced, ...picks]));
+                }
+                function check(state: BoostSource, picks: AbilityName[]) {
+                    checkSaved(boostsFromSources([state], {}).background, picks);
+                }
+
+                if (!options.length) {
+                    // Every ordered selection of distinct free picks, including the empty list.
+                    function visit(state: BoostSource, picks: AbilityName[]) {
+                        check(state, picks);
+                        if (picks.length === free) return;
+                        for (const a of abilities) {
+                            if (!picks.includes(a)) visit(toggleBoostSource(state, a), [...picks, a]);
+                        }
+                    }
+                    visit(source, []);
+                    return;
+                }
+
+                check(source, []);
+                // Selecting the background itself can already have saved the forced boost.
+                if (forced.length) {
+                    const selected = { ...sheet, abilityBoosts: { ...sheet.abilityBoosts, background: forced } };
+                    check(getBoostSources(selected).find(s => s.id === 'background')!, []);
+                    // Older saves can lack the value the window preselects today (N4, N5).
+                    checkSaved([], []);
+                    checkSaved(['', forced[0]], [], forced);
+                    checkSaved([...forced, ...forced], [], forced);
+                    if (free) {
+                        for (const a of abilities) {
+                            if (a !== forced[0]) checkSaved(['', a], [a]);
+                        }
+                    }
+                }
+                if (free && !forced.length) {
+                    for (const a of abilities) check(toggleBoostSource(source, a, 1), [a]);
+                }
+                for (const option of options) {
+                    const first = toggleBoostSource(source, option, 0);
+                    check(first, [option]);
+                    if (!free) continue;
+                    for (const a of abilities) {
+                        if (a !== option) check(toggleBoostSource(first, a, 1), [option, a]);
+                    }
+                    // Reverse click order can produce an illegal duplicate. It grants only one boost.
+                    if (!forced.length) {
+                        const duplicate = toggleBoostSource(toggleBoostSource(source, option, 1), option, 0);
+                        checkSaved(boostsFromSources([duplicate], {}).background, [option], [option]);
+                    }
+                }
+            });
+        });
+    }
+});
 
 describe('imported character sheet data', () => {
     it('keeps empty background slots in place and discards invalid boosts', () => {
@@ -32,17 +115,40 @@ describe('imported character sheet data', () => {
         expect(character.abilityBoosts.background).toEqual(['con']);
     });
 
+    it('keeps the forced Constitution and free Charisma of Energy Scarred after import', () => {
+        const character = migrateCharacter({
+            backgroundId: 'xbyQ1RAF6x4ceXLf', abilityBoosts: { background: ['', 'cha'] },
+        });
+        expect(recalculateCharacter(character).abilityScores).toEqual(scoresWith(['con', 'cha']));
+        expect(character.abilityBoosts.background).toEqual(['', 'cha']);
+    });
+
     it.each([
-        ['Acolyte', ['', 'cha'], ['', 'cha']],
-        ['Acolyte', ['wis', ''], ['wis', '']],
-        ['Acolyte', ['', 'cha', 'wis'], ['cha', 'wis']],
-        ['Feral Child', ['dex', ''], ['dex']],
-        ['Energy Scarred', ['con', ''], ['con', '']],
-        ['Energy Scarred', ['', 'con'], ['con']],
-        ['Energy Scarred', ['con', 'con'], ['con']],
-    ] as const)('respects the boost slots of %s when importing %j', (name, background, expected) => {
+        ['Acolyte', ['', 'cha'], ['', 'cha'], ['cha']],
+        ['Acolyte', ['wis', ''], ['wis', ''], ['wis']],
+        ['Acolyte', ['', 'cha', 'wis'], ['wis', 'cha'], ['wis', 'cha']],
+        ['Acolyte', ['cha', 'dex'], ['', 'dex'], ['dex']],
+        ['Acolyte', ['wis', 'wis'], ['wis'], ['wis']],
+        ['Acolyte', ['int', 'cha', 'str'], ['int', 'cha'], ['int', 'cha']],
+        ['Feral Child', ['dex', ''], ['dex', ''], ['dex']],
+        ['Feral Child', ['wis', 'dex'], ['dex'], ['dex']],
+        ['The Hunted', ['dex', 'wis'], ['dex', 'wis'], ['dex', 'wis']],
+        ['The Hunted', ['cha', 'wis', 'con', 'dex'], ['wis', 'con'], ['wis', 'con']],
+        ['Magical Experiment', ['cha'], ['con'], ['con']],
+        ['Magical Experiment', ['con', 'con'], ['con'], ['con']],
+        ['Energy Scarred', ['con', ''], ['con', ''], ['con']],
+        ['Energy Scarred', ['', 'con'], ['con'], ['con']],
+        ['Energy Scarred', ['con', 'con'], ['con'], ['con']],
+        ['Energy Scarred', ['cha'], ['con', 'cha'], ['con', 'cha']],
+        ['Energy Scarred', ['str', 'cha'], ['con', 'cha'], ['con', 'cha']],
+        ['Energy Scarred', ['con', 'con', 'cha'], ['con', 'cha'], ['con', 'cha']],
+        ['Amnesiac', ['dex', '', 'dex', 'int', 'str', 'wis'], ['dex', 'int', 'str'], ['dex', 'int', 'str']],
+    ] as const)('respects the boost slots of %s when importing %j', (name, background, expected, applied) => {
         const backgroundId = backgrounds.find(b => b.name === name)!.id;
-        expect(migrateCharacter({ backgroundId, abilityBoosts: { background } }).abilityBoosts.background).toEqual(expected);
+        const character = migrateCharacter({ backgroundId, abilityBoosts: { background } });
+        expect(recalculateCharacter(character).abilityScores).toEqual(scoresWith(applied));
+        expect(character.abilityBoosts.background).toEqual(expected);
+        expect(migrateCharacter(character).abilityBoosts.background).toEqual(expected);
     });
 
     it('repairs null and partial nested fields without mutating the export', () => {

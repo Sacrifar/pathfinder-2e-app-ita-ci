@@ -188,11 +188,38 @@ PR #799, ramo `claude/cert-l2`, base del correttivo `bc2db391a`. Modifiche nel w
 | N3 | **chiuso** | In `src/pages/CharacterSheetPage.statActions.dom.test.tsx` il confronto esatto comprende anche le caselle vuote. Il caso Acolyte sceglie solo Carisma, applica, smonta la pagina, azzera la cache e riapre da `localStorage`. Verifica `['', 'cha']`, Carisma 12, 8/9 aumenti al 1° livello e 1/2 nel background. |
 | N4 | **chiuso** | In `src/types/character.test.ts`, Magical Experiment con `['', 'con']` dava Costituzione 14 su `39aa61b0c`. Ora `migrateCharacter` restituisce `['con']` e `recalculateCharacter` dà 12. La migrazione conserva i segnaposto solo nelle caselle a scelta di una lista compatibile. Le prove coprono Acolyte con `['', 'cha']` invariato, liste troppo lunghe, una sola scelta (Feral Child) e un aumento fisso più uno libero (Energy Scarred), anche con il fisso duplicato. |
 
-In `src/types/character.ts` la migrazione segue la convenzione di `toggleBoostSource`, che usa `''` in un `AbilityName[]` per una casella vuota. Il tipo pubblico resta invariato. Se il background è sconosciuto o i dati di gioco devono ancora caricarsi, conserva le posizioni. Con almeno due aumenti tutti liberi la finestra usa la lunghezza della lista, quindi la migrazione scarta i segnaposto. Una lista già salvata come `['cha']` resta tale perché manca l'indicazione della casella originale.
+### N5 · PR #799, base `2fcc11481`
+
+**Chiuso nel worktree** sul ramo `claude/cert-l2`. Nessun commit o push.
+
+In `src/types/character.ts` la migrazione conserva le posizioni scritte dalla finestra, compreso il secondo `''` dopo una scelta singola. Con Energy Scarred, `['', 'cha']` resta identico e il ricalcolo completa Costituzione una sola volta. Per le liste anomale la migrazione recupera l'opzione ammessa, dà precedenza al libero già in posizione 1 e scarta doppioni ed eccedenze. Se resta solo `['cha']` e la prima casella impone Costituzione, recupera `['con', 'cha']`. Gli aumenti tutti liberi restano una lista compatta. Per background sconosciuto o dati non ancora caricati, conserva i segnaposto senza dedurre i vincoli. Tipo pubblico invariato.
+
+In `src/types/character.test.ts` una prova per ciascuno dei **547 background** usa `getBoostSources`, `toggleBoostSource` e `boostsFromSources`. Confronta la lista prima e dopo `migrateCharacter` e tutti e sei i punteggi di `recalculateAbilityScores` con i valori attesi dalle scelte (base 10, 12 per ogni caratteristica aumentata). I casi di importazione mirati passano per `recalculateCharacter`. Le liste valide restano identiche. Il doppione che può produrre il clic in ordine inverso (rilievo 2 preesistente) è verificato fra le anomalie, perché lasciarlo identico darebbe 14. La finestra prima dell'importazione resta fuori area.
+
+| Forma degli aumenti | Background |
+|---|---:|
+| Due liberi | 7 |
+| Tre liberi | 2 |
+| Un obbligato e un libero | 8 |
+| Una scelta fra due e un libero | 525 |
+| Un solo obbligato | 1 |
+| Una scelta fra due | 1 |
+| Una scelta fra tre | 2 |
+| Due scelte fra gli stessi tre (The Hunted) | 1 |
+
+Per The Hunted il loader appiattisce due gruppi uguali e la finestra offre una sola scelta. La migrazione conserva anche due attributi distinti già importati fra Des, Cos e Sag, come prescrive la descrizione di *Feybound*. Modificare la finestra o il loader esula dal brief. Due attese precedenti sono cambiate per i requisiti del brief. Feral Child conserva `['dex', '']` come lo scrive la finestra. Per Acolyte l'importazione troppo lunga `['', 'cha', 'wis']` recupera `['wis', 'cha']`, con Saggezza nella posizione vincolata e i due punteggi a 12.
+
+Fonti verificate nei manuali e nei JSON di gioco. *Player Core*, p. 19, richiede attributi distinti per aumenti simultanei. *Secrets of Magic*, p. 30, Magical Experiment («You gain one ability boost. It must be to Constitution.») e p. 219, Energy Scarred («Choose two attribute boosts. One must be Constitution and one is a free attribute boost.»). Citazioni dai JSON. Advisor indisponibile, nessuna consultazione.
 
 Altri lettori controllati: `getBoostSources` e `AbilityBoostModal` distinguono gli indici 0 e 1 e la finestra conta le sole scelte compilate. `recalculateAbilityScores` ignora la casella vuota e applica l'eventuale aumento obbligato. `getLevelOneBoostProgress`, usato da `levelSections` su desktop e mobile, conta i valori presenti. `buildAncestryBoostSource` e `getAncestryFreePicks` ricostruiscono le scelte di stirpe senza posizioni vuote.
 
+Limite del contatore, verificato nel codice. Per Energy Scarred con `['', 'cha']`, `getLevelOneBoostProgress` conta una sola voce salvata per il background finché la finestra non conferma il fisso proposto. I punteggi includono già entrambi gli aumenti. Il contatore è fuori dai file assegnati.
+
 ## Comandi eseguiti
+
+- N5 · `npm run check:delegato -- --base 2fcc11481 --allow "src/types/character.ts,src/types/character.test.ts,docs/report/cert-l2.md" --shared` verde. TypeScript, ESLint, fixture QA e test del file modificato superati. I due avvisi di area riguardano solo `docs/report/qa-n264-U.md` e `docs/report/qa-n265-U.md`, già presenti e lasciati intatti.
+- N5 · `npx vitest --run` con `--poolOptions.forks.maxForks=2 --silent` sui quattro file del brief e altri 24 collegati (ricalcolo, selezioni, origini, esportazione e fixture). 28 file verdi in 111,47 s, 4852 prove superate di cui 580 in `character.test.ts`, 32 saltate dagli `it.skipIf` delle fixture QA. Altre 2 verdi in `src/gameDataModuleScan.test.ts` con `--config vitest.isolated.config.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Totale 4854/4854 eseguite. Candidato hook: segnalare la mancanza di `minForks=1` nella configurazione isolata, che al primo avvio ha fermato Vitest prima dei test per conflitto fra minimo e massimo.
+- N5 · `npx tsc -b --noEmit`, `npx eslint src/types/character.ts src/types/character.test.ts` e `git diff --check` senza errori. Per il correttivo sulla PR già aperta non ho rilanciato `test:guardie`, suite completa, build, audit o QA browser.
 
 - Correttivo (Codex) — `npm run check:delegato -- --shared --no-tsc --allow "src/types/character.ts,src/types/character.test.ts,src/pages/CharacterSheetPage.statActions.dom.test.tsx,docs/report/cert-l2.md"` verde. Sul codice finale ha rieseguito ESLint, fixture QA e i due file di test modificati, compresa la lettura diretta dei pulsanti di Acolyte (nessuna selezione nella prima casella, `CHA` nella seconda). TypeScript eseguito a parte. I due avvisi di area riguardano i report preesistenti `qa-n264-U.md` e `qa-n265-U.md`, lasciati intatti.
 
@@ -210,6 +237,8 @@ Altri lettori controllati: `getBoostSources` e `AbilityBoostModal` distinguono g
 - Advisor: quattro consultazioni (prima del codice, prima della consegna, prima della consegna del primo correttivo, prima della consegna del secondo; l'ultima ha chiesto di riscrivere i verdetti 5 e 19, dichiarare le riproduzioni come lette e non eseguite, ripristinare le fonti nella prova delle copie e togliere due copie superflue). La seconda ha chiesto i due guasti al 1°, il giro del caso esteso, il tipo unico e la prova delle etichette.
 
 ## Checklist
+
+Per N5 le voci 1, 9, 11, 14, 15 e 16 sono coperte dai due confronti storici, dai manuali, dai test sulle otto forme e dalle prove di idempotenza e di non raddoppio. Per la voce 12 Advisor non era disponibile. Il resto della checklist riguarda l'estrazione iniziale.
 
 1. Test rosso prima del fix: **sì per il correttivo** (25 e 26: 7 test rossi prima delle correzioni); **n.a.** per l'estrazione, i cui test di equivalenza nascono verdi (visti rossi con guasti di prova, sotto).
 2. Stringhe EN e IT: **n.a.** Nessun testo nuovo.
@@ -229,6 +258,13 @@ Altri lettori controllati: `getBoostSources` e `AbilityBoostModal` distinguono g
 16. Collisioni e doppioni: **n.a.**
 
 ## Test visti rossi prima del fix
+
+N4 e N5, `src/types/character.test.ts`. Verifiche separate con Vitest, cambiando solo il blocco di migrazione per riprovare la versione storica, senza cambiare branch.
+
+| Test | `39aa61b0c` | `2fcc11481` | Correttivo N5 |
+|---|---|---|---|
+| `applies the fixed Constitution boost of Magical Experiment only once after import` | Rosso, Cos 14 | Verde, Cos 12 | Verde, Cos 12 |
+| `keeps the forced Constitution and free Charisma of Energy Scarred after import` | Verde, Cos 12 e Car 12 | Rosso, Cos 10 e Car 12 | Verde, Cos 12 e Car 12 |
 
 Correttivo (Codex), entrambi rossi sulla migrazione di `bc2db391a` prima della modifica. In entrambi i casi mancava `''` davanti a `'cha'`.
 
