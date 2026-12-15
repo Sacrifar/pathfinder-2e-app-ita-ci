@@ -1,0 +1,331 @@
+/* Mazzo dei critici nella finestra dei dadi (CriticalDeckSection.tsx). I tasti a tutta larghezza riusano `.weapon-action-btn` (components.css). */
+
+/* Accanto al risultato (portale in `.critical-deck-slot`): tasto in evidenza e carta pescata. In fondo alle azioni: la riga della pesca a mano */
+.critical-deck-result,
+.critical-deck-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 20px;
+}
+
+.critical-deck-section {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.critical-deck-result .critical-deck-suggest {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+    border-color: var(--accent);
+}
+
+.critical-deck-result .critical-deck-suggest.is-fumble {
+    border-color: var(--color-error, #ef4444);
+}
+
+/* La riga della pesca a mano: sempre presente, discreta */
+.critical-deck-manual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.critical-deck-manual-label {
+    color: var(--text-secondary);
+}
+
+.critical-deck-link {
+    min-height: 28px;
+    padding: 4px 10px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.critical-deck-link:hover {
+    border-color: var(--accent);
+}
+
+.critical-deck-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    text-align: left;
+    color: var(--text-primary);
+}
+
+.critical-deck-card.is-fumble {
+    border-color: var(--color-error, #ef4444);
+}
+
+.critical-deck-card-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.critical-deck-row {
+    padding-top: 6px;
+    border-top: 1px solid var(--border-primary);
+}
+
+.critical-deck-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.critical-deck-row-title {
+    font-size: 15px;
+}
+
+.critical-deck-row:not(.is-own) .critical-deck-row-title {
+    font-size: 13px;
+}
+
+.critical-deck-row-column {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.critical-deck-row .rich-description {
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.critical-deck-row .rich-description-p {
+    margin: 4px 0 0;
+}
+
+.critical-deck-rolls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.critical-deck-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.critical-deck-note {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 767.98px) {
+    .critical-deck-result,
+    .critical-deck-section {
+        padding: 8px 12px;
+    }
+
+    .critical-deck-link {
+        min-height: 44px;
+    }
+}
+
+/* Pannello delle regole varianti: l'opzione del tavolo (VariantRulesPanel.tsx) */
+.critical-deck-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.critical-deck-option-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary, #888);
+}
+
+.critical-deck-option-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    min-height: 44px;
+    padding: 16px;
+    background: var(--bg-secondary, #2a2a2a);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 12px;
+    color: var(--text-primary, #fff);
+    text-align: left;
+    cursor: pointer;
+}
+
+.critical-deck-option-toggle[aria-pressed='true'] {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: var(--color-success, #10b981);
+}
+
+.critical-deck-switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    border-radius: 13px;
+    background: var(--bg-tertiary, #333);
+    transition: background 0.3s;
+}
+
+.critical-deck-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: left 0.3s;
+}
+
+.critical-deck-option-toggle[aria-pressed='true'] .critical-deck-switch {
+    background: var(--color-success, #10b981);
+}
+
+.critical-deck-option-toggle[aria-pressed='true'] .critical-deck-switch::after {
+    left: 25px;
+}
+
+.critical-deck-option-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.critical-deck-option-name {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.critical-deck-option-toggle[aria-pressed='true'] .critical-deck-option-name {
+    color: var(--color-success, #10b981);
+}
+
+.critical-deck-option-desc {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary, #888);
+}
+
+.critical-deck-option-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 12px;
+    color: var(--text-secondary, #888);
+}
+
+.critical-deck-option-status .critical-deck-shuffle:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Gli avvisi sul mazzo del tavolo prendono una riga intera sopra o sotto il conteggio */
+.critical-deck-status-line {
+    flex-basis: 100%;
+}
+
+.critical-deck-link:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Pannello dei mostri del GM: l'interruttore del mazzo nell'intestazione (GmCriticalDeckToggle.tsx) */
+.gm-critical-deck {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.gm-critical-deck-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.gm-critical-deck-cards {
+    position: relative;
+}
+
+.gm-critical-deck-cards > summary {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    list-style: none;
+}
+
+.gm-critical-deck-cards > summary::-webkit-details-marker {
+    display: none;
+}
+
+.gm-critical-deck-cards > summary::after {
+    content: ' ▾';
+    margin-left: 4px;
+}
+
+.gm-critical-deck-cards[open] > summary::after {
+    content: ' ▴';
+}
+
+.gm-critical-deck-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: 10px 8px;
+    background: var(--bg-secondary, #1f2937);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 767.98px) {
+    .gm-critical-deck-switch {
+        min-height: 44px;
+    }
+
+    /* Sul telefono il riquadro sta nel flusso: sporgerebbe dallo schermo */
+    .gm-critical-deck-panel {
+        position: static;
+        width: auto;
+        max-width: none;
+        margin-top: 6px;
+    }
+}
