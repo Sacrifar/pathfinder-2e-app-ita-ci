@@ -12,6 +12,8 @@
  *   stirpe, mistero, patrono, eidolon, apparizione, mente cosciente), `sottoclasse` (musa, racket), `chiave`, `elenco` (un elenco scritto nella
  *   description, di norma anche ChoiceSet), `altro` (una scelta vera senza oggetto noto);
  *   `tavolo`: ciò che la fonte fa scegliere si sceglie giocando (bersaglio, alleato, incantesimo del giorno, scelta di una scena), nessuna casella;
+ *   lo stesso oggetto scritto due volte sono due decisioni distinte, e il piano dà due caselle (Tattoo Artist: due concessioni di formule;
+ *   Pet: il tipo di animale e se è acquatico);
  *   nessun oggetto: la frase nomina una scelta senza chiederla (rimando, ripetibilità, bonus alla creazione);
  * - `perché`: la formulazione, in breve, per chi rilegge.
  *
@@ -58,7 +60,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     'Natural Skill': [1, ['abilita'], 'due abilità'],
     'Oracle Dedication': [3, ['percorso', 'incantesimo'], 'il mistero e il repertorio con due trucchetti; la seconda frase è il caso «già addestrata»'],
     'Ornate Tattoo': [1, ['incantesimo'], 'un incantesimo arcano di 1° rango della stessa scuola'],
-    'Pet': [5, ['altro', 'elenco'], 'il tipo di animale e le due capacità da un elenco; le altre sono varianti e regole del GM'],
+    'Pet': [5, ['altro', 'altro', 'elenco'], 'il tipo di animale, se acquatico (respira in acqua, solo Velocità a nuoto) e le due capacità da un elenco; le altre sono regole del GM'],
     'Psychic Dedication': [3, ['percorso', 'incantesimo'], 'la mente cosciente e il trucchetto psi; la prima frase è il caso «già addestrata»'],
     'Quah Bond': [1, ['abilita'], 'l\'abilità indicata dalla quah o un\'altra se già addestrata'],
     'Rogue\'s Racket': [1, ['sottoclasse'], 'il racket'],
@@ -72,7 +74,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     'Sorcerer Dedication': [3, ['percorso', 'incantesimo'], 'la stirpe e il repertorio con due trucchetti; la seconda frase è il caso «già addestrata»'],
     'Specialty Crafting': [1, ['elenco'], 'una specialità dell\'elenco'],
     'Summoner Dedication': [2, ['percorso'], 'il tipo di eidolon; la seconda frase è il caso «già addestrata»'],
-    'Tattoo Artist': [2, ['formula'], 'quattro tatuaggi magici; la seconda frase è il bonus a maestro'],
+    'Tattoo Artist': [2, ['formula', 'formula'], 'quattro tatuaggi magici di 2° livello o inferiore alla presa e altri quattro di 7° o inferiore se maestro in Artigianato: due concessioni distinte'],
     'Terrain Stalker': [2, ['elenco'], 'un terreno dell\'elenco; la seconda frase è la ripetibilità'],
     'Unconventional Weaponry': [2, ['arma'], 'un\'arma non comune; la seconda frase è la variante avanzata'],
     'Virtue-Forged Tattoos': [1, ['incantesimo'], 'un incantesimo arcano di 3° rango della stessa scuola'],

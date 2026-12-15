@@ -382,7 +382,9 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         if ((stato.copie.get(t.nome) ?? 0) >= t.volte || livelloDi(v.sottoclasse, t) > u.massimo) return null;
         if (t.scelte.some(c => c.difese) && !armaturaDi(v)) return null;
         // un talento con più copie e un'abilità per copia (Consult the Spirits): ogni copia chiede un'abilità diversa
-        const escluse = t.volte > 1 ? stato.legate.get(t.nome)?.map(x => x.abilita) : undefined;
+        // (solo se la scelta del talento è un'abilità: Terrain Stalker sceglie un terreno, il suo prerequisito può restare lo stesso)
+        const sceltaDiAbilita = t.scelte.some(c => c.opzioni?.some(o => t.requisiti.some(r => r.tipo === 'abilita' && r.abilita.includes(o))));
+        const escluse = t.volte > 1 && sceltaDiAbilita ? stato.legate.get(t.nome)?.map(x => x.abilita) : undefined;
         let esito: Stato | null = { ...copia(stato), vuoti: stato.vuoti.filter(x => x !== u), preferenza: t.scelte.flatMap(opzioniMancanti), escluse };
         let legata: string | undefined;
         for (const r of t.requisiti) {
@@ -649,7 +651,12 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         const liberi = new Set(tutti.flatMap(n => perNome.get(n)?.concedeLiberi ?? []));
         // la sottoclasse che dà o fa scegliere una Dedizione: «scegli un talento» è già deciso dalla concessione
         const conDedizione = inv.dedizioni.some(d => usati.has(d.nome));
+        // lo stesso oggetto scritto più volte nella revisione di una fonte sono decisioni distinte (Tattoo Artist: due concessioni di formule)
+        const viste = new Map<string, number>();
         for (const testo of inv.testiConScelta) {
+            const chiaveVista = `${testo.fonte}|${testo.oggetto}`;
+            const decisione = (viste.get(chiaveVista) ?? 0) + 1;
+            viste.set(chiaveVista, decisione);
             // una ChoiceSet copre le frasi dello stesso oggetto (o di un elenco o di una scelta senza oggetto noto); le altre sono scelte a parte
             const scelteFonte = perNome.get(testo.fonte)?.scelte ?? (testo.fonte === p.sottoclasse ? v.sottoclasse.scelte : []);
             const conRegole = scelteFonte.some(c => testo.oggetto === 'altro' || testo.oggetto === 'elenco' || (testo.oggetto !== null && c.copre.includes(testo.oggetto)))
@@ -657,10 +664,10 @@ export function pianifica(inv: Inventario, seme: number): Piano {
                 || (['divinita', 'percorso'].includes(testo.oggetto ?? '') && v.sottoscelte.some(x => x.fonte === testo.fonte))
                 || (testo.fonte === p.sottoclasse && testo.oggetto === 'talento' && conDedizione);
             if (usati.has(testo.fonte) && !liberi.has(testo.fonte) && !conRegole && !DECISE_ALTROVE.has(testo.oggetto)) {
-                // una frase per casella: la stessa scelta scritta due volte non è due scelte
+                // una casella per decisione e per copia del talento
                 const flag = `testo:${testo.oggetto ?? 'altro'}`;
                 const copie = tutti.filter(n => n === testo.fonte).length || 1;
-                if (p.scelte.filter(s => s.fonte === testo.fonte && s.flag === flag).length < copie) annota(p, testo.fonte, flag, null);
+                if (p.scelte.filter(s => s.fonte === testo.fonte && s.flag === flag).length < copie * decisione) annota(p, testo.fonte, flag, null);
             }
         }
         // il valore scelto in una casella è lo stesso di un'altra («una abilità… e Assurance in quella abilità»)

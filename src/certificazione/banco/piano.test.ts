@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getDeityData } from '../../data/deities';
 import { getGameData } from '../../data/gameDataStore';
 import { emptyCustomPack, getCustomPack, setCustomPack } from '../../utils/customPack';
-import { clausoleConScelta, etichetteDi, inventario, leggiGiaAddestrato, risolviNome, scelteNelTesto, type Inventario, type Talento } from './inventario';
+import { clausoleConScelta, etichetteDi, inventario, leggiGiaAddestrato, opzioniDi, risolviNome, scelteNelTesto, type Inventario, type Talento } from './inventario';
 import { REVISIONE, type VoceTesto } from './scelteTesto';
 import { pianifica, programma, realizzabile, type Personaggio, type Piano, type SceltaPiano } from './piano';
 import { ABILITA, GRADI, leggiPrerequisito, type Requisito } from './prerequisiti';
@@ -264,6 +264,33 @@ function conScelteDi(inv: Inventario, nome: string, cambia: (c: Talento['scelte'
     };
 }
 
+/**
+ * Le caselle `testo:*` che un personaggio deve avere, ricavate dall'inventario senza la logica del piano: per ogni talento che ha
+ * (preso o dato) e ogni oggetto riveduto delle sue frasi che non è deciso altrove (tavolo, chiave, sottoclasse), una casella per decisione e
+ * per copia, a meno che una ChoiceSet del talento (o la scelta fissata dal piano per ordine, mistero, divinità…) lo copra già
+ */
+function testiAttesi(inv: Inventario, p: Personaggio): Array<{ fonte: string; flag: string; quante: number }> {
+    const talenti = talentiDi(inv);
+    const nomi = [...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)];
+    return [...new Set(nomi)].flatMap(nome => {
+        // Automatic Knowledge dato da Enigma's Knowledge: «with any skill», si sceglie giocando
+        if (nome === 'Automatic Knowledge' && p.concessi.some(c => c.talento === nome) && p.posti.some(x => x.talento === 'Enigma\'s Knowledge') && !p.posti.some(x => x.talento === nome)) return [];
+        const copie = nomi.filter(n => n === nome).length;
+        const decisioni = new Map<string, number>();
+        for (const t of inv.testiConScelta.filter(x => x.fonte === nome)) decisioni.set(t.oggetto ?? 'altro', (decisioni.get(t.oggetto ?? 'altro') ?? 0) + 1);
+        const scelte = talenti.get(nome)?.scelte ?? [];
+        return [...decisioni]
+            .filter(([oggetto]) => !['tavolo', 'chiave', 'sottoclasse'].includes(oggetto)
+                && !scelte.some(c => oggetto === 'altro' || oggetto === 'elenco' || c.copre.includes(oggetto))
+                && !(['divinita', 'percorso'].includes(oggetto) && SOTTOSCELTE[nome]))
+            .map(([oggetto, n]) => ({ fonte: nome, flag: `testo:${oggetto}`, quante: n * copie }));
+    });
+}
+const testiRichiesti = (inv: Inventario, personaggi: Personaggio[]): number => personaggi.flatMap(p => testiAttesi(inv, p)).length;
+const testiMancanti = (inv: Inventario, personaggi: Personaggio[]): string[] => personaggi.flatMap(p => testiAttesi(inv, p)
+    .filter(a => p.scelte.filter(s => s.fonte === a.fonte && s.flag === a.flag).length < a.quante)
+    .map(a => `${p.id}: ${a.fonte}|${a.flag}`));
+
 /** Ciò che non torna in un personaggio del piano, ricalcolato dal piano, dai dati dell'inventario e dai JSON grezzi */
 function errori(inv: Inventario, p: Personaggio): string[] {
     const talenti = talentiDi(inv);
@@ -424,7 +451,6 @@ function errori(inv: Inventario, p: Personaggio): string[] {
     const copie = new Map<string, number>();
     for (const nome of [...p.posti.map(x => x.talento), ...p.concessi.map(c => c.talento)]) copie.set(nome, (copie.get(nome) ?? 0) + 1);
     for (const [nome, n] of copie) {
-        if (imposti.has(nome)) continue;
         for (const c of talenti.get(nome)?.scelte ?? []) {
             const quante = p.scelte.filter(s => s.fonte === nome && s.flag === c.flag).length;
             if (quante !== n) esito.push(`${nome}: ${quante} caselle «${c.flag}» per ${n} copie`);
@@ -448,7 +474,8 @@ function errori(inv: Inventario, p: Personaggio): string[] {
         if (!legate.length) esito.push(`${dato} dato da ${donante}: manca il legame con la sua abilità`);
         // una copia del donante per ogni dato, nello stesso ordine (le caselle del dato stanno dopo quelle dei talenti presi ai posti)
         legate.forEach((l, i) => {
-            if (origine[i] && l.valore !== origine[i].valore) esito.push(`${dato} dato da ${donante}: ${l.valore} invece di ${origine[i].valore}`);
+            if (!origine[i]) esito.push(`${dato} dato da ${donante}: il legame punta a una casella d'origine che non c'è (copia ${i + 1})`);
+            else if (l.valore !== origine[i].valore) esito.push(`${dato} dato da ${donante}: ${l.valore} invece di ${origine[i].valore}`);
         });
     }
     for (const nome of new Set([...p.posti.map(x => x.talento), ...p.concessi.map(c => c.talento)])) {
@@ -631,7 +658,31 @@ describe('regole di sottoclasse del Ladro', () => {
                 : s.fonte === 'Assurance' && s.stessaDi ? { ...s, valore: assurance } : s));
             expect(errori(inv, { ...p, scelte: valori('medicine', 'stealth') }).join(), p.id).toContain('Assurance dato da Quah Bond');
             expect(errori(inv, { ...p, scelte: valori('medicine', 'medicine') }).filter(e => e.includes('Quah')), p.id).toEqual([]);
+            // il legame c'è ma la casella d'origine di Quah Bond no: un riferimento senza origine è un errore
+            const senzaOrigine = p.scelte.filter(s => !(s.fonte === 'Quah Bond' && s.flag === 'testo:abilita'));
+            expect(errori(inv, { ...p, scelte: senzaOrigine }).join(), p.id).toContain('casella d\'origine che non c\'è');
         }
+    });
+
+    it('un talento ripetibile che sceglie un terreno (non un\'abilità) può ripetere lo stesso prerequisito', () => {
+        // almeno un personaggio prende due volte Terrain Stalker (la sua scelta è un terreno): l'esclusione dell'abilità vale solo per Consult the Spirits
+        const doppi = con('Terrain Stalker').filter(p => p.posti.filter(x => x.talento === 'Terrain Stalker').length >= 2);
+        expect(doppi.length).toBeGreaterThan(0);
+        for (const p of doppi) {
+            expect(errori(inv, p), p.id).toEqual([]);
+            const terreni = p.scelte.filter(s => s.fonte === 'Terrain Stalker').map(s => s.valore);
+            expect(new Set(terreni).size, `${p.id}: un terreno diverso per copia`).toBe(terreni.length);
+        }
+    });
+
+    it('anche un talento imposto dalla sottoclasse ha una casella per ogni sua scelta (Avenger Dedication con una scelta aperta)', () => {
+        const conScelta = {
+            ...inv, dedizioni: inv.dedizioni.map(d => (d.nome === 'Avenger Dedication'
+                ? { ...d, scelte: [{ fonte: d.nome, flag: 'finta', opzioni: null, copre: [] }] } : d)),
+        };
+        const lo = di('Avenger').filter(p => [...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)].includes('Avenger Dedication'));
+        expect(lo.length).toBeGreaterThan(0);
+        for (const p of lo) expect(errori(conScelta, p).join(), p.id).toContain('Avenger Dedication: 0 caselle «finta» per 1 copie');
     });
 
     it('anche la Dedizione data ha una casella per ogni sua scelta', () => {
@@ -881,6 +932,8 @@ describe('scelte scritte solo nel testo', () => {
         ['Rogue', 'Oracle Dedication', ['testo:incantesimo']],
         ['Rogue', 'Sorcerer Dedication', ['testo:incantesimo']],
         ['Rogue', 'Wizard Dedication', ['testo:incantesimo', 'testo:scuola']], // i quattro trucchetti e la scuola (non un talento)
+        ['Rogue', 'Tattoo Artist', ['testo:formula', 'testo:formula']], // due concessioni distinte: alla presa e da maestro in Artigianato
+        ['Rogue', 'Pet', ['testo:altro', 'testo:altro', 'testo:elenco']], // il tipo di animale, se acquatico, le due capacità
     ])('%s, %s: %j', (classe, talento, attese) => {
         for (const lista of caselle(classe, talento)) expect(lista, talento).toEqual(attese);
     });
@@ -1128,6 +1181,17 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
         expect(elenchiInLinea(senzaCasella).join()).toContain('Canny Acumen|cannyAcumen: la casella manca');
     });
 
+    it('un elenco chiuso di incantesimi si filtra col catalogo con gli slug di Foundry, e senza opzioni valide è un errore', () => {
+        const regola = (slug: string[]) => ({ key: 'ChoiceSet', flag: 'finta', choices: { itemType: 'spell', filter: [{ or: slug.map(s => `item:slug:${s}`) }] } });
+        const nessuna = () => [];
+        // lo slug di Foundry toglie l'apostrofo («Cloud Dragon's Cloak» → cloud-dragons-cloak), non lo trasforma in un trattino
+        expect(opzioniDi(regola(['cloud-dragons-cloak', 'fireball']), nessuna)).toEqual(['cloud-dragons-cloak', 'fireball']);
+        // fuori dal catalogo (Produce Flame): non è un'opzione, ma le altre restano
+        expect(opzioniDi(regola(['produce-flame', 'ignition']), nessuna)).toEqual(['ignition']);
+        // un elenco chiuso senza nessuna opzione valida non diventa una scelta aperta
+        expect(() => opzioniDi(regola(['produce-flame']), nessuna)).toThrow('nessuna delle opzioni');
+    });
+
     it('prova due valori per ogni scelta aperta di ciò che usa (classe, sottoclassi, Dedizioni e riempimento)', () => {
         const aperte = [
             ...inv.sottoclassi.flatMap(s => s.scelte), ...inv.talenti.flatMap(t => t.scelte), ...inv.dedizioni.flatMap(d => d.scelte),
@@ -1177,21 +1241,19 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
     });
 
     it('lascia alla sessione, senza ometterle, le scelte scritte solo nel testo di ciò che usa', () => {
-        // le fonti con una ChoiceSet e anche una scelta nel testo sono provate una per una (Psychic, Witch, Wizard, Quah Bond, …) in «scelte scritte
-        // solo nel testo»; qui restano fuori solo quelle, non ogni fonte con una ChoiceSet
-        const MISTE = ['Psychic Dedication', 'Witch Dedication', 'Wizard Dedication', 'Quah Bond'];
-        const conTesto = new Set(inv.testiConScelta
-            .filter(t => !['tavolo', 'chiave', 'sottoclasse'].includes(t.oggetto ?? '') && (!talentiDi(inv).get(t.fonte)?.scelte.length || MISTE.includes(t.fonte)))
-            .map(t => t.fonte));
-        const mancanti = piano.personaggi.flatMap(p => [...p.concessi.map(c => c.talento), ...p.posti.map(x => x.talento)]
-            // l'ordine, la divinità o l'eidolon fissati dal piano stanno al posto della casella nel testo
-            // (Automatic Knowledge dato da Enigma's Knowledge: «with any skill», si sceglie giocando)
-            .filter(nome => !(nome === 'Automatic Knowledge' && p.concessi.some(c => c.talento === 'Automatic Knowledge')
-                && p.posti.some(x => x.talento === 'Enigma\'s Knowledge') && !p.posti.some(x => x.talento === nome)))
-            .filter(nome => conTesto.has(nome) && !p.scelte.some(s => s.fonte === nome && (s.flag.startsWith('testo:') || s.flag === SOTTOSCELTE[nome]?.casella)))
-            .map(nome => `${p.id}: ${nome}`));
-        expect(conTesto.size).toBeGreaterThan(0);
+        const mancanti = testiMancanti(inv, piano.personaggi);
+        expect(testiRichiesti(inv, piano.personaggi)).toBeGreaterThan(0);
         expect(mancanti).toEqual([]);
+        // guasto: tolta da ogni occorrenza la casella del testo di una fonte con anche una ChoiceSet in altro (Quah Bond, Wizard Dedication, …)
+        let provate = 0;
+        for (const [fonte, flag] of [['Magus Dedication', 'testo:incantesimo'], ['Wizard Dedication', 'testo:scuola'], ['Quah Bond', 'testo:abilita']]) {
+            const lo = piano.personaggi.filter(p => p.scelte.some(s => s.fonte === fonte && s.flag === flag));
+            if (!lo.length) continue; // il Bardo non ha le Dedizioni del Ladro
+            provate++;
+            const senza = piano.personaggi.map(p => ({ ...p, scelte: p.scelte.filter(s => !(s.fonte === fonte && s.flag === flag)) }));
+            expect(testiMancanti(inv, senza).filter(m => m.endsWith(`${fonte}|${flag}`)).length, `${fonte}|${flag}`).toBe(lo.length);
+        }
+        if (nomeClasse === 'Rogue') expect(provate).toBe(3);
     });
 
     it('il controllo di legalità è rosso su un piano guastato', () => {

@@ -2,9 +2,9 @@
 
 ## Esito
 
-Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 18 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno, ogni scelta aperta (anche quelle scritte solo nel testo) ha due valori e ogni posto è pieno. Impronte del piano: Ladro `667a868d`, Bardo `dfc44699` (dopo il quarto correttivo).
+Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 18 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno, ogni scelta aperta (anche quelle scritte solo nel testo) ha due valori e ogni posto è pieno. Impronte del piano: Ladro `66917575`, Bardo `4ed52b7f` (dopo il quinto correttivo; dopo il quarto erano `667a868d` e `dfc44699`).
 
-Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo era passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una). **Dopo il quarto correttivo il Bardo passa da 12 a 18 (+50%)**: è la conseguenza diretta del rilievo 17 (le 14 caselle scritte solo nel testo del Bardo, che prima avevano un solo personaggio, ora ne chiedono due: Kreighton's, Additional Lore, Quah Bond, le formule dei talenti di mestiere, Secret Speech, Multilingual, Weapon Proficiency, Pet). Il Ladro resta a 35. Vedi «Quarto correttivo».
+Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo era passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una). **Dopo il quarto correttivo il Bardo passa da 12 a 18 (+50%)**: è la conseguenza diretta del rilievo 17 (le 14 caselle scritte solo nel testo del Bardo, che prima avevano un solo personaggio, ora ne chiedono due: Kreighton's, Additional Lore, Quah Bond, le formule dei talenti di mestiere, Secret Speech, Multilingual, Weapon Proficiency, Pet). Il Ladro resta a 35. Vedi «Quarto correttivo». **Decisione del coordinatore:** il Bardo a 18 va bene, perché la copertura dei due valori viene prima della dimensione del piano; le caselle di testo del riempimento restano contate.
 
 Resta scoperto **Chorus Companion** (chiede «mature animal companion», che un Bardo ha solo con talenti d'archetipo, fuori dal pilota): da aggiungere a `eccezioni.json` dopo L4.
 
@@ -140,6 +140,8 @@ I rilievi 8-15 avevano una causa sola: l'euristica che dalle frasi inglesi indov
 
 ## Quarto correttivo (verifica di Codex a elenco chiuso su `14df0948b..88273e73e`: 6 rilievi non chiusi, 4 difetti nuovi)
 
+**Nota di allineamento (dal quinto giro):** questa tabella segue una numerazione sbagliata. L'elenco chiuso di Codex era 2, 7, 17, 21, 27, 28 più i difetti N1-N6; qui avevo trattato il 26 al posto del 28 e quattro difetti miei (D1-D4) al posto di N1-N6. Le correzioni sotto sono reali e restano, ma il 7 e il 21 non erano chiusi del tutto e il 28, N1, N4, N5 non erano toccati: li chiude il «Quinto correttivo» qui sotto, con la numerazione di Codex.
+
 La verifica ha chiuso 25 rilievi su 31 e ne ha lasciati aperti 6 (2, 7, 17, 21, 26, 27), più 4 difetti nuovi del diff (D1-D4). Li ho verificati uno per uno: **tutti veri**. Per ognuno un guasto che lo rende rosso, visto rosso sul codice di `88273e73e` (8 test rossi su 146 alla prima esecuzione) e poi verde.
 
 | N. | Esito | Correzione | Guasto che lo fa rosso |
@@ -160,6 +162,23 @@ La verifica ha chiuso 25 rilievi su 31 e ne ha lasciati aperti 6 (2, 7, 17, 21, 
 **Crescita del piano (da dire):** Ladro 35 (invariato), **Bardo 12 → 18 (+50%)**. Prima di contare le caselle `testo:*` il Bardo ne aveva 14 con un solo personaggio (Signature Spells già con 12); contarle come le altre scelte aperte (§2.4, due valori) ha chiesto sei personaggi in più, tutti scelti con la regola di prima («la prima variante che copre qualcosa di nuovo»). Ho provato a scegliere invece la variante che ne copre di più: stesso numero (18), quindi l'ho lasciata com'era. Non ho cercato una strada più corta: se il coordinatore vuole il Bardo a meno di 18, è una decisione sul §2.4, non un'ottimizzazione del pianificatore.
 
 Test: `piano.test.ts` + `glossarioVietati.test.ts`, 217 verdi (146 + 71, `--poolOptions.forks.maxForks=2`). Impronte: Ladro `667a868d`, Bardo `dfc44699`.
+
+## Quinto correttivo (verifica di Codex su `88273e73e..89c388b3d`: 6 rilievi non chiusi, 2 difetti nuovi)
+
+Elenco di Codex: aperti 7, 21, 28, N1, N4, N5; nuovi D1 e D2 (di questo giro, non quelli del quarto). Chiusi: 2, 17, 27, N2, N3, N6. Tutti veri. Ogni guasto sotto è stato visto rosso (7 test rossi su 152 rimettendo il vecchio codice, poi verdi); D2 sta nello stesso test di D1 e il test si ferma alla prima asserzione, quindi D2 non è stato visto rosso da solo.
+
+| N. | Esito | Correzione | Guasto che lo fa rosso |
+|---|---|---|---|
+| N1 talenti di terreno | vero | l'esclusione dell'abilità fra le copie vale solo se una scelta del talento è un'abilità del suo prerequisito (Consult the Spirits); Terrain Stalker, Terrain Expertise e Wilderness Spotter possono ripetere lo stesso prerequisito | `un talento ripetibile che sceglie un terreno…`: almeno un personaggio con due copie di Terrain Stalker, legale, un terreno diverso per copia |
+| 7 stessaDi senza origine | vero | `errori()`: un legame il cui indice non ha una casella d'origine è un errore (prima il confronto saltava) | `l'abilità di Quah Bond è la stessa di Assurance`: tolta la casella `Quah Bond\|testo:abilita` con il legame su Assurance |
+| D1 slug con apostrofo | vero | `incantesimiDelCatalogo` usa `foundrySlug` (`src/utils/foundrySlug.ts`), non una normalizzazione propria: `cloud-dragons-cloak` | `un elenco chiuso di incantesimi si filtra…`: `cloud-dragons-cloak` e `fireball` restano entrambe |
+| D2 elenco chiuso senza opzioni | vero | `opzioniDi` (ora esportata) lancia se una ChoiceSet con slug non ne ha nessuno nel catalogo, invece di tornare `null` (scelta aperta) | stesso test: `produce-flame` da solo lancia «nessuna delle opzioni» |
+| 21 talenti imposti | vero | tolta da `errori()` l'ultima esenzione (`imposti.has(nome)`): la cardinalità delle caselle vale anche per i talenti imposti dalla sottoclasse | `anche un talento imposto dalla sottoclasse ha una casella per ogni sua scelta`: Avenger Dedication con una ChoiceSet sintetica, senza casella nel piano → «0 caselle» |
+| 28 fonti miste | vero | tolta la lista a mano `MISTE`: `testiAttesi()` ricava dall'inventario, per ogni talento del personaggio e ogni oggetto riveduto non deciso altrove, le caselle `testo:*` richieste (una per decisione e per copia), a meno che una ChoiceSet o la scelta fissata dal piano lo copra | `lascia alla sessione, senza ometterle…`: tolta la casella da ogni occorrenza di Magus Dedication, Wizard Dedication e Quah Bond → mancanti, tanti quanti i personaggi |
+| N4 Pet acquatico | vero | `Pet` ha due `altro` nella revisione: il tipo di animale e se è acquatico | `Rogue, Pet`: `testo:altro` due volte e `testo:elenco` |
+| N5 Tattoo Artist | vero | `Tattoo Artist` ha due `formula`; il piano dà una casella per decisione e per copia (lo stesso oggetto ripetuto nella revisione sono decisioni distinte) | `Rogue, Tattoo Artist`: `testo:formula` due volte |
+
+Piano: Ladro 35, Bardo 18 (non cresce), impronte Ladro `66917575`, Bardo `4ed52b7f`; scoperto solo Chorus Companion. Test: `piano.test.ts` 152 verdi (`--poolOptions.forks.maxForks=2`).
 
 ## Valori scritti a mano e loro fonte
 
@@ -216,6 +235,8 @@ Il test gira nella suite normale (non è un `*.cert.test.ts`): un talento di cla
 
 | Comando | Risultato |
 |---|---|
+| Quinto correttivo: `piano.test.ts` con le correzioni rimesse come prima (8 modifiche con Edit, poi ripristinate), poi sul nuovo | 7 rossi su 152 sul codice precedente; 152 verdi sul nuovo (Ladro 35 `66917575`, Bardo 18 `4ed52b7f`) |
+| Quinto correttivo: `npm run check:delegato -- --base lavoro/migliorie-6 --allow <8 file, separati da virgola>` senza `--audit`; `glossarioVietati.test.ts` | check:delegato VERDE (area, residui, stili, CSS, sezioni di consegna, i18n, dati, `tsc -b` 0 errori, eslint 0 problemi su 6 file, fixture QA, test dei file cambiati); glossario 71 verdi |
 | Quarto correttivo: `piano.test.ts` con i test nuovi sul codice di `88273e73e`, poi sul nuovo | 8 rossi su 146 sul codice precedente; 146 verdi sul nuovo (+ `glossarioVietati.test.ts`: 217 verdi in due file) |
 | Quarto correttivo: `npx tsc -b`; `npm run check:delegato` senza `--audit` | vedi sotto |
 | Quarto correttivo: file temporaneo `zz_dump.test.ts` per stampare scelte e varianti | mai committato; rimosso con `rm` (deviazione dichiarata dalla regola «solo Edit/Write»). Nota: un piano stampato da un test a parte (anche in ambiente `node`) diede 17 Bardi e un'altra impronta, mentre `piano.test.ts` dà 18: valgono i numeri di `piano.test.ts` (quelli della CI); non ho indagato la differenza |

@@ -7,6 +7,7 @@ import { getClasses, getFeats, getWeapons, type LoadedFeat } from '../../data/pf
 import { loadClassFeatures, type ClassFeature } from '../../data/classFeatures';
 import { getGameData } from '../../data/gameDataStore';
 import { getDeityData } from '../../data/deities';
+import { foundrySlug } from '../../utils/foundrySlug';
 import { ABILITA, CARATTERISTICHE, leggiPrerequisito, type Requisito } from './prerequisiti';
 import { confronta } from './seme';
 import { REVISIONE, type VoceTesto } from './scelteTesto';
@@ -166,7 +167,7 @@ export interface Inventario {
     nonClassificate: string[];
 }
 
-interface Regola { key?: string; path?: string; value?: unknown; uuid?: string; flag?: string; choices?: unknown; predicate?: unknown[] }
+export interface Regola { key?: string; path?: string; value?: unknown; uuid?: string; flag?: string; choices?: unknown; predicate?: unknown[] }
 
 export const testoSemplice = (html: string): string => html
     .replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, '$1')
@@ -247,14 +248,16 @@ export function risolviNome(
 
 /** Gli slug (dal nome) degli incantesimi del catalogo */
 function incantesimiDelCatalogo(): Set<string> {
-    const slug = (nome: string) => nome.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return new Set(Object.values(getGameData('inventario del banco').spells)
         .map(m => ((m as { default?: unknown }).default ?? m) as { name?: string })
-        .flatMap(s => (s.name ? [slug(s.name)] : [])));
+        .flatMap(s => (s.name ? [foundrySlug(s.name)] : [])));
 }
 
-/** Valori di una ChoiceSet se l'elenco è chiuso e ricavabile dai dati */
-function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]): string[] | null {
+/**
+ * Valori di una ChoiceSet se l'elenco è chiuso e ricavabile dai dati. Un elenco chiuso che nel catalogo non ha nessuna opzione
+ * è un errore dei dati, non una scelta aperta: lancia.
+ */
+export function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]): string[] | null {
     const c = regola.choices as unknown;
     if (Array.isArray(c)) {
         const valori = c.map(v => String((v as { value?: unknown }).value ?? v).replace(/^system\.skills\.(\w+)\.rank$/, '$1'));
@@ -268,7 +271,8 @@ function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]
         // gli incantesimi che il catalogo non ha (Produce Flame nel filtro di Dragon Spit, sostituito da Ignition) non sono opzioni
         const catalogo = (c as { itemType?: string }).itemType === 'spell' ? incantesimiDelCatalogo() : null;
         const validi = catalogo ? slug.filter(s => catalogo.has(s)) : slug;
-        return validi.length && validi.length <= 20 ? validi.sort(confronta) : null;
+        if (!validi.length) throw new Error(`ChoiceSet «${regola.flag ?? ''}»: nessuna delle opzioni (${slug.join(', ')}) è nel catalogo`);
+        return validi.length <= 20 ? validi.sort(confronta) : null;
     }
     const etichetta = filtro?.length === 1 && typeof filtro[0] === 'string' ? /^item:tag:(.+)$/.exec(filtro[0])?.[1] : undefined;
     const valori = etichetta ? conEtichetta(etichetta) : [];
