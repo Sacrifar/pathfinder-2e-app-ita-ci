@@ -230,10 +230,14 @@ function controIDati(tabella: any): string[] {
                 const [compendio, nome] = String(r.uuid).replace('Compendium.pf2e.', '').split('.Item.');
                 return [nome, CARTELLA_DEL_COMPENDIO[compendio] ?? compendio] as [string, string];
             }));
+        // Il tipo scritto (talento, azione, incantesimo) deve essere quello della cartella del compendio: un'azione scritta come
+        // talento (stesso nome, slug e _id) non è il documento giusto (rilievo D1).
+        const CARTELLA_DEL_TIPO: Record<string, string> = { feat: 'feats', action: 'actions', focusSpell: 'spells', repertoireSpell: 'spells' };
         const documentoDi = (g: any): any => {
             const cartella = g.type === 'feat' || g.type === 'action'
-                ? cartellaDelNome.get(g.name) ?? (g.type === 'feat' ? 'feats' : 'actions')
+                ? cartellaDelNome.get(g.name) ?? CARTELLA_DEL_TIPO[g.type]
                 : 'spells';
+            if (cartella !== CARTELLA_DEL_TIPO[g.type]) return undefined;
             return documentiDi(cartella, g.slug).find((d) => d._id === g.id && d.name === g.name);
         };
         for (const g of concessioni.filter((x: any) => x.id)) {
@@ -283,6 +287,8 @@ function controIDati(tabella: any): string[] {
         if (!confrontaInsiemi(abilita, d.requires.skill ? [d.requires.skill] : [])) errori.push(`${d.key}.skill`);
         const tiro = talentiRichiesti.some((t) => /critically succeed/i.test(senzaMarcatura(t.system.description.value)));
         if (tiro !== (d.requires.trigger !== undefined)) errori.push(`${d.key}.trigger`);
+        // Il testo parla di un colpo critico («critically succeed»): il trigger scritto è un successo critico, non un altro esito.
+        else if (tiro && !/^critical success\b/i.test(String(d.requires.trigger))) errori.push(`${d.key}.trigger: il testo chiede un successo critico`);
     }
     return errori;
 }
@@ -537,7 +543,7 @@ function deltaControITesti(voci: ReadonlyMap<string, { slug: string; id: string;
         const talento = documentiDi('feats', voce.slug).find((d) => d._id === voce.id);
         const testo = senzaMarcatura(talento?.system.description.value ?? '');
         for (const d of voce.delta) {
-            const forma = d.stat === 'cantrips' ? /(?:add|prepare|learn)\s+(a|an|one|two|three|four)\s+additional\s+cantrips?/i
+            const forma = d.stat === 'cantrips' ? /(?:add|prepare|learn|gain)\s+(a|an|one|two|three|four)\s+(?:additional\s+)?cantrips?/i
                 : d.stat === 'spellSlots' ? /gain\s+(a|an|one|two|three|four)\s+additional\s+(?:\d+(?:st|nd|rd|th)-rank\s+)?spell\s+slots?/i
                     : null;
             const detto = forma?.exec(testo)?.[1];
@@ -557,6 +563,11 @@ describe('schema dell\'atteso: secondo giro di Codex (#798)', () => {
         // 27: gli incantesimi distintivi
         ['distintivi del 5° dichiarati «uno per rango»', 'bard', (d) => { scelta(d, 5, 'signature spells').from = 'one per accessible rank'; }, 'signature spells: il primo livello'],
         ['distintivi del 3° dichiarati «nuovo rango»', 'bard', (d) => { scelta(d, 3, 'signature spells').from = 'new rank'; }, 'signature spells: il primo livello'],
+        ['distintivi del 3° in due righe, una per fonte', 'bard', (d) => {
+            const riga = scelta(d, 3, 'signature spells');
+            riga.count = 1;
+            d.levels[2].gains.choices.push({ ...riga, from: 'new rank' });
+        }, 'signature spells: il primo livello'],
         ['distintivi del 3° che non coprono i ranghi', 'bard', (d) => { scelta(d, 3, 'signature spells').count = 1; d.levels[2].state.signatureSpells = 1; }, 'signature spells: il primo livello'],
         // 20: una concessione senza documento
         ['concessione senza slug né _id', 'bard', (d) => { const g = concessione(d, 'maestro', 'focusSpell'); delete g.slug; delete g.id; }, '.grants[1]: serve slug e id'],
@@ -618,7 +629,7 @@ describe('schema dell\'atteso: secondo giro di Codex (#798)', () => {
     // 30: i numeri che il testo del talento dice
     it('i delta di numero dicono quello che dice il testo del talento', () => {
         expect(deltaControITesti()).toEqual([]);
-        for (const [slug, valore, errore] of [['cantrip-expansion', '+1', 'cantrip-expansion.delta.cantrips'], ['perfect-encore', '+2', 'perfect-encore.delta.spellSlots']]) {
+        for (const [slug, valore, errore] of [['cantrip-expansion', '+1', 'cantrip-expansion.delta.cantrips'], ['perfect-encore', '+2', 'perfect-encore.delta.spellSlots'], ['minor-magic', '+1', 'minor-magic.delta.cantrips']]) {
             const talentiGuasti = new Map(caricaAtteso().talenti);
             const voce = talentiGuasti.get(slug)!;
             talentiGuasti.set(slug, { ...voce, delta: voce.delta.map((d) => ({ ...d, value: valore })) });
@@ -639,7 +650,14 @@ describe('schema dell\'atteso: secondo giro di Codex (#798)', () => {
         ['incantesimo di focalizzazione del Maestro tolto', 'bard', (d) => {
             sottoclasse(d, 'maestro').grants = sottoclasse(d, 'maestro').grants.filter((g: any) => g.type !== 'focusSpell');
         }, 'maestro.grants: incantesimo di focalizzazione'],
-        ['Soothe come incantesimo di focalizzazione di Enigma', 'bard', (d) => { concessione(d, 'enigma', 'repertoireSpell').type = 'focusSpell'; }, 'enigma.grants'],
+        // D4: Soothe (documento vero, senza il tratto «focus») messo davvero fra le concessioni di Enigma come incantesimo di
+        // focalizzazione: l'errore è quello del tratto, non quello del talento che lo insegna (che c'è lo stesso).
+        ['Soothe come incantesimo di focalizzazione di Enigma', 'bard', (d) => {
+            sottoclasse(d, 'enigma').grants.push({ level: 1, type: 'focusSpell', name: 'Soothe', slug: 'soothe', id: 'szIyEsvihc5e1w8n' });
+        }, 'enigma.grants: Soothe non è un incantesimo di focalizzazione'],
+        // D1: l'azione del compendio delle azioni scritta come talento (stesso nome, slug e _id)
+        ['Hunt Prey scritta come talento', 'rogue', (d) => { concessione(d, 'avenger', 'action').type = 'feat'; }, 'avenger.grants: Hunt Prey (feat)'],
+        ['Hunt Prey scritta come incantesimo', 'rogue', (d) => { concessione(d, 'avenger', 'action').type = 'focusSpell'; }, 'avenger.grants: Hunt Prey (focusSpell)'],
         ['incantesimo della musa di un altro rango', 'bard', (d) => { concessione(d, 'enigma', 'repertoireSpell').rank = 3; }, 'enigma.grants: Sure Strike'],
         // 25: una sottoclasse senza privilegio nei dati
         ['sottoclasse senza privilegio nei dati', 'rogue', (d) => { nuovoSlugGuasto(d, 'mastermind'); }, 'nessun-privilegio.slug: nessun privilegio con questo slug'],
@@ -649,6 +667,7 @@ describe('schema dell\'atteso: secondo giro di Codex (#798)', () => {
         ['abilità richiesta a chi non la chiede', 'rogue', (d) => { debilitazione(d, 'frightened').requires.skill = 'medicine trained'; }, 'frightened.skill'],
         ['Critical Debilitation senza il tiro', 'rogue', (d) => { delete debilitazione(d, 'critical').requires.trigger; }, 'critical.trigger'],
         ['tiro richiesto a chi non lo chiede', 'rogue', (d) => { debilitazione(d, 'bloody').requires.trigger = 'critical success on the Strike'; }, 'bloody.trigger'],
+        ['Critical Debilitation con un altro esito del tiro', 'rogue', (d) => { debilitazione(d, 'critical').requires.trigger = 'failure on the Strike'; }, 'critical.trigger: il testo chiede un successo critico'],
         // 34, 37, 38, 39: coperture che mancavano
         ['caratteristica della Dedizione dello Psichico', 'rogue', (d) => {
             d.choiceLists.eldritchDedications.find((x: any) => x.slug === 'psychic-dedication').ability = ['int'];

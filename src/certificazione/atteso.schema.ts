@@ -458,8 +458,10 @@ function invariantiScelte(t: TabellaClasse, errori: string[]): void {
         // Gli incantesimi distintivi: al primo livello uno per ogni rango accessibile, poi uno per ogni rango nuovo.
         if (numero('signature spells') > 0) {
             const primo = distintivi === 0;
-            const daDove = scelte.find((c) => c.what === 'signature spells')?.from;
-            if (daDove !== (primo ? 'one per accessible rank' : 'new rank') || numero('signature spells') !== (primo ? riga.gains.repertoire?.rank : 1)) {
+            const fonteGiusta = primo ? 'one per accessible rank' : 'new rank';
+            // Tutte le righe di questo livello vengono dalla fonte giusta (una riga «uno per rango» e una «nuovo rango» non si sommano).
+            const tutteGiuste = scelte.filter((c) => c.what === 'signature spells').every((c) => c.from === fonteGiusta);
+            if (!tutteGiuste || numero('signature spells') !== (primo ? riga.gains.repertoire?.rank : 1)) {
                 segnala(errori, `${p}.gains.choices`, 'signature spells: il primo livello ne dà uno per ogni rango accessibile («one per accessible rank»), i successivi uno per rango nuovo («new rank»)');
             }
         }

@@ -95,7 +95,7 @@ altro file, ridichiarati), qualunque `.only` nel file, il contesto del test usat
 ## Secondo giro di Codex (#798, punta 2c67b36ac): 45 rilievi, tutti Bassa o Cosmetica
 
 Smistamento deciso dal coordinatore (A: lettore statico, B: schema e Foundry, C: mutazioni non coperte, D: cosmetica). Esito:
-**veri e corretti 26** (6, 8, 12-29, 40-45), **fuori ambito 9** (1-5, 7, 9-11, motivati sotto), **parziale 1** (30), **casi di copertura
+**veri e corretti 26** (6, 8, 12-29, 40-45), **fuori ambito 9** (1-5, 7, 9-11, motivati sotto; 1, 2 e 7 poi corretti nel terzo giro), **parziale 1** (30), **casi di copertura
 aggiunti 9** (31-39).
 Ogni caso nuovo visto rosso: i casi dei lettori (A) con le guardie spente a mano (16 rossi), i casi dello schema (B) sul codice
 di `2c67b36ac` (20 rossi), quelli di copertura (C) con le mutazioni di Codex rifatte (13 rossi); le mutazioni sono state
@@ -108,13 +108,13 @@ l'eccezione resta alla revisione.
 
 | N. | Esito | Correzione e test |
 |---|---|---|
-| 1 | fuori ambito | `return` condizionale che rende irraggiungibile un test: nessuno lo scrive per sbaglio, è un'elusione |
-| 2 | fuori ambito | `({'skip': salta}) => salta()`: chiave testuale, elusione deliberata |
+| 1 | fuori ambito, poi corretto nel terzo giro | `return` condizionale che rende irraggiungibile un test: la verifica di Codex ha obiettato che può dipendere da una configurazione; vedi «Terzo giro» |
+| 2 | fuori ambito, poi corretto nel terzo giro | `({'skip': salta}) => salta()`: la chiave fra virgolette è sintassi ordinaria; vedi «Terzo giro» |
 | 3 | fuori ambito | `ctx.task.context.skip()`: si arriva al contesto per un percorso che nessuno scrive per caso |
 | 4 | fuori ambito | `arguments[0].skip()`: elusione deliberata |
 | 5 | fuori ambito | `task.pending = true`: elusione deliberata |
 | 6 | vero | un gancio `beforeEach`/`beforeAll`/`afterEach`/`afterAll` che non è una funzione scritta sul posto, o che usa il contesto per altro che `ctx.<non skip>`, azzera i titoli del file; casi «un gancio che salta i test / con skip destrutturato / che non si legge / che non usa il contesto» |
-| 7 | fuori ambito | `{ repeats: -1 }` o `{ retry: -1 }`: valori negativi voluti, nessuno li scrive per errore |
+| 7 | fuori ambito, poi corretto nel terzo giro | `{ repeats: -1 }` o `{ retry: -1 }`: un valore negativo può venire da un calcolo sbagliato; vedi «Terzo giro» |
 | 8 | vero | l'opzione `{ only: true }` passata a `it`/`test`/`describe`/`suite` conta come `.only` (anche su un gruppo); casi «l'opzione only di un altro test / di un gruppo» |
 | 9 | fuori ambito | `const { only } = it`: elusione deliberata |
 | 10 | fuori ambito | funzione generatrice come test: forma che non si scrive per caso |
@@ -122,7 +122,7 @@ l'eccezione resta alla revisione.
 | 12 | vero | un `throw` al livello del file o del corpo di un gruppo fa fallire la raccolta di vitest: nessun titolo vale, nemmeno quelli prima; il caso che lo consolidava è invertito; casi «un throw al livello del file / nel corpo di un gruppo» |
 | 13 | vero | la formattazione dei segnaposto è quella di `format` di `@vitest/utils` (`%d` come `Number`, `%i` come `parseInt`, `%f` come `parseFloat`); casi «%d con un decimale», «%i e %f con un testo», «%f» |
 | 14 | vero | si leggono tanti valori quanti `%` e i valori che avanzano si accodano; `%c` ne consuma uno; un segnaposto senza valore resta com'è (il caso che lo respingeva è corretto); casi «valori che avanzano», «%c consuma un valore», «segnaposto senza valore resta com'è» |
-| 15 | vero | `-0` con `%s` dà `-0`; con `%f` (dove vitest lo tratta a parte) nessun titolo; casi «-0 con %s», «-0 con %f» |
+| 15 | vero | `-0` con `%s` dà `-0`; con `%f` vale la regola di `formatTitle` (rivista nel terzo giro, D3); casi «-0 con %s», «-0 con %f» |
 | 16 | vero | `prova.test` deve comparire **una sola volta** fra i titoli letti (`esitoDellaProva`: 0 volte «assente», 2 o più «ambiguo»); caso «un titolo che compare due volte non vale» (due `describe`, o una tabella che dà lo stesso titolo a due righe) |
 | 17 | vero | il file della prova deve essere negli `include` di una configurazione di vitest (principale, isolata, banco, audit; non l'emulatore) e non nei suoi `exclude`, letti dai file `vitest*.config.ts`; casi «il file gira in una configurazione: …» e «un file che non gira in nessuna configurazione» |
 | 18 | vero | il falso rosso: `.only` conta solo se la catena parte da `it`/`test`/`describe`/`suite`; `expect(record.only)` e `{ only: true }` come dato non contano; caso «un campo only che non è di un test» |
@@ -153,6 +153,33 @@ l'eccezione resta alla revisione.
 | 43 | vero | caso «funzioni classiche» (`function () {}` e `async function () {}`; rosso senza `isFunctionExpression`) |
 | 44 | vero | «Punti Focalizzazione» (glossario) nel commento di `atteso.schema.ts` e nei titoli dei test |
 | 45 | vero | spazi dopo la virgola in due righe di `eccezioni.test.ts` |
+
+## Terzo giro: verifica di Codex sul correttivo (80959df50..85c069c9c)
+
+Codex ha chiuso 36 rilievi su 45 e ne ha lasciati aperti 9 (6, 8, 16, 26, 27, 30 e le motivazioni «fuori ambito» di 1, 2, 7),
+più 4 difetti nuovi (D1-D4), tutti di gravità bassa. Il coordinatore ha chiesto di correggerli, e per 1, 2 e 7 di correggere se
+la correzione è piccola e locale, altrimenti di precisare la motivazione. Tutti e tre erano piccoli e locali: **nessuno resta
+fuori ambito fra questi**. Restano fuori ambito, con la motivazione che Codex ha accettato, 3, 4, 5, 9, 10 e 11.
+
+| N. | Esito | Correzione e prova (rossa prima, mutazione ripristinata) |
+|---|---|---|
+| 6 | fatto | i ganci si riconoscono anche importati con un altro nome (`import { beforeEach as setup }`) o dall'import «tutto» (`v.beforeEach`): `nomiLocaliDi`. Casi «un gancio rinominato che salta i test», «… innocuo», «un gancio dell'import “tutto”». Rosso se l'alias non si guarda |
+| 8 | fatto | l'opzione `{ only: true }` si trova anche in una `const` del file passata al test (`it('x', opts, …)`, anche in coda); una funzione scritta in una variabile non è un oggetto e non conta. Casi «only in una variabile, funzione sul posto / in coda», «una variabile con only spento», «una funzione con il nome di una variabile». Rosso se l'identificatore non si risolve |
+| 16 | fatto | un titolo uguale scritto in una forma che la lista bianca non legge (`it.concurrent`, `it.skip`, `it.each`, `it` importato con un altro nome) conta lo stesso: `titoliScrittiInQualunqueForma`; le volte sono il più alto dei due conteggi. Casi «con un omonimo» e «con un omonimo saltato» nel test «un titolo che compare due volte non vale». Rosso senza il secondo conteggio |
+| 26 | fatto | il trigger di Critical Debilitation, oltre a esserci, deve essere un successo critico («critically succeed» nel testo): «failure on the Strike» ora è rosso. Caso «Critical Debilitation con un altro esito del tiro». Rosso senza il controllo del valore |
+| 27 | fatto | tutte le righe di «signature spells» del livello devono avere la fonte giusta (prima si guardava solo la prima: «uno per rango» + «nuovo rango» da uno ciascuno passava). Caso «distintivi del 3° in due righe, una per fonte». Rosso con il vecchio `find` |
+| 30 | fatto | `deltaControITesti` legge anche «gain two cantrips» (Minor Magic: «gain two cantrips from the common cantrips…»): `+1` diventa rosso. Caso aggiunto nel test «i delta di numero dicono quello che dice il testo del talento». Rosso con la vecchia espressione. Le Dedizioni restano a intervallo (vedi «Non verificato») |
+| D1 | fatto | `documentoDi` ora controlla che la cartella del compendio sia quella del tipo scritto (`CARTELLA_DEL_TIPO`): Hunt Prey scritta come `feat` o `focusSpell` non trova più il documento. Casi «Hunt Prey scritta come talento / come incantesimo». Rosso senza il controllo (il secondo era già rosso per un'altra via) |
+| D2 | fatto | `haUnSoloQuesto` conosce i nomi con cui il file importa `it`/`test`/`describe`/`suite` (`import { test as spec }`, `import * as v`): `spec.only(…)` non passa più. Casi «.only di un test importato con un altro nome / dell'import “tutto”». Rosso senza gli alias |
+| D3 | fatto | il «-» di `%f` segue la regola vera di `formatTitle` di vitest: l'i-esimo `%f` lo prende se l'i-esimo **valore della riga** è `-0`, non per ogni `-0` della riga (letto in `@vitest/runner/dist/index.js`, `formatTitle`). Prima la riga intera era scartata. Casi «-0 che non appartiene al %f» (`prova numeri 1 0`), «-0 al posto del primo valore, %d poi %f» (`n 0 -0`), «-0 con %f» (`v -0`). Rossi senza la regola |
+| D4 | fatto | il test inserisce davvero Soothe (documento vero, senza il tratto `focus`) fra le concessioni di Enigma come `focusSpell` e pretende l'errore preciso «Soothe non è un incantesimo di focalizzazione». **Provato:** con il controllo del tratto `focus` spento il caso diventa rosso (visto). Il controllo «insegna» scatta lo stesso, ma ha un messaggio diverso: il caso guarda il messaggio del tratto |
+| 1 | fatto | un `if` che contiene un `return` (non in una funzione annidata) ferma la raccolta, come un `return`: `haUnReturn`. Casi «un return in un if», «… annidato», «un return di una funzione annidata non conta». Rossi senza |
+| 2 | fatto | il nome della proprietà si legge anche fra virgolette (`{ 'skip': salta }`), una chiave calcolata o una destrutturazione annidata del contesto contano come pericolose. Casi «skip con la chiave fra virgolette / calcolata», «destrutturazione annidata del contesto», «una chiave fra virgolette che non è skip». Rosso con il vecchio `getText()` |
+| 7 | fatto | `retry` e `repeats` ammessi solo come numero scritto senza segno (con `-1` il test non gira). Casi «retry negativo», «retry e repeats numerici». Rosso con l'ammissione di qualunque valore |
+
+Mutazioni del terzo giro: 12 mutazioni insieme sul codice, **16 rossi** (11 in `eccezioni.test.ts`, 5 in `atteso.schema.test.ts`), tutte
+ripristinate a mano e verificate con la suite verde (385/385). Non rosso da solo: «Hunt Prey scritta come incantesimo» (già
+respinto dal tipo `spells` senza il documento). Le prove D4 e D1 sono nelle righe sopra.
 
 ## Per L5 e L9: come citare la prova di un'eccezione
 
@@ -247,8 +274,8 @@ Il lotto non aggiunge regole di gioco: la tabella dei casi è quella dei test (`
 
 ## Comandi eseguiti
 
-- `npx vitest run` su `atteso.schema.test.ts` (196), `eccezioni.test.ts` (110), `talenti.test.ts` (12), `atteso.test.ts` (43),
-  forks 1-2: 361/361.
+- `npx vitest run` su `atteso.schema.test.ts` (200), `eccezioni.test.ts` (130), `talenti.test.ts` (12), `atteso.test.ts` (43),
+  forks 1-2: 385/385 (dopo il terzo giro; 361/361 alla punta `85c069c9c`).
 - `npx tsc -b`: pulito.
 - `npx eslint` sui quattro file `.ts` toccati: pulito.
 - `npm run test:guardie`: tutto verde in 546 s (95 file principali, 14 di audit, 3 isolati), su `22735ead6`; non rilanciato
@@ -298,7 +325,7 @@ Niente: il lotto non tocca l'app.
 - **Rilievi 21 e 30 non chiusi del tutto:** `delta.value` è controllato come intervallo e, dove il testo del talento dice il numero
   («add two additional cantrips», «an additional … spell slot»), contro quel numero; per le Dedizioni (e per i Punti Focalizzazione)
   resta solo l'intervallo.
-- **Elusioni deliberate della prova positiva** (rilievi 1-5, 7, 9-11 del secondo giro): non sono inseguite, vedi il modello di minaccia
+- **Elusioni deliberate della prova positiva** (rilievi 3, 4, 5, 9, 10, 11 del secondo giro; 1, 2 e 7 sono stati corretti nel terzo): non sono inseguite, vedi il modello di minaccia
   in testa a `eccezioni.test.ts`. Il controllo dei ganci e del `.only` è per catena `it`/`test`/`describe`/`suite`: un `.only` di un
   altro nome (`const { only } = it`) non si vede.
 - **Configurazioni di vitest:** il glob dei file `vitest*.config.ts` supporta `**`, `*` e `{a,b}`; un glob con altro (`?`, `[]`,
