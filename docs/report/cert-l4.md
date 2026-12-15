@@ -2,7 +2,8 @@
 
 ## Esito
 
-Fatto, con il correttivo della revisione (sotto; in `22735ead6`, `9536debd6` e nel commit di N1). Branch `claude/cert-l4`, PR in bozza
+Fatto, con il correttivo della revisione e quello del giro finale di Codex (sotto; in `22735ead6`, `9536debd6`, `9cb74cb00` e nel
+commit del giro finale). Branch `claude/cert-l4`, PR in bozza
 [#798](https://github.com/Sacrifar/pathfinder-2e-app-ita/pull/798) verso `lavoro/migliorie-6`. Nessun codice dell'app toccato.
 
 ## File e comportamento
@@ -45,6 +46,52 @@ nessuno, numeri delle scelte uguali a quelli che ripetono, ogni talento citato i
 | C1 indice singolo | `levels[18]` è ammesso nei percorsi, gli indici oltre la tabella no | formato di `interpretations` |
 | B1 eccezione mai confrontata | **non in questa PR** (coordinatore): la chiude L5 dopo l'unione di L4, con una verifica che ogni voce appartenga a una coppia (controllo, classe) confrontata | |
 
+## Giro finale di Codex (#798, punta 9cb74cb00): 26 rilievi, 13 medi e 13 bassi
+
+Tutti e 26 verificati sul codice e sul JSON: **nessuno falso**. Ogni caso nuovo è stato visto rosso sul codice di `9cb74cb00`
+prima del fix (83 rossi: 29 in `eccezioni.test.ts`, 54 in `atteso.schema.test.ts`); fanno eccezione i 25 e 26, che sono difetti
+dei test e si provano per mutazione (sotto). Nessun rilievo chiede di cambiare il formato di `atteso/`.
+
+**Guardie di `titoliDiTest` (1-8): principio invariato.** Resta la lettura statica del sorgente con il titolo confrontato per
+intero, ma da elenco di forme che spengono a **lista bianca**: conta solo `it`/`test` scritto per esteso, con titolo e funzione
+scritti sul posto, come istruzione diretta del file o del corpo di un `describe` semplice; ogni altra forma non dà titoli e va
+verso il rosso. L'alternativa «il titolo è fra i test registrati da vitest» (lanciare vitest sul file della prova) è più
+robusta ma lenta e annidata: non l'ho implementata, la proposta resta aperta. Cambia però **che cosa si può citare**:
+`prova.test` è il titolo del singolo caso (non del modello), e una tabella con funzioni, `as const` o una variabile nelle righe,
+o con righe a oggetto (vitest cita i testi dei campi: `caso 'x'`, letto da `formatTitle` di `@vitest/runner`), non dà titoli:
+chi scrive una prova in L5 o L9 cita un `it` semplice o una tabella di letterali. Dopo la consultazione dell'advisor la lista
+bianca chiude anche: `return`/`throw` prima del test, `it`/`test`/`describe` che non siano quelli importati da `'vitest'` (alias,
+altro file, ridichiarati), qualunque `.only` nel file, il contesto del test usato per altro che `ctx.<non skip>`.
+
+| N. | Rilievo | Vero | Correzione e test |
+|---|---|---|---|
+| 1 | opzioni in una variabile (anche con la funzione nominata, o in coda) | sì | la funzione deve essere scritta sul posto e le opzioni sul posto, con `skip`/`todo` solo `false` e chiavi note; casi «opzioni in una variabile…», «skip e todo accesi o dubbi» |
+| 2 | `if (false) it(...)`, funzione mai chiamata | sì | si entra solo nel file e nel corpo dei `describe`; casi «dentro un if», «dentro una funzione mai chiamata», «dentro un ciclo o un gancio» |
+| 3 | `it.each([])` e `describe.each([])` | sì | una tabella dà un titolo per riga, quindi zero; `describe.each` non si apre; casi «tabella vuota», «gruppo con tabella» |
+| 4 | tutti i file letti come TSX | sì | `.ts` o `.tsx` secondo l'estensione e, se il file non si legge (errori di sintassi), nessun titolo; casi «un file .ts con una funzione generica…», «un file rotto…», «i file veri del banco…» (`atteso.schema.test.ts:22` ha una funzione generica) |
+| 5 | `describe .skip(...)` con spazio o a capo | sì | il chiamante deve essere l'identificatore `describe`, non un testo; casi «gruppo spento con un punto a capo / con spazio prima del punto» |
+| 6 | `ctx.skip()` immediato | sì | il contesto del test si può usare solo come `ctx.<non skip>` o destrutturato senza `skip` né `...`: non conta un test che lo passa, lo assegna a un altro nome o chiama `skip` (anche condizionato); casi «skip chiamato subito», «skip preso dal contesto», «il contesto con un altro nome / passato a una funzione» |
+| 7 | titolo `[%s] %s: %s` | sì | dopo aver tolto i segnaposto servono due parole fatte di lettere o cifre; casi «titolo di soli segnaposto e punteggiatura», «… e trattini», «… di una parola sola» |
+| 8 | titolo di una tabella senza il caso | sì | `prova.test` deve essere il titolo del singolo caso (segnaposto `%s %d %i %f %j %# %%` formattati come `formatTitle` di vitest; `$campo`, `%o %O %p`, righe a oggetto e tabelle non leggibili sul posto non contano); casi del gruppo «tabelle: …» (una riga tolta fa sparire il titolo) |
+| 9 | talenti imposti non verificati | sì | contro il privilegio: nome e livello di ogni «You must select X as your Nth-level class feat» devono coincidere con `forcedFeats` (anche vuoto o scambiato); `class-features/wellspring-magic.json`, `avenger.json`; casi «Wellspring senza/con un altro talento imposto», «Avenger senza talento imposto» |
+| 10 | divinità dell'Avenger tolta o doppia | sì | schema: una sola scelta `deity` se e solo se c'è `deityDivineSkill`; dati: il `ChoiceSet` con `itemType: deity` di `avenger.json`; casi «divinità … tolta / doppia / scelta da chi non ne prende l'abilità», «Avenger senza divinità né abilità della divinità» |
+| 11 | abilità a scelta della Mente Criminale | sì | schema: una `chooseOne` non può essere già concessa dalla classe (se la sottoclasse non sostituisce la base); dati: sono le abilità del `ChoiceSet` di `mastermind.json`; casi «già concessa dalla classe», «… tolta», «… cambiata» |
+| 12 | Dedizione gratuita del Truffatore Mistico | sì | schema: l'elenco delle Dedizioni e la concessione con `choiceList` vanno insieme, e la concessione vuole l'elenco; dati: `eldritch-trickster.json` ha `ChoiceSet` e `GrantItem` da elenco; casi «Truffatore senza concessione», «concessione senza elenco», «elenco delle Dedizioni tolto» |
+| 13 | `ability` delle Dedizioni scartata | sì | dati: la caratteristica è quella che il talento dice («Your key spellcasting attribute … is Intelligence», `wizard-dedication.json`) o, dove non la dice (Psychic, Summoner), quelle dei prerequisiti; caso «caratteristica della Dedizione del Mago» |
+| 14 | concessioni di sottoclasse (livello, completezza, tipo) | sì | schema: ogni concessione arriva al livello in cui si sceglie la sottoclasse; dati (il documento si cerca per `_id`, non solo per slug, e deve avere anche il nome scritto; casi «slug e _id di un altro talento col nome giusto», «privilegio con un _id che non è suo»): i `GrantItem` del privilegio (Hunt Prey, `maestro.json`, `enigma.json`), l'incantesimo della musa («Muse Spell X») e il tipo del documento dell'`id` (talento, incantesimo, azione; `sVjATEo8eqkAosNp` è il talento, `irTdhxTixU9u9YUm` l'incantesimo); casi «incantesimo del Maestro al 20°», «Hunt Prey tolta», «_id del talento al posto di quello dell'incantesimo», «incantesimo della musa tolto / cambiato» |
+| 15 | livello del requisito delle debilitazioni | sì | `requires.level` passa al controllo incrociato con la voce; casi «livello di Vicious Debilitations», «… della seconda debilitazione dello stesso talento», «… con due talenti». **Fuori dal lotto:** la `Map` di `atteso.test.ts:365-372` sovrascrive il livello per slug e perde l'errore; file non mio, segnalato al coordinatore (lo schema ora lo vede comunque da `caricaAtteso`) |
+| 16 | racket del requisito non verificato | sì | dati: i prerequisiti del talento (`vicious-debilitations.json`: «ruffian racket» e Debilitating Strike) dicono il racket; casi «racket sbagliato / tolto / in più» |
+| 17 | scelte facoltative e scambi | sì | schema: `optional` solo sullo scambio, e lo scambio è esattamente uno per livello dal 2° in cui c'è il repertorio (Player Core .txt 7794-7803: «Each time you gain a level and learn new spells, you can swap…»); casi «seconda musa facoltativa», «scambio di due / tolto / che non è facoltativo» |
+| 18 | `what` e `from` indipendenti | sì | schema: tabella scelta → fonte ammessa, e le scelte da elenco (muse, racket, debilitazioni) vogliono il loro elenco non vuoto; casi «musa dai racket», «musa senza fonte», «trucchetti dalla fonte degli incantesimi», «scambio con una fonte», «elenco … tolto / vuoto» |
+| 19 | campi di una classe sull'altra | sì | schema: `gains.repertoire` e le scelte di incantesimi solo per chi lancia; Attacco Furtivo in `state` se e solo se il privilegio `sneak-attack` è nella tabella; casi «Ladro con repertorio / con incantesimi distintivi», «Bardo con Attacco Furtivo», «Ladro senza il privilegio…» |
+| 20 | `countByLevel: {}` | sì | `countByLevel` vuole almeno una voce; caso «conteggio per livello vuoto» |
+| 21 | `+N` senza limite | in parte | `+N` fra 1 e il tetto (`cap`, o il massimo: 3 Punti Focalizzazione, Player Core .txt 7783; 10 trucchetti; 5 slot); casi «trucchetti in più di zero», «punti di focalizzazione oltre il tetto / il massimo». **Non chiuso:** il valore esatto contro il testo (Cantrip Expansion `+1` con due trucchetti da scegliere passa); il legame fra `delta` e `choices` non vale per tutte le voci (Psychic `+1`, Witch `+1` con scelta di 2, Wizard `+2` con altre scelte da 4), quindi serve un confronto col testo di ogni talento, che spetta a `talenti.test.ts` (#792): in «Non verificato» |
+| 22 | `lore:---` | sì | nome fatto di parole minuscole separate da un solo trattino, in una sola definizione per voci e tabelle; casi «Conoscenza senza nome / con due trattini», «il vocabolario condiviso… rifiuta» |
+| 23 | `talenti/non-esiste` | sì | un percorso `talenti/` deve essere `talenti/<slug>.<campo>`; caso «percorso di talento senza campo» |
+| 24 | percorsi con sintassi residua e intervalli | sì | grammatica intera del percorso; `[n..m]` vuole il campo a **tutti** i livelli del tratto (`[]` basta uno); casi «percorso con punti di troppo / parentesi di troppo / solo di punti», «intervallo con un livello senza il campo», «un intervallo… resta ammesso» |
+| 25 | «preso sotto il suo livello» passava per un altro errore | sì | il caso vecchio (`takenAt = 0`) ora si chiama «… a un livello che la forma non ammette» e il nuovo usa Twin Parry (4°) preso al 3°. **Mutazione:** con il controllo di `validaRiferimenti` spento il vecchio resta verde e il nuovo diventa rosso |
+| 26 | voce ripetuta con slug e `_id` insieme | sì | due casi indipendenti (solo slug, solo `_id`). **Mutazione:** tenendo solo il controllo sullo slug diventa rosso «lo stesso _id», solo su `_id` «lo stesso slug»; il caso vecchio restava verde in entrambe |
+
 ## Fonti (per la revisione riga per riga)
 
 L4 **non scrive valori attesi né eccezioni**: `atteso/` è invariata ed `eccezioni.json` è vuoto. Vincoli dello schema che
@@ -72,8 +119,9 @@ Il lotto non aggiunge regole di gioco: la tabella dei casi è quella dei test (`
 | Guasti a `comune.json` e alle voci dei talenti | 17 |
 | Riferimenti fra le tabelle | 12 |
 | Rilievi della revisione (schema, riferimenti, vocabolario, dati) | 41 |
-| Forma di un'eccezione | 14 |
-| Prova positiva di un'eccezione | 9 |
+| Giro finale di Codex: tabelle, talenti, riferimenti e dati (rilievi 9-26 e nomi uguali con documenti diversi) | 62 |
+| Forma di un'eccezione | 17 |
+| Prova positiva di un'eccezione e lettura dei titoli (rilievi 1-8 e lista bianca) | 56 |
 | File delle eccezioni e cricchetto | 7 |
 
 ## Test visti rossi prima del fix
@@ -90,16 +138,22 @@ Il lotto non aggiunge regole di gioco: la tabella dei casi è quella dei test (`
   (5); scelta di musa, racket, caratteristica e delle due debilitazioni tolta (5).
 - N1: il caso «contano solo i titoli di test che girano», con le righe delle opzioni e di `suite.skip`, rosso sul codice di
   `9536debd6`.
-- Cambiato un caso esistente: la «statistica inventata» era `ac`, che nel vocabolario unico è valida; ora è `fortuna`.
+- Giro finale di Codex: **83 rossi** sul codice di `9cb74cb00` (29 in `eccezioni.test.ts`, 54 in `atteso.schema.test.ts`), poi
+  altri **17 rossi** sul codice di `b67cf078e` per i rilievi dell'advisor (13 sulla lettura dei titoli, 3 su nomi uguali con
+  documenti diversi, 1 sulle tabelle a oggetto), poi verdi 295/295. Non rossi fra i casi nuovi, e perché: le guardie di forme già riconosciute («il contesto usato per altro», «gruppi
+  dentro gruppi», «un intervallo… resta ammesso») e i casi 25 e 26 (difetti dei test, provati per mutazione, vedi tabella).
+- Cambiato un caso esistente: la «statistica inventata» era `ac`, che nel vocabolario unico è valida; ora è `fortuna`; il caso
+  «talento preso sotto il suo livello» ora si chiama «… a un livello che la forma non ammette» (rilievo 25); la lettura dei
+  titoli prima era `titoliDiTest(sorgente)`, ora `titoliDiTest(sorgente, nomeFile)` con la lista bianca.
 
 ## Comandi eseguiti
 
-- `npx vitest run` su `atteso.schema.test.ts` (98), `eccezioni.test.ts` (30), `talenti.test.ts` (12), `atteso.test.ts` (43),
-  forks 1-3: 183/183.
+- `npx vitest run` su `atteso.schema.test.ts` (160), `eccezioni.test.ts` (80), `talenti.test.ts` (12), `atteso.test.ts` (43),
+  forks 1-2: 295/295.
 - `npx tsc -b`: pulito.
 - `npx eslint` sui quattro file `.ts` toccati: pulito.
-- `npm run test:guardie`: tutto verde in 546 s (95 file principali, 14 di audit, 3 isolati), su `22735ead6` prima degli
-  ultimi 10 casi; non rilanciato dopo: non esegue i file di questo lotto.
+- `npm run test:guardie`: tutto verde in 546 s (95 file principali, 14 di audit, 3 isolati), su `22735ead6`; non rilanciato
+  dopo (quota stretta, e non esegue i file di questo lotto).
 - `npm run check:delegato -- --base lavoro/migliorie-6` (senza `--audit`, `--allow` sui sei file del lotto): VERDE.
 
 ## Checklist
@@ -142,6 +196,16 @@ Niente: il lotto non tocca l'app.
 - La prova positiva dimostra che un test con quel nome esiste e non è spento, non che provi davvero l'eccezione: quello resta
   alla revisione. Non controlla nemmeno che il file giri in una configurazione di vitest; `it.concurrent`, `it.for` e i
   titoli calcolati non sono riconosciuti (l'errore va verso il rosso).
+- **Rilievo 21 non chiuso del tutto:** `delta.value` è controllato come intervallo, non contro il testo del talento.
+- La lista bianca dei titoli non riconosce `it.concurrent`, `it.for`, `it.each` con tabella in una variabile o con
+  template-literal, `describe.each`, titoli calcolati, né `ctx.skip()` passato a una funzione: tutti vanno verso il rosso, e chi
+  scrive la prova usa la forma semplice. Non si controlla che il file giri in una configurazione di vitest.
+- I controlli sui dati Foundry sono in `atteso.schema.test.ts` e leggono `class-features`, `feats`, `spells`, `actions` per
+  slug; una sottoclasse senza privilegio con quel nome nei dati viene saltata, non segnalata.
+- `atteso.test.ts:365-372` (non è un file di questo lotto) perde il livello di due debilitazioni dello stesso talento: lo
+  schema ora lo vede, ma quel test resta com'è finché un lotto che lo possiede non lo corregge.
+- Il numero di scambi per livello (uno dal 2° in cui il repertorio cresce, nessuno altrove) è ricavato dalla tabella vera:
+  se una regola prevedesse uno scambio anche al 20° (nessun nuovo incantesimo), la tabella e lo schema andrebbero cambiati insieme.
 - Con un `subclassTag` che non finisce in `muse` o `racket` (una classe nuova) l'invariante «una scelta di sottoclasse al 1°»
   si spegne senza errore.
 - Fino a L5 un'eccezione superata diventa rossa solo se qualcuno chiama `confrontaEccezioni` (B1).
@@ -159,6 +223,15 @@ del piano.
   schema.
 - **Slug scritti nello schema:** `debilitating-strike` e `double-debilitation`, i privilegi che decidono quante debilitazioni
   si scelgono. Una classe senza di essi non ha la scelta.
+- **Livello delle concessioni = livello della scelta della sottoclasse** (rilievo 14): invariante ricavata dalle due tabelle (le
+  concessioni arrivano quando si sceglie la sottoclasse: racket o musa al 1°); una classe che concede qualcosa a un altro livello
+  avrebbe bisogno di un campo in più o di cambiare questa regola.
+- **Altri slug e vocabolari scritti nello schema (giro finale):** `sneak-attack` (l'Attacco Furtivo c'è in `state` se la classe
+  prende il privilegio) e la tabella «scelta → fonte» (`FONTE_DELLA_SCELTA`, stesse stringhe di `DA_DOVE`, quindi già nel
+  vocabolario di `atteso/`; nessun cambiamento di formato).
+- **Lettura dei titoli a lista bianca** (rilievi 1-8): il principio della prova positiva non cambia (titolo letto dal sorgente e
+  confrontato per intero); cambia che conta solo ciò che si riconosce. Proposta aperta per il coordinatore: se serve di più,
+  eseguire vitest sul file della prova con il reporter JSON e cercare lì il titolo (più robusto, più lento, annidato).
 - **Confronto delle eccezioni in `atteso.schema.ts`** (confermato dal coordinatore): la riga L4 non ha un `eccezioni.ts`.
 - **Numero di voci uguale, non solo «non superiore»:** chi aggiunge o toglie una voce cambia il numero in `eccezioni.test.ts`.
   Regola del coordinatore: L5 e L9 possono alzarlo solo nella stessa modifica che aggiunge la voce, e ogni voce nuova ha il
@@ -167,7 +240,12 @@ del piano.
 
 ## Advisor
 
-Primo giro 2 consultazioni, correttivo 2. Prima del codice: un solo sorgente per tipo e controllo, vocabolari dai valori veri,
+Totale 6 consultazioni. Giro finale di Codex: **una sola, dopo il commit e prima della consegna; nessuna prima del codice** (il
+correttivo N1 non ne ebbe). Ha trovato quattro forme che ancora contavano come prova (`return`/`throw`, alias e import, `.only`,
+contesto con un altro nome), nomi uguali con documenti diversi nei controlli sui dati, il privilegio cercato solo per slug,
+`$campo` non fedele a vitest, e che il rilievo 21 non era chiuso: tutto corretto o dichiarato qui sopra.
+
+Prima: primo giro 2 consultazioni, correttivo 2. Prima del codice: un solo sorgente per tipo e controllo, vocabolari dai valori veri,
 niente doppioni di `atteso.test.ts`. Prima della prima consegna: rilanciare i test dopo i casi aggiunti e dichiarare i mai
 rossi. Prima del correttivo: casi rossi con le mutazioni del revisore, invarianti nello schema e valori dai testi nel test,
 titoli dei test letti dal sorgente. Prima della consegna del correttivo: provare due aggiramenti della prova positiva (c'erano:
