@@ -2,7 +2,7 @@
 
 ## Esito
 
-**Aggiornamento dopo la #803** — Il [terzo correttivo](#terzo-correttivo-della-pr-802) porta a **15 su 55** i personaggi del seme 1 che raggiungono il 20° e superano la riapertura. I 40 primi rifiuti restano gli stessi. Le sezioni seguenti documentano anche i giri precedenti.
+**Aggiornamento dopo la #803** — Il [quarto correttivo](#quarto-correttivo-della-pr-802) conferma **15 su 55** personaggi del seme 1 al 20° con riapertura riuscita. I 40 primi rifiuti restano gli stessi. Le sezioni seguenti documentano anche i giri precedenti.
 
 ### Giro iniziale
 
@@ -273,6 +273,7 @@ Al 20° con riapertura arrivano **9 Ladri su 35** (01, 02, 13, 15, 17, 19, 24, 2
 - `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 344/344 in 50,54 s (165 registro, 171 piano, 8 cicli). Avvisi di `localStorage` assente in Node nelle prove del piano.
 - `npx tsc -b --noEmit`, `npx eslint src/certificazione/banco/azioni.ts src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
 - `npm run check:delegato -- --base b801ce77b --allow "src/certificazione/banco/azioni.ts,src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,src/certificazione/eccezioni.json,src/certificazione/eccezioni.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. L'unico file di test modificato è escluso da `vitest.config.ts:17`. Eseguito sopra con la configurazione dedicata. Verdi area, residui, sezioni, stili, dati, i18n, lint e fixture QA. Tipi verificati separatamente.
+- **PR #802, ripristino della lingua** — `dalPannello()` in `sessione.ts` ripristina `pf2e-language` con `safeSetItem` se la chiave esisteva e la rimuove altrimenti. `storageWritesScan.test.ts` passa da 23/24 a 24/24 senza nuove eccezioni. `sessione.cert.test.ts` 37/37 con `vitest.cert.config.ts`, ESLint verde. `check:delegato --no-tsc` resta rosso solo perché la configurazione principale esclude il banco.
 
 **Candidato strumento** — Smistare i file `*.cert.test.ts` di `check:delegato` a `vitest.cert.config.ts`, come già avviene per i test isolati.
 
@@ -298,3 +299,60 @@ Al 20° con riapertura arrivano **9 Ladri su 35** (01, 02, 13, 15, 17, 19, 24, 2
 ### Non verificato nel terzo correttivo
 
 Il **rilievo 16 resta rinviato a `bug-banco-2`**. Nessuna modifica al selettore delle formule. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. La prova di Chorus Companion riguarda l'acquisizione, senza verificare il grado di Intrattenere del compagno o l'origine della composizione. Nessun altro seme della sessione, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.
+
+## Quarto correttivo della PR #802
+
+Base `43efc7aac` su `claude/cert-l6`. Ho mantenuto le modifiche già presenti in `sessione.ts` e in questo report per il ripristino della lingua con `safeSetItem`.
+
+### Test visti rossi prima del fix
+
+Le quattro prove nuove in `src/certificazione/banco/sessione.cert.test.ts` sono fallite nella stessa esecuzione mirata prima delle modifiche a `sessione.ts`.
+
+1. «accetta il cambio di stirpe e ritrova l’esemplare quando la casella torna attiva» falliva con `decisione persa` per `risposta.exemplar=primal` al passaggio da draconica a imperiale.
+2. «rifiuta una stirpe diversa fra array e mappa e ripristina la scheda» e «rifiuta una risposta diversa fra array e mappa anche per una scelta ordinaria» non sollevavano errori. `guasto()` cambiava solo l'array restituito dal ricalcolo, rispettivamente da `imperial` ad `angelic` e da `Dogslicer` a `Horsechopper`.
+3. «sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2°» trovava `[wolf, bear]` invece di `[bear]` dopo le varianti 0 e 1 sullo stesso Bardo.
+
+### File e comportamento
+
+In `sessione.ts`, se manca una risposta attesa, `conserva()` verifica se il piano offre ancora la casella sulla stessa copia. Una casella presente e vuota resta un errore. Una casella inattiva può scomparire dal confronto. La prova controlla che l'esemplare resti salvato durante la stirpe imperiale e torni disponibile con quella draconica, come in `concessioniPreesistenti.test.ts`.
+
+`leggiRisposta()` usa i lettori della scheda per stirpe ed esemplare e il valore del piano per le altre risposte. Per le caselle indicizzate legge la mappa separatamente, senza ripiegare sull'array. Se entrambe le rappresentazioni forniscono un valore, una discordanza fa fallire la conferma e ripristina il salvataggio. Le schede con una sola rappresentazione restano leggibili.
+
+La sessione associa alla copia di Beastmaster Dedication l'identificativo dell'animale. Una nuova risposta sostituisce quel solo animale mantenendone l'identificativo. La prova verifica il tipo anche alla riapertura. Il collegamento resta interno alla sessione e non cambia il formato della scheda.
+
+Altri lettori controllati: `getFeatPlanChoices`, `setFeatPlanChoice`, `getFeatChoiceValue`, `getDedicationBloodlineKey`, `getDedicationExemplar`, `createAnimalCompanion`, `markCompanionsSeparate` e `prepareStoredCharacter`.
+
+### Esito e verifiche del quarto correttivo
+
+Corretti **3 difetti su 3**. Al 20° con riapertura arrivano **9 Ladri su 35** e **6 Bardi su 20**. I primi rifiuti coincidono con le 26 voci del Ladro e le 14 del Bardo. Nessuna modifica ad `azioni.ts`, al registro o a `NUMERO_VOCI = 40`.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --reporter=verbose` — 41/41 in 263,74 s, di cui 204,49 s per i copioni del seme 1.
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 344/344 in 80,39 s.
+- `npx vitest --run src/utils/storageWritesScan.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 24/24 in 21,04 s.
+- `npx tsc -b --noEmit`, `npx eslint src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
+- `npm run check:delegato -- --base 43efc7aac --allow "src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,src/certificazione/banco/azioni.ts,src/certificazione/eccezioni.json,src/certificazione/eccezioni.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. La configurazione principale esclude `*.cert.test.ts` e il solo test modificato è quello del banco, eseguito sopra con la configurazione dedicata. Verdi gli altri controlli, incluse le fixture QA. Tipi verificati separatamente.
+
+Le tre esecuzioni Vitest del brief totalizzano **409/409 test verdi**.
+
+### Checklist del quarto correttivo
+
+1. **Rossi** — Sì, quattro prove viste fallire prima dei tre interventi.
+2. **Stringhe bilingui** — N.a. Solo diagnostica del banco.
+3. **Interfaccia italiana** — N.a. Nessun testo a schermo.
+4. **Identificativi** — Sì, risoluzione tramite `getFeatById` anche alla riapertura.
+5. **Livello** — Sì, cambio di stirpe al 1°, compagno al 2°, prove preesistenti di discesa e risalita e copioni fino al 20°.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Nessun componente modificato.
+9. **Doppioni** — Sì, alla seconda risposta resta solo l'orso.
+10. **Report** — Sì, verificati conteggi e corrispondenza dei rifiuti per classe.
+11. **Manuali** — N.a. Solo controlli della sessione, senza cambi alle regole di gioco.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — Sì, tutti e cinque i file del brief. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, varianti successive sulla stessa copia e controllo dei due formati di risposta.
+
+### Non verificato nel quarto correttivo
+
+Il **rilievo 16 sul selettore delle formule resta rinviato a `bug-banco-2`**. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. Nessun altro seme della sessione, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.

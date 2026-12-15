@@ -23,9 +23,10 @@ import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection }
 import { commitCharacterUpdate, prepareCharacterUpdate } from '../../utils/characterUpdate';
 import { CHARACTERS_STORAGE_KEY, flushCharacterStorage, loadCharacters, sameCharacterContent, saveCharacters } from '../../utils/characterStorage';
 import { isBlankCharacter } from '../../utils/blankCharacter';
+import { getDedicationBloodlineKey, getDedicationExemplar } from '../../utils/bloodlineSkills';
 import { applyCharacterChoice, getChoiceSlots, narrowChoiceOptions } from '../../utils/choiceActions';
 import { pickFeat, pickHeritageFeat, selectHeritage } from '../../utils/featActions';
-import { parseGrantedItems } from '../../utils/featChoiceParsing';
+import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from '../../utils/featChoiceParsing';
 import { checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { findOpenSlotFeatIndex } from '../../utils/featSelection';
@@ -42,6 +43,7 @@ import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
 import { ELDRITCH_TRICKSTER_GRANT } from '../../utils/rogueEldritchTrickster';
+import { safeSetItem } from '../../utils/safeStorage';
 import { specializationGrantTag } from '../../utils/specializationGrantedFeats';
 import { applySkillIncrease, applySkillTraining, buildSkillTraining, getIncreasableSkills, getNextProficiency, getSkillRank, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { getSignatureSpellLimit, isSignatureSpell } from '../../utils/spellHeightening';
@@ -280,7 +282,7 @@ export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello:
         root.unmount();
         document.documentElement.lang = lang;
         if (salvata === null) localStorage.removeItem('pf2e-language');
-        else localStorage.setItem('pf2e-language', salvata);
+        else safeSetItem('pf2e-language', salvata);
     }
 }
 
@@ -350,7 +352,17 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: P
             : perNome(c, posto, valore, disponibili);
         const animale = createAnimalCompanion(tipo.name, tipo.id, c.level);
         richiedi(c, posto, nome, isAnimalCompanionPet(animale) && animale.data.companionType === tipo.id);
-        return { ...markCompanionsSeparate(c), pets: [...(c.pets ?? []), animale] };
+        // Il legame con la copia esiste solo nel copione. Conserva l'id alla sostituzione
+        // per lasciare intatti gli eventuali compagni ottenuti da altre fonti.
+        const chiave = chiaviTalenti(c)[indice] + '.companionType';
+        const precedente = passo.risposte.get(chiave);
+        const id = precedente ?? animale.id;
+        passo.risposte.set(chiave, id);
+        registra(passo.attese, 'compagno.' + id, { nome: tipo.name, tipo: tipo.id });
+        const pets = c.pets ?? [];
+        return { ...markCompanionsSeparate(c), pets: precedente
+            ? pets.map(p => p.id === precedente ? { ...animale, id } : p)
+            : [...pets, animale] };
     }
     if (flag === 'testo:lingua') {
         richiedi(c, posto, nome, getChoiceSlots(c, 'languages').some(p => !p.value));
@@ -461,6 +473,27 @@ function registra(dati: Record<string, string>, chiave: string, valore: unknown)
     } else dati[chiave] = String(valore);
 }
 
+function leggiRisposta(c: Character, i: number, box: PlanChoice) {
+    const voce = c.feats[i];
+    const feat = getFeatById(voce.featId)!;
+    const casella = box.id.slice(box.parentId.length + 1);
+    const indice = box.choiceIndex;
+    if (indice !== undefined && voce.choices && voce.choiceMap) {
+        // Il piano numera i flag ripetuti e aggiunge in coda le scelte delle Dedizioni.
+        const flag = parseFeatChoices(feat)[indice]?.flag ?? casella;
+        const array = voce.choices[indice];
+        const mappa = getFeatChoiceValue({ choiceMap: voce.choiceMap }, feat, flag, indice);
+        if (array != null && mappa != null && array !== mappa) {
+            throw new NonOfferta(c, 'risposta incoerente', box.id, `choices: ${array}, choiceMap: ${mappa}`);
+        }
+    }
+    if (feat.id === 'sorcerer-dedication') {
+        if (casella === 'bloodline') return getDedicationBloodlineKey(voce);
+        if (casella === 'exemplar') return getDedicationExemplar(c, voce);
+    }
+    return box.value;
+}
+
 /** Decisioni del copione. La riapertura può trasformare gli _id in slug e riordinare le concessioni. */
 export function decisioni(c: Character) {
     const dati: Record<string, string> = {};
@@ -479,10 +512,9 @@ export function decisioni(c: Character) {
         const nome = getFeatById(f.featId)?.name ?? f.featId;
         // Il primo select può assegnare gli identificativi di parentela a voci già presenti.
         registra(dati, chiavi[i], { nome, planChoiceId: f.planChoiceId, choiceParentId: f.choiceParentId });
-        // Il piano usa getFeatChoiceValue per le ChoiceSet e i lettori dedicati per le altre caselle.
         if (f.choices?.length || f.choiceMap) {
             for (const box of getFeatPlanChoices(c, etichette, i)) {
-                registra(dati, chiaveRisposta(chiavi[i], box), box.value);
+                registra(dati, chiaveRisposta(chiavi[i], box), leggiRisposta(c, i, box));
             }
         }
     }
@@ -501,11 +533,23 @@ function concessioniSostituite(c: Character, a: Azione, dopo: Character): string
     return chiaviTalenti(c).filter((_, i) => c.feats[i].grantedBy === concessione);
 }
 
+function casellaInattiva(c: Character, chiave: string) {
+    const separatore = chiave.indexOf('.risposta.');
+    if (separatore < 0) return false;
+    const copia = chiave.slice(0, separatore);
+    const indice = chiaviTalenti(c).indexOf(copia);
+    return indice >= 0 && !getFeatPlanChoices(c, etichette, indice).some(box => chiaveRisposta(copia, box) === chiave);
+}
+
+// Confrontiamo solo le caselle ancora presenti nel piano dopo l'azione, anche se vuote.
+// Una casella diventata inattiva non è una perdita. Per ogni risposta vale il lettore
+// dell'app e, se array e mappa la riportano entrambi, devono concordare.
 function conserva(c: Character, { attese, concessioniSostituite }: Controllo) {
     const dopo = decisioni(c);
     for (const [chiave, valore] of Object.entries(attese)) {
         if (dopo[chiave] === valore) continue;
         if (concessioniSostituite?.some(k => chiave.startsWith(k + '.'))) continue;
+        if (dopo[chiave] === undefined && casellaInattiva(c, chiave)) continue;
         throw new NonOfferta(c, 'decisione persa', chiave + '=' + valore);
     }
     return dopo;

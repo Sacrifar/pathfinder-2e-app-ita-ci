@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { RogueModal } from '../../components/desktop/RogueModal';
 import { getFeatById } from '../../data';
 import { getClassIdByName } from '../../data/classMetadata';
-import { getDedicationExemplar } from '../../utils/bloodlineSkills';
+import { getDedicationBloodlineKey, getDedicationExemplar } from '../../utils/bloodlineSkills';
 import { resolveCompanionStage } from '../../utils/companionStage';
 import { isAnimalCompanionPet } from '../../utils/petStats';
 import { getCharacterActions } from '../../utils/characterActions';
@@ -362,13 +362,56 @@ it('sostituisce la Dedizione del Truffatore Mistico quando cambia archetipo', ()
     verificaRiapertura(dopo);
 });
 
-it('sostituisce l’esemplare draconico anche se la casella e il dato hanno nomi diversi', () => {
+function truffatoreConStirpe(stirpe: string) {
     const s = umano();
     const nome = 'Sorcerer Dedication';
     s.esegui({ ...iniziali, stirpe: ['dex', 'cha'] });
     s.esegui({ a: 'specializzazione', nome: 'Eldritch Trickster', livello: 1 });
     s.esegui(scelta('Eldritch Trickster', 'eldritchTrickster', nome));
-    s.esegui(scelta(nome, 'bloodline', 'draconic'));
+    s.esegui(scelta(nome, 'bloodline', stirpe));
+    return s;
+}
+
+it('accetta il cambio di stirpe e ritrova l’esemplare quando la casella torna attiva', () => {
+    const s = truffatoreConStirpe('draconic');
+    const nome = 'Sorcerer Dedication';
+    const voce = (c: Character) => c.feats.find(f => getFeatById(f.featId)?.name === nome)!;
+    s.esegui(scelta(nome, 'exemplar', 'primal'));
+    const imperiale = s.esegui(scelta(nome, 'bloodline', 'imperial'));
+    expect(getDedicationBloodlineKey(voce(imperiale))).toBe('imperial');
+    expect(voce(riapri()).choiceMap?.draconicExemplar).toBe('primal');
+    const ritorno = s.esegui(scelta(nome, 'bloodline', 'draconic'));
+    expect(getDedicationExemplar(ritorno, voce(ritorno))).toBe('primal');
+    verificaRiapertura(ritorno);
+});
+
+it('rifiuta una stirpe diversa fra array e mappa e ripristina la scheda', () => {
+    const s = truffatoreConStirpe('imperial');
+    const prima = s.personaggio;
+    const i = prima.feats.findIndex(f => getFeatById(f.featId)?.id === 'sorcerer-dedication');
+    expect(prima.feats[i].choiceMap?.['sorcerer-dedication_bloodline_0']).toBe('imperial');
+    guasto(c => ({ ...c, feats: c.feats.map((f, j) => j === i ? { ...f, choices: ['angelic'] } : f) }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/incoerente.*bloodline/);
+    vi.restoreAllMocks();
+    expect(s.personaggio).toBe(prima);
+    verificaRiapertura(prima);
+});
+
+it('rifiuta una risposta diversa fra array e mappa anche per una scelta ordinaria', () => {
+    const s = umano();
+    const nome = 'Unconventional Weaponry';
+    s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome });
+    const prima = s.esegui(scelta(nome, 'arma', 'Dogslicer'));
+    guasto(c => ({ ...c, feats: c.feats.map(f => getFeatById(f.featId)?.name === nome
+        ? { ...f, choices: ['Horsechopper'] } : f) }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/incoerente.*weapon/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('sostituisce l’esemplare draconico anche se la casella e il dato hanno nomi diversi', () => {
+    const s = truffatoreConStirpe('draconic');
+    const nome = 'Sorcerer Dedication';
     const esemplare = (c: Character) => getDedicationExemplar(c, c.feats.find(f => getFeatById(f.featId)?.name === nome)!);
     expect(esemplare(s.esegui(scelta(nome, 'exemplar', 'arcane')))).toBe('arcane');
     const dopo = s.esegui(scelta(nome, 'exemplar', 'primal'));
@@ -566,6 +609,23 @@ it('ripristina la lingua anche quando il pannello rifiuta una formula', () => {
     localStorage.removeItem('pf2e-language');
     expect(() => dalPannello(ladro().personaggio, () => { throw new Error('prova'); })).toThrow('prova');
     expect(localStorage.getItem('pf2e-language')).toBeNull();
+});
+
+it('sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2°', () => {
+    const azioni = copioni(pianoPilota('Bard')).find(lista => lista.some(a => a.a === 'talento' && a.nome === 'Chorus Companion'))!;
+    const s = new Sessione();
+    const i = azioni.findIndex(a => a.a === 'scelta' && a.scelta.flag === 'companionType');
+    expect(i).toBeGreaterThan(0);
+    for (const a of azioni.slice(0, i)) s.esegui(a);
+    const rispondi = (variante: number) => s.esegui({
+        a: 'scelta', livello: 2, copia: 0, riservati: [],
+        scelta: { fonte: 'Beastmaster Dedication', flag: 'companionType', valore: null, variante },
+    });
+    const tipi = (c: Character) => c.pets?.filter(isAnimalCompanionPet).map(p => p.data.companionType);
+    expect(tipi(rispondi(0))).toEqual(['wolf']);
+    const dopo = rispondi(1);
+    expect(tipi(dopo)).toEqual(['bear']);
+    expect(tipi(riapri())).toEqual(['bear']);
 });
 
 it('sceglie due compagni di Zoofonia diversi e li ritrova maturi con Chorus Companion', () => {
