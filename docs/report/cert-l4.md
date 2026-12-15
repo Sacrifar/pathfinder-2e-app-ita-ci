@@ -389,3 +389,95 @@ rossi. Prima del correttivo: casi rossi con le mutazioni del revisore, invariant
 titoli dei test letti dal sorgente. Prima della consegna del correttivo: provare due aggiramenti della prova positiva (c'erano:
 `%s` e il percorso con `.`) e le scelte tolte (non segnalate: ora obbligatorie), leggere la fonte di Double Debilitation,
 dichiarare i limiti della prova e gli slug scritti nello schema.
+
+## Quarto correttivo (Codex)
+
+Base `b4d7c2089` su `claude/cert-l4`. La verifica elenca 8 rilievi aperti e 4 nuovi. Per le 14 righe del brief conto
+separatamente i due campi del 7 e la regressione del 12 segnalata in N1.
+
+### Test visti rossi prima del fix
+
+Con le sole regressioni aggiunte, Vitest ha dato 22 rossi e 330 verdi nei due file. Dopo aver separato i conteggi e corretto il
+26, ho visto «test assente» per 1, 2, 6, 7 (entrambi), 8, 12, D2 e N1. Il 16 e N4 passavano ancora come prove positive.
+N2 dava ancora «ambiguo» e N3 «assente». La prova sul solo titolo scritto e i 201 test dello schema erano verdi.
+
+| Rilievo | Esito | Prova |
+|---|---|---|
+| 1 | Rosso → verde | `if (!disponibile) return` prima della prova in un gruppo. Anche i titoli precedenti al ramo cadono. |
+| 2 | Rosso → verde | `({'skip': salta}) => salta()` e destrutturazione di `expect` in un altro test. |
+| 6 | Rosso → verde | `beforeEach as setup` con `setup(ctx => ctx.skip())`. Il gancio rinominato innocuo resta ammesso. |
+| 7 retry | Rosso → verde | `retry: -1` nella prova e `retry: n` su un altro test. |
+| 7 repeats | Rosso → verde | `repeats: -1` nella prova e `repeats: n` su un altro test. I letterali positivi restano ammessi. |
+| 8 | Rosso → verde | Un altro test riceve `opts` con `only: true`. Le opzioni in variabile invalidano il file anche in coda e con `only: false`. |
+| 12 | Rosso → verde | `throw` al livello del file dopo la prova. |
+| 16 | Rosso → verde | `it.each(['positiva'])('prova %s', …)` e `it.concurrent('prova positiva', …)`. Il modificatore invalida il file. |
+| 26 | Rosso → verde | `atteso.schema.test.ts`, «Critical Debilitation estesa al successo normale». Il confronto con `critical success on the Strike` respinge `critical success or success on the Strike`. |
+| D2 | Rosso → verde | `test as spec` con `spec.only`. Il lettore rifiuta l'alias. |
+| N1 | Rosso → verde | `it.skip`, `it.todo` e `describe.skip`, ciascuno in un file distinto. |
+| N2 | Rosso → verde | `import * as v` con `v.expect('prova positiva')`. L'errore segnala l'import, prima risultavano due titoli. |
+| N3 | Rosso → verde | Due `opts` in ambiti diversi e prova parametrizzata. L'errore segnala le opzioni, prima risultava soltanto «test assente». |
+| N4 | Rosso → verde | Prova parametrizzata, `if (configOk) return` e poi `throw`. Anche il solo `throw` condizionale invalida il file. |
+
+Player Core, p. 175 e `critical-debilitation.json` concordano. La descrizione dice «Whenever you critically succeed at an attack roll
+against an enemy and use Debilitating Strike, add the following debilitation to the list you can choose from.» Un successo normale
+non basta. Il valore esatto è quello di `atteso/rogue.json`. Il controllo appartiene a `controIDati`, lo schema generale resta invariato.
+
+### Lettore e file reali
+
+`leggiTest` raccoglie in un solo albero i titoli eseguibili e quelli scritti. Un costrutto di registrazione non supportato
+azzera la raccolta con un motivo esplicito. `esitoDellaProva` richiede un titolo eseguibile unico e usa i titoli scritti
+solo per respingere un omonimo. La prova «un titolo soltanto scritto non certifica la prova» era rossa sulla base.
+I test sintetici usano il medesimo esito finale di `provaMancante`. Le verifiche di percorso e configurazione usano i file su disco.
+
+Ho aggiornato le aspettative degli esempi in cui il brief esclude ora anche il resto del file (opzioni in variabile, funzione
+nominata, contesto destrutturato, uscita condizionale e modificatori). Ho separato gli esempi validi da quelli da respingere.
+I casi aggiuntivi su omonimi letterali e `skipIf` non sono stati visti rossi singolarmente sulla base. Per gli omonimi restano
+controlli distinti su due test eseguibili, due righe uguali e una seconda dichiarazione dopo un `return`.
+
+**File reali e prove positive.** Al primo giro integrato erano verdi 411/411, ma una tabella non leggibile poteva ancora
+nascondere un omonimo. Ho visto rossi tre casi ulteriori (tabella in variabile, riga calcolata e formato `%o`) su quello stato
+intermedio. Ora sono verdi. Il lettore rifiuta l'intero file anche in questi casi.
+
+Un file di test che fa da prova positiva deve usare solo `it` e `describe` con titoli letterali; le tabelle `it.each` vanno in file che non fanno da prova.
+
+Ho riportato la regola in [progetto-banco.md, §2.4](../certificazione/progetto-banco.md). Nel completamento del correttivo
+ho riprodotto il rosso di «i file veri del banco si leggono per intero» e aggiornato le aspettative su indicazione del coordinatore.
+Il lettore è rimasto invariato. I due nuovi casi di rifiuto verificano un comportamento già presente e sono nati verdi.
+
+- Il test di lettura completa controlla una volta ogni file citato da `eccezioni.json` e sempre `talenti.test.ts`. Esige
+  almeno un titolo e la corrispondenza tra titoli eseguibili e scritti. Oggi il registro è vuoto e `talenti.test.ts` passa
+  anche attraverso `provaMancante` con «una voce, e una sola, per ogni talento nel perimetro».
+- In `atteso.schema.test.ts` la prima tabella di `it.each` usa `as const` e le successive contengono funzioni. Il test esige
+  il motivo «tabella non verificabile» con il titolo della prima tabella ed entrambi gli elenchi vuoti.
+- Una voce di esempio cita «caricano senza errori e sono intere», dichiarato prima della tabella. `provaMancante` restituisce
+  «file non verificabile» con percorso e motivo. I 201 test dello schema continuano a girare in Vitest.
+
+Altri lettori controllati: `provaMancante`, `esitoDellaProva`, test dei titoli, `controIDati` e confronto delle debilitazioni
+in `atteso.test.ts`. Nessun dato di gioco, scheda o percorso dell'app è cambiato.
+
+### Verifiche del quarto correttivo
+
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/atteso.schema.test.ts src/certificazione/atteso.test.ts src/certificazione/talenti.test.ts --poolOptions.forks.maxForks=2` ha dato **416/416** in 18,40 s.
+  Nell'ordine, 160/160, 201/201, 43/43 e 12/12.
+- `npx tsc -b --noEmit`, `npx eslint src/certificazione/eccezioni.test.ts src/certificazione/atteso.schema.test.ts` e `git diff --check` verdi.
+- `npm run check:delegato -- --base b4d7c2089 --allow "src/certificazione/eccezioni.test.ts,src/certificazione/atteso.schema.test.ts,docs/report/cert-l4.md,docs/certificazione/progetto-banco.md"` **verde**. Area e residui regolari, zero errori di tipo e di lint, fixture QA e test dei due file modificati verdi.
+- `test:guardie` non eseguito. Il brief esclude gli audit e non prevede l'apertura di una PR. Nessuna suite completa, build, CI o prova nel browser.
+
+### Checklist del quarto correttivo
+
+1. Sì, regressioni dei 14 punti viste rosse sulla base, con le precisazioni sopra per i casi supplementari.
+2. N.a., nessuna stringa dell'interfaccia.
+3. N.a., nessuna etichetta visibile.
+4. N.a., identificatori invariati.
+5. N.a., nessuna soglia di livello.
+6. N.a., nessuna modifica al pannello.
+7. N.a., nessun dato salvato.
+8. N.a., desktop e mobile invariati.
+9. N.a., nessuna applicazione di effetti.
+10. Sì, verificati nel diff e con Vitest la lettura delle prove positive e il rifiuto del file dello schema.
+11. Sì, Player Core e descrizione di Critical Debilitation riportati sopra.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna estensione ad altri talenti.
+14. Sì, eseguiti i quattro file del banco richiesti.
+15. Sì, lettori elencati sopra.
+16. Sì, provati omonimi scritti, eseguibili e parametrizzati.

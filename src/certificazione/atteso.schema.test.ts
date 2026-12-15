@@ -287,8 +287,8 @@ function controIDati(tabella: any): string[] {
         if (!confrontaInsiemi(abilita, d.requires.skill ? [d.requires.skill] : [])) errori.push(`${d.key}.skill`);
         const tiro = talentiRichiesti.some((t) => /critically succeed/i.test(senzaMarcatura(t.system.description.value)));
         if (tiro !== (d.requires.trigger !== undefined)) errori.push(`${d.key}.trigger`);
-        // Il testo parla di un colpo critico («critically succeed»): il trigger scritto è un successo critico, non un altro esito.
-        else if (tiro && !/^critical success\b/i.test(String(d.requires.trigger))) errori.push(`${d.key}.trigger: il testo chiede un successo critico`);
+        // «Critically succeed» esclude anche un trigger esteso al successo normale.
+        else if (tiro && d.requires.trigger !== 'critical success on the Strike') errori.push(`${d.key}.trigger: il testo chiede un successo critico`);
     }
     return errori;
 }
@@ -668,6 +668,7 @@ describe('schema dell\'atteso: secondo giro di Codex (#798)', () => {
         ['Critical Debilitation senza il tiro', 'rogue', (d) => { delete debilitazione(d, 'critical').requires.trigger; }, 'critical.trigger'],
         ['tiro richiesto a chi non lo chiede', 'rogue', (d) => { debilitazione(d, 'bloody').requires.trigger = 'critical success on the Strike'; }, 'bloody.trigger'],
         ['Critical Debilitation con un altro esito del tiro', 'rogue', (d) => { debilitazione(d, 'critical').requires.trigger = 'failure on the Strike'; }, 'critical.trigger: il testo chiede un successo critico'],
+        ['Critical Debilitation estesa al successo normale', 'rogue', (d) => { debilitazione(d, 'critical').requires.trigger = 'critical success or success on the Strike'; }, 'critical.trigger: il testo chiede un successo critico'],
         // 34, 37, 38, 39: coperture che mancavano
         ['caratteristica della Dedizione dello Psichico', 'rogue', (d) => {
             d.choiceLists.eldritchDedications.find((x: any) => x.slug === 'psychic-dedication').ability = ['int'];

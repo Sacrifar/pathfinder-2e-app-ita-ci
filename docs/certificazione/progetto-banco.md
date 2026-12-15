@@ -156,6 +156,7 @@ Definizione di «usato» (decisa, §5):
 - per ogni concessione «se già addestrato, scegli un'altra» servono **entrambi i casi** (§5, punto 6).
 
 Il test d'inventario è rosso se resta una voce scoperta. Le eccezioni stanno in `src/certificazione/eccezioni.json` (fuori da `atteso/`, che è dell'altra sessione), ognuna con motivo e test positivo, **a cricchetto** come `__reference__/ratchet.ts`: rosso se una voce non è più vera e se il numero di voci supera quello scritto nel test. Una classe certificata ha il file vuoto. File e test sono del lotto L4.
+Un file di test che fa da prova positiva deve usare solo `it` e `describe` con titoli letterali; le tabelle `it.each` vanno in file che non fanno da prova.
 
 ### 2.5 Proprietà (non servono valori attesi)
 
