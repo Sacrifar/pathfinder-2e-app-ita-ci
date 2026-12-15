@@ -27,14 +27,17 @@ import { findOpenSlotFeatIndex } from '../../utils/featSelection';
 import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { foundrySlug } from '../../utils/foundrySlug';
-import { getHeritageFeatChoices, getHeritageFeatOptions, getOwnedFeatIds } from '../../utils/heritageFeatChoices';
+import { getHeritageFeatChoices, getHeritageFeatOptions, getOwnedFeatIds, isHeritagePickFeat } from '../../utils/heritageFeatChoices';
 import { applyIntBonusSkills, getIntBonusUnavailableSkills } from '../../utils/intBonusSkills';
 import { getKnownLoreNames } from '../../utils/knownLore';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from '../../utils/levelingSchedule';
 import type { PlanChoice, PlanChoiceLabels } from '../../utils/planChoiceTypes';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
 import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
+import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
+import { ELDRITCH_TRICKSTER_GRANT } from '../../utils/rogueEldritchTrickster';
+import { specializationGrantTag } from '../../utils/specializationGrantedFeats';
 import { applySkillIncrease, applySkillTraining, buildSkillTraining, getIncreasableSkills, getNextProficiency, getSkillRank, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { getSignatureSpellLimit, isSignatureSpell } from '../../utils/spellHeightening';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
@@ -42,7 +45,7 @@ import { getCantripsKnownLimit, getSpellsKnownLimits, getValidKnownSpellIds, gro
 import { DEFAULT_SPELL_BROWSER_FILTERS, getEmptySpellCount, getOfferedSpells, getRankSpellLimit } from '../../utils/spellOffers';
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { addBrowserSpellTo, canMakeSignatureSpell, toggleSignatureSpellOf } from '../../utils/spellsPanelState';
-import type { Azione, Copione } from './azioni';
+import { campiSostituiti, type Azione, type Copione } from './azioni';
 import type { SceltaPiano, TipoPosto } from './piano';
 
 const etichette: PlanChoiceLabels = { language: 'en', t: k => en[k] || k, getName: e => e.name };
@@ -169,7 +172,40 @@ function lingue(c: Character, variante = 0) {
     return nuovo;
 }
 
-function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Map<string, string>, riservati: string[], copia: number): Character {
+interface Controllo {
+    attese: Record<string, string>;
+    campi?: string[];
+    concessioniSostituite?: string[];
+}
+
+interface Passo extends Controllo {
+    risposte: Map<string, string>;
+    concessioniSostituite: string[];
+}
+
+function sostituisciRisposta(c: Character, i: number, casella: PlanChoice, valore: string, passo: Passo) {
+    const chiavi = chiaviTalenti(c);
+    const prefisso = chiavi[i];
+    const flag = casella.id.slice(casella.parentId.length + 1);
+    const index = casella.choiceIndex;
+    // Una risposta può essere salvata sia per indice sia per flag sulla stessa copia.
+    if (index !== undefined) passo.attese[prefisso + '.choices.' + index] = valore;
+    for (const k of Object.keys(c.feats[i].choiceMap ?? {})) {
+        if (k === flag || (index !== undefined && k.endsWith('_' + flag.replace(/-\d+$/, '') + '_' + index))) {
+            passo.attese[prefisso + '.choiceMap.' + k] = valore;
+        }
+    }
+    const genitore = c.feats[i].planChoiceId;
+    const precedente = casella.grantsFeat && getFeatById(casella.value);
+    if (!genitore || !precedente) return;
+    c.feats.forEach((f, j) => {
+        if (f.choiceParentId === genitore && getFeatById(f.featId)?.id === precedente.id) {
+            passo.concessioniSostituite.push(chiavi[j]);
+        }
+    });
+}
+
+function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, passo: Passo, riservati: string[], copia: number): Character {
     const { valore, variante } = s;
     const opzioni = riservati.length ? casella.options.filter(o =>
         !riservati.includes(o.label.toLowerCase()) && !riservati.includes(getFeatById(o.value)?.name ?? o.label)
@@ -180,12 +216,15 @@ function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Ma
         || o.value === 'system.skills.' + valore + '.rank');
     const opzione = richiedi(c, s.fonte + '/' + s.flag, valore ?? 'variante ' + variante, richiesta,
         JSON.stringify(opzioni.slice(0, 5).map(o => [o.label, o.value])));
+    if (casella.value && casella.value !== opzione.value) {
+        sostituisciRisposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value, passo);
+    }
     const nuovo = casella.select(c, opzione.value);
     const indice = indiceTalento(nuovo, s.fonte, copia);
     const riletta = getFeatPlanChoices(nuovo, etichette, indice).find(b =>
         b.id.slice(b.parentId.length) === casella.id.slice(casella.parentId.length));
     richiedi(c, 'risposta ' + casella.id, opzione.value, riletta?.value === opzione.value);
-    risposte.set(s.fonte + '|' + s.flag, opzione.value);
+    passo.risposte.set(s.fonte + '|' + s.flag, opzione.value);
     return nuovo;
 }
 
@@ -282,7 +321,7 @@ function sostituzioni(c: Character, a: Extract<Azione, { a: 'sostituzioni' }>) {
     return c;
 }
 
-function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte: Map<string, string>): Character {
+function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: Passo): Character {
     const { scelta: s, copia, riservati } = azione;
     const { fonte, flag, valore } = s;
     const posto = fonte + '/' + flag;
@@ -319,7 +358,7 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
     if (flag === 'testo:incantesimo' && fonte === 'Minor Magic') {
         for (const chiave of ['cantrip1', 'cantrip2']) {
             const box = getFeatPlanChoices(c, etichette, indice).find(b => b.level <= c.level && b.id === b.parentId + '-' + chiave);
-            const nuovo = opzione(c, richiedi(c, posto, chiave, box), s, risposte, riservati, copia);
+            const nuovo = opzione(c, richiedi(c, posto, chiave, box), s, passo, riservati, copia);
             c = chiave === 'cantrip1' ? prepareCharacterUpdate(nuovo) : nuovo;
         }
         return c;
@@ -334,9 +373,9 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
         || (b.choiceIndex !== undefined && flag === 'scelta' + b.choiceIndex);
     const casella = richiedi(c, posto, nome, caselle.find(corrisponde),
         'caselle: ' + caselle.map(b => b.id.slice(b.parentId.length + 1)).join(','));
-    const vincolo = s.stessaDi && risposte.get(s.stessaDi);
+    const vincolo = s.stessaDi && passo.risposte.get(s.stessaDi);
     if (s.stessaDi && !vincolo) throw new NonOfferta(c, posto, s.stessaDi);
-    return opzione(c, casella, vincolo ? { ...s, valore: vincolo } : s, risposte, riservati, copia);
+    return opzione(c, casella, vincolo ? { ...s, valore: vincolo } : s, passo, riservati, copia);
 }
 
 function noti(c: Character) {
@@ -393,6 +432,17 @@ function firma(c: Character, variante: number) {
     return c;
 }
 
+function chiaviTalenti(c: Pick<Character, 'feats'>) {
+    const copie = new Map<string, number>();
+    return c.feats.map(f => {
+        const nome = getFeatById(f.featId)?.name ?? f.featId;
+        const chiave = ['talento', nome, f.level, f.slotType, f.source, f.grantedBy].join('|');
+        const copia = copie.get(chiave) ?? 0;
+        copie.set(chiave, copia + 1);
+        return chiave + '|' + copia;
+    });
+}
+
 /** Decisioni del copione. La riapertura può trasformare gli _id in slug e riordinare le concessioni. */
 export function decisioni(c: Omit<Character, 'createdAt' | 'updatedAt'>) {
     const dati: Record<string, string> = {};
@@ -409,31 +459,43 @@ export function decisioni(c: Omit<Character, 'createdAt' | 'updatedAt'>) {
     }
     registra('knownSpells', c.spellcasting?.knownSpells);
     registra('signatureSpells', c.spellcasting?.signatureSpells);
-    const copie = new Map<string, number>();
-    for (const f of c.feats) {
+    const chiavi = chiaviTalenti(c);
+    for (const [i, f] of c.feats.entries()) {
         const nome = getFeatById(f.featId)?.name ?? f.featId;
-        const chiave = ['talento', nome, f.level, f.slotType, f.source, f.grantedBy].join('|');
-        const copia = copie.get(chiave) ?? 0;
-        copie.set(chiave, copia + 1);
         // Il primo select può assegnare gli identificativi di parentela a voci già presenti.
-        registra(chiave + '|' + copia, { nome, choices: f.choices, choiceMap: f.choiceMap,
+        registra(chiavi[i], { nome, choices: f.choices, choiceMap: f.choiceMap,
             planChoiceId: f.planChoiceId, choiceParentId: f.choiceParentId });
     }
     return dati;
 }
 
-function conserva(c: Character, prima: Record<string, string>, azione?: Azione) {
+function concessioniSostituite(c: Character, a: Azione, dopo: Character): string[] {
+    let concessione: string;
+    if (a.a === 'scelta' && a.scelta.flag === 'eldritchTrickster' && c.eldritchTricksterArchetype !== dopo.eldritchTricksterArchetype) {
+        concessione = ELDRITCH_TRICKSTER_GRANT;
+    } else if (a.a === 'specializzazione' && typeof c.classSpecializationId === 'string' && c.classSpecializationId !== dopo.classSpecializationId) {
+        concessione = specializationGrantTag(c.classSpecializationId);
+    } else if (a.a === 'talento retaggio' && c.heritageChoice !== dopo.heritageChoice) {
+        return chiaviTalenti(c).filter((_, i) => isHeritagePickFeat(c.feats[i]));
+    } else return [];
+    return chiaviTalenti(c).filter((_, i) => c.feats[i].grantedBy === concessione);
+}
+
+function conserva(c: Character, { attese, campi, concessioniSostituite }: Controllo) {
     const dopo = decisioni(c);
-    for (const [chiave, valore] of Object.entries(prima)) {
-        if (azione?.a === 'classe' && chiave === 'abilityBoosts.class') continue; // 'str' della scheda vuota
-        if (azione?.a === 'aumenti iniziali' && /^abilityBoosts\.(ancestry|background|class|free)\b/.test(chiave)) continue;
-        richiedi(c, 'decisione persa', chiave + '=' + valore, dopo[chiave] === valore);
+    for (const [chiave, valore] of Object.entries(attese)) {
+        if (dopo[chiave] === valore) continue;
+        if (concessioniSostituite?.some(k => chiave.startsWith(k + '.'))) continue;
+        // Il valore nuovo deve esserci. Alla conferma diventa a sua volta obbligatorio, senza eccezioni.
+        const sostituita = campi?.some(k => chiave === k || chiave.startsWith(k + '.'));
+        richiedi(c, 'decisione persa', chiave + '=' + valore, sostituita && dopo[chiave] !== undefined);
     }
 }
 
 function verificaSalvataggio(c: Character) {
     if (isBlankCharacter(c)) return;
-    for (const lingua of c.chosenLanguages ?? []) {
+    // conserva verifica tutte le scelte salvate. Solo quelle nei posti attuali devono essere attive.
+    for (const lingua of getLanguageChoices(c).chosenLanguages) {
         richiedi(c, 'lingue', lingua, c.languages?.includes(lingua));
     }
     if (!flushCharacterStorage().ok) throw new Error(c.name + ': salvataggio fallito');
@@ -449,7 +511,7 @@ function conferma(aggiornato: Character) {
     const prima = loadCharacters();
     try {
         const confermato = commitCharacterUpdate(aggiornato);
-        conserva(confermato, attese);
+        conserva(confermato, { attese });
         richiedi(confermato, 'livello', String(aggiornato.level), confermato.level === aggiornato.level);
         verificaSalvataggio(confermato);
         return confermato;
@@ -477,10 +539,13 @@ export class Sessione {
         } else {
             const c = this.personaggio;
             if (azione.a !== 'livello' && c.level !== azione.livello) throw new NonOfferta(c, azione.a, 'livello ' + azione.livello);
-            const prima = decisioni(c);
-            const risposte = new Map(this.risposte);
-            const aggiornato = this.trasforma(c, azione, risposte);
-            conserva(aggiornato, prima, azione);
+            const passo: Passo = {
+                risposte: new Map(this.risposte), attese: decisioni(c),
+                campi: campiSostituiti(azione), concessioniSostituite: [],
+            };
+            const aggiornato = this.trasforma(c, azione, passo);
+            passo.concessioniSostituite.push(...concessioniSostituite(c, azione, aggiornato));
+            conserva(aggiornato, passo);
             if (azione.a === 'talento' || azione.a === 'talento retaggio') {
                 richiedi(c, 'talento acquisito', azione.nome, aggiornato.feats.some(f => f.level === c.level
                     && getFeatById(f.featId)?.name === azione.nome
@@ -489,12 +554,12 @@ export class Sessione {
             // Una sola scrittura per azione. Anche le risposte restano provvisorie fino alla conferma.
             if (aggiornato === c && azione.a !== 'salva') verificaSalvataggio(c);
             else this.corrente = conferma(aggiornato);
-            this.risposte = risposte;
+            this.risposte = passo.risposte;
         }
         return this.personaggio;
     }
 
-    private trasforma(c: Character, a: Azione, risposte: Map<string, string>): Character {
+    private trasforma(c: Character, a: Azione, passo: Passo): Character {
         const lv = a.livello;
         switch (a.a) {
             case 'livello':
@@ -526,7 +591,7 @@ export class Sessione {
             case 'repertorio': return repertorio(c);
             case 'incantesimo': return repertorio(c, a);
             case 'firma': return firma(c, a.variante);
-            case 'scelta': return scelta(c, a, risposte);
+            case 'scelta': return scelta(c, a, passo);
             case 'aumenti iniziali': return aumenti(c, a);
             case 'aumenti': {
                 const { required, usedInBlock } = getLevelUpBoostRules(c.variantRules, c.abilityBoosts.levelUp, lv);

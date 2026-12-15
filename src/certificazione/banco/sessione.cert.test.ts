@@ -272,6 +272,85 @@ it('distingue la perdita di Kreighton sul Bardo dalla casella mancante autorizza
     expect(() => esegui(azioni.slice(0, i))).toThrow(/talento.*Kreighton/);
 });
 
+it('conserva lingua, talento e scelta del 5° livello scendendo al 4° e risalendo', () => {
+    const s = umano();
+    s.esegui(iniziali);
+    const base = s.esegui({ a: 'lingue', livello: 1 });
+    s.esegui({ a: 'livello', livello: 5 });
+    s.esegui({ a: 'aumenti', livello: 5, nomi: ['int', 'dex', 'con', 'wis'] });
+    s.esegui({ a: 'talento', livello: 5, posto: 'ancestry', nome: 'Unconventional Weaponry' });
+    s.esegui({ ...scelta('Unconventional Weaponry', 'arma', 'Dogslicer'), livello: 5 });
+    const quinto = s.esegui({ a: 'lingue', livello: 5 });
+    expect(quinto.chosenLanguages).toHaveLength(base.chosenLanguages!.length + 1);
+    const lingua = quinto.chosenLanguages![base.chosenLanguages!.length];
+    expect(quinto.languages).toContain(lingua);
+    const quarto = s.esegui({ a: 'livello', livello: 4 });
+    expect(quarto.languages).not.toContain(lingua);
+    expect(quarto.chosenLanguages).toEqual(quinto.chosenLanguages);
+    expect(quarto.feats.some(f => f.level === 5 && f.choices?.includes('Dogslicer'))).toBe(true);
+    verificaRiapertura(quarto);
+    const ritorno = s.esegui({ a: 'livello', livello: 5 });
+    expect(ritorno.languages).toContain(lingua);
+    expect(decisioni(ritorno)).toEqual(decisioni(quinto));
+});
+
+it('sostituisce esplicitamente Arcana con Nature per la Mente', () => {
+    const s = umano();
+    s.esegui({ a: 'specializzazione', nome: 'Mastermind', livello: 1 });
+    expect(s.esegui(scelta('Mastermind', 'mastermind', 'arcana')).mastermindSkill).toBe('arcana');
+    const dopo = s.esegui(scelta('Mastermind', 'mastermind', 'nature'));
+    expect(dopo.mastermindSkill).toBe('nature');
+    verificaRiapertura(dopo);
+});
+
+it('sostituisce solo la risposta richiesta e rifiuta la perdita di una lingua salvata', () => {
+    const s = umano();
+    s.esegui({ a: 'specializzazione', nome: 'Mastermind', livello: 1 });
+    s.esegui(scelta('Mastermind', 'mastermind', 'arcana'));
+    const prima = s.esegui({ a: 'lingue', livello: 1 });
+    expect(prima.chosenLanguages).toHaveLength(1);
+    guasto(c => ({ ...c, chosenLanguages: [] }));
+    expect(() => s.esegui(scelta('Mastermind', 'mastermind', 'nature'))).toThrow(/chosenLanguages/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('sostituisce la risposta nella casella del talento e nella mappa della stessa copia', () => {
+    const s = umano();
+    const nome = 'Unconventional Weaponry';
+    s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome });
+    const prima = s.esegui(scelta(nome, 'arma', 'Dogslicer'));
+    const indice = prima.feats.findIndex(f => getFeatById(f.featId)?.name === nome);
+    const [casella] = getFeatPlanChoices(prima, { language: 'en', t: k => en[k] || k, getName: e => e.name }, indice);
+    const altra = casella.options.find(o => o.value !== casella.value)!;
+    const dopo = s.esegui(scelta(nome, 'arma', altra.value));
+    expect(dopo.feats[indice].choices).toContain(altra.value);
+    expect(Object.values(dopo.feats[indice].choiceMap!)).toContain(altra.value);
+    verificaRiapertura(dopo);
+});
+
+it('sostituisce la Dedizione del Truffatore Mistico quando cambia archetipo', () => {
+    const s = umano();
+    s.esegui({ ...iniziali, stirpe: ['dex', 'cha'] });
+    s.esegui({ a: 'specializzazione', nome: 'Eldritch Trickster', livello: 1 });
+    s.esegui(scelta('Eldritch Trickster', 'eldritchTrickster', 'Bard Dedication'));
+    const dopo = s.esegui(scelta('Eldritch Trickster', 'eldritchTrickster', 'Sorcerer Dedication'));
+    expect(dopo.eldritchTricksterArchetype).toBe('sorcerer');
+    expect(dopo.feats.map(f => getFeatById(f.featId)?.name)).not.toContain('Bard Dedication');
+    verificaRiapertura(dopo);
+});
+
+it('sostituisce un aumento di abilità senza cambiare quello del livello precedente', () => {
+    const s = umano();
+    s.esegui({ a: 'livello', livello: 2 });
+    s.esegui({ a: 'abilità', livello: 2, nome: 'arcana', riservate: [] });
+    s.esegui({ a: 'livello', livello: 3 });
+    s.esegui({ a: 'abilità', livello: 3, nome: 'nature', riservate: [] });
+    const dopo = s.esegui({ a: 'abilità', livello: 3, nome: 'religion', riservate: [] });
+    expect(dopo.skillIncreases).toMatchObject({ 2: 'Arcana', 3: 'Religion' });
+    verificaRiapertura(dopo);
+});
+
 it('rifiuta la perdita di una risposta già confermata al ricalcolo successivo', () => {
     const s = umano();
     s.esegui({ a: 'specializzazione', nome: 'Mastermind', livello: 1 });

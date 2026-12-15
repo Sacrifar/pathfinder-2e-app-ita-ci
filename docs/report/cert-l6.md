@@ -180,3 +180,53 @@ Nessuna voce cambiata. Seme 1, 53 copioni. I primi rifiuti restano 26 per il Lad
 16. **Collisioni** — Sì, copie, scelte, persistenza, seconda finestra, lingua.
 
 Non verificato nel correttivo quanto segue al primo rifiuto di ogni copione, salvo prove dedicate. Nessun altro seme, browser esterno, suite completa, build, audit, CI o deploy. La prova del pannello rileva cambiamenti dei controlli, delle caselle dei talenti o delle righe esposte. Un percorso nuovo in un'altra schermata richiederebbe una prova propria. Nessun commit, push o cambio di branch.
+
+## Secondo correttivo della PR #802
+
+Base `adf7f5f37` su `claude/cert-l6`. La verifica del primo correttivo ha chiuso 19 rilievi su 20 e individuato due falsi rifiuti del banco.
+
+### Test visti rossi prima del fix
+
+- `sessione.cert.test.ts` › «conserva lingua, talento e scelta del 5° livello scendendo al 4° e risalendo» falliva con `Prova L4 [lingue] non offerta: Dwarven`. Il confronto delle decisioni conserva tutte le `chosenLanguages` e tutte le copie dei talenti con le risposte, anche sopra il livello. Il controllo separato di attivazione usa solo le scelte nei posti disponibili secondo `getLanguageChoices`. Verificati la riapertura al 4° con la scelta di Unconventional Weaponry ancora salvata e il ritorno al 5° con la lingua di nuovo attiva. Verdi le tre prove mirate sulle lingue.
+- `sessione.cert.test.ts` › «sostituisce esplicitamente Arcana con Nature per la Mente» falliva con `Prova L1 [decisione persa] non offerta: mastermindSkill=arcana`.
+- Nello stesso file ho visto fallire anche le prove di sostituzione della casella di Unconventional Weaponry, della Dedizione del Truffatore Mistico e dell'aumento di abilità al 3°. Nella prova con perdita simulata di `chosenLanguages` il primo errore riguardava ancora Arcana. Dopo la correzione il banco segnala la lingua persa e conserva la scheda precedente. Le dieci prove mirate sono passate.
+
+### File e comportamento
+
+`azioni.ts` dichiara per ogni comando i campi che può sostituire. Gli aumenti successivi al 1° riguardano il solo livello richiesto. Le azioni che riempiono posti vuoti conservano le decisioni già prese. In `sessione.ts` una sostituzione richiede che il campo abbia ancora un valore. Per le caselle dei talenti la sessione identifica la copia, aggiorna il valore atteso per indice e per chiave della mappa e tiene conto della concessione legata alla risposta precedente. Alla conferma tutte le decisioni risultanti tornano obbligatorie. In `sessione.cert.test.ts` le sei prove nuove includono la riapertura dallo storage.
+
+Altri lettori controllati: `getLanguageChoices`, `computeLanguages`, `getChoiceSlots`, `chooseMastermindSkill`, `ensureEldritchTricksterDedication`, `setFeatPlanChoice`, `applySkillIncrease`, `applyLevelUpBoosts`, `commitCharacterUpdate` e `prepareStoredCharacter`.
+
+### Esito e verifiche del secondo correttivo
+
+Corretti entrambi i difetti. **198/198 test verdi** nelle due esecuzioni richieste. Registro invariato, senza rifiuti nuovi o superati per i 53 copioni del seme 1.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 33/33 in 94,32 s, di cui 60,86 s per i copioni.
+- `npx vitest --run src/certificazione/eccezioni.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 165/165 in 13,54 s.
+- `npx tsc -b --noEmit` e `npx eslint src/certificazione/banco/azioni.ts src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` — verdi.
+- `npm run check:delegato -- --base adf7f5f37 --allow "src/certificazione/banco/azioni.ts,src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. La configurazione principale esclude proprio l'unico file di test modificato (`vitest.config.ts:17`). La configurazione del banco lo esegue nel primo comando. Verdi area, residui, sezioni, stili, dati, i18n, lint e fixture QA. Tipi già verificati separatamente.
+
+### Checklist del secondo correttivo
+
+1. **Rossi** — Sì, sei prove viste fallire prima delle correzioni.
+2. **Stringhe bilingui** — N.a. Nessuna stringa UI.
+3. **Interfaccia italiana** — N.a. Nessuna modifica.
+4. **Identificativi** — Sì, confronto delle copie prima e dopo la migrazione alla riapertura con il resolver del loader.
+5. **Livello** — Sì, 5° → 4° → 5° con lingua, talento e risposta.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Solo banco.
+9. **Doppioni** — Sì, la vecchia Dedizione non resta dopo il cambio.
+10. **Report** — Sì, conteggi delle due esecuzioni esplicite.
+11. **Manuali** — N.a. Nessuna modifica a regole di gioco.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — Sì, entrambi i file richiesti. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, il cambio di una risposta non autorizza la perdita di una lingua o la modifica di un altro livello.
+
+Non verificati tutti gli incroci tra cambi di origine, classe e scelte dipendenti. Nessun altro seme, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.
+
+### Seguito
+
+Il **rilievo 16 resta aperto**. Un elenco dedicato di formule con righe `div` cliccabili potrebbe sfuggire alla prova sul DOM. Nel lotto `bug-banco-2` il selettore passerà a una funzione pura e la sessione userà quella funzione al posto del DOM. Nessun intervento sulle formule in questo correttivo.
