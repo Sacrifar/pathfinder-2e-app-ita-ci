@@ -90,14 +90,52 @@ function spellTarget(id: string): string {
     return targets.byId.get(id) ?? '';
 }
 
+// Player Core p. 205: serve almeno un bersaglio possibile in comune. Nemici e alleati
+// sono sottoinsiemi distinti delle creature. Un oggetto non appartiene a nessuno dei due.
+type CombinationTarget = 'creature' | 'enemy' | 'ally' | 'object' | 'creature-or-object' | 'none' | 'unknown';
+const targetKinds: Record<CombinationTarget, readonly string[]> = {
+    creature: ['creature', 'enemy', 'ally'],
+    enemy: ['enemy'],
+    ally: ['ally'],
+    object: ['object'],
+    'creature-or-object': ['creature', 'enemy', 'ally', 'object'],
+    none: [],
+    unknown: [],
+};
+
+const quantity = /^(?:1(?: or (?:2|more)| to \d+)?|one|an?|up to \d+|any number of|the triggering|the|your) /;
+const creatureModifiers = /^(?:(?:smaller|living|willing|undead|metal|flying|corporeal|intelligent|humanoid|dying|falling|unholy|sleeping|unconscious|non-hostile|domesticated|mindless) )+/;
+// "undattended" è anche nei dati Foundry.
+const objectModifiers = /^(?:(?:smaller|metal|metallic|non-magical|unattended|undattended|held|broken|touched|specific|wooden|slashing|magic) )+/;
+const creatureNoun = /^(?:creatures?|animals?|humanoid|undead|zombie|familiar|companion|eidolon|hunted prey|of your thralls|of your animal companions)\b/;
+const objectNoun = /^(?:objects?|items?|weapons?|armor|shield|door|doorway|container|corpse|vehicle|fruit|club|staff|lock|rope|snare|bulk of objects|feet of (?:unattended )?rope)\b/;
+
+/** Leggi il sostantivo del bersaglio, non chi tiene l'oggetto o chi subisce un effetto secondario. */
+export function combinationTarget(spell: LoadedSpell): CombinationTarget {
+    const target = spellTarget(spell.id).trim().toLowerCase();
+    if (!target) return spell.area ? 'none' : 'unknown';
+    // Un secondo bersaglio obbligatorio esclude anche le liste con alternative al loro interno.
+    if (/^(?:[2-9]\d*|two|all|each|enemies|allies|\d+-foot)\b/.test(target)
+        || /\band (?!up to |have met |standing |[0-9]+ feet )/.test(target)) return 'none';
+    if (!quantity.test(target)) return 'unknown';
+    const subject = target.replace(quantity, '');
+    if (/^(?:enemy|foe)\b/.test(subject)) return 'enemy';
+    if (/^(?:willing )?(?:ally|allied creature)\b/.test(subject)) return 'ally';
+
+    // Le alternative possono condividere il numero ("1 creature or object"). Una frase
+    // relativa come "wielded by you or a willing ally" qualifica invece il primo bersaglio.
+    const alternatives = subject.split(/ (?:that|which|whose|you|you're|held by|wielded by|other than) /, 1)[0]
+        .split(/, (?:or )?| or /).map(part => part.replace(quantity, ''));
+    const creature = alternatives.some(part => creatureNoun.test(part.replace(creatureModifiers, '')));
+    const object = alternatives.some(part => objectNoun.test(part.replace(objectModifiers, '')));
+    if (creature && object) return 'creature-or-object';
+    if (creature) return 'creature';
+    if (object) return 'object';
+    return 'unknown';
+}
+
 function combinationResolution(spell: LoadedSpell | undefined, rank: number): string | undefined {
     if (!spell || spell.isRitual || spell.rank < 1 || spell.rank > rank - 2) return undefined;
-    const target = spellTarget(spell.id);
-    // Distingui un secondo bersaglio obbligatorio ("and the creature", "and either yourself or 1 ally")
-    // da una condizione sul primo ("and have met in person") o da bersagli facoltativi ("and up to ...").
-    if (/\band\s+(?:another|1|one|the|either)\b/i.test(target)) return undefined;
-    if (!/^(?:1|one|up to \d+|any number of|the triggering|the creature|your)\b/i.test(target)
-        || !/\b(?:creatures?|objects?|items?|allies|ally|foes?|enemy|undead|humanoid|familiar|companion|eidolon|weapon|armor|shield|door|container)\b/i.test(target)) return undefined;
     if (spell.traits.includes('attack')) {
         // Blazing Bolt dice solo “spell attack roll”, la distanza sta in range.
         const ranged = /ranged spell attack/i.test(spell.description)
@@ -109,8 +147,15 @@ function combinationResolution(spell: LoadedSpell | undefined, rank: number): st
 
 /** Un primo incantesimo non idoneo può restare preparato da solo. */
 export function combinationPartner(firstId: string, rank: number): (spell: LoadedSpell) => boolean {
-    const first = combinationResolution(resolveSpell(firstId), rank);
-    return spell => !!first && combinationResolution(spell, rank) === first;
+    const first = resolveSpell(firstId);
+    const resolution = combinationResolution(first, rank);
+    if (!first || !resolution) return () => false;
+    const kinds = targetKinds[combinationTarget(first)];
+    return spell => {
+        if (!kinds.length || combinationResolution(spell, rank) !== resolution) return false;
+        const other = targetKinds[combinationTarget(spell)];
+        return kinds.some(kind => other.includes(kind));
+    };
 }
 
 /** Wizard (Split Slot / Spell Combination): prepares the second spell of a slot. `combined` = Spell Combination. */

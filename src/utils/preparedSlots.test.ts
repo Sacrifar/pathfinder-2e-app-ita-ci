@@ -7,6 +7,7 @@ import { initializeSpellcastingForClass } from './spellcastingInitializer';
 import {
     getPreparationSource, getPreparableSpellIds, getVisiblePreparedSlots, prepareSpellInSlot, clearPreparedSlot,
     castPreparedSlot, restorePreparedSlot, resetPreparedSlots, migratePreparedSlots, isPreparedCaster,
+    combinationPartner, combinationTarget,
 } from './preparedSlots';
 
 const spellOf = (n: string) => getSpells().find(s => s.name === n)!;
@@ -27,6 +28,32 @@ function legacy(c: Character, patch: Partial<NonNullable<Character['spellcasting
     const { preparedSlots: _p, ...rest } = c.spellcasting!;
     return { ...c, spellcasting: { ...rest, ...patch } } as Character;
 }
+
+describe('bersagli di Combinazione di Incantesimi', () => {
+    it('distingue il bersaglio dalle condizioni e dai bersagli aggiuntivi obbligatori', () => {
+        for (const [name, type] of Object.entries({
+            'Slow': 'creature', 'Duplicate Foe': 'enemy', 'Rude Awakening': 'ally',
+            'Metal Reverberation': 'object', 'Heat Metal': 'creature-or-object', 'Hydraulic Push': 'creature-or-object',
+            'Stasis': 'creature-or-object', 'Lashing Rope': 'object', 'Unexpected Transposition': 'creature',
+            'Lock Item': 'none', 'Tortoise and the Hare': 'none', 'Manifold Lives': 'unknown',
+        })) expect(combinationTarget(spellOf(name)), name).toBe(type);
+    });
+
+    it('censisce tutti i ranghi fino a 8 con TS o attacco e chiude le voci non riconosciute', () => {
+        const counts: Record<string, number> = {};
+        const unknown: string[] = [];
+        for (const s of getSpells()) {
+            if (s.rank > 8 || (!s.save && !s.traits.includes('attack'))) continue;
+            const type = combinationTarget(s);
+            counts[type] = (counts[type] ?? 0) + 1;
+            if (type === 'unknown') unknown.push(s.name);
+            if (type === 'none' || type === 'unknown') expect(combinationPartner(s.id, 10)(s), s.name).toBe(false);
+        }
+        expect(counts, unknown.sort().join(', ')).toEqual({
+            creature: 426, enemy: 5, ally: 1, object: 12, 'creature-or-object': 20, none: 304, unknown: 71,
+        });
+    });
+});
 
 describe('prepared slots', () => {
     const fb = idOf('Force Barrage');

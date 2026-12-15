@@ -83,6 +83,31 @@ describe('spellOffers: rango massimo dello slot', () => {
         }
     });
 
+    it.each([
+        ['Duplicate Foe', 'Metal Reverberation', false],
+        ['Slow', 'Metal Reverberation', false],
+        ['Slow', 'Enfeeble', true],
+        ['Invisible Item', 'Echoing Weapon', true],
+        ['Temporal Twin', 'Haste', true],
+        ['Temporal Twin', 'Connective Current', false],
+        ['Temporal Twin', 'Invisible Item', false],
+        ['Heat Metal', 'Grease', true],
+        ['Heat Metal', 'Acid Grip', true],
+        ['Fear', 'Manifold Lives', false],
+    ] as const)('bersaglio comune di %s e %s in entrambi gli ordini (%s)', (a, b, compatibili) => {
+        for (const [first, second] of [[a, b], [b, a]]) {
+            const q = combinato(first, 9);
+            const lista = getOfferedSpells([spell(second)], q, { ...LISTA_COMPLETA, traditionFilter: 'all' });
+            expect.soft(lista.includes(spell(second)), first).toBe(compatibili);
+            const dopo = aggiungi(q, second);
+            if (compatibili) {
+                expect.soft(dopo.spellcasting!.preparedSlots![9][0], first).toMatchObject({
+                    spellId: spell(first).id, altSpellId: spell(second).id, combined: true,
+                });
+            } else expect.soft(dopo === q.character, first).toBe(true);
+        }
+    });
+
     it('due attacchi a distanza anche con bersaglio singolo opzionale, mai in mischia', () => {
         const q = combinato('Hydraulic Push', 4);
         const nomi = getOfferedSpells(getSpells(), q, LISTA_COMPLETA).map(s => s.name);

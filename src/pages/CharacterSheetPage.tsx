@@ -31,15 +31,15 @@ import { commitCharacterUpdate } from '../utils/characterUpdate';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage } from '../utils/featActions';
 import { shouldAdoptStoredCopy } from '../utils/storedCopyAdoption';
 import { Character, createEmptyCharacter, CharacterFeat, SkillProficiency, AbilityName } from '../types';
-import { LoadedFeat, getClasses, getFeatById } from '../data/pf2e-loader';
-import { backgrounds, classes } from '../data';
+import { LoadedFeat, getFeatById } from '../data/pf2e-loader';
+import { classes } from '../data';
+import { applyAbilityBoosts, applyLevelUpBoosts, type BoostRuleOptions } from '../utils/boostActions';
+import { applyExtraSkillIncrease, applySkillIncrease, applySkillTraining } from '../utils/skillActions';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
 import { applyIntBonusSkills } from '../utils/intBonusSkills';
-import { getIntBonusSkillSlots } from '../utils/recalcAbilitiesSkills';
 import { clearFeatSlotType, findOpenSlotFeatIndex, isLockedFeatEntry, openedFeatTarget, FEAT_PICKER_SLOT } from '../utils/featSelection';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection, applySecondaryClassSelection } from '../utils/characterSelections';
-import { getClassTrainedSkills } from '../utils/classTrainedSkills';
 import { SESSION_GIFT_APPLIED } from '../services/sessionGiftDelivery';
 import { addTacticToFolio, getFolioTacticIds, getTacticsFolioSize, getTacticsPickerLimits, hasTactics } from '../utils/commanderTactics';
 import { scheduleWarmPrereqIndexes } from '../utils/prereqValidator';
@@ -262,77 +262,9 @@ const CharacterSheetPage: React.FC = () => {
     const handleApplyBoosts = (
         scores: Character['abilityScores'],
         boosts: Character['abilityBoosts'],
-        options?: { alternateAncestryBoosts: boolean; voluntaryFlaws: AbilityName[] },
+        options?: BoostRuleOptions,
     ) => {
-        if (character) {
-            // The modal previews the same calculation recalculateCharacter runs, and the optional rules
-            // (alternate ancestry boosts, voluntary flaws) are stored with the boosts
-            const updated: Character = {
-                ...character,
-                abilityScores: scores,
-                abilityBoosts: boosts,
-                ...(options ? {
-                    alternateAncestryBoosts: options.alternateAncestryBoosts || undefined,
-                    voluntaryFlaws: options.voluntaryFlaws.length > 0 ? options.voluntaryFlaws : undefined,
-                } : {}),
-            };
-
-            // Validate INT bonus skills: remove skills for levels that no longer have INT boosts
-            if (character.intBonusSkills && Object.keys(character.intBonusSkills).length > 0) {
-                const validatedIntBonusSkills: { [level: number]: string[] } = {};
-                const removedSkillNames = new Set<string>();
-
-                for (const [lvl, skills] of Object.entries(character.intBonusSkills)) {
-                    const level = parseInt(lvl);
-                    // Skills paid by the INT modifier gain at that level (a half boost at 18+ gives none)
-                    const intBoostsAtLevel = getIntBonusSkillSlots({ ...character, abilityBoosts: boosts }, level);
-
-                    if (intBoostsAtLevel > 0 && skills.length > 0) {
-                        // Keep skills for this level (truncate if needed)
-                        validatedIntBonusSkills[level] = skills.slice(0, intBoostsAtLevel);
-                    } else {
-                        // Mark these skills for removal
-                        skills.forEach(skill => removedSkillNames.add(skill));
-                    }
-                }
-
-                // Update skills array: downgrade removed skills to untrained
-                if (removedSkillNames.size > 0) {
-                    const updatedSkills = [...character.skills];
-                    const classesList = getClasses();
-                    const classData = classesList.find(c => c.id === character.classId);
-                    const autoTrainedSkills = getClassTrainedSkills(classData, character);
-
-                    let backgroundSkills: string[] = [];
-                    if (character.backgroundId) {
-                        const bgData = backgrounds.find(b => b.id === character.backgroundId);
-                        if (bgData?.trainedSkills) {
-                            backgroundSkills = bgData.trainedSkills;
-                        }
-                    }
-
-                    for (const skillName of removedSkillNames) {
-                        const existingSkill = updatedSkills.find(s => s.name.toLowerCase() === skillName.toLowerCase());
-                        if (existingSkill && existingSkill.proficiency === 'trained') {
-                            const isAutoTrained = autoTrainedSkills.some((s: string) => s.toLowerCase() === skillName.toLowerCase()) ||
-                                backgroundSkills.some((s: string) => s.toLowerCase() === skillName.toLowerCase()) ||
-                                skillName.toLowerCase() === 'perception';
-
-                            if (!isAutoTrained) {
-                                existingSkill.proficiency = 'untrained';
-                            }
-                        }
-                    }
-
-                    updated.skills = updatedSkills;
-                }
-
-                updated.intBonusSkills = validatedIntBonusSkills;
-            }
-
-            // Always recalculate: HP, skills, saves and spell DCs all depend on the ability scores
-            handleCharacterUpdate(recalculateCharacter(updated));
-        }
+        if (character) handleCharacterUpdate(applyAbilityBoosts(character, scores, boosts, options));
         setSelectionType(null);
     };
 
@@ -377,119 +309,22 @@ const CharacterSheetPage: React.FC = () => {
     };
 
     const handleApplySkillTraining = (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string) => {
-        if (character) {
-            const updated = recalculateCharacter({
-                ...character,
-                skills: trainedSkills,
-                manualSkillTraining: manualSkillTraining, // Save the original skill names for later recalculation
-                classSkillChoice,
-            });
-            handleCharacterUpdate(updated);
-        }
+        if (character) handleCharacterUpdate(applySkillTraining(character, trainedSkills, manualSkillTraining, classSkillChoice));
         setSelectionType(null);
     };
 
     const handleApplyLevelUpBoosts = (level: LevelUpBoostLevel, boosts: AbilityName[]) => {
-        if (character) {
-            // Build updated abilityBoosts
-            const updatedAbilityBoosts = {
-                ...character.abilityBoosts,
-                levelUp: {
-                    ...character.abilityBoosts.levelUp,
-                    [level]: boosts,
-                },
-            };
-
-            // Check if INT boosts were removed at this level
-            // (counted as skill slots: a half boost at 18+ does not raise the INT modifier)
-            const oldIntBoosts = getIntBonusSkillSlots(character, level);
-            const newIntBoosts = getIntBonusSkillSlots({ ...character, abilityBoosts: updatedAbilityBoosts }, level);
-
-            let updatedSkills = character.skills;
-            let updatedIntBonusSkills = character.intBonusSkills || {};
-
-            // If INT boosts were reduced, remove excess skills
-            if (newIntBoosts < oldIntBoosts && character.intBonusSkills?.[level]) {
-                const skillsAtLevel = character.intBonusSkills[level];
-                const skillsToRemove = skillsAtLevel.slice(newIntBoosts); // Remove excess skills
-
-                // Update intBonusSkills
-                if (newIntBoosts === 0) {
-                    // No INT boosts at this level anymore, remove all skills for this level
-                    delete updatedIntBonusSkills[level];
-                } else {
-                    // Keep only the first newIntBoosts skills
-                    updatedIntBonusSkills = {
-                        ...updatedIntBonusSkills,
-                        [level]: skillsAtLevel.slice(0, newIntBoosts)
-                    };
-                }
-
-                // Downgrade removed skills to untrained
-                const classesList = getClasses();
-                const classData = classesList.find(c => c.id === character.classId);
-                const autoTrainedSkills = getClassTrainedSkills(classData, character);
-
-                let backgroundSkills: string[] = [];
-                if (character.backgroundId) {
-                    const bgData = backgrounds.find(b => b.id === character.backgroundId);
-                    if (bgData?.trainedSkills) {
-                        backgroundSkills = bgData.trainedSkills;
-                    }
-                }
-
-                updatedSkills =character.skills.map(skill => {
-                    if (skillsToRemove.some(s => s.toLowerCase() === skill.name.toLowerCase()) && skill.proficiency === 'trained') {
-                        const isAutoTrained = autoTrainedSkills.some((s: string) => s.toLowerCase() === skill.name.toLowerCase()) ||
-                            backgroundSkills.some((s: string) => s.toLowerCase() === skill.name.toLowerCase()) ||
-                            skill.name.toLowerCase() === 'perception';
-
-                        if (!isAutoTrained) {
-                            return { ...skill, proficiency: 'untrained' as const };
-                        }
-                    }
-                    return skill;
-                });
-            }
-
-            const updated = recalculateCharacter({
-                ...character,
-                abilityBoosts: updatedAbilityBoosts,
-                skills: updatedSkills,
-                intBonusSkills: updatedIntBonusSkills,
-            });
-            handleCharacterUpdate(updated);
-        }
+        if (character) handleCharacterUpdate(applyLevelUpBoosts(character, level, boosts));
         setSelectionType(null);
     };
 
     const handleApplyExtraSkillIncrease = (skillName: string) => {
         if (!character || !selectionLevel) return;
-        const names = [...(character.extraSkillIncreaseChoices?.[selectionLevel] ?? [])];
-        while (names.length <= selectionSlotIndex) names.push('');
-        names[selectionSlotIndex] = skillName;
-        handleCharacterUpdate(recalculateCharacter({
-            ...character,
-            extraSkillIncreaseChoices: { ...character.extraSkillIncreaseChoices, [selectionLevel]: names },
-        }));
+        handleCharacterUpdate(applyExtraSkillIncrease(character, selectionLevel, selectionSlotIndex, skillName));
     };
 
     const handleApplySkillIncrease = (skillName: string) => {
-        console.log('[SkillIncrease] Called with skillName:', skillName, 'selectionLevel:', selectionLevel);
-        if (character && selectionLevel) {
-            console.log('[SkillIncrease] Current skillIncreases:', character.skillIncreases);
-            const newSkillIncreases = {
-                ...character.skillIncreases,
-                [selectionLevel]: skillName,
-            };
-            console.log('[SkillIncrease] New skillIncreases:', newSkillIncreases);
-            const updated = recalculateCharacter({
-                ...character,
-                skillIncreases: newSkillIncreases,
-            });
-            console.log('[SkillIncrease] Updated character skillIncreases:', updated.skillIncreases);
-            handleCharacterUpdate(updated);
-        }
+        if (character && selectionLevel) handleCharacterUpdate(applySkillIncrease(character, selectionLevel, skillName));
         setSelectionType(null);
         setSelectionLevel(null);
     };

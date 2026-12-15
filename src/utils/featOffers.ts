@@ -53,8 +53,12 @@ export function additionalOfferFor(character: Character | undefined, f: LoadedFe
         const offer = getAdditionalFeatOffer(f.name, [name]);
         if (offer && (!best || offer.level < best.level)) best = offer;
     }
-    if (best && nativeArchetype && getEffectiveFeatLevel(character, f) <= best.level) return undefined;
-    return best;
+    if (!best || !nativeArchetype) return best;
+    const nativeLevel = getEffectiveFeatLevel(character, f);
+    // La via nativa può bastare per il livello ma non per la categoria del posto.
+    // Montata Rapida rimane un talento di abilità fuori dall'offerta del Signore dei Mammut.
+    if (f.category === 'class' && nativeLevel <= best.level) return undefined;
+    return { ...best, level: Math.min(nativeLevel, best.level) };
 }
 
 /** Level of a feat in the picker: an Additional Feat takes the archetype's level in the archetype slot */

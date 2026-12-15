@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getFeatById } from '../data';
+import { getFeatById, getFeats } from '../data';
+import { ARCHETYPE_ADDITIONAL_FEATS } from '../data/archetypeAdditionalFeats';
+import { getArchetypeNameFromDedication, isArchetypeDedication } from './archetypeDedication';
 import { getClassIdByName } from '../data/classMetadata';
 import { createEmptyCharacter, type Character } from '../types/character';
 import { checkSlotFeatPrerequisites, featLevelFor, getSlotFeats } from './featOffers';
@@ -14,6 +16,61 @@ const posto = (character: Character, level: number, archetypeOnly = true) => ({
 });
 
 describe('talenti aggiuntivi nel posto aperto', () => {
+    it('ogni coppia di Dedizioni offre una sola volta il talento condiviso al minimo, nei due ordini', () => {
+        const feats = getFeats();
+        const routes = new Map<string, Map<string, number>>();
+        for (const [archetype, list] of Object.entries(ARCHETYPE_ADDITIONAL_FEATS)) {
+            for (const { featName, level } of list) {
+                if (!routes.has(featName)) routes.set(featName, new Map());
+                routes.get(featName)!.set(archetype, level);
+            }
+        }
+        // Il registro elenca solo le vie aggiuntive. La cartella Foundry identifica la via nativa.
+        const dedications = feats.filter(isArchetypeDedication);
+        const shared = new Set<string>();
+        let pairs = 0;
+        for (const [name, levels] of routes) {
+            const feat = feats.find(f => f.name === name)!;
+            if (feat.archetypeFolder) {
+                for (const d of dedications.filter(d => d.archetypeFolder === feat.archetypeFolder)) {
+                    const native = getArchetypeNameFromDedication(d.name);
+                    levels.set(native, Math.min(feat.level, levels.get(native) ?? Infinity));
+                }
+            }
+            for (const [a, left] of levels) for (const [b, right] of levels) {
+                if (a === b) continue;
+                pairs++;
+                shared.add(name);
+                const min = Math.min(left, right);
+                // Entrambe già attive anche per Domain Initiate (Vindicator, livello 1), senza anteprime.
+                const info = { dedicationLevel: 1, featsCount: 3 };
+                const c = { ...ladro(2), level: 20, archetypeDedications: { [a]: info, [b]: info } };
+                const label = `${a} + ${b} → ${name}`;
+                const offered = getSlotFeats([feat], posto(c, min));
+                expect.soft(offered.map(f => [f.id, f.category, f.level]), label).toEqual([[feat.id, 'class', min]]);
+                expect.soft(featLevelFor(c, feat, true), label).toBe(min);
+                expect.soft(getSlotFeats([feat], posto(c, min - 1)), label).toEqual([]);
+            }
+        }
+        expect([...shared]).toEqual(expect.arrayContaining([
+            'Quick Mount', 'Trampling Charge', 'Distracting Flattery', 'Fabricated Connections', 'Party Crasher',
+        ]));
+        expect([shared.size, pairs]).toEqual([82, 262]);
+    });
+
+    it('Montata Rapida conserva la via di abilità e richiede il Mammut per il posto di archetipo', () => {
+        const f = getFeatById('quick-mount')!;
+        const c = { ...ladro(2), archetypeDedications: {
+            cavalier: { dedicationLevel: 2, featsCount: 3 }, 'mammoth lord': { dedicationLevel: 8, featsCount: 3 },
+        } };
+        expect(getSlotFeats([f], posto(c, 6))).toEqual([]);
+        expect(getSlotFeats([f], posto(c, 10))).toMatchObject([{ category: 'class', level: 4 }]);
+        // Anche una via nativa più bassa deve mantenere la categoria dell'offerta aggiuntiva.
+        expect(getSlotFeats([{ ...f, level: 3 }], posto(c, 10))).toMatchObject([{ category: 'class', level: 3 }]);
+        expect(getSlotFeats([f], { character: c, level: 10, category: 'skill' })).toEqual([f]);
+        expect(f.category).toBe('skill');
+    });
+
     it('il livello del Cavaliere prevale solo se la sua Dedizione è già disponibile', () => {
         const f = getFeatById('trampling-charge')!;
         const mammoth = { 'mammoth lord': { dedicationLevel: 4, featsCount: 3 } };

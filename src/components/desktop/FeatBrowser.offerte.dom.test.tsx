@@ -166,6 +166,15 @@ describe('vincoli del selettore', () => {
         }
     });
 
+    it('Montata Rapida è selezionabile nel posto di archetipo al 10° con entrambe le Dedizioni', async () => {
+        const base = fixture(posto.fixture);
+        const c = recalculateCharacter({ ...base, manualSkillTraining: ['nature'], skillIncreases: { 3: 'nature' }, feats: [
+            { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' },
+            { featId: getFeats().find(f => f.id === 'mammoth-lord-dedication')!.rawId!, level: 8, source: 'class', slotType: 'class' },
+        ] });
+        expect(await seleziona(c, { ...posto, livello: 10 }, 4, 'Quick Mount')).toBe('class');
+    });
+
     it('Additional Lore posseduto resta selezionabile', async () => {
         const p = POSTI.find(p => p.slot === 'skill')!;
         const c = fixture(p.fixture);

@@ -4,13 +4,9 @@ import { PlanChoiceSummary } from './PlanChoiceSummary';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, SkillProficiency } from '../../types';
-import { getSkillTrainingPicks, getSkillTrainingSlots, skillSlotsOverText } from '../../utils/skillTrainingSlots';
-import { recalculateSkills } from '../../utils/recalcAbilitiesSkills';
-import { getSpecializationTrainedSkills } from '../../utils/specializationSkills';
-import { getClassTrainedSkills } from '../../utils/classTrainedSkills';
-import { getBloodlineTrainedSkills } from '../../utils/bloodlineSkills';
-import { getSecondClassTrainedSkills } from '../../utils/secondClassSkills';
-import { classes, skills as allSkills, backgrounds } from '../../data';
+import { skillSlotsOverText } from '../../utils/skillTrainingSlots';
+import { buildSkillTraining, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
+import { skills as allSkills } from '../../data';
 
 interface SkillTrainingModalProps {
     character: Character;
@@ -26,91 +22,23 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
 
-    // Get class data
-    const selectedClass = useMemo(() =>
-        classes.find(c => c.id === character.classId),
-        [character.classId]
-    );
-
-    const { classSkillSlots, intMod, overlapSlots, totalSlots } = getSkillTrainingSlots(character);
-
-    // Skills already trained by class (automatic)
-    const autoTrainedSkills = getClassTrainedSkills(selectedClass, character);
-
-    // Class skill choice (Fighter: Acrobatics or Athletics; Thaumaturge: one of four)
-    const classChoiceOptions: string[] = selectedClass?.skillChoices?.options || [];
-    const classSkillChoice = character.classSkillChoice || '';
+    // What the window offers: slots, skills already trained by any route, stored picks
+    const offer = useMemo(() => getSkillTrainingOffer(character), [character]);
+    const { classSkillSlots, intMod, overlapSlots, totalSlots, autoTrainedSkills } = offer;
     const skillByName = (name: string) => allSkills.find(s => s.name.toLowerCase() === name.toLowerCase());
 
-    // Get background trained skills to exclude
-    let backgroundSkills: string[] = [];
-    if (character.backgroundId) {
-        const bgData = backgrounds.find(b => b.id === character.backgroundId);
-        if (bgData?.trainedSkills) {
-            backgroundSkills = bgData.trainedSkills.map((s: string) => s.toLowerCase());
-        }
-    }
-
-    // Skills trained for free by the specialization (e.g. Swashbuckler style) or sorcerer bloodline, and by the second class (Dual Class)
-    const specializationSkills = useMemo(
-        () => getSpecializationTrainedSkills(character).concat(getBloodlineTrainedSkills(character, { classOnly: true }), getSecondClassTrainedSkills(character))
-            .map(s => s.toLowerCase()),
-        [character]
-    );
-
-    // Skills trained by any other route (heritage, feats, Lore grants, INT picks...) are not offered either
-    const otherTrainedSkills = useMemo(
-        () => new Set(recalculateSkills({ ...character, manualSkillTraining: [] }).skills
-            .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase())),
-        [character]
-    );
-
-    // Get bonus skill to exclude
-    const bonusSkill = character.skillIncreases?.[0]?.toLowerCase() || '';
-
-    // Calculated skills also contain grants; only stored manual picks consume these slots.
-    const [selectedSkills, setSelectedSkills] = useState<string[]>(() => {
-        return getSkillTrainingPicks({ ...character, manualSkillTraining: character.manualSkillTraining ?? [] }, { classSkills: autoTrainedSkills, backgroundSkills });
-    });
+    const [selectedSkills, setSelectedSkills] = useState<string[]>(() => offer.initialPicks);
 
     // Toggle skill selection
     const toggleSkill = (skillName: string) => {
-        if (autoTrainedSkills.includes(skillName)) return; // Can't toggle auto-trained
-
-        if (selectedSkills.includes(skillName)) {
-            setSelectedSkills(prev => prev.filter(s => s !== skillName));
-        } else if (selectedSkills.length < totalSlots) {
-            setSelectedSkills(prev => [...prev, skillName]);
-        }
+        setSelectedSkills(prev => toggleSkillPick(offer, prev, skillName));
     };
 
     // Apply the skill selections
     const handleApply = () => {
-        // Combine all trained skill names (case-insensitive comparison)
-        const allTrainedSkillsLower = [
-            ...autoTrainedSkills.map(s => s.toLowerCase()),
-            ...backgroundSkills,
-            ...selectedSkills.map(s => s.toLowerCase())
-        ];
-
-        if (classSkillChoice) {
-            allTrainedSkillsLower.push(classSkillChoice.toLowerCase());
-        }
-        allTrainedSkillsLower.push(...specializationSkills);
-
-        // Include bonus skill if exists
-        if (bonusSkill) {
-            allTrainedSkillsLower.push(bonusSkill);
-        }
-
-        const trainedSkills: SkillProficiency[] = allSkills.filter(skill => skill.id !== 'lore').map(skill => ({
-            name: skill.name,
-            ability: skill.ability,
-            proficiency: allTrainedSkillsLower.includes(skill.name.toLowerCase()) ? 'trained' : 'untrained',
-        }));
-
+        const { skills, manualSkillTraining, classSkillChoice } = buildSkillTraining(offer, selectedSkills);
         // Pass both the calculated skills AND the manual skill training selections
-        onApply(trainedSkills, selectedSkills, classChoiceOptions.length > 0 ? classSkillChoice || undefined : undefined);
+        onApply(skills, manualSkillTraining, classSkillChoice);
     };
 
     const getSkillName = (skill: typeof allSkills[0]) => {
@@ -186,14 +114,8 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
                         <h3>{t('builder.chooseSkills') || 'Choose Additional Skills'}</h3>
                         <div className="skill-grid">
                             {allSkills.filter(skill => skill.id !== 'lore').map(skill => {
-                                const skillNameLower = skill.name.toLowerCase();
-                                const isAutoTrained = autoTrainedSkills.some(classSkill => classSkill.toLowerCase() === skillNameLower) ||
-                                    classSkillChoice.toLowerCase() === skillNameLower;
-                                const isBackground = backgroundSkills.includes(skillNameLower);
-                                const isBonus = skillNameLower === bonusSkill;
                                 const isSelected = selectedSkills.includes(skill.name);
-                                const isAlreadyTrained = isAutoTrained || isBackground || isBonus || specializationSkills.includes(skillNameLower)
-                                    || (!isSelected && otherTrainedSkills.has(skillNameLower));
+                                const isAlreadyTrained = isSkillAlreadyTrained(offer, skill.name, isSelected);
 
                                 const canSelect = !isAlreadyTrained && (selectedSkills.length < totalSlots || isSelected);
 

@@ -3,6 +3,7 @@ import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, AbilityName } from '../../types';
+import { getLevelUpBoostRules, toggleLevelUpBoost } from '../../utils/boostActions';
 import '../../styles/desktop.css';
 
 interface LevelUpBoostModalProps {
@@ -30,48 +31,10 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
 
-    // Determine number of boosts based on variant rules
-    // Standard: 4 boosts at levels 5, 10, 15, 20
-    // Gradual: 1 boost at levels 2,3,4,5, 7,8,9,10, 12,13,14,15, 17,18,19,20 (pause at 6,11,16)
-    const gradualBoosts = character.variantRules?.gradualAbilityBoosts || false;
-    const requiredBoosts = gradualBoosts ? 1 : 4;
-
-    /**
-     * Get the current block for a given level (gradual boosts only)
-     * Block 1: Levels 2-5
-     * Block 2: Levels 7-10
-     * Block 3: Levels 12-15
-     * Block 4: Levels 17-20
-     */
-    const getBlockForLevel = (lvl: number): number => {
-        if (lvl <= 5) return 1;
-        if (lvl <= 10) return 2;
-        if (lvl <= 15) return 3;
-        return 4;
-    };
-
-    /**
-     * Get abilities already used in the current block
-     * Rule: You cannot boost the same ability more than once per block
-     */
-    const usedAbilitiesInBlock = useMemo(() => {
-        if (!gradualBoosts) return [];
-
-        const currentBlock = getBlockForLevel(level);
-        const blockStartLevel = currentBlock === 1 ? 2 : (currentBlock === 2 ? 7 : (currentBlock === 3 ? 12 : 17));
-
-        const usedInBlock: AbilityName[] = [];
-
-        // Get all boosts from previous levels in the same block
-        for (let l = blockStartLevel; l < level; l++) {
-            // Skip pause levels (6, 11, 16) - levels where l % 5 == 1
-            if (l % 5 === 1) continue;
-            const boostsAtLevel = character.abilityBoosts?.levelUp?.[l] || [];
-            usedInBlock.push(...boostsAtLevel);
-        }
-
-        return usedInBlock;
-    }, [gradualBoosts, level, character.abilityBoosts?.levelUp]);
+    // How many boosts this level gives and, with Gradual Boosts, which attributes the block has already used
+    const { gradual: gradualBoosts, required: requiredBoosts, usedInBlock: usedAbilitiesInBlock } = useMemo(
+        () => getLevelUpBoostRules(character.variantRules, character.abilityBoosts?.levelUp, level),
+        [character.variantRules, character.abilityBoosts?.levelUp, level]);
 
     // Initialize with existing selections for this level
     const [selectedBoosts, setSelectedBoosts] = useState<AbilityName[]>(() => {
@@ -107,13 +70,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
     }, [currentScores, selectedBoosts]);
 
     const toggleBoost = (ability: AbilityName) => {
-        if (selectedBoosts.includes(ability)) {
-            // Remove boost
-            setSelectedBoosts(prev => prev.filter(a => a !== ability));
-        } else if (selectedBoosts.length < requiredBoosts) {
-            // Add boost (max depends on variant rules)
-            setSelectedBoosts(prev => [...prev, ability]);
-        }
+        setSelectedBoosts(prev => toggleLevelUpBoost(prev, ability, requiredBoosts, usedAbilitiesInBlock));
     };
 
     const handleApply = () => {

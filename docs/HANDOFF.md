@@ -18,9 +18,9 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
 | Unite dopo il deploy: #786-#796 (#789: regole Firestore prima del deploy, ok utente; #794-#796 ripasso Codex) | varie | — | ok | verde | sì |
-| L4 schema (0d6849cbe) | Codex | #798 | verifica in coda | in corso | no |
-| L5 piano (1fe8b9ad1) | Codex | #797 | verifica pulita; merge a CI verde | in corso | no |
-| L2 estrazione (39aa61b0c) | Codex | #799 | verifica in coda | in corso | no |
+| L4 schema (0d6849cbe) | Codex | #798 | unita (f32f7de20) | in corso | no |
+| L5 piano (1fe8b9ad1) | Codex | #797 | unita (2c4eaca43) | in corso | no |
+| L2 estrazione (39aa61b0c) | Codex | #799 | unita (f387e3090) | in corso | no |
 
 ## Coda
 - Dal 2026-12-20 (Gemini con quota): Claude, Codex, Gemini un piano indipendente ciascuno sui bug sfuggiti, poi confronto.

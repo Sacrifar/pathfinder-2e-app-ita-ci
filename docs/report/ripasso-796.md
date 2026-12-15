@@ -165,3 +165,94 @@ Serve **`src/utils/archetypeDedication.ts`**. `isArchetypeSlotFeat` esclude i po
 - `npm run check:delegato -- --base 8ae973d07 --allow "src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/RogueModal.scelte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.ts,src/utils/rogueChoices.ts,src/utils/spellOffers.test.ts,docs/report/ripasso-796.md"` verde con `VITEST_MAX_FORKS=2`. Otto file nell'area autorizzata, nessun residuo, parità i18n, dati Foundry intatti, tipi e lint verdi, fixture QA e sei file di test verdi.
 - test:guardie: non eseguito, nessuna PR in questo incarico. Niente suite completa, build, audit o QA in browser.
 - Candidato strumento — Una prova che seleziona un talento aggiuntivo, ricalcola e rimuove la relativa Dedizione intercetterebbe la perdita della provenienza tra selettore e scheda.
+
+## Terzo correttivo
+
+Base `4b559aac9` sul branch `claude/codex-ripasso-796`. N1 resta fuori dal brief. Nessuna modifica ad `archetypeDedication.ts`.
+
+### D1 — Un solo bersaglio in comune
+
+Player Core p. 205, Spell Combination, «When you cast a combined spell, it affects only one target». In `preparedSlots.ts`, `combinationPartner` richiede sia la stessa risoluzione sia almeno un tipo di bersaglio in comune. Una creatura può essere alleata o nemica. Un incantesimo che ammette una creatura o un oggetto conserva entrambe le possibilità. Le condizioni sul bersaglio concreto, come livello e materiale, restano da verificare al tavolo.
+
+Duplicate Foe dice «You create a temporary duplicate of an enemy» e richiede «1 enemy of level 15 or lower». Per Metal Reverberation «the target object produces the same note» e il TS su Tempra riguarda le creature nell'area circostante. La coppia è esclusa sia dall'elenco sia al salvataggio. Slow resta disponibile con Duplicate Foe. Lock Item e Tortoise and the Hare richiedono entrambi due bersagli, come documentato nel secondo correttivo.
+
+**Censimento** in `preparedSlots.test.ts` su tutti gli incantesimi di `getSpells()` con rango ≤ 8 e `save` o tratto `attack`, inclusi i trucchetti per la classificazione. I limiti di rango, i riti e gli attacchi in mischia sono verificati separatamente al momento della combinazione.
+
+| Tipo ricavato da `system.target.value` | Incantesimi |
+|---|---:|
+| Creatura | 426 |
+| Nemico | 5 |
+| Alleato | 1 |
+| Oggetto | 12 |
+| Creatura oppure oggetto | 20 |
+| Nessun bersaglio singolo (area o più bersagli obbligatori) | 304 |
+| Non classificabile, escluso | 71 |
+| **Totale** | **839** |
+
+**64 senza bersaglio né area nei campi dati**, esclusi anche quando la descrizione potrebbe precisare il bersaglio.
+
+Anchoring Air · Animus Mine · Aqueous Blast · Aqueous Orb · Blade Barrier · Blanket of Stars · Blazing Blade · Bloody Tendrils · Bridge of Vines · Call of the Quenching · Camel Spit · Catch Your Name · Cloak of Light · Clockwork Devotion · Control Water · Corrosive Muck · Crescent Scepter · Crown of Prophets · Disruptive Transfer · Dive and Breach · Doom Mark · Draconic Barrage · Elemental Blast · Fire Seeds · For Love, For Lightning · Glass Shield · Incarnate Archmage · Incarnate Shadow Minuet · Incarnate Skeletal Giant · Incarnate Tempest of Shades · Infiltrator's Tunnel · Inkshot · Instant Minefield · Life's Flowing River · Living Thunderbolt · Localized Quake · Medusa's Wrath · Mercurial Stride · Mind of Menace · Mirror's Misfortune · Mosquito Blight · Palm-Held Sun · Pollen Pods · Primal Chorus · Pyrefowl Rebuke · Recurring Nightmare · Scorching Blast · Sea Surge · Shadow Projectile · Spectral Blade · Spiritual Weapon · Summon Healing Servitor · Summon Stampede · Swamp of Sloth · Tomorrow's Dawn · Touch of Death · Tree of Life and Death · Tree of Seasons · Trickster's Mirrors · Turbulent Tide · Unfolding Wind Buffet · Wall of Radiance · Wall of Wind · Weapon Storm.
+
+**7 con testo non classificato**, tutti esclusi.
+
+| Incantesimo | Bersaglio Foundry |
+|---|---|
+| Concordant Choir | varies |
+| Manifold Lives | 1 target |
+| Painted Scout | a cave wall or other stone surface |
+| Pyrotechnics | 1 fire |
+| Shape Stone | cube of stone 10 feet across or smaller |
+| Shift Blame | the target of the triggering attack or skill check |
+| Swallow Light | 1 magical light effect |
+
+Altri lettori controllati: `wizardBond.getSecondSpellMode`, `PreparedSlotGroup`, `SpellsPanel`, `spellOffers.getOfferedSpells`, `spellsPanelState.addBrowserSpellTo` e `prepareAltSpellInSlot`. Le combinazioni già salvate restano invariate.
+
+### D2 — Livello minimo e categoria dell'offerta
+
+Player Core 2 p. 173, Additional Feats. L'archetipo offre il talento al livello indicato nella propria lista. In `featOffers.ts`, quando è già disponibile anche la via nativa, `additionalOfferFor` sceglie il minimo tra i livelli. Conserva l'offerta necessaria per presentare nel posto d'archetipo un talento di abilità. Il dato originale resta disponibile per i posti di abilità.
+
+La prova `featOffers.test.ts` › «ogni coppia di Dedizioni» ricostruisce le vie da `ARCHETYPE_ADDITIONAL_FEATS` e dalle cartelle delle Dedizioni Foundry. Copre **82 talenti condivisi, 131 combinazioni di talento e coppia di Dedizioni, 262 casi nei due ordini**. Per isolare il livello dell'offerta considera le due Dedizioni già attive dal 1° e completate, anche per Domain Initiate del Vindicator. Verifica una voce al minimo e nessuna sotto soglia. Un test separato controlla la Dedizione futura e una via nativa di abilità più bassa. Nel DOM, Cavaliere al 2°, Signore dei Mammut all'8° e Natura esperto consentono di scegliere Montata Rapida dal filtro di 4° nel posto d'archetipo di 10°.
+
+Le sei voci mancanti nella prova prima del fix hanno categoria `skill` e tratto `archetype`. Livelli aggiuntivi dal giornale Foundry, pagine Mammoth Lord e Venture-Gossip. I testi di uso non cambiano i prerequisiti per la selezione.
+
+| Talento | Vie e livello | Estratto della description Foundry | Player Core 2 |
+|---|---|---|---|
+| Quick Mount | Cavalier e Mammoth Lord, 4 | You and your mount can spring into action at a moment's notice. | 193 |
+| Distracting Flattery | Dandy e Venture-Gossip, 4 | You know how to maintain a good impression and manage your image | 195 |
+| Fabricated Connections | Dandy e Venture-Gossip, 7 | You can lie about having taken an action | 195 |
+| Party Crasher | Dandy e Venture-Gossip, 7 | You attend all the fashionable society parties | 195 |
+| Read Shibboleths | Linguist e Venture-Gossip, 7 | All communication is filled with slight tells and signals. | 203 |
+| Subjective Truth | Vigilante e Venture-Gossip, 7 | Your disparate identities allow you to defeat magic that detects lies. | 219 |
+
+Altri lettori controllati: `FeatBrowser` (elenco, livello, pulsante e provenienza), `featLevelFor`, `checkSlotFeatPrerequisites`, `characterAtLevel`, `featAvailability` e `isFeatOfArchetype`.
+
+### Test visti rossi prima del fix
+
+- D1. `SpellsPanel.offerte.dom.test.tsx` › «Duplicate Foe nello slot di rango 9» mostrava Metal Reverberation. In `spellOffers.test.ts` › «bersaglio comune» erano accettate in entrambi gli ordini sia nell'offerta sia al salvataggio le coppie Duplicate Foe / Metal Reverberation, Slow / Metal Reverberation, Temporal Twin / Connective Current e Temporal Twin / Invisible Item. Le prove positive erano già verdi. Il censimento verifica il nuovo classificatore.
+- D2. `FeatBrowser.offerte.dom.test.tsx` › «Montata Rapida è selezionabile» non trovava la riga. In `featOffers.test.ts` erano rossi «Montata Rapida conserva la via di abilità» e «ogni coppia di Dedizioni» per le sei voci sopra, in entrambi gli ordini. La prima versione della prova impostava le Dedizioni al 2° e quindi non poteva verificare Domain Initiate al 1°. Corretta la precondizione della prova.
+
+### Checklist del terzo correttivo
+
+1. Sì, entrambi i difetti riprodotti in happy-dom e nelle offerte prima dei fix.
+2. N.a., nessun nuovo testo UI.
+3. N.a., nessuna modifica alle etichette.
+4. Sì, Dedizioni per slug e ID Foundry, incantesimi per ID.
+5. Sì, livello minimo, livello inferiore, via futura e soglia dei ranghi.
+6. N.a., nessun pannello situazionale.
+7. N.a., nessuna modifica all'inventario.
+8. Parziale, verificati i componenti condivisi in happy-dom, senza browser reale.
+9. Sì, una sola offerta al livello minimo. Il conteggio di N1 è fuori ambito.
+10. Sì, conteggi verificati nei test e diff ricontrollato.
+11. Sì, manuali e dati Foundry sopra.
+12. N.a., Advisor indisponibile, nessuna consultazione.
+13. Sì, sei talenti di abilità individuati dalla prova sul registro e documentati.
+14. Sì, file del brief e test pertinenti trovati per nome e lettore.
+15. Sì, controllati offerta e salvataggio per D1, elenco e selezione per D2.
+16. Sì, una voce per talento in entrambi gli ordini e categoria originale invariata.
+
+### Comandi e limiti del terzo correttivo
+
+- `npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent <file>`, con `RILEVA=0`. **305/305 verdi in 14 file** (48,87 s). Ai cinque file del brief si aggiungono dedicationRule, FeatBrowserAdditionalFeats, wizardBond, spellsPanelState, SpellsPanel.spellshapeCasts.dom, featPlanChoices.innatePools, petAreaDamage, printCompanions e PetAreaDamage.dom. Nessun doppio conteggio dei giri intermedi o di chiusura.
+- `npx tsc -b --noEmit` e `npx eslint` sui sette file TS/TSX, uscita 0. `git diff --check` pulito.
+- `npm run check:delegato -- --base 4b559aac9 --allow "docs/report/ripasso-796.md,src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/SpellsPanel.offerte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.test.ts,src/utils/preparedSlots.ts,src/utils/spellOffers.test.ts"` verde con `VITEST_MAX_FORKS=2`. Otto file autorizzati, nessun residuo, parità i18n, dati Foundry intatti, tipi e lint verdi, fixture QA e cinque file di test verdi.
+- test:guardie: non eseguito, la PR è già aperta. Nessuna suite completa, build, audit o QA in browser. Nessuna decisione richiesta.
