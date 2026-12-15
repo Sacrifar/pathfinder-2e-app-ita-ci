@@ -25,11 +25,12 @@ for (const category of Object.keys(REMASTER_ALIASES) as RemasterAliasCategory[])
 
 /**
  * Alias di ricerca italiani: nomi con cui i giocatori cercano un oggetto ma che non sono quello mostrato.
- * Il Rapier e' «Fioretto» in IT (nome dei dati), ma si cerca anche come «stocco» (le varianti sono «Stocco a Spirale», «Stocco della Vipera»).
+ * Il Rapier e' «Stocco» in IT (nome dei dati; l'alias serve alle ricerche che non guardano il nome italiano);
+ * fino al 2026-12-14 era «Fioretto», e con quel nome si trova ancora.
  * Chiave: parola del nome inglese; l'alias vale per ogni oggetto il cui nome la contiene come parola intera.
  */
 const ITALIAN_SEARCH_ALIASES: Partial<Record<RemasterAliasCategory, ReadonlyArray<readonly [RegExp, string]>>> = {
-    equipment: [[/\brapier\b/i, 'stocco']],
+    equipment: [[/\brapier\b/i, 'stocco'], [/\brapier\b/i, 'fioretto']],
 };
 
 /** Vecchi nomi (minuscolo) di un oggetto, dato il suo nome Remaster attuale, piu' i suoi alias di ricerca italiani. */

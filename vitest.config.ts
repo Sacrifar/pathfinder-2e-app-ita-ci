@@ -13,6 +13,8 @@ export default defineConfig({
     // Traduzioni italiane dei contenuti caricate prima di ogni file: vedi src/testSetup.ts
     setupFiles: ['./src/testSetup.ts'],
     exclude: ['**/node_modules/**', '**/dist/**', '.claude/**', 'reference/**', 'src/audit/**',
+      // Banco di prova della certificazione: vitest.cert.config.ts (`npm run test:cert`)
+      'src/**/*.cert.test.{ts,tsx}',
       // Servono l'emulatore Firestore: vitest.emulator.config.ts
       'src/**/*.emulator.test.ts',
       // Needs fresh module state (fails with isolate:false): run it via `npm run test:isolated`

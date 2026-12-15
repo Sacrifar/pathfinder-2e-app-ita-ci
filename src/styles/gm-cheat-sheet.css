@@ -183,9 +183,10 @@
     list-style: none;
 }
 .gm-cheat-card-summary::-webkit-details-marker { display: none; }
-.gm-cheat-card-summary::before { content: '▸'; color: #d49a37; }
+.gm-cheat-card-summary::before { content: '▸'; color: #d49a37; width: 0.8em; flex: none; }
 .gm-cheat-card[open] > .gm-cheat-card-summary::before { content: '▾'; }
-.gm-cheat-card-name { font-weight: 700; overflow-wrap: anywhere; }
+/* max-width (riga meno triangolino e stacco): un titolo lungo va a capo accanto al triangolino, invece di scendere sotto e lasciarlo solo */
+.gm-cheat-card-name { font-weight: 700; overflow-wrap: anywhere; max-width: calc(100% - 0.8em - 10px); }
 .gm-cheat-card-check { flex: 1 1 8em; min-width: 0; font-size: 0.82rem; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
 .gm-cheat-card-body { display: grid; gap: 6px; padding: 2px 12px 12px; min-width: 0; }
 .gm-cheat-card-text { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }

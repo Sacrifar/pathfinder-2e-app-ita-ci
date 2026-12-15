@@ -45,6 +45,12 @@ const traits = (d: Doc): string[] => d.system.traits?.value ?? [];
 const tags = (d: Doc): string[] => d.system.traits?.otherTags ?? [];
 const sorted = (list: string[]): string[] => [...list].sort();
 const levels = Array.from({ length: 20 }, (_, i) => i + 1);
+const prerequisites = (d: Doc): string[] => (d.system.prerequisites?.value ?? []).map((p: any) => p.value);
+
+/** Nome dell'incantesimo nella frase «You learn the X composition spell/cantrip» di una description. */
+const learned = (html: string): { name: string; kind: string }[] =>
+    [...text(html).matchAll(/You learn the (.+?) (?:spellshape )?(?:composition |focus )(spell|cantrip)\b/gi)]
+        .map((m) => ({ name: m[1], kind: m[2].toLowerCase() }));
 
 let classFeatures: Doc[];
 let feats: Doc[];
@@ -58,13 +64,15 @@ beforeAll(() => {
     everything = new Map([...classFeatures, ...feats, ...spells, ...loadFolder('actions')].map((d) => [`${d.slug}|${d._id}`, d]));
 }, 120_000);
 
-/** Ogni oggetto {slug, id} scritto nelle tabelle, a qualunque profondità. */
-function references(node: any, out: { slug: string; id: string }[] = []): { slug: string; id: string }[] {
-    if (Array.isArray(node)) node.forEach((n) => references(n, out));
+interface Reference { path: string; slug?: string; id?: string; name?: string }
+
+/** Ogni riferimento scritto nelle tabelle, a qualunque profondità, anche se incompleto. */
+function references(node: any, path = '', out: Reference[] = []): Reference[] {
+    if (Array.isArray(node)) node.forEach((n, i) => references(n, `${path}[${i}]`, out));
     else if (node && typeof node === 'object') {
-        if (typeof node.slug === 'string' && typeof node.id === 'string') out.push({ slug: node.slug, id: node.id });
-        if (typeof node.feat === 'string' && typeof node.featId === 'string') out.push({ slug: node.feat, id: node.featId });
-        Object.values(node).forEach((n) => references(n, out));
+        if ('slug' in node || 'id' in node) out.push({ path, slug: node.slug, id: node.id, name: node.name });
+        if ('feat' in node || 'featId' in node) out.push({ path, slug: node.feat, id: node.featId });
+        for (const [key, value] of Object.entries(node)) references(value, path ? `${path}.${key}` : key, out);
     }
     return out;
 }
@@ -157,25 +165,42 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
     });
 
     it('miglioramenti dei tiri salvezza e specializzazione', () => {
-        const upgrade: Record<string, string> = { success: 'successToCritical', criticalFailure: 'criticalFailureToFailure' };
+        // Chiave e valore dell'aggiustamento: un valore diverso resta grezzo e non combacia con la tabella.
+        const upgrade: Record<string, string> = {
+            'success=one-degree-better': 'successToCritical',
+            'criticalFailure=one-degree-better': 'criticalFailureToFailure',
+        };
         for (const row of table.levels) {
             const features = featuresUpTo(row.level);
             const saves: string[] = [];
             for (const feature of features) {
                 for (const rule of feature.system.rules ?? []) {
                     if (rule.key === 'AdjustDegreeOfSuccess') {
-                        for (const degree of Object.keys(rule.adjustment)) saves.push(`${rule.selector}:${upgrade[degree]}`);
+                        for (const [degree, value] of Object.entries(rule.adjustment)) {
+                            saves.push(`${rule.selector}:${upgrade[`${degree}=${value}`] ?? `${degree}=${value}`}`);
+                        }
                     }
                     if (rule.key === 'Note' && String(rule.text).includes('FailureHalfDamage')) saves.push(`${rule.selector}:halfDamageOnFailure`);
                 }
             }
             expect(sorted(row.state.saveUpgrades), `livello ${row.level}`).toEqual(sorted(saves));
 
-            const has = (slug: string) => features.some((f) => f.slug === slug);
-            const factor = has('greater-weapon-specialization') ? 2 : 1;
+            // I numeri vengono dalle regole dei due privilegi: base a grado 2, poi le soglie 3 e 4, poi il moltiplicatore.
+            const rules = (slug: string): any[] => features.find((f) => f.slug === slug)?.system.rules ?? [];
+            const spec = rules('weapon-specialization');
+            const base = spec.find((r) => r.key === 'FlatModifier')?.value;
+            const atRank = (rank: number): number => spec.find((r) => r.key === 'AdjustModifier'
+                && r.predicate?.[0] === `item:proficiency:rank:${rank}`)!.value;
+            const factor: number = rules('greater-weapon-specialization').find((r) => r.mode === 'multiply')?.value ?? 1;
             expect(row.state.weaponSpecialization, `livello ${row.level}`).toEqual(
-                has('weapon-specialization') ? { expert: 2 * factor, master: 3 * factor, legendary: 4 * factor } : null,
+                base === undefined ? null : { expert: base * factor, master: atRank(3) * factor, legendary: atRank(4) * factor },
             );
+        }
+    });
+
+    it('tetto degli aumenti di abilità: esperto fino al 6°, maestro dal 7°, leggendario dal 15° (Player Core)', () => {
+        for (const row of table.levels) {
+            expect(row.state.maxSkillRank, `livello ${row.level}`).toBe(row.level >= 15 ? 4 : row.level >= 7 ? 3 : 2);
         }
     });
 
@@ -200,18 +225,21 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
             expect(sub.name).toBe(doc.name);
             expect(`Pathfinder ${sub.source}`, sub.slug).toBe(doc.system.publication.title);
             expect(sub.remaster, sub.slug).toBe(doc.system.publication.remaster);
-            if (sub.keyAbilityOptions) {
-                expect(sorted(sub.keyAbilityOptions), sub.slug).toEqual(sorted(doc.system.subfeatures?.keyOptions ?? []));
-            }
-            const fixed: string[] = sub.trainedSkills?.fixed ?? [];
+            expect(sorted(sub.keyAbilityOptions ?? []), sub.slug).toEqual(sorted(doc.system.subfeatures?.keyOptions ?? []));
+            // Nei due versi: abilità delle regole, più quelle di classe se le sostituisce e il talento Conoscenza concesso.
+            const expected = new Set<string>(sub.trainedSkills?.replaceBase ? sys.trainedSkills.value : []);
             for (const rule of doc.system.rules ?? []) {
                 const skill = /^system\.skills\.([a-z-]+)\.rank$/.exec(rule.path ?? '')?.[1];
-                if (rule.key === 'ActiveEffectLike' && skill) expect(fixed, sub.slug).toContain(skill);
+                if (rule.key === 'ActiveEffectLike' && skill) expected.add(skill);
             }
+            if (sub.grants.some((g: any) => g.slug === 'bardic-lore')) expected.add('bardic-lore');
+            expect(sorted(sub.trainedSkills?.fixed ?? []), sub.slug).toEqual(sorted([...expected]));
             if (key === 'bard') {
                 const description = text(doc.system.description.value);
                 const granted = sub.grants.find((g: any) => g.type === 'feat');
-                expect(doc.system.rules.some((r: any) => r.key === 'GrantItem' && r.uuid.endsWith(`.${granted.name}`)), sub.slug).toBe(true);
+                const feat = feats.find((f) => f._id === granted.id)!;
+                expect({ name: feat.name, slug: feat.slug }, sub.slug).toEqual({ name: granted.name, slug: granted.slug });
+                expect(doc.system.rules.some((r: any) => r.key === 'GrantItem' && r.uuid.endsWith(`.${feat.name}`)), sub.slug).toBe(true);
                 const spell = sub.grants.find((g: any) => g.type === 'repertoireSpell');
                 expect(description.toLowerCase(), sub.slug).toContain(`muse spell ${spell.name.toLowerCase()}`);
                 expect(spells.find((s) => s._id === spell.id)?.system.level.value, sub.slug).toBe(spell.rank);
@@ -233,15 +261,58 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
         }
     });
 
-    it('archetipi di classe senza tratto di classe: ognuno è ammesso o escluso con un motivo', () => {
-        const generic = classFeatures.filter((d) => tags(d).includes('class-archetype') && traits(d).length === 0);
-        const listed = [...table.classArchetypes, ...table.excludedClassArchetypes].map((a: any) => a.slug);
-        expect(sorted(listed)).toEqual(sorted(generic.map((d) => d.slug)));
+    it('l\'elenco delle scelte di sottoclasse è quello delle sottoclassi', () => {
+        const list: string[] = table.choiceLists[key === 'rogue' ? 'rackets' : 'muses'];
+        expect(sorted(list)).toEqual(sorted(table.subclasses.map((s: any) => s.slug)));
     });
 
-    it('ogni coppia slug + _id esiste nei dati', () => {
-        const missing = references(table).filter((ref) => ref.id !== cls._id && !everything.has(`${ref.slug}|${ref.id}`));
-        expect(missing).toEqual([]);
+    it('archetipi di classe senza tratto di classe: ammessi ed esclusi secondo il loro prerequisito', () => {
+        const generic = classFeatures.filter((d) => tags(d).includes('class-archetype') && traits(d).length === 0);
+        const hasRepertoire = classItems.some((item) => item.uuid.endsWith('.Spell Repertoire'));
+        // Che cosa chiede ciascuno, e il motivo di esclusione che deve citarlo. Uno nuovo fa rosso.
+        const needs: Record<string, { text: RegExp; reason: RegExp; met: boolean }> = {
+            'wellspring-magic': { text: /spell repertoire/, reason: /repertoire/, met: hasRepertoire },
+            // Ladro e Bardo non preparano incantesimi e non usano le liste arcana o primeva.
+            'flexible-spell-preparation': { text: /prepares spells/, reason: /prepared/, met: false },
+            'elemental-magic': { text: /arcane or primal/, reason: /arcane or primal/, met: false },
+        };
+        expect(sorted(generic.map((d) => d.slug))).toEqual(sorted(Object.keys(needs)));
+        for (const doc of generic) expect(prerequisites(doc).join(' '), doc.slug).toMatch(needs[doc.slug].text);
+        const admitted = Object.keys(needs).filter((slug) => needs[slug].met);
+        expect(sorted(table.classArchetypes.map((a: any) => a.slug))).toEqual(sorted(admitted));
+        expect(sorted(table.excludedClassArchetypes.map((a: any) => a.slug)))
+            .toEqual(sorted(Object.keys(needs).filter((slug) => !needs[slug].met)));
+        for (const excluded of table.excludedClassArchetypes) {
+            expect(excluded.reason, excluded.slug).toMatch(needs[excluded.slug].reason);
+        }
+    });
+
+    it('ogni riferimento ha slug e _id di uno stesso documento, col suo nome', () => {
+        const wrong = references(table).filter((ref) => {
+            if (ref.path === 'class') return ref.id !== cls._id;
+            // Gli esclusi sono citati solo per slug.
+            if (ref.path.startsWith('excludedClassArchetypes')) return false;
+            const doc = everything.get(`${ref.slug}|${ref.id}`);
+            return !doc || (ref.name !== undefined && ref.name !== doc.name);
+        });
+        expect(wrong).toEqual([]);
+    });
+
+    it('situazioni: elenco chiuso delle fonti, ognuna esistente e dal suo livello', () => {
+        const sources: Record<string, string[]> = {
+            rogue: ['sneak-attack', 'surprise-attack', 'deny-advantage', 'weapon-tricks', 'evasive-reflexes', 'rogue-resilience',
+                'debilitating-strike', 'greater-rogue-reflexes', 'agile-mind', 'master-strike', 'thief', 'ruffian', 'ruffian',
+                'scoundrel', 'scoundrel', 'mastermind', 'avenger', 'avenger', 'hunt-prey'],
+            bard: ['courageous-anthem', 'counter-performance', 'bard-weapon-expertise', 'performers-heart', 'greater-performers-heart'],
+        };
+        expect(sorted(table.situations.map((s: any) => s.source))).toEqual(sorted(sources[key]));
+        const slugs = new Set([...everything.keys()].map((k) => k.split('|')[0]));
+        for (const situation of table.situations) {
+            expect(slugs.has(situation.source), situation.source).toBe(true);
+            const feature = classFeatures.find((d) => d.slug === situation.source);
+            const item = feature && classItems.find((i) => i.uuid.endsWith(`.${feature.name}`));
+            expect(situation.from, situation.source).toBe(item?.level ?? 1);
+        }
     });
 
     it('talenti di classe comuni al 20°, dichiarati nelle interpretazioni', () => {
@@ -252,10 +323,32 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
     });
 });
 
-describe('atteso rogue: furtivo, debilitazioni e dediche', () => {
+describe('atteso comune', () => {
+    it('PF massimi: stirpe 8, Ladro, Costituzione +2, 5° livello = 58', () => {
+        const common = readJson(join(here, 'atteso', 'comune.json'));
+        const rogue = readJson(join(here, 'atteso', 'rogue.json'));
+        const maxHP = new Function('ancestryHP', 'hpPerLevel', 'conMod', 'level', `return (${common.formulas.maxHP.formula});`) as
+            (ancestry: number, perLevel: number, con: number, level: number) => number;
+        expect(maxHP(8, rogue.base.hpPerLevel, 2, 5)).toBe(58);
+    });
+});
+
+describe('atteso rogue: Attacco Furtivo, debilitazioni e Dedizioni', () => {
     const table = readJson(join(here, 'atteso', 'rogue.json'));
 
-    it('dadi di Attacco furtivo per livello', () => {
+    it('Avenger: talenti di archetipo dai prerequisiti, aggiuntivi dal manuale', () => {
+        const sub = table.subclasses.find((s: any) => s.slug === 'avenger')!;
+        const archetype = feats.filter((f) => prerequisites(f).some((p) => p.includes('Avenger Dedication')));
+        expect(sorted(sub.archetypeFeats.map((f: any) => `${f.slug}|${f.level}`)))
+            .toEqual(sorted(archetype.map((f) => `${f.slug}|${f.system.level.value}`)));
+        // War of Immortals .txt riga 2654: i dati non hanno questo elenco.
+        expect(sub.additionalClassFeats.map((f: any) => [f.slug, f.takenAt])).toEqual([
+            ['twin-takedown', 4], ['twin-parry', 6], ['twin-riposte', 12], ['second-sting', 14], ['improved-twin-riposte-fighter', 16],
+        ]);
+        expect(sub.forcedFeats.map((f: any) => f.slug)).toEqual(['avenger-dedication']);
+    });
+
+    it('dadi di Attacco Furtivo per livello', () => {
         const sneak = classFeatures.find((d) => d.slug === 'sneak-attack' && traits(d).includes('rogue'))!;
         const formula: string = sneak.system.rules.find((r: any) => r.path === 'flags.system.sneakAttackDamage.number').value;
         const steps = [...formula.matchAll(/lt\(@actor\.level, (\d+)\), (\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
@@ -293,9 +386,11 @@ describe('atteso rogue: furtivo, debilitazioni e dediche', () => {
             const doc = classFeatures.find((d) => d.slug === slug)!;
             return items.find((i) => i.uuid.endsWith(`.${doc.name}`))!.level;
         };
-        // La tabella scrive solo i livelli in cui il grado cambia.
-        const at = (changes: Record<string, number>, level: number): number =>
-            Math.max(0, ...Object.entries(changes).filter(([from]) => Number(from) <= level).map(([, rank]) => rank));
+        // La tabella scrive solo i livelli in cui il grado cambia: vale l'ultima soglia raggiunta.
+        const at = (changes: Record<string, number>, level: number): number => Object.entries(changes)
+            .filter(([from]) => Number(from) <= level)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .at(-1)?.[1] ?? 0;
 
         for (const sub of table.subclasses) {
             const doc = classFeatures.find((d) => d._id === sub.id)!;
@@ -336,19 +431,17 @@ describe('atteso rogue: furtivo, debilitazioni e dediche', () => {
         expect(sub.trainedSkills.deityDivineSkill).toContain('another skill');
     });
 
-    it('le situazioni rimandano a un privilegio o a un\'azione che esiste', () => {
-        const slugs = new Set([...everything.keys()].map((k) => k.split('|')[0]));
-        for (const situation of table.situations) expect(slugs.has(situation.source), situation.source).toBe(true);
-    });
-
-    it('dediche valide per l\'Eldritch Trickster', () => {
-        const inData = feats.filter((f) => tags(f).includes('spellcasting-multiclass-archetype'));
+    it('Dedizioni valide per l\'Eldritch Trickster: multiclasse con talenti Basic, Expert e Master di incantesimi', () => {
+        // Il testo del racket, non il tag del ChoiceSet, che lascia fuori il Necromante.
+        const slugs = new Set(feats.map((f) => f.slug));
+        const inData = feats.filter((f) => traits(f).includes('multiclass') && traits(f).includes('dedication')
+            && ['basic', 'expert', 'master'].every((tier) => slugs.has(`${tier}-${f.slug.replace(/-dedication$/, '')}-spellcasting`)));
         expect(sorted(table.choiceLists.eldritchDedications.map((d: any) => `${d.slug}|${d.id}`)))
             .toEqual(sorted(inData.map((f) => `${f.slug}|${f._id}`)));
     });
 });
 
-describe('atteso bard: incantesimi e focus', () => {
+describe('atteso bard: incantesimi e focalizzazione', () => {
     const table = readJson(join(here, 'atteso', 'bard.json'));
 
     it('slot per rango come nella tabella della pagina Bard (journals/classes.json)', () => {
@@ -380,7 +473,33 @@ describe('atteso bard: incantesimi e focus', () => {
         }
     });
 
-    it('ogni talento da bardo che insegna un incantesimo di focus o un trucchetto di composizione è in elenco', () => {
+    it('Magnum Opus: tanti incantesimi di 10° quanti ne dice il privilegio, con uno slot', () => {
+        const opus = classFeatures.find((d) => d.slug === 'magnum-opus')!;
+        const word = /Add (\w+) common 10th-rank occult spells/.exec(text(opus.system.description.value))![1];
+        const count = ['one', 'two', 'three', 'four'].indexOf(word) + 1;
+        const items: { level: number; uuid: string }[] = Object.values(readJson(join(dataDir, 'classes', 'bard.json')).system.items);
+        const level = items.find((i) => i.uuid.endsWith(`.${opus.name}`))!.level;
+        expect(table.levels[level - 1].gains.repertoire).toEqual({ rank: 10, count });
+        expect(table.levels[level - 1].gains.choices.find((c: any) => c.what === '10th-rank spells').count).toBe(count);
+        for (const row of table.levels.filter((l: any) => l.level >= level)) {
+            expect([row.state.repertoireBeforeMuse[9], row.state.slots[9]], `livello ${row.level}`).toEqual([count, 1]);
+        }
+    });
+
+    it('scambio nel repertorio a ogni livello, dal 2°, in cui si imparano incantesimi', () => {
+        for (const row of table.levels) {
+            const swaps = row.gains.choices.filter((c: any) => c.what.startsWith('swap ') && c.optional === true);
+            expect(swaps.length, `livello ${row.level}`).toBe(row.level > 1 && row.gains.repertoire ? 1 : 0);
+        }
+    });
+
+    it('incantesimi di focalizzazione di classe: quelli che Composition Spells dice di imparare', () => {
+        const feature = classFeatures.find((d) => d.slug === 'composition-spells')!;
+        expect(sorted(table.base.focus.classSpells.map((s: any) => `${s.name}|${s.kind.endsWith('cantrip') ? 'cantrip' : 'spell'}`)))
+            .toEqual(sorted(learned(feature.system.description.value).map((s) => `${s.name}|${s.kind}`)));
+    });
+
+    it('ogni talento da bardo che insegna un incantesimo di focalizzazione o un trucchetto di composizione è in elenco', () => {
         const teaching = feats.filter((f) => f.system.category === 'class' && traits(f).includes('bard')
             && /you learn the [^.]*?(composition|focus) (spell|cantrip)/i.test(text(f.system.description.value)));
         const lists = [...table.choiceLists.focusSpellFeats, ...table.choiceLists.compositionCantripFeats];
@@ -390,14 +509,17 @@ describe('atteso bard: incantesimi e focus', () => {
             const isCantrip = traits(spell).includes('cantrip');
             const expected = table.choiceLists.focusSpellFeats.includes(entry) ? false : true;
             expect(isCantrip, entry.spell).toBe(expected);
-            expect(feats.find((f) => f._id === entry.featId)!.system.level.value, entry.feat).toBe(entry.level);
+            const feat = feats.find((f) => f._id === entry.featId)!;
+            expect(feat.system.level.value, entry.feat).toBe(entry.level);
+            expect(learned(feat.system.description.value).map((s) => s.name.toLowerCase()), entry.feat)
+                .toEqual([spell.name.toLowerCase()]);
         }
     });
 
-    it('riserva di focus: incantesimi di focus noti a ogni livello, massimo 3', () => {
+    it('Riserva di Focalizzazione: incantesimi di focalizzazione noti a ogni livello, massimo 3', () => {
         const classFocus = table.base.focus.classSpells
             .filter((s: any) => !traits(spells.find((d) => d._id === s.id)!).includes('cantrip')).length;
-        // Nessun privilegio di classe successivo insegna incantesimi di focus: la colonna base resta ferma.
+        // Nessun privilegio di classe successivo insegna incantesimi di focalizzazione: la colonna base resta ferma.
         for (const row of table.levels) expect(row.state.focusPoints, `livello ${row.level}`).toBe(classFocus);
         for (const muse of table.subclasses) {
             const extra = muse.grants.filter((g: any) => g.type === 'focusSpell').length;

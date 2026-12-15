@@ -5640,6 +5640,13 @@ label.spell-row-signature {
     gap: 8px;
 }
 
+/* Un .btn-primary senza .btn non ha forma propria: da solo sulla riga restava alto quanto il testo (Cry Havoc: 76x16) */
+.dragonet-breath-buttons > button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 4px;
+}
+
 /* ===== Compact Actions Panel ===== */
 .actions-panel {
     display: flex;

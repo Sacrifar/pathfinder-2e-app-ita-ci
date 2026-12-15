@@ -288,6 +288,12 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules("la tua cavalcatura apocalittica; il Cavaliere dell'Apocalisse; un cavaliere dell'apocalisse in sella")).toEqual([]);
     });
 
+    it('Pristine Weapon = «Arma Incontaminata»: «Arma Purificata» è vietato, «purificata» nel senso comune no', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        expect(rules('Arma Purificata')).toEqual(['arma-incontaminata']);
+        expect(rules('Arma Incontaminata; l\'acqua purificata; la tua arma viene purificata')).toEqual([]);
+    });
+
     it('Evasive Reflexes = «Riflessi Evasivi»: «Riflessi Elusivi» è vietato, le creature elusive no', () => {
         const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
         expect(rules('Riflessi Elusivi')).toEqual(['riflessi-elusivi']);

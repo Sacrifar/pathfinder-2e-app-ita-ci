@@ -8,9 +8,10 @@
  */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import React, { act, type ComponentProps } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import type { Character } from '../../types';
+import type { Character, Pet } from '../../types';
 import * as diceRollerModule from '../../hooks/useDiceRoller';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -492,6 +493,115 @@ describe('UX-L8 basse B correttivo: lo swipe non rimonta il pannello vicino', ()
         expect(container.querySelector('.mobile-sheet-content:not(.mobile-sheet-peek) [data-probe]')?.getAttribute('data-probe')).toBe(next);
         expect(mounts.filter(n => n === next)).toHaveLength(1);
         expect(unmounts.filter(n => n === next)).toHaveLength(0);
+    });
+});
+
+// A window drawn from a tab panel: React hands its touches to the sheet's swipe even when it is on the page body
+describe('uno swipe dentro una finestra non cambia tab', () => {
+    afterEach(() => { vi.unstubAllGlobals(); });
+    const touch = (target: Element, type: 'touchstart' | 'touchmove' | 'touchend', x: number) => {
+        const event = new Event(type, { bubbles: true, cancelable: true }) as Event & { touches: unknown[]; changedTouches: unknown[] };
+        const point = { clientX: x, clientY: 100 };
+        event.touches = type === 'touchend' ? [] : [point];
+        event.changedTouches = [point];
+        target.dispatchEvent(event);
+    };
+    const windows = () => <>
+        <p data-swipe="page">page</p>
+        <div className="modal-overlay"><p data-swipe="inline">inline</p></div>
+        <div className="hp-modal-overlay"><p data-swipe="hp">hp</p></div>
+        {createPortal(<div className="modal-overlay"><p data-swipe="portal">portal</p></div>, document.body)}
+        {createPortal(<p data-swipe="bare">portal without the overlay class</p>, document.body)}
+    </>;
+
+    it.each([
+        ['page', true],
+        ['portal', false],
+        ['bare', false],
+        ['inline', false],
+        ['hp', false],
+    ])('swipe su «%s»: cambia tab = %s', async (where, changes) => {
+        // Senza animazione: lo scorrimento si chiude subito; il foglio ha larghezza 0 in happy-dom, quindi la si simula
+        vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
+        vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360);
+        await mount(hero(`sw-${where}`), [], { gear: windows() });
+        await act(async () => { tabButton('gear').click(); });
+        const selected = () => container.querySelector('[role="tab"][aria-selected="true"]')!.id;
+        const before = selected();
+        const target = document.querySelector(`[data-swipe="${where}"]`)!;
+        await act(async () => { touch(target, 'touchstart', 300); touch(target, 'touchmove', 200); });
+        // While the finger is down too: a sheet that followed it and then sprang back would end on the same tab
+        expect(container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform !== '').toBe(changes);
+        await act(async () => { touch(target, 'touchend', 100); });
+        expect(selected() !== before).toBe(changes);
+        if (!changes) expect(document.querySelector(`[data-swipe="${where}"]`)).toBe(target);
+    });
+
+    // The windows the tab panels draw inside themselves, with a `position: fixed` style and no overlay class: the real ones
+    describe('nelle finestre in linea dei pannelli veri', () => {
+        type Panel = React.FC<{ character: Character; onCharacterUpdate: (c: Character) => void }>;
+        let PetsPanel: Panel;
+        let ResourcesPanel: Panel;
+        let CraftingPanel: Panel;
+        let backStack: typeof import('../../hooks/useBackToClose').backToCloseCore;
+        beforeAll(async () => {
+            PetsPanel = (await import('../desktop/PetsPanel')).PetsPanel as Panel;
+            ResourcesPanel = (await import('../desktop/ResourcesPanel')).ResourcesPanel as Panel;
+            CraftingPanel = (await import('../desktop/CraftingPanel')).CraftingPanel as Panel;
+            backStack = (await import('../../hooks/useBackToClose')).backToCloseCore;
+        }, 300_000);
+
+        // Each case ends with its window open, and `useBackToClose` lets go of its entry on a timer: wait for it before the next one
+        afterEach(async () => {
+            await unmount();
+            await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+            expect(backStack.depth()).toBe(0);
+        });
+
+        it.each<[string, () => Panel, string[], string]>([
+            ['aggiunta di un compagno', () => PetsPanel, ['+ Add familiar or companion'], 'pets.selectType'],
+            ['abilità del famiglio', () => PetsPanel, ['Edit'], 'pets.familiar.abilities'],
+            ['nuova risorsa', () => ResourcesPanel, ['+ Add'], 'resources.addResource'],
+            ['nuova formula', () => CraftingPanel, ['+ Add Formula'], 'crafting.addFormula'],
+            ['nuovo progetto', () => CraftingPanel, ['Crafting Projects', '+ New Project'], 'crafting.newProject'],
+        ])('%s: lo swipe cambia tab dal pannello, non dalla finestra aperta', async (name, panel, buttons, titleKey) => {
+            vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
+            vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360);
+            const familiar: Pet = { id: 'fam', name: 'Nyx', type: 'familiar', data: { abilities: [], selectedAbilities: [], masterAbilitiesCount: 2, familiarAbilitiesCount: 0 } };
+            const character: Character = { ...hero(`sw-${name}`), pets: [familiar] };
+            const Panel = panel();
+            await mount(character, [], { gear: <Panel character={character} onCharacterUpdate={vi.fn()} /> });
+            await act(async () => { tabButton('gear').click(); });
+
+            const selected = () => container.querySelector('[role="tab"][aria-selected="true"]')!.id;
+            const button = (label: string) => {
+                const found = [...container.querySelectorAll('button')].find(b => b.textContent?.trim() === label || b.getAttribute('aria-label') === label);
+                expect(found, label).toBeDefined();
+                return found!;
+            };
+            const titles = () => [...container.querySelectorAll('h3')].filter(h => h.textContent?.trim() === m.en[titleKey]);
+            /** Swipes from `target` and says whether the sheet followed the finger */
+            const swipe = async (target: Element) => {
+                await act(async () => { touch(target, 'touchstart', 300); touch(target, 'touchmove', 200); });
+                const followed = container.querySelector<HTMLElement>('.mobile-sheet-track')!.style.transform !== '';
+                await act(async () => { touch(target, 'touchend', 100); });
+                return followed;
+            };
+            const before = selected();
+
+            // Window closed: the same panel swipes as usual
+            expect(await swipe(button(buttons[0]))).toBe(true);
+            expect(selected()).not.toBe(before);
+            await act(async () => { tabButton('gear').click(); });
+
+            expect(titles()).toHaveLength(0);
+            for (const label of buttons) await act(async () => { button(label).click(); });
+            expect(titles()).toHaveLength(1);
+            const [title] = titles();
+            expect(await swipe(title)).toBe(false);
+            expect(selected()).toBe(before);
+            expect(title.isConnected).toBe(true);
+        });
     });
 });
 

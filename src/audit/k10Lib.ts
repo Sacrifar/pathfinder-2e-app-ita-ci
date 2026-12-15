@@ -407,7 +407,7 @@ export async function mountStage(subject: SubjectId, base: Character): Promise<S
             await readStrike(readings, 'm.arco.atk', 'm.arco.danno', /Arco/i, armed, second);
             if (!second) await readLayout(readings, armed, 'm');
         } else if (subject === 'ladro') {
-            await readStrike(readings, 'r.fioretto.atk', 'r.fioretto.danno', /Fioretto/i, armed, second);
+            await readStrike(readings, 'r.stocco.atk', 'r.stocco.danno', /Stocco/i, armed, second);
             if (!second) await readLayout(readings, armed, 'r');
         } else if (subject === 'mago' || subject === 'stregone') {
             const prefix = subject === 'mago' ? 'w' : 's';

@@ -57,7 +57,7 @@
       "trainedSkills": { "fixed": ["deception", "diplomacy"] },
       "rankOverlay": {},
       "grants": [],
-      "effects": ["successful Feint: target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks)", "free-action Step after Feinting with an agile or finesse melee weapon"],
+      "effects": ["successful Feint: target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks)", "free-action Step immediately after a Feint, successful or not, while wielding an agile or finesse melee weapon"],
       "classFeats": [{ "slug": "distracting-feint", "id": "hLYoIjH8gPEVXyWG", "level": 2 }, { "slug": "tactical-debilitations", "id": "Xdmz09kzLjIxWz9C", "level": 10 }]
     },
     {
@@ -76,7 +76,7 @@
       "trainedSkills": { "fixed": [] },
       "rankOverlay": {},
       "grants": [{ "level": 1, "type": "feat", "name": "chosen spellcasting multiclass dedication", "choiceList": "eldritchDedications" }],
-      "effects": ["the dedication ignores its level prerequisite but not the other prerequisites", "the dedication brings its own trained skills and spellcasting", "Magical Trickster is available at level 2 instead of 4"],
+      "effects": ["the dedication ignores its level prerequisite but not the other prerequisites", "the dedication brings its own trained skills and, except Summoner Dedication (eidolon only, no spellcasting), spellcasting", "Magical Trickster is available at level 2 instead of 4"],
       "classFeats": [{ "slug": "eldritch-debilitations", "id": "kUv9eiP8Zhck70WZ", "level": 10 }]
     },
     {
@@ -88,7 +88,7 @@
       "grants": [{ "level": 1, "type": "action", "name": "Hunt Prey", "slug": "hunt-prey", "id": "JYi4MnsdFu618hPm" }],
       "forcedFeats": [{ "level": 2, "slot": "class", "name": "Avenger Dedication", "slug": "avenger-dedication", "id": "qgn9YpmmmnB17mzD" }],
       "choices": [{ "level": 1, "what": "deity", "count": 1, "from": "deities" }],
-      "effects": ["sneak attack with the deity's favored weapon against your hunted prey", "critical specialization with the favored weapon against off-guard targets"],
+      "effects": ["sneak attack with the deity's favored weapon against your off-guard hunted prey", "critical specialization with the favored weapon against off-guard targets"],
       "classFeats": [],
       "additionalClassFeats": [
         { "slug": "twin-takedown", "id": "Gw0wGXikhAhiGoud", "takenAt": 4 },
@@ -112,18 +112,19 @@
     { "source": "weapon-tricks", "from": 5, "when": "critical success against an off-guard creature with an agile or finesse weapon or unarmed attack", "changes": "critical specialization effect" },
     { "source": "evasive-reflexes", "from": 7, "when": "success on a Reflex save", "changes": "critical success instead" },
     { "source": "rogue-resilience", "from": 9, "when": "success on a Fortitude save", "changes": "critical success instead" },
-    { "source": "debilitating-strike", "from": 9, "when": "free action when a Strike hits an off-guard creature and deals damage; lasts until the end of your next turn; a new debilitation replaces the old one", "changes": "one option of choiceLists.debilitations (two from level 15)" },
+    { "source": "debilitating-strike", "from": 9, "when": "free action when a Strike hits an off-guard creature and deals damage; lasts until the end of your next turn; a new debilitation replaces the old one", "changes": "one option of choiceLists.debilitations (two at once from level 15; removing either one removes both)" },
     { "source": "greater-rogue-reflexes", "from": 13, "when": "critical failure on a Reflex save; failure against a damaging effect", "changes": "failure instead of critical failure; half damage on a failure" },
     { "source": "agile-mind", "from": 17, "when": "success on a Will save", "changes": "critical success instead" },
-    { "source": "master-strike", "from": 19, "when": "free action when a Strike hits an off-guard creature and deals damage", "changes": "incapacitation; Fortitude save against class DC: enfeebled 2 / paralyzed 4 rounds / paralyzed, unconscious 2 hours or killed; 1-day immunity" },
+    { "source": "master-strike", "from": 19, "when": "free action when a Strike hits an off-guard creature and deals damage", "changes": "incapacitation; Fortitude save against class DC: critical success unaffected; success enfeebled 2 until the end of your next turn; failure paralyzed for 4 rounds; critical failure, your choice of paralyzed for 4 rounds, unconscious for 2 hours or killed; then immune to your Master Strike for 1 day" },
     { "source": "thief", "from": 1, "when": "melee Strike with a finesse weapon or finesse unarmed attack", "changes": "Dexterity modifier may replace Strength modifier to damage" },
-    { "source": "ruffian", "from": 1, "when": "critical success with a sneak-attack weapon against an off-guard target", "changes": "critical specialization effect" },
-    { "source": "scoundrel", "from": 1, "when": "successful Feint", "changes": "target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks); Step as a free action with an agile or finesse melee weapon" },
+    { "source": "ruffian", "from": 1, "when": "critical success against an off-guard target with a simple weapon up to a d8 damage die, or a martial or advanced weapon up to a d6 (die size after any alteration; not unarmed attacks)", "changes": "critical specialization effect" },
+    { "source": "scoundrel", "from": 1, "when": "successful Feint", "changes": "target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks)" },
+    { "source": "scoundrel", "from": 1, "when": "Feint, successful or not, while wielding an agile or finesse melee weapon", "changes": "Step as a free action immediately after the Feint" },
     { "source": "mastermind", "from": 1, "when": "successful Recall Knowledge to identify a creature", "changes": "it is off-guard to your attacks until the start of your next turn (critical success: 1 minute)" },
-    { "source": "avenger", "from": 1, "when": "attack with the deity's favored weapon against your hunted prey", "changes": "sneak attack applies with that weapon" },
+    { "source": "avenger", "from": 1, "when": "Strike with the deity's favored weapon against your hunted prey while the prey is off-guard", "changes": "+sneakAttack precision damage with that weapon" },
     { "source": "ruffian", "from": 1, "when": "sneak attack conditions with any simple weapon up to a d8 damage die, or martial or advanced weapon up to a d6", "changes": "+sneakAttack precision damage (not only the weapons of the base sneak attack)" },
     { "source": "avenger", "from": 1, "when": "critical success with the deity's favored weapon against an off-guard target", "changes": "critical specialization effect" },
-    { "source": "hunt-prey", "from": 1, "when": "Avenger: one creature designated with Hunt Prey (1 action)", "changes": "+2 circumstance to Perception to Seek it and to Survival to Track it; no penalty for ranged attacks in the second range increment against it" }
+    { "source": "hunt-prey", "from": 1, "when": "Avenger: one creature designated with Hunt Prey (1 action); you must see or hear it, or be tracking it in exploration; the designation lasts until your next daily preparations or a new Hunt Prey", "changes": "+2 circumstance to Perception to Seek it and to Survival to Track it; no penalty for ranged attacks in the second range increment against it" }
   ],
   "classArchetypes": [],
   "excludedClassArchetypes": [
@@ -143,6 +144,7 @@
       { "slug": "cleric-dedication", "id": "smCDaPlpRDA47xjK", "ability": ["wis"] },
       { "slug": "druid-dedication", "id": "vhw3n86TEs6laopA", "ability": ["wis"] },
       { "slug": "magus-dedication", "id": "TxKWgxor49xntDlU", "ability": ["int"] },
+      { "slug": "necromancer-dedication", "id": "Tt6WVxyR4YjmvZLO", "ability": ["int"] },
       { "slug": "oracle-dedication", "id": "OUNj8nXTHwGcEdlh", "ability": ["cha"] },
       { "slug": "psychic-dedication", "id": "OW3W2vMARiojda7e", "ability": ["int", "cha"] },
       { "slug": "sorcerer-dedication", "id": "5UQagWB13Z8xR5Z6", "ability": ["cha"] },
@@ -164,7 +166,7 @@
       { "key": "prevent-step", "effect": "cannot Step", "requires": { "name": "Eldritch Debilitations", "slug": "eldritch-debilitations", "id": "kUv9eiP8Zhck70WZ", "level": 10, "racket": "eldritch-trickster" } },
       { "key": "weakness-heartless", "effect": "weakness 5 to bleed and poison", "requires": { "name": "Heartless Debilitations", "slug": "heartless-debilitations", "id": "30iI5riJ2E2UHyhL", "level": 10 } },
       { "key": "frightened", "effect": "frightened 1", "requires": { "name": "Heartless Debilitations", "slug": "heartless-debilitations", "id": "30iI5riJ2E2UHyhL", "level": 10 } },
-      { "key": "bloody", "effect": "3d6 bleed damage", "requires": { "name": "Bloody Debilitation", "slug": "bloody-debilitation", "id": "QicYF43HqgpOBLzo", "level": 12, "skill": "medicine trained" } },
+      { "key": "bloody", "effect": "3d6 persistent bleed damage", "requires": { "name": "Bloody Debilitation", "slug": "bloody-debilitation", "id": "QicYF43HqgpOBLzo", "level": 12, "skill": "medicine trained" } },
       { "key": "critical", "effect": "Fortitude save against class DC: slowed 1 / slowed 2 / paralyzed, until the end of your next turn; incapacitation", "requires": { "name": "Critical Debilitation", "slug": "critical-debilitation", "id": "lPTcPIshChHWz4J6", "level": 12, "trigger": "critical success on the Strike" } }
     ]
   }

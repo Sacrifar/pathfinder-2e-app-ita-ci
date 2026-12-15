@@ -104,10 +104,10 @@
         min-height: 0;
         overflow: hidden;
     }
+    /* No will-change / transform here: it would confine the panels' position: fixed windows to the track, under header and tabs. */
     .mobile-sheet-track {
         position: absolute;
         inset: 0;
-        will-change: transform;
     }
     .mobile-sheet-content {
         position: absolute;

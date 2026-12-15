@@ -30,6 +30,8 @@
     "test:guardie": "node scripts/test-guardie.mjs",
     "test:shuffle": "node scripts/test-shuffle.mjs",
     "test:isolated": "vitest run --config vitest.isolated.config.ts",
+    "pretest:cert": "npm run generate:pf2e-data",
+    "test:cert": "vitest run --config vitest.cert.config.ts",
     "test:all": "npm run generate:pf2e-data && vitest run && vitest run --config vitest.isolated.config.ts",
     "validate:data": "node .claude/validate.js",
     "preaudit:effects": "npm run generate:pf2e-data",

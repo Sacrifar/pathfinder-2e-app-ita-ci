@@ -149,6 +149,7 @@ function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
     if (choice.flag === 'arms2') return labels.t('designated.arms2');
     if (choice.prompt === 'Performance skill feat (7th level or lower)') return labels.t('featChoice.performanceSkillFeat');
     if (choice.prompt === 'Choose') return labels.t('builder.choice');
+    if (choice.anotherLore) return labels.t('featChoice.grantLoreOther');
     const keys: Record<string, string> = {
         'Arcane School': 'featChoice.arcaneSchool', 'Tradition': 'featChoice.tradition',
         "Deity's Domain": 'featChoice.deityDomain', "Mystery's Domain": 'featChoice.mysteryDomain',

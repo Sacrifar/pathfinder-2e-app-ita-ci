@@ -71,6 +71,7 @@ export interface FeatChoice {
     distinctFromFlags?: string[]; // Options never repeat the value picked in these other choices of the same feat
     baselineRank?: number; // Skill options: only skills at exactly this rank (1 trained .. 4) on the build WITHOUT this feat ("from expert to master")
     associatedSkillFlag?: string; // Feat options: only skill feats whose prerequisites name the skill picked in this other choice (Magical Knowledge)
+    anotherLore?: boolean; // The free Lore replaces one already trained: the question says «another» and gives no example
 }
 
 export interface FeatChoiceOption {

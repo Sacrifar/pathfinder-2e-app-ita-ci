@@ -3503,7 +3503,7 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
     'Healing Transformation': { nameIt: 'Trasformazione Guaritrice', descriptionIt: 'Quando usi Forma Selvaggia, puoi guarire te stesso o un alleato.' },
     'Plant Shape': { nameIt: 'Forma Vegetale', descriptionIt: 'Puoi assumere la forma di piante e funghi massicci. Aggiungi le forme dell\'Incantesimo Forma Vegetale alla tua lista di Forma Selvaggia.' },
     'Primal Howl': { nameIt: 'Urlo Primordiale', descriptionIt: 'Il tuo urlo primordiale incute paura nei nemici. I nemici nel rango devono superare un tiro salvezza o fuggire.' },
-    'Pristine Weapon': { nameIt: 'Arma Purificata', descriptionIt: 'La tua Arma Verdeggiante supera le resistenze delle creature magiche: conta come ferro freddo e argento. Un colpo critico contro una creatura con debolezza a ferro freddo o argento aggiunge 1d6 sanguinamento.' },
+    'Pristine Weapon': { nameIt: 'Arma Incontaminata', descriptionIt: 'La tua Arma Verdeggiante supera le resistenze delle creature magiche: conta come ferro freddo e argento. Se metti a segno un colpo critico contro una creatura con debolezza a ferro freddo o argento, il bersaglio subisce 1d6 danni persistenti da sanguinamento: le energie primordiali dell\'arma rallentano la sua guarigione naturale.' },
     'Side by Side (Druid)': { nameIt: 'Fianco a Fianco (Druido)', descriptionIt: 'Tu e il tuo compagno animale combattete fianco a fianco. Guadagni bonus quando combatti vicino al compagno.' },
 
     // ============================================

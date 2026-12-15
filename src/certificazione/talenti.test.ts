@@ -1,5 +1,5 @@
 /**
- * Copertura e forma dell'atteso per talento (fase 9): ogni talento di classe di Ladro e Bardo e ogni dedica concessa ha
+ * Copertura e forma dell'atteso per talento (fase 9): ogni talento di classe di Ladro e Bardo e ogni Dedizione concessa ha
  * una voce, con identità e prerequisiti uguali ai dati. Legge solo src/data/pf2e e src/certificazione/atteso.
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -38,35 +38,54 @@ const entries: any[] = readdirSync(join(expectedDir, 'talenti'))
     .filter((name) => name.endsWith('.json'))
     .flatMap((name) => readJson(join(expectedDir, 'talenti', name)).feats.map((f: any) => ({ ...f, file: name })));
 
+let classFeatures: Doc[];
 let feats: Doc[];
 let spells: Doc[];
 let actions: Doc[];
 
 beforeAll(() => {
+    classFeatures = loadFolder('class-features');
     feats = loadFolder('feats');
     spells = loadFolder('spells');
     actions = loadFolder('actions');
 }, 120_000);
 
-/** Talenti che devono avere una voce: di classe (Ladro, Bardo), dediche concesse e talenti aperti dalle sottoclassi. */
+/** Talenti che devono avere una voce: di classe (Ladro, Bardo), Dedizioni concesse e talenti aperti dalle sottoclassi.
+ *  L'elenco viene dai dati, non dalle tabelle che certifica. */
 function inScope(): Doc[] {
-    const rogue = readJson(join(expectedDir, 'rogue.json'));
-    const bard = readJson(join(expectedDir, 'bard.json'));
-    const extra = new Set<string>();
-    for (const d of rogue.choiceLists.eldritchDedications) extra.add(d.slug);
-    for (const sub of [...rogue.subclasses, ...bard.classArchetypes]) {
-        for (const list of [sub.forcedFeats, sub.additionalClassFeats, sub.archetypeFeats]) {
-            for (const f of list ?? []) extra.add(f.slug);
-        }
-    }
-    return feats.filter((f) => (f.system.category === 'class' && (traits(f).includes('rogue') || traits(f).includes('bard'))) || extra.has(f.slug));
+    const slugs = new Set(feats.map((f) => f.slug));
+    // Multiclasse con talenti Basic, Expert e Master di incantesimi (Eldritch Trickster).
+    const eldritch = (f: Doc) => traits(f).includes('multiclass') && traits(f).includes('dedication')
+        && ['basic', 'expert', 'master'].every((tier) => slugs.has(`${tier}-${f.slug.replace(/-dedication$/, '')}-spellcasting`));
+    const forced = new Set(classFeatures
+        .filter((d) => (d.system.traits?.otherTags ?? []).includes('class-archetype')
+            && ['Avenger', 'Wellspring Magic'].includes(d.name))
+        .map((d) => /You must select (.+? Dedication)/.exec(d.system.description.value.replace(/@UUID\[[^\]]*\.Item\.([^\]]+)\]/g, '$1'))![1]));
+    // Talenti aggiuntivi dell'Avenger: War of Immortals .txt riga 2654.
+    const additional = ['twin-takedown', 'twin-parry', 'twin-riposte', 'second-sting', 'improved-twin-riposte-fighter'];
+    return feats.filter((f) => (f.system.category === 'class' && (traits(f).includes('rogue') || traits(f).includes('bard')))
+        || eldritch(f) || forced.has(f.name) || additional.includes(f.slug)
+        || (f.system.prerequisites?.value ?? []).some((p: any) => p.value.includes('Avenger Dedication')));
 }
 
 const SIMPLE_STATS = ['maxHP', 'ac', 'speed', 'perception', 'fortitude', 'reflex', 'will', 'initiative', 'classDC', 'spellSlots',
     'cantrips', 'repertoire', 'focusPoints', 'attack', 'damage', 'bulk', 'resistance', 'sense', 'language',
     'skillFeatPrerequisite', 'maxBoundItems', 'other'];
+const PROFICIENCIES = ['perception', 'fortitude', 'reflex', 'will', 'classDC', 'spellAttack', 'spellDC',
+    'unarmed', 'simple', 'martial', 'advanced', 'unarmored', 'light', 'medium', 'heavy'];
 const ACTION_TYPES = ['action', 'reaction', 'freeAction', 'activity'];
-const ADDED_TYPES = [...ACTION_TYPES, 'focusSpell', 'compositionCantrip', 'spell', 'feat', 'note', 'companion', 'familiar', 'item'];
+const SPELL_TYPES = ['focusSpell', 'compositionCantrip', 'spell'];
+const ADDED_TYPES = [...ACTION_TYPES, ...SPELL_TYPES, 'feat', 'note', 'companion', 'familiar', 'item'];
+
+/** Che il costo dichiarato sia quello dei dati. Un'attività è di 2 o 3 azioni, oppure un testo senza costo in azioni. */
+function sameCost(type: string, doc: Doc): boolean {
+    const kind: string = doc.system.actionType?.value;
+    const actions: number | null = doc.system.actions?.value ?? null;
+    if (type === 'reaction') return kind === 'reaction';
+    if (type === 'freeAction') return kind === 'free';
+    if (type === 'action') return kind === 'action' && actions === 1;
+    return kind === 'passive' || (kind === 'action' && actions !== 1);
+}
 
 describe('atteso per talento', () => {
     it('una voce, e una sola, per ogni talento nel perimetro', () => {
@@ -92,7 +111,6 @@ describe('atteso per talento', () => {
     });
 
     it('forma delle voci: chiavi, statistiche, abilità e riferimenti esistenti', () => {
-        const known = new Set([...spells, ...actions, ...feats].map((d) => d.slug));
         const skills = new Set<string>([...common.skills, 'choice', 'deity', 'order', 'mystery', 'bloodline', 'patron', 'apparition', 'eidolon']);
         for (const entry of entries) {
             const where = `${entry.file}: ${entry.slug}`;
@@ -100,21 +118,26 @@ describe('atteso per talento', () => {
                 expect(Array.isArray(entry[key]), `${where}.${key}`).toBe(true);
             }
             for (const d of entry.delta) {
-                expect(SIMPLE_STATS.includes(d.stat) || /^(skill|proficiency):./.test(d.stat), `${where}: stat ${d.stat}`).toBe(true);
+                const [group, name] = d.stat.split(':');
+                const known = group === 'skill' ? common.skills.includes(name)
+                    : group === 'proficiency' ? PROFICIENCIES.includes(name)
+                        : SIMPLE_STATS.includes(d.stat);
+                expect(known, `${where}: stat ${d.stat}`).toBe(true);
                 expect(typeof d.value, `${where}: value`).toBe('string');
+                if (group === 'proficiency') expect(d.value, `${where}: ${d.stat}`).toMatch(/^[1-4]$/);
             }
             for (const t of entry.trainedSkills) {
                 expect(skills.has(t.skill) || /^lore:./.test(t.skill), `${where}: abilità ${t.skill}`).toBe(true);
                 expect(typeof t.alreadyTrained, `${where}: alreadyTrained`).toBe('string');
-            }
-            for (const a of entry.added) {
-                expect(ADDED_TYPES, `${where}: tipo ${a.type}`).toContain(a.type);
-                if (a.slug) expect(known.has(a.slug), `${where}: slug ${a.slug}`).toBe(true);
-                // Senza slug, un'azione è quella del talento stesso.
-                else if (ACTION_TYPES.includes(a.type)) expect(a.name, `${where}: azione senza slug`).toBe(feats.find((f) => f.slug === entry.slug)!.name);
+                // Un talento dà «addestrato»: nessuna voce del perimetro concede di più in trainedSkills.
+                expect(t.rank, `${where}: grado di ${t.skill}`).toBe(1);
             }
             for (const c of entry.choices) {
-                expect(Array.isArray(c.options) || typeof c.filter === 'string', `${where}: scelta ${c.what}`).toBe(true);
+                const label = `${where}: scelta ${c.what}`;
+                const counts: unknown[] = c.countByLevel ? Object.values(c.countByLevel) : c.count === undefined ? [] : [c.count];
+                for (const n of counts) expect(Number.isInteger(n) && (n as number) > 0, `${label}, numero ${n}`).toBe(true);
+                if (c.options) expect(c.options.length, label).toBeGreaterThanOrEqual(c.count ?? 1);
+                else expect(typeof c.filter === 'string' && c.filter.length > 0, label).toBe(true);
             }
             for (const s of entry.situational) {
                 expect(Boolean(s.when && s.changes), `${where}: situazione`).toBe(true);
@@ -122,7 +145,45 @@ describe('atteso per talento', () => {
         }
     });
 
-    it('talenti che insegnano un incantesimo di focus o un trucchetto di composizione', () => {
+    it('le abilità addestrate dalle regole dei dati sono nella voce', () => {
+        for (const entry of entries) {
+            const doc = feats.find((f) => f.slug === entry.slug)!;
+            for (const rule of doc.system.rules ?? []) {
+                const skill = /^system\.skills\.([a-z-]+)\.rank$/.exec(rule.path ?? '')?.[1];
+                if (rule.key !== 'ActiveEffectLike' || !skill || typeof rule.value !== 'number' || rule.predicate) continue;
+                expect(entry.trainedSkills.map((t: any) => `${t.skill}:${t.rank}`), `${entry.file}: ${entry.slug}`)
+                    .toContain(`${skill}:${rule.value}`);
+            }
+        }
+    });
+
+    it('righe aggiunte: tipo, slug del tipo giusto e costo dei dati', () => {
+        const bySlug = (list: Doc[], slug: string) => list.find((d) => d.slug === slug);
+        for (const entry of entries) {
+            const own = feats.find((f) => f.slug === entry.slug)!;
+            for (const a of entry.added) {
+                const where = `${entry.file}: ${entry.slug} → ${a.type} ${a.slug ?? a.name}`;
+                expect(ADDED_TYPES, where).toContain(a.type);
+                if (ACTION_TYPES.includes(a.type)) {
+                    // Senza slug l'azione è quella del talento stesso; con lo slug è un'azione, o ancora il talento.
+                    const target = a.slug === undefined ? (a.name === own.name ? own : undefined)
+                        : bySlug(actions, a.slug) ?? (a.slug === entry.slug ? own : undefined);
+                    expect(target, where).toBeDefined();
+                    expect(sameCost(a.type, target!), `${where}: costo`).toBe(true);
+                } else if (SPELL_TYPES.includes(a.type)) {
+                    const spell = bySlug(spells, a.slug);
+                    expect(spell, where).toBeDefined();
+                    if (a.type !== 'spell') expect(traits(spell!).includes('cantrip'), where).toBe(a.type === 'compositionCantrip');
+                } else if (a.type === 'feat') {
+                    if (a.slug !== undefined) expect(bySlug(feats, a.slug), where).toBeDefined();
+                } else {
+                    expect(a.slug, where).toBeUndefined();
+                }
+            }
+        }
+    });
+
+    it('talenti che insegnano un incantesimo di focalizzazione o un trucchetto di composizione', () => {
         const bard = readJson(join(expectedDir, 'bard.json'));
         const added = (slug: string) => entries.find((e) => e.slug === slug).added.map((a: any) => `${a.type}:${a.slug}`);
         for (const item of bard.choiceLists.focusSpellFeats) {
@@ -134,10 +195,35 @@ describe('atteso per talento', () => {
         }
     });
 
-    it('trucchetti di repertorio contati una volta sola', () => {
+    it('nessuna statistica contata due volte; il repertorio ha solo incantesimi di rango', () => {
         for (const entry of entries) {
-            const stats = entry.delta.map((d: any) => d.stat);
-            expect(stats.includes('cantrips') && stats.includes('repertoire'), `${entry.file}: ${entry.slug}`).toBe(false);
+            const where = `${entry.file}: ${entry.slug}`;
+            // I trucchetti stanno in `cantrips`, anche quando vanno nel repertorio: `repertoire` dichiara un rango da 1 in su.
+            const stats = entry.delta.map((d: any) => d.stat).filter((stat: string) => stat !== 'other');
+            expect(new Set(stats).size, where).toBe(stats.length);
+            for (const d of entry.delta.filter((x: any) => x.stat === 'repertoire')) {
+                expect(d.rank, where).toBeGreaterThanOrEqual(1);
+            }
+        }
+    });
+
+    it('il delta della Riserva di Focalizzazione ha il tetto di 3', () => {
+        const feature = classFeatures.find((d) => d.slug === 'composition-spells')!;
+        const cap = Number(/can never hold more than (\d+) Focus Points/.exec(feature.system.description.value)![1]);
+        for (const entry of entries) {
+            for (const d of entry.delta.filter((x: any) => x.stat === 'focusPoints')) {
+                expect(d.cap, `${entry.file}: ${entry.slug}`).toBe(cap);
+            }
+        }
+    });
+
+    it('Deep Lore: un incantesimo per ogni rango di cui il bardo ha slot, dal suo livello', () => {
+        const bard = readJson(join(expectedDir, 'bard.json'));
+        const entry = entries.find((e) => e.slug === 'deep-lore');
+        const byLevel = entry.choices[0].countByLevel;
+        for (const row of bard.levels.filter((l: any) => l.level >= entry.level)) {
+            const from = Object.keys(byLevel).map(Number).filter((l) => l <= row.level).sort((a, b) => a - b).at(-1)!;
+            expect(byLevel[from], `livello ${row.level}`).toBe(row.state.slots.filter((n: number) => n > 0).length);
         }
     });
 

@@ -1,6 +1,6 @@
 import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useId } from 'react';
 import { getConditions, LoadedCondition, cleanDescriptionForDisplay } from '../../data/pf2e-loader';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getConditionNameIt } from '../../data/translations';
@@ -33,6 +33,7 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
     const [selectedCondition, setSelectedCondition] = useState<LoadedCondition | null>(null);
 
     const [value, setValue] = useState(1);
+    const listId = useId();
 
     const allConditions = useMemo(() => getConditions(), []);
 
@@ -46,6 +47,17 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
         );
     }, [sortedConditions, searchQuery, condName]);
 
+    const choose = (condition: LoadedCondition) => { setSelectedCondition(condition); setValue(condition.value || 1); };
+    // One way into the list with Tab, then the arrows: the stop follows the row with the focus, and is always one that is shown
+    const [focusedId, setFocusedId] = useState<string | null>(null);
+    const tabStopId = [focusedId, selectedCondition?.id].find(id => filteredConditions.some(c => c.id === id)) ?? filteredConditions[0]?.id;
+    const moveFocus = (row: HTMLElement, key: string): boolean => {
+        const rows = [...(row.parentElement!.children as HTMLCollectionOf<HTMLElement>)];
+        const at = rows.indexOf(row);
+        const next = key === 'ArrowDown' ? rows[at + 1] : key === 'ArrowUp' ? rows[at - 1] : key === 'Home' ? rows[0] : key === 'End' ? rows[rows.length - 1] : undefined;
+        next?.focus();
+        return ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key);
+    };
     const highest = selectedCondition && maxValue ? maxValue(selectedCondition) : 9;
     const handleAdd = () => {
         if (selectedCondition) {
@@ -55,7 +67,7 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
 
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="feat-browser-modal condition-browser-modal" onClick={e => e.stopPropagation()}>
+            <div className="feat-browser-modal condition-browser-modal" role="dialog" aria-modal="true" aria-label={t('browser.conditions') || 'Conditions Browser'} onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <div>
                         <h2>{t('browser.conditions') || 'Conditions Browser'}</h2>
@@ -73,15 +85,25 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
                                 autoFocus={!isTouchDevice()}
+                                aria-controls={listId}
                             />
                         </div>
 
-                        <div className="feat-list">
+                        <div id={listId} className="feat-list" role="listbox" aria-label={t('browser.conditionsList')}>
                             {filteredConditions.map(condition => (
                                 <div
                                     key={condition.id}
                                     className={`feat-list-item ${isBeneficialCondition(getConditionSlug(condition.id)) ? 'condition-beneficial' : ''} ${selectedCondition?.id === condition.id ? 'selected' : ''}`}
-                                    onClick={() => { setSelectedCondition(condition); setValue(condition.value || 1); }}
+                                    onClick={() => choose(condition)}
+                                    // Chosen with Enter / Space, like the click; the arrows move without choosing (a choice resets the value)
+                                    role="option"
+                                    aria-selected={selectedCondition?.id === condition.id}
+                                    tabIndex={tabStopId === condition.id ? 0 : -1}
+                                    onFocus={() => setFocusedId(condition.id)}
+                                    onKeyDown={e => {
+                                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(condition); }
+                                        else if (moveFocus(e.currentTarget, e.key)) e.preventDefault();
+                                    }}
                                 >
                                     <div className="feat-name">{condName(condition)}</div>
                                 </div>

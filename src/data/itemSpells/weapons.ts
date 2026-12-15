@@ -305,7 +305,7 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [{ spellId: PHANTOM_PRISON, rank: 5, frequency: 'daily' }],
             printedStats: { dc: 22 },
             note: '2 actions, once per day, after you hit with the foil: on that target. DC 24 instead if a shattered plan damaged them in the last round.',
-            noteIt: '2 azioni, una volta al giorno, dopo che hai colpito con il fioretto: su quel bersaglio. La CD è invece 24 se un piano infranto gli ha inflitto danni nell’ultimo round.',
+            noteIt: '2 azioni, una volta al giorno, dopo che hai colpito con lo stocco: su quel bersaglio. La CD è invece 24 se un piano infranto gli ha inflitto danni nell’ultimo round.',
         }),
         weapon({
             id: 'VOYQpn4yISYo5Ttq',

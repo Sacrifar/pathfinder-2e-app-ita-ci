@@ -12,7 +12,11 @@ const CLOSE_SELECTOR = '.modal-close, .hp-modal-close';
  * Skipped when the key was already handled (defaultPrevented), when the overlay manages Esc itself
  * (`data-escape-managed`), or when the focus is in a widget where Esc has its own meaning.
  */
-export function closeTopmostModalOnEscape(e: Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'target'>, root: ParentNode = document): boolean {
+export function closeTopmostModalOnEscape(
+    e: Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'target'>,
+    root: ParentNode = document,
+    openerOf?: (overlay: Element) => Element | undefined,
+): boolean {
     if (e.key !== 'Escape' || e.defaultPrevented) return false;
     const target = e.target && typeof (e.target as Element).closest === 'function' ? e.target as Element : null;
     if (target?.closest('[contenteditable="true"], [role="combobox"][aria-expanded="true"], select[aria-expanded="true"]')) return false;
@@ -20,8 +24,9 @@ export function closeTopmostModalOnEscape(e: Pick<KeyboardEvent, 'key' | 'defaul
     const top = overlays[overlays.length - 1];
     if (!top || top.hasAttribute('data-escape-managed')) return false;
     // A key pressed inside a different overlay than the topmost (e.g. a detail modal) is left to that one.
+    // Except from the control that opened the topmost one: the focus has not moved into the new window yet.
     const targetOverlay = target?.closest(OVERLAY_SELECTOR);
-    if (targetOverlay && targetOverlay !== top) return false;
+    if (targetOverlay && targetOverlay !== top && target !== openerOf?.(top)) return false;
     const close = top.querySelector<HTMLElement>(CLOSE_SELECTOR);
     if (!close) return false;
     close.click();
@@ -324,8 +329,12 @@ export function useEscapeToClose(): void {
             if (trapTabInTopModal(e, document, blurredToBody)) return;
             const saved = openerForTopOverlay(lastInOverlay, opener);
             const overlaysBefore = document.querySelectorAll(OVERLAY_SELECTOR).length;
-            if (closeTopmostModalOnEscape(e)) later(() => { restoreFocusAfterClose(saved); }, 60);
-            else if (e.key === 'Escape' && overlaysBefore > 0) later(() => { restoreFocusIfOverlayClosed(saved, overlaysBefore); }, 60);
+            if (closeTopmostModalOnEscape(e, document, ov => openerOf.get(ov))) {
+                // The key is used up: a window underneath with its own listener (detail modal, feat browser) must not close too,
+                // wherever the focus was (on <body> after a click on a row that takes none)
+                e.preventDefault();
+                later(() => { restoreFocusAfterClose(saved); }, 60);
+            } else if (e.key === 'Escape' && overlaysBefore > 0) later(() => { restoreFocusIfOverlayClosed(saved, overlaysBefore); }, 60);
         };
         document.addEventListener('focusin', onFocusIn);
         document.addEventListener('focusout', onFocusOut);

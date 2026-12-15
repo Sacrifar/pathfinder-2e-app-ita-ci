@@ -31,6 +31,8 @@ export interface GrantPickSlot {
     options?: string[];
     /** Recorded for the eidolon, never applied to the character (Dual Studies) */
     eidolon?: boolean;
+    /** Takes the place of something already trained («another Lore skill of your choice») */
+    another?: boolean;
 }
 
 export interface GrantOp {
@@ -106,10 +108,10 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
         }
         return best;
     };
-    const takePick = (kind: 'skill' | 'lore', options: string[] | undefined, eidolon?: boolean): string | undefined => {
+    const takePick = (kind: 'skill' | 'lore', options: string[] | undefined, eidolon?: boolean, another?: boolean): string | undefined => {
         // Counted outside `ctx.picks?.[…]`: without picks (the plan) the optional chain would not advance it, and every menu was `grantPick_0`
         const index = slotIndex++;
-        slots.push({ index, kind, ...(options ? { options } : {}), ...(eidolon ? { eidolon } : {}) });
+        slots.push({ index, kind, ...(options ? { options } : {}), ...(eidolon ? { eidolon } : {}), ...(another ? { another } : {}) });
         const raw = ctx.picks?.[index]?.trim();
         return raw ? canonicalSkillName(raw, kind) : undefined;
     };
@@ -124,7 +126,8 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
         return all?.filter(o => rankValue(e.rank, rank(o)) > rank(o) && !own.includes(o));
     };
     const takeExtra = (e: ExtraPick, after?: Array<[number, keyof typeof AFTER_RANK]>) => {
-        const v = takePick(e.kind, extraOptions(e));
+        // Every extra pick is there because something is already trained
+        const v = takePick(e.kind, extraOptions(e), undefined, true);
         if (v) apply(v, Math.max(rankValue(e.rank, rank(v)), afterRank(v, after)));
     };
 
@@ -172,6 +175,7 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
                 let kind = pick.kind;
                 let stepRank: GrantRank = step.rank ?? 'trained';
                 let ranks = pick.optionRanks;
+                let another = false;
                 if (pick.untrainedFirst && listed) {
                     // (untrained for 'trained', below expert for 'expert'), minus the ones the earlier picks have raised
                     if (i < stillToRaise.length) options = stillToRaise.filter(o => rankValue(stepRank, rank(o)) > rank(o));
@@ -180,6 +184,7 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
                         kind = pick.ifAllTrained.kind;
                         stepRank = pick.ifAllTrained.rank;
                         ranks = undefined;
+                        another = true;
                     }
                 }
                 const optionRank = (name: string) => (ranks && Object.entries(ranks).find(([o]) => canonicalSkillName(o, pick.kind).toLowerCase() === name.toLowerCase())?.[1]) || stepRank;
@@ -189,7 +194,7 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
                 if (!pick.eidolon && !pick.offerRaised) {
                     options = options?.filter(o => Math.max(rankValue(optionRank(o), rank(o)), ...(step.after ?? []).map(([, r]) => AFTER_RANK[r])) > rank(o));
                 }
-                const value = takePick(kind, options, pick.eidolon);
+                const value = takePick(kind, options, pick.eidolon, another);
                 if (!value || pick.eidolon) continue;
                 apply(value, Math.max(rankValue(optionRank(value), rank(value)), afterRank(value, step.after)));
             }
