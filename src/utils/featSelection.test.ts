@@ -4,11 +4,42 @@ import type { Character, CharacterFeat } from '../types';
 import { ancestries, classes } from '../data';
 import { getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
 import { applyFeatSelection } from './featSelection';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { parseGrantedItems } from './featChoiceParsing';
 import { chosenFeats } from './__fixtures__/chosenFeats';
 
 const feat = (name: string) => getFeatById(name.toLowerCase().replace(/\s+/g, '-'))!;
 const fighter = () => ({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level: 2 }) as Character;
+
+describe('D2: riapertura completa delle concessioni senza etichetta', () => {
+    const scion = 'chelaxian-scion-dedication';
+    const rogue = 'rogue-dedication';
+    const open = (sheet: Character) => prepareStoredCharacter(JSON.parse(JSON.stringify(sheet)));
+    const copies = (sheet: Character) => sheet.feats.filter(f => f.featId === 'additional-lore');
+    const cases = (['class', 'archetype'] as const).flatMap(slot => [false, true].flatMap(reverse =>
+        ([undefined, 'class', 'archetype'] as const).map(saved => ({ slot, reverse, saved }))));
+
+    it.each(cases)('R7e: Rampollo in $slot, ordine inverso $reverse, posto salvato $saved', ({ slot, reverse, saved }) => {
+        const base = fighter();
+        const parents: CharacterFeat[] = [
+            { featId: scion, level: 2, source: 'class', slotType: slot },
+            { featId: feat(rogue).rawId!, level: 2, source: 'class', slotType: slot === 'class' ? 'archetype' : 'class',
+                choiceMap: { skillFeat: 'additional-lore' } },
+        ];
+        const first = open({ ...base,
+            variantRules: { ...base.variantRules, freeArchetype: true, freeArchetypeIgnoreDedicationRestriction: true },
+            feats: [...(reverse ? parents.reverse() : parents), {
+                featId: feat('additional-lore').rawId!, level: 2, source: 'bonus', choices: ['Devil'], slotType: saved,
+            }],
+        });
+        const lore = copies(first);
+        expect(lore).toHaveLength(2);
+        expect(lore.map(f => f.choices?.[0])).toEqual(['Devil', undefined]);
+        expect(lore[0].grantedBy).toBe(saved ? (saved === slot ? scion : rogue) : undefined);
+        if (saved) expect(lore[1].grantedBy).toBe(saved === slot ? rogue : scion);
+        expect(copies(open(first))).toEqual(lore);
+    });
+});
 
 describe('applyFeatSelection', () => {
     it('adds a feat to an empty slot and replaces it on a new pick for the same slot', () => {

@@ -9,7 +9,8 @@ import { getFeats, LoadedFeat, getFeatById } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
 import { getDedicationRuleException } from '../data/dedicationRuleExceptions';
 import { getClassArchetypeDedications, isClassArchetypeDedicationGrant } from './classArchetypeDedication';
-import { isAdditionalFeatOfArchetype, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
+import { getAdditionalFeatOffer, isAdditionalFeatOfArchetype, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
+import { getCustomClassById } from './customPack';
 import { getActiveFeats } from './featSlotUsage';
 import { grantedChoiceFlag, planGrantedFeatRemoval, withGrantParent } from './grantOwnership';
 import { isBackgroundOwnEntry } from './backgroundOwnEntry';
@@ -220,7 +221,7 @@ export function isFeatOfArchetype(feat: LoadedFeat, archetypeName: string, depth
     return feat.prerequisites.some(prereq => {
         const prereqName = prereq.trim().toLowerCase();
         const lower = featsWithLowerName(prereqName).find(f => f.id !== feat.id);
-        return !!lower && isFeatOfArchetype(lower, archetypeName, depth + 1);
+        return !!lower && isFeatOfArchetype(lower, archetypeName, depth + 1, allowAdditional);
     });
 }
 
@@ -374,23 +375,44 @@ function isDedicationAllowedByConstraint(open: ArchetypeDedicationInfo, candidat
     return (getDedicationRuleException(open.archetypeName)?.exemptDedications ?? []).includes(candidate);
 }
 
-/**
- * Additional Feats (Player Core 2 p. 173) also use ordinary class slots. The sheet stores the slot, not the
- * offer chosen: in a class slot keep the class's own feats native, as for older imports without a slot type.
- * The caller checks the feat against the specific Dedication's list.
- */
-function canBeAdditionalFeat(character: Character, entry: CharacterFeat, feat: LoadedFeat): boolean {
-    if (entry.slotType === 'archetype') return true;
-    if (entry.slotType && entry.slotType !== 'class' && entry.slotType !== 'secondClass') return false;
-    if (entry.grantedBy || entry.source === 'bonus' || entry.source === 'heritage') return false;
-    const classId = entry.slotType === 'secondClass' ? character.secondaryClassId : character.classId;
-    const className = classId ? getClassNameById(classId)?.toLowerCase() : undefined;
-    return !(className && feat.traits.some(t => t.toLowerCase() === className));
+/** Collect the Dedications before assigning feats: a pick can precede its same-level Dedication in storage. */
+function dedicationLevels(entries: CharacterFeat[]): DedicationTracking {
+    const tracking: DedicationTracking = {};
+    for (const entry of [...entries].sort((a, b) => a.level - b.level)) {
+        if (isClassArchetypeDedicationGrant(entry.grantedBy)) continue;
+        const feat = getFeatById(entry.featId);
+        if (!feat || !(isArchetypeDedication(feat) || isArchetypeEntryFeat(feat))) continue;
+        tracking[archetypeNameOfEntry(feat)] ??= { dedicationLevel: entry.level, featsCount: 1 };
+    }
+    return tracking;
 }
 
-/** feat counts as a feat of `archName` for its requirement (nonCountingFeats excluded) */
-function countsTowardArchetype(feat: LoadedFeat, archName: string, allowAdditional = true): boolean {
-    if (!isFeatOfArchetype(feat, archName, 0, allowAdditional)) return false;
+/** Ordinary membership wins in every slot, including older picks below the printed level.
+ * Only infer an Additional Feat offer when no owned archetype claims the feat directly. */
+function owningArchetype(character: Character, entry: CharacterFeat, feat: LoadedFeat, tracking: DedicationTracking): string | undefined {
+    const names = Object.keys(tracking);
+    const ordinary = names.find(name => isFeatOfArchetype(feat, name, 0, false));
+    if (ordinary || !isAnyAdditionalFeat(feat.name)) return ordinary;
+    if (entry.slotType !== 'archetype') {
+        if (entry.slotType && entry.slotType !== 'class' && entry.slotType !== 'secondClass') return undefined;
+        if (entry.grantedBy || entry.source === 'bonus' || entry.source === 'heritage') return undefined;
+        const classId = entry.slotType === 'secondClass' ? character.secondaryClassId : character.classId;
+        const custom = getCustomClassById(classId);
+        const name = (custom?.name ?? (classId && getClassNameById(classId)))?.toLowerCase();
+        if (feat.traits.some(t => t.toLowerCase() === name || custom?.additionalFeatTraits?.includes(t.toLowerCase()))) return undefined;
+    }
+    let owner: string | undefined;
+    for (const name of names) {
+        const { dedicationLevel } = tracking[name];
+        if (dedicationLevel > entry.level || (owner && tracking[owner].dedicationLevel <= dedicationLevel)) continue;
+        const offer = getAdditionalFeatOffer(feat.name, [name]);
+        if (offer && offer.level <= entry.level) owner = name;
+    }
+    return owner;
+}
+
+/** A feat can belong to the archetype even when the exception excludes it from the count. */
+function countsTowardArchetype(feat: LoadedFeat, archName: string): boolean {
     const excluded = getDedicationRuleException(archName)?.nonCountingFeats ?? [];
     return !excluded.includes(feat.id) && !(feat.rawId && excluded.includes(feat.rawId));
 }
@@ -415,15 +437,12 @@ export function updateDedicationTrackingOnAdd(
             featsCount: 1, // Dedication itself counts as first feat
         };
     } else {
-        // Check if this feat belongs to any tracked archetype
-        for (const [archName, info] of Object.entries(updated.archetypeDedications)) {
-            if (countsTowardArchetype(newFeat, archName)) {
-                updated.archetypeDedications[archName] = {
-                    ...info,
-                    featsCount: info.featsCount + 1,
-                };
-                break;
-            }
+        const entry = getActiveFeats(character).find(f => f.level === featLevel && (f.featId === newFeat.id || f.featId === newFeat.rawId))
+            ?? { featId: newFeat.id, level: featLevel, source: 'class' };
+        const owner = owningArchetype(character, entry, newFeat, updated.archetypeDedications);
+        if (owner && countsTowardArchetype(newFeat, owner)) {
+            const info = updated.archetypeDedications[owner];
+            updated.archetypeDedications[owner] = { ...info, featsCount: info.featsCount + 1 };
         }
     }
 
@@ -456,16 +475,8 @@ export function updateDedicationTrackingOnRemove(
         const archName = archetypeNameOfEntry(removedFeat);
         delete updated.archetypeDedications[archName];
     } else {
-        // Check if this feat belongs to any tracked archetype
-        for (const [archName, info] of Object.entries(updated.archetypeDedications)) {
-            if (countsTowardArchetype(removedFeat, archName)) {
-                updated.archetypeDedications[archName] = {
-                    ...info,
-                    featsCount: Math.max(0, info.featsCount - 1),
-                };
-                break;
-            }
-        }
+        // Callers already removed the entry. Its id alone cannot tell which slot or offer it used.
+        return recalculateDedicationTracking(character);
     }
 
     return updated;
@@ -503,7 +514,7 @@ function legacyMatchRank(entry: CharacterFeat, grant: LegacyGrant): number {
 }
 
 /** Rebuild missing links for bonuses a Dedication could have granted, on open or direct removal. */
-function linkLegacyGrants(character: Character, removed?: LoadedFeat): CharacterFeat[] {
+function linkLegacyGrants(character: Character, removed?: LoadedFeat, ties?: Map<CharacterFeat, LegacyGrant[]>): CharacterFeat[] {
     const feats = character.feats; // feats-grezzo: ricostruisce i legami anche sopra il livello attuale
     const eligible = feats.filter(f => f.source === 'bonus' && !f.grantedBy
         && !((f.level ?? 1) <= 1 && isBackgroundOwnEntry(character.backgroundId, f)));
@@ -547,16 +558,38 @@ function linkLegacyGrants(character: Character, removed?: LoadedFeat): Character
         for (const grant of new Set(group.map(m => m.grant))) {
             const candidates = group.filter(m => m.grant === grant);
             const capacity = pending.get(grant)!;
-            if (candidates.length <= capacity) {
-                for (const { entry } of candidates) {
-                    if (!entry.grantedBy && !group.some(m => m.entry === entry && m.grant !== grant)) links.set(entry, grant.grantedBy);
-                }
+            for (const { entry } of candidates) {
+                if (entry.grantedBy) continue;
+                const possible = group.filter(m => m.entry === entry);
+                if (candidates.length <= capacity && possible.length === 1) links.set(entry, grant.grantedBy);
+                else ties?.set(entry, possible.map(m => m.grant));
             }
             if (candidates.length >= capacity) pending.delete(grant);
             else pending.set(grant, capacity - candidates.length);
         }
     }
     return links.size ? feats.map(f => links.has(f) ? { ...f, grantedBy: links.get(f) } : f) : feats;
+}
+
+/** Match only grants still missing after counting tagged bonuses. A tie consumes one grant, never
+ * one per candidate. Keep any indistinguishable new copies neutral too: a fabricated tag or slot
+ * would assign the player's old pick to the other parent by elimination on the next open. */
+export function missingAfterLegacyTies(character: Character, missing: Map<CharacterFeat, CharacterFeat>): CharacterFeat[] {
+    const ties = new Map<CharacterFeat, LegacyGrant[]>();
+    linkLegacyGrants(character, undefined, ties);
+    const additions = new Map([...missing.keys()].map(copy => [copy, copy]));
+    for (const [held, grants] of ties) {
+        const candidates = [...additions.keys()].filter(copy => grants.some(g =>
+            g.parent === missing.get(copy) && g.id === copy.featId && (!g.lore || g.lore === copy.choiceMap?.lore)));
+        const [covered, ...rest] = candidates;
+        if (!covered) continue;
+        additions.delete(covered);
+        for (const copy of rest) {
+            if (copy.grantedBy === covered.grantedBy || copy.choices) continue;
+            additions.set(copy, { featId: copy.featId, source: 'bonus', level: held.level, slotType: held.slotType });
+        }
+    }
+    return [...additions.values()];
 }
 
 /**
@@ -578,12 +611,15 @@ export function removeDedicationAndArchetypeFeats(
 
     // The archetype's own feats (other archetypes' dedications stay)
     const feats = linkLegacyGrants(character, dedicationFeat);
+    const tracking = dedicationLevels(getActiveFeats(character));
+    // Custom slot removal drops the entry first. Even an untracked sheet still identifies the archetype.
+    tracking[archName] ??= character.archetypeDedications?.[archName] ?? { dedicationLevel: dedicationFeat.level, featsCount: 1 };
     const roots = feats.filter(charFeat => {
         // Look up by both id and rawId (UUID)
         const feat = getFeatById(charFeat.featId);
         if (!feat) return false;
-        return isFeatOfArchetype(feat, archName, 0, canBeAdditionalFeat(character, charFeat, feat))
-            || ((isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) && archetypeNameOfEntry(feat) === archName);
+        if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) return archetypeNameOfEntry(feat) === archName;
+        return owningArchetype(character, charFeat, feat, tracking) === archName;
     });
     // And what those very entries granted, transitively (Vigilante: Social Purview grants Acrobat Dedication, which grants
     // more). Same rule as removing a single feat from the sheet; the caller may have taken the Dedication off already
@@ -705,11 +741,12 @@ function sameLevelReorderingResult(
 ): ArchetypeDedicationInfo[] | null {
     const sameId = (id: string) => id === feat.id || (!!feat.rawId && id === feat.rawId);
     const others = getActiveFeats(character).filter(f => !sameId(f.featId));
+    const tracking = dedicationLevels(others);
     const hasSameLevelArchetypeFeat = others.some(f => {
         if (f.level !== featLevel || isClassArchetypeDedicationGrant(f.grantedBy)) return false;
         const loaded = getFeatById(f.featId);
         return !!loaded && (isArchetypeDedication(loaded) || isArchetypeEntryFeat(loaded) || loaded.traits.some(t => t.toLowerCase() === 'archetype')
-            || (isAnyAdditionalFeat(loaded.name) && canBeAdditionalFeat(character, f, loaded)));
+            || owningArchetype(character, f, loaded, tracking));
     });
     if (!hasSameLevelArchetypeFeat) return null;
     const key = (d: IrregularDedication) => `${d.featId}@${d.level}`;
@@ -749,15 +786,17 @@ function permutations<T>(items: T[]): T[][] {
 export function findIrregularDedications(character: Character, options?: DedicationConstraintOptions): IrregularDedication[] {
     if (character.variantRules?.freeArchetypeIgnoreDedicationRestriction) return [];
 
-    interface Entry { featId: string; level: number; feat: LoadedFeat; granted: boolean; allowAdditional: boolean }
+    interface Entry { featId: string; level: number; feat: LoadedFeat; granted: boolean; owner?: string }
     const entries: Entry[] = [];
-    for (const charFeat of getActiveFeats(character)) {
+    const active = getActiveFeats(character);
+    const dedications = dedicationLevels(active);
+    for (const charFeat of active) {
         const feat = getFeatById(charFeat.featId);
         if (!feat) continue;
-        const allowAdditional = isAnyAdditionalFeat(feat.name) && canBeAdditionalFeat(character, charFeat, feat);
-        if (!(isArchetypeDedication(feat) || isArchetypeEntryFeat(feat) || feat.traits.some(t => t.toLowerCase() === 'archetype')
-            || allowAdditional)) continue;
-        entries.push({ featId: charFeat.featId, level: charFeat.level, feat, granted: charFeat.source === 'bonus' && !!charFeat.grantedBy, allowAdditional });
+        const dedication = isArchetypeDedication(feat) || isArchetypeEntryFeat(feat);
+        const owner = dedication ? undefined : owningArchetype(character, charFeat, feat, dedications);
+        if (!dedication && !owner) continue;
+        entries.push({ featId: charFeat.featId, level: charFeat.level, feat, granted: charFeat.source === 'bonus' && !!charFeat.grantedBy, owner });
     }
     const levels = [...new Set(entries.map(e => e.level))].sort((a, b) => a - b);
 
@@ -774,10 +813,9 @@ export function findIrregularDedications(character: Character, options?: Dedicat
                 const broken = e.granted || !isRuleSubject(e.feat, options) ? [] : unrespectedConstraints(tracking, archName, options);
                 if (broken.length) irregular.push({ featId: e.featId, featName: e.feat.name, level: e.level, archetypeName: archName, constraints: broken });
                 tracking[archName] = { dedicationLevel: e.level, featsCount: 1 };
-            } else {
-                for (const [archName, info] of Object.entries(tracking)) {
-                    if (countsTowardArchetype(e.feat, archName, e.allowAdditional)) { tracking[archName] = { ...info, featsCount: info.featsCount + 1 }; break; }
-                }
+            } else if (e.owner && tracking[e.owner] && countsTowardArchetype(e.feat, e.owner)) {
+                const info = tracking[e.owner];
+                tracking[e.owner] = { ...info, featsCount: info.featsCount + 1 };
             }
         }
         return { tracking, irregular };
@@ -786,7 +824,7 @@ export function findIrregularDedications(character: Character, options?: Dedicat
     let tracking: DedicationTracking = {};
     const result: IrregularDedication[] = [];
     for (const level of levels) {
-        const group = entries.filter(e => e.level === level);
+        const group = entries.filter(e => e.level === level).sort((a, b) => Number(!!a.owner) - Number(!!b.owner));
         const orders = group.length <= 6 ? permutations(group) : [group];
         let best: ReturnType<typeof simulate> | null = null;
         for (const order of orders) {
@@ -804,51 +842,15 @@ export function findIrregularDedications(character: Character, options?: Dedicat
  * Useful for migration or fixing corrupted data
  */
 export function recalculateDedicationTracking(character: Character): Character {
-    const updated = { ...character };
-    updated.archetypeDedications = {};
-
-    if (!character.feats || character.feats.length === 0) {
-        return updated;
+    const active = getActiveFeats(character);
+    const tracking = dedicationLevels(active);
+    for (const entry of active) {
+        const feat = getFeatById(entry.featId);
+        if (!feat || isArchetypeDedication(feat) || isArchetypeEntryFeat(feat) || isClassArchetypeDedicationGrant(entry.grantedBy)) continue;
+        const owner = owningArchetype(character, entry, feat, tracking);
+        if (owner && countsTowardArchetype(feat, owner)) tracking[owner].featsCount++;
     }
-
-
-    // Sort feats by level to process in order. Inactive archetype-slot feats (Free Archetype off) are not tracked: the tracking
-    // is derived data, rebuilt on every recalculation, so turning the variant back on brings them back.
-    const sortedFeats = [...getActiveFeats(character)].sort((a, b) => a.level - b.level);
-
-    for (const charFeat of sortedFeats) {
-        // Look up by both id and rawId (UUID)
-        const feat = getFeatById(charFeat.featId);
-        if (!feat) continue;
-        // The Dedication a class archetype grants for free is not one of the player's archetypes (D2/D3)
-        if (isClassArchetypeDedicationGrant(charFeat.grantedBy)) continue;
-
-        if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) {
-            const archName = archetypeNameOfEntry(feat);
-            if (!updated.archetypeDedications) {
-                updated.archetypeDedications = {};
-            }
-            // Same Dedication present twice (granted + hand-picked copy higher up): counted once, from the lowest level
-            if (updated.archetypeDedications[archName]) continue;
-            updated.archetypeDedications[archName] = {
-                dedicationLevel: charFeat.level,
-                featsCount: 1,
-            };
-        } else {
-            // Check if feat belongs to any tracked archetype
-            for (const [archName, info] of Object.entries(updated.archetypeDedications || {})) {
-                if (countsTowardArchetype(feat, archName, canBeAdditionalFeat(character, charFeat, feat))) {
-                    updated.archetypeDedications![archName] = {
-                        ...info,
-                        featsCount: info.featsCount + 1,
-                    };
-                    break;
-                }
-            }
-        }
-    }
-
-    return updated;
+    return { ...character, archetypeDedications: tracking };
 }
 
 

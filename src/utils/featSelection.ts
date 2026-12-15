@@ -2,7 +2,7 @@ import { Character, CharacterFeat } from '../types';
 import { LoadedFeat, getSpells, getFeatById as findFeat } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
-import { updateDedicationTrackingOnAdd, updateDedicationTrackingOnRemove, reconcileDedicationTracking } from './archetypeDedication';
+import { updateDedicationTrackingOnAdd, updateDedicationTrackingOnRemove, reconcileDedicationTracking, missingAfterLegacyTies } from './archetypeDedication';
 import { parseGrantedItems } from './featChoiceParsing';
 import { occupiesFeatSlot } from './featSlotUsage';
 import { featsForSlots } from './featSlotRows';
@@ -41,6 +41,7 @@ export function addMissingRepeatableGrants(character: Character): Character {
     let feats = character.feats || [];
     const parents = feats.filter(f => !f.grantedBy || f.grantedBy === character.heritageId);
     const counted = new Set<CharacterFeat>(); // grants already matched to a parent
+    const additions = new Map<CharacterFeat, CharacterFeat>(); // proposed copy → parent
     for (const parent of parents) {
         const def = findFeat(parent.featId);
         const grants = def ? parseGrantedItems(def) : [];
@@ -62,10 +63,15 @@ export function addMissingRepeatableGrants(character: Character): Character {
             counted.add(held.splice(i, 1)[0]);
             return false;
         });
-        missing.forEach(f => counted.add(f));
+        missing.forEach(f => {
+            counted.add(f);
+            additions.set(f, parent);
+        });
         if (missing.length > 0) feats = [...feats, ...missing];
     }
-    return feats === character.feats ? character : { ...character, feats };
+    if (!additions.size) return character;
+    const copies = missingAfterLegacyTies(character, additions);
+    return copies.length ? { ...character, feats: [...character.feats, ...copies] } : character;
 }
 
 /**

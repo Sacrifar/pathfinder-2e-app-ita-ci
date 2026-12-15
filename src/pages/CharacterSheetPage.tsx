@@ -349,9 +349,26 @@ const CharacterSheetPage: React.FC = () => {
         setSelectionType(null);
     };
 
-    const handleRemoveFeat = (featId: string) => {
-        const updated = character ? removeFeat(character, pickerPlace, featId) : null;
-        if (updated) handleCharacterUpdate(updated);
+    // The browser calls onClose immediately after onRemove. Decline that close if the player
+    // highlighted a different owned feat in the list. An empty slot has no removal action at all.
+    const pickerSlot = selectionType && FEAT_PICKER_SLOT[selectionType];
+    const removalIndex = preSelectedFeatId !== null ? preSelectedEntryIndex ?? undefined
+        : pickerSlot ? openSlotFeatIndexFor(pickerSlot) : undefined;
+    let removalDeclined = false;
+    const featBrowserActions = {
+        onRemove: removalIndex === undefined || !character ? undefined : (featId: string) => {
+            const updated = removeFeat(character, pickerPlace, featId);
+            if (updated) handleCharacterUpdate(updated);
+            else {
+                removalDeclined = true;
+                const selected = getFeatById(featId);
+                alert(selected ? `${getName(selected)} — ${t('feats.lockedEntry')}` : t('feats.lockedEntry'));
+            }
+        },
+        onClose: () => {
+            if (!removalDeclined) handleCloseSelection();
+            removalDeclined = false;
+        },
     };
 
     // Removes every feat stored in slots of the open slot's type (all levels), plus the bonus feats they granted
@@ -453,9 +470,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'ancestryFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="ancestry"
                     characterLevel={selectionLevel ?? character.level}
@@ -471,9 +487,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'classFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -489,9 +504,8 @@ const CharacterSheetPage: React.FC = () => {
             {selectionType === 'secondClassFeat' && (
                 // Dual Class: the second class's slot lists the second class's feats (and archetype feats, as a class slot does)
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -508,9 +522,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'archetypeFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -525,9 +538,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'skillFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="skill"
                     characterLevel={selectionLevel ?? character.level}
@@ -541,9 +553,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'generalFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="general"
                     characterLevel={selectionLevel ?? character.level}

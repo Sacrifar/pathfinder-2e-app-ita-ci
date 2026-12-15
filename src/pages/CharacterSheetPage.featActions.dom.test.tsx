@@ -15,7 +15,7 @@ import { getBackgrounds, getFeats, getHeritages, type LoadedFeat } from '../data
 import { _resetCharacterStorageForTests, getCharacter, upsertCharacter } from '../utils/characterStorage';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
 import { openedFeatTarget } from '../utils/featSelection';
-import { getPickedFeatSource, type FeatSlotCategory } from '../utils/featOffers';
+import { getPickedFeatSource } from '../utils/featOffers';
 import { parseFeatChoices, parseGrantedItems } from '../utils/featChoiceParsing';
 import { getHeritageFeatChoices, getHeritageFeatOptions } from '../utils/heritageFeatChoices';
 import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
@@ -30,7 +30,7 @@ interface Commands {
     heritageFeat: (featId: string, pick?: HeritageFeatPick) => void;
 }
 
-const seen = vi.hoisted(() => ({ character: null as Character | null, commands: {} as Partial<Commands> }));
+const seen = vi.hoisted(() => ({ character: null as Character | null, commands: {} as Partial<Commands>, realPicker: false }));
 const commands = seen.commands as Commands;
 
 function resetPicker() {
@@ -43,11 +43,13 @@ function resetPicker() {
 vi.mock('../hooks/useLanguage', () => ({
     useLanguage: () => ({ t: (k: string) => k, language: 'en' }),
     useLocalizedName: () => (e: { name: string }) => e.name,
+    useLocalizedRawDescription: () => (e: { description: string }) => e.description,
 }));
 vi.mock('../hooks/useTurnEffects', () => ({ useTurnEffects: () => undefined }));
 vi.mock('../hooks/useAllyEffectsReconcile', () => ({ useAllyEffectsReconcile: () => undefined }));
 vi.mock('../components/desktop/SheetInitiativePanel', () => ({ SheetInitiativePanel: () => null }));
-vi.mock('../components/desktop', () => {
+vi.mock('../components/desktop', async () => {
+    const { FeatBrowser } = await import('../components/desktop/FeatBrowser');
     const Null = () => null;
     return {
         DesktopCharacterLayout: (p: { character: Character; onOpenSelection: Commands['openSlot']; onOpenFeatBrowser: Commands['openEntry'] }) => {
@@ -56,7 +58,8 @@ vi.mock('../components/desktop', () => {
             seen.commands.openEntry = p.onOpenFeatBrowser;
             return null;
         },
-        FeatBrowser: (p: { onSelect: Commands['select']; onRemove: Commands['remove']; filterCategory: FeatSlotCategory }) => {
+        FeatBrowser: (p: React.ComponentProps<typeof FeatBrowser>) => {
+            if (seen.realPicker) return <FeatBrowser {...p} />;
             seen.commands.select = (feat, source, choices, grantedItems) => {
                 expect(source).toBe(getPickedFeatSource(feat, p.filterCategory));
                 p.onSelect(feat, source, choices, grantedItems);
@@ -172,12 +175,45 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         delete seen.commands.openSlot;
         delete seen.commands.openEntry;
         seen.character = null;
+        seen.realPicker = false;
         vi.unstubAllGlobals();
         container.remove();
         document.body.innerHTML = '';
         localStorage.clear();
         _resetCharacterStorageForTests();
         expect(actEnvironment()).toBe(originalAct);
+    });
+
+    it.each([false, true])('D4: Caduta del Gatto dal selettore reale di un altro posto (occupato %s) e dal suo', async occupied => {
+        seen.realPicker = true;
+        const feats: CharacterFeat[] = [{ featId: feat('cat-fall').rawId!, level: 2, source: 'skill', slotType: 'skill' }];
+        if (occupied) feats.push({ featId: 'battle-medicine', level: 4, source: 'skill', slotType: 'skill' });
+        await open({ ...investigator(), feats });
+        const removeButton = () => Array.from(container.querySelectorAll('button')).find(b => b.textContent === 'actions.remove');
+        const showCatFall = async (level: number) => {
+            await act(async () => { commands.openSlot('skillFeat', level); });
+            const row = Array.from(container.querySelectorAll<HTMLElement>('.browser-item')).find(r => r.textContent?.includes('Cat Fall'));
+            expect(row).toBeDefined();
+            await act(async () => { row!.click(); });
+            expect(container.querySelector('h3')?.textContent).toContain('Cat Fall');
+        };
+        await showCatFall(4);
+        if (occupied) {
+            await act(async () => { removeButton()!.click(); });
+            expect(alerts).toEqual([expect.stringContaining('feats.lockedEntry')]);
+            expect(container.querySelector('h3')?.textContent).toContain('Cat Fall');
+            expect(ids()).toContain('battle-medicine');
+        } else {
+            expect(removeButton()).toBeUndefined();
+        }
+        expect(ids()).toContain('cat-fall');
+        await act(async () => { container.querySelector<HTMLButtonElement>('.modal-close')!.click(); });
+        expect(container.querySelector('.browser-item')).toBeNull();
+        await showCatFall(2);
+        expect(removeButton()).toBeDefined();
+        await act(async () => { removeButton()!.click(); });
+        expect(ids()).not.toContain('cat-fall');
+        expect(container.querySelector('.browser-item')).toBeNull();
     });
 
     it('talento scelto in un posto: sostituisce quello che c\'è', async () => {

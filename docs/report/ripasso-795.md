@@ -194,3 +194,153 @@ Il sandbox ha negato il conteggio CIM dei processi e la richiesta di autorizzazi
 Nessun browser reale, suite completa, build, audit completo, CI o deploy. Nessun comando Git di scrittura.
 
 Candidato strumento: confrontare automaticamente la voce indicata da ciascuna riga del piano con quella identificata dal selettore per lo stesso posto.
+
+## Terzo correttivo
+
+### Esito
+
+Parziale su `claude/codex-ripasso-794`, base `afcea86c5`. D1–D4 e le cinque regressioni del primo giro superano i test mirati. Stop richiesto dal brief per una guardia preesistente diventata rossa. Nessun atteso del QA modificato. Nessun commit.
+
+**Blocco per il coordinatore.** `src/utils/featLevelReaders.audit.test.ts:277–282` › «ogni file che chiama getActiveFeats e' in READERS con il numero esatto di chiamate». La riga 72 di `READERS` dichiara quattro chiamate per `utils/archetypeDedication.ts`, come in `afcea86c5`. Il worktree ne contiene sei. Le due aggiunte, già nel diff del giro interrotto, sono a riga 440 in `updateDedicationTrackingOnAdd` (cerca la copia nel posto al livello di acquisto) e a riga 614 in `removeDedicationAndArchetypeFeats` (ricostruisce le Dedizioni del piano per attribuire le copie). Entrambe riguardano il piano anche sopra il livello attuale. Il registro è fuori area. Nessuna modifica alla guardia o al codice dopo il rosso. Resta da decidere se autorizzare l'aggiornamento del registro o riorganizzare le letture del piano.
+
+### File e comportamento
+
+In `src/utils/archetypeDedication.ts` conteggio, verifica e rimozione passano per `owningArchetype`. Prevale l'appartenenza ordinaria, anche se il livello salvato è inferiore a quello stampato. Per le offerte aggiuntive controllo classe e tratti personalizzati, livello di acquisizione e soglia dell'offerta. Vince la prima Dedizione idonea, in ordine salvato a parità di livello. Quando il posto personalizzato ha già tolto la Dedizione recupero il conteggio precedente o, se assente, uso il livello della definizione. In quest'ultimo caso il chiamante non trasmette il livello effettivo.
+
+Griglia in `src/utils/archetypeDedication.test.ts`, 56 celle. Le 48 per Tiro di Supporto incrociano quattro classi, livelli 2/4/6, Arciere prima/dopo, una/due Dedizioni. Quattro per Carica Calpestante e quattro per Basic Wizard Spellcasting provano entrambi gli ordini. Ogni caso verifica la rimozione separata di ciascuna Dedizione. Per decisione del coordinatore nella nuova griglia Carica al 12° rimane del Cavaliere anche con il Signore dei Mammut preso prima. Basic Wizard Spellcasting richiede «Wizard Dedication», Spellshot vale per il prerequisito («This feat counts as … for the prerequisites of …»).
+
+Player Core 2, pp. 173 e 185, distingue il livello dell'offerta aggiuntiva da quello ordinario. L'Arciere offre Tiro di Supporto al 4°. Il JSON di Carica Calpestante richiede «Cavalier Dedication» e la tabella del Signore dei Mammut la offre al 12°.
+
+Per D2 `featSelection.ts` confronta le aggiunte proposte con le parità individuate da `linkLegacyGrants`. Ogni bonus conteso copre una sola concessione. Quando anche la copia vuota è indistinguibile, resta senza concedente e con le stesse informazioni di livello e posto del bonus originario. Un'etichetta inventata assegnerebbe Devil all'altra fonte per esclusione alla seconda apertura. I casi con posto riconoscibile mantengono le due etichette distinte.
+
+Per D4 `CharacterSheetPage.tsx` passa ai sei selettori la rimozione soltanto se esiste una voce aperta. Su un posto occupato il giocatore può selezionare un talento diverso già acquistato. Se la rimozione è respinta, la pagina mostra il nome e l'avviso esistente `feats.lockedEntry`, poi ignora la chiusura automatica di quel clic. Il giocatore può ancora scegliere o chiudere. Nessuna modifica a `FeatBrowser.tsx` o ai dizionari.
+
+Altri lettori controllati: `featOffers`, `featSelection`, `featActions`, `customSlotRemoval`, `findIrregularDedications`, `recalculateDedicationTracking`, `prepareStoredCharacter`, `applyGrantedFeats`, `FeatBrowser`, `hasOnlyGrantedCopies`, `findOpenSlotFeatIndex`.
+
+### Test visti rossi prima del fix
+
+`CharacterSheetPage.featActions.dom.test.tsx › D4` ha mostrato «Rimuovi» anche dal posto vuoto del 4° e nessun avviso da quello occupato da Medicina di Battaglia. Entrambe le prove usano il vero `FeatBrowser` con happy-dom e verificano anche la rimozione riuscita dal 2°. Dopo il fix 47/47 sui due file `featActions`.
+
+`featSelection.test.ts › D2` ha riprodotto le tre copie in tutti e quattro i casi senza posto identificabile. Otto controlli con posto noto già verdi. Dopo il fix 122/122 su `featSelection.test.ts`, `rimozioneConcessi`, `repeatableGrantsOnOpen`, `backgroundRepeatableFeats`. Le 12 combinazioni R7e passano per `prepareStoredCharacter` due volte.
+
+`archetypeDedication.test.ts › D1/D3: appartenenza nel posto di classe` ha dato 36 rossi e 16 controlli verdi prima della modifica. Dopo la modifica erano verdi tutte le 52 celle iniziali, ma il giro esteso ha rilevato cinque regressioni.
+
+| Test preesistente | Atteso | Osservato |
+|---|---|---|
+| `archetypeDedicationInactive.test.ts:75` | Mago con 2 talenti | 1 |
+| `archetypeDedicationInactive.test.ts:84` | Manca 1 talento | Ne mancano 2 |
+| `archetypeDedication.duplicate.test.ts:33` | Conteggio 2 dalla Dedizione al 1° | 1 |
+| `archetypeDedication.duplicate.test.ts:47` | Nessuna irregolarità | Bardo irregolare |
+| `archetypeDedication.singleRemoval.test.ts:63` | Nessun talento dopo la rimozione del posto personalizzato | Rimane una voce |
+
+Nei primi quattro casi il controllo sul livello ordinario esclude Basic Wizard Spellcasting al 2° anche per il Mago, perché appare anche nella lista aggiuntiva di Spellshot. Nel quinto `removeExtraFeatSlot` ha già tolto la Dedizione quando chiama la rimozione dell'archetipo e manca il conteggio salvato da cui recuperarla.
+
+### Comandi eseguiti
+
+```
+npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent src/utils/archetypeDedication.test.ts -t "D1/D3"
+npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent src/utils/archetypeDedication dedicationRule customSlotRemoval itemArchetypeRemoval dedicationTrackingStale featAvailabilityMythic
+```
+
+Primo giro esteso con 187/192 test verdi su 11 file. Alla ripresa, quattro celle rosse prima della correzione (Carica al 12° e tre casi del Mago), poi 196/196 verdi sugli stessi 11 file. Advisor non disponibile.
+
+Giro integrato con 573/573 verdi in 29 file, compresi i test del brief e `importCycles`. TypeScript ed ESLint senza errori. I conteggi dei giri si sovrappongono.
+
+```
+npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent src/utils/archetypeDedication dedicationRule customSlotRemoval itemArchetypeRemoval dedicationTrackingStale featAvailabilityMythic src/utils/featSelection.test.ts rimozioneConcessi repeatableGrantsOnOpen backgroundRepeatableFeats featActions importCycles archetypeActiveReaders classArchetypeDedication.test.ts FeatBrowserDedicationFollowUp src/utils/__reference__/dedications.test.ts src/utils/featAvailability.test.ts itemArchetypeSelection mythicDestiny.test.ts dedicationSpellcastingList prereqValidatorFeatNames dormantSlots
+npx tsc -b --noEmit
+npx eslint src/pages/CharacterSheetPage.tsx src/pages/CharacterSheetPage.featActions.dom.test.tsx src/utils/archetypeDedication.ts src/utils/archetypeDedication.test.ts src/utils/featSelection.ts src/utils/featSelection.test.ts
+```
+
+Il sandbox ha negato l'accesso a CIM e la richiesta di autorizzazione non è andata a buon fine. Prima di `test:guardie`, `Get-Process` ha mostrato soltanto il processo Node del runtime di Codex, avviato il 13 dicembre.
+
+test:guardie: rosso in 478 s. `npm run test:guardie` ha completato le tre fasi in sequenza. Principale con 6.037 superati, un fallimento in `featLevelReaders.audit.test.ts` e 32 saltati. Audit con 195 superati e 3 saltati. Isolati con 14 superati. Totale guardie 6.246/6.247 eseguiti verdi e 35 saltati. Il totale dei test mirati è separato.
+
+### Checklist
+
+1. Sì, rossi e controprove descritti sopra.
+2. Sì, avviso esistente in IT e EN, nessuna nuova chiave. Il DOM controlla la chiave.
+3. Sì, nome localizzato con `useLocalizedName`.
+4. Sì, slug e identificativi Foundry in griglia, riapertura e rimozione.
+5. Sì, prove sotto, alla soglia e sopra il livello dell'offerta e prove di discesa e risalita.
+6. N.a., nessuna voce situazionale.
+7. N.a., nessun dato di inventario.
+8. Pagina condivisa, DOM provato e verifica visiva da fare alle due larghezze. Nessun CSS toccato.
+9. Sì, seconda apertura con stesso numero di copie e stesse scelte.
+10. Sì, conteggi separati per esecuzione.
+11. Player Core 2 e descrizioni richiamati sopra. Le scelte di attribuzione seguono il brief aggiornato.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna nuova regola specifica per singoli talenti.
+14. Sì, test richiesti e lettori collegati a conteggi, selettore e rimozione.
+15. Sì, lettori elencati sopra.
+16. Sì, doppie Dedizioni, sovrapposizioni di offerte e bonus indistinguibili.
+
+### Da ricontrollare nel browser
+
+A 1440 e 375 px aprire `QLV-16-spadaccino-L5` (Acrobazia addestrata, posti di abilità del 2° e 4° vuoti). Dal piano aprire «Talento di abilità» del 2°, cercare «Caduta del Gatto» e premere «Seleziona». Aprire il posto del 4° ed evidenziare «Caduta del Gatto». «Rimuovi» deve essere assente. Chiudere e riaprire la riga del 2° (su mobile «Modifica» dal dettaglio). «Rimuovi» deve svuotare solo il posto del 2°.
+
+### Non verificato
+
+`check:delegato` non avviato per lo stop al rosso. Comando previsto alla ripresa
+
+```
+npm run check:delegato -- --base afcea86c5 --allow "src/pages/CharacterSheetPage.tsx,src/pages/CharacterSheetPage.featActions.dom.test.tsx,src/utils/archetypeDedication.ts,src/utils/archetypeDedication.test.ts,src/utils/featSelection.ts,src/utils/featSelection.test.ts,docs/report/ripasso-795.md"
+```
+
+Nessun browser reale, suite completa, build, audit completo, CI o deploy. Candidato strumento: confrontare le azioni disponibili nel selettore reale con il risultato della stessa azione sulla scheda a ogni apertura da un posto o da una riga.
+
+## Rossi della CI
+
+PR #801, base `afcea86c5`, con il terzo correttivo già presente nel worktree.
+
+### Test visti rossi prima del fix
+
+- `concessioniCoppie.test.ts` › «piano e scheda concordano sulle sostitutive», 6/7 verdi nel file. Il test si fermava su `null.feats` prima del confronto. La voce scelta nel posto Archetipo Gratuito era marcata `source: 'bonus'`. Per `occupiesFeatSlot` un bonus non occupa il posto, quindi «Svuota» restituiva `null`. La fixture ora ottiene la fonte da `getPickedFeatSource(feat, 'class')`, come i due selettori. Restano invariati le coppie, gli ordini, i livelli, le rimozioni e tutti gli attesi. Dopo la correzione 7/7 verdi.
+- `archetype-testmatrix.audit.test.ts` › «nessun finding non classificato», 11/12 verdi nel file. Dei 60 casi di `REMOVE_LOSES_FEATS` segnalati in CI ne restavano 9. Altri rilievi sul worktree erano `REMOVE_LEAVES_FEATS` ×7, `REMOVE_LEAVES_MEMBERS` ×2 e `REMOVE_RESIDUE` ×1.
+
+### Verifiche sulle Dedizioni
+
+La matrice usava sempre un Mago per provare le copie native. Per esempio, Slam Down è del Guerriero ed è offerto dal Mauler al 4°. Sul Mago del test, preso al 4°, usciva correttamente con il Mauler. Il terzo correttivo proteggeva già le copie native. Per ogni offerta di classe la matrice prova ora la conservazione con una classe presente nei tratti, al livello stampato e quando l'offerta è disponibile. Prova anche la rimozione nello stesso tipo di posto con una classe estranea. Non c'è più il limite dei primi tre talenti di classe per Dedizione.
+
+La vecchia ricerca del primo archetipo compatibile attribuiva anche i successori di un talento aggiuntivo a chi offriva quel talento. Per esempio, Spellshot offre Expert Wizard Spellcasting ma non Master Wizard Spellcasting. I gruppi seguono ora l'appartenenza ordinaria. La prova sul Guerriero con Archetipo Gratuito verifica anche le offerte esplicite delle altre Dedizioni al livello indicato nell'elenco. Player Core 2, pp. 173 e 185, distingue il livello dell'offerta da quello ordinario. La regola è nell'elenco dell'archetipo. Nessuna modifica alle regole dei singoli talenti.
+
+Altri lettori controllati: `FeatBrowser`, `CharacterSheetPage`, `featActions`, `featsForSlots`, `clearableSlotFeats`, `clearFeatSlotType`, `getFeatPlanChoices`, `recalculateSkills`, `isFeatOfArchetype`, `owningArchetype`, `recalculateDedicationTracking`, `removeDedicationAndArchetypeFeats`.
+
+### Comandi eseguiti
+
+```
+npx vitest run src/utils/concessioniCoppie.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent src/utils/archetypeDedication dedicationRule customSlotRemoval itemArchetypeRemoval dedicationTrackingStale featAvailabilityMythic src/utils/featSelection.test.ts rimozioneConcessi repeatableGrantsOnOpen backgroundRepeatableFeats featActions importCycles archetypeActiveReaders classArchetypeDedication.test.ts FeatBrowserDedicationFollowUp src/utils/__reference__/dedications.test.ts src/utils/featAvailability.test.ts itemArchetypeSelection mythicDestiny.test.ts dedicationSpellcastingList prereqValidatorFeatNames dormantSlots src/utils/featSlotUsage.test.ts src/utils/clearFeatSlotConfirm.test.ts src/utils/qaFixtures.test.ts
+npx vitest run --config vitest.audit.config.ts src/audit/archetype-testmatrix.audit.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent
+npx tsc -b --noEmit
+npx eslint src/audit/archetype-testmatrix.audit.test.ts src/utils/concessioniCoppie.test.ts src/pages/CharacterSheetPage.tsx src/pages/CharacterSheetPage.featActions.dom.test.tsx src/utils/archetypeDedication.ts src/utils/archetypeDedication.test.ts src/utils/featSelection.ts src/utils/featSelection.test.ts
+npm run check:delegato -- --shared --no-tsc --allow "src/audit/archetype-testmatrix.audit.test.ts,src/utils/concessioniCoppie.test.ts,docs/report/ripasso-795.md,docs/audit/archetype-testmatrix.md"
+npm run test:guardie
+```
+
+- Suite mirata principale, 33 file e 4.100 test superati in 88 s. Comprende i 573 del terzo correttivo, i 7 di `concessioniCoppie`, 41 su «Svuota» e occupazione dei posti e 3.479 delle fixture QA. Altri 32 test delle fixture sono saltati.
+- Matrice, 12/12 verdi anche dopo aver aggiunto la controprova sotto la soglia dell'offerta per la classe estranea. Ultimo giro in 121 s. Il risultato generato in `docs/audit/archetype-testmatrix.md` redistribuisce i talenti tra i gruppi ordinari e mantiene tutte le 237 Dedizioni e i 2.211 talenti. Zero rilievi, `KNOWN_BUGS` invariato.
+- Totale dei due file della CI e dei 29 del terzo correttivo, 592/592. Compresi i tre file di controllo in più, 4.112/4.112 eseguiti. I giri ripetuti non si sommano.
+- ESLint senza errori sugli otto file TypeScript e TSX, compresi i sei già modificati all'avvio.
+- `npx tsc -b --noEmit` verde. Il progetto esclude `src/audit` dal controllo dei tipi. Per la matrice valgono ESLint e l'esecuzione con la sua configurazione Vitest.
+- `check:delegato` verde. Controllo dei tipi eseguito separatamente. L'avviso di area riguarda i sei file preesistenti del terzo correttivo, lasciati intatti. La prova delle fixture QA e quella delle coppie sono ripetizioni dei test già contati.
+- test:guardie: rosso in 528 s, 6.246/6.247 eseguiti verdi e 35 saltati. Principale 6.037 superati, 1 fallito e 32 saltati. Audit 195 superati e 3 saltati. Isolati 14 superati. L'unico rosso è quello già documentato nel terzo correttivo, `src/utils/featLevelReaders.audit.test.ts:277`. Le sei letture del piano in `archetypeDedication.ts` sono ancora quattro nel registro a riga 72. Il registro è fuori dai due interventi del brief. Nessuna modifica alla guardia. Per il controllo dei processi ho usato `Get-Process` dopo il diniego di CIM e il fallimento della richiesta di autorizzazione. Prima delle guardie era presente soltanto Node del runtime Codex.
+- `git diff --check` verde. Nessun commit, push o cambio di branch. Nessuna esecuzione remota della CI, suite completa, build o prova nel browser.
+
+### Checklist
+
+1. Sì, entrambi i rossi riprodotti sul worktree prima di correggere le fixture.
+2. N.a., nessun testo dell'interfaccia aggiunto.
+3. N.a., nessun cambiamento alle etichette.
+4. Sì, il selettore salva l'ID Foundry e la matrice rimuove per slug.
+5. Sì, livelli dell'offerta e ordinario, oltre ai passaggi di livello della matrice.
+6. N.a., nessun effetto situazionale.
+7. N.a., inventario invariato.
+8. N.a., nessun componente o CSS modificato in questo giro.
+9. Sì, le scelte senza casella non incidono sui gradi e quelle visibili contano.
+10. Sì, conteggi dei giri distinti e report della matrice rigenerato.
+11. Sì, controllo sull'elenco del Player Core 2 indicato sopra. Nessun nuovo effetto da implementare.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna estensione del comportamento di un talento.
+14. Sì, i due file del brief, il giro integrato precedente e i test adiacenti su posti e rimozione.
+15. Sì, lettori riportati sopra.
+16. Sì, entrambe le provenienze nello stesso tipo di posto e coppie con abilità in comune.
