@@ -481,3 +481,45 @@ in `atteso.test.ts`. Nessun dato di gioco, scheda o percorso dell'app è cambiat
 14. Sì, eseguiti i quattro file del banco richiesti.
 15. Sì, lettori elencati sopra.
 16. Sì, provati omonimi scritti, eseguibili e parametrizzati.
+
+## Quinto correttivo (Codex)
+
+Corretti N5, N6 e N7 in `src/certificazione/eccezioni.test.ts` sul branch `claude/cert-l4`, base `0d6849cbe`.
+
+### Test visti rossi prima del fix
+
+| Rilievo | Esito | Prova |
+|---|---|---|
+| N5 | Rosso → verde | «N5 ammette le chiavi it e test e gli accessi alle proprietà». Prima la chiave `it: 'Ladro'` invalidava il file. Ora la prova che legge `nome.it` e `nome.test` passa. La forma abbreviata `{ it }` continua a usare la variabile. |
+| N6 | Rosso → verde | «N6 ammette un namespace di Vitest importato solo per i tipi». Prima `import type * as V from 'vitest'` causava l'errore `import * da vitest`. Ora `ctx: V.TestContext` passa e il caso N2 continua a respingere l'import di valori. |
+| N7 | Rosso → verde | «N7 it.each senza segnaposto invalida il file di prova» e «N7 test.each con un altro titolo invalida il file di prova». Prima entrambe le prove passavano. Ora il lettore scarta l'intero file e svuota entrambi gli elenchi. Il caso aggiuntivo con `describe.each` era già verde sulla base. |
+
+Con il filtro `-t 'N5|N6|N7'` sulla base ho visto quattro fallimenti e un successo. Dopo il primo giro verde ho esplicitato l'import di `expect` nell'esempio con `it.each`.
+
+Altri lettori controllati: `provaMancante` e la guardia «i file delle prove positive si leggono per intero» usano la modalità predefinita di `leggiTest`, che rifiuta le tabelle come previsto dal [§2.4](../certificazione/progetto-banco.md). Solo `titoliDiTest` e il test sugli omonimi richiedono l'elenco con i titoli espansi. Le nuove regressioni verificano l'esito finale tramite `esitoDellaProva`.
+
+### Verifiche del quinto correttivo
+
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/atteso.schema.test.ts src/certificazione/atteso.test.ts src/certificazione/talenti.test.ts --poolOptions.forks.maxForks=2` ha dato **421/421** in 23,64 s. Nell'ordine, 165, 201, 43 e 12 test.
+- `npx tsc -b --noEmit` e `npx eslint src/certificazione/eccezioni.test.ts` verdi.
+- `npm run check:delegato -- --base 0d6849cbe --allow "src/certificazione/eccezioni.test.ts,docs/report/cert-l4.md"` **verde**. Due file nell'area consentita, zero errori di tipo e di lint, fixture QA e test del file modificato verdi. Anche `git diff --check` è pulito.
+- `test:guardie` non eseguito per questo correttivo della PR già aperta. Nessuna suite completa, audit, build, CI o verifica nel browser.
+
+### Checklist del quinto correttivo
+
+1. Sì, ogni rilievo ha almeno un test visto rosso sulla base.
+2. N.a., nessuna stringa dell'interfaccia.
+3. N.a., nessuna etichetta visibile.
+4. N.a., identificatori di gioco invariati.
+5. N.a., nessuna soglia di livello.
+6. N.a., pannello situazionale invariato.
+7. N.a., nessun dato salvato.
+8. N.a., schede desktop e mobile invariate.
+9. N.a., nessun effetto di gioco.
+10. Sì, esiti confrontati con Vitest e modifiche controllate nel diff.
+11. N.a., nessuna regola di gioco.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna estensione a talenti o oggetti.
+14. Sì, eseguiti i quattro file del banco richiesti.
+15. Sì, controllati entrambi i percorsi delle prove positive.
+16. Sì, verificate le collisioni fra nomi di proprietà e funzioni di Vitest, oltre ai titoli duplicati.

@@ -63,6 +63,12 @@ function chiamataSemplice(argomenti: ts.NodeArray<ts.Expression>, titoloLibero =
     return { titolo, funzione };
 }
 
+/** In `{ it: valore }` e `nome.it` la chiave non legge la variabile `it`. In `{ it }` invece sì. */
+function eChiaveDiProprieta(n: ts.Identifier): boolean {
+    const padre = n.parent;
+    return (ts.isPropertyAssignment(padre) || ts.isPropertyAccessExpression(padre)) && padre.name === n;
+}
+
 /**
  * Il contesto si usa solo come `ctx.<qualcosa che non sia skip>`. Non si risolvono destrutturazioni o alias.
  */
@@ -73,11 +79,9 @@ function usaIlContestoPerAltro(funzione: Funzione): boolean {
         const nome = parametro.name.text;
         const visita = (n: ts.Node): void => {
             const padre = n.parent;
-            if (ts.isIdentifier(n) && n.text === nome) {
-                const comeCampoAltrui = ts.isPropertyAccessExpression(padre) && padre.name === n;
-                const comeChiave = ts.isPropertyAssignment(padre) && padre.name === n;
+            if (ts.isIdentifier(n) && n.text === nome && !eChiaveDiProprieta(n)) {
                 const usoSicuro = ts.isPropertyAccessExpression(padre) && padre.expression === n && padre.name.text !== 'skip';
-                if (!comeCampoAltrui && !comeChiave && !usoSicuro) altro = true;
+                if (!usoSicuro) altro = true;
             }
             ts.forEachChild(n, visita);
         };
@@ -164,7 +168,7 @@ function haUscita(n: ts.Node): boolean {
 }
 
 /** Solo le chiamate dirette della lista bianca possono usare i nomi di Vitest. Un uso dubbio invalida anche i titoli precedenti. */
-function leggiTest(sorgente: string, nomeFile: string): Lettura {
+function leggiTest(sorgente: string, nomeFile: string, uso: 'prova' | 'elenco' = 'prova'): Lettura {
     const invalido = (errore: string): Lettura => ({ titoli: [], scritti: [], errore });
     const sintassi = ts.transpileModule(sorgente, {
         fileName: nomeFile, reportDiagnostics: true, compilerOptions: { jsx: ts.JsxEmit.Preserve },
@@ -176,9 +180,8 @@ function leggiTest(sorgente: string, nomeFile: string): Lettura {
     for (const istruzione of file.statements) {
         if (!ts.isImportDeclaration(istruzione) || !ts.isStringLiteral(istruzione.moduleSpecifier) || istruzione.moduleSpecifier.text !== 'vitest') continue;
         const legami = istruzione.importClause?.namedBindings;
-        if (!legami) continue;
+        if (!legami || istruzione.importClause?.isTypeOnly) continue;
         if (ts.isNamespaceImport(legami)) return invalido('import * da vitest');
-        if (istruzione.importClause?.isTypeOnly) continue;
         for (const e of legami.elements) {
             if (e.isTypeOnly) continue;
             const nome = (e.propertyName ?? e.name).text;
@@ -210,6 +213,8 @@ function leggiTest(sorgente: string, nomeFile: string): Lettura {
             const semplice = chiamataSemplice(chiamata.arguments, gruppo);
             if (!semplice) return `titolo, funzione o opzioni non verificabili per ${nome.text}`;
             const { titolo, funzione } = semplice;
+            // §2.4: anche una tabella di una sola riga con titolo fisso invalida l'intero file di prova.
+            if (each && uso === 'prova') return `tabella non verificabile: ${ts.isStringLiteralLike(titolo) ? titolo.text : titolo.getText()}`;
             if (!each && usaIlContestoPerAltro(funzione)) return 'uso del contesto non verificabile';
             if (gruppo) {
                 if (each || !ts.isBlock(funzione.body)) return 'describe non semplice';
@@ -228,9 +233,8 @@ function leggiTest(sorgente: string, nomeFile: string): Lettura {
     // Qualunque altro uso di it/test/describe (inclusi i modificatori) resta fuori dalla lista bianca.
     function controlla(n: ts.Node): string | undefined {
         if (ts.isImportDeclaration(n)) return;
-        if (ts.isIdentifier(n) && DEL_TEST.includes(n.text) && !ammessi.has(n)) {
-            const padre = n.parent;
-            if (!(ts.isPropertyAccessExpression(padre) && padre.name === n)) return `uso non supportato: ${padre.getText().slice(0, 60)}`;
+        if (ts.isIdentifier(n) && DEL_TEST.includes(n.text) && !ammessi.has(n) && !eChiaveDiProprieta(n)) {
+            return `uso non supportato: ${n.parent.getText().slice(0, 60)}`;
         }
         if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ganci.has(n.expression.text)) {
             const [funzione] = n.arguments;
@@ -243,7 +247,7 @@ function leggiTest(sorgente: string, nomeFile: string): Lettura {
 }
 
 function titoliDiTest(sorgente: string, nomeFile: string): string[] {
-    return leggiTest(sorgente, nomeFile).titoli;
+    return leggiTest(sorgente, nomeFile, 'elenco').titoli;
 }
 
 /** Un glob delle configurazioni di vitest (`**`, `*`, `{a,b}`, il resto è testo) come espressione regolare; `null` se ha altro. */
@@ -429,6 +433,40 @@ describe('la prova positiva è un test vero', () => {
         expect(lettura.titoli).toEqual([]);
     });
 
+    const provaPositiva = voce({ prova: { file: 'prova.test.ts', test: 'prova positiva' } });
+
+    it('N5 ammette le chiavi it e test e gli accessi alle proprietà', () => {
+        const sorgente = `
+            import { it, expect } from 'vitest';
+            it('prova positiva', () => {
+                const nome = { it: 'Ladro', en: 'Rogue', test: 'esempio' };
+                expect(nome.it).toBe('Ladro');
+                expect(nome.test).toBe('esempio');
+            });
+        `;
+        expect(esitoDellaProva(leggiTest(sorgente, provaPositiva.prova.file), provaPositiva)).toBeNull();
+    });
+
+    it('N6 ammette un namespace di Vitest importato solo per i tipi', () => {
+        const sorgente = `
+            import type * as V from 'vitest';
+            import { it } from 'vitest';
+            it('prova positiva', (ctx: V.TestContext) => { ctx.expect(1).toBe(1); });
+        `;
+        expect(esitoDellaProva(leggiTest(sorgente, provaPositiva.prova.file), provaPositiva)).toBeNull();
+    });
+
+    it.each([
+        ['it.each senza segnaposto', "import { it, expect } from 'vitest'; it.each([1])('prova positiva', n => { expect(n).toBe(1); });"],
+        ['test.each con un altro titolo', positiva + " test.each([1])('altro %d', () => {});"],
+        ['describe.each con un altro titolo', positiva + " describe.each([1])('gruppo', () => {});"],
+    ])('N7 %s invalida il file di prova', (_caso, codice) => {
+        const lettura = leggiTest(completo(codice), provaPositiva.prova.file);
+        expect(esitoDellaProva(lettura, provaPositiva)).toContain('file non verificabile');
+        expect(lettura.titoli).toEqual([]);
+        expect(lettura.scritti).toEqual([]);
+    });
+
     it('un titolo soltanto scritto non certifica la prova', () => {
         const eccezione = voce();
         expect(esitoDellaProva({ titoli: [], scritti: [eccezione.prova.test] }, eccezione)).toContain('test assente');
@@ -584,7 +622,7 @@ describe('la prova positiva è un test vero', () => {
             'it(\'unico titolo\', () => {});',
             "describe('c', () => { it('omonimo scritto', () => {}); return; it('omonimo scritto', () => {}); });",
         ].join('\n'));
-        const lettura = leggiTest(sorgente, 'prova.test.ts');
+        const lettura = leggiTest(sorgente, 'prova.test.ts', 'elenco');
         const prova = (test: string) => esitoDellaProva(lettura, voce({ prova: { file: 'prova.test.ts', test } }));
         expect(prova('stesso titolo')).toContain('ambiguo');
         expect(prova('riga 1')).toContain('ambiguo');
