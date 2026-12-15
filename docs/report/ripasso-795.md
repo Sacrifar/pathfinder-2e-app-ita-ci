@@ -1,0 +1,110 @@
+# Ripasso PR #795
+
+## Esito
+
+Verifica sul worktree `claude/codex-ripasso-794` con il correttivo #794 già presente. 14 rilievi corretti, 4 falsi sullo stato ricevuto, nessuno fuori ambito. Nessun commit.
+
+| Rilievo | Esito | Intervento e motivo | Prova |
+|---|---|---|---|
+| 1 | Falso nello stato iniziale | `withoutRemovedFeat` usa già `grantsLeavingWith`. | Due General Training, Fleet resta al 1° togliendo il 5°. |
+| 2 | Falso nello stato iniziale | La #794 ricostruisce solo i legami dei bonus senza fonte. | Titan Wrestler personale della Q09 resta dopo Wrestler Dedication. |
+| 3 | Vero | `removeFeat` usa `findOpenSlotFeatIndex` per ignorare la concessione gratuita. | Con Quick Identification prima del posto, Academia Lore al 2° resta. |
+| 4 | Vero | Anche il cambio di retaggio passa per il piano di rimozione prima del ricalcolo. | Elfo Antico Q22e, Inventor resta solo confermando lo stesso retaggio. |
+| 5 | Falso nello stato iniziale | La rimozione in `grantOwnership.ts` è già transitiva. | Ancestral Paragon → General Training → Incredible Initiative, rimosso anche il +2. |
+| 6 | Vero | `applyGrantedFeats` segue tutti i discendenti della copia sostituita e dei figli non riusati. | Via il +2 sia scegliendo Toughness sia cambiando la risposta nel piano. |
+| 7 | Vero | `getFeatById` accetta anche l'ID salvato da `pickFeat`. | Cat Fall appena scelto, rimosso tramite ID Foundry. |
+| 8 | Vero | Origini di Cat Fall corrette e confrontate con `getPickedFeatSource`. | DOM, general al 3° e skill al 1°. |
+| 9 | Vero | Inserito Double Slice nel posto di prima classe vuoto in DC2. | Reach Spell in `secondClass`, Double Slice presente prima e dopo la rimozione. |
+| 10 | Vero | Confronto di tutti gli ID rimasti e verifica delle premesse. | Q19b, Wizard Dedication, Incredible Initiative, tre talenti Eldritch Archer fino al 18°. |
+| 11 | Vero | Ora lo stub verifica le opzioni. Nessuno dei sei retaggi dell'automa offre Diehard. | Q09, Toughness automatico al 1° e personale al 3°. Diehard su Umano Versatile. |
+| 12 | Vero | Stub estesi a `choices` e `grantedItems`. | DOM, General Training con Fleet e Inventor Dedication con innovazione e Inventor. |
+| 13 | Vero | Sostituita l'assegnazione diretta con `vi.stubGlobal` in beforeEach. | Confronto del flag React dopo ogni smontaggio con il valore iniziale. |
+| 14 | Vero | Azzerati i comandi della finestra prima di riaprirla, tutti i riferimenti dopo il test. | Verifica del nuovo montaggio anche per la seconda apertura della riga concessa. |
+| 15 | Vero | Asserzioni su ID, livello, posto e concedente oltre al conteggio. | Diehard al 1° da Versatile Human, test unitario e DOM. |
+| 16 | Vero | Verifica del rango 4 mancante prima e con due slot inutilizzati dopo in entrambe le classi. | DC1 al 5° e 7°. |
+| 17 | Vero | Scansione delle scritture in pick*, caso reale in CASES e classificazione dei file di assegnazione e trasferimento. | Falso scrittore con livello 99 intercettato, Dedizione e Inventor al 1° anche con PG al 20°. |
+| 18 | Falso | Il commento usa già il carattere di ellissi `…`. | `featActions.ts`, documentazione di `selectionType`. |
+
+## Test visti rossi prima del fix
+
+`featActions.test.ts` sul codice iniziale, cinque rossi su 19 per i punti 3, 4, 6 (due percorsi) e 7. I punti 1, 2 e 5 erano già verdi. `grantedFeatLevels.audit.test.ts` iniziale, due rossi su 200 per `archetypeDedication.ts` assente in WRITER_FILES.
+
+- DOM, punti 8 e 11. Le origini iniziali hanno fallito il confronto con la funzione del browser. I due vecchi casi con Diehard fallivano verificando le opzioni del retaggio. Sia il retaggio dell'automa sia quello dell'umano scelto per ordine di catalogo erano inadeguati.
+- DOM, punti 13 e 14. Dopo lo smontaggio restavano il flag React a true, il personaggio e le callback. La verifica temporanea a fine prova era rossa nei 18 casi.
+- Prove con guasti temporanei. Al punto 9 ho indirizzato Reach Spell alla prima classe. Al punto 10 ho lasciato sulla scheda a turno Wizard Dedication, Master Eldritch Archer Spellcasting e Incredible Initiative. Tutti e quattro i confronti indipendenti sono falliti.
+- Al punto 12 ho escluso `grantedItems` dalle due selezioni, perdendo Fleet e Inventor. Al punto 15 ho sostituito Diehard con Toughness e usato il livello del personaggio. Rossi sia il test DOM sia quello unitario. Al punto 16 un massimo simulato di 99 per il Mago è stato rifiutato.
+- Al punto 17 la scansione iniziale restituiva zero funzioni per le due dichiarazioni simulate. Il nuovo caso dell'Elfo Antico ha segnalato anche la concessione omessa.
+- Secondo giro di guasti, cinque rossi mirati. Senza `choices` mancavano entrambe le risposte. Il Chierico con massimo 99 è stato rifiutato. Usando il livello del PG per il retaggio, il test del cavaliere ha trovato Diehard al 2° e l'audit ha trovato Inventor Dedication al 20° invece del 1°. Rimossi tutti i guasti.
+
+## File e comportamento
+
+`featActions.ts` usa il posto restituito da `findOpenSlotFeatIndex`, risolve slug e ID Foundry con `getFeatById` e rimuove le scelte del retaggio con lo stesso piano di «Svuota». `applyGrantedFeats` usa `grantsLeavingWith` sull'elenco prima della sostituzione. Le scelte riusate restano, quelle scartate portano via anche i figli. `rescueGrants` riassegna i bonus condivisi. Nessuna cancellazione in base al livello.
+
+Il primo giro integrato ha dato 555/556. `importCycles.test.ts` ha rilevato un ciclo di 14 moduli dovuto all'import da `featSelection` in `archetypeDedication` della #794. Ho spostato le funzioni condivise di applicazione e rimozione in `grantOwnership.ts`, conservando le esportazioni da `featSelection.ts`. Anche `archetypeDedication.ts` usa ora lo stesso piano e lo stesso trasferimento di «Svuota» senza importare il ricalcolo. Le modifiche precedenti della #794 restano nel worktree.
+
+Altri lettori controllati: `CharacterSheetPage`, `FeatBrowser`, `HeritageFeatModal`, `featOffers`, `featPlanChoices`, `backgroundItemFeats`, `archetypeDedication`, `clearFeatSlotConfirm`, `originGrants`, `heritageFeatChoices`, `featSlotUsage`, `recalcModifiers`, `characterUpdate`, `spellcastingInitializer` e `secondaryClassSpellcasting`.
+
+## Riscontri nei dati
+
+| Fonte | Frase della description Foundry e verifica |
+|---|---|
+| Player Core p. 64, General Training | «You can select this feat multiple times, choosing a different feat each time.» Una scelta per copia. |
+| Player Core 2 p. 222, Wrestler Dedication | «gain the @UUID[Compendium.pf2e.feats-srd.Item.Titan Wrestler] skill feat». La copia personale precede la Dedizione. |
+| Player Core p. 252, Additional Lore | «Each time you must select a new subcategory of Lore». Due scelte in posti distinti. |
+| Player Core p. 47, Ancient Elf | «You gain the multiclass dedication feat for that class, even though you don't meet its level prerequisite.» La voce è del 1° livello. |
+| Guns & Gears Remastered p. 49, Inventor Dedication | «You gain the @UUID[Compendium.pf2e.feats-srd.Item.Inventor] skill feat». La concessione segue la Dedizione. |
+| Player Core pp. 252 e 256 | Ancestral Paragon «You gain a 1st-level ancestry feat.» General Training «You gain a 1st-level general feat.» Incredible Initiative «You gain a +2 circumstance bonus to initiative rolls.» Il +2 scompare con la catena. |
+| Retaggi nel catalogo | Defensive Automaton «You also gain the Toughness feat.» Versatile Human «Select a general feat of your choice for which you meet the prerequisites». |
+| Player Core pp. 111 e 195 | Le tabelle del Chierico e del Mago non danno slot ordinari di rango 4 al 5° livello e ne danno due al 7°. |
+
+## Comandi eseguiti
+
+Primo giro dopo le correzioni di logica, 195/195 verdi in sette file. Le prove con guasti temporanei sono separate dal conteggio finale.
+
+Stato integrato dopo la rimozione del ciclo, **595/595 verdi in 23 file** in 82,91 s. I due audit mirati sono in `src/utils` e usano la configurazione principale.
+
+```text
+npx vitest --run src/utils/featActions.test.ts src/utils/featSelection.test.ts src/utils/clearFeatSlotConfirm.test.ts src/utils/rimozioneConcessi.test.ts src/utils/planChoices.test.ts src/utils/heritageFeatPick.test.ts src/utils/originGrants.test.ts src/pages/CharacterSheetPage.featActions.dom.test.tsx src/utils/grantedFeatLevels.audit.test.ts src/utils/characterUpdate.test.ts src/utils/importCycles.test.ts src/utils/monkQiTradition.test.ts src/utils/repeatableGrantedFeats.test.ts src/utils/secondaryClassFeatSlots.test.ts src/utils/featSlotUsage.test.ts src/utils/customSlotRemoval.test.ts src/utils/backgroundRepeatableFeats.test.ts src/utils/characterAtLevel.test.ts src/utils/rawFeatsReads.audit.test.ts src/utils/concessioniCoppie.test.ts src/utils/archetypeDedication.test.ts src/utils/archetypeDedication.singleRemoval.test.ts src/utils/archetypeDedication.removal.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent
+```
+
+- `npx tsc -b --noEmit` e `npx eslint` sugli otto file TypeScript interessati, zero errori. `git diff --check` pulito.
+- `check:delegato` verde sui 15 file del worktree, inclusi quelli della #794. Area, residui, tipi, lint su 13 file, fixture QA e 12 file di test vicini superati.
+
+```text
+npm run check:delegato -- --base lavoro/migliorie-6 --allow "docs/report/ripasso-794.md,docs/report/ripasso-795.md,src/components/desktop/SkillTrainingModal.positions.dom.test.tsx,src/components/desktop/SkillTrainingModal.tsx,src/utils/archetypeDedication.ts,src/utils/caselleAddestramento.test.ts,src/utils/rimozioneConcessi.test.ts,src/utils/skillTrainingSlots.ts,src/pages/CharacterSheetPage.featActions.dom.test.tsx,src/utils/characterUpdate.test.ts,src/utils/featActions.test.ts,src/utils/featActions.ts,src/utils/featSelection.ts,src/utils/grantedFeatLevels.audit.test.ts,src/utils/grantOwnership.ts"
+```
+
+test:guardie: verde in 525 s. `npm run test:guardie` ha eseguito le tre fasi in sequenza con due processi di test. Principale 95 file, 5.876 superati e 32 saltati. Audit con `vitest.audit.config.ts` 14 file, 195 superati e 3 saltati. Isolati 3 file, 14 superati. Totale 6.085 superati, 35 saltati, nessun fallimento. I conteggi si sovrappongono a quelli mirati e non vanno sommati. Il sandbox ha negato la lettura CIM dei processi e la richiesta di autorizzazione non è andata a buon fine. Prima dell'avvio `Get-Process` mostrava solo un processo Node inattivo da due giorni.
+
+Non eseguiti suite completa, build, audit completo degli effetti, CI o deploy. Nessuna operazione Git di scrittura.
+
+## Checklist
+
+1. Sì, rossi indicati sopra. Le tre controprove di difetti già risolti erano verdi in partenza.
+2. N.a., nessun nuovo testo per il giocatore.
+3. N.a., nessun nome o unità a schermo cambiati.
+4. Sì, slug e ID Foundry, con le risoluzioni del loader.
+5. Sì, concessioni di livello 1 a PG 1 e 20 e rimozione esplicita di una fonte con talenti futuri.
+6. N.a., nessuna nuova opzione situazionale.
+7. N.a., inventario invariato.
+8. Test DOM sulla pagina della scheda e funzioni condivise. Nessuna modifica di layout.
+9. Sì, bonus all'iniziativa singolo prima della rimozione e assente dopo.
+10. Conteggi dell'esecuzione integrata separati dai guasti provocati.
+11. Sì, verifiche sopra. Nessun nuovo effetto di gioco.
+12. N.a., advisor non disponibile.
+13. N.a., nessun ampliamento di regole di singoli talenti.
+14. Test mirati sul percorso dei talenti e sul salvataggio, come da brief.
+15. Sì, lettori elencati sopra.
+16. Sì, copie a livelli diversi, posti della seconda classe, tag e chiavi del piano.
+
+## Da ricontrollare nel browser e limiti
+
+Nessun intervento di aspetto. Pagina provata con happy-dom e finestre simulate, senza browser reale. I casi che valorizzano `choices` provano il contratto della callback. Oggi `FeatBrowser` passa `undefined` per quel parametro, mentre il piano salva le risposte. La catena di Ancestral Paragon è costruita con il vero `setFeatPlanChoice`. Il cambio di retaggio è verificato tramite `selectHeritage`, senza riparare retroattivamente vecchie schede che abbiano già perso la fonte.
+
+Fuori dai file assegnati, `docs/MAPPA-APP.md` §2.9 e l'elenco `where` di GrantItem in `src/audit/ruleCoverage.json` possono indicare anche `grantOwnership.ts` per l'applicazione delle concessioni. `featSelection.ts` resta il punto d'ingresso. Nessun dato di gioco modificato.
+
+## Advisor e decisioni richieste
+
+Nessuna consultazione, strumento non disponibile. Nessuna decisione richiesta.
+
+Candidato strumento: mutazioni che interrompono l'inoltro delle scelte o lasciano una concessione orfana nei test che confrontano pagina e funzioni.

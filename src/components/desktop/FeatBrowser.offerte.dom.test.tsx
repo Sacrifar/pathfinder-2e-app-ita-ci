@@ -1,0 +1,162 @@
+// @vitest-environment happy-dom
+/**
+ * Banco di certificazione, lotto L3: cosa elenca il selettore dei talenti per posto (nomi, prerequisiti mancanti, sopra livello) e
+ * su quali «Seleziona» è acceso, sulle fixture QA e con le proprietà che gli passa la scheda. Gli attesi sono scritti qui sotto e
+ * sono stati osservati montando il selettore di PRIMA dell'estrazione in utils/featOffers.ts (commit 215829230): il test guarda
+ * solo lo schermo e non importa i moduli nuovi.
+ *
+ * Gli attesi cambiano se cambiano i dati pf2e o le fixture. Per rifarli: `RILEVA=1 npx vitest run <questo file>` (senza
+ * `--silent`), leggere le righe «RILEVA», confrontare con quelle vecchie che il cambio sia voluto, incollarle in ATTESI e CAMPIONI.
+ */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { migrateCharacter, type Character } from '../../types/character';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { getFeats, type LoadedFeat } from '../../data/pf2e-loader';
+import * as languageModule from '../../hooks/useLanguage';
+import { en } from '../../i18n/en';
+import { FeatBrowser } from './FeatBrowser';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+/** Per posto: quante righe in tutto (un livello alla volta, quelli in tendina) e l'impronta di «livello|nome|manca|sopra» */
+const ATTESI: Record<string, string> = {
+    'classe, Truffatore Mistico': '256 righe, 121 senza prerequisiti, 0 sopra · d57ad87175',
+    'abilità, Truffatore Mistico': '154 righe, 140 senza prerequisiti, 0 sopra · bc151749c1',
+    'classe, Bardo': '272 righe, 135 senza prerequisiti, 0 sopra · edb041bcab',
+    'stirpe, Bardo': '25 righe, 3 senza prerequisiti, 0 sopra · ca3b6b7b80',
+    'generale, Ladro': '175 righe, 136 senza prerequisiti, 0 sopra · 284cb2a320',
+    'archetipo, Ladro con dedizione aperta': '219 righe, 119 senza prerequisiti, 0 sopra · 5427189579',
+    'classe, Ladro dedizione mancante': '301 righe, 144 senza prerequisiti, 0 sopra · eb84f29b7f',
+};
+
+/** Per posto: [livello, talento, cosa fa «Seleziona»: la provenienza consegnata, o «spento»] */
+const CAMPIONI: Record<string, Array<[number, string, string]>> = {
+    'classe, Truffatore Mistico': [[1, 'Nimble Dodge', 'class'], [1, 'Overextending Feint', 'spento'], [2, 'Wizard Dedication', 'spento']],
+    'abilità, Truffatore Mistico': [[1, 'Additional Lore', 'skill'], [1, 'Student of the Canon', 'spento'], [1, 'Acrobatic Performer', 'spento']],
+    'classe, Bardo': [[1, 'Bardic Lore', 'spento'], [1, 'Hymn of Healing', 'class'], [1, 'Bamboozling Performance', 'spento']],
+    'stirpe, Bardo': [[1, 'Adapted Cantrip', 'ancestry'], [5, 'Adaptive Adept', 'spento']],
+    'generale, Ladro': [[1, 'Additional Lore', 'general'], [1, 'Student of the Canon', 'spento'], [1, 'Acrobatic Performer', 'spento']],
+    'archetipo, Ladro con dedizione aperta': [[2, 'Alchemist Dedication', 'class'], [2, 'Acrobat Dedication', 'spento']],
+    'classe, Ladro dedizione mancante': [[1, 'Nimble Dodge', 'class'], [1, 'Overextending Feint', 'spento']],
+};
+
+const t = (key: string) => en[key] || key;
+beforeAll(() => {
+    vi.spyOn(languageModule, 'useLanguage').mockImplementation((() => ({ language: 'en', t })) as never);
+    vi.spyOn(languageModule, 'useLocalizedName').mockImplementation((() => (e: { name: string }) => e.name) as never);
+    vi.spyOn(languageModule, 'useLocalizedRawDescription').mockImplementation((() => () => '') as never);
+});
+afterAll(() => { vi.restoreAllMocks(); });
+
+let container: HTMLDivElement;
+let root: Root;
+beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+});
+afterEach(() => { act(() => root.unmount()); container.remove(); document.body.innerHTML = ''; });
+
+const fixture = (file: string): Character =>
+    recalculateCharacter(migrateCharacter(JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', `${file}.json`), 'utf8'))));
+
+type Posto = { nome: string; fixture: string; slot: 'class' | 'skill' | 'ancestry' | 'general'; livello: number; archetypeOnly?: boolean };
+
+// I posti come li apre la scheda (CharacterSheetPage): classe, abilità, stirpe, generale e archetipo
+const POSTI: Posto[] = [
+    { nome: 'classe, Truffatore Mistico', fixture: 'QFA-06-ladro-eldritch-trickster-L10', slot: 'class', livello: 4 },
+    { nome: 'abilità, Truffatore Mistico', fixture: 'QFA-06-ladro-eldritch-trickster-L10', slot: 'skill', livello: 2 },
+    { nome: 'classe, Bardo', fixture: 'Q12-bardo-composizioni-L20', slot: 'class', livello: 6 },
+    { nome: 'stirpe, Bardo', fixture: 'Q12-bardo-composizioni-L20', slot: 'ancestry', livello: 5 },
+    { nome: 'generale, Ladro', fixture: 'Q29-ladro-rissoso-L5', slot: 'general', livello: 3 },
+    { nome: 'archetipo, Ladro con dedizione aperta', fixture: 'Q06-ladro-presa-L16', slot: 'class', livello: 4, archetypeOnly: true },
+    { nome: 'classe, Ladro dedizione mancante', fixture: 'O3S2-ladro-dedizione-mancante-L12', slot: 'class', livello: 8 },
+];
+
+const righeMostrate = () => [...document.querySelectorAll<HTMLElement>('.browser-item')];
+const nomeDi = (riga: HTMLElement) => riga.querySelector('.item-name')!.textContent!.trim();
+
+const monta = async (character: Character, p: Posto, livelloFiltro: number | undefined, onSelect: (f: LoadedFeat, source: string) => void = () => { /* nulla */ }) => {
+    act(() => root.unmount());
+    root = createRoot(container);
+    await act(async () => {
+        root.render(<FeatBrowser
+            filterCategory={p.slot}
+            characterLevel={p.livello}
+            ancestryId={p.slot === 'ancestry' ? character.ancestryId : undefined}
+            heritageId={p.slot === 'ancestry' ? character.heritageId : undefined}
+            classId={p.slot === 'class' && !p.archetypeOnly ? character.classId : undefined}
+            archetypeOnly={p.archetypeOnly}
+            character={character}
+            initialKindTab="all" initialLevelFilter={livelloFiltro}
+            onClose={() => { /* nulla */ }} onSelect={onSelect} />);
+    });
+};
+
+/** Clicca la riga e dice cosa fa «Seleziona»: spento, oppure la provenienza con cui consegna il talento */
+const seleziona = async (character: Character, p: Posto, livello: number, nome: string) => {
+    let consegnato: string | undefined;
+    await monta(character, p, livello, (f, source) => { consegnato = `${f.name} → ${source}`; });
+    const riga = righeMostrate().find(r => nomeDi(r) === nome)!;
+    expect(riga, nome).toBeTruthy();
+    await act(async () => { riga.click(); });
+    const bottone = document.querySelector<HTMLButtonElement>('.modal-btn-primary')!;
+    const spento = bottone.disabled;
+    await act(async () => { bottone.click(); });
+    return spento ? (consegnato ?? 'spento') : consegnato!.replace(`${nome} → `, '');
+};
+
+describe('selettore dei talenti: stesso elenco di prima dell\'estrazione', () => {
+    it.each(POSTI)('$nome', async posto => {
+        const character = fixture(posto.fixture);
+        const voci: string[] = [];
+        const campioni = new Map<string, [number, string]>();
+        const posseduti = new Set(getFeats().filter(f => character.feats.some(c => c.featId === f.id || c.featId === f.rawId)).map(f => f.name));
+        let mancanti = 0;
+        let sopra = 0;
+        // i livelli che il selettore offre: un livello che non è in tendina ricadrebbe su «tutti»
+        await monta(character, posto, undefined);
+        const tendina = [...document.querySelectorAll('select')].find(s => s.options[0]?.textContent === t('filters.allLevels'))!;
+        const livelli = [...tendina.options].map(o => Number(o.value)).filter(Boolean);
+        expect(livelli.length).toBeGreaterThan(0);
+        for (const livello of livelli) {
+            await monta(character, posto, livello);
+            expect(document.querySelector('.feat-list-truncated')).toBeNull();
+            const delLivello = righeMostrate().map(riga => {
+                const manca = riga.classList.contains('prereq-unmet');
+                const alto = riga.classList.contains('level-too-high');
+                const nome = nomeDi(riga);
+                if (manca) mancanti++;
+                if (alto) sopra++;
+                const stato = posseduti.has(nome) ? 'preso' : alto ? 'sopra' : manca ? 'manca' : 'libero';
+                if (!campioni.has(stato)) campioni.set(stato, [livello, nome]);
+                return `${livello}|${nome}|${manca ? 'manca' : ''}|${alto ? 'sopra' : ''}`;
+            });
+            voci.push(...delLivello.sort());
+        }
+        expect(voci.length).toBeGreaterThan(0);
+        const osservato = `${voci.length} righe, ${mancanti} senza prerequisiti, ${sopra} sopra · ${createHash('sha1').update(voci.join('\n')).digest('hex').slice(0, 10)}`;
+        if (process.env.RILEVA) {
+            const scelte: Array<[number, string, string]> = [];
+            for (const [livello, nome] of campioni.values()) scelte.push([livello, nome, await seleziona(character, posto, livello, nome)]);
+            process.stdout.write(`RILEVA ${JSON.stringify(posto.nome)}: ${JSON.stringify(osservato)},\n`);
+            process.stdout.write(`RILEVA-CAMPIONI ${JSON.stringify(posto.nome)}: ${JSON.stringify(scelte)},\n`);
+            return;
+        }
+        expect(osservato).toBe(ATTESI[posto.nome]);
+    }, 120_000);
+
+    it.each(POSTI)('$nome: «Seleziona» e provenienza', async posto => {
+        if (process.env.RILEVA) return;
+        const character = fixture(posto.fixture);
+        expect(CAMPIONI[posto.nome].length).toBeGreaterThan(1);
+        for (const [livello, nome, atteso] of CAMPIONI[posto.nome]) {
+            expect(await seleziona(character, posto, livello, nome), nome).toBe(atteso);
+        }
+    }, 120_000);
+});
