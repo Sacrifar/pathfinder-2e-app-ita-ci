@@ -72,8 +72,8 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
         // A single fixed option (e.g. Con only) is not a choice: propose it
         if (backgroundOptions.length === 1 && !bgBoosts[0]) bgBoosts = [backgroundOptions[0], bgBoosts[1] ?? ('' as AbilityName)];
 
-        // bgBoosts[0] is chosen from the 2 options
-        // bgBoosts[1] is free (any attribute except the one picked in bgBoosts[0], which may or may not be one of the options)
+        // bgBoosts[0] is chosen from the options (toggleBoostSource enforces it)
+        // bgBoosts[1] is free: any attribute except bgBoosts[0]; it may be one of the other options
 
         // Rare backgrounds (Amnesiac, Discarded Duplicate) give three completely free boosts
         const freeCount = backgroundBoosts.filter(b => b === 'free').length;
@@ -94,7 +94,8 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
     // Class boost
     if (classData) {
         // Psychic has no key attribute in the data: Intelligence or Charisma
-        const keyAbility = [...getClassKeyAbilityOptions(classData.id, classData.keyAbility)] as (AbilityName | 'free')[];
+        // getClassKeyAbilityOptions builds a new list on every call: the source below takes it as is (the only copy that matters)
+        const keyAbility = getClassKeyAbilityOptions(classData.id, classData.keyAbility) as (AbilityName | 'free')[];
 
         // Validate saved class boost against current class options
         const savedClassBoost = character.abilityBoosts.class;
@@ -118,9 +119,9 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
 
         sources.push({
             id: 'class',
-            boosts: keyAbility.length > 1 ? ['free' as const] : [...keyAbility],
+            boosts: keyAbility.length > 1 ? ['free' as const] : keyAbility,
             // Several options (Fighter, Psychic): only those can be picked, not any attribute
-            choices: keyAbility.length > 1 ? ([...keyAbility] as AbilityName[]) : undefined,
+            choices: keyAbility.length > 1 ? (keyAbility as AbilityName[]) : undefined,
             selected: validSelected,
             required: 1,
         });

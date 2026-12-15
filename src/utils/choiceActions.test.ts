@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-    applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions,
+    applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions, originChoicesOf,
 } from './choiceActions';
 import { computeAbpSkillPotency } from './characterChoices';
+import { calculateConditionPenalties } from './conditionModifiers';
+import { getArmorPenalties } from './armorPenalties';
+import { calculateSkills } from './sheetStats';
 import { getClassIdByName } from '../data/classMetadata';
 import { backgrounds } from '../data';
 import type { Character } from '../types';
@@ -56,12 +59,22 @@ describe('scelte in finestra', () => {
         expect(result.saves).toEqual({ fortitude: 'master', reflex: 'legendary', will: 'expert' });
     });
 
-    it('potenziamento di abilità (ABP): il bonus che ne risulta per ogni abilità', () => {
-        const character = { ...sheet(), abpSkillChoices: { 3: ['acrobatics'], 6: ['athletics'], 9: ['acrobatics'], 13: ['arcana'], 15: ['nature'], 17: ['acrobatics', 'society'] } };
-        const result = applyCharacterChoice(frozen(character), 'abpSkill', 9, ['athletics']);
+    it('potenziamento di abilità (ABP): il bonus che ne risulta per ogni abilità, letto dalle abilità della scheda con la variante accesa', () => {
+        const picks = { 3: ['acrobatics'], 6: ['athletics'], 9: ['acrobatics'], 13: ['arcana'], 15: ['nature'], 17: ['acrobatics', 'society'] };
+        const withLevel = (level: number) => ({ ...sheet(), level, variantRules: { ...sheet().variantRules, automaticBonusProgression: true }, abpSkillChoices: picks }) as Character;
+        const result = applyCharacterChoice(frozen(withLevel(20)), 'abpSkill', 9, ['athletics']);
+        expect(result.abpSkillChoices?.[9]).toEqual(['athletics']);
         // al 9° Atletica sale a +2 al posto di Acrobazia; al 13° e al 15° l'unico +1 sale a +2, al 17° Acrobazia arriva a +3
         expect(computeAbpSkillPotency(9, result.abpSkillChoices)).toEqual({ acrobatics: 1, athletics: 2 });
         expect(computeAbpSkillPotency(17, result.abpSkillChoices)).toEqual({ acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 });
+        // e quel che la scheda ne fa: il bonus di oggetto delle abilità, come lo calcola il foglio (variante accesa, 20° e 9° livello)
+        const itemBonuses = (character: Character) => Object.fromEntries(
+            calculateSkills(character, calculateConditionPenalties([]), getArmorPenalties(0, null)).filter(s => (s.breakdown?.item ?? 0) > 0).map(s => [s.id, s.breakdown!.item]));
+        expect(itemBonuses(result)).toEqual({ acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 });
+        const at9 = applyCharacterChoice(frozen(withLevel(9)), 'abpSkill', 9, ['athletics']);
+        expect(itemBonuses(at9)).toEqual({ acrobatics: 1, athletics: 2 });
+        // senza la variante il bonus non c'è
+        expect(itemBonuses({ ...result, variantRules: { ...result.variantRules, automaticBonusProgression: false } })).toEqual({});
     });
 
     it('psichico: la mente porta con sé l\'aumento di classe, nei due sensi', () => {
@@ -71,6 +84,7 @@ describe('scelte in finestra', () => {
         expect(toCharisma.psychicSubconsciousMind).toBe('wandering-reverie');
         expect(toCharisma.abilityBoosts.class).toBe('cha');
         const back = applyCharacterChoice(frozen(toCharisma), 'psychicSubconscious', undefined, ['gathered-lore']);
+        expect(back.psychicSubconsciousMind).toBe('gathered-lore');
         expect(back.abilityBoosts.class).toBe('int');
     });
 
@@ -109,16 +123,59 @@ describe('scelte in finestra', () => {
         const bg = backgrounds.find(b => ((b as { skillChoices?: string[] }).skillChoices?.length ?? 0) > 1)!;
         const withSkill = { ...character, backgroundId: bg.id };
         const skillChoices = [...(bg as { skillChoices: string[] }).skillChoices];
+        // i dati sono condivisi (isolate: false): se un riferimento tornasse, le liste si rimettono a posto anche quando la prova è rossa
+        const restore = (list: string[], original: string[]) => { list.length = 0; list.push(...original); };
         for (const kind of kinds) {
             const before = structuredClone(getChoiceSlots(withSkill, kind, 7));
-            for (const slot of getChoiceSlots(withSkill, kind, 7)) { slot.options.pop(); slot.options.push('x'); slot.options.reverse(); }
-            expect(getChoiceSlots(withSkill, kind, 7)).toEqual(before);
+            const spoiled = getChoiceSlots(withSkill, kind, 7);
+            try {
+                for (const slot of spoiled) { slot.options.pop(); slot.options.push('x'); slot.options.reverse(); }
+                expect(getChoiceSlots(withSkill, kind, 7)).toEqual(before);
+            } finally {
+                spoiled.forEach((slot, i) => restore(slot.options, before[i].options));
+            }
         }
         expect((bg as { skillChoices: string[] }).skillChoices).toEqual(skillChoices);
         const origin = fixture('I4e-sangue-di-drago-forma-L18');
         const originBefore = structuredClone(getChoiceSlots(origin, 'heritageChoices'));
-        for (const slot of getChoiceSlots(origin, 'heritageChoices')) slot.options.length = 0;
-        expect(getChoiceSlots(origin, 'heritageChoices')).toEqual(originBefore);
+        const spoiledOrigin = getChoiceSlots(origin, 'heritageChoices');
+        try {
+            for (const slot of spoiledOrigin) slot.options.length = 0;
+            expect(getChoiceSlots(origin, 'heritageChoices')).toEqual(originBefore);
+        } finally {
+            spoiledOrigin.forEach((slot, i) => restore(slot.options, originBefore[i].options));
+        }
+    });
+
+    it('le opzioni ristrette sono copie: modificarle non cambia quelle della casella né le chiamate successive', () => {
+        const character = { ...sheet(), abpSkillChoices: { 3: ['acrobatics'], 6: ['athletics'] } };
+        for (const kind of ['fighterWeaponGroup', 'languages', 'abpSkill'] as const) {
+            const level = kind === 'abpSkill' ? 9 : undefined;
+            const slot = getChoiceSlots(kind === 'languages' ? fixture('Q19b-investigatore-L9') : character, kind, level)[0];
+            const given = kind === 'abpSkill' ? ['acrobatics', 'athletics'] : [...slot.options];
+            const options = [...given];
+            const source = kind === 'languages' ? fixture('Q19b-investigatore-L9') : character;
+            const narrowed = narrowChoiceOptions(source, kind, level, [''], 0, options);
+            const again = [...narrowChoiceOptions(source, kind, level, [''], 0, options)];
+            expect(narrowed).not.toBe(options);
+            narrowed.push('x'); narrowed.reverse();
+            expect(options).toEqual(given);
+            expect(narrowChoiceOptions(source, kind, level, [''], 0, options)).toEqual(again);
+        }
+    });
+
+    it('le scelte di retaggio e background lette sono copie: cambiarle non cambia la scheda', () => {
+        const heritage = frozen({ ...fixture('I4e-sangue-di-drago-forma-L18'), heritageChoices: { dragon: 'cinder' } } as Character);
+        const read = originChoicesOf('heritageChoices', heritage);
+        expect(read.stored).toEqual({ dragon: 'cinder' });
+        expect(read.stored).not.toBe(heritage.heritageChoices);
+        read.stored.dragon = 'x';
+        expect(heritage.heritageChoices).toEqual({ dragon: 'cinder' });
+        const experiment = backgrounds.find(b => b.name === 'Magical Experiment')!;
+        const background = { ...sheet(), backgroundId: experiment.id, backgroundChoices: { magicalExperiment: 'enhanced-senses' } } as Character;
+        const stored = originChoicesOf('backgroundChoices', background).stored;
+        stored.magicalExperiment = 'resistant-skin';
+        expect(background.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses' });
     });
 
     it('quando si può confermare', () => {

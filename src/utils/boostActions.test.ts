@@ -47,13 +47,17 @@ describe('aumenti al 1°', () => {
     });
 
     it('i clic fuori dalle regole della fonte non cambiano nulla (come i pulsanti spenti della finestra)', () => {
-        const fighter = getBoostSources(fixture('DC2-guerriero-mago-L5')).find(s => s.id === 'class')!;
+        // fonti congelate e copiate prima: una funzione che le cambiasse e le restituisse non passerebbe
+        const fighter = frozen(getBoostSources(fixture('DC2-guerriero-mago-L5')).find(s => s.id === 'class')!);
+        const fighterBefore = structuredClone(fighter);
         expect(fighter.choices).toBeDefined();
-        expect(toggleBoostSource(fighter, 'int')).toEqual(fighter);
-        const investigator = getBoostSources(fixture('Q19b-investigatore-L9')).find(s => s.id === 'class')!;
+        expect(toggleBoostSource(fighter, 'int')).toEqual(fighterBefore);
+        expect(fighter).toEqual(fighterBefore);
+        const investigator = frozen(getBoostSources(fixture('Q19b-investigatore-L9')).find(s => s.id === 'class')!);
         expect(investigator.selected).toEqual(['int']);
         expect(toggleBoostSource(investigator, 'int').selected).toEqual(['int']);
         expect(toggleBoostSource(investigator, 'str').selected).toEqual(['int']);
+        expect(investigator.selected).toEqual(['int']);
         // dentro le regole il clic funziona
         const dex = fighter.choices!.find(a => !fighter.selected.includes(a))!;
         expect(toggleBoostSource(fighter, dex).selected).toEqual([dex]);
@@ -63,16 +67,26 @@ describe('aumenti al 1°', () => {
         const sheet = fixture('DC2-guerriero-mago-L5');
         const clean = structuredClone(getBoostSources(sheet));
         const picked = structuredClone(sheet.abilityBoosts);
-        for (const source of getBoostSources(sheet)) {
-            source.selected.push('cha');
-            source.boosts.push('free');
-            source.choices?.pop();
-            source.locked?.push('cha');
-            source.backgroundOptions?.pop();
-            source.flaws?.push('cha');
+        const spoiled = getBoostSources(sheet);
+        const lists = ['selected', 'boosts', 'choices', 'locked', 'backgroundOptions', 'flaws'] as const;
+        try {
+            for (const source of spoiled) {
+                source.selected.push('cha');
+                source.boosts.push('free');
+                source.choices?.pop();
+                source.locked?.push('cha');
+                source.backgroundOptions?.pop();
+                source.flaws?.push('cha');
+            }
+            expect(getBoostSources(sheet)).toEqual(clean);
+            expect(sheet.abilityBoosts).toEqual(picked);
+        } finally {
+            // i dati sono condivisi (isolate: false): se un riferimento tornasse, le liste si rimettono a posto anche con la prova rossa
+            spoiled.forEach((source, i) => lists.forEach(key => {
+                const list = source[key] as unknown[] | undefined;
+                if (list) { list.length = 0; list.push(...((clean[i][key] as unknown[] | undefined) ?? [])); }
+            }));
         }
-        expect(getBoostSources(sheet)).toEqual(clean);
-        expect(sheet.abilityBoosts).toEqual(picked);
     });
 
     it('il clic su una fonte piena scarta la scelta più vecchia; ripremuta la toglie', () => {

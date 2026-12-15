@@ -34,9 +34,10 @@ const isOriginKind = (kind: CharacterChoiceKind): kind is 'heritageChoices' | 'b
     kind === 'heritageChoices' || kind === 'backgroundChoices';
 
 export function originChoicesOf(kind: 'heritageChoices' | 'backgroundChoices', character: Character): { choices: OriginChoice[]; stored: Record<string, string> } {
+    // `stored` is a copy: changing it never changes the sheet (the picks are saved only through applyCharacterChoice)
     return kind === 'heritageChoices'
-        ? { choices: getOriginChoices('heritage', character.heritageId), stored: character.heritageChoices || {} }
-        : { choices: getOriginChoices('background', character.backgroundId), stored: character.backgroundChoices || {} };
+        ? { choices: getOriginChoices('heritage', character.heritageId), stored: { ...character.heritageChoices } }
+        : { choices: getOriginChoices('background', character.backgroundId), stored: { ...character.backgroundChoices } };
 }
 
 const monkLevel = (level: number | undefined) => (level === 11 || level === 15 ? level : 7) as 7 | 11 | 15;

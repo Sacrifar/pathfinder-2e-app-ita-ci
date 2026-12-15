@@ -36,14 +36,33 @@ describe('abilità addestrate', () => {
 
     it('il background concede le sue abilità (Scout: Sopravvivenza), non scelte e addestrate in scheda', () => {
         const scout = backgrounds.find(b => b.name === 'Scout')!;
-        const sheet = { ...fixture('Q19b-investigatore-L9'), backgroundId: scout.id, manualSkillTraining: [] };
+        // Sopravvivenza non deve arrivare da nessun'altra parte: né da un aumento di abilità né dall'Intelligenza né da un grado già in scheda
+        const base = fixture('Q19b-investigatore-L9');
+        const notSurvival = (name: string) => name.toLowerCase() !== 'survival';
+        const sheet: Character = {
+            ...base, backgroundId: scout.id, manualSkillTraining: [],
+            skillIncreases: Object.fromEntries(Object.entries(base.skillIncreases ?? {}).filter(([, name]) => notSurvival(name))),
+            intBonusSkills: Object.fromEntries(Object.entries(base.intBonusSkills ?? {}).map(([level, names]) => [level, names.filter(notSurvival)])),
+            skills: base.skills.map(s => s.name === 'Survival' ? { ...s, proficiency: 'untrained' as const } : s),
+        };
         const offer = makeOffer(sheet);
         expect(offer.backgroundSkills).toContain('survival');
         expect(isSkillAlreadyTrained(offer, 'Survival', false)).toBe(true);
-        expect(toggleSkillPick(offer, [], 'Survival')).toEqual(['Survival']);
+        // (che toggleSkillPick non guardi le abilità del background, a differenza del pulsante, è un difetto già nel codice di prima:
+        // la prova non lo fissa; lotto bug-banco-2)
         const built = buildSkillTraining(offer, ['Deception']);
         expect(built.skills.find(s => s.name === 'Survival')?.proficiency).toBe('trained');
         expect(built.skills.find(s => s.name === 'Deception')?.proficiency).toBe('trained');
+        // applicata alla scheda e ricalcolata: la concessione del background c'è davvero (e con un altro background, senza, non c'è)
+        const applied = applySkillTraining(sheet, built.skills, built.manualSkillTraining, built.classSkillChoice);
+        expect(rankOf(applied, 'Survival')).toBe(1);
+        // il ricalcolo concede il grado anche se la scelta passata ha Sopravvivenza non addestrata: viene dal background, non da `skills`
+        const unset = built.skills.map(s => s.name === 'Survival' ? { ...s, proficiency: 'untrained' as const } : s);
+        expect(rankOf(applySkillTraining(sheet, unset, built.manualSkillTraining, built.classSkillChoice), 'Survival')).toBe(1);
+        const acolyte = backgrounds.find(b => b.name === 'Acolyte')!;
+        const without = { ...sheet, backgroundId: acolyte.id };
+        const withoutBuilt = buildSkillTraining(makeOffer(without), ['Deception']);
+        expect(rankOf(applySkillTraining(without, withoutBuilt.skills, withoutBuilt.manualSkillTraining, withoutBuilt.classSkillChoice), 'Survival')).toBe(0);
     });
 
     it('oltre i posti non si aggiunge; una scelta già fatta si toglie', () => {
@@ -55,7 +74,12 @@ describe('abilità addestrate', () => {
 
     it('«Applica»: addestrate le scelte e le gratuite, la scelta finisce in manualSkillTraining', () => {
         const sheet = frozen(fixture('Q19b-investigatore-L9'));
-        const built = buildSkillTraining(makeOffer(), ['Deception']);
+        const picked = ['Deception'];
+        const built = buildSkillTraining(makeOffer(), picked);
+        // la scelta costruita non dipende dall'elenco passato: cambiare questo dopo non cambia quella
+        picked.push('Stealth');
+        expect(built.manualSkillTraining).toEqual(['Deception']);
+        expect(built.manualSkillTraining).not.toBe(picked);
         expect(built.skills.find(s => s.name === 'Deception')?.proficiency).toBe('trained');
         expect(built.skills.find(s => s.name === 'Society')?.proficiency).toBe('trained');
         expect(built.skills.find(s => s.name === 'Performance')?.proficiency).toBe('untrained');
@@ -70,12 +94,23 @@ describe('abilità addestrate', () => {
         const clean = makeOffer(sheet);
         const expected = JSON.parse(JSON.stringify({ ...clean, otherTrainedSkills: [...clean.otherTrainedSkills] }));
         const spoiled = makeOffer(sheet);
-        for (const value of Object.values(spoiled)) {
-            if (Array.isArray(value)) { value.push('x'); value.reverse(); value.length = 0; }
-            if (value instanceof Set) value.clear();
+        // i dati sono condivisi (isolate: false): se un riferimento tornasse, si rimettono a posto anche quando la prova è rossa
+        const originals = Object.values(spoiled).map(value => Array.isArray(value) ? [...value] : value instanceof Set ? [...value] : undefined);
+        try {
+            for (const value of Object.values(spoiled)) {
+                if (Array.isArray(value)) { value.push('x'); value.reverse(); value.length = 0; }
+                if (value instanceof Set) value.clear();
+            }
+            const again = makeOffer(sheet);
+            expect(JSON.parse(JSON.stringify({ ...again, otherTrainedSkills: [...again.otherTrainedSkills] }))).toEqual(expected);
+        } finally {
+            Object.values(spoiled).forEach((value, i) => {
+                const original = originals[i];
+                if (!original) return;
+                if (Array.isArray(value)) { value.length = 0; value.push(...original); }
+                else if (value instanceof Set) { value.clear(); original.forEach(item => value.add(item)); }
+            });
         }
-        const again = makeOffer(sheet);
-        expect(JSON.parse(JSON.stringify({ ...again, otherTrainedSkills: [...again.otherTrainedSkills] }))).toEqual(expected);
     });
 });
 
@@ -122,6 +157,22 @@ describe('aumenti di abilità', () => {
         expect(rankOf(applyExtraSkillIncrease(sheet, 5, 0, pick), pick)).toBe(rankOf(sheet, pick) + 1);
     });
 
+    it('due aumenti aggiunti a mano al 5°: compilarne uno non cancella l\'altro, in qualsiasi ordine', () => {
+        const sheet = frozen({ ...fixture('Q19b-investigatore-L9'), extraSkillIncreases: { 5: 2 } });
+        const first = untouched(sheet, 5, 0);
+        const withFirst = applyExtraSkillIncrease(sheet, 5, 0, first);
+        const second = untouched(withFirst, 5, 1);
+        expect(second).not.toBe(first);
+        const both = applyExtraSkillIncrease(frozen(withFirst), 5, 1, second);
+        expect(both.extraSkillIncreaseChoices?.[5]).toEqual([first, second]);
+        // l'altro ordine: prima la seconda casella, poi la prima
+        const withSecond = applyExtraSkillIncrease(sheet, 5, 1, second);
+        expect(applyExtraSkillIncrease(frozen(withSecond), 5, 0, first).extraSkillIncreaseChoices?.[5]).toEqual([first, second]);
+        // e cambiare la prima lascia la seconda
+        const other = untouched(both, 5, 0);
+        expect(applyExtraSkillIncrease(frozen(both), 5, 0, other).extraSkillIncreaseChoices?.[5]).toEqual([other, second]);
+    });
+
     it('l\'aumento salvato si ritrova, anche nelle caselle aggiunte', () => {
         const sheet = { ...fixture('Q19b-investigatore-L9'), skillIncreases: { 3: 'Athletics' }, extraSkillIncreases: { 5: 2 }, extraSkillIncreaseChoices: { 5: ['', 'Stealth'] } };
         expect(getSavedSkillIncrease(sheet, 3)).toBe('Athletics');
@@ -133,8 +184,14 @@ describe('aumenti di abilità', () => {
     it('le abilità offerte sono copie: modificarle non cambia i dati del gioco né le offerte successive', () => {
         const ranks = getSkillProficienciesBeforeIncrease(fixture('Q19b-investigatore-L9'), 3);
         const names = getIncreasableSkills(ranks, 3).map(s => s.name);
-        for (const skill of getIncreasableSkills(ranks, 3)) { skill.name = 'x'; skill.ability = 'cha'; }
-        expect(getIncreasableSkills(ranks, 3).map(s => s.name)).toEqual(names);
-        expect(allSkills.some(s => s.name === 'x')).toBe(false);
+        // i dati sono condivisi (isolate: false): se un riferimento tornasse, nome e caratteristica si rimettono a posto anche con la prova rossa
+        const originals = allSkills.map(s => ({ name: s.name, ability: s.ability }));
+        try {
+            for (const skill of getIncreasableSkills(ranks, 3)) { skill.name = 'x'; skill.ability = 'cha'; }
+            expect(getIncreasableSkills(ranks, 3).map(s => s.name)).toEqual(names);
+            expect(allSkills.some(s => s.name === 'x')).toBe(false);
+        } finally {
+            allSkills.forEach((s, i) => Object.assign(s, originals[i]));
+        }
     });
 });
