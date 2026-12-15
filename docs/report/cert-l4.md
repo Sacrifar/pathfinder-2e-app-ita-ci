@@ -92,6 +92,101 @@ altro file, ridichiarati), qualunque `.only` nel file, il contesto del test usat
 | 25 | «preso sotto il suo livello» passava per un altro errore | sì | il caso vecchio (`takenAt = 0`) ora si chiama «… a un livello che la forma non ammette» e il nuovo usa Twin Parry (4°) preso al 3°. **Mutazione:** con il controllo di `validaRiferimenti` spento il vecchio resta verde e il nuovo diventa rosso |
 | 26 | voce ripetuta con slug e `_id` insieme | sì | due casi indipendenti (solo slug, solo `_id`). **Mutazione:** tenendo solo il controllo sullo slug diventa rosso «lo stesso _id», solo su `_id` «lo stesso slug»; il caso vecchio restava verde in entrambe |
 
+## Secondo giro di Codex (#798, punta 2c67b36ac): 45 rilievi, tutti Bassa o Cosmetica
+
+Smistamento deciso dal coordinatore (A: lettore statico, B: schema e Foundry, C: mutazioni non coperte, D: cosmetica). Esito:
+**veri e corretti 26** (6, 8, 12-29, 40-45), **fuori ambito 9** (1-5, 7, 9-11, motivati sotto), **parziale 1** (30), **casi di copertura
+aggiunti 9** (31-39).
+Ogni caso nuovo visto rosso: i casi dei lettori (A) con le guardie spente a mano (16 rossi), i casi dello schema (B) sul codice
+di `2c67b36ac` (20 rossi), quelli di copertura (C) con le mutazioni di Codex rifatte (13 rossi); le mutazioni sono state
+ripristinate e la suite è tornata verde.
+
+**Modello di minaccia della prova positiva** (scritto in testa a `eccezioni.test.ts`): la lettura dei titoli protegge dagli
+**errori onesti** di chi scrive una prova (test spento, titolo inesistente, file che non gira, titolo ambiguo). Non protegge da chi
+vuole aggirarla di proposito: nessuna forma di elusione deliberata è inseguita una per una. Che la prova provi davvero
+l'eccezione resta alla revisione.
+
+| N. | Esito | Correzione e test |
+|---|---|---|
+| 1 | fuori ambito | `return` condizionale che rende irraggiungibile un test: nessuno lo scrive per sbaglio, è un'elusione |
+| 2 | fuori ambito | `({'skip': salta}) => salta()`: chiave testuale, elusione deliberata |
+| 3 | fuori ambito | `ctx.task.context.skip()`: si arriva al contesto per un percorso che nessuno scrive per caso |
+| 4 | fuori ambito | `arguments[0].skip()`: elusione deliberata |
+| 5 | fuori ambito | `task.pending = true`: elusione deliberata |
+| 6 | vero | un gancio `beforeEach`/`beforeAll`/`afterEach`/`afterAll` che non è una funzione scritta sul posto, o che usa il contesto per altro che `ctx.<non skip>`, azzera i titoli del file; casi «un gancio che salta i test / con skip destrutturato / che non si legge / che non usa il contesto» |
+| 7 | fuori ambito | `{ repeats: -1 }` o `{ retry: -1 }`: valori negativi voluti, nessuno li scrive per errore |
+| 8 | vero | l'opzione `{ only: true }` passata a `it`/`test`/`describe`/`suite` conta come `.only` (anche su un gruppo); casi «l'opzione only di un altro test / di un gruppo» |
+| 9 | fuori ambito | `const { only } = it`: elusione deliberata |
+| 10 | fuori ambito | funzione generatrice come test: forma che non si scrive per caso |
+| 11 | fuori ambito | `it` ridichiarato dentro un'espressione di funzione nominata: elusione deliberata |
+| 12 | vero | un `throw` al livello del file o del corpo di un gruppo fa fallire la raccolta di vitest: nessun titolo vale, nemmeno quelli prima; il caso che lo consolidava è invertito; casi «un throw al livello del file / nel corpo di un gruppo» |
+| 13 | vero | la formattazione dei segnaposto è quella di `format` di `@vitest/utils` (`%d` come `Number`, `%i` come `parseInt`, `%f` come `parseFloat`); casi «%d con un decimale», «%i e %f con un testo», «%f» |
+| 14 | vero | si leggono tanti valori quanti `%` e i valori che avanzano si accodano; `%c` ne consuma uno; un segnaposto senza valore resta com'è (il caso che lo respingeva è corretto); casi «valori che avanzano», «%c consuma un valore», «segnaposto senza valore resta com'è» |
+| 15 | vero | `-0` con `%s` dà `-0`; con `%f` (dove vitest lo tratta a parte) nessun titolo; casi «-0 con %s», «-0 con %f» |
+| 16 | vero | `prova.test` deve comparire **una sola volta** fra i titoli letti (`esitoDellaProva`: 0 volte «assente», 2 o più «ambiguo»); caso «un titolo che compare due volte non vale» (due `describe`, o una tabella che dà lo stesso titolo a due righe) |
+| 17 | vero | il file della prova deve essere negli `include` di una configurazione di vitest (principale, isolata, banco, audit; non l'emulatore) e non nei suoi `exclude`, letti dai file `vitest*.config.ts`; casi «il file gira in una configurazione: …» e «un file che non gira in nessuna configurazione» |
+| 18 | vero | il falso rosso: `.only` conta solo se la catena parte da `it`/`test`/`describe`/`suite`; `expect(record.only)` e `{ only: true }` come dato non contano; caso «un campo only che non è di un test» |
+| 19 | vero | `avenger.json` concede l'azione di `Compendium.pf2e.actionspf2e` (`Hunt Prey`, `_id` `JYi4MnsdFu618hPm`): la cartella del documento si ricava dal compendio del `GrantItem`, non si accetta più il privilegio omonimo (`0nIOGpHQNHsKSFKT`); caso «Hunt Prey con l'_id del privilegio omonimo» |
+| 20 | vero | una concessione senza `slug` né `id` saltava il confronto: ora lo schema chiede «serve slug e id» a ogni concessione che non è da elenco; caso «concessione senza slug né _id» |
+| 21 | vero | la concessione da elenco (`GrantItem` `{item|flags…eldritchTrickster}`) concede un talento di Dedizione: deve essere `type: feat`; caso «Dedizione gratuita come azione» |
+| 22 | vero | il confronto era booleano: ora il numero di concessioni da elenco è uguale a quello dei `GrantItem` da elenco; caso «due Dedizioni gratuite» |
+| 23 | vero | l'incantesimo di focalizzazione è quello che il talento concesso dice di insegnare («You learn the … focus spell», `lingering-composition.json`); stesso insieme, in entrambi i versi; casi «… a chi non ha il talento», «… del Maestro tolto» |
+| 24 | vero | il documento dell'incantesimo di focalizzazione ha il tratto `focus` (`spells/focus/lingering-composition.json`; `soothe.json` non lo ha); l'incantesimo della musa ha il rango del documento; casi «Soothe come incantesimo di focalizzazione di Enigma», «incantesimo della musa di un altro rango» |
+| 25 | vero | una sottoclasse senza privilegio nei dati non salta più: errore «nessun privilegio con questo slug»; caso «sottoclasse senza privilegio nei dati» |
+| 26 | vero | l'abilità richiesta è quella dei prerequisiti («trained in Medicine», `bloody-debilitation.json`) e il tiro quello della descrizione («critically succeed», `critical-debilitation.json`); casi «Bloody Debilitation senza l'abilità / con un'altra», «abilità richiesta a chi non la chiede», «Critical Debilitation senza il tiro», «tiro richiesto a chi non lo chiede» |
+| 27 | vero | `signature-spells.json`: «For each spell rank you have access to, choose one spell of that rank»: il primo livello con distintivi ne dà uno per rango accessibile (conteggio = rango del repertorio, fonte «one per accessible rank»), i successivi uno per rango nuovo («new rank»); casi «distintivi del 5° dichiarati “uno per rango”», «del 3° dichiarati “nuovo rango”», «del 3° che non coprono i ranghi» |
+| 28 | vero | regressione mia: un segmento può cominciare con una cifra (`medium.13`, `countByLevel.18`); casi «un percorso con segmenti numerici si risolve» e quello di talento |
+| 29 | vero | un `countByLevel` deve avere almeno una chiave non oltre il livello del talento; caso «conteggio per livello che non parte dal livello del talento» (unico uso vero: Deep Lore, 18) |
+| 30 | **parziale** | `spellSlots` ora al massimo `+1` (Perfect Encore, «an additional 10th-rank spell slot», è l'unico del perimetro; il limite si alza col testo davanti); un controllo contro il testo (`deltaControITesti`) confronta il numero dei trucchetti e degli slot **dove il testo lo dice** («add/prepare/learn two additional cantrips», «gain an additional … spell slot»): Cantrip Expansion `+1` e Perfect Encore `+2` diventano rossi. Le Dedizioni, il cui testo non dice un numero in quella forma, restano controllate solo come intervallo: dichiarato in «Non verificato» |
+| 31 | coperto | casi «Punti Focalizzazione oltre un tetto più basso del massimo» (rosso con `tetto = massimo`) |
+| 32 | coperto | casi «trucchetti oltre il massimo», «slot oltre l'unico» (rossi con i massimi a 99) |
+| 33 | coperto | caso «il livello del secondo talento di un requisito con due» (rosso con un solo slug dell'`anyOf`) |
+| 34 | coperto | caso «caratteristica della Dedizione dello Psichico» (rosso senza il ramo dei prerequisiti) |
+| 35 | coperto | caso «un intervallo con il campo mancante al primo livello non porta a nulla» (rosso se si guarda solo l'ultimo) |
+| 36 | coperto | casi «percorso: …» (selettore per slug, slug inesistente, segmento per tipo; rossi senza il confronto) |
+| 37 | coperto | caso «incantesimo della musa cambiato per intero (nome, slug e _id)» (rosso senza il confronto del nome) |
+| 38 | coperto | caso «talento imposto con il solo _id sbagliato» (rosso senza il confronto dell'_id) |
+| 39 | coperto | caso «elenco delle Dedizioni vuoto» (rosso se basta che l'elenco esista) |
+| 40 | vero | caso «`describe` importato con il nome di `it`» (rosso senza il controllo degli alias) |
+| 41 | vero | caso «opzioni in una variabile, funzione scritta sul posto» (la funzione nominata nascondeva il controllo; l'altra guardia sulle opzioni in coda resta e copre da sola: nessuna mutazione singola lo rende rosso) |
+| 42 | vero | casi «%f» e «indice dei casi» (rossi con `%f` disabilitato e con l'indice sempre 0) |
+| 43 | vero | caso «funzioni classiche» (`function () {}` e `async function () {}`; rosso senza `isFunctionExpression`) |
+| 44 | vero | «Punti Focalizzazione» (glossario) nel commento di `atteso.schema.ts` e nei titoli dei test |
+| 45 | vero | spazi dopo la virgola in due righe di `eccezioni.test.ts` |
+
+## Per L5 e L9: come citare la prova di un'eccezione
+
+Regola pratica (confermata dal coordinatore: la lettura sbaglia solo verso il rosso, mai verso un verde falso). `prova.file` e
+`prova.test` di ogni eccezione citano **un `it`/`test` semplice** oppure **una riga di una tabella di letterali**:
+
+- `it`, `test` e `describe` importati da `'vitest'` con il loro nome, mai alias né ridichiarati;
+- titolo e funzione scritti sul posto (una stringa e una funzione freccia o `function`), opzioni solo `timeout`/`retry`/`repeats`;
+- come istruzione diretta del file o del corpo di un `describe(...)` semplice, prima di qualunque `return`/`throw`;
+- nessun `.only` (né l'opzione `{ only: true }`) nel file, nessun `ctx.skip()` (il contesto del test, se c'è, si usa solo come
+  `ctx.<altro che skip>`), nessun gancio `beforeEach`/`beforeAll` che non sia una funzione scritta sul posto senza contesto, nessun
+  `throw` al livello del file;
+- il titolo compare **una sola volta** nel file, e il file è fra gli `include` di una configurazione di vitest (non
+  `src/audit/*.test.ts` senza `.audit`, non `*.emulator.test.ts`);
+- in una tabella, righe fatte solo di letterali (testo, numero, vero/falso, nullo) e segnaposto `%s %d %i %f %j %# %%`;
+  `prova.test` è il titolo **del caso** già formattato.
+
+Esempio che passa:
+
+```ts
+import { describe, it } from 'vitest';
+
+describe('eccezione: Wellspring', () => {
+    it('il -1 di Wellspring non entra nel modificatore', () => { /* … */ });
+    it.each([['occulto', 1], ['primitivo', 2]])('tradizione %s, rango %d', (_t, _r) => { /* … */ });
+});
+// prova.test: "il -1 di Wellspring non entra nel modificatore"
+//          o "tradizione primitivo, rango 2"
+```
+
+Esempi che **non** passano (nessun titolo, quindi `provaMancante` dà rosso): `it.each(righe)(…)` con `righe` in una variabile,
+righe a oggetto con `$campo`, righe con funzioni dentro, `it.concurrent`, `it.for`, `describe.each`, titolo composto con `${…}`,
+test dentro un `if`, un ciclo o una funzione.
+
 ## Fonti (per la revisione riga per riga)
 
 L4 **non scrive valori attesi né eccezioni**: `atteso/` è invariata ed `eccezioni.json` è vuoto. Vincoli dello schema che
@@ -142,14 +237,18 @@ Il lotto non aggiunge regole di gioco: la tabella dei casi è quella dei test (`
   altri **17 rossi** sul codice di `b67cf078e` per i rilievi dell'advisor (13 sulla lettura dei titoli, 3 su nomi uguali con
   documenti diversi, 1 sulle tabelle a oggetto), poi verdi 295/295. Non rossi fra i casi nuovi, e perché: le guardie di forme già riconosciute («il contesto usato per altro», «gruppi
   dentro gruppi», «un intervallo… resta ammesso») e i casi 25 e 26 (difetti dei test, provati per mutazione, vedi tabella).
+- Secondo giro di Codex: 16 rossi nei casi dei lettori (guardie spente a mano), 20 rossi nello schema sul codice di `2c67b36ac`,
+  13 rossi nei casi di copertura con le mutazioni rifatte; non rossi alla prima corsa: «un throw prima…» (invertito), «opzioni in
+  una variabile, funzione scritta sul posto» (copre un'altra guardia), «Soothe come incantesimo di focalizzazione» (già respinto da
+  un altro controllo) e i casi del confronto con il testo (`deltaControITesti` è codice del test: i casi negativi lo provano).
 - Cambiato un caso esistente: la «statistica inventata» era `ac`, che nel vocabolario unico è valida; ora è `fortuna`; il caso
   «talento preso sotto il suo livello» ora si chiama «… a un livello che la forma non ammette» (rilievo 25); la lettura dei
   titoli prima era `titoliDiTest(sorgente)`, ora `titoliDiTest(sorgente, nomeFile)` con la lista bianca.
 
 ## Comandi eseguiti
 
-- `npx vitest run` su `atteso.schema.test.ts` (160), `eccezioni.test.ts` (80), `talenti.test.ts` (12), `atteso.test.ts` (43),
-  forks 1-2: 295/295.
+- `npx vitest run` su `atteso.schema.test.ts` (196), `eccezioni.test.ts` (110), `talenti.test.ts` (12), `atteso.test.ts` (43),
+  forks 1-2: 361/361.
 - `npx tsc -b`: pulito.
 - `npx eslint` sui quattro file `.ts` toccati: pulito.
 - `npm run test:guardie`: tutto verde in 546 s (95 file principali, 14 di audit, 3 isolati), su `22735ead6`; non rilanciato
@@ -196,7 +295,17 @@ Niente: il lotto non tocca l'app.
 - La prova positiva dimostra che un test con quel nome esiste e non è spento, non che provi davvero l'eccezione: quello resta
   alla revisione. Non controlla nemmeno che il file giri in una configurazione di vitest; `it.concurrent`, `it.for` e i
   titoli calcolati non sono riconosciuti (l'errore va verso il rosso).
-- **Rilievo 21 non chiuso del tutto:** `delta.value` è controllato come intervallo, non contro il testo del talento.
+- **Rilievi 21 e 30 non chiusi del tutto:** `delta.value` è controllato come intervallo e, dove il testo del talento dice il numero
+  («add two additional cantrips», «an additional … spell slot»), contro quel numero; per le Dedizioni (e per i Punti Focalizzazione)
+  resta solo l'intervallo.
+- **Elusioni deliberate della prova positiva** (rilievi 1-5, 7, 9-11 del secondo giro): non sono inseguite, vedi il modello di minaccia
+  in testa a `eccezioni.test.ts`. Il controllo dei ganci e del `.only` è per catena `it`/`test`/`describe`/`suite`: un `.only` di un
+  altro nome (`const { only } = it`) non si vede.
+- **Configurazioni di vitest:** il glob dei file `vitest*.config.ts` supporta `**`, `*` e `{a,b}`; un glob con altro (`?`, `[]`,
+  `!`) non corrisponde a nulla, quindi il file non certifica. Se una configurazione cambia forma (`include` calcolato) la prova
+  diventa rossa, non verde.
+- Il controllo «una sola volta» vede solo i titoli che la lista bianca legge: un omonimo scritto in una forma non letta (`it.for`,
+  tabella in una variabile) non si conta.
 - La lista bianca dei titoli non riconosce `it.concurrent`, `it.for`, `it.each` con tabella in una variabile o con
   template-literal, `describe.each`, titoli calcolati, né `ctx.skip()` passato a una funzione: tutti vanno verso il rosso, e chi
   scrive la prova usa la forma semplice. Non si controlla che il file giri in una configurazione di vitest.
@@ -240,7 +349,9 @@ del piano.
 
 ## Advisor
 
-Totale 6 consultazioni. Giro finale di Codex: **una sola, dopo il commit e prima della consegna; nessuna prima del codice** (il
+Secondo giro di Codex (45 rilievi): **nessuna consultazione** (quota stretta, smistamento già deciso dal coordinatore).
+
+Totale 6 consultazioni prima del secondo giro. Giro finale di Codex: **una sola, dopo il commit e prima della consegna; nessuna prima del codice** (il
 correttivo N1 non ne ebbe). Ha trovato quattro forme che ancora contavano come prova (`return`/`throw`, alias e import, `.only`,
 contesto con un altro nome), nomi uguali con documenti diversi nei controlli sui dati, il privilegio cercato solo per slug,
 `$campo` non fedele a vitest, e che il rilievo 21 non era chiuso: tutto corretto o dichiarato qui sopra.

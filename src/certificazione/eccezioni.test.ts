@@ -2,6 +2,13 @@
  * Eccezioni del banco (fase 9, lotto L4), a cricchetto: ogni voce di eccezioni.json ha un motivo e una prova positiva, il loro
  * numero è quello scritto qui e una classe certificata non ne ha. Che ogni voce sia ancora vera lo dice lo strato che la usa,
  * con `confrontaEccezioni` (progetto del banco, §2.4).
+ *
+ * LIMITE DELLA PROVA POSITIVA (modello di minaccia): la lettura dei titoli protegge dagli ERRORI ONESTI di chi scrive una
+ * prova (un test spento, un titolo che non esiste, un file che non gira, un titolo ambiguo). NON protegge da chi vuole
+ * aggirarla di proposito: forme come `arguments[0].skip()`, `ctx.task.context.skip()`, `task.pending = true`,
+ * `const { only } = it`, `retry: -1`, un `return` condizionale, una funzione generatrice o un `it` ridichiarato in
+ * un'espressione di funzione nominata non sono inseguite una per una. Chi vuole davvero un verde falso lo ottiene; che la
+ * prova provi l'eccezione resta alla revisione.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -110,23 +117,33 @@ function leggiRiga(n: ts.Expression): Riga | null {
 }
 
 /**
- * Il titolo di un caso come lo scrive vitest (`formatTitle` di @vitest/runner), solo per i segnaposto che qui si riproducono
- * (`%s %d %i %f %j %# %%`); un modello con `$campo` o `%o %O %p` non si legge (vitest cita i testi dei campi).
+ * Il titolo di un caso come lo scrive vitest 2.1.9 (`formatTitle` di @vitest/runner e `format` di @vitest/utils): `%#` è
+ * l'indice, si leggono tanti valori quanti `%` ci sono nel modello, `%s %d %i %f %j %c %%` si formattano, i valori che avanzano
+ * si accodano separati da uno spazio. `%o` e `%O` (e un `-0` con `%f`, che vitest tratta a parte) non si riproducono: nessun titolo.
  */
 function titoloDelCaso(modello: string, riga: Riga, indice: number): string | null {
-    if (/\$[$\w.]/.test(modello)) return null;
-    let letti = 0;
-    let giusto = true;
-    const titolo = modello.replace(/%([sdifjoOp#%])/g, (_trovato, tipo: string) => {
-        if (tipo === '%') return '%';
-        if (tipo === '#') return String(indice);
-        const valore = riga.argomenti[letti++];
-        if (!'sdifj'.includes(tipo) || letti > riga.argomenti.length) giusto = false;
-        if (tipo === 'j') return JSON.stringify(valore);
-        if (tipo === 's') return String(valore);
-        return String(tipo === 'f' ? Number(valore) : Math.trunc(Number(valore)));
+    let t = modello;
+    if (t.includes('%#')) t = t.replace(/%%/g, '__vitest_escaped_%__').replace(/%#/g, String(indice)).replace(/__vitest_escaped_%__/g, '%%');
+    const valori = riga.argomenti.slice(0, t.split('%').length - 1);
+    if (t.includes('%f') && valori.some((v) => Object.is(v, -0))) return null;
+    let i = 0;
+    let illeggibile = false;
+    let titolo = t.replace(/%[sdjifoOc%]/g, (x) => {
+        if (x === '%%') return '%';
+        if (i >= valori.length) return x;
+        const valore = valori[i++];
+        switch (x) {
+            case '%s': return Object.is(valore, -0) ? '-0' : String(valore);
+            case '%d': return Number(valore).toString();
+            case '%i': return Number.parseInt(String(valore)).toString();
+            case '%f': return Number.parseFloat(String(valore)).toString();
+            case '%j': return JSON.stringify(valore);
+            case '%c': return '';
+            default: illeggibile = true; return x;
+        }
     });
-    return giusto ? titolo : null;
+    for (; i < valori.length; i++) titolo += ` ${valori[i]}`;
+    return illeggibile ? null : titolo;
 }
 
 /** Un titolo per caso di una tabella scritta sul posto; se una riga non si legge, nessuno. */
@@ -165,29 +182,73 @@ function nomiDiVitest(file: ts.SourceFile): Set<string> {
     return nomi;
 }
 
-/** Un `.only` (o `['only']`) in qualunque punto: gli altri test del file si saltano. */
+/** L'identificatore da cui parte una catena `it.concurrent.only(...)`, `describe['only'](...)`, `it.each(x)(...)`. */
+function radiceDellaCatena(n: ts.Expression): string | null {
+    let corrente: ts.Expression = n;
+    for (;;) {
+        if (ts.isIdentifier(corrente)) return corrente.text;
+        if (ts.isPropertyAccessExpression(corrente) || ts.isElementAccessExpression(corrente)) corrente = corrente.expression;
+        else if (ts.isCallExpression(corrente)) corrente = corrente.expression;
+        else return null;
+    }
+}
+const DEL_TEST = ['it', 'test', 'describe', 'suite'];
+
+/**
+ * Un `.only` (o `['only']`) di `it`, `test`, `describe` o `suite`, oppure l'opzione `{ only: true }` passata a una loro
+ * chiamata, in qualunque punto: gli altri test del file si saltano. Un campo `only` di un dato qualunque non conta.
+ */
 function haUnSoloQuesto(file: ts.SourceFile): boolean {
     let trovato = false;
     const visita = (n: ts.Node): void => {
-        if (ts.isPropertyAccessExpression(n) && n.name.text === 'only') trovato = true;
-        if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && n.argumentExpression.text === 'only') trovato = true;
+        if (ts.isPropertyAccessExpression(n) && n.name.text === 'only' && DEL_TEST.includes(radiceDellaCatena(n.expression) ?? '')) trovato = true;
+        if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && n.argumentExpression.text === 'only'
+            && DEL_TEST.includes(radiceDellaCatena(n.expression) ?? '')) trovato = true;
+        if (ts.isCallExpression(n) && DEL_TEST.includes(radiceDellaCatena(n.expression) ?? '')) {
+            for (const a of n.arguments) {
+                if (!ts.isObjectLiteralExpression(a)) continue;
+                for (const p of a.properties) {
+                    const nome = p.name ? nomeDiProprieta(p.name as ts.PropertyName) : null;
+                    if (nome === 'only' && !(ts.isPropertyAssignment(p) && p.initializer.kind === ts.SyntaxKind.FalseKeyword)) trovato = true;
+                }
+            }
+        }
         ts.forEachChild(n, visita);
     };
     visita(file);
     return trovato;
 }
 
-/** Si raccoglie dall'alto fino al primo `return` o `throw`: quello che segue non si registra. */
-function raccogli(istruzioni: ts.NodeArray<ts.Statement>, titoli: string[], vitest: Set<string>): void {
+const GANCI = ['beforeAll', 'beforeEach', 'afterAll', 'afterEach'];
+/** Un gancio che non si legge (non una funzione scritta sul posto) o che usa il contesto per altro che `ctx.<non skip>`: può saltare i test. */
+function haGanciPericolosi(file: ts.SourceFile): boolean {
+    let trovato = false;
+    const visita = (n: ts.Node): void => {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && GANCI.includes(n.expression.text)) {
+            const [funzione] = n.arguments;
+            if (!eFunzione(funzione) || usaIlContestoPerAltro(funzione)) trovato = true;
+        }
+        ts.forEachChild(n, visita);
+    };
+    visita(file);
+    return trovato;
+}
+
+/**
+ * Si raccoglie dall'alto fino al primo `return`: quello che segue non si registra. Un `throw` al livello del file o del corpo di
+ * un gruppo fa fallire la raccolta di vitest, anche per i test che lo precedono: `false` = nessun titolo vale.
+ */
+function raccogli(istruzioni: ts.NodeArray<ts.Statement>, titoli: string[], vitest: Set<string>): boolean {
     const e = (n: ts.Expression, ...nomi: string[]) => eIdentificatore(n, ...nomi) && vitest.has((n as ts.Identifier).text);
     for (const istruzione of istruzioni) {
-        if (ts.isReturnStatement(istruzione) || ts.isThrowStatement(istruzione)) return;
+        if (ts.isThrowStatement(istruzione)) return false;
+        if (ts.isReturnStatement(istruzione)) return true;
         if (!ts.isExpressionStatement(istruzione) || !ts.isCallExpression(istruzione.expression)) continue;
         const chiamata = istruzione.expression;
         const chiamato = chiamata.expression;
         if (e(chiamato, 'describe')) {
             const semplice = chiamataSemplice(chiamata.arguments, true);
-            if (semplice && ts.isBlock(semplice.funzione.body)) raccogli(semplice.funzione.body.statements, titoli, vitest);
+            if (semplice && ts.isBlock(semplice.funzione.body) && !raccogli(semplice.funzione.body.statements, titoli, vitest)) return false;
         } else if (e(chiamato, 'it', 'test')) {
             const semplice = chiamataSemplice(chiamata.arguments);
             if (semplice && !usaIlContestoPerAltro(semplice.funzione)) titoli.push((semplice.titolo as ts.StringLiteralLike).text);
@@ -197,12 +258,13 @@ function raccogli(istruzioni: ts.NodeArray<ts.Statement>, titoli: string[], vite
             if (semplice) titoli.push(...titoliDellaTabella((semplice.titolo as ts.StringLiteralLike).text, chiamato.arguments[0]));
         }
     }
+    return true;
 }
 
 /**
  * Titoli dei test che girano in un sorgente (`nomeFile` decide `.ts` o `.tsx`). Commenti, stringhe, `skip`, `todo`, `.only`,
- * opzioni che spengono o che non si leggono, tabelle vuote, gruppi condizionati, nomi che non sono quelli di vitest e
- * quello che segue un `return` o un `throw` non danno titoli; una tabella dà un titolo per caso.
+ * opzioni che spengono o che non si leggono, tabelle vuote, gruppi condizionati, nomi che non sono quelli di vitest, ganci che
+ * possono saltare i test, un `throw` e quello che segue un `return` non danno titoli; una tabella dà un titolo per caso.
  */
 function titoliDiTest(sorgente: string, nomeFile: string): string[] {
     const sintassi = ts.transpileModule(sorgente, {
@@ -210,20 +272,67 @@ function titoliDiTest(sorgente: string, nomeFile: string): string[] {
     }).diagnostics ?? [];
     if (sintassi.length) return [];
     const file = ts.createSourceFile(nomeFile, sorgente, ts.ScriptTarget.Latest, true, nomeFile.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-    if (haUnSoloQuesto(file)) return [];
+    if (haUnSoloQuesto(file) || haGanciPericolosi(file)) return [];
     const titoli: string[] = [];
-    raccogli(file.statements, titoli, nomiDiVitest(file));
-    return titoli;
+    return raccogli(file.statements, titoli, nomiDiVitest(file)) ? titoli : [];
 }
 
-/** La prova positiva è un test che gira: il file esiste e `prova.test` è esattamente il titolo di un suo test. */
-function provaMancante({ prova }: Eccezione): string | null {
+/** Un glob delle configurazioni di vitest (`**`, `*`, `{a,b}`, il resto è testo) come espressione regolare; `null` se ha altro. */
+function globInRegex(glob: string): RegExp | null {
+    if (/[?[\]()!+@]/.test(glob)) return null;
+    const corpo = glob
+        .replace(/[.^$|\\]/g, '\\$&')
+        .replace(/\*\*\//g, '').replace(/\*\*/g, '').replace(/\*/g, '[^/]*')
+        .replace(//g, '(?:.*/)?').replace(//g, '.*')
+        .replace(/\{([^{}]*)\}/g, (_t, alternative: string) => `(?:${alternative.split(',').join('|')})`);
+    return new RegExp(`^${corpo}$`);
+}
+
+/** `include` ed `exclude` di una configurazione di vitest, letti dal sorgente (soltanto elenchi di testi scritti sul posto). */
+function elenchiDellaConfigurazione(sorgente: string): { include: string[]; exclude: string[] } {
+    const file = ts.createSourceFile('vitest.config.ts', sorgente, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const trovati: Record<'include' | 'exclude', string[]> = { include: [], exclude: [] };
+    const visita = (n: ts.Node): void => {
+        if (ts.isPropertyAssignment(n) && ts.isArrayLiteralExpression(n.initializer)) {
+            const nome = nomeDiProprieta(n.name);
+            if (nome === 'include' || nome === 'exclude') trovati[nome].push(...n.initializer.elements.filter(ts.isStringLiteralLike).map((x) => x.text));
+        }
+        ts.forEachChild(n, visita);
+    };
+    visita(file);
+    return trovati;
+}
+
+/** Le configurazioni che eseguono test senza servizi esterni (quella dell'emulatore di Firestore no). */
+const CONFIGURAZIONI = ['vitest.config.ts', 'vitest.isolated.config.ts', 'vitest.cert.config.ts', 'vitest.audit.config.ts'];
+
+/** Il file di una prova gira davvero: è fra gli `include` di una configurazione di vitest e non fra i suoi `exclude`. */
+function giraInUnaConfigurazione(file: string): boolean {
+    return CONFIGURAZIONI.some((nome) => {
+        const { include, exclude } = elenchiDellaConfigurazione(readFileSync(join(radice, nome), 'utf8'));
+        const dentro = (elenco: string[]) => elenco.map(globInRegex).some((r) => r?.test(file));
+        return dentro(include) && !dentro(exclude);
+    });
+}
+
+/**
+ * La prova positiva è un test che gira: il file esiste, gira in una configurazione di vitest e `prova.test` è il titolo di UNO
+ * solo dei suoi test (con due titoli uguali, togliere quello giusto lascerebbe valida l'eccezione).
+ */
+function esitoDellaProva(titoli: string[], { prova }: Eccezione): string | null {
+    const volte = titoli.filter((t) => t === prova.test).length;
+    if (volte === 0) return `test assente in ${prova.file}: ${prova.test}`;
+    return volte === 1 ? null : `test ambiguo in ${prova.file} (${volte} volte): ${prova.test}`;
+}
+
+function provaMancante(eccezione: Eccezione): string | null {
+    const { prova } = eccezione;
     // Minuscole: su Windows il file si trova anche scritto con un'altra maiuscola.
     if (prova.file.toLowerCase() === 'src/certificazione/eccezioni.test.ts') return `non vale come prova: ${prova.file}`;
     const percorso = join(radice, prova.file);
     if (!existsSync(percorso)) return `file assente: ${prova.file}`;
-    const titoli = titoliDiTest(readFileSync(percorso, 'utf8'), prova.file);
-    return titoli.includes(prova.test) ? null : `test assente in ${prova.file}: ${prova.test}`;
+    if (!giraInUnaConfigurazione(prova.file)) return `il file non gira in nessuna configurazione di vitest: ${prova.file}`;
+    return esitoDellaProva(titoliDiTest(readFileSync(percorso, 'utf8'), prova.file), eccezione);
 }
 
 const voce = (cambi: Partial<Eccezione> = {}): Eccezione => ({
@@ -270,7 +379,7 @@ describe('forma di una eccezione', () => {
         ['titolo di soli segnaposto e punteggiatura', file(voce({ prova: { file: 'src/a.test.ts', test: '[%s] %s: %s' } })), 'eccezioni[0].prova.test'],
         ['titolo di segnaposto e trattini', file(voce({ prova: { file: 'src/a.test.ts', test: '%s - %s / %s' } })), 'eccezioni[0].prova.test'],
         ['titolo di una parola sola', file(voce({ prova: { file: 'src/a.test.ts', test: 'rogue' } })), 'eccezioni[0].prova.test'],
-        ['percorso con «.»',file(voce({ prova: { file: 'src/certificazione/./eccezioni.test.ts', test: 'due parole' } })), 'eccezioni[0].prova.file'],
+        ['percorso con «.»', file(voce({ prova: { file: 'src/certificazione/./eccezioni.test.ts', test: 'due parole' } })), 'eccezioni[0].prova.file'],
         ['percorso con «..»', file(voce({ prova: { file: 'src/utils/../certificazione/eccezioni.test.ts', test: 'due parole' } })), 'eccezioni[0].prova.file'],
         ['chiave in più', file({ ...voce(), note: 'x' }), 'eccezioni[0].note: chiave sconosciuta'],
         ['id ripetuto', file(voce(), voce({ voce: 'talento:altro' })), 'eccezioni[1].id: ripetuto'],
@@ -292,6 +401,7 @@ describe('la prova positiva è un test vero', () => {
         ['una parola del codice', 'src/certificazione/talenti.test.ts', 'expect', 'test assente'],
         ['una frase di un commento', 'src/certificazione/talenti.test.ts', 'Copertura e forma dell\'atteso', 'test assente'],
         ['un pezzo di un nome', 'src/certificazione/talenti.test.ts', 'per ogni talento nel perimetro', 'test assente'],
+        ['un file che non gira in nessuna configurazione', 'src/audit/setup.ts', 'un test qualunque', 'non gira'],
         ['il file delle eccezioni stesso', 'src/certificazione/eccezioni.test.ts', 'una prova che esiste passa', 'non vale'],
         ['lo stesso file con un\'altra maiuscola', 'src/certificazione/Eccezioni.test.ts', 'una prova che esiste passa', 'non vale'],
     ])('%s', (_nome, file, test, errore) => {
@@ -320,7 +430,21 @@ describe('la prova positiva è un test vero', () => {
     // Rilievi dell'advisor sulla lista bianca: quello che ancora passava.
     it.each<[string, string, string[]]>([
         ['un return prima di un test', 'describe(\'g\', () => { it(\'prima\', () => {}); return; it(\'dopo il return\', () => {}); });', ['prima']],
-        ['un throw prima di un test', 'it(\'prima\', () => {});\nthrow new Error(\'x\');\nit(\'dopo il throw\', () => {});', ['prima']],
+        // Un throw al livello del file (o di un gruppo) fa fallire la raccolta: nemmeno i test prima di lui si registrano (rilievo 12).
+        ['un throw al livello del file', 'it(\'prima\', () => {});\nthrow new Error(\'x\');\nit(\'dopo il throw\', () => {});', []],
+        ['un throw nel corpo di un gruppo', 'describe(\'g\', () => { it(\'prima\', () => {}); throw new Error(\'x\'); });\nit(\'fuori\', () => {});', []],
+        ['`describe` importato con il nome di `it`', 'import { describe as it } from \'vitest\';\nit(\'finto test\', () => {});', []],
+        ['opzioni in una variabile, funzione scritta sul posto', 'const opts = { skip: true };\nit(\'con opzioni\', opts, () => {});', []],
+        ['funzioni classiche', 'it(\'classica\', function () {});\nit(\'asincrona\', async function () {});', ['classica', 'asincrona']],
+        // Ganci che possono saltare i test (rilievo 6)
+        ['un gancio che salta i test', 'beforeEach((ctx) => ctx.skip());\nit(\'saltato\', () => {});', []],
+        ['un gancio con skip destrutturato', 'beforeAll(({ skip }) => { skip(); });\nit(\'saltato\', () => {});', []],
+        ['un gancio che non si legge', 'beforeEach(prepara);\nit(\'forse saltato\', () => {});', []],
+        ['un gancio che non usa il contesto', 'beforeEach(() => { x = 1; });\nit(\'normale\', () => {});', ['normale']],
+        // `only` (rilievi 8 e 18)
+        ['l\'opzione only di un altro test', 'it(\'unico\', { only: true }, () => {});\nit(\'altra\', () => {});', []],
+        ['l\'opzione only di un gruppo', 'describe(\'g\', { only: true }, () => { it(\'dentro\', () => {}); });\nit(\'fuori\', () => {});', []],
+        ['un campo only che non è di un test', 'expect(record.only).toBe(true);\nconst dato = { only: true };\nit(\'normale\', () => {});', ['normale']],
         ['`it` che è un altro nome', 'const it = test.skip;\nit(\'alias\', () => {});', []],
         ['`it` importato da un altro file', 'import { it } from \'./aiuti\';\nit(\'di un altro\', () => {});', []],
         ['`it` importato con un altro nome', 'import { it as prova } from \'vitest\';\nprova(\'rinominato\', () => {});', []],
@@ -369,7 +493,7 @@ describe('la prova positiva è un test vero', () => {
     it.each<[string, string, string[]]>([
         ['una riga per caso', 'it.each([\'rogue\', \'bard\'])(\'verifica %s\', () => {});', ['verifica rogue', 'verifica bard']],
         ['una riga tolta, il titolo sparisce', 'it.each([\'bard\'])(\'verifica %s\', () => {});', ['verifica bard']],
-        ['numeri','it.each([1, -3])(\'caso %d\', () => {});', ['caso 1', 'caso -3']],
+        ['numeri', 'it.each([1, -3])(\'caso %d\', () => {});', ['caso 1', 'caso -3']],
         ['righe a più valori', 'it.each([[1, \'a\'], [2, \'b\']])(\'n %i %s\', () => {});', ['n 1 a', 'n 2 b']],
         // vitest cita i testi dei campi (`caso 'x'`): non si riproduce, una tabella a oggetti non dà titoli.
         ['righe a oggetto', 'it.each([{ n: \'x\' }, { n: \'y\' }])(\'caso $n\', () => {});', []],
@@ -377,7 +501,17 @@ describe('la prova positiva è un test vero', () => {
         ['json', 'it.each([[\'a\']])(\'riga %j\', () => {});', ['riga "a"']],
         ['tabella in una variabile', 'it.each(CASI)(\'verifica %s\', () => {});', []],
         ['una riga che non si legge sul posto', 'it.each([\'a\', x])(\'verifica %s\', () => {});', []],
-        ['segnaposto senza valore', 'it.each([\'a\'])(\'verifica %s e %s\', () => {});', []],
+        // Formattazione di vitest 2.1.9 (rilievi 13-15)
+        ['segnaposto senza valore resta com\'è', 'it.each([\'a\'])(\'verifica %s e %s\', () => {});', ['verifica a e %s']],
+        ['%d con un decimale', 'it.each([1.5])(\'v %d\', () => {});', ['v 1.5']],
+        ['%i e %f con un testo', 'it.each([[\'1.5s\', \'1.5s\']])(\'v %i %f\', () => {});', ['v 1 1.5']],
+        ['%f', 'it.each([1.5, 2])(\'f %f\', () => {});', ['f 1.5', 'f 2']],
+        ['valori che avanzano', 'it.each([[1, 2]])(\'test 100%% %s\', () => {});', ['test 100% 1 2']],
+        ['%c consuma un valore', 'it.each([[\'a\', \'b\']])(\'v %c%s\', () => {});', ['v b']],
+        ['-0 con %s', 'it.each([-0])(\'v %s\', () => {});', ['v -0']],
+        ['-0 con %f', 'it.each([-0])(\'v %f\', () => {});', []],
+        ['indice dei casi', 'it.each([\'a\', \'b\', \'c\'])(\'i %# %s\', () => {});', ['i 0 a', 'i 1 b', 'i 2 c']],
+        ['$campo con valori semplici resta com\'è', 'it.each([\'a\'])(\'v $x %s\', () => {});', ['v $x a']],
         ['segnaposto che non si sa formattare', 'it.each([\'a\'])(\'verifica %o\', () => {});', []],
         ['nome di proprietà che non c\'è', 'it.each([{ n: \'x\' }])(\'caso $m\', () => {});', []],
         ['tabella spenta', 'it.each([1])(\'spenta %s\', { skip: true }, () => {});', []],
@@ -394,6 +528,35 @@ describe('la prova positiva è un test vero', () => {
 
     it('un file rotto non dà titoli', () => {
         expect(titoliDiTest(completo('it(\'prima\', () => {});\nit(\'seconda\', () => {'), 'prova.test.ts')).toEqual([]);
+    });
+
+    // Rilievo 16: due test con lo stesso titolo non si distinguono, quindi non certificano nulla.
+    it('un titolo che compare due volte non vale', () => {
+        const titoli = titoliDiTest(completo([
+            'describe(\'a\', () => { it(\'stesso titolo\', () => {}); });',
+            'describe(\'b\', () => { it(\'stesso titolo\', () => {}); });',
+            'it.each([1, 1])(\'riga %s\', () => {});',
+            'it(\'unico titolo\', () => {});',
+        ].join('\n')), 'prova.test.ts');
+        const prova = (test: string) => esitoDellaProva(titoli, voce({ prova: { file: 'src/certificazione/talenti.test.ts', test } }));
+        expect(prova('stesso titolo')).toContain('ambiguo');
+        expect(prova('riga 1')).toContain('ambiguo');
+        expect(prova('unico titolo')).toBeNull();
+        expect(prova('mai scritto')).toContain('test assente');
+    });
+
+    // Rilievo 17: il file della prova deve girare in una configurazione di vitest.
+    it.each<[string, string, boolean]>([
+        ['un test normale', 'src/certificazione/talenti.test.ts', true],
+        ['un test del banco', 'src/certificazione/personaggi.cert.test.ts', true],
+        ['un test dell\'audit', 'src/audit/effetti.audit.test.ts', true],
+        ['un test isolato', 'src/services/gmSessionRemoved.test.ts', true],
+        ['un test dell\'audit con il nome sbagliato', 'src/audit/prova.test.ts', false],
+        ['un test dell\'emulatore', 'src/services/prova.emulator.test.ts', false],
+        ['un file che non è un test', 'src/certificazione/atteso.schema.ts', false],
+        ['un test fuori da src', 'scripts/prova.test.ts', false],
+    ])('il file gira in una configurazione: %s', (_nome, file, gira) => {
+        expect(giraInUnaConfigurazione(file)).toBe(gira);
     });
 
     it('i file veri del banco si leggono per intero', () => {

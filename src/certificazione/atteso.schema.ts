@@ -350,7 +350,8 @@ function ripetuti(valori: string[], percorso: (i: number) => string, errori: str
 /** `talenti/<slug>.<campo>`: il campo è un percorso come gli altri, da risolvere sulla voce. */
 const PERCORSO_DI_TALENTO = /^talenti\/([a-z0-9-]+)\.(.+)$/;
 const SELETTORE = String.raw`\[(?:\d+(?:\.\.\d+)?|[a-z0-9-]*)\]`;
-const SEGMENTO = String.raw`[A-Za-z][\w-]*(?:${SELETTORE})?`;
+/** Un segmento comincia con una lettera o una cifra (le chiavi di `rankOverlay` e `countByLevel` sono livelli: `medium.13`). */
+const SEGMENTO = String.raw`[A-Za-z0-9][\w-]*(?:${SELETTORE})?`;
 const PERCORSO = new RegExp(`^${SEGMENTO}(?:\\.${SEGMENTO})*$`);
 
 /**
@@ -454,6 +455,14 @@ function invariantiScelte(t: TabellaClasse, errori: string[]): void {
         if (!incantatore && riga.gains.repertoire) segnala(errori, `${p}.gains.repertoire`, 'di troppo');
 
         trucchetti += riga.gains.repertoire?.cantrips ?? 0;
+        // Gli incantesimi distintivi: al primo livello uno per ogni rango accessibile, poi uno per ogni rango nuovo.
+        if (numero('signature spells') > 0) {
+            const primo = distintivi === 0;
+            const daDove = scelte.find((c) => c.what === 'signature spells')?.from;
+            if (daDove !== (primo ? 'one per accessible rank' : 'new rank') || numero('signature spells') !== (primo ? riga.gains.repertoire?.rank : 1)) {
+                segnala(errori, `${p}.gains.choices`, 'signature spells: il primo livello ne dà uno per ogni rango accessibile («one per accessible rank»), i successivi uno per rango nuovo («new rank»)');
+            }
+        }
         distintivi += numero('signature spells');
         if (!incantatore) return;
         if (riga.state.cantrips !== trucchetti) segnala(errori, `${p}.state.cantrips`, `atteso ${trucchetti}`);
@@ -538,6 +547,8 @@ function invariantiClasse(t: TabellaClasse, errori: string[]): void {
     t.subclasses.forEach((s, i) => {
         s.grants.forEach((g, j) => {
             if ((g.slug === undefined) !== (g.id === undefined)) segnala(errori, `subclasses[${i}].grants[${j}]`, 'slug e id vanno insieme');
+            // Solo la concessione da elenco non ha un documento suo: ogni altra deve dire quale (e quindi poterlo confrontare).
+            else if (g.slug === undefined && g.choiceList === undefined) segnala(errori, `subclasses[${i}].grants[${j}]`, 'serve slug e id');
         });
         s.suppresses?.forEach((x, j) => {
             if (!privilegi.has(x)) segnala(errori, `subclasses[${i}].suppresses[${j}]`, `privilegio sconosciuto: ${x}`);
@@ -564,8 +575,11 @@ function invariantiClasse(t: TabellaClasse, errori: string[]): void {
     });
 }
 
-/** Quanto può dare al massimo un talento: 3 punti di Focalizzazione (Player Core), 10 trucchetti, 5 slot per rango. */
-const LIMITE_DEL_DELTA: Record<string, number | undefined> = { cantrips: 10, focusPoints: 3, spellSlots: 5 };
+/**
+ * Quanto può dare al massimo un talento: 3 Punti Focalizzazione (Player Core), 10 trucchetti e uno slot (l'unico talento del
+ * perimetro che ne dà è Perfect Encore, un solo slot di 10° rango: chi ne aggiungerà di più alza il limite con il testo davanti).
+ */
+const LIMITE_DEL_DELTA: Record<string, number | undefined> = { cantrips: 10, focusPoints: 3, spellSlots: 1 };
 
 function invariantiTalenti(file: Infer<typeof fileTalenti>, errori: string[]): void {
     file.feats.forEach((voce, i) => {
@@ -583,6 +597,10 @@ function invariantiTalenti(file: Infer<typeof fileTalenti>, errori: string[]): v
         voce.choices.forEach((c, j) => {
             if ((c.count === undefined) === (c.countByLevel === undefined)) {
                 segnala(errori, `feats[${i}].choices[${j}]`, 'serve count oppure countByLevel, uno solo');
+            }
+            // Un conteggio per livello deve dire quanto si sceglie già al livello del talento.
+            if (c.countByLevel && !Object.keys(c.countByLevel).some((livello) => Number(livello) <= voce.level)) {
+                segnala(errori, `feats[${i}].choices[${j}].countByLevel`, 'manca il conteggio al livello del talento');
             }
         });
     });
