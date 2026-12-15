@@ -99,3 +99,84 @@ Dopo i fix dell'app, controllare a 1440 e 375 la chiave del Ladro, il legame del
 ## Decisioni richieste
 
 Nessuna. Il coordinatore ha approvato le 40 voci nello stesso lotto e ha confermato di lasciare invariati gli script.
+
+## Correttivo della revisione
+
+Base `7efc3b7ca` su `claude/cert-l6`. Le righe dei rilievi si riferiscono a questa base. La sezione precedente descrive il giro storico. Nessuna modifica dell'app, del piano o dei dati di gioco.
+
+### Verifica dei rilievi
+
+| N. | Esito | Riscontro e correzione |
+|---|---|---|
+| 1 | Vero | `sessione.ts:50–52,245` scartava «fonte assente». Togliendo Kreighton a bard-05 al 4° la selezione riusciva. Controllo dell'acquisizione e della permanenza delle copie e delle risposte, con rifiuto distinto dalla casella assente. |
+| 2 | Vero | `sessione.ts:225,256,264,308,320`. Dopo il rifiuto della terza formula di rogue-22 ne ho trovate due salvate. I passaggi interni ora usano `prepareCharacterUpdate`, le risposte sono provvisorie e la conferma avviene una volta per azione. |
+| 3 | Vero | `azioni.ts:92,101–106`. Senza Lingering Composition il primo livello del Maestro terminava comunque. Ogni concessione e posto coperto da un talento genitore ha una verifica esplicita, anche senza caselle. `class-features/maestro.json` indica «Muse Feat … Lingering Composition» e «Muse Spell … Soothe» (*Player Core* p. 98). |
+| 4 | Vero | `azioni.ts:62,69–82`. Con chiave Des per raggiungere la prova di sovrapposizione, Bard Dedication mostrava due caselle vuote. La sessione rilegge l'offerta dopo ogni risposta e verifica il grado. `bard-dedication.json` «for each of these skills in which you were already trained, you instead become trained in a skill of your choice» (*Player Core* p. 216). |
+| 5 | Vero | `sessione.ts:246–248`. Tagliando l'offerta alla sola casella umana il banco accettava Multilingual. Confronto della capacità con e senza le copie e verifica delle lingue scelte. `multilingual.json` «You learn two new languages» e «You learn an additional language if you are or become a master in Society and again if you are or become legendary» (*Player Core* p. 258). |
+| 6 | Vero | `sessione.cert.test.ts:192–193`. Una riapertura senza repertorio conservava tutti e tre i campi confrontati. Ora si confrontano le decisioni, risolvendo slug e identificativi Foundry. |
+| 7 | Vero | `backgrounds/sign-bound.json` «choose a specific constellation». Il pilota richiede un background neutro (§2.3). Ho scelto Tomb Born con Des e Cos libera, senza ulteriori scelte e senza interferire con le abilità. `backgrounds/tomb-born.json` «You're trained in the Undead Lore skill. You gain the … Final Spite … reaction» (*Book of the Dead* p. 17). Verifica su `getCharacterActions`. |
+| 8 | Vero | `sessione.ts:73–91`. Eliminando la concessione al 2° il banco prendeva Avenger Dedication manualmente. Verifico fonte e posto dell'archetipo obbligatorio, come in `classArchetypeDedication.ts:132` e `avenger.json` «You must select … Avenger Dedication … as your 2nd-level class feat». |
+| 9 | Vero | `piano.ts:622` emette `arma`, `featChoiceParsing.ts:394–399` espone `weapon`. Provata la selezione di Dogslicer. `unconventional-weaponry.json` «Choose an uncommon simple or martial weapon with a trait corresponding to an ancestry». |
+| 10 | Vero | `boostActions.ts:181–183`. Des/Cos → Des/Sag lasciava Cos/Sag. Tolgo prima le opzioni obsolete e controllo i valori finali e la posizione dei due aumenti di background. |
+| 11 | Vero | `spellListData.ts:38–46`. Soothe era accettato due volte dal Maestro. Il filtro considera il repertorio effettivo e verifica l'apprendimento. |
+| 12 | Vero | `sessione.ts:314–322`. Due scelte di rango 1 e una di rango 2 superavano il controllo al 5°. Controllo dei ranghi con slot e delle scelte attive del Bardo. `signature-spells.json` «For each spell rank you have access to, choose one spell of that rank» (*Player Core* p. 99). |
+| 13 | Vero | `sessione.cert.test.ts:51–56`. Hidden Paragon ha anche «legendary in Stealth». Uso Mobility senza altri prerequisiti, rifiutato al 1° e acquisito al 2°. |
+| 14 | Vero | `sessione.cert.test.ts:77,104–110`. Controllo indipendente degli identificativi dei sei racket e dei dettagli Arcana e Bardo, oltre alla parità con la finestra. |
+| 15 | Vero | `sessione.cert.test.ts:36–40`. La base aveva Car 10. Ora arriva a 14 prima della scelta. `eldritch-trickster.json` «you must meet its other prerequisites», `bard-dedication.json` «Charisma +2». |
+| 16 | Vero | `sessione.cert.test.ts:163–175`. Un Ladro senza i talenti non poteva vedere un selettore riservato. La prova apre il pannello sui possessori, verifica anche le caselle del piano e i controlli disponibili. |
+| 17 | Vero | `characterStorage.ts:425–427,754`. Nella seconda finestra non si registravano ascoltatori. Invalido la cache dei moduli alla chiusura del DOM e provo la nuova registrazione. |
+| 18 | Vero | `sessione.ts:187–215`. Dopo il rifiuto la chiave assente valeva `en`. Ripristino il valore originale anche in caso di errore. |
+| 19 | Vero | `sessione.ts:320,322`. Il rifiuto ora usa «Incantesimo Distintivo» come in `GLOSSARIO-IT.md:450`. |
+| 20 | Vero | `eccezioni.test.ts:21–24`. Il commento ometteva L6. Aggiunto il lotto alla regola del contatore. |
+
+### Controlli generali e registro
+
+Per ogni azione la sessione confronta le decisioni precedenti con quelle ottenute dalla trasformazione della UI, poi con la scheda ricalcolata alla conferma. La chiave provvisoria della scheda vuota e le sostituzioni esplicite degli aumenti iniziali sono escluse dal confronto con la scelta precedente. Le copie di un talento si distinguono per livello, posto, fonte, concedente e indice. Si conservano anche i collegamenti genitore/figlio una volta assegnati. In particolare `featPlanChoices.ts:97–118` aggiunge `choiceParentId` a Shield Block quando si risponde a Viking Shieldbearer. L'aggiunta del collegamento lascia intatta la concessione.
+
+Dopo lo scaricamento della cache si confronta tutto il contenuto JSON salvato, compresa la data di modifica. La scheda ancora vuota segue `characterUpdate.ts:28–31` e non viene scritta. Se il controllo fallisce dopo la scrittura, si ripristina la lista precedente con `saveCharacters` immediato. Alla riapertura si confrontano livello e decisioni persistenti, senza imporre che i derivati siano identici. La prova copre anche il repertorio e gli Incantesimi Distintivi.
+
+Per le sostituzioni fa fede la sovrapposizione programmata. Su rogue-09 le due abilità sono inizialmente senza addestramento. La vista del piano può comunque presentare caselle aggiuntive, perché `featPlanChoices.ts:280` ricalcola senza la voce e `characterRecalculator.ts:126` ricrea la Dedizione del Truffatore dalla scelta ancora presente. In prova una risposta ad Acrobatics in quel caso non dava addestramento. Ho escluso queste risposte indebite dal copione e lasciato invariata l'app. Per rogue-10 la prova specifica sceglie Des al posto di Car per superare il rifiuto precedente e verifica le due abilità sostitutive distinte sulla scheda. Il copione ufficiale continua a richiedere Car.
+
+Altri lettori controllati: `getFeatPlanChoices`, `setFeatPlanChoice`, `getFeatSlotRows`, `getCharacterClassArchetype`, `getChoiceSlots`, `getLanguageChoices`, `getValidKnownSpellIds`, `getSignatureSpellState`, `RogueModal`, `CraftingPanel`, `prepareStoredCharacter` e `characterStorage`.
+
+### Test visti rossi prima del fix
+
+In `sessione.cert.test.ts`, i numeri rimandano alla tabella. I guasti simulati sono circoscritti ai test e ripristinati alla fine di ciascuno.
+
+- **1–3, 6, 8** — Rossi con Kreighton o Lingering Composition eliminati, Dedizione imposta mancante, risposta della Mente persa subito o al salvataggio, repertorio perso alla riapertura. Rosso reale sul salvataggio di rogue-22. Anche il ripristino dopo perdita della Mente nell'ultimo ricalcolo è stato visto fallire. La prova aggiuntiva di una scrittura incompleta controlla il confronto dell'intera scheda.
+- **4–5** — Zero risposte su due per Bard Dedication. Con offerta ridotta alla sola casella umana Multilingual veniva accettato. Rosso anche con una lingua scelta assente dai risultati del ricalcolo. Aggiunti i controlli positivi dei gradi esperto, maestro e leggendario e della variante senza sovrapposizione.
+- **7, 9–12, 19** — Reazione fissa assente, `arma` rifiutata benché esistesse `weapon`, Des sostituita da Cos, Soothe imparato due volte, terzo rango scoperto con tre scelte salvate, diagnostica `[firma]`.
+- **13–16** — La vecchia prova aveva il prerequisito supplementare di Furtività. Ho visto fallire il confronto indipendente con un identificativo simulato sbagliato, il controllo di Car 14 sulla vecchia base e la prova delle formule con un campo di ricerca aggiunto temporaneamente. Rimossi i due guasti temporanei. Le prove del registro mantengono i titoli esistenti.
+- **17–18** — Seconda finestra senza ascoltatori e `pf2e-language` passato da assente a `en` dopo un rifiuto.
+- **20** — Controllo testuale mirato con `Select-String` su «lotti L5, L6 e L9» fallito prima e passato dopo. Nessun test permanente sulla formulazione del commento.
+
+### Esito del registro e verifiche
+
+Nessuna voce cambiata. Seme 1, 53 copioni. I primi rifiuti restano 26 per il Ladro e 14 per il Bardo, senza voci nuove o superate. `eccezioni.json` invariato e `NUMERO_VOCI = 40`. Nove Ladri e quattro Bardi arrivano al 20° e superano il confronto delle decisioni dopo la riapertura. Le prove positive di Kreighton e dell'Animista restano controlli mirati, mentre il controllo di acquisizione e permanenza si applica a tutti i copioni.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.maxForks=2` — 27/27 in 76,25 s. Il giro dei 53 copioni impiega 47,90 s.
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.maxForks=2` — 335/335 in 44,44 s (165 registro, 162 piano, 8 cicli). Avvisi di storage assente nei test Node del piano. Al giro precedente il lettore statico del registro rifiutava il riferimento diretto a `chiudiDom` in `afterAll`. Corretto il gancio nel test, senza modificare il lettore.
+- `npx tsc -b --noEmit` — verde dopo aver corretto i tipi delle azioni, della scheda riletta senza date e del valore di ritorno della sessione.
+- `npx eslint src/certificazione/banco/azioni.ts src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts src/certificazione/eccezioni.test.ts` — verde.
+- `npm run check:delegato -- --base 7efc3b7ca --allow "src/certificazione/banco/azioni.ts,src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,src/certificazione/eccezioni.test.ts,src/certificazione/eccezioni.json,docs/report/cert-l6.md"` — verde in 108,97 s, incluse fixture QA, tipi e lint finali. Resta il limite «No test files found» quando il solo file raccolto è quello del banco. In questo giro il gruppo comprende anche `eccezioni.test.ts`, perciò il comando termina verde pur usando la configurazione principale che esclude il banco. Gli script sono invariati. Il conteggio di **362/362** comprende solo le due esecuzioni Vitest esplicite.
+
+### Checklist del correttivo
+
+1. **Rossi** — Sì, riscontri sopra. Le prove positive supplementari non sono conteggiate come riproduzioni di guasti.
+2. **Stringhe bilingui** — N.a. Nessuna stringa dell'interfaccia aggiunta.
+3. **Interfaccia italiana** — N.a. Diagnostica del banco corretta secondo glossario.
+4. **Identificativi** — Sì, risoluzione dei talenti prima e dopo la migrazione della scheda.
+5. **Livello** — Sì per la soglia di Mobility e la progressione fino al 20°. Il ritorno di livello resta fuori dal pilota.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a. Nessun derivato aggiunto.
+8. **Desktop e mobile** — N.a. Nessuna modifica dell'interfaccia.
+9. **Doppioni** — Sì, concessioni imposte e Soothe.
+10. **Report** — Sì, confronto delle voci con il registro.
+11. **Fonti** — Sì, vedi tabella. Nessuna nuova regola implementata nell'app.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — Mirati del brief. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, copie, scelte, persistenza, seconda finestra, lingua.
+
+Non verificato nel correttivo quanto segue al primo rifiuto di ogni copione, salvo prove dedicate. Nessun altro seme, browser esterno, suite completa, build, audit, CI o deploy. La prova del pannello rileva cambiamenti dei controlli, delle caselle dei talenti o delle righe esposte. Un percorso nuovo in un'altra schermata richiederebbe una prova propria. Nessun commit, push o cambio di branch.

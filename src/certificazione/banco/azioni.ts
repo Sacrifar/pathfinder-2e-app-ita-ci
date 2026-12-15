@@ -9,6 +9,8 @@ type Comando =
     | { a: 'addestramento'; nomi: string[]; completa: boolean; riservate: string[] }
     | { a: 'abilità'; nome?: string; grado?: string; riservate: string[] }
     | { a: 'talento'; posto: TipoPosto; nome: string }
+    | { a: 'concessione'; nome: string; copia: number }
+    | { a: 'sostituzioni'; nome: string; copia: number; minime: number; riservate: string[] }
     | { a: 'scelta'; scelta: SceltaPiano; copia: number; riservati: string[] }
     | { a: 'intelligenza' | 'lingue' | 'repertorio' | 'livello' | 'salva' }
     | { a: 'firma'; variante: number }
@@ -19,7 +21,7 @@ export type Copione = Azione[];
 
 const attributi: AbilityName[] = ['dex', 'con', 'wis', 'cha', 'str', 'int'];
 
-// Umano e Sign Bound (The Thrush, Des). Due incrementi di Cos per Fast Recovery.
+// Umano e Tomb Born (Des, Cos libera). Due incrementi di Cos per Fast Recovery.
 // I minimi della Dedizione hanno precedenza nel comporre le altre due serie di aumenti.
 function iniziali(p: Personaggio, classe: string): Extract<Comando, { a: 'aumenti iniziali' }> {
     const chiave = attributi.find(a => a === (p.chiave ?? (classe === 'Bard' ? 'cha' : 'dex')));
@@ -41,7 +43,7 @@ export function copione(classe: string, p: Personaggio): Copione {
     const aggiungi = (comando: Comando) => azioni.push({ ...comando, livello });
     aggiungi({ a: 'nuovo', nome: p.id });
     aggiungi({ a: 'stirpe', nome: 'Human' });
-    aggiungi({ a: 'background', nome: 'Sign Bound' });
+    aggiungi({ a: 'background', nome: 'Tomb Born' });
     aggiungi({ a: 'classe', nome: classe });
     aggiungi({ a: 'retaggio', nome: 'Versatile Human' });
     aggiungi({ a: 'specializzazione', nome: p.sottoclasse });
@@ -66,9 +68,10 @@ export function copione(classe: string, p: Personaggio): Copione {
     aggiungi({ a: 'talento retaggio', nome: 'Fast Recovery' });
 
     const copie = new Map<string, number>();
-    const scelteDi = (fonte: string) => {
+    const scelteDi = (fonte: string, concesso = false) => {
         const copia = copie.get(fonte) ?? 0;
         copie.set(fonte, copia + 1);
+        if (concesso) aggiungi({ a: 'concessione', nome: fonte, copia });
         // Una decisione per flag e per copia. L'indice di variante è globale al piano.
         const flags = new Set<string>();
         const scelte = [...rimaste].filter(s => s.fonte === fonte);
@@ -78,6 +81,12 @@ export function copione(classe: string, p: Personaggio): Copione {
             flags.add(s.flag);
             if (s.flag === 'testo:formula:7' && p.aumenti.some(x => x.abilita === 'crafting' && x.grado === 'master' && x.livello > livello)) continue;
             scegli(s, copia);
+        }
+        // Il piano stabilisce la sovrapposizione prima della concessione. Il menu da solo non la dimostra:
+        // il ricalcolo del piano può rigenerare la Dedizione del Truffatore anche nella scheda senza il talento.
+        if (fonte === p.giaAddestrato?.fonte) {
+            aggiungi({ a: 'sostituzioni', nome: fonte, copia, minime: Math.max(1, p.giaAddestrato.abilita.length),
+                riservate: p.aumenti.filter(x => x.grado === 'trained' && x.livello > livello).map(x => x.abilita) });
         }
     };
     const firma = p.scelte.find(s => s.fonte === 'Signature Spells');
@@ -89,7 +98,7 @@ export function copione(classe: string, p: Personaggio): Copione {
         }
         const concessi = p.concessi.filter(t => t.livello === livello);
         // Ordine, stirpe di sangue ecc. possono addestrare prima del talento di abilità.
-        for (const c of concessi) if (c.talento.endsWith(' Dedication')) scelteDi(c.talento);
+        for (const c of concessi) if (c.talento.endsWith(' Dedication')) scelteDi(c.talento, true);
         if (livello === 1) addestra(true);
         const aumento = p.aumenti.find(x => x.livello === livello);
         if (aumento || (livello > 1 && (classe === 'Rogue' || livello % 2 === 1))) {
@@ -101,9 +110,9 @@ export function copione(classe: string, p: Personaggio): Copione {
         for (const posto of p.posti.filter(t => t.livello === livello)) {
             // Ambizione Naturale e Addestramento Generale danno il talento tramite la casella del genitore.
             if (!posto.origine) aggiungi({ a: 'talento', posto: posto.tipo, nome: posto.talento });
-            scelteDi(posto.talento);
+            scelteDi(posto.talento, !!posto.origine);
         }
-        for (const c of concessi) if (!c.talento.endsWith(' Dedication')) scelteDi(c.talento);
+        for (const c of concessi) if (!c.talento.endsWith(' Dedication')) scelteDi(c.talento, true);
         aggiungi({ a: 'lingue' });
         if (classe === 'Bard') {
             aggiungi({ a: 'repertorio' });

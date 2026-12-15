@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type Eccezione } from './atteso.schema';
 
 /**
- * Regola del cricchetto: si alza solo nella stessa modifica che aggiunge la voce (lotti L5 e L9), ogni voce nuova con il suo
+ * Regola del cricchetto: si alza solo nella stessa modifica che aggiunge la voce (lotti L5, L6 e L9), ogni voce nuova con il suo
  * test positivo; si abbassa quando una voce si chiude.
  */
 const NUMERO_VOCI = 40; // Eccezioni di sessione documentate in docs/report/cert-l6.md.

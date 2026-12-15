@@ -6,6 +6,13 @@ import { createRoot } from 'react-dom/client';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { RogueModal } from '../../components/desktop/RogueModal';
 import { getFeatById } from '../../data';
+import { getCharacterActions } from '../../utils/characterActions';
+import * as ricalcolo from '../../utils/characterRecalculator';
+import * as caselle from '../../utils/choiceActions';
+import * as magie from '../../utils/spellsPanelState';
+import * as apertura from '../../utils/prepareStoredCharacter';
+import * as archivio from '../../utils/characterStorage';
+import { getSpellByStoredId } from '../../utils/spellSlug';
 import { en } from '../../i18n/en';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import type { Character } from '../../types';
@@ -20,18 +27,32 @@ import { caricaEccezioni, confrontaEccezioni } from '../atteso.schema';
 import { copione, copioni, type Azione } from './azioni';
 import { inventario } from './inventario';
 import { pianifica } from './piano';
-import { dalPannello, esegui, formuleCompatibili, NonOfferta, Sessione } from './sessione';
+import { dalPannello, decisioni, esegui, formuleCompatibili, NonOfferta, Sessione } from './sessione';
+
+const piani = new Map<string, ReturnType<typeof pianifica>>();
+function pianoPilota(classe: string) {
+    if (!piani.has(classe)) piani.set(classe, pianifica(inventario(classe), 1));
+    return piani.get(classe)!;
+}
 
 let dom: EnvironmentReturn;
 beforeAll(async () => { dom = await builtinEnvironments['happy-dom'].setup(globalThis, {}); });
-afterAll(async () => { await dom.teardown(globalThis); });
+async function chiudiDom() {
+    await dom.teardown(globalThis);
+    // listenersRegistered appartiene al modulo di storage e vale solo per la finestra appena chiusa.
+    vi.resetModules();
+}
+afterAll(async () => { await chiudiDom(); });
 
 function pulisci() {
     _resetCharacterStorageForTests();
     localStorage.removeItem(CHARACTERS_STORAGE_KEY);
 }
 beforeEach(() => pulisci());
-afterEach(() => pulisci());
+afterEach(() => {
+    vi.restoreAllMocks();
+    pulisci();
+});
 
 function ladro() {
     const s = new Sessione();
@@ -51,9 +72,16 @@ function riapri() {
 it('rifiuta un talento di classe di livello troppo alto prima di scrivere', () => {
     const s = ladro();
     const prima = riapri();
-    expect(() => s.esegui({ a: 'talento', livello: 1, posto: 'class', nome: 'Hidden Paragon' }))
-        .toThrow('Prova L1 [class] non offerta: Hidden Paragon');
+    const nome = 'Mobility';
+    const feat = getFeatById('mobility')!;
+    expect(feat.name).toBe(nome);
+    expect(feat.prerequisites).toHaveLength(0);
+    expect(() => s.esegui({ a: 'talento', livello: 1, posto: 'class', nome }))
+        .toThrow('Prova L1 [class] non offerta: ' + nome);
     expect(riapri()).toEqual(prima);
+    s.esegui({ a: 'livello', livello: feat.level });
+    expect(s.esegui({ a: 'talento', livello: feat.level, posto: 'class', nome }).feats
+        .some(f => getFeatById(f.featId)?.name === nome)).toBe(true);
 });
 
 async function dallaFinestra(base: Character, racket: string, dettaglio?: string) {
@@ -99,13 +127,18 @@ it('confronta il salvataggio del piano e di RogueModal dopo la prima apertura di
         expect(elenco).toHaveLength(6);
         for (const { nome } of elenco) {
             pulisci();
-            const s = ladro();
+            const s = umano();
+            s.esegui({ ...iniziali, stirpe: ['dex', 'cha'] });
             const base = s.personaggio;
+            if (nome === 'Eldritch Trickster') expect(base.abilityScores.cha).toBeGreaterThanOrEqual(14);
             s.esegui({ a: 'specializzazione', livello: 1, nome });
             const flag = nome === 'Mastermind' ? 'mastermind' : 'eldritchTrickster';
             const valore = nome === 'Mastermind' ? 'arcana' : nome === 'Eldritch Trickster' ? 'Bard Dedication' : undefined;
             if (valore) s.esegui({ a: 'scelta', livello: 1, copia: 0, riservati: [], scelta: { fonte: nome, flag, valore, variante: 0 } });
             const piano = riapri();
+            expect(piano.classSpecializationId).toBe('racket_' + nome.toLowerCase().replace(/ /g, '_'));
+            if (nome === 'Mastermind') expect(piano.mastermindSkill).toBe('arcana');
+            if (nome === 'Eldritch Trickster') expect(piano.eldritchTricksterArchetype).toBe('bard');
             pulisci();
             expect(await dallaFinestra(base, nome, valore?.replace(/ Dedication$/, '')), nome).toEqual(piano);
         }
@@ -125,7 +158,7 @@ function primaDi(azioni: Azione[], fino: (a: Azione) => boolean) {
 }
 
 it('verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano', () => {
-    const piano = pianifica(inventario('Rogue'), 1);
+    const piano = pianoPilota('Rogue');
     const alternative = piano.personaggi.filter(p => p.chiave && p.chiave !== 'dex');
     expect(alternative.length).toBeGreaterThan(0);
     for (const p of alternative) {
@@ -139,7 +172,7 @@ it('verifica la chiave offerta per ogni racket e archetipo con alternativa nel p
 });
 
 function verificaCaselle(fonte: string, frase: string) {
-    const piano = pianifica(inventario('Rogue'), 1);
+    const piano = pianoPilota('Rogue');
     const richiesta = (a: Azione) => a.a === 'scelta' && a.scelta.fonte === fonte;
     const c = primaDi(copioni(piano).find(azioni => azioni.some(richiesta))!, richiesta);
     const indice = c.feats.findIndex(f => getFeatById(f.featId)?.name === fonte);
@@ -162,27 +195,256 @@ it('verifica che la Dedizione da Animista richieda una apparizione senza offrire
 
 it('confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione', () => {
     const catalogo = getCraftingFormulaItems();
-    let c = ladro().personaggio;
-    for (let i = 0; i <= 2; i++) {
-        const nuovo = dalPannello(c, visibili => {
-            expect(visibili).toEqual(catalogo.filter(f => !c.formulas?.includes(f.id)).slice(0, 50));
-            for (const fonte of ['Graft Technician', 'Tattoo Artist', 'Magical Crafting']) {
-                expect(formuleCompatibili(fonte, 'testo:formula:2', catalogo).length).toBeGreaterThanOrEqual(4);
-                expect(formuleCompatibili(fonte, 'testo:formula:2', visibili)).toHaveLength(fonte === 'Magical Crafting' ? 2 - i : 0);
-            }
-            // Anche quando non rimangono formule magiche il pannello consente un'aggiunta ordinaria.
-            return formuleCompatibili('Magical Crafting', 'testo:formula', visibili)[0] ?? visibili[0];
-        });
-        c = commitCharacterUpdate(nuovo);
-        expect(c.formulas).toHaveLength(i + 1);
+    const piano = pianoPilota('Rogue');
+    for (const [id, fonte, disponibili] of [
+        ['rogue-05', 'Graft Technician', 0], ['rogue-11', 'Tattoo Artist', 0], ['rogue-22', 'Magical Crafting', 2],
+    ] as const) {
+        const azioni = copione('Rogue', piano.personaggi.find(p => p.id === id)!);
+        let c = primaDi(azioni, a => a.a === 'scelta' && a.scelta.fonte === fonte);
+        const indice = c.feats.findIndex(f => getFeatById(f.featId)?.name === fonte);
+        expect(indice).toBeGreaterThanOrEqual(0);
+        expect(getFeatPlanChoices(c, { language: 'en', t: k => en[k] || k, getName: e => e.name }, indice)).toEqual([]);
+        const flag = 'testo:formula:2';
+        expect(formuleCompatibili(fonte, flag, catalogo).length).toBeGreaterThanOrEqual(4);
+        for (let i = 0; i <= disponibili; i++) {
+            const prima = c.formulas?.length ?? 0;
+            const nuovo = dalPannello(c, (visibili, pannello) => {
+                // Una ricerca, un selettore dedicato o un altro pulsante rendono da riesaminare il limite.
+                expect.soft(pannello.querySelectorAll('input, select, [role="combobox"], [role="searchbox"]'), fonte).toHaveLength(0);
+                expect.soft(pannello.querySelectorAll('button:not(.crafting-tab), [role="button"]'), fonte).toHaveLength(prima + 2);
+                expect(visibili).toEqual(catalogo.filter(f => !c.formulas?.includes(f.id)).slice(0, 50));
+                const valide = formuleCompatibili(fonte, flag, visibili);
+                expect(valide).toHaveLength(disponibili - i);
+                return valide[0] ?? visibili[0];
+            });
+            c = commitCharacterUpdate(nuovo);
+            expect(c.formulas).toHaveLength(prima + 1);
+        }
     }
+});
+
+function verificaRiapertura(c: Character) {
+    const riletto = riapri();
+    expect(riletto.level).toBe(c.level);
+    expect(decisioni(riletto)).toEqual(decisioni(c));
+}
+
+const iniziali: Extract<Azione, { a: 'aumenti iniziali' }> = {
+    a: 'aumenti iniziali', livello: 1, chiave: 'dex', stirpe: ['dex', 'con'],
+    background: ['dex', 'con'], liberi: ['dex', 'cha', 'wis', 'con'],
+};
+
+function umano() {
+    const s = ladro();
+    s.esegui({ a: 'stirpe', livello: 1, nome: 'Human' });
+    s.esegui({ a: 'background', livello: 1, nome: 'Tomb Born' });
+    return s;
+}
+
+function maestro() {
+    const s = new Sessione();
+    s.esegui({ a: 'nuovo', livello: 1, nome: 'Prova' });
+    s.esegui({ a: 'classe', livello: 1, nome: 'Bard' });
+    s.esegui({ a: 'specializzazione', livello: 1, nome: 'Maestro' });
+    return s;
+}
+
+function scelta(fonte: string, flag: string, valore: string | null = null): Azione {
+    return { a: 'scelta', livello: 1, copia: 0, riservati: [], scelta: { fonte, flag, valore, variante: 0 } };
+}
+
+function guasto(altera: (c: Character) => Character) {
+    const vero = ricalcolo.recalculateCharacter;
+    vi.spyOn(ricalcolo, 'recalculateCharacter').mockImplementation((...args) => altera(vero(...args)));
+}
+
+function togliTalento(nome: string) {
+    guasto(c => ({ ...c, feats: c.feats.filter(f => getFeatById(f.featId)?.name !== nome) }));
+}
+
+it('distingue la perdita di Kreighton sul Bardo dalla casella mancante autorizzata', () => {
+    const nome = "Kreighton's Cognitive Crossover";
+    const p = pianoPilota('Bard').personaggi.find(x => x.id === 'bard-05')!;
+    const azioni = copione('Bard', p);
+    const i = azioni.findIndex(a => a.a === 'scelta' && a.scelta.fonte === nome);
+    expect(i).toBeGreaterThan(0);
+    togliTalento(nome);
+    expect(() => esegui(azioni.slice(0, i))).toThrow(/talento.*Kreighton/);
+});
+
+it('rifiuta la perdita di una risposta già confermata al ricalcolo successivo', () => {
+    const s = umano();
+    s.esegui({ a: 'specializzazione', nome: 'Mastermind', livello: 1 });
+    s.esegui(scelta('Mastermind', 'mastermind', 'arcana'));
+    const prima = riapri();
+    guasto(c => ({ ...c, mastermindSkill: undefined }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/mastermindSkill/);
+    vi.restoreAllMocks();
+    expect(riapri()).toEqual(prima);
+});
+
+it('rileva una scrittura incompleta anche prima della riapertura', () => {
+    const s = ladro();
+    const prima = riapri();
+    const salva = archivio.upsertCharacter;
+    vi.spyOn(archivio, 'upsertCharacter').mockImplementationOnce(c => salva({ ...c, feats: [] }));
+    expect(() => s.esegui({ a: 'talento', livello: 1, nome: 'Nimble Dodge', posto: 'class' }))
+        .toThrow('salvataggio diverso dalla scheda');
+    expect(riapri()).toEqual(prima);
+});
+
+it('non salva due formule se la terza viene rifiutata per rogue-22', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.id === 'rogue-22')!;
+    const azioni = copione('Rogue', p);
+    const i = azioni.findIndex(a => a.a === 'scelta' && a.scelta.fonte === 'Magical Crafting');
+    const s = new Sessione();
+    azioni.slice(0, i).forEach(a => s.esegui(a));
+    const prima = riapri();
+    const memoria = s.personaggio;
+    expect(() => s.esegui(azioni[i])).toThrow(/formula 3/);
+    expect(s.personaggio).toBe(memoria);
+    expect(riapri()).toEqual(prima);
+});
+
+it('pretende anche le concessioni senza scelte del Maestro', () => {
+    const p = pianoPilota('Bard').personaggi.find(x => x.sottoclasse === 'Maestro')!;
+    const azioni = copione('Bard', p).filter(a => a.livello === 1);
+    togliTalento('Lingering Composition');
+    expect(() => esegui(azioni)).toThrow(/Lingering Composition/);
+});
+
+it('risolve i due addestramenti sostitutivi di Bard Dedication prima di completare le abilità', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.giaAddestrato?.fonte === 'Bard Dedication')!;
+    const azioni = copione('Rogue', { ...p, chiave: 'dex' });
+    const c = primaDi(azioni, a => a.a === 'addestramento' && a.completa);
+    const sostituzioni = getFeatPlanChoices(c, { language: 'en', t: k => en[k] || k, getName: e => e.name })
+        .filter(b => b.id.includes('conditionalSkill_')).map(b => b.value.toLowerCase());
+    expect(sostituzioni).toHaveLength(2);
+    expect(new Set(sostituzioni.filter(Boolean)).size).toBe(2);
+    for (const nome of sostituzioni) {
+        expect(c.skills.find(s => s.name.toLowerCase() === nome)?.proficiency).toBe('trained');
+    }
+});
+
+it('non assegna sostituzioni senza sovrapposizione a Bard Dedication', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.id === 'rogue-09')!;
+    expect(p.giaAddestrato).toBeNull();
+    const azioni = copione('Rogue', p);
+    const prima = primaDi(azioni, a => a.a === 'scelta' && a.scelta.flag === 'eldritchTrickster');
+    for (const nome of ['Occultism', 'Performance']) {
+        expect(prima.skills.find(s => s.name === nome)?.proficiency).toBe('untrained');
+    }
+    const dopo = primaDi(azioni, a => a.a === 'addestramento' && a.completa);
+    const voce = dopo.feats.find(f => getFeatById(f.featId)?.name === 'Bard Dedication')!;
+    expect(Object.keys(voce.choiceMap ?? {}).some(k => k.includes('conditionalSkill_'))).toBe(false);
+});
+
+it('non conta la casella umana al posto delle lingue di Multilingual', () => {
+    const s = umano();
+    s.esegui({ a: 'addestramento', livello: 1, nomi: ['society'], completa: false, riservate: [] });
+    s.esegui({ a: 'talento', livello: 1, posto: 'skill', nome: 'Multilingual' });
+    const vero = caselle.getChoiceSlots;
+    vi.spyOn(caselle, 'getChoiceSlots').mockImplementation((...args) => vero(...args).slice(0, 1));
+    expect(() => s.esegui(scelta('Multilingual', 'testo:lingua'))).toThrow(/lingue/);
+    vi.restoreAllMocks();
+    const pg = s.esegui(scelta('Multilingual', 'testo:lingua'));
+    expect(pg.chosenLanguages).toHaveLength(3);
+    for (const [livello, grado, numero] of [[2, 'expert', 3], [7, 'master', 4], [15, 'legendary', 5]] as const) {
+        s.esegui({ a: 'livello', livello });
+        s.esegui({ a: 'abilità', livello, nome: 'society', grado, riservate: [] });
+        expect(s.esegui({ a: 'lingue', livello }).chosenLanguages).toHaveLength(numero);
+    }
+});
+
+it('rileva una perdita di repertorio alla riapertura', () => {
+    const c = maestro().esegui({ a: 'repertorio', livello: 1 });
+    expect(c.spellcasting!.knownSpells.length).toBeGreaterThan(0);
+    const vero = apertura.prepareStoredCharacter;
+    vi.spyOn(apertura, 'prepareStoredCharacter').mockImplementation(x => vero({
+        ...x, spellcasting: { ...x.spellcasting!, knownSpells: [] },
+    }));
+    expect(() => verificaRiapertura(c)).toThrow();
+});
+
+it('non accetta una lingua scelta ma assente dalla scheda dopo la conferma', () => {
+    const s = umano();
+    s.esegui({ a: 'lingue', livello: 1 });
+    guasto(c => ({ ...c, languages: [] }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/lingue/);
+});
+
+it('pretende la risposta della Mente anche nel momento in cui viene scelta', () => {
+    const s = ladro();
+    s.esegui({ a: 'specializzazione', livello: 1, nome: 'Mastermind' });
+    guasto(c => ({ ...c, mastermindSkill: undefined }));
+    expect(() => s.esegui(scelta('Mastermind', 'mastermind', 'arcana'))).toThrow(/mastermind/);
+});
+
+it('usa un background senza scelte residue e con una concessione fissa', () => {
+    const p = pianoPilota('Rogue').personaggi[0];
+    const c = primaDi(copione('Rogue', p), a => a.a === 'specializzazione');
+    expect(getCharacterActions(c, 'en').some(x => x.name === 'Final Spite')).toBe(true);
+});
+
+it('non ricostruisce manualmente una Dedizione imposta mancante', () => {
+    const s = ladro();
+    s.esegui({ a: 'specializzazione', nome: 'Avenger', livello: 1 });
+    togliTalento('Avenger Dedication');
+    s.esegui({ a: 'livello', livello: 2 });
+    expect(() => s.esegui({ a: 'talento', livello: 2, posto: 'class', nome: 'Avenger Dedication' }))
+        .toThrow(/concessione.*Avenger Dedication/);
+});
+
+it('riconosce arma e conserva la scelta di Unconventional Weaponry', () => {
+    const s = umano();
+    s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome: 'Unconventional Weaponry' });
+    const c = s.esegui(scelta('Unconventional Weaponry', 'arma', 'Dogslicer'));
+    expect(c.feats.some(f => f.choices?.includes('Dogslicer'))).toBe(true);
+});
+
+it('sostituisce solo gli aumenti iniziali non più richiesti', () => {
+    const s = umano();
+    s.esegui(iniziali);
+    expect(s.esegui({ ...iniziali, stirpe: ['dex', 'wis'] }).abilityBoosts.ancestry).toEqual(['dex', 'wis']);
+});
+
+it('non insegna di nuovo Soothe già concesso dalla Musa', () => {
+    const s = maestro();
+    expect(() => s.esegui({ a: 'incantesimo', livello: 1, nome: 'Soothe', rango: 1 })).toThrow(/Soothe/);
+});
+
+it('rifiuta tre Incantesimi Distintivi con il terzo rango scoperto', () => {
+    const s = maestro();
+    s.esegui({ a: 'livello', livello: 5 });
+    const c = s.esegui({ a: 'repertorio', livello: 5 });
+    const duplicato = c.spellcasting!.knownSpells.filter(id => getSpellByStoredId(id)?.rank === 1)[1];
+    expect(duplicato).toBeTruthy();
+    const vero = magie.toggleSignatureSpellOf;
+    vi.spyOn(magie, 'toggleSignatureSpellOf').mockImplementation((pg, id) => {
+        if (getSpellByStoredId(id)?.rank !== 3) return vero(pg, id);
+        const sc = pg.spellcasting!;
+        return { ...pg, spellcasting: { ...sc, signatureSpells: [...sc.signatureSpells!, duplicato] } };
+    });
+    expect(() => s.esegui({ a: 'firma', livello: 5, variante: 0 })).toThrow(/rango 3/);
+});
+
+it('usa il nome italiano del privilegio nei rifiuti', () => {
+    const s = maestro();
+    s.esegui({ a: 'livello', livello: 3 });
+    expect(() => s.esegui({ a: 'firma', livello: 3, variante: 0 })).toThrow('[Incantesimo Distintivo]');
+});
+
+it('ripristina la lingua anche quando il pannello rifiuta una formula', () => {
+    localStorage.removeItem('pf2e-language');
+    expect(() => dalPannello(ladro().personaggio, () => { throw new Error('prova'); })).toThrow('prova');
+    expect(localStorage.getItem('pf2e-language')).toBeNull();
 });
 
 it('costruisce i personaggi del seme 1 e confronta ogni primo rifiuto con il registro', () => {
     const registro = caricaEccezioni();
     const esiti = [];
     for (const classe of ['Rogue', 'Bard']) {
-        const elenco = copioni(pianifica(inventario(classe), 1));
+        const elenco = copioni(pianoPilota(classe));
         expect(elenco).toHaveLength(classe === 'Rogue' ? 35 : 18);
         const problemi: string[] = [];
         for (const azioni of elenco) {
@@ -190,7 +452,7 @@ it('costruisce i personaggi del seme 1 e confronta ogni primo rifiuto con il reg
             try {
                 const c = esegui(azioni);
                 expect(c.level).toBe(20);
-                expect(riapri()).toMatchObject({ name: c.name, id: c.id, level: 20 });
+                verificaRiapertura(c);
             } catch (e) {
                 if (!(e instanceof NonOfferta)) throw e;
                 problemi.push(e.rilievo);
@@ -200,4 +462,15 @@ it('costruisce i personaggi del seme 1 e confronta ogni primo rifiuto con il reg
         esiti.push(confronto);
     }
     for (const esito of esiti) expect.soft(esito).toEqual({ nonDichiarati: [], superate: [] });
+});
+
+it('registra gli ascoltatori anche nella finestra successiva', async () => {
+    ladro();
+    pulisci();
+    await chiudiDom();
+    dom = await builtinEnvironments['happy-dom'].setup(globalThis, {});
+    const storage = await import('../../utils/characterStorage');
+    const ascolta = vi.spyOn(window, 'addEventListener');
+    storage.loadCharacters();
+    expect(ascolta.mock.calls.map(([nome]) => nome)).toEqual(expect.arrayContaining(['pagehide', 'beforeunload']));
 });
