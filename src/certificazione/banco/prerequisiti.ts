@@ -76,7 +76,8 @@ export function leggiPrerequisito(testo: string, armi: ReadonlySet<string> = new
     const sottoclasse = /^(.+?) (?:racket|muse)$/i.exec(t);
     if (sottoclasse) return { tipo: 'sottoclasse', nome: sottoclasse[1].toLowerCase() };
 
-    const dadi = /^(.+?) (\d+)d\d+$/i.exec(t);
+    // solo d6, i dadi dell'Attacco Furtivo (i soli che l'inventario sa risolvere): un'altra faccia resta ignota
+    const dadi = /^(.+?) (\d+)d6$/i.exec(t);
     if (dadi) return { tipo: 'dadi', nome: dadi[1].toLowerCase(), dadi: Number(dadi[2]) };
 
     // un nome: poche parole, senza punteggiatura da frase

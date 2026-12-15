@@ -15,6 +15,17 @@ export interface SceltaInventario {
     flag: string;
     /** `null`: elenco aperto (o non ricavabile dai dati), il valore lo sceglie la sessione */
     opzioni: string[] | null;
+    /** Il valore lo decidono le competenze nelle armature (Armor Proficiency): il tipo successivo a quelli già addestrati */
+    difese?: boolean;
+    /** Gli oggetti delle frasi del testo che questa scelta già copre */
+    copre: string[];
+}
+
+/** Scelta che decide l'abilità di una concessione «già addestrata» (ordine, mistero, stirpe, patrono, eidolon, divinità) */
+export interface DaScelta {
+    flag: string;
+    /** Opzione → abilità che dà */
+    opzioni: Record<string, string[]>;
 }
 
 export interface GiaAddestrato {
@@ -32,6 +43,8 @@ export interface Talento {
     /** Quante volte si può prendere */
     volte: number;
     scelte: SceltaInventario[];
+    /** Talenti che le sue regole danno sempre (GrantItem senza condizioni) */
+    concede: string[];
 }
 
 export interface Sottoclasse {
@@ -54,10 +67,14 @@ export interface Sottoclasse {
     armaDivina: boolean;
     /** Talento → livello del prerequisito per questa sottoclasse, più basso di quello del talento */
     livelliRidotti: Record<string, number>;
+    /** Armature in cui addestra, oltre a quelle della classe */
+    armature: string[];
+    daScelta?: DaScelta;
 }
 
 export interface Dedizione extends Talento {
     giaAddestrato: GiaAddestrato | null;
+    daScelta?: DaScelta;
 }
 
 /** Una frase con una scelta scritta solo nel testo; `oggetto` = che cosa si sceglie (`null`: non classificata) */
@@ -67,21 +84,72 @@ export interface SceltaNelTesto {
     oggetto: string | null;
 }
 
+/** Che cosa si sceglie, dal nome scelto (non dalla prima parola chiave della frase) */
 const OGGETTI: Array<[string, RegExp]> = [
     ['chiave', /\bkey (attribute|ability)\b/i],
-    ['abilita', /\bskills?\b|\blore\b/i], ['talento', /\bfeats?\b/i], ['incantesimo', /\b(spells?|cantrips?)\b/i], ['arma', /\bweapons?\b/i],
-    ['lingua', /\blanguages?\b/i], ['divinita', /\bdeity\b/i], ['danno', /\b(damage|energy) types?\b/i], ['tradizione', /\btraditions?\b/i],
+    ['scuola', /\bschools?\b/i],
+    ['abilita', /\bskills?\b|\blore\b/i], ['talento', /\bfeats?\b/i], ['arma', /\bweapons?\b/i],
+    ['lingua', /\blanguages?\b/i], ['divinita', /\bdeity\b/i], ['danno', /\b(damage|energy) types?\b/i],
+    // «Choose arcane, divine, occult, or primal magic»
+    ['tradizione', /\btraditions?\b|\b(arcane|divine|occult|primal)(?:,| or )/i],
+    ['incantesimo', /\b(spells?|cantrips?)\b/i],
     ['sottoclasse', /\b(muse|racket)\b/i],
     // il percorso di una Dedizione da incantatore: scelta di costruzione, resta alla sessione
-    ['percorso', /\b(apparition|druidic order|conscious mind|bloodline|eidolon)\b/i],
-    // scelte che si fanno giocando (bersaglio, alleato, debilitazione): forme strette, una forma nuova resta da classificare
-    ['tavolo', /list you can choose from|choose (a|one) target\b|choose a new creature|choose an ally|(creature|enemy|ally) of your choice|choose to exclude any senses|choose one item that a creature|choose one of the following traits/i],
+    ['percorso', /\b(apparition|druidic order|conscious mind|bloodline|eidolon|patron)\b/i],
 ];
+/** Scelte che si fanno giocando (bersaglio, alleato, bersaglio di un contrasto): forme strette, una forma nuova resta da classificare */
+const TAVOLO = /list you can choose from|choose (a|one) target\b|choose a new creature|choose an ally|(creature|enemy|ally) of your choice|choose to exclude any senses|choose one item that a creature|choose one of the following traits|spell of your choice active|choose whether to treat/i;
+/** Dove una frase fa scegliere; «select this feat» è l'atto di prendere il talento, non una scelta */
+const ANCORA = /\bchoose\b|\bselect\b(?! (?:this|the|it)\b)|\bof your choice\b|\bchosen from\b/gi;
+/** «Each time you select it, a different …»: la frase di ripetibilità non crea caselle */
+const RIPETIBILE = /\bmore than once\b|\bmultiple times\b|\beach time\b|\bevery time\b/i;
 
-export function scelteNelTesto(fonte: string, html: string): SceltaNelTesto[] {
+/** Le parole che dicono che cosa si sceglie: dopo «choose» o «select», prima di «of your choice» o «chosen from» */
+function finestra(clausola: string, m: RegExpMatchArray): string {
+    const prima = clausola.slice(0, m.index).split(/\s+/).filter(Boolean);
+    const dopo = clausola.slice(m.index! + m[0].length).split(/\s+/).filter(Boolean);
+    const ancora = m[0].toLowerCase();
+    return ancora === 'of your choice' ? prima.slice(-3).join(' ') : ancora === 'chosen from' ? prima.slice(-6).join(' ') : dopo.slice(0, 8).join(' ');
+}
+
+/** Che cosa sceglie una frase: `tavolo`, uno o più oggetti, o `null` se non si riconosce */
+export function oggettiDi(clausola: string): Array<string | null> {
+    if (TAVOLO.test(clausola)) return ['tavolo'];
+    const trovati: string[] = [];
+    for (const m of clausola.matchAll(ANCORA)) {
+        const oggetto = OGGETTI.find(([, forma]) => forma.test(finestra(clausola, m)))?.[0];
+        if (oggetto && !trovati.includes(oggetto)) trovati.push(oggetto);
+    }
+    if (!trovati.length) return [OGGETTI.find(([, forma]) => forma.test(clausola))?.[0] ?? null];
+    // la tradizione da scegliere e gli incantesimi che dà: due caselle
+    if (trovati.includes('tradizione') && !trovati.includes('incantesimo') && /\b(cantrips?|spells?)\b/i.test(clausola)) trovati.push('incantesimo');
+    return trovati;
+}
+
+/**
+ * Le scelte scritte solo nel testo. `conGiaAddestrato`: la frase «se eri già addestrato» resta una scelta (talenti di riempimento e di
+ * classe); le Dedizioni e le sottoclassi la risolvono con i due casi del piano.
+ */
+export function scelteNelTesto(fonte: string, html: string, conGiaAddestrato = false): SceltaNelTesto[] {
     return frasi(testoSemplice(html))
-        .filter(frase => /\bchoose\b|of your choice|\bselect\b/i.test(frase) && leggiGiaAddestrato(frase) === null)
-        .map(frase => ({ fonte, frase, oggetto: OGGETTI.find(([, forma]) => forma.test(frase))?.[0] ?? null }));
+        .filter(frase => conGiaAddestrato || leggiGiaAddestrato(frase) === null)
+        .filter(frase => !RIPETIBILE.test(frase))
+        .flatMap(frase => frase.split(/;\s+/))
+        .filter(clausola => new RegExp(ANCORA.source, 'i').test(clausola))
+        .flatMap(clausola => oggettiDi(clausola).map(oggetto => ({ fonte, frase: clausola, oggetto })));
+}
+
+/** Che cosa copre una ChoiceSet, dalla sua casella: le frasi dello stesso oggetto non sono un'altra scelta */
+export function copreDi(flag: string, opzioni: string[] | null): string[] {
+    const per: Array<[RegExp, string[]]> = [
+        [/deity/i, ['divinita']], [/muse|racket/i, ['sottoclasse']], [/spell|cantrip/i, ['incantesimo', 'scuola']],
+        [/skill|assurance|lore/i, ['abilita']], [/feat|ambition|talent|training/i, ['talento']], [/weapon|arma/i, ['arma']],
+        [/language/i, ['lingua']], [/tradition/i, ['tradizione']],
+        [/order|mind|bloodline|patron|mystery|eidolon|apparition|lesson|school|ancestry/i, ['percorso', 'scuola']],
+    ];
+    const dalNome = per.filter(([forma]) => forma.test(flag)).flatMap(([, oggetti]) => oggetti);
+    const abilita = opzioni?.length && opzioni.every(o => (ABILITA as readonly string[]).includes(o)) ? ['abilita'] : [];
+    return [...new Set([...dalNome, ...abilita])];
 }
 
 export interface Inventario {
@@ -97,6 +165,8 @@ export interface Inventario {
     posti: { class: number[]; skill: number[]; general: number[]; ancestry: number[]; aumenti: number[] };
     abilitaClasse: string[];
     abilitaLibere: number;
+    /** Armature (leggera, media, pesante) in cui la classe è addestrata */
+    difeseClasse: string[];
     chiaveClasse: string[];
     percezione: { base: number; master?: number; legendary?: number };
     armi: Record<string, string>;
@@ -135,15 +205,31 @@ export function leggiGiaAddestrato(frase: string): GiaAddestrato | 'sconosciuta'
     return { abilita, daScelta: /associated|divine skill|order|mystery|bloodline|patron|those skills|deity/i.test(prima), frase };
 }
 
-/** I dati grezzi dei talenti: il loader non tiene `otherTags` */
-function etichette(): Map<string, string[]> {
-    const esito = new Map<string, string[]>();
+/** I dati grezzi dei talenti: il loader non tiene `otherTags`, e il suo elenco comprende anche i contenuti personalizzati */
+function datiGrezzi(): { etichette: Map<string, string[]>; id: Set<string> } {
+    const etichette = new Map<string, string[]>();
+    const id = new Set<string>();
     for (const modulo of Object.values(getGameData('inventario del banco').feats)) {
-        const raw = ((modulo as { default?: unknown }).default ?? modulo) as { name?: string; system?: { traits?: { otherTags?: string[] } } };
-        if (raw.name && raw.system?.traits?.otherTags?.length) esito.set(raw.name, raw.system.traits.otherTags);
+        const raw = ((modulo as { default?: unknown }).default ?? modulo) as { _id?: string; name?: string; system?: { traits?: { otherTags?: string[] } } };
+        if (raw._id) id.add(raw._id);
+        if (raw.name && raw.system?.traits?.otherTags?.length) etichette.set(raw.name, raw.system.traits.otherTags);
     }
-    return esito;
+    return { etichette, id };
 }
+
+/** Le abilità che un privilegio addestra; quelle decise da un'altra sua scelta non hanno un nome e restano fuori */
+const abilitaDelle = (regole: Regola[]): string[] => regole.filter(r => r.key === 'ActiveEffectLike' && r.value === 1)
+    .map(r => /^system\.skills\.(\w+)\.rank$/.exec(r.path ?? '')?.[1]).filter((x): x is string => !!x).sort(confronta);
+
+/** Parole della concessione «già addestrata» → etichetta delle opzioni nei dati (`divinita`: le divinità) e nome della casella */
+const SCELTE_CON_ABILITA: Array<[RegExp, string, string]> = [
+    [/\byour order\b|\bdruidic order\b/i, 'druid-order', 'druidicOrder'],
+    [/\bmystery\b/i, 'oracle-mystery', 'mystery'],
+    [/\bbloodline\b/i, 'sorcerer-bloodline', 'bloodline'],
+    [/\bpatron\b/i, 'witch-patron', 'patron'],
+    [/\beidolon\b/i, 'summoner-eidolon', 'eidolon'],
+    [/\bdeity\b|\bdivine skill\b/i, 'divinita', 'deity'],
+];
 
 /** Le armi preferite delle divinità, per arma */
 function preferite(): Record<string, string[]> {
@@ -153,6 +239,27 @@ function preferite(): Record<string, string[]> {
     }
     for (const nomi of Object.values(esito)) nomi.sort(confronta);
     return esito;
+}
+
+/** Le etichette fra cui le ChoiceSet di un privilegio fanno scegliere le sottoclassi */
+export function etichetteDi(regole: ReadonlyArray<{ key?: string; choices?: unknown }>): string[] {
+    // un elenco scritto in linea è un array, che ha un suo `filter`: non è quello del filtro
+    return regole.filter(r => r.key === 'ChoiceSet' && !Array.isArray(r.choices))
+        .flatMap(r => ((r.choices as { filter?: unknown[] })?.filter ?? []).map(x => /^item:tag:(.+)$/.exec(String(x))?.[1]))
+        .filter((x): x is string => !!x);
+}
+
+/** Un nome di prerequisito risolto su talenti e privilegi; ciò che non si trova resta `ignoto` */
+export function risolviNome(
+    nome: string, tratto: string, perNome: ReadonlyMap<string, { name: string; category: string; traits: string[] }>,
+    privilegi: Readonly<Record<string, number>>,
+): Requisito {
+    const talento = perNome.get(nome) ?? perNome.get(`${nome} (${tratto})`);
+    // un privilegio della classe vince su un talento omonimo che non è della classe (Surprise Attack dell'Assassino)
+    const dellaClasse = talento?.category === 'class' && talento.traits.some(t => t.toLowerCase() === tratto);
+    if (talento && (dellaClasse || privilegi[nome] === undefined)) return { tipo: 'talento', nome: talento.name };
+    if (privilegi[nome] !== undefined) return { tipo: 'privilegio', nome, livello: privilegi[nome] };
+    return { tipo: 'ignoto', testo: nome };
 }
 
 /** Valori di una ChoiceSet se l'elenco è chiuso e ricavabile dai dati */
@@ -170,7 +277,14 @@ function opzioniDi(regola: Regola, conEtichetta: (etichetta: string) => string[]
 
 const scelteDi = (fonte: string, regole: Regola[] | undefined, conEtichetta: (e: string) => string[]): SceltaInventario[] =>
     (regole ?? []).filter(r => r.key === 'ChoiceSet')
-        .map((r, i) => ({ fonte, flag: r.flag ?? `scelta${i}`, opzioni: opzioniDi(r, conEtichetta) }));
+        .map((r, i) => {
+            const flag = r.flag ?? `scelta${i}`;
+            const opzioni = opzioniDi(r, conEtichetta);
+            return {
+                fonte, flag, opzioni, copre: copreDi(flag, opzioni),
+                ...(Array.isArray(r.choices) && JSON.stringify(r.choices).includes('"defense:') ? { difese: true } : {}),
+            };
+        });
 
 const nomeConcesso = (uuid: string | undefined) => /^Compendium\.pf2e\.[\w-]+\.Item\.(.+)$/.exec(uuid ?? '')?.[1];
 
@@ -185,9 +299,9 @@ export function inventario(nomeClasse: string): Inventario {
     const classe = getClasses().find(c => c.name === nomeClasse);
     if (!classe) throw new Error(`Classe sconosciuta: ${nomeClasse}`);
     const tratto = nomeClasse.toLowerCase();
-    const feats = [...getFeats()].sort((a, b) => confronta(a.name, b.name) || a.level - b.level);
+    const { etichette: tags, id: idDeiDati } = datiGrezzi();
+    const feats = getFeats().filter(f => idDeiDati.has(f.rawId ?? '')).sort((a, b) => confronta(a.name, b.name) || a.level - b.level);
     const perNome = new Map(feats.map(f => [f.name.toLowerCase(), f]));
-    const tags = etichette();
     const privilegiDati = [...new Map([...loadClassFeatures().values()].map(f => [f.id, f])).values()]
         .sort((a, b) => confronta(a.name, b.name));
     const conEtichetta = (etichetta: string): string[] => [
@@ -197,16 +311,38 @@ export function inventario(nomeClasse: string): Inventario {
 
     const testiConScelta: Inventario['testiConScelta'] = [];
     const nonClassificate: string[] = [];
+    /** La concessione con la frase che precede: dice quale scelta decide l'abilità («your eidolon's listed skills. For each …») */
+    const contesti = new Map<GiaAddestrato, string>();
     /** Legge il testo di una fonte: raccoglie le scelte solo nel testo e la concessione «se già addestrato» */
-    const leggiTesto = (fonte: string, html: string): GiaAddestrato | null => {
+    const leggiTesto = (fonte: string, html: string, conGiaAddestrato = false): GiaAddestrato | null => {
         let gia: GiaAddestrato | null = null;
-        for (const frase of frasi(testoSemplice(html))) {
+        const tutte = frasi(testoSemplice(html));
+        for (const [i, frase] of tutte.entries()) {
             const esito = leggiGiaAddestrato(frase);
             if (esito === 'sconosciuta') nonClassificate.push(`${fonte}: ${frase}`);
-            else if (esito && esito !== 'altro') gia = esito;
+            else if (esito && esito !== 'altro') {
+                gia = esito;
+                contesti.set(esito, `${tutte[i - 1] ?? ''} ${frase}`);
+            }
         }
-        testiConScelta.push(...scelteNelTesto(fonte, html));
+        testiConScelta.push(...scelteNelTesto(fonte, html, conGiaAddestrato));
         return gia;
+    };
+
+    /** La scelta che decide l'abilità della concessione, con le abilità di ogni opzione lette dai dati */
+    const daSceltaDi = (gia: GiaAddestrato | null, regole: Regola[]): { daScelta?: DaScelta } => {
+        const trovata = gia?.daScelta ? SCELTE_CON_ABILITA.find(([forma]) => forma.test(contesti.get(gia) ?? '')) : undefined;
+        if (!trovata) return {};
+        const [, etichetta, casella] = trovata;
+        const flag = regole.find(r => r.key === 'ChoiceSet' && etichetteDi([r]).includes(etichetta))?.flag ?? casella;
+        const opzioni: Array<[string, string[]]> = etichetta === 'divinita'
+            ? getDeityData().map(d => [d.name, [...(d.skills ?? [])]])
+            : privilegiDati
+                .filter(p => p.otherTags?.includes(etichetta) && !p.otherTags.includes('class-archetype'))
+                // un'abilità che dipende da un'ulteriore scelta (stirpe draconica) non è nota: l'opzione resta fuori
+                .filter(p => !((p.rules ?? []) as Regola[]).some(r => /^system\.skills\.\{/.test(r.path ?? '')))
+                .map(p => [p.name, abilitaDelle((p.rules ?? []) as Regola[])]);
+        return { daScelta: { flag, opzioni: Object.fromEntries(opzioni.filter(([, a]) => a.length).sort(([a], [b]) => confronta(a, b))) } };
     };
 
     // privilegi della classe: nome → livello, con ciò che concedono o citano
@@ -216,11 +352,11 @@ export function inventario(nomeClasse: string): Inventario {
         privilegi[chiave] = Math.min(privilegi[chiave] ?? livello, livello);
     };
     const dadiPerNome = new Map<string, (livello: number) => number>();
-    const delaClasse: Array<{ privilegio: ClassFeature; livello: number }> = [];
+    const dellaClasse: Array<{ privilegio: ClassFeature; livello: number }> = [];
     for (const { name, sourceName, level } of classe.classFeatures) {
         const privilegio = privilegiDati.find(p => p.name === (sourceName ?? name)) ?? privilegiDati.find(p => p.name === name);
         if (!privilegio) continue;
-        delaClasse.push({ privilegio, livello: level });
+        dellaClasse.push({ privilegio, livello: level });
         segna(privilegio.name, level);
         segna(privilegio.name.replace(/s$/, ''), level);
         for (const regola of (privilegio.rules ?? []) as Regola[]) {
@@ -249,10 +385,7 @@ export function inventario(nomeClasse: string): Inventario {
         if (r.tipo !== 'nome') return r;
         const daSottoclasse = new RegExp(`^(.+) ${tratto}$`).exec(r.nome)?.[1];
         if (daSottoclasse) return { tipo: 'sottoclasse', nome: daSottoclasse };
-        const talento = perNome.get(r.nome) ?? perNome.get(`${r.nome} (${tratto})`);
-        if (talento) return { tipo: 'talento', nome: talento.name };
-        if (privilegi[r.nome] !== undefined) return { tipo: 'privilegio', nome: r.nome, livello: privilegi[r.nome] };
-        return { tipo: 'ignoto', testo: r.nome };
+        return risolviNome(r.nome, tratto, perNome, privilegi);
     };
 
     const talento = (f: LoadedFeat): Talento => ({
@@ -261,11 +394,14 @@ export function inventario(nomeClasse: string): Inventario {
         requisiti: f.prerequisites.map(p => risolvi(leggiPrerequisito(p, nomiArmi))),
         volte: f.maxTakable === null ? 20 : f.maxTakable ?? 1,
         scelte: scelteDi(f.name, f.rules as Regola[] | undefined, conEtichetta),
+        concede: ((f.rules ?? []) as Regola[])
+            .filter(r => r.key === 'GrantItem' && !r.predicate && /feats-srd/.test(r.uuid ?? ''))
+            .map(r => nomeConcesso(r.uuid)!).filter(n => perNome.has(n.toLowerCase())),
     });
 
     const featDiClasse = feats.filter(f => f.category === 'class' && f.traits.some(t => t.toLowerCase() === tratto));
     const talenti = featDiClasse.map(f => {
-        leggiTesto(f.name, f.rawDescription ?? f.description);
+        leggiTesto(f.name, f.rawDescription ?? f.description, true);
         return talento(f);
     });
     // «item:<slug>» dentro il `nor` della scelta di Ambizione Naturale
@@ -274,10 +410,7 @@ export function inventario(nomeClasse: string): Inventario {
         .map(x => /^item:([a-z0-9'-]+)$/.exec(String(x))?.[1]));
 
     // sottoclassi: un privilegio della classe fa scegliere fra i privilegi con un'etichetta
-    const etichetteSottoclasse = delaClasse.flatMap(({ privilegio }) => ((privilegio.rules ?? []) as Regola[])
-        .filter(r => r.key === 'ChoiceSet')
-        .flatMap(r => ((r.choices as { filter?: unknown[] })?.filter ?? []).map(x => /^item:tag:(.+)$/.exec(String(x))?.[1]))
-        .filter((x): x is string => !!x));
+    const etichetteSottoclasse = dellaClasse.flatMap(({ privilegio }) => etichetteDi((privilegio.rules ?? []) as Regola[]));
     const sottoclassi: Sottoclasse[] = privilegiDati.filter(p => p.otherTags?.some(t => etichetteSottoclasse.includes(t))).map(p => {
         const regole = (p.rules ?? []) as Regola[];
         const testo = testoSemplice(p.description);
@@ -285,10 +418,12 @@ export function inventario(nomeClasse: string): Inventario {
         const altraChiave = /choose (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) as your key attribute/i.exec(testo)?.[1];
         const libere = /additional skills equal to (\d+) plus your Intelligence modifier, instead of/i.exec(testo)?.[1];
         const ridotto = new RegExp(`the ([^.,]+?) ${tratto} feat has a prerequisite of (\\d+)(?:st|nd|rd|th) level instead of`, 'i').exec(testo);
+        const gia = leggiTesto(p.name, p.description);
         return {
             nome: p.name,
-            abilita: regole.filter(r => r.key === 'ActiveEffectLike' && r.value === 1)
-                .map(r => /^system\.skills\.(\w+)\.rank$/.exec(r.path ?? '')?.[1]).filter((x): x is string => !!x).sort(confronta),
+            abilita: abilitaDelle(regole),
+            armature: /trained in [^.;]*\bmedium armor\b/i.test(testo) ? ['medium'] : [],
+            ...daSceltaDi(gia, regole),
             chiavi: altraChiave ? [...classe.keyAbility, CARATTERISTICHE[altraChiave.toLowerCase()]] : [],
             talentiDati: regole.filter(r => r.key === 'GrantItem' && /feats-srd/.test(r.uuid ?? '') && perNome.has(nomeConcesso(r.uuid)!.toLowerCase()))
                 .map(r => {
@@ -296,7 +431,7 @@ export function inventario(nomeClasse: string): Inventario {
                     return { nome: nomeConcesso(r.uuid)!, livello, ...(posto && Number(posto[1]) === livello ? { posto: livello } : {}) };
                 }),
             scelte: scelteDi(p.name, regole, conEtichetta),
-            giaAddestrato: leggiTesto(p.name, p.description),
+            giaAddestrato: gia,
             chiaveDaDedizione: /spellcasting ability score[^.]*as your key ability/i.test(testo),
             ...(libere ? { abilitaLibere: Number(libere) } : {}),
             privilegiTolti: [...testo.matchAll(/You do not gain the ([^.]+?) class feature/gi)].map(m => m[1].toLowerCase()),
@@ -315,13 +450,14 @@ export function inventario(nomeClasse: string): Inventario {
         // una dedizione di classe (Avenger) chiede il nome della sottoclasse
         const requisiti = base.requisiti.map((r): Requisito => (r.tipo === 'ignoto' && sottoclassi.some(s => s.nome.toLowerCase() === r.testo)
             ? { tipo: 'sottoclasse', nome: r.testo } : r));
-        return { ...base, requisiti, giaAddestrato: leggiTesto(f.name, f.rawDescription ?? f.description) };
+        const gia = leggiTesto(f.name, f.rawDescription ?? f.description);
+        return { ...base, requisiti, giaAddestrato: gia, ...daSceltaDi(gia, (f.rules ?? []) as Regola[]) };
     });
 
     const lette = new Set(testiConScelta.map(t => t.fonte));
     const altri = (filtro: (f: LoadedFeat) => boolean) => feats.filter(filtro).map(f => {
         if (!lette.has(f.name)) {
-            testiConScelta.push(...scelteNelTesto(f.name, f.rawDescription ?? f.description));
+            testiConScelta.push(...scelteNelTesto(f.name, f.rawDescription ?? f.description, true));
             lette.add(f.name);
         }
         return talento(f);
@@ -347,6 +483,7 @@ export function inventario(nomeClasse: string): Inventario {
         },
         abilitaClasse: classe.trainedSkills.map(s => s.toLowerCase()),
         abilitaLibere: classe.additionalSkills,
+        difeseClasse: (['light', 'medium', 'heavy'] as const).filter(a => classe.defenses[a] > 0),
         chiaveClasse: [...classe.keyAbility],
         percezione: { base: classe.perception, master: privilegi['perception mastery'], legendary: privilegi['perception legend'] },
         armi,
@@ -354,7 +491,7 @@ export function inventario(nomeClasse: string): Inventario {
         armiDivine: preferite(),
         abilitaDivine: Object.fromEntries(getDeityData().map(d => [d.name, d.skills ?? []])),
         testiConScelta,
-        privilegiDiClasse: delaClasse.map(x => x.privilegio.name),
+        privilegiDiClasse: dellaClasse.map(x => x.privilegio.name),
         nonClassificate,
     };
 }
