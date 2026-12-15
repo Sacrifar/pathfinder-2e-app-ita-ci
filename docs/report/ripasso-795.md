@@ -1,5 +1,89 @@
 # Ripasso PR #795
 
+## Quarto correttivo #801
+
+Base `979e4d55b` su `claude/codex-ripasso-794`. Le due regole sono in `archetypeDedication.ts` prima di `legacyGrants`. Per N1 e N2 si veda anche [il report #794](ripasso-794.md).
+
+### Test visti rossi prima del fix
+
+- `featSelection.test.ts` ha riprodotto i quattro casi N1 con il Ladro e gli otto N2. Il grado di Politica, la stabilità alla riapertura e le due rimozioni sono descritti nel report #794.
+- `archetypeDedication.test.ts` ha riprodotto N3 nei due ordini salvati. Dedizione del Mago al 2°, Basic Wizard Spellcasting al 4°, Arcane School Spell al 6°, sostituzione con Double Slice al 2° e nuova Dedizione del Mago all'8°. Selezionando la Dedizione del Ladro al 10° mancava l'avviso. Il conteggio era tre e la rimozione cancellava i due talenti precedenti.
+- `featLevelReaders.audit.test.ts` ha riprodotto N4, sei letture contro le quattro previste. Il registro è invariato.
+
+### File e comportamento
+
+`evaluateDedications` calcola per livello i conteggi della scheda e gli avvisi di `findIrregularDedications`. Per gli avvisi prova anche gli ordini possibili allo stesso livello. La verifica del selettore riusa le voci attive per le due simulazioni. `owningArchetype` esclude le Dedizioni future anche in rimozione. Il selettore e il piano indicano entrambi due talenti mancanti nel caso N3. Player Core 2 p. 173 richiede due altri talenti dell'archetipo dopo la Dedizione. Nessuna modifica ai dati.
+
+Altri lettori controllati: `recalculateCharacter`, `reconcileDedicationTracking`, `canSelectFeatWithDedicationConstraint`, `sameLevelReorderingResult`, `applyFeatSelection`, `applyFeatInnateSpellSelection`, `removeDedicationAndArchetypeFeats`, `featActions`, `customSlotRemoval` e quelli del report #794.
+
+Primo giro N3 e N4 dopo la correzione, 207/207 su 12 file. Comprende le Dedizioni duplicate, inattive, mitiche, le eccezioni al vincolo, le rimozioni e le nove prove della guardia sulle letture.
+
+La controprova N4 con il Guerriero e Tiro di Supporto nel posto gratuito ha rilevato un conteggio di uno invece di due nell'anteprima intermedia. Ora l'anteprima passa a `evaluateDedications` il piano attivo se il talento è già presente. Per la sola simulazione senza voce salvata usa il conteggio iniziale. Il selettore reale lascia a `recalculateCharacter` il ricalcolo dopo la sostituzione. Le quattro letture residue riguardano destini mitici, preparazione del piano, anteprima e verifica a pari livello.
+
+### Griglia e matrice
+
+| Gruppo | Celle |
+|---|---:|
+| Terzo correttivo, Tiro di Supporto, Carica Calpestante e Basic Wizard Spellcasting | 56 |
+| N1, Aquila con Ladro o Duellante, due posti e due ordini | 8 |
+| N2, Rampollo e Ladro, due posti, due ordini e due sequenze di rimozione | 8 |
+| N3, Mago ripreso all'8°, elenco in entrambi gli ordini | 2 |
+| N4, anteprima nel posto gratuito | 1 |
+| **Totale** | **75** |
+
+Il totale comprende 59 prove in `archetypeDedication.test.ts` e 16 in `featSelection.test.ts`. Le 12 combinazioni R7e preesistenti restano separate. La matrice mantiene il caso senza le offerte di classe e tutte le prove individuali. Aggiunge sullo stesso Mago di 8° con Archetipo Gratuito tutti i talenti aggiuntivi di classe al livello stampato, insieme alla Dedizione, ai membri dell'archetipo e alle altre scelte. Per l'Archeologo sono presenti insieme Trap Finder e Delay Trap. Il controllo distingue le copie native del Mago e quelle sotto soglia dalle copie dell'archetipo. `KNOWN_BUGS` invariato.
+
+### Comandi eseguiti
+
+```text
+npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent src/utils/archetypeDedication dedicationRule customSlotRemoval itemArchetypeRemoval dedicationTrackingStale featAvailabilityMythic src/utils/featSelection.test.ts rimozioneConcessi repeatableGrantsOnOpen backgroundRepeatableFeats featActions importCycles archetypeActiveReaders classArchetypeDedication.test.ts FeatBrowserDedicationFollowUp src/utils/__reference__/dedications.test.ts src/utils/featAvailability.test.ts itemArchetypeSelection mythicDestiny.test.ts dedicationSpellcastingList prereqValidatorFeatNames dormantSlots src/utils/featSlotUsage.test.ts src/utils/clearFeatSlotConfirm.test.ts src/utils/concessioniCoppie.test.ts src/utils/featLevelReaders.audit.test.ts src/utils/rawFeatsReads.audit.test.ts src/utils/grantedFeatLevels.audit.test.ts featPlanChoices.onlyEntry repeatableGrantedFeats repeatableChoiceCopies dedizioniLoreFisse grantedLoreLevel loreGrantedDedication ancestryBackgroundEffects.test.ts concessioniPreesistenti dedizioniGiaAddestrate originDuplicateFeats classFeatureGrantedFeats heritageFeatPick innateSpellRemovalReset featPlanCache.test.ts repeatableFeat.test.ts
+npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent --config vitest.audit.config.ts src/audit/archetype-testmatrix.audit.test.ts
+```
+
+Il giro integrato principale ha superato **1.499/1.499** prove in 50 file in 126,43 s, inclusi i 7 casi di `concessioniCoppie`, gli 8 di `importCycles`, i 9 di `featLevelReaders` e i 21 DOM della pagina. I giri parziali e le ripetizioni dei controlli non si sommano.
+
+La matrice finale ha superato **12/12** prove in 191,77 s, con 237 Dedizioni, 2.211 talenti e zero rilievi. Totale mirato **1.511/1.511** su 51 file. Per preservare la modifica preesistente in `docs/audit/archetype-testmatrix.md`, durante le due esecuzioni ho indirizzato il solo Markdown allo scratchpad e poi ripristinato il percorso normale. Entrambe le uscite e il file originale hanno lo stesso hash Git `b08ca66a6e89980165c9b1b422e00384340fcd6b`.
+
+```text
+npx tsc -b --noEmit
+npx eslint src/utils/archetypeDedication.ts src/utils/featSelection.ts src/utils/archetypeDedication.test.ts src/utils/featSelection.test.ts src/audit/archetype-testmatrix.audit.test.ts
+git diff --check
+npm run test:guardie
+$env:VITEST_MIN_FORKS='1'; $env:VITEST_MAX_FORKS='2'
+npm run check:delegato -- --shared --no-tsc --allow "src/utils/archetypeDedication.ts,src/utils/featSelection.ts,src/utils/archetypeDedication.test.ts,src/utils/featSelection.test.ts,src/audit/archetype-testmatrix.audit.test.ts,docs/report/ripasso-794.md,docs/report/ripasso-795.md"
+```
+
+TypeScript, ESLint e controllo del diff superati. `tsconfig.json` esclude `src/audit`, quindi per la matrice valgono ESLint e Vitest con la configurazione dedicata. Prima delle guardie, CIM ha negato l'accesso e la richiesta di autorizzazione è fallita. `Get-Process` mostrava solo Node del runtime avviato il 13 dicembre.
+
+test:guardie: verde in 707 s. Principale 6.038 superati e 32 saltati, audit 195 superati e 3 saltati, isolati 14 superati. Totale 6.247/6.247 eseguiti e 35 saltati. Il rosso del terzo correttivo è chiuso con il registro originale.
+
+`check:delegato` verde sui sette file assegnati modificati, comprese le fixture QA e cinque file di test vicini. Un avviso per il report della matrice già modificato all'avvio, rimasto identico. Il limite di due fork è imposto anche ai test interni con `VITEST_MAX_FORKS`. TypeScript eseguito separatamente.
+
+### Non verificato e decisioni
+
+Nessun browser reale, suite completa, build, audit completo, CI o deploy. Nessuna modifica di interfaccia. Nessuna operazione Git di scrittura. Nessuna decisione richiesta.
+
+Candidato strumento: estendere la verifica automatica delle riaperture con due concedenti dello stesso ripetibile, controllando anche il grado e le copie rimaste dopo ogni rimozione.
+
+### Checklist
+
+1. Sì, prove rosse N1–N4 e controprove successive indicate sopra.
+2. N.a., nessun nuovo testo dell'interfaccia.
+3. N.a., nomi e unità invariati.
+4. Sì, slug e identificativi Foundry in migrazione, selezione e rimozione.
+5. Sì, soglie, voci future, discesa e risalita di livello.
+6. N.a., nessuna voce situazionale.
+7. N.a., nessuna modifica all'inventario.
+8. Logica condivisa, test DOM della pagina, nessuna modifica di aspetto.
+9. Sì, due riaperture, numero di copie e grado effettivo.
+10. Sì, giri distinti e conteggi della griglia separati dalla matrice.
+11. Sì, Player Core p. 252 e Player Core 2 p. 173, descrizioni delle concessioni nel report #794.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna nuova regola specifica per un talento.
+14. Sì, file del brief e controlli collegati riportati sopra.
+15. Sì, lettori elencati nei due report.
+16. Sì, parità, ordine inverso, chiavi del piano e doppia rimozione.
+
 ## Esito
 
 Verifica sul worktree `claude/codex-ripasso-794` con il correttivo #794 già presente. 14 rilievi corretti, 4 falsi sullo stato ricevuto, nessuno fuori ambito. Nessun commit.

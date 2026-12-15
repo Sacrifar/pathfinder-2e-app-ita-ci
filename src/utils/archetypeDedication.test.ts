@@ -3,7 +3,11 @@ import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat } from '../types';
 import { classes } from '../data';
 import { getFeats } from '../data/pf2e-loader';
-import { findIrregularDedications, isFeatOfArchetype, recalculateDedicationTracking, removeDedicationAndArchetypeFeats } from './archetypeDedication';
+import {
+    canSelectFeatWithDedicationConstraint, findIrregularDedications, isFeatOfArchetype, recalculateDedicationTracking,
+    removeDedicationAndArchetypeFeats, updateDedicationTrackingOnAdd,
+} from './archetypeDedication';
+import { applyFeatSelection } from './featSelection';
 import { getClassIdByName } from '../data/classMetadata';
 import { emptyCustomClass } from './customClass';
 import { getCustomPack, setCustomPack } from './customPack';
@@ -23,6 +27,40 @@ describe('D1/D3: appartenenza nel posto di classe', () => {
     const pick = (name: string, level: number): CharacterFeat => ({
         featId: feat(name).id, source: 'class', slotType: 'class', level,
     });
+
+    it('N4: anche l’anteprima di Tiro di Supporto nel posto gratuito del Guerriero usa il posto salvato', () => {
+        const base = createEmptyCharacter();
+        const archer = recalculateDedicationTracking({ ...base, level: 4, classId: getClassIdByName('Fighter')!,
+            variantRules: { ...base.variantRules, freeArchetype: true }, feats: [pick('Archer Dedication', 2)] });
+        const sheet: Character = { ...archer, feats: [...archer.feats, { ...pick('Assisting Shot', 4), slotType: 'archetype' }] };
+        expect(updateDedicationTrackingOnAdd(sheet, feat('Assisting Shot'), 4).archetypeDedications?.archer.featsCount).toBe(2);
+        expect(archer.archetypeDedications?.archer.featsCount).toBe(1);
+    });
+
+    it.each([false, true])('N3: Mago ripreso all’8°, ordine salvato inverso %s', reverse => {
+        const take = (sheet: Character, name: string, level: number) => applyFeatSelection(sheet, {
+            feat: feat(name), source: 'class', slotType: 'class', level,
+        }, 0)!;
+        const base = { ...createEmptyCharacter(), level: 10, classId: getClassIdByName('Fighter')! };
+        const wizard = take(base, 'Wizard Dedication', 2);
+        const basic = take(wizard, 'Basic Wizard Spellcasting', 4);
+        const full = take(basic, 'Arcane School Spell', 6);
+        expect(full.archetypeDedications?.wizard.featsCount).toBe(3);
+        const replaced = take(full, 'Double Slice', 2);
+        expect(replaced.archetypeDedications?.wizard).toBeUndefined();
+        const again = take(replaced, 'Wizard Dedication', 8);
+        const sheet = reverse ? recalculateDedicationTracking({ ...again, feats: [...again.feats].reverse() }) : again;
+        const next = feat('Rogue Dedication');
+        const check = canSelectFeatWithDedicationConstraint(sheet, next, 10);
+        const warnings = findIrregularDedications(take(sheet, next.name, 10));
+        expect.soft(check.irregular).toBe(true);
+        expect.soft(check.constraints).toEqual(warnings[0]?.constraints);
+        expect(warnings[0]?.constraints).toMatchObject([{ archetypeName: 'wizard', remainingFeatsNeeded: 2 }]);
+        expect.soft(sheet.archetypeDedications?.wizard).toEqual({ dedicationLevel: 8, featsCount: 1 });
+        const remaining = removeDedicationAndArchetypeFeats(sheet, feat('Wizard Dedication').id).character;
+        expect(remaining.feats.filter(f => f.source === 'class')).toEqual(sheet.feats.filter(f => f.source === 'class' && f.level < 8));
+    });
+
     const grid = [
         { cls: 'Fighter', native: true }, { cls: 'Rogue', native: false },
         { cls: 'custom:bow', native: true }, { cls: 'custom:other', native: false },

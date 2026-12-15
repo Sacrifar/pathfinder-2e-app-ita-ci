@@ -338,7 +338,8 @@ function analyseGroup(key: string, g: { ded: LoadedFeat | null; members: LoadedF
         const victims = all.filter(f => !f.traits.some(t => t.toLowerCase() === 'archetype') && getAdditionalFeatOffer(f.name, [arch]));
         // Il posto di classe da solo non prova che il talento sia nativo. Provarlo nella sua classe
         // anche quando l'offerta è già disponibile, poi nello stesso posto di una classe estranea.
-        for (const v of victims.filter(f => f.category === 'class')) {
+        const classVictims = victims.filter(f => f.category === 'class');
+        for (const v of classVictims) {
             const native = classes.find(c => v.traits.includes(c.name.toLowerCase()));
             const other = classes.find(c => !v.traits.includes(c.name.toLowerCase()));
             const offer = getAdditionalFeatOffer(v.name, [arch]);
@@ -376,6 +377,28 @@ function analyseGroup(key: string, g: { ded: LoadedFeat | null; members: LoadedF
         if (left.length) add('REMOVE_LEAVES_MEMBERS', `restano ${left.length} talenti dell'archetipo dopo la rimozione: ${left.map(x => all.find(f => f.id === x.featId || f.rawId === x.featId)?.name ?? x.featId).join('; ')}`);
         const rec = recalculateCharacter(recalculateDedicationTracking(removed.character));
         for (const s of sanity(rec, mkBase('Wizard', 8))) add(s.code, `[dopo rimozione] ${s.detail}`);
+
+        // Anche la combinazione originale: stessi talenti del Mago con FA e offerte di classe
+        // al livello stampato, tutte insieme (Archeologo: Trap Finder e Delay Trap).
+        if (classVictims.length) {
+            const extras = classVictims.map((v): CharacterFeat => ({
+                featId: v.rawId || v.id, level: Math.max(1, v.level), source: 'class', slotType: 'class',
+            }));
+            const combined = { ...rc, feats: [...rc.feats, ...extras] };
+            const after = removeDedicationAndArchetypeFeats(combined, d.id).character;
+            for (const [i, v] of classVictims.entries()) {
+                const offeredAt = getAdditionalFeatOffer(v.name, [arch])!.level;
+                const shouldStay = v.traits.includes('wizard') || extras[i].level < Math.max(2, offeredAt);
+                const kept = after.feats.some(f => f.slotType === 'class' && f.source === 'class'
+                    && f.level === extras[i].level && (f.featId === v.id || f.featId === v.rawId));
+                if (kept !== shouldStay) add(shouldStay ? 'REMOVE_LOSES_FEATS' : 'REMOVE_LEAVES_MEMBERS',
+                    `Mago FA, caso cumulativo: ${v.name} al ${extras[i].level}°`);
+            }
+            for (const v of pick) if (!hasFeat(after, v)) add('REMOVE_LOSES_FEATS', `Mago FA, caso cumulativo: ${v.name}`);
+            for (const v of [d, ...own]) if (hasFeat(after, v)) add('REMOVE_LEAVES_MEMBERS', `Mago FA, caso cumulativo: ${v.name}`);
+            const recalculated = recalculateCharacter(recalculateDedicationTracking(after));
+            for (const s of sanity(recalculated, mkBase('Wizard', 8))) add(s.code, `[Mago FA, caso cumulativo] ${s.detail}`);
+        }
         // 2b. rimozione su un PG non incantatore (Guerriero): gli effetti della Dedizione e dei suoi talenti non devono restare
         // (QA browser lotti 1-3: spellcasting/abilita/sensi/velocita'/resistenze/lingue residui, talenti concessi a cascata).
         const gen = all.find(f => f.id === 'toughness')!;

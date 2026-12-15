@@ -2,7 +2,7 @@ import { Character, CharacterFeat } from '../types';
 import { LoadedFeat, getSpells, getFeatById as findFeat } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
 import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
-import { updateDedicationTrackingOnAdd, updateDedicationTrackingOnRemove, reconcileDedicationTracking, missingAfterLegacyTies } from './archetypeDedication';
+import { completeLegacyGrants, linkGrantsForRemoval, reconcileDedicationTracking } from './archetypeDedication';
 import { parseGrantedItems } from './featChoiceParsing';
 import { occupiesFeatSlot } from './featSlotUsage';
 import { featsForSlots } from './featSlotRows';
@@ -33,7 +33,7 @@ export interface FeatSelection {
 /**
  * Sheets saved before each source gave its own copy of a repeatable feat: adds the copies the grant was skipped for. Only where
  * another copy is on the sheet (the old reason to skip) and for feats the player picked, whose grants were applied then (not
- * the ones an origin, a specialization or another feat gave). Adds only, whatever the level; a second run finds nothing.
+ * the ones an origin, a specialization or another feat gave). Fills empty legacy copies or adds missing ones at any level.
  * Same object when nothing is missing.
  */
 export function addMissingRepeatableGrants(character: Character): Character {
@@ -69,9 +69,7 @@ export function addMissingRepeatableGrants(character: Character): Character {
         });
         if (missing.length > 0) feats = [...feats, ...missing];
     }
-    if (!additions.size) return character;
-    const copies = missingAfterLegacyTies(character, additions);
-    return copies.length ? { ...character, feats: [...character.feats, ...copies] } : character;
+    return additions.size ? completeLegacyGrants(character, additions) : character;
 }
 
 /**
@@ -217,25 +215,8 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
     const currentChoices = choices || (selectedEntry && featAliases(selectedEntry.featId).includes(feat.id) ? selectedEntry.choiceMap : undefined);
     updatedFeats = applyGrantedFeats(character, updatedFeats, feat, grantedItems, currentChoices, targetLevel, slotType, replacedFeatId, selectedEntry?.planChoiceId);
 
-    // Update archetype dedication tracking
-    let updatedCharacter: Character = {
-        ...character,
-        feats: updatedFeats,
-    };
-
-    // Handle removal of replaced feat
-    if (replacedFeatId) {
-        updatedCharacter = updateDedicationTrackingOnRemove(updatedCharacter, replacedFeatId);
-    }
-
-    // Handle addition of new feat
-    updatedCharacter = updateDedicationTrackingOnAdd(updatedCharacter, feat, targetLevel);
-    // Dedications that the feat grants (Multitalented) are tracked too
-    updatedCharacter = reconcileDedicationTracking(updatedCharacter);
-
-    // Recalculate ALL character data to ensure clean state
-    // This properly handles feat replacement by only applying effects from active feats
-    updatedCharacter = recalculateCharacter(updatedCharacter);
+    // Recalculation reconciles the final plan, including replacements and granted Dedications (Multitalented).
+    let updatedCharacter = recalculateCharacter({ ...character, feats: updatedFeats });
 
     // Handle spell choices (like Arcane Tattoos)
     // Spells from feat choices need to be added to knownSpells
@@ -341,19 +322,7 @@ export function applyFeatInnateSpellSelection(
 
     updatedFeats = applyGrantedFeats(character, updatedFeats, feat, grantedItems, mergedChoices, level, slotType, replacedFeatId);
 
-    let updatedCharacter: Character = {
-        ...character,
-        feats: updatedFeats,
-    };
-
-    if (replacedFeatId) {
-        updatedCharacter = updateDedicationTrackingOnRemove(updatedCharacter, replacedFeatId);
-    }
-
-    updatedCharacter = updateDedicationTrackingOnAdd(updatedCharacter, feat, level);
-    updatedCharacter = reconcileDedicationTracking(updatedCharacter);
-    updatedCharacter = recalculateCharacter(updatedCharacter);
-    return updatedCharacter;
+    return recalculateCharacter({ ...character, feats: updatedFeats });
 }
 
 /**
@@ -377,12 +346,13 @@ export function clearFeatSlotType(character: Character, slotType: CharacterFeat[
 
 /** Remove the selected entries and their descendants, retaining grants shared with surviving parents. */
 export function withoutFeatEntries(character: Character, slotFeats: CharacterFeat[]): Character {
-    const { removed, reparent } = planGrantedFeatRemoval(character, slotFeats);
+    const feats = linkGrantsForRemoval(character, slotFeats);
+    const { removed, reparent } = planGrantedFeatRemoval({ ...character, feats }, slotFeats);
     return reconcileDedicationTracking({
         ...character,
         // A feat also granted by a parent that stays is kept and handed over to that parent: same grantedBy, level, slot and
         // choice link a new grant of that parent would get (B611), so it follows the parent's level and plan choices
-        feats: character.feats
+        feats: feats
             .filter(f => !slotFeats.includes(f) && !removed.includes(f))
             .map(f => {
                 const to = reparent.get(f);

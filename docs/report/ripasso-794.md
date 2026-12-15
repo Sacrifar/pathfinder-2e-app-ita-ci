@@ -1,5 +1,17 @@
 # Ripasso PR #794
 
+## Quarto correttivo #801 · copie
+
+Base `979e4d55b`. In `archetypeDedication.ts` la vecchia copia contesa copre prima una proposta vuota. Le altre proposte mantengono scelta, concedente, livello, posto e chiave del piano. Tra proposte equivalenti decide lo slug del concedente. Se tutte le proposte fissano una scelta, una completa la vecchia riga vuota e le altre vengono aggiunte. La riapertura lascia senza etichetta la scelta storica ambigua. Prima di «Svuota», `featSelection.ts` risolve le capacità residue quando entrambi i concedenti sono ancora presenti. La copia generata ha già un proprietario e quella vecchia può seguire l'unica fonte rimasta disponibile.
+
+### Test visti rossi prima del fix
+
+`featSelection.test.ts` ha riprodotto N1 in quattro celle. Con Aquila prima, Politica risultava addestrata al 7°. In ordine inverso era maestra ma alla seconda apertura cambiava l'etichetta della vecchia copia. N2 ha lasciato Devil e Hell dopo le due rimozioni in otto celle. Le prove incrociano entrambi i posti, entrambi gli ordini dei concedenti e, per N2, entrambe le sequenze di «Svuota». Il primo giro dopo il fix ha superato 134/134 test in `featSelection`, `rimozioneConcessi`, `repeatableGrantsOnOpen` e `backgroundRepeatableFeats`.
+
+Altre quattro celle rosse dopo il primo intervento con due scelte fisse, Aquila e Duellante Aldori («for Dueling Lore»). Una delle due restava addestrata. Dopo il completamento della vecchia riga, entrambe sono a maestro al 7° e stabili dopo due aperture. I 153 test su sei file, inclusi `concessioniCoppie` e `importCycles`, sono passati. N2 usa il Guerriero al 2° di R7e e la casella del piano per compilare Hell.
+
+Player Core p. 252 e JSON Additional Lore, «At 3rd, 7th, and 15th levels» per gli aumenti. Eagle Knight indica «for Politics Lore», Rogue «You gain a skill feat», Chelaxian Scion include «Devil Lore, Hell Lore». Altri lettori controllati: `prepareStoredCharacter`, `migrateFeatIds`, `applyGrantedFeats`, `setFeatPlanChoice`, `planGrantedFeatRemoval`, `grantsLeavingWith`, `rescueGrants`, `clearFeatSlotConfirm`, `ancestryBackgroundEffects`. Verifiche integrate e checklist nel quarto correttivo di `ripasso-795.md`.
+
 ## Esito
 
 **Unione con L2** — Per il rilievo 4, `SkillTrainingModal.tsx:30–40` conta le scelte piene e delega a `skillActions.ts:68,83–125` la gestione delle posizioni, il subentro della prima scelta oltre il limite e il salvataggio senza vuoti finali. I tre casi DOM di Natura e le due nuove prove in `skillActions.test.ts` sono passati da rossi a verdi. Vitest con due fork al massimo, otto file, **105/106 verdi**. Resta rosso «abilità iniziali, investigatore» in `CharacterSheetPage.statActions.dom.test.tsx:287,562–563` perché `picks.length` conta anche il posto appena liberato. Chiesta autorizzazione per aggiornare il test L2, lasciato invariato. Superati `npx tsc -b --noEmit`, ESLint sui tre sorgenti e `git diff --check`.
