@@ -2,7 +2,9 @@
 
 ## Esito
 
-**Aggiornamento dopo la #803** — Il [quarto correttivo](#quarto-correttivo-della-pr-802) conferma **15 su 55** personaggi del seme 1 al 20° con riapertura riuscita. I 40 primi rifiuti restano gli stessi. Le sezioni seguenti documentano anche i giri precedenti.
+**PR #802, conservazione per dichiarazione** — [Implementazione e verifiche](#pr-802--implementazione-della-conservazione-per-dichiarazione) su `claude/cert-l6`, senza commit. Coperte 11 voci su 11 e 9 casi storici su 9. **426/426 test verdi** nei cinque file richiesti. Raggiungono il 20° con riapertura 15 personaggi su 55, con le stesse 40 eccezioni.
+
+**Aggiornamento dopo la #803** — Il [quinto correttivo](#quinto-correttivo-della-pr-802) conferma **15 su 55** personaggi del seme 1 al 20° con riapertura riuscita. I 40 primi rifiuti restano gli stessi. Le sezioni seguenti documentano anche i giri precedenti.
 
 ### Giro iniziale
 
@@ -356,3 +358,210 @@ Le tre esecuzioni Vitest del brief totalizzano **409/409 test verdi**.
 ### Non verificato nel quarto correttivo
 
 Il **rilievo 16 sul selettore delle formule resta rinviato a `bug-banco-2`**. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. Nessun altro seme della sessione, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.
+
+## Quinto correttivo della PR #802
+
+Base `956266dbc` su `claude/cert-l6`. Il correttivo riguarda solo il controllo di conservazione del banco. Il rilievo 16 sul selettore delle formule resta alla #804 (`bug-banco-2`).
+
+### Test visti rossi prima del fix
+
+In `src/certificazione/banco/sessione.cert.test.ts` tutte e tre le prove fallivano perché la sessione accettava il guasto.
+
+- «rifiuta la perdita dell’esemplare salvato al cambio di stirpe» elimina `choiceMap.draconicExemplar` insieme alla scomparsa della casella nel passaggio da draconica a imperiale.
+- «rifiuta la perdita dell’esemplare salvato al salvataggio successivo» lascia riuscire il cambio e perde `primal` solo al salvataggio seguente. La prova verifica che l'attesa sopravviva alla conferma.
+- «rifiuta la stirpe nella posizione sbagliata anche se il lettore la ritrova» lascia solo `choices: ['', 'imperial']`. Il lettore trova `imperial`, ma la casella del piano è vuota.
+
+Le prime due prove erano inizialmente due casi di `it.each`. Per consentire la lettura statica dell'intero file da parte di `eccezioni.test.ts` hanno ora titoli espliciti e condividono la funzione che simula la perdita. Tutte e tre controllano la scheda in memoria e la riapertura dopo il rifiuto.
+
+### File e comportamento
+
+In `sessione.ts` la regola sopra `conserva()` richiede che il valore del piano, il lettore dell'app e il dato salvato concordino con la risposta attesa. `rileva()` conserva per ogni copia i nomi e gli eventuali indici delle risposte. A ogni azione e alla conferma li unisce alle caselle offerte dal piano. Per una casella assente restano obbligatorie le altre due letture. Una casella presente e vuota non giustifica la perdita di una risposta. `leggiRisposta()` confronta separatamente array e mappa quando entrambi contengono la risposta. Restano leggibili le voci storiche con una sola rappresentazione.
+
+Altri lettori controllati: `getFeatPlanChoices`, `setFeatPlanChoice`, `getFeatChoiceValue`, `getDedicationBloodlineKey`, `getDedicationExemplar`, `getArchetypeConsciousMind`, `getArchetypePsiCantrips` e `migrateFeatPlanChoices`. Per il ritorno alla stirpe draconica vale la prova R3 in `concessioniPreesistenti.test.ts:346–359`.
+
+### Esito e verifiche del quinto correttivo
+
+Corretti **2 difetti su 2**. Al 20° con riapertura arrivano **9 Ladri su 35** e **6 Bardi su 20**. I primi rifiuti coincidono con le 26 eccezioni del Ladro e le 14 del Bardo. Registro e piano invariati. **388/388 test verdi** nei quattro file richiesti, contando una sola volta le ripetizioni.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --reporter=verbose` — 44/44 in 279,64 s, di cui 212,87 s per i copioni del seme 1. Dopo aver separato i titoli, rieseguite le tre prove nuove con `-t "esemplare salvato|posizione sbagliata"` — 3/3 in 31,92 s.
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — 344/344 in 98,52 s (165 registro, 171 piano, 8 cicli). Avvisi di `localStorage` assente in Node nelle prove del piano.
+- `npx tsc -b --noEmit`, `npx eslint src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
+- `npm run check:delegato -- --base 956266dbc --allow "src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. La configurazione principale esclude `*.cert.test.ts` (`vitest.config.ts:17`). Il file è passato con la configurazione dedicata. Verdi gli altri controlli, incluse le fixture QA. Tipi verificati separatamente.
+
+### Checklist del quinto correttivo
+
+1. **Rossi** — Sì, tre prove sui due difetti.
+2. **Stringhe bilingui** — N.a. Solo diagnostica del banco.
+3. **Interfaccia italiana** — N.a. Nessun testo a schermo modificato.
+4. **Identificativi** — Sì, `getFeatById` riconosce le copie anche dopo la riapertura.
+5. **Livello** — Sì, discesa e risalita 5° → 4° → 5°, copioni fino al 20°.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Nessuna modifica dell'interfaccia.
+9. **Doppioni** — Sì, resta verde la sostituzione del compagno di Zoofonia.
+10. **Report** — Sì, conteggi verificati per classe.
+11. **Manuali** — N.a. Nessuna modifica alle regole di gioco.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — Sì, quattro file del brief. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, confronto per copia, divergenza tra array e mappa, sostituzioni esplicite e formati storici.
+
+### Non verificato nel quinto correttivo
+
+Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. Nessun altro seme della sessione, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.
+
+## PR #802 — Conservazione per dichiarazione, passo 0
+
+**Passo 0 sbloccato** su `claude/cert-l6`, base `b9265e913`. Decisione del coordinatore delle 23:15 sugli identificativi generati, applicata alle tabelle prima delle modifiche al banco.
+
+### 1. Campi di decisione
+
+Elenco chiuso per i comandi del pilota L6 e le prove della sessione. Le posizioni degli array di risposte, le copie ripetute e le scelte sopra il livello fanno parte del dato conservato. La colonna di destra distingue le decisioni dai riferimenti necessari a riconoscerle e dai risultati del ricalcolo.
+
+| Area | Campi di `Character` | Significato e limite |
+|---|---|---|
+| Personaggio | `name`, `level`, `id` | Nome e livello sono dati del copione. `id` identifica la scheda nei salvataggi. Lo genera la creazione, come descritto sotto. |
+| Origini | `ancestryId`, `heritageId`, `heritageChoice`, `heritageChoices`, `heritageSkillChoice`, `heritageGrantPicks`, `backgroundId`, `backgroundChoices`, `backgroundLoreChoice`, `backgroundSkillChoice` | Identificativi, risposte e posti dell'origine. Per Human, Versatile Human e Tomb Born alcuni restano vuoti. |
+| Classe e opzioni | `classId`, `classSpecializationId`, `mastermindSkill`, `eldritchTricksterArchetype`, `deityId` | Comprendono le scelte del racket. Il conteggio delle Dedizioni viene ricostruito dai talenti. |
+| Attributi | `abilityBoosts.ancestry`, `.background`, `.class`, `.free`, `.levelUp[livello]`, `alternateAncestryBoosts`, `voluntaryFlaws` | La chiave vuota è significativa. I punteggi finali sono derivati. |
+| Abilità e lingue | `manualSkillTraining`, `classSkillChoice`, `skillIncreases[livello]` compreso 0, `intBonusSkills[livello]`, `chosenLanguages` | Restano tutte le posizioni salvate. Gradi in `skills`, lingue attive in `languages` e posti liberi sono derivati. |
+| Talenti | Per ogni `feats[]`, `featId`, `level`, `slotType`, `source`, `grantedBy`, `choices`, `choiceMap`, `planChoiceId`, `choiceParentId` | Le risposte comprendono anche chiavi senza indice e caselle nascoste. Fonte, posto e parentela identificano la copia. Anche le copie concesse possono contenere scelte del giocatore. |
+| Risposte delle Dedizioni con un secondo salvataggio | `psychicArchetype.selectedConsciousMind`, `psychicArchetype.selectedPsiCantrips`, `gunslingerArchetype.selectedWay`, `swashbucklerArchetype.selectedStyle`, `thaumaturgeArchetype.selectedImplement`, `werecreatureArchetype.selectedType` | Campi scritti insieme alla risposta sul talento da `setFeatPlanChoice` e riletti da `migrateFeatPlanChoices` per le vecchie schede. |
+| Magia | `spellcasting.knownSpells`, `spellcasting.signatureSpells` | Incantesimi appresi e firme salvate, anche quando il rango non è attivo. Per il Bardo la vista aggiunge l'incantesimo della musa in `spellListData.ts:38–46`. Slot e lista effettiva non misurano il dato salvato. |
+| Formule | `formulas`, più `feats[].choiceMap.alchemicalCraftingFormula1` fino a `alchemicalCraftingFormula4` | Libro e quattro risposte quando la fonte è Alchemical Crafting. |
+| Compagni | Per ogni `pets[]`, `id`, `type`, `name`, `data.companionType` per l'animale | Tipo scelto e nome del modello. L'ID tecnico lega il compagno alla copia nel banco dalla prima assegnazione. Statistiche e stadio effettivo sono derivati. |
+
+Alla riapertura `prepareStoredCharacter.ts:10–14` esegue separatamente `migrateCharacter` e `migrateFeatIds`. La sola prima funzione non converte gli ID Foundry in slug. Inoltre `featChoiceMigration.ts` può riallineare una risposta posizionale alla mappa durante il ricalcolo. La discordanza R4 è osservabile sull'uscita guasta prima di un altro ricalcolo.
+
+### 2. Impronte dei comandi
+
+Le 12 alternative di `Comando` in `azioni.ts:6–17` comprendono 22 valori di `a`. Le righe 1 e 10 esplicitano tutti i comandi raggruppati dal tipo. I valori indicati sono quelli richiesti dal copione e dalle opzioni disponibili prima della trasformazione. Per una sequenza di scelte si tengono in conto le risposte già dichiarate nella sequenza.
+
+| N. | Comando | Campi interessati e valore atteso |
+|---|---|---|
+| 1 | `nuovo` | `name = nome`, `level = 1`, `abilityBoosts.class = 'str'`, altre scelte vuote. L'ID della scheda viene generato alla creazione. |
+| 1 | `stirpe` | `ancestryId` dell'opzione nominata, retaggio vuoto, azzerati `heritageSkillChoice`, `heritageGrantPicks` e `heritageChoices`. Al cambio, aumenti di stirpe azzerati e difetti limitati a quelli compatibili. |
+| 1 | `background` | `backgroundId` del nome, `backgroundLoreChoice` e `backgroundSkillChoice` vuoti, `backgroundChoices` azzerato al cambio. Aumenti del background vuoti o unico aumento imposto. Copie del nuovo background al posto di quelle del precedente e rimozione dell'eventuale bonus 0 privo di sovrapposizione. |
+| 1 | `classe` | `classId` dal catalogo, `abilityBoosts.class` pari all'unica opzione, alla precedente ancora valida o alla chiave vuota per Psychic con For provvisoria. Al cambio escono specializzazione e sue concessioni, oltre all'eventuale bonus 0 incompatibile. Concessioni della classe secondo dati e livello. |
+| 1 | `retaggio` | `heritageId` del nome fra i retaggi ammessi. Al cambio si azzerano le quattro risposte del retaggio e si aggiornano le copie dell'origine. |
+| 1 | `talento retaggio` | `heritageChoice` uguale allo slug scelto e copia al 1° con fonte `heritage`, posto `ancestry`, concedente `heritageId`. Sostituisce la precedente scelta del retaggio e le relative concessioni. |
+| 1 | `specializzazione` | `classSpecializationId` dell'opzione nominata. Per la vecchia fonte si usa `specializationGrantTag` sull'ID precedente. Per la nuova, copie, livelli, fonti e posti da `getGrantedFeatsForSpecialization`, tenendo conto delle copie già attive al livello di concessione e del racket scelto. |
+| 2 | `aumenti iniziali` | `abilityBoosts` per le quattro fonti indicate, background in posizione, `levelUp` intatto. Opzioni alternative e difetti disattivati. In caso di modifica di Int, restano le scelte `intBonusSkills` coperte dai nuovi posti. |
+| 3 | `aumenti` | `abilityBoosts.levelUp[livello]` con i nomi richiesti. Se si riducono i posti bonus di Int, rimane il prefisso coperto di `intBonusSkills` di quel livello. |
+| 4 | `addestramento` | `manualSkillTraining` con scelte precedenti, nomi richiesti e, se `completa`, prime abilità libere non riservate fino al limite. `classSkillChoice` è la scelta esistente se prevista, altrimenti assente. |
+| 5 | `abilità` | Solo `skillIncreases[livello]` con il nome dell'abilità richiesta o della prima aumentabile non riservata. Il grado richiesto vincola l'offerta. |
+| 6 | `talento` | Copia richiesta con ID risolto, livello, posto e fonte dell'offerta. Figli da `parseGrantedItems`, predicati, preselezioni e copie già presenti. Per Avenger Dedication già imposta si controlla la voce esistente. |
+| 7 | `concessione` | Nessuna scrittura. Verifica nome, copia, livello e presenza del concedente. |
+| 8 | `sostituzioni` | Sulla sola copia indicata, per ciascuna casella vuota `conditionalSkill_*` o `grantPick_*`, prima abilità non addestrata e non riservata, escludendo quelle già dichiarate. Valore dell'opzione all'indice di `choices` e nella chiave corrispondente di `choiceMap`. Almeno `minime` caselle. |
+| 9 | `scelta` di classe o divinità | `mastermindSkill` con l'opzione richiesta, `deityId` dal nome oppure `eldritchTricksterArchetype` con l'ID scelto e relativa Dedizione bonus al 1°, posto `archetype`, fonte della concessione `eldritch-trickster`. |
+| 9 | `scelta` su talento | Sulla copia e sul flag richiesti, valore esplicito, vincolo `stessaDi` o variante tra opzioni non riservate. Per indice, `choices[i]` e chiave della mappa. Per flag senza indice, relativa chiave, fra cui `draconicExemplar` per `exemplar`. Collegamenti di parentela e copie figlie dai dati del talento e dalle risposte vecchia e nuova. Per Psychic, il cambio di mente azzera il trucchetto dipendente. |
+| 9 | `scelta` di lingua, formula o incantesimo | Lingue come riga 10 con la variante richiesta. Quattro ID di formule compatibili dalla selezione progressiva, anche nelle quattro chiavi per Alchemical Crafting. Per le Dedizioni da incantatore, due trucchetti nel repertorio, quattro per Magus e Wizard. Per Psychic la risposta è `psiCantrip`, per Minor Magic sono `cantrip1` e `cantrip2` sulla copia. |
+| 9 | `scelta` di `companionType` | Un animale della copia di Beastmaster Dedication, `type = 'animal-companion'`, nome e `data.companionType` dal modello scelto. Prima risposta con un solo ID nuovo rispetto a tutti i `pets` precedenti. Le risposte successive sostituiscono il compagno della copia con lo stesso ID. |
+| 10 | `intelligenza` | `intBonusSkills[livello]` con le prime Conoscenze disponibili normalizzate, tante quanti i posti bonus. Nessuna scrittura con zero posti. |
+| 10 | `lingue` | In `chosenLanguages` completamento dei soli posti vuoti con la prima opzione distinta disponibile. Restano le risposte oltre il limite attivo. |
+| 10 | `repertorio` | In `spellcasting.knownSpells` aggiunta per rango dei primi incantesimi comuni offerti, esclusi rituali e già noti, fino al numero di posti liberi. |
+| 10 | `livello` | `level = livello` richiesto. Concessioni automatiche alla soglia prevista dai dati, per esempio Avenger Dedication al 2°. Nessuna cancellazione delle decisioni sopra il livello, comprese lingue e repertorio. |
+| 10 | `salva` | Impronta vuota. Tutti i dati di decisione devono restare identici dopo la normalizzazione. |
+| 11 | `firma` | In `spellcasting.signatureSpells` aggiunta dell'ID indicato dalla variante fra i candidati ammessi per ciascun rango ancora da coprire. |
+| 12 | `incantesimo` | In `spellcasting.knownSpells` aggiunta del solo ID offerto per nome e rango richiesti, con posto disponibile. |
+
+Per i tre rami di `concessioniSostituite` si possono confrontare gli ID precedenti con quelli risolti dal nome richiesto per archetipo, specializzazione o talento del retaggio. Non serve leggere il personaggio trasformato per identificare la vecchia fonte.
+
+### 3. Nove casi delle verifiche 1–4
+
+| Verifica | Caso storico | Voce e risultato atteso |
+|---|---|---|
+| 1 | Lingua supplementare del 5° inattiva al 4° | **A1, A3**. Accettare se resta in `chosenLanguages` e torna attiva al 5°. |
+| 1 | Mente da Arcana a Nature | **A2**. Accettare la sostituzione esplicita nella stessa casella. Vale anche per il seguito su `draconicExemplar` da arcane a primal. |
+| 2 | Prima selezione di Psychic | **A5**. Accettare la classe scelta nella scheda vuota con chiave risultante `''` al posto di For provvisoria. |
+| 2 | Medicine al posto di Religion dopo Nature al 3° | **R3**. Rifiutare il valore diverso da quello richiesto già al primo ricalcolo. |
+| 3 | Stirpe imperiale con esemplare primal conservato | **A1**. Accettare la scomparsa della casella e ritrovare la scelta al ritorno alla draconica. |
+| 3 | Angelic nell'array, imperial nella mappa | **R4**. Rifiutare la discordanza anche se una lettura trova imperial. |
+| 3 | Secondo compagno sulla stessa copia | **R5, A2**. Rifiutare lupo e orso insieme. Accettare l'orso che sostituisce il lupo. |
+| 4 | Perdita di `choiceMap.draconicExemplar` | **R2**. Rifiutare sia al cambio di stirpe sia al salvataggio successivo. |
+| 4 | `choices = ['', 'imperial']` senza mappa | **R6, R2**. Il piano mostra la posizione 0 vuota, il lettore trova imperial in posizione 1 e il valore precedente manca dalla posizione 0. |
+
+### Motivo dello stop e verifiche del passo 0
+
+La prima risposta a `companionType` contiene fonte, copia, flag, valore o variante e riserve. A parità di tali dati, copione e personaggio iniziale, due esecuzioni possono produrre UUID diversi. In `sessione.ts:356–363` il banco usa `precedente ?? animale.id`. Il primo ID nasce in `src/data/pets.ts:1903` tramite `generateId()` di `src/utils/uuid.ts:5–12`, che usa casualità crittografica. Nessun ID è già associato alla copia. Il tipo previsto è determinabile prima della scelta, ma leggere `animale.id` come valore atteso userebbe il risultato della funzione dell'app. La stessa generazione avviene per l'ID tecnico della scheda in `src/types/character.ts:2210` al comando `nuovo`.
+
+Il coordinatore ha stabilito che gli ID generati sono riferimenti tecnici. Dopo la prima assegnazione restano invariati, anche per la scheda. I collegamenti `planChoiceId` e `choiceParentId` si ricavano invece dalla copia precedente, dal suo indice e dai dati delle concessioni.
+
+Altri lettori controllati: `prepareStoredCharacter`, `migrateCharacter`, `migrateFeatIds`, `migrateFeatPlanChoices`, `getFeatPlanChoices`, `getLanguageChoices`, `getValidKnownSpellIds`, `getSignatureSpellState` e il collegamento copia–compagno in `Sessione`.
+
+Solo lettura di brief, report, verifiche e sorgenti e controllo del diff del report. Nessuna modifica a codice o registro. Vitest, TypeScript, ESLint, `test:guardie` e `check:delegato` non eseguiti per lo stop al passo 0. Advisor non disponibile.
+
+## PR #802 — Implementazione della conservazione per dichiarazione
+
+Base `b9265e913`. Il passo 0 era già nel worktree. Ho aggiornato le due righe sul compagno secondo la decisione del coordinatore.
+
+### Test visti rossi prima del fix
+
+In `sessione.cert.test.ts` ho eseguito 11 prove aggiuntive sulla base. Il banco ha accettato quattro guasti che doveva rifiutare.
+
+- R1, aggiunta di una risposta estranea alla mappa.
+- R2, perdita della sola mappa con array intatto.
+- R5, due compagni alla prima risposta e un compagno in più al salvataggio successivo.
+
+È fallita anche la prova R3 sulla prima lingua. Il vecchio controllo rifiutava già il guasto con la diagnostica generica «scelte distinte». Le altre sei prove erano verdi, compreso il passaggio 5° → 4° → 5° del Bardo con repertorio e firme. I nove casi storici hanno già prove distinte nella base, elencate nei correttivi precedenti.
+
+### File e comportamento
+
+`sessione.ts` separa l'impronta dall'esecuzione. Ogni ramo prepara i valori previsti e rimanda la trasformazione della UI. I comandi multipli compongono le previsioni prima di applicare la prima risposta. Le concessioni si ricavano dai dati e dai legami della copia precedente. Il confronto esamina anche le aggiunte e usa il medesimo stato atteso fino alla conferma. La verifica del piano resta separata. Il registro è invariato.
+
+Altri lettori controllati: `migrateCharacter`, `migrateFeatIds`, `migrateFeatPlanChoices`, `getFeaturePlanChoices`, `getFeatPlanChoices`, `getFeatChoiceValue`, lettori dello Stregone e dello Psichico, `getLanguageChoices`, repertorio, firme, `prepareStoredCharacter` e `commitCharacterUpdate`.
+
+### Corrispondenza delle prove
+
+| Voce | Prove in `sessione.cert.test.ts` |
+|---|---|
+| R1 | Risposta sopra livello modificata, chiave estranea aggiunta alla mappa. |
+| R2 | Perdita della sola mappa, dell'esemplare al cambio o al salvataggio successivo, di una lingua durante un'altra scelta. |
+| R3 | Religion sostituita da Medicine, prima lingua errata, fonte della musa errata, addestramento sostitutivo errato in entrambi i formati, Dedizione di Avenger assente. |
+| R4 | Array e mappa in disaccordo sia per la stirpe sia per Unconventional Weaponry. |
+| R5 | Secondo compagno, aggiunta e rimozione fuori dalla scelta, cambio di ID alla seconda risposta. |
+| R6 | Valore errato solo nel piano a dati salvati intatti, stirpe in posizione 1. |
+| A1 | Esemplare inattivo e ritorno alla draconica, lingua inattiva. |
+| A2 | Cambio della musa e della concessione, Dedizione del Truffatore, Mente, esemplare, lupo sostituito da orso con lo stesso ID. |
+| A3 | Discesa e risalita di Ladro e Bardo, con riapertura, per lingue, talenti, risposte, repertorio e firme. |
+| A4 | Riscrittura in slug e riordino di due concessioni, riapertura con il vecchio flag senza prefisso. |
+| A5 | Prima classe Psychic con chiave vuota, prima risposta della Mente. |
+
+Il primo giro dell'implementazione ha dato 53/55 test verdi. Il vecchio flag `weapon` senza prefisso restava diverso dal nome indicizzato anche dopo la riapertura. La proiezione riconosce il flag univoco senza ricostruire una mappa persa. Per `rogue-24` mancava nell'impronta il segnaposto vuoto di `eidolonTradition`, casella subordinata a `eidolonType` nei dati di `parseFeatChoices`. Se la casella ha già una risposta, questa rimane obbligatoria. La prova di Avenger ora pretende il rifiuto già al 2° livello, prima della successiva selezione del talento. La prova dei due formati storici passa da `prepareStoredCharacter` per distinguere una scheda da migrare da una perdita durante un'azione.
+
+Dopo questi riscontri sono state aggiunte le prove sul concedente, sulla sostituzione errata in entrambi i formati e sul cambio di ID. Verdi 9/9 prove mirate inclusi i formati storici. Queste tre prove aggiuntive non sono state eseguite sulla base.
+
+### Esito del seme 1
+
+`npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — **58/58 verdi** in 264,62 s sull'ultima versione. Il giro dei 55 copioni impiega 185,50 s. Raggiungono il 20° e superano la riapertura 9 Ladri su 35 e 6 Bardi su 20. I rifiuti coincidono con le 26 voci del Ladro e le 14 del Bardo. Nessuna eccezione nuova o superata. Invariati `azioni.ts`, il registro e `NUMERO_VOCI = 40`.
+
+### Verifiche integrate
+
+- `npx vitest --run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts src/utils/storageWritesScan.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` — **368/368 verdi** in 107,75 s (165 registro, 171 piano, 8 cicli, 24 storage). Alla prima esecuzione la guardia di indipendenza del piano segnalava l'import di `featAvailability` in `sessione.ts`. Il limite delle copie ora viene da `maxTakable` come in `inventario.ts`. Nessuna modifica alla guardia. Il piano emette gli avvisi già noti su `localStorage` assente in Node.
+- `npx tsc -b --noEmit` — verde dopo aver rimosso la proprietà in eccesso `character` dal contesto passato a `addBrowserSpellTo`.
+- `npx eslint src/certificazione/banco/sessione.ts src/certificazione/banco/sessione.cert.test.ts` e `git diff --check` — verdi.
+- `npm run check:delegato -- --base b9265e913 --allow "src/certificazione/banco/sessione.ts,src/certificazione/banco/sessione.cert.test.ts,docs/report/cert-l6.md" --no-tsc` — rosso solo per `No test files found`. Lo script passa l'unico test modificato alla configurazione principale che esclude `*.cert.test.ts`. Con `vitest.cert.config.ts` sono passati tutti i 58 test di quel file. Verdi gli altri controlli, incluse le fixture QA. TypeScript eseguito separatamente. Resta valido il candidato strumento del terzo correttivo.
+
+### Checklist per la conservazione per dichiarazione
+
+1. **Rossi** — Parziale. Quattro guasti accettati sulla base e un messaggio diagnostico diverso. Dettagli sopra.
+2. **Stringhe bilingui** — N.a. Solo diagnostica del banco.
+3. **Interfaccia italiana** — N.a. Nessun testo a schermo.
+4. **Identificativi** — Sì, prova A4 su slug, ID Foundry e ordine delle concessioni.
+5. **Livello** — Sì, soglia al 2°, 5° → 4° → 5° e copioni fino al 20°.
+6. **Pannello situazionale** — N.a.
+7. **Inventario** — N.a.
+8. **Desktop e mobile** — N.a. Nessun componente modificato.
+9. **Doppioni** — Sì, prove sulla Dedizione, sulla musa e sul compagno.
+10. **Report** — Sì, confronto dei primi rifiuti per classe e verifica del diff.
+11. **Manuali** — N.a. Nessuna modifica delle regole di gioco.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a.
+14. **Test dell'area** — Configurazione dedicata per il banco. `test:guardie` non eseguito, nessuna apertura di PR in questa sessione.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, ID del compagno, risposte sulla stessa copia, legami tra copie e concessioni.
+
+### Non verificato
+
+La verifica riguarda i comandi e i campi del pilota L6. Per i 40 copioni interrotti resta fuori la parte successiva al primo rifiuto. Rimane il rinvio del selettore delle formule alla #804. Nessun altro seme, browser esterno, suite completa, build, audit, CI o deploy. Nessun commit, push o cambio di branch.

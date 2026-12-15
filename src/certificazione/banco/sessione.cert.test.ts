@@ -24,6 +24,7 @@ import { getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas'
 import { ANIMIST_APPARITIONS, isAnimist } from '../../utils/animistApparitions';
 import { getBoostSources } from '../../utils/boostActions';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
+import * as pianoTalenti from '../../utils/featPlanChoices';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY, flushCharacterStorage } from '../../utils/characterStorage';
 import { commitCharacterUpdate } from '../../utils/characterUpdate';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
@@ -31,7 +32,7 @@ import { caricaEccezioni, confrontaEccezioni } from '../atteso.schema';
 import { copione, copioni, type Azione } from './azioni';
 import { inventario } from './inventario';
 import { pianifica } from './piano';
-import { dalPannello, decisioni, esegui, formuleCompatibili, NonOfferta, Sessione } from './sessione';
+import { campiSalvati, dalPannello, esegui, formuleCompatibili, NonOfferta, Sessione } from './sessione';
 
 const piani = new Map<string, ReturnType<typeof pianifica>>();
 function pianoPilota(classe: string) {
@@ -233,7 +234,7 @@ it('confronta il catalogo con le formule visibili e selezionabili nel pannello d
 function verificaRiapertura(c: Character) {
     const riletto = riapri();
     expect(riletto.level).toBe(c.level);
-    expect(decisioni(riletto)).toEqual(decisioni(c));
+    expect(campiSalvati(riletto)).toEqual(campiSalvati(c));
 }
 
 const iniziali: Extract<Azione, { a: 'aumenti iniziali' }> = {
@@ -298,10 +299,91 @@ it('conserva lingua, talento e scelta del 5° livello scendendo al 4° e risalen
     verificaRiapertura(quarto);
     const ritorno = s.esegui({ a: 'livello', livello: 5 });
     expect(ritorno.languages).toContain(lingua);
-    expect(decisioni(ritorno)).toEqual(decisioni(quinto));
+    expect(campiSalvati(ritorno)).toEqual(campiSalvati(quinto));
 });
 
-it('sceglie Psychic lasciando vuota la chiave provvisoria incompatibile', () => {
+it('A3 conserva repertorio e firme del Bardo dal 5° al 4° e di nuovo al 5°', () => {
+    const s = maestro();
+    s.esegui({ a: 'livello', livello: 5 });
+    s.esegui({ a: 'repertorio', livello: 5 });
+    const prima = s.esegui({ a: 'firma', livello: 5, variante: 0 });
+    const magie = prima.spellcasting!;
+    expect(magie.signatureSpells?.some(id => getSpellByStoredId(id)?.rank === 3)).toBe(true);
+    for (const livello of [4, 5]) {
+        const c = s.esegui({ a: 'livello', livello });
+        expect(c.spellcasting?.knownSpells).toEqual(magie.knownSpells);
+        expect(c.spellcasting?.signatureSpells).toEqual(magie.signatureSpells);
+        verificaRiapertura(c);
+    }
+});
+
+it('R1 rifiuta una risposta estranea aggiunta alla mappa durante il salvataggio', () => {
+    const s = truffatoreConStirpe('imperial');
+    const prima = s.personaggio;
+    guasto(c => ({ ...c, feats: c.feats.map(f => ({ ...f, choiceMap: { ...f.choiceMap, estranea: 'x' } })) }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/estranea/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('R1 rifiuta la modifica di una risposta sopra livello senza consultare la casella', () => {
+    const s = umano();
+    s.esegui({ a: 'livello', livello: 5 });
+    s.esegui({ a: 'talento', livello: 5, posto: 'ancestry', nome: 'Unconventional Weaponry' });
+    s.esegui({ ...scelta('Unconventional Weaponry', 'arma', 'Dogslicer'), livello: 5 });
+    guasto(c => ({ ...c, feats: c.feats.map(f => f.level === 5 ? { ...f, choices: ['Horsechopper'],
+        choiceMap: { 'unconventional-weaponry_weapon_0': 'Horsechopper' } } : f) }));
+    expect(() => s.esegui({ a: 'livello', livello: 4 })).toThrow(/Dogslicer/);
+});
+
+it('R2 rifiuta la perdita della sola mappa anche se il valore resta nell’array', () => {
+    const s = truffatoreConStirpe('imperial');
+    guasto(c => ({ ...c, feats: c.feats.map(f => ({ ...f, choiceMap: undefined })) }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/choiceMap/);
+});
+
+it('R3 rifiuta una prima lingua diversa da quella dichiarata anche se attiva', () => {
+    const s = umano();
+    s.esegui(iniziali);
+    guasto(c => c.chosenLanguages?.length ? { ...c, chosenLanguages: ['Elven'], languages: ['Common', 'Elven'] } : c);
+    expect(() => s.esegui({ a: 'lingue', livello: 1 })).toThrow(/chosenLanguages/);
+});
+
+it('R6 rifiuta il solo valore errato del piano con entrambe le risposte salvate intatte', () => {
+    const s = truffatoreConStirpe('imperial');
+    const leggi = pianoTalenti.getFeatPlanChoices;
+    let guasta = false;
+    guasto(c => { guasta = true; return c; });
+    vi.spyOn(pianoTalenti, 'getFeatPlanChoices').mockImplementation((...args) =>
+        leggi(...args).map(b => guasta && b.id.endsWith('-bloodline') ? { ...b, value: 'angelic' } : b));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/incoerente.*bloodline/);
+});
+
+it('A4 accetta la riscrittura in slug e il riordino delle concessioni', () => {
+    const s = maestro();
+    s.esegui({ a: 'stirpe', livello: 1, nome: 'Human' });
+    s.esegui({ a: 'retaggio', livello: 1, nome: 'Versatile Human' });
+    const prima = s.esegui({ a: 'talento retaggio', livello: 1, nome: 'Toughness' });
+    expect(prima.feats).toHaveLength(2);
+    expect(prima.feats.some(f => f.featId !== getFeatById(f.featId)?.id)).toBe(true);
+    guasto(c => ({ ...c, feats: c.feats.map(f => ({ ...f, featId: getFeatById(f.featId)!.id })).reverse() }));
+    const dopo = s.esegui({ a: 'salva', livello: 1 });
+    expect(dopo.feats.map(f => f.featId)).toEqual(prima.feats.map(f => getFeatById(f.featId)!.id).reverse());
+    vi.restoreAllMocks();
+    verificaRiapertura(dopo);
+});
+
+it('A2 sostituisce la musa con la sua concessione e conserva il talento del retaggio', () => {
+    const s = maestro();
+    s.esegui({ a: 'stirpe', livello: 1, nome: 'Human' });
+    s.esegui({ a: 'retaggio', livello: 1, nome: 'Versatile Human' });
+    s.esegui({ a: 'talento retaggio', livello: 1, nome: 'Toughness' });
+    const dopo = s.esegui({ a: 'specializzazione', livello: 1, nome: 'Enigma' });
+    expect(dopo.feats.map(f => getFeatById(f.featId)?.name).sort()).toEqual(['Bardic Lore', 'Toughness']);
+    verificaRiapertura(dopo);
+});
+
+it('A5 sceglie Psychic lasciando vuota la chiave provvisoria incompatibile', () => {
     const s = new Sessione();
     const vuota = s.esegui({ a: 'nuovo', livello: 1, nome: 'Prova' });
     expect(vuota.abilityBoosts.class).toBe('str');
@@ -341,7 +423,8 @@ it('sostituisce la risposta nella casella del talento e nella mappa della stessa
     // Il lettore riconosce anche le vecchie schede con il solo array o il flag senza prefisso.
     for (const risposta of [{ choices: ['Dogslicer'], choiceMap: undefined }, { choices: undefined, choiceMap: { weapon: 'Dogslicer' } }]) {
         const feats = prima.feats.map((f, i) => i === indice ? { ...f, ...risposta } : f);
-        expect(decisioni({ ...prima, feats })).toEqual(decisioni(prima));
+        const migrato = prepareStoredCharacter({ ...prima, feats });
+        expect(campiSalvati(migrato)).toEqual(campiSalvati(prima));
     }
     const [casella] = getFeatPlanChoices(prima, { language: 'en', t: k => en[k] || k, getName: e => e.name }, indice);
     const altra = casella.options.find(o => o.value !== casella.value)!;
@@ -372,7 +455,7 @@ function truffatoreConStirpe(stirpe: string) {
     return s;
 }
 
-it('accetta il cambio di stirpe e ritrova l’esemplare quando la casella torna attiva', () => {
+it('A1 accetta il cambio di stirpe e ritrova l’esemplare quando la casella torna attiva', () => {
     const s = truffatoreConStirpe('draconic');
     const nome = 'Sorcerer Dedication';
     const voce = (c: Character) => c.feats.find(f => getFeatById(f.featId)?.name === nome)!;
@@ -385,7 +468,48 @@ it('accetta il cambio di stirpe e ritrova l’esemplare quando la casella torna 
     verificaRiapertura(ritorno);
 });
 
-it('rifiuta una stirpe diversa fra array e mappa e ripristina la scheda', () => {
+function verificaPerditaEsemplare(azione: 'cambio' | 'salva') {
+    const s = truffatoreConStirpe('draconic');
+    const nome = 'Sorcerer Dedication';
+    s.esegui(scelta(nome, 'exemplar', 'primal'));
+    const cambio = scelta(nome, 'bloodline', 'imperial');
+    if (azione === 'salva') s.esegui(cambio);
+    const prima = s.personaggio;
+    guasto(c => ({ ...c, feats: c.feats.map(f => {
+        if (getFeatById(f.featId)?.name !== nome || getDedicationBloodlineKey(f) !== 'imperial') return f;
+        const choiceMap = { ...f.choiceMap };
+        delete choiceMap.draconicExemplar;
+        return { ...f, choiceMap };
+    }) }));
+    expect(() => s.esegui(azione === 'cambio' ? cambio : { a: 'salva', livello: 1 })).toThrow(/exemplar/);
+    vi.restoreAllMocks();
+    expect(s.personaggio).toBe(prima);
+    verificaRiapertura(prima);
+    expect(riapri().feats.find(f => getFeatById(f.featId)?.name === nome)?.choiceMap?.draconicExemplar).toBe('primal');
+}
+
+it('rifiuta la perdita dell’esemplare salvato al cambio di stirpe', () => {
+    verificaPerditaEsemplare('cambio');
+});
+
+it('rifiuta la perdita dell’esemplare salvato al salvataggio successivo', () => {
+    verificaPerditaEsemplare('salva');
+});
+
+it('rifiuta la stirpe nella posizione sbagliata anche se il lettore la ritrova', () => {
+    const s = truffatoreConStirpe('imperial');
+    const prima = s.personaggio;
+    const spostata = { choices: ['', 'imperial'], choiceMap: undefined };
+    expect(getDedicationBloodlineKey(spostata)).toBe('imperial');
+    guasto(c => ({ ...c, feats: c.feats.map(f => getFeatById(f.featId)?.id === 'sorcerer-dedication'
+        ? { ...f, ...spostata } : f) }));
+    expect(() => s.esegui({ a: 'salva', livello: 1 })).toThrow(/bloodline/);
+    vi.restoreAllMocks();
+    expect(s.personaggio).toBe(prima);
+    verificaRiapertura(prima);
+});
+
+it('R4 rifiuta una stirpe diversa fra array e mappa e ripristina la scheda', () => {
     const s = truffatoreConStirpe('imperial');
     const prima = s.personaggio;
     const i = prima.feats.findIndex(f => getFeatById(f.featId)?.id === 'sorcerer-dedication');
@@ -484,6 +608,37 @@ it('pretende anche le concessioni senza scelte del Maestro', () => {
     expect(() => esegui(azioni)).toThrow(/Lingering Composition/);
 });
 
+it('R3 rifiuta il concedente sbagliato alla prima selezione della musa', () => {
+    const s = new Sessione();
+    s.esegui({ a: 'nuovo', livello: 1, nome: 'Prova' });
+    const prima = s.esegui({ a: 'classe', livello: 1, nome: 'Bard' });
+    guasto(c => ({ ...c, feats: c.feats.map(f => ({ ...f, grantedBy: 'altra-fonte' })) }));
+    expect(() => s.esegui({ a: 'specializzazione', livello: 1, nome: 'Maestro' })).toThrow(/Lingering Composition/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('R3 rifiuta una sostituzione errata anche se mappa e array concordano e il grado è corretto', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.giaAddestrato?.fonte === 'Bard Dedication')!;
+    const azioni = copione('Rogue', { ...p, chiave: 'dex' });
+    const s = new Sessione();
+    const i = azioni.findIndex(a => a.a === 'sostituzioni');
+    expect(i).toBeGreaterThan(0);
+    for (const a of azioni.slice(0, i)) s.esegui(a);
+    const prima = s.personaggio;
+    guasto(c => ({ ...c, feats: c.feats.map(f => {
+        const key = Object.keys(f.choiceMap ?? {}).find(k => k.includes('_conditionalSkill_'));
+        if (!key) return f;
+        const pos = Number(key.slice(key.lastIndexOf('_') + 1));
+        const choices = [...f.choices!];
+        choices[pos] = choices[pos] === 'medicine' ? 'nature' : 'medicine';
+        return { ...f, choices, choiceMap: { ...f.choiceMap, [key]: choices[pos] } };
+    }) }));
+    expect(() => s.esegui(azioni[i])).toThrow(/choices|choiceMap/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
 it('risolve i due addestramenti sostitutivi di Bard Dedication prima di completare le abilità', () => {
     const p = pianoPilota('Rogue').personaggi.find(x => x.giaAddestrato?.fonte === 'Bard Dedication')!;
     const azioni = copione('Rogue', { ...p, chiave: 'dex' });
@@ -561,9 +716,9 @@ it('non ricostruisce manualmente una Dedizione imposta mancante', () => {
     const s = ladro();
     s.esegui({ a: 'specializzazione', nome: 'Avenger', livello: 1 });
     togliTalento('Avenger Dedication');
-    s.esegui({ a: 'livello', livello: 2 });
-    expect(() => s.esegui({ a: 'talento', livello: 2, posto: 'class', nome: 'Avenger Dedication' }))
-        .toThrow(/concessione.*Avenger Dedication/);
+    // R3: la concessione è dovuta già al passaggio di livello, prima della scelta manuale.
+    expect(() => s.esegui({ a: 'livello', livello: 2 })).toThrow(/concessione.*Avenger Dedication/);
+    expect(s.personaggio.level).toBe(1);
 });
 
 it('riconosce arma e conserva la scelta di Unconventional Weaponry', () => {
@@ -611,7 +766,7 @@ it('ripristina la lingua anche quando il pannello rifiuta una formula', () => {
     expect(localStorage.getItem('pf2e-language')).toBeNull();
 });
 
-it('sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2°', () => {
+function zoofonia() {
     const azioni = copioni(pianoPilota('Bard')).find(lista => lista.some(a => a.a === 'talento' && a.nome === 'Chorus Companion'))!;
     const s = new Sessione();
     const i = azioni.findIndex(a => a.a === 'scelta' && a.scelta.flag === 'companionType');
@@ -621,9 +776,51 @@ it('sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2�
         a: 'scelta', livello: 2, copia: 0, riservati: [],
         scelta: { fonte: 'Beastmaster Dedication', flag: 'companionType', valore: null, variante },
     });
+    return { s, rispondi };
+}
+
+it('R5 rifiuta due compagni per la stessa copia anche alla prima risposta', () => {
+    const { s, rispondi } = zoofonia();
+    const prima = s.personaggio;
+    guasto(c => c.pets?.length ? { ...c, pets: [...c.pets, { ...c.pets[0], id: 'altro' }] } : c);
+    expect(() => rispondi(0)).toThrow(/compagno/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+    expect(rispondi(1).pets).toHaveLength(1);
+});
+
+it('R5 rifiuta un compagno in più fuori dalla scelta e ripristina quello precedente', () => {
+    const { s, rispondi } = zoofonia();
+    const prima = rispondi(0);
+    guasto(c => ({ ...c, pets: [...c.pets!, { ...c.pets![0], id: 'altro' }] }));
+    expect(() => s.esegui({ a: 'salva', livello: 2 })).toThrow(/compagno/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('R5 rifiuta il cambio di ID alla seconda risposta sulla stessa copia', () => {
+    const { rispondi } = zoofonia();
+    const prima = rispondi(0);
+    guasto(c => ({ ...c, pets: c.pets?.map(p => ({ ...p, id: 'sostituito' })) }));
+    expect(() => rispondi(1)).toThrow(/compagno/);
+    vi.restoreAllMocks();
+    verificaRiapertura(prima);
+});
+
+it('R5 rifiuta la scomparsa del compagno fuori dalla scelta', () => {
+    const { s, rispondi } = zoofonia();
+    rispondi(0);
+    guasto(c => ({ ...c, pets: [] }));
+    expect(() => s.esegui({ a: 'salva', livello: 2 })).toThrow(/compagno/);
+});
+
+it('sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2°', () => {
+    const { rispondi } = zoofonia();
     const tipi = (c: Character) => c.pets?.filter(isAnimalCompanionPet).map(p => p.data.companionType);
-    expect(tipi(rispondi(0))).toEqual(['wolf']);
+    const prima = rispondi(0);
+    expect(tipi(prima)).toEqual(['wolf']);
     const dopo = rispondi(1);
+    expect(dopo.pets![0].id).toBe(prima.pets![0].id);
     expect(tipi(dopo)).toEqual(['bear']);
     expect(tipi(riapri())).toEqual(['bear']);
 });

@@ -8,8 +8,8 @@ import { peekDictionary } from '../../i18n/dictionaries';
 import { ancestries, backgrounds, classes, createAnimalCompanion, getAnimalCompanionTemplates, getFeatById, getFeats, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
 import { getDeities } from '../../data/deities';
 import { en } from '../../i18n/en';
-import type { AbilityName, Character } from '../../types';
-import { createEmptyCharacter } from '../../types/character';
+import type { AbilityName, Character, CharacterFeat } from '../../types';
+import { createEmptyCharacter, migrateCharacter } from '../../types/character';
 import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions, getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
 import { getCharacterClassArchetype } from '../../utils/classArchetypeDedication';
 import { markCompanionsSeparate } from '../../utils/classCompanionPets';
@@ -29,7 +29,7 @@ import { pickFeat, pickHeritageFeat, selectHeritage } from '../../utils/featActi
 import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from '../../utils/featChoiceParsing';
 import { checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
-import { findOpenSlotFeatIndex } from '../../utils/featSelection';
+import { findOpenSlotFeatIndex, grantedChoiceFlag } from '../../utils/featSelection';
 import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { foundrySlug } from '../../utils/foundrySlug';
@@ -42,16 +42,26 @@ import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
 import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
-import { ELDRITCH_TRICKSTER_GRANT } from '../../utils/rogueEldritchTrickster';
+import { ELDRITCH_TRICKSTER_GRANT, getEldritchDedicationSlug } from '../../utils/rogueEldritchTrickster';
 import { safeSetItem } from '../../utils/safeStorage';
 import { specializationGrantTag } from '../../utils/specializationGrantedFeats';
 import { applySkillIncrease, applySkillTraining, buildSkillTraining, getIncreasableSkills, getNextProficiency, getSkillRank, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { getSignatureSpellLimit, isSignatureSpell } from '../../utils/spellHeightening';
+import { getArchetypeConsciousMind, getArchetypePsiCantrips, getPsychicArchetype } from '../../utils/psychicArchetype';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { getCantripsKnownLimit, getSpellsKnownLimits, getValidKnownSpellIds, groupSpellsByRank } from '../../utils/spellListData';
 import { DEFAULT_SPELL_BROWSER_FILTERS, getEmptySpellCount, getOfferedSpells, getRankSpellLimit } from '../../utils/spellOffers';
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { addBrowserSpellTo, canMakeSignatureSpell, toggleSignatureSpellOf } from '../../utils/spellsPanelState';
+import { getGrantedFeatsForSpecialization } from '../../data/classGrantedFeats';
+import { getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from '../../utils/ancestryBoosts';
+import { migrateFeatIds } from '../../utils/archetypeDedication';
+import { buildSheetFacts, evaluateSheetPredicate } from '../../utils/activeRules';
+import { backgroundItemFeatIds, isBackgroundOwnEntry } from '../../utils/backgroundItemFeats';
+import { getClassTrainedSkills, findBackgroundClassSkillOverlap } from '../../utils/classTrainedSkills';
+import { CLASS_FEATURE_FEAT_GRANT_PREFIX, getClassFeatureFeatGrants } from '../../utils/classFeatureGrantedFeats';
+import { fixedGrantedLore } from '../../utils/grantedLore';
+import { BACKGROUND_GRANT_PREFIX, HERITAGE_GRANT_PREFIX, getBackgroundGrantedFeatIds, getHeritageGrantedFeatIds, resolveGrantedFeat } from '../../utils/originGrants';
 import type { Azione, Copione } from './azioni';
 import type { SceltaPiano, TipoPosto } from './piano';
 
@@ -75,7 +85,73 @@ function perNome<T extends { name: string }>(c: Character, posto: string, nome: 
     return richiedi(c, posto, nome, lista.find(v => v.name === nome));
 }
 
-function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string, passo: Passo): Character {
+type Risposte = Map<string, string>;
+type Compagno = { chiave: string; precedente?: string; tipo: string; nome: string };
+interface Passo {
+    atteso: Character;
+    applica: (pg: Character) => Character;
+    compagno?: Compagno;
+}
+
+const invariato = (atteso: Character): Passo => ({ atteso, applica: pg => pg });
+
+// Le offerte successive vedono soltanto i valori già dichiarati. Le trasformazioni
+// della scheda partono dopo aver determinato l'intera sequenza.
+function sequenza(prima: Character, passi: Passo[]): Passo {
+    return {
+        atteso: passi[passi.length - 1]?.atteso ?? prima,
+        applica: pg => passi.reduce((c, passo, i) => {
+            const nuovo = passo.applica(c);
+            if (i === passi.length - 1) return nuovo;
+            const attesi = campiSalvati(passo.atteso);
+            confronta(nuovo, attesi);
+            const intermedio = prepareCharacterUpdate(nuovo);
+            confronta(intermedio, attesi);
+            return intermedio;
+        }, pg),
+    };
+}
+
+const slug = (id: string) => getFeatById(id)?.id ?? id;
+
+// Stesso limite dell'inventario del banco. In Foundry null indica copie illimitate.
+const limiteCopie = (f: { maxTakable?: number | null }) => f.maxTakable === null ? Infinity : f.maxTakable ?? 1;
+
+function senzaCopie(feats: CharacterFeat[], togli: (f: CharacterFeat) => boolean) {
+    const eliminate = new Set(feats.filter(togli));
+    for (const padre of eliminate) {
+        for (const f of feats) {
+            if (f.source !== 'bonus' || !f.grantedBy || slug(f.grantedBy) !== slug(padre.featId)) continue;
+            if (f.choiceParentId ? f.choiceParentId === padre.planChoiceId : f.level === padre.level) eliminate.add(f);
+        }
+    }
+    return feats.filter(f => !eliminate.has(f));
+}
+
+// Risolve i GrantItem dai dati e dalla risposta prevista, senza eseguire il selettore dell'app.
+function figli(c: Character, padre: CharacterFeat): CharacterFeat[] {
+    const feat = getFeatById(padre.featId)!;
+    const figli: CharacterFeat[] = [];
+    for (const g of parseGrantedItems(feat)) {
+        if (g.type !== 'feat' || (g.predicate && evaluateSheetPredicate(g.predicate, buildSheetFacts(c)) !== 'pass')) continue;
+        const flag = grantedChoiceFlag(g.uuid);
+        const uuid = flag ? getFeatChoiceValue(padre, feat, flag) : g.uuid;
+        const figlio = resolveGrantedFeat(uuid);
+        if (!figlio) continue;
+        const lore = figlio.id === 'additional-lore' && fixedGrantedLore(feat.id);
+        const preset = g.preselectChoices ?? (lore ? { lore } : undefined);
+        const altre = c.feats.filter(f => slug(f.featId) === figlio.id && f.grantedBy !== feat.id);
+        if (altre.length && (altre.length >= limiteCopie(figlio) || g.allowDuplicate === false
+            || (preset && altre.some(f => Object.values(preset).every(v => f.choices?.includes(v)))))) continue;
+        const valori = preset && parseFeatChoices(figlio).map(x => preset[x.flag]);
+        figli.push({ featId: figlio.id, source: 'bonus', level: padre.level, slotType: padre.slotType, grantedBy: feat.id,
+            choiceParentId: padre.planChoiceId, choiceMap: preset,
+            choices: preset && (valori?.length && valori.every(Boolean) ? valori : Object.values(preset)) });
+    }
+    return figli;
+}
+
+function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Passo {
     const level = c.level;
     const slotCategory = posto === 'retaggio' ? undefined : posto;
     let allowedFeatIds: string[] | undefined;
@@ -88,7 +164,7 @@ function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string, pass
         if (obbligo && obbligo.grantedAtLevel === level) {
             richiedi(c, 'concessione', nome, obbligo.dedicationName === nome && riga.feat?.grantedBy === obbligo.grantId
                 && getFeatById(riga.feat.featId)?.name === nome);
-            return c;
+            return invariato(c);
         }
         richiedi(c, posto, nome, !riga.feat, 'posto occupato');
     }
@@ -104,14 +180,30 @@ function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string, pass
         ownedFeatIds: getOwnedFeatIds(c.feats), aboveSlotLevel: featLevelFor(c, feat) > level, prerequisitesMet: prereq.met,
     }), JSON.stringify(prereq));
     const grantedItems = parseGrantedItems(feat);
-    if (posto === 'retaggio') passo.attese.heritageChoice = feat.id;
-    const aggiornato = posto === 'retaggio' ? pickHeritageFeat(c, feat.id, { feat, grantedItems })
-        : pickFeat(c, { selectionType: posto + 'Feat', selectionLevel: level, selectionSlotIndex: 0, entryIndex: null },
-            { feat, source: getPickedFeatSource(feat, posto), grantedItems });
-    return richiedi(c, posto, nome, aggiornato);
+    const retaggio = posto === 'retaggio';
+    const source = retaggio ? 'heritage' : getPickedFeatSource(feat, posto);
+    const voce: CharacterFeat = { featId: feat.id, level: retaggio ? 1 : level, source,
+        slotType: retaggio ? 'ancestry' : posto, grantedBy: retaggio ? c.heritageId : undefined };
+    const base = retaggio ? senzaCopie(c.feats, isHeritagePickFeat) : c.feats;
+    const atteso = { ...c, feats: [...base, voce], ...(retaggio ? { heritageChoice: feat.id } : {}) };
+    atteso.feats.push(...figli(atteso, voce));
+    return { atteso, applica: pg => richiedi(pg, posto, nome, retaggio ? pickHeritageFeat(pg, feat.id, { feat, grantedItems })
+        : pickFeat(pg, { selectionType: posto + 'Feat', selectionLevel: level, selectionSlotIndex: 0, entryIndex: null },
+            { feat, source, grantedItems })) };
 }
 
-function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }>, passo: Passo) {
+function bonusInt(c: Character, abilityBoosts: Character['abilityBoosts'], livello?: number) {
+    const intBonusSkills = { ...c.intBonusSkills };
+    for (const [k, valori] of Object.entries(intBonusSkills)) {
+        if (livello !== undefined && Number(k) !== livello) continue;
+        const n = getIntBonusSkillSlots({ ...c, abilityBoosts }, Number(k));
+        if (n) intBonusSkills[Number(k)] = valori.slice(0, n);
+        else delete intBonusSkills[Number(k)];
+    }
+    return intBonusSkills;
+}
+
+function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }>): Passo {
     const fonti = getBoostSources(c).map(fonte => {
         const scelte = { class: [azione.chiave], ancestry: azione.stirpe, background: azione.background, free: azione.liberi }[fonte.id];
         const posto = fonte.id === 'class' ? 'chiave' : 'aumenti ' + fonte.id;
@@ -131,12 +223,14 @@ function aumenti(c: Character, azione: Extract<Azione, { a: 'aumenti iniziali' }
     });
     richiedi(c, 'aumenti', 'quattro fonti', fonti.length === 4);
     const boosts = boostsFromSources(fonti, c.abilityBoosts.levelUp);
-    registra(passo.attese, 'abilityBoosts', boosts);
     const regole = { alternateAncestryBoosts: false, voluntaryFlaws: [] };
-    return applyAbilityBoosts(c, previewBoostScores(c, boosts, regole), boosts, regole);
+    return {
+        atteso: { ...c, abilityBoosts: boosts, alternateAncestryBoosts: undefined, voluntaryFlaws: undefined, intBonusSkills: bonusInt(c, boosts) },
+        applica: pg => applyAbilityBoosts(pg, previewBoostScores(pg, boosts, regole), boosts, regole),
+    };
 }
 
-function addestramento(c: Character, azione: Extract<Azione, { a: 'addestramento' }>) {
+function addestramento(c: Character, azione: Extract<Azione, { a: 'addestramento' }>): Passo {
     const offerta = getSkillTrainingOffer(c);
     let scelte = offerta.initialPicks;
     const libere = skills.filter(s => s.id !== 'lore' && !isSkillAlreadyTrained(offerta, s.name, scelte.includes(s.name)));
@@ -155,10 +249,13 @@ function addestramento(c: Character, azione: Extract<Azione, { a: 'addestramento
         richiedi(c, 'addestramento', 'posti liberi', scelte.length === offerta.totalSlots);
     }
     const dati = buildSkillTraining(offerta, scelte);
-    return applySkillTraining(c, dati.skills, dati.manualSkillTraining, dati.classSkillChoice);
+    return {
+        atteso: { ...c, manualSkillTraining: scelte, classSkillChoice: offerta.classChoiceOptions.length ? offerta.classSkillChoice || undefined : undefined },
+        applica: pg => applySkillTraining(pg, dati.skills, dati.manualSkillTraining, dati.classSkillChoice),
+    };
 }
 
-function lingue(c: Character, variante = 0) {
+function lingue(c: Character, variante = 0): Passo {
     const posti = getChoiceSlots(c, 'languages');
     const altre = c.feats.filter(f => f.level > c.level || getFeatById(f.featId)?.name !== 'Multilingual');
     const copie = c.feats.length - altre.length;
@@ -169,49 +266,94 @@ function lingue(c: Character, variante = 0) {
         richiedi(c, 'Multilingual', (copie * perCopia) + ' lingue', posti.length - base >= copie * perCopia);
     }
     const valori = posti.map(p => p.value);
-    if (valori.every(Boolean)) return c;
+    if (valori.every(Boolean)) return invariato(c);
     for (const [i, p] of posti.entries()) {
         if (p.value) continue;
         const offerte = narrowChoiceOptions(c, 'languages', undefined, valori, i, p.options);
         valori[i] = richiedi(c, 'lingue', String(i + 1), offerte[variante % offerte.length]);
     }
-    const nuovo = applyCharacterChoice(c, 'languages', undefined, valori);
-    richiedi(c, 'lingue', 'scelte distinte', new Set(valori).size === posti.length
-        && valori.every(v => nuovo.chosenLanguages?.includes(v) && nuovo.languages?.includes(v)));
-    return nuovo;
+    richiedi(c, 'lingue', 'scelte distinte', new Set(valori).size === posti.length);
+    return {
+        atteso: { ...c, chosenLanguages: valori.concat(c.chosenLanguages?.slice(valori.length) ?? []) },
+        applica: pg => applyCharacterChoice(pg, 'languages', undefined, valori),
+    };
 }
 
-interface Controllo {
-    attese: Record<string, string>;
-    concessioniSostituite?: string[];
+function nomeCasella(casella: PlanChoice) {
+    return casella.id.slice(casella.parentId.length + 1);
 }
 
-interface Passo extends Controllo {
-    risposte: Map<string, string>;
-    concessioniSostituite: string[];
+function flagDi(f: CharacterFeat, box: PlanChoice) {
+    const nome = nomeCasella(box);
+    const feat = getFeatById(f.featId)!;
+    if (box.choiceIndex !== undefined) return parseFeatChoices(feat)[box.choiceIndex]?.flag ?? nome;
+    return feat.id === 'sorcerer-dedication' && nome === 'exemplar' ? 'draconicExemplar' : nome;
 }
 
-// La posizione della copia può cambiare alla riapertura. Il suffisso identifica la casella
-// del piano anche quando il lettore della scheda usa un altro nome nel salvataggio.
-function chiaveRisposta(copia: string, casella: PlanChoice) {
-    return copia + '.risposta.' + casella.id.slice(casella.parentId.length + 1);
-}
-
-function attendiRisposta(c: Character, i: number, casella: PlanChoice, valore: string, passo: Passo) {
-    const chiavi = chiaviTalenti(c);
-    passo.attese[chiaveRisposta(chiavi[i], casella)] = valore;
-    if (!casella.value || casella.value === valore) return;
-    const genitore = c.feats[i].planChoiceId;
-    const precedente = casella.grantsFeat && getFeatById(casella.value);
-    if (!genitore || !precedente) return;
-    c.feats.forEach((f, j) => {
-        if (f.choiceParentId === genitore && getFeatById(f.featId)?.id === precedente.id) {
-            passo.concessioniSostituite.push(chiavi[j]);
+function risposta(c: Character, i: number, box: PlanChoice, valore: string): Passo {
+    const voce = c.feats[i];
+    const feat = getFeatById(voce.featId)!;
+    const flag = flagDi(voce, box);
+    const pos = box.choiceIndex;
+    const choices = [...voce.choices ?? []];
+    const choiceMap = { ...voce.choiceMap };
+    if (pos !== undefined) choices[pos] = valore;
+    // Una domanda subordinata mai riempita ha un segnaposto esplicito (eidolonTradition).
+    // Una risposta già salvata resta invece vincolante anche quando il piano la nasconde.
+    for (const [j, domanda] of parseFeatChoices(feat).entries()) {
+        if (domanda.showWhen?.flag === flag && domanda.showWhen.value !== valore && choices[j] == null) choices[j] = '';
+    }
+    choiceMap[pos === undefined ? flag : feat.id + '_' + flag + '_' + pos] = valore;
+    const atteso = { ...c, feats: [...c.feats] };
+    const cambiata = getFeatChoiceValue(voce, feat, flag, pos) !== valore;
+    if (feat.id === 'psychic-dedication') {
+        const mente = getPsychicArchetype(c);
+        if (flag === 'consciousMind') {
+            if (cambiata) delete choiceMap.psiCantrip;
+            atteso.psychicArchetype = { ...mente, selectedConsciousMind: valore, selectedPsiCantrips: cambiata ? [] : mente.selectedPsiCantrips };
         }
-    });
+        if (flag === 'psiCantrip') atteso.psychicArchetype = { ...mente, selectedPsiCantrips: [valore] };
+    }
+    const secondi = {
+        'gunslinger-dedication': ['way', 'gunslingerArchetype', 'selectedWay'],
+        'swashbuckler-dedication': ['swashbucklersStyle', 'swashbucklerArchetype', 'selectedStyle'],
+        'thaumaturge-dedication': ['implement', 'thaumaturgeArchetype', 'selectedImplement'],
+        'werecreature-dedication': ['werecreatureDedication', 'werecreatureArchetype', 'selectedType'],
+    } as const;
+    const secondo = secondi[feat.id as keyof typeof secondi];
+    if (secondo && flag === secondo[0]) Object.assign(atteso, { [secondo[1]]: { ...c[secondo[1]], [secondo[2]]: valore } });
+
+    // Alla prima risposta anche le copie preesistenti ricevono il legame col proprio genitore.
+    if (parseGrantedItems(feat).length) {
+        const assegnati = new Set<number>();
+        c.feats.forEach((f, j) => {
+            if (slug(f.featId) !== feat.id || f.level !== voce.level) return;
+            const key = f.planChoiceId ?? [feat.id, f.source, f.level, j].join(':');
+            atteso.feats[j] = { ...f, planChoiceId: key };
+            for (const figlio of figli(c, f)) {
+                const k = c.feats.findIndex((g, k) => !assegnati.has(k) && g.grantedBy === feat.id && g.level === f.level
+                    && slug(g.featId) === figlio.featId && (!g.choiceParentId || g.choiceParentId === key));
+                if (k < 0) continue;
+                assegnati.add(k);
+                atteso.feats[k] = { ...atteso.feats[k], choiceParentId: key };
+            }
+        });
+    }
+    const padre = { ...atteso.feats[i], choices, choiceMap };
+    atteso.feats[i] = padre;
+    if (padre.planChoiceId) {
+        const vecchi = atteso.feats.filter(f => f.choiceParentId === padre.planChoiceId);
+        const nuovi = figli(atteso, padre).map(f => {
+            const j = vecchi.findIndex(v => slug(v.featId) === f.featId);
+            return j < 0 ? f : vecchi.splice(j, 1)[0];
+        });
+        atteso.feats = senzaCopie(atteso.feats, f => vecchi.includes(f));
+        atteso.feats.push(...nuovi.filter(f => !atteso.feats.includes(f)));
+    }
+    return { atteso, applica: pg => box.select(pg, valore) };
 }
 
-function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, passo: Passo, riservati: string[], copia: number): Character {
+function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Risposte, riservati: string[], copia: number): Passo {
     const { valore, variante } = s;
     const opzioni = riservati.length ? casella.options.filter(o =>
         !riservati.includes(o.label.toLowerCase()) && !riservati.includes(getFeatById(o.value)?.name ?? o.label)
@@ -222,10 +364,8 @@ function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, passo: Passo
         || o.value === 'system.skills.' + valore + '.rank');
     const opzione = richiedi(c, s.fonte + '/' + s.flag, valore ?? 'variante ' + variante, richiesta,
         JSON.stringify(opzioni.slice(0, 5).map(o => [o.label, o.value])));
-    attendiRisposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value, passo);
-    const nuovo = casella.select(c, opzione.value);
-    passo.risposte.set(s.fonte + '|' + s.flag, opzione.value);
-    return nuovo;
+    risposte.set(s.fonte + '|' + s.flag, opzione.value);
+    return risposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value);
 }
 
 // Il pannello generico mostra solo le prime 50 formule non possedute, senza ricerca.
@@ -249,7 +389,7 @@ type Catalogo = ReturnType<typeof getCraftingFormulaItems>;
 
 // L'elenco finale e handleAddFormula sono interni a CraftingPanel. Si usa il pannello vero
 // per non riprodurre nel banco né il suo limite né la scrittura nel libro delle formule.
-export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello: HTMLElement) => Catalogo[number]): Character {
+function pannello<T>(c: Character, visita: (visibili: Catalogo, nodo: HTMLElement, clicca: (item: Catalogo[number]) => Character) => T): T {
     const nodo = document.createElement('div');
     const root = createRoot(nodo);
     const lang = document.documentElement.lang;
@@ -272,12 +412,13 @@ export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello:
             if (indice < 0) throw new Error('Formula non riconosciuta nel pannello: ' + nome);
             return catalogo.splice(indice, 1)[0];
         });
-        const scelta = scegli(visibili, nodo);
-        const riga = righe[visibili.indexOf(scelta)];
-        if (!riga) throw new NonOfferta(c, 'formule', scelta.name);
-        flushSync(() => riga.click());
-        if (!risultato?.formulas?.includes(scelta.id)) throw new Error('Formula non aggiunta: ' + scelta.name);
-        return risultato;
+        return visita(visibili, nodo, scelta => {
+            const riga = righe[visibili.indexOf(scelta)];
+            if (!riga) throw new NonOfferta(c, 'formule', scelta.name);
+            flushSync(() => riga.click());
+            if (!risultato?.formulas?.includes(scelta.id)) throw new Error('Formula non aggiunta: ' + scelta.name);
+            return risultato;
+        });
     } finally {
         root.unmount();
         document.documentElement.lang = lang;
@@ -286,16 +427,28 @@ export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello:
     }
 }
 
-function formule(c: Character, s: SceltaPiano) {
+export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello: HTMLElement) => Catalogo[number]): Character {
+    return pannello(c, (visibili, nodo, clicca) => clicca(scegli(visibili, nodo)));
+}
+
+function formule(c: Character, s: SceltaPiano, indice: number) {
+    const passi: Passo[] = [];
+    const alchemiche = s.fonte === 'Alchemical Crafting';
     for (let i = 0; i < 4; i++) {
-        const scegli = (opzioni: Catalogo) => richiedi(c, s.fonte + '/' + s.flag,
+        const opzioni = alchemiche ? getAlchemicalCraftingFormulaOptions(c, i).filter(f => !c.formulas?.includes(f.id))
+            : pannello(c, visibili => formuleCompatibili(s.fonte, s.flag, visibili));
+        const { id } = richiedi(c, s.fonte + '/' + s.flag,
             'variante ' + s.variante + ', formula ' + (i + 1), opzioni[s.variante % opzioni.length]);
-        const nuovo = s.fonte === 'Alchemical Crafting'
-            ? confirmAlchemicalCraftingFormula(c, i, scegli(getAlchemicalCraftingFormulaOptions(c, i).filter(f => !c.formulas?.includes(f.id))).id)
-            : dalPannello(c, visibili => scegli(formuleCompatibili(s.fonte, s.flag, visibili)));
-        c = i < 3 ? prepareCharacterUpdate(nuovo) : nuovo;
+        const feats = [...c.feats];
+        const chiave = 'alchemicalCraftingFormula' + (i + 1);
+        const f = feats[indice];
+        const vecchia = alchemiche && f.choiceMap?.[chiave];
+        if (alchemiche) feats[indice] = { ...f, choiceMap: { ...f.choiceMap, [chiave]: id } };
+        c = { ...c, feats, formulas: [...(c.formulas ?? []).filter(x => x !== vecchia), id] };
+        passi.push({ atteso: c, applica: pg => alchemiche ? confirmAlchemicalCraftingFormula(pg, i, id)
+            : dalPannello(pg, lista => richiedi(pg, s.fonte, id, lista.find(f => f.id === id))) });
     }
-    return c;
+    return sequenza(c, passi);
 }
 
 function indiceTalento(c: Character, nome: string, copia: number) {
@@ -304,43 +457,47 @@ function indiceTalento(c: Character, nome: string, copia: number) {
 }
 
 function sostituzioni(c: Character, a: Extract<Azione, { a: 'sostituzioni' }>) {
-    const caselle = () => getFeatPlanChoices(c, etichette, indiceTalento(c, a.nome, a.copia))
-        .filter(b => b.level <= c.level && /-(conditionalSkill_|grantPick_)/.test(b.id));
-    const iniziali = caselle();
+    const i = indiceTalento(c, a.nome, a.copia);
+    const iniziali = getFeatPlanChoices(c, etichette, i).filter(b => b.level <= c.level && /-(conditionalSkill_|grantPick_)/.test(b.id));
     const posto = a.nome + '/addestramenti sostitutivi';
     richiedi(c, posto, String(a.minime), iniziali.length >= a.minime);
-    for (const { id } of iniziali) {
-        const box = richiedi(c, posto, id, caselle().find(b => b.id === id));
+    const occupate = new Set(a.riservate);
+    const passi: Passo[] = [];
+    for (const box of iniziali) {
         if (box.value) continue;
-        const nuova = richiedi(c, posto, id, box.options.find(o => !a.riservate.includes(o.label.toLowerCase())
+        const nuova = richiedi(c, posto, box.id, box.options.find(o => !occupate.has(o.label.toLowerCase())
             && c.skills.some(s => s.name.toLowerCase() === o.label.toLowerCase() && s.proficiency === 'untrained')));
-        c = prepareCharacterUpdate(box.select(c, nuova.value));
-        richiedi(c, posto, nuova.label, caselle().some(b => b.id === id && b.value === nuova.value)
-            && c.skills.some(s => s.name.toLowerCase() === nuova.label.toLowerCase() && s.proficiency === 'trained'));
+        occupate.add(nuova.label.toLowerCase());
+        const passo = risposta(c, i, box, nuova.value);
+        c = passo.atteso;
+        passi.push({ atteso: c, applica: pg => {
+            const attuale = richiedi(pg, posto, box.id, getFeatPlanChoices(pg, etichette, i).find(b => b.id === box.id));
+            richiedi(pg, posto, nuova.label, attuale.options.some(o => o.value === nuova.value));
+            const dopo = passo.applica(pg);
+            richiedi(dopo, posto, nuova.label, dopo.skills.some(s => s.name.toLowerCase() === nuova.label.toLowerCase() && s.proficiency === 'trained'));
+            return dopo;
+        } });
     }
-    return c;
+    return sequenza(c, passi);
 }
 
-function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: Passo): Character {
+function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte: Risposte): Passo {
     const { scelta: s, copia, riservati } = azione;
     const { fonte, flag, valore } = s;
     const posto = fonte + '/' + flag;
     const nome = valore ?? 'variante ' + s.variante;
     if (flag === 'mastermind') {
         const skill = richiedi(c, posto, nome, getMastermindSkillOptions(c)?.find(x => x.toLowerCase() === nome));
-        passo.attese.mastermindSkill = skill;
-        return chooseMastermindSkill(c, skill);
+        return { atteso: { ...c, mastermindSkill: skill }, applica: pg => chooseMastermindSkill(pg, skill) };
     }
     if (flag === 'eldritchTrickster') {
         const archetipo = richiedi(c, posto, nome, getEldritchArchetypeOptions(c).find(x => x.en + ' Dedication' === nome));
-        passo.attese.eldritchTricksterArchetype = archetipo.id;
-        const nuovo = chooseEldritchArchetype(c, archetipo.id);
-        indiceTalento(nuovo, nome, 0);
-        return nuovo;
+        return { atteso: diClasse({ ...c, eldritchTricksterArchetype: archetipo.id }),
+            applica: pg => chooseEldritchArchetype(pg, archetipo.id) };
     }
     if (flag === 'deity') {
-        passo.attese.deityId = perNome(c, posto, nome, getDeities()).id;
-        return { ...c, deityId: passo.attese.deityId };
+        const deityId = perNome(c, posto, nome, getDeities()).id;
+        return { atteso: { ...c, deityId }, applica: pg => ({ ...pg, deityId }) };
     }
     const indice = indiceTalento(c, fonte, copia);
     if (flag === 'companionType' && fonte === 'Beastmaster Dedication') {
@@ -350,41 +507,44 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: P
             && isCompanionTemplateAvailable(c, t));
         const tipo = valore === null ? richiedi(c, posto, nome, disponibili[s.variante % disponibili.length])
             : perNome(c, posto, valore, disponibili);
-        const animale = createAnimalCompanion(tipo.name, tipo.id, c.level);
-        richiedi(c, posto, nome, isAnimalCompanionPet(animale) && animale.data.companionType === tipo.id);
-        // Il legame con la copia esiste solo nel copione. Conserva l'id alla sostituzione
-        // per lasciare intatti gli eventuali compagni ottenuti da altre fonti.
         const chiave = chiaviTalenti(c)[indice] + '.companionType';
-        const precedente = passo.risposte.get(chiave);
-        const id = precedente ?? animale.id;
-        passo.risposte.set(chiave, id);
-        registra(passo.attese, 'compagno.' + id, { nome: tipo.name, tipo: tipo.id });
-        const pets = c.pets ?? [];
-        return { ...markCompanionsSeparate(c), pets: precedente
-            ? pets.map(p => p.id === precedente ? { ...animale, id } : p)
-            : [...pets, animale] };
+        const precedente = risposte.get(chiave);
+        return {
+            atteso: c, compagno: { chiave, precedente, tipo: tipo.id, nome: tipo.name },
+            applica: pg => {
+                const animale = createAnimalCompanion(tipo.name, tipo.id, pg.level);
+                const pets = pg.pets ?? [];
+                return { ...markCompanionsSeparate(pg), pets: precedente
+                    ? pets.map(p => p.id === precedente ? { ...animale, id: precedente } : p)
+                    : [...pets, animale] };
+            },
+        };
     }
     if (flag === 'testo:lingua') {
         richiedi(c, posto, nome, getChoiceSlots(c, 'languages').some(p => !p.value));
         return lingue(c, s.variante);
     }
-    if (flag.startsWith('testo:formula')) return formule(c, s);
+    if (flag.startsWith('testo:formula')) return formule(c, s, indice);
     if (flag === 'testo:incantesimo' && fonte.endsWith(' Dedication') && fonte !== 'Psychic Dedication') {
         richiedi(c, posto, nome, c.spellcasting?.archetypeCasting === fonte.replace(/ Dedication$/, ' Archetype'), c.spellcasting?.archetypeCasting);
         const n = ['Magus Dedication', 'Wizard Dedication'].includes(fonte) ? 4 : 2;
+        const passi: Passo[] = [];
         for (let i = 0; i < n; i++) {
-            const nuovo = impara(c, 0, posto, s.variante);
-            c = i + 1 < n ? prepareCharacterUpdate(nuovo) : nuovo;
+            const passo = impara(c, 0, posto, s.variante);
+            passi.push(passo);
+            c = passo.atteso;
         }
-        return c;
+        return sequenza(c, passi);
     }
     if (flag === 'testo:incantesimo' && fonte === 'Minor Magic') {
+        const passi: Passo[] = [];
         for (const chiave of ['cantrip1', 'cantrip2']) {
             const box = getFeatPlanChoices(c, etichette, indice).find(b => b.level <= c.level && b.id === b.parentId + '-' + chiave);
-            const nuovo = opzione(c, richiedi(c, posto, chiave, box), s, passo, riservati, copia);
-            c = chiave === 'cantrip1' ? prepareCharacterUpdate(nuovo) : nuovo;
+            const passo = opzione(c, richiedi(c, posto, chiave, box), s, risposte, riservati, copia);
+            passi.push(passo);
+            c = passo.atteso;
         }
-        return c;
+        return sequenza(c, passi);
     }
     const caselle = getFeatPlanChoices(c, etichette, indice).filter(b => b.level <= c.level);
     const chiavi: Record<string, string> = {
@@ -396,16 +556,16 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, passo: P
         || (b.choiceIndex !== undefined && flag === 'scelta' + b.choiceIndex);
     const casella = richiedi(c, posto, nome, caselle.find(corrisponde),
         'caselle: ' + caselle.map(b => b.id.slice(b.parentId.length + 1)).join(','));
-    const vincolo = s.stessaDi && passo.risposte.get(s.stessaDi);
+    const vincolo = s.stessaDi && risposte.get(s.stessaDi);
     if (s.stessaDi && !vincolo) throw new NonOfferta(c, posto, s.stessaDi);
-    return opzione(c, casella, vincolo ? { ...s, valore: vincolo } : s, passo, riservati, copia);
+    return opzione(c, casella, vincolo ? { ...s, valore: vincolo } : s, risposte, riservati, copia);
 }
 
 function noti(c: Character) {
     return groupSpellsByRank(getValidKnownSpellIds(c, getSpells()), getSpellByStoredId);
 }
 
-function impara(c: Character, rango: number, posto: string, variante: number, nome?: string) {
+function impara(c: Character, rango: number, posto: string, variante: number, nome?: string): Passo {
     richiedi(c, posto, nome ?? 'incantesimi', c.spellcasting);
     const presenti = new Set((noti(c)[rango] ?? []).map(s => s.id));
     const query = { character: c, activeSubTab: 'spells', browserTarget: 'class' as const, browserArchetypeSlug: null,
@@ -413,12 +573,19 @@ function impara(c: Character, rango: number, posto: string, variante: number, no
     const offerti = getOfferedSpells(getSpells(), query, { ...DEFAULT_SPELL_BROWSER_FILTERS, rankFilter: rango })
         .filter(s => !s.isRitual && !presenti.has(s.id) && (nome || s.rarity === 'common'));
     const preso = nome ? perNome(c, posto, nome, offerti) : richiedi(c, posto, 'incantesimo', offerti[variante % offerti.length]);
-    const nuovo = addBrowserSpellTo(c, preso, { ...query, slotMode: false, altMode: null });
-    richiedi(c, posto, preso.name, noti(nuovo)[rango]?.some(s => s.id === preso.id));
-    return nuovo;
+    const sc = c.spellcasting!;
+    return {
+        atteso: { ...c, spellcasting: { ...sc, knownSpells: [...sc.knownSpells, preso.id] } },
+        applica: pg => {
+            const nuovo = addBrowserSpellTo(pg, preso, { ...query, slotMode: false, altMode: null });
+            richiedi(pg, posto, preso.name, noti(nuovo)[rango]?.some(s => s.id === preso.id));
+            return nuovo;
+        },
+    };
 }
 
 function repertorio(c: Character, richiesto?: { nome: string; rango: number }) {
+    const passi: Passo[] = [];
     const limiti = getSpellsKnownLimits(c, getSpells());
     const gruppi = noti(c);
     const ranghi = richiesto ? [richiesto.rango] : Object.keys(gruppi).map(Number);
@@ -429,21 +596,31 @@ function repertorio(c: Character, richiesto?: { nome: string; rango: number }) {
         const posto = 'repertorio ' + rango;
         if (richiesto) richiedi(c, posto, richiesto.nome, posti > 0);
         for (let n = 0; n < (richiesto ? 1 : posti); n++) {
-            c = prepareCharacterUpdate(impara(c, rango, posto, 0, richiesto?.nome));
+            const passo = impara(c, rango, posto, 0, richiesto?.nome);
+            passi.push(passo);
+            c = passo.atteso;
         }
     }
-    return c;
+    return sequenza(c, passi);
 }
 
 function firma(c: Character, variante: number) {
+    const passi: Passo[] = [];
     const posto = 'Incantesimo Distintivo';
     for (const gruppo of Object.values(noti(c))) {
         if (!gruppo.length || gruppo[0].rank === 0) continue;
         const offerte = gruppo.filter(s => !isSignatureSpell(c, s.id) && canMakeSignatureSpell(c, s.id));
         if (!offerte.length) continue;
         const selezione = offerte[variante % offerte.length];
-        c = prepareCharacterUpdate(richiedi(c, posto, selezione.name, toggleSignatureSpellOf(c, selezione.id)));
+        const sc = c.spellcasting!;
+        c = { ...c, spellcasting: { ...sc, signatureSpells: [...sc.signatureSpells ?? [], selezione.id] } };
+        passi.push({ atteso: c, applica: pg => richiedi(pg, posto, selezione.name, toggleSignatureSpellOf(pg, selezione.id)) });
     }
+    const sequenzaFirme = sequenza(c, passi);
+    return { atteso: c, applica: (pg: Character) => controllaFirme(sequenzaFirme.applica(pg), posto) };
+}
+
+function controllaFirme(c: Character, posto: string) {
     const stato = getSignatureSpellState(c);
     if (stato.all) return c;
     // Il copione del Bardo impara solo al rango base. Contano le scelte, escluse le concessioni extra.
@@ -459,105 +636,126 @@ function chiaviTalenti(c: Pick<Character, 'feats'>) {
     const copie = new Map<string, number>();
     return c.feats.map(f => {
         const nome = getFeatById(f.featId)?.name ?? f.featId;
-        const chiave = ['talento', nome, f.level, f.slotType, f.source, f.grantedBy].join('|');
+        const chiave = ['talento', nome, f.level, f.slotType, f.source, f.grantedBy, f.choiceParentId].join('|');
         const copia = copie.get(chiave) ?? 0;
         copie.set(chiave, copia + 1);
         return chiave + '|' + copia;
     });
 }
 
-function registra(dati: Record<string, string>, chiave: string, valore: unknown) {
-    if (valore == null || (valore === '' && chiave !== 'abilityBoosts.class')) return;
+type Campi = Record<string, string | number | boolean>;
+
+function registra(dati: Campi, chiave: string, valore: unknown) {
+    if (valore == null) return;
     if (typeof valore === 'object') {
         for (const [k, v] of Object.entries(valore)) registra(dati, chiave + '.' + k, v);
-    } else dati[chiave] = String(valore);
+    } else if (typeof valore === 'string' || typeof valore === 'number' || typeof valore === 'boolean') dati[chiave] = valore;
 }
 
-function leggiRisposta(c: Character, i: number, box: PlanChoice) {
-    const voce = c.feats[i];
-    const feat = getFeatById(voce.featId)!;
-    const casella = box.id.slice(box.parentId.length + 1);
-    const indice = box.choiceIndex;
-    if (indice !== undefined && voce.choices && voce.choiceMap) {
-        // Il piano numera i flag ripetuti e aggiunge in coda le scelte delle Dedizioni.
-        const flag = parseFeatChoices(feat)[indice]?.flag ?? casella;
-        const array = voce.choices[indice];
-        const mappa = getFeatChoiceValue({ choiceMap: voce.choiceMap }, feat, flag, indice);
-        if (array != null && mappa != null && array !== mappa) {
-            throw new NonOfferta(c, 'risposta incoerente', box.id, `choices: ${array}, choiceMap: ${mappa}`);
-        }
+// R4 precede ogni migrazione che potrebbe riallineare una rappresentazione all'altra.
+// Le domande dinamiche delle Dedizioni hanno l'indice nella chiave anche a casella nascosta.
+function verificaMappa(c: Character, f: CharacterFeat) {
+    const feat = getFeatById(f.featId);
+    if (!feat || !f.choiceMap || !f.choices) return;
+    const parsed = parseFeatChoices(feat);
+    for (const [key, v] of Object.entries(f.choiceMap)) {
+        const pos = /_(\d+)$/.exec(key);
+        const i = pos && (key.startsWith(feat.id + '_') || key.startsWith(feat.rawId + '_'))
+            ? Number(pos[1]) : parsed.findIndex(x => key === x.flag || key.endsWith('_' + x.flag));
+        const array = f.choices[i];
+        if (array != null && array !== v) throw new NonOfferta(c, 'risposta incoerente', key, 'choices: ' + array + ', choiceMap: ' + v);
     }
-    if (feat.id === 'sorcerer-dedication') {
-        if (casella === 'bloodline') return getDedicationBloodlineKey(voce);
-        if (casella === 'exemplar') return getDedicationExemplar(c, voce);
-    }
-    return box.value;
 }
 
-/** Decisioni del copione. La riapertura può trasformare gli _id in slug e riordinare le concessioni. */
-export function decisioni(c: Character) {
-    const dati: Record<string, string> = {};
-    for (const k of ['id', 'name', 'ancestryId', 'backgroundId', 'classId', 'heritageId', 'heritageChoice', 'heritageChoices',
-        'classSpecializationId', 'mastermindSkill', 'eldritchTricksterArchetype', 'deityId', 'abilityBoosts',
-        'manualSkillTraining', 'classSkillChoice', 'skillIncreases', 'intBonusSkills', 'chosenLanguages', 'formulas'] as const) {
-        registra(dati, k, c[k]);
-    }
+// Il vecchio flag senza prefisso individua la stessa casella solo se è univoco.
+// Non ricostruire qui una mappa persa dall'array (o viceversa).
+function mappaSalvata(f: CharacterFeat) {
+    const feat = getFeatById(f.featId);
+    if (!feat || !f.choiceMap) return f.choiceMap;
+    const mappa = { ...f.choiceMap };
+    const domande = parseFeatChoices(feat);
+    domande.forEach(({ flag }, i) => {
+        const key = feat.id + '_' + flag + '_' + i;
+        if (mappa[flag] === undefined || key in mappa || domande.filter(d => d.flag === flag).length !== 1) return;
+        mappa[key] = mappa[flag];
+        delete mappa[flag];
+    });
+    return mappa;
+}
+
+/** Proiezione chiusa del pilota. Le posizioni delle risposte sono significative, l'ordine delle concessioni no. */
+export function campiSalvati(pg: Character): Campi {
+    for (const f of pg.feats) verificaMappa(pg, f);
+    const c = migrateFeatIds(migrateCharacter(pg));
+    const dati: Campi = {};
+    for (const k of ['id', 'name', 'level', 'ancestryId', 'backgroundId', 'backgroundChoices', 'backgroundLoreChoice',
+        'backgroundSkillChoice', 'classId', 'heritageId', 'heritageChoice', 'heritageChoices', 'heritageGrantPicks',
+        'heritageSkillChoice', 'classSpecializationId', 'mastermindSkill', 'eldritchTricksterArchetype', 'deityId',
+        'abilityBoosts', 'alternateAncestryBoosts', 'voluntaryFlaws', 'manualSkillTraining', 'classSkillChoice',
+        'skillIncreases', 'intBonusSkills', 'chosenLanguages', 'formulas'] as const) registra(dati, k, c[k]);
+    registra(dati, 'psychicArchetype.selectedConsciousMind', c.psychicArchetype?.selectedConsciousMind);
+    registra(dati, 'psychicArchetype.selectedPsiCantrips', c.psychicArchetype?.selectedPsiCantrips);
+    registra(dati, 'gunslingerArchetype.selectedWay', c.gunslingerArchetype?.selectedWay);
+    registra(dati, 'swashbucklerArchetype.selectedStyle', c.swashbucklerArchetype?.selectedStyle);
+    registra(dati, 'thaumaturgeArchetype.selectedImplement', c.thaumaturgeArchetype?.selectedImplement);
+    registra(dati, 'werecreatureArchetype.selectedType', c.werecreatureArchetype?.selectedType);
     registra(dati, 'knownSpells', c.spellcasting?.knownSpells);
     registra(dati, 'signatureSpells', c.spellcasting?.signatureSpells);
-    for (const animale of c.pets?.filter(isAnimalCompanionPet) ?? []) {
-        registra(dati, 'compagno.' + animale.id, { nome: animale.name, tipo: animale.data.companionType });
+    const ids = new Set<string>();
+    for (const pet of c.pets ?? []) {
+        richiedi(c, 'compagno', pet.name, !!pet.id && !ids.has(pet.id));
+        ids.add(pet.id);
+        registra(dati, 'compagno.' + pet.id, { type: pet.type, name: pet.name,
+            companionType: isAnimalCompanionPet(pet) ? pet.data.companionType : undefined });
     }
     const chiavi = chiaviTalenti(c);
-    for (const [i, f] of c.feats.entries()) {
-        const nome = getFeatById(f.featId)?.name ?? f.featId;
-        // Il primo select può assegnare gli identificativi di parentela a voci già presenti.
-        registra(dati, chiavi[i], { nome, planChoiceId: f.planChoiceId, choiceParentId: f.choiceParentId });
-        if (f.choices?.length || f.choiceMap) {
-            for (const box of getFeatPlanChoices(c, etichette, i)) {
-                registra(dati, chiaveRisposta(chiavi[i], box), leggiRisposta(c, i, box));
-            }
-        }
-    }
+    c.feats.forEach((f, i) => {
+        const { featId, level, slotType, source, grantedBy, choices, planChoiceId, choiceParentId } = f;
+        const choiceMap = mappaSalvata(f);
+        registra(dati, chiavi[i], { featId, level, slotType, source, grantedBy, choices, choiceMap, planChoiceId, choiceParentId });
+    });
     return dati;
 }
 
-function concessioniSostituite(c: Character, a: Azione, dopo: Character): string[] {
-    let concessione: string;
-    if (a.a === 'scelta' && a.scelta.flag === 'eldritchTrickster' && c.eldritchTricksterArchetype !== dopo.eldritchTricksterArchetype) {
-        concessione = ELDRITCH_TRICKSTER_GRANT;
-    } else if (a.a === 'specializzazione' && typeof c.classSpecializationId === 'string' && c.classSpecializationId !== dopo.classSpecializationId) {
-        concessione = specializationGrantTag(c.classSpecializationId);
-    } else if (a.a === 'talento retaggio' && c.heritageChoice !== dopo.heritageChoice) {
-        return chiaviTalenti(c).filter((_, i) => isHeritagePickFeat(c.feats[i]));
-    } else return [];
-    return chiaviTalenti(c).filter((_, i) => c.feats[i].grantedBy === concessione);
-}
-
-function casellaInattiva(c: Character, chiave: string) {
-    const separatore = chiave.indexOf('.risposta.');
-    if (separatore < 0) return false;
-    const copia = chiave.slice(0, separatore);
-    const indice = chiaviTalenti(c).indexOf(copia);
-    return indice >= 0 && !getFeatPlanChoices(c, etichette, indice).some(box => chiaveRisposta(copia, box) === chiave);
-}
-
-// Confrontiamo solo le caselle ancora presenti nel piano dopo l'azione, anche se vuote.
-// Una casella diventata inattiva non è una perdita. Per ogni risposta vale il lettore
-// dell'app e, se array e mappa la riportano entrambi, devono concordare.
-function conserva(c: Character, { attese, concessioniSostituite }: Controllo) {
-    const dopo = decisioni(c);
-    for (const [chiave, valore] of Object.entries(attese)) {
-        if (dopo[chiave] === valore) continue;
-        if (concessioniSostituite?.some(k => chiave.startsWith(k + '.'))) continue;
-        if (dopo[chiave] === undefined && casellaInattiva(c, chiave)) continue;
-        throw new NonOfferta(c, 'decisione persa', chiave + '=' + valore);
+// R6 è indipendente dalla conservazione. Il piano non decide mai quali chiavi confrontare.
+function verificaPiano(c: Character) {
+    if (typeof c.classSpecializationId === 'string' && c.classSpecializationId) {
+        const box = getFeaturePlanChoices(c, etichette).find(b => b.id === 'classSpecialization' && b.level <= c.level);
+        if (box && box.value !== c.classSpecializationId) throw new NonOfferta(c, 'risposta incoerente', box.id);
     }
-    return dopo;
+    for (const [i, f] of c.feats.entries()) {
+        if (f.level > c.level || (!f.choices?.length && !f.choiceMap)) continue;
+        const feat = getFeatById(f.featId);
+        if (!feat) continue;
+        for (const box of getFeatPlanChoices(c, etichette, i)) {
+            if (box.level > c.level) continue;
+            const flag = flagDi(f, box);
+            const dato = getFeatChoiceValue(f, feat, flag, box.choiceIndex);
+            let letto = dato;
+            if (feat.id === 'sorcerer-dedication' && flag === 'bloodline') letto = getDedicationBloodlineKey(f);
+            if (feat.id === 'sorcerer-dedication' && flag === 'draconicExemplar') letto = getDedicationExemplar(c, f);
+            if (feat.id === 'psychic-dedication' && flag === 'consciousMind') letto = getArchetypeConsciousMind(c)?.id;
+            if (feat.id === 'psychic-dedication' && flag === 'psiCantrip') letto = getArchetypePsiCantrips(c)[0];
+            if ((dato || letto) && box.value !== (letto ?? '')) {
+                throw new NonOfferta(c, 'risposta incoerente', box.id, 'piano: ' + box.value + ', lettore: ' + letto);
+            }
+        }
+    }
+}
+
+function confronta(c: Character, attesi: Campi) {
+    const salvati = campiSalvati(c);
+    for (const k of new Set([...Object.keys(attesi), ...Object.keys(salvati)])) {
+        if (salvati[k] === attesi[k]) continue;
+        const posto = k.startsWith('talento|') ? 'concessione o talento' : 'decisione persa';
+        const nome = k.endsWith('.draconicExemplar') ? 'exemplar ' + k : k;
+        throw new NonOfferta(c, posto, nome + '=' + (attesi[k] ?? 'assente'), 'salvato: ' + (salvati[k] ?? 'assente'));
+    }
 }
 
 function verificaSalvataggio(c: Character) {
     if (isBlankCharacter(c)) return;
-    // conserva verifica tutte le scelte salvate. Solo quelle nei posti attuali devono essere attive.
+    // Solo quelle nei posti attuali devono essere attive.
     for (const lingua of getLanguageChoices(c).chosenLanguages) {
         richiedi(c, 'lingue', lingua, c.languages?.includes(lingua));
     }
@@ -569,138 +767,229 @@ function verificaSalvataggio(c: Character) {
     }
 }
 
-function conferma(aggiornato: Character, attese = decisioni(aggiornato)) {
+function conferma(aggiornato: Character, attesi: Campi) {
     const prima = loadCharacters();
     try {
         const confermato = commitCharacterUpdate(aggiornato);
-        const salvate = conserva(confermato, { attese });
-        richiedi(confermato, 'livello', String(aggiornato.level), confermato.level === aggiornato.level);
+        verificaPiano(confermato);
+        confronta(confermato, attesi);
         verificaSalvataggio(confermato);
-        return { personaggio: confermato, salvate };
+        return confermato;
     } catch (errore) {
-        // Il commit ricalcola ancora. Se proprio lì sparisce una risposta, ripristina anche la cache.
         if (!saveCharacters(prima, { immediate: true }).ok) throw new Error(aggiornato.name + ': ripristino fallito');
         throw errore;
     }
 }
 
-/** Una sessione conserva le risposte fra azioni, anche se il livello cambia. */
-export class Sessione {
-    private risposte = new Map<string, string>();
-    private corrente?: ReturnType<typeof conferma>;
+// Le fonti vengono risolte dai dati sulla classe e sulle scelte dichiarate.
+// Le copie ancora dovute conservano tutte le risposte già presenti.
+function diClasse(c: Character): Character {
+    const obbligo = getCharacterClassArchetype(c);
+    const dedizione = getEldritchDedicationSlug(c);
+    const privilegi = getClassFeatureFeatGrants(c);
+    const feats = senzaCopie(c.feats, f => {
+        if (f.grantedBy === ELDRITCH_TRICKSTER_GRANT) return slug(f.featId) !== dedizione;
+        if (f.grantedBy?.startsWith(CLASS_FEATURE_FEAT_GRANT_PREFIX)) {
+            return !privilegi.some(p => f.grantedBy === CLASS_FEATURE_FEAT_GRANT_PREFIX + p.feature && slug(f.featId) === p.featId);
+        }
+        return false;
+    });
+    function concedi(f: CharacterFeat) {
+        if (feats.some(g => slug(g.featId) === slug(f.featId) && g.level <= f.level)) return;
+        feats.push(f);
+    }
+    if (dedizione) concedi({ featId: dedizione, source: 'bonus', slotType: 'archetype', level: 1, grantedBy: ELDRITCH_TRICKSTER_GRANT });
+    if (typeof c.classSpecializationId === 'string') {
+        for (const g of getGrantedFeatsForSpecialization(c.classId, c.classSpecializationId)) {
+            concedi({ featId: g.featId, source: g.source, slotType: g.slotType, level: g.grantedAtLevel,
+                grantedBy: specializationGrantTag(c.classSpecializationId) });
+        }
+    }
+    for (const g of privilegi) concedi({ featId: g.featId, source: 'bonus', slotType: g.slotType, level: g.level,
+        grantedBy: CLASS_FEATURE_FEAT_GRANT_PREFIX + g.feature });
+    if (obbligo && c.level >= obbligo.grantedAtLevel && !feats.some(f => slug(f.featId) === obbligo.dedicationId)) {
+        const level = obbligo.grantedAtLevel;
+        const i = feats.findIndex(f => f.level === level && f.slotType === 'class' && !f.grantedBy);
+        feats.splice(i < 0 ? feats.length : i, i < 0 ? 0 : 1,
+            { featId: obbligo.dedicationId, source: 'class', slotType: 'class', level, grantedBy: obbligo.grantId });
+    }
+    return { ...c, feats };
+}
 
-    private get stato() {
+function cambiaClasse(c: Character, classId: string, classSpecializationId?: string) {
+    const vecchio = typeof c.classSpecializationId === 'string' && specializationGrantTag(c.classSpecializationId);
+    const precedente = getCharacterClassArchetype(c);
+    const nuova = { ...c, classId, classSpecializationId };
+    const obbligo = getCharacterClassArchetype(nuova);
+    nuova.feats = senzaCopie(c.feats, f => (!!vecchio && f.grantedBy === vecchio && c.classSpecializationId !== classSpecializationId)
+        || (!!precedente && f.grantedBy === precedente.grantId && precedente.grantId !== obbligo?.grantId));
+    return diClasse(nuova);
+}
+
+function origine(c: Character, prima: Character) {
+    const bg = backgrounds.find(b => b.id === c.backgroundId);
+    const feats = senzaCopie(c.feats, f =>
+        (prima.backgroundId !== c.backgroundId && (isBackgroundOwnEntry(prima.backgroundId, f) || f.grantedBy === BACKGROUND_GRANT_PREFIX + prima.backgroundId))
+        || (prima.heritageId !== c.heritageId && (isHeritagePickFeat(f) || f.grantedBy === HERITAGE_GRANT_PREFIX + prima.heritageId)));
+    const aggiungi = (f: CharacterFeat) => {
+        const feat = getFeatById(f.featId);
+        const copie = feats.filter(g => slug(g.featId) === slug(f.featId) && g.level <= 1);
+        if (!copie.some(g => g.grantedBy === f.grantedBy) && copie.length < (feat ? limiteCopie(feat) : 1)) feats.push(f);
+    };
+    if (c.heritageId) for (const featId of getHeritageGrantedFeatIds(c)) {
+        aggiungi({ featId, level: 1, source: 'heritage', slotType: 'ancestry', grantedBy: HERITAGE_GRANT_PREFIX + c.heritageId });
+    }
+    if (bg) {
+        for (const featId of getBackgroundGrantedFeatIds(c)) {
+            aggiungi({ featId, level: 1, source: 'bonus', slotType: 'skill', grantedBy: BACKGROUND_GRANT_PREFIX + bg.id });
+        }
+        for (const featId of backgroundItemFeatIds(bg)) {
+            const lore = slug(featId) === 'additional-lore' && bg.loreOptions?.[0];
+            aggiungi({ featId, level: 1, source: 'bonus', choices: lore ? [lore] : undefined });
+        }
+    }
+    return { ...c, feats };
+}
+
+/**
+ * Ogni comando dichiara prima della trasformazione lo stato atteso, partendo dalle sole
+ * decisioni precedenti, dal copione e dalle offerte e concessioni dei dati. Anche nelle
+ * sequenze si usano solo le risposte previste. Fuori dall'impronta ogni valore resta
+ * identico dopo migrazione, dentro deve coincidere con il dichiarato (array e mappa
+ * concordi). Solo un nuovo ID tecnico si lega alla prima assegnazione. Le caselle
+ * presenti nel piano hanno un controllo ulteriore rispetto ai lettori della scheda.
+ */
+function impronta(c: Character, a: Azione, risposte: Risposte): Passo {
+    const lv = a.livello;
+    switch (a.a) {
+        case 'nuovo':
+            return { atteso: { ...c, name: a.nome, level: 1, abilityBoosts: { ancestry: [], background: [], class: 'str', free: [], levelUp: {} } },
+                applica: pg => prepareStoredCharacter({ ...pg, name: a.nome }) };
+        case 'livello':
+            richiedi(c, 'livello', String(lv), Number.isInteger(lv) && lv >= 1 && lv <= 20);
+            return { atteso: diClasse({ ...c, level: lv }), applica: pg => ({ ...pg, level: lv }) };
+        case 'salva': return invariato(c);
+        case 'stirpe': {
+            const stirpe = perNome(c, a.a, a.nome, ancestries);
+            const atteso = { ...c, ancestryId: stirpe.id, heritageId: '', heritageSkillChoice: undefined,
+                heritageGrantPicks: undefined, heritageChoices: undefined };
+            if (stirpe.id !== c.ancestryId) {
+                atteso.abilityBoosts = { ...c.abilityBoosts, ancestry: [] };
+                if (c.voluntaryFlaws) atteso.voluntaryFlaws = sanitizeVoluntaryFlaws(c.voluntaryFlaws,
+                    getEffectiveAncestryBoosts(stirpe, c.alternateAncestryBoosts).flaws);
+            }
+            return { atteso: origine(atteso, c), applica: pg => applyAncestrySelection(pg, stirpe.id) };
+        }
+        case 'background': {
+            const bg = perNome(c, a.a, a.nome, backgrounds);
+            const fisso = getForcedBackgroundBoost(bg);
+            const atteso = origine({ ...c, backgroundId: bg.id, backgroundChoices: bg.id === c.backgroundId ? c.backgroundChoices : undefined,
+                backgroundSkillChoice: undefined, backgroundLoreChoice: undefined, skillIncreases: { ...c.skillIncreases },
+                abilityBoosts: { ...c.abilityBoosts, background: fisso ? [fisso] : [] } }, c);
+            const addestrate = getClassTrainedSkills(classes.find(x => x.id === c.classId), c);
+            if (findBackgroundClassSkillOverlap(bg.trainedSkills, addestrate, undefined) === null) delete atteso.skillIncreases[0];
+            return { atteso, applica: pg => richiedi(pg, a.a, a.nome, applyBackgroundSelection(pg, bg.id, undefined, undefined)) };
+        }
+        case 'classe': {
+            const classe = perNome(c, a.a, a.nome, classes);
+            const chiave = sanitizeClassBoost(c.abilityBoosts.class, getClassKeyAbilityOptions(classe.id, classe.keyAbility));
+            const atteso = { ...(classe.id === c.classId ? c : cambiaClasse(c, classe.id)),
+                abilityBoosts: { ...c.abilityBoosts, class: chiave }, skillIncreases: { ...c.skillIncreases } };
+            const bonus = c.skillIncreases[0];
+            if (bonus && !getClassTrainedSkills(classe, atteso).some(x => x.toLowerCase() === bonus.toLowerCase())) delete atteso.skillIncreases[0];
+            return { atteso, applica: pg => applyClassSelection(pg, classe.id) };
+        }
+        case 'retaggio': {
+            const id = perNome(c, a.a, a.nome, [...getHeritagesForAncestry(c.ancestryId), ...getVersatileHeritages()]).id;
+            const atteso = id === c.heritageId ? c : origine({ ...c, heritageId: id, heritageChoice: undefined,
+                heritageSkillChoice: undefined, heritageGrantPicks: undefined, heritageChoices: undefined }, c);
+            return { atteso, applica: pg => selectHeritage(pg, id) };
+        }
+        case 'talento retaggio': return talento(c, 'retaggio', a.nome);
+        case 'talento': return talento(c, a.posto, a.nome);
+        case 'specializzazione': {
+            const box = richiedi(c, a.a, a.nome, getFeaturePlanChoices(c, etichette).find(b => b.id === 'classSpecialization'));
+            const id = richiedi(c, a.a, a.nome, box.options.find(o => o.label === a.nome)).value;
+            return { atteso: cambiaClasse(c, c.classId, id), applica: pg => box.select(pg, id) };
+        }
+        case 'concessione': {
+            const voce = c.feats[indiceTalento(c, a.nome, a.copia)];
+            richiedi(c, 'concessione', a.nome, voce.level === lv && !!voce.grantedBy);
+            return invariato(c);
+        }
+        case 'sostituzioni': return sostituzioni(c, a);
+        case 'repertorio': return repertorio(c);
+        case 'incantesimo': return repertorio(c, a);
+        case 'firma': return firma(c, a.variante);
+        case 'scelta': return scelta(c, a, risposte);
+        case 'aumenti iniziali': return aumenti(c, a);
+        case 'aumenti': {
+            const { required, usedInBlock } = getLevelUpBoostRules(c.variantRules, c.abilityBoosts.levelUp, lv);
+            const scelti = a.nomi.reduce<AbilityName[]>((v, nome) => toggleLevelUpBoost(v, nome, required, usedInBlock), []);
+            richiedi(c, a.a, a.nomi.join(','), hasAbilityBoostAtLevel(lv) && scelti.length === required && a.nomi.length === required);
+            const abilityBoosts = { ...c.abilityBoosts, levelUp: { ...c.abilityBoosts.levelUp, [lv]: scelti } };
+            return { atteso: { ...c, abilityBoosts, intBonusSkills: bonusInt(c, abilityBoosts, lv) },
+                applica: pg => applyLevelUpBoosts(pg, lv, scelti) };
+        }
+        case 'addestramento': return addestramento(c, a);
+        case 'abilità': {
+            const prima = getSkillProficienciesBeforeIncrease(c, lv);
+            const opzioni = getIncreasableSkills(prima, lv);
+            const abilita = opzioni.find(s => a.nome ? s.name.toLowerCase() === a.nome : !a.riservate.includes(s.name.toLowerCase()));
+            const presa = richiedi(c, a.a, a.nome ?? 'libera', getCharacterSkillIncreaseLevels(c).includes(lv) && abilita);
+            if (a.grado) richiedi(c, a.a, presa.name + ' ' + a.grado, getNextProficiency(getSkillRank(prima, presa.name)) === a.grado);
+            return { atteso: { ...c, skillIncreases: { ...c.skillIncreases, [lv]: presa.name } },
+                applica: pg => applySkillIncrease(pg, lv, presa.name) };
+        }
+        case 'intelligenza': {
+            const n = getIntBonusSkillSlots(c, lv);
+            if (!n) return invariato(c);
+            const vietate = getIntBonusUnavailableSkills(c, lv);
+            const nomi = getKnownLoreNames().filter(nome => !vietate.has(nome.toLowerCase())).slice(0, n);
+            richiedi(c, a.a, 'Conoscenze', nomi.length === n);
+            return { atteso: { ...c, intBonusSkills: { ...c.intBonusSkills, [lv]: nomi.map(normalizeIntBonusPick) } },
+                applica: pg => applyIntBonusSkills(pg, { ...pg.intBonusSkills, [lv]: nomi }) };
+        }
+        case 'lingue': return lingue(c);
+    }
+}
+
+// La prima risposta specifica un solo ID nuovo. Quell'ID diventa vincolante
+// già per il secondo ricalcolo, prima di registrare il legame nella sessione.
+function legaCompagno(prima: Character, dopo: Character, scelta: Compagno, attesi: Campi, risposte: Risposte) {
+    const nuovi = dopo.pets?.filter(p => !prima.pets?.some(v => v.id === p.id)) ?? [];
+    const id = scelta.precedente ?? nuovi[0]?.id;
+    richiedi(dopo, 'compagno', scelta.nome, !!id && nuovi.length === (scelta.precedente ? 0 : 1));
+    registra(attesi, 'compagno.' + id, { type: 'animal-companion', name: scelta.nome, companionType: scelta.tipo });
+    risposte.set(scelta.chiave, id);
+}
+
+export class Sessione {
+    private risposte: Risposte = new Map();
+    private corrente?: Character;
+
+    get personaggio() {
         if (!this.corrente) throw new Error('Il copione deve iniziare con un personaggio nuovo');
         return this.corrente;
     }
 
-    get personaggio() {
-        return this.stato.personaggio;
-    }
-
     esegui(azione: Azione): Character {
-        if (azione.a === 'nuovo') {
-            this.corrente = conferma(prepareStoredCharacter({ ...createEmptyCharacter(), name: azione.nome }));
-            this.risposte.clear();
-        } else {
-            const { personaggio: c, salvate } = this.stato;
-            if (azione.a !== 'livello' && c.level !== azione.livello) throw new NonOfferta(c, azione.a, 'livello ' + azione.livello);
-            const passo: Passo = {
-                // La copia delle decisioni confermate evita di ricostruire due volte gli stessi menu.
-                risposte: new Map(this.risposte), attese: { ...salvate },
-                concessioniSostituite: [],
-            };
-            const aggiornato = this.trasforma(c, azione, passo);
-            passo.concessioniSostituite.push(...concessioniSostituite(c, azione, aggiornato));
-            const selezionate = conserva(aggiornato, passo);
-            if (azione.a === 'talento' || azione.a === 'talento retaggio') {
-                richiedi(c, 'talento acquisito', azione.nome, aggiornato.feats.some(f => f.level === c.level
-                    && getFeatById(f.featId)?.name === azione.nome
-                    && (azione.a === 'talento' ? f.slotType === azione.posto : f.source === 'heritage')));
-            }
-            // Una sola scrittura per azione. Anche le risposte restano provvisorie fino alla conferma.
-            if (aggiornato === c && azione.a !== 'salva') verificaSalvataggio(c);
-            else this.corrente = conferma(aggiornato, selezionate);
-            this.risposte = passo.risposte;
-        }
+        const nuovo = azione.a === 'nuovo';
+        const c = nuovo ? createEmptyCharacter() : this.personaggio;
+        if (azione.a !== 'livello' && c.level !== azione.livello) throw new NonOfferta(c, azione.a, 'livello ' + azione.livello);
+        const risposte: Risposte = nuovo ? new Map() : new Map(this.risposte);
+        const passo = impronta(c, azione, risposte);
+        const attesi = campiSalvati(passo.atteso);
+        const aggiornato = passo.applica(c);
+        if (passo.compagno) legaCompagno(c, aggiornato, passo.compagno, attesi, risposte);
+        // Il cambio di livello è una scrittura diretta. Le concessioni scattano al primo ricalcolo, nel commit.
+        if (azione.a !== 'livello') confronta(aggiornato, attesi);
+        if (aggiornato === c && azione.a !== 'salva') {
+            verificaPiano(c);
+            verificaSalvataggio(c);
+        } else this.corrente = conferma(aggiornato, attesi);
+        this.risposte = risposte;
         return this.personaggio;
-    }
-
-    private trasforma(c: Character, a: Azione, passo: Passo): Character {
-        const lv = a.livello;
-        switch (a.a) {
-            case 'livello':
-                richiedi(c, 'livello', String(lv), Number.isInteger(lv) && lv >= 1 && lv <= 20);
-                return { ...c, level: lv };
-            case 'salva': return c;
-            case 'stirpe': {
-                passo.attese.ancestryId = perNome(c, a.a, a.nome, ancestries).id;
-                return applyAncestrySelection(c, passo.attese.ancestryId);
-            }
-            case 'background': {
-                const bg = perNome(c, a.a, a.nome, backgrounds);
-                passo.attese.backgroundId = bg.id;
-                return richiedi(c, a.a, a.nome, applyBackgroundSelection(c, bg.id, undefined, undefined));
-            }
-            case 'classe': {
-                const classe = perNome(c, a.a, a.nome, classes);
-                passo.attese.classId = classe.id;
-                const opzioni = getClassKeyAbilityOptions(classe.id, classe.keyAbility);
-                passo.attese['abilityBoosts.class'] = sanitizeClassBoost(c.abilityBoosts.class, opzioni);
-                return applyClassSelection(c, classe.id);
-            }
-            case 'retaggio': {
-                passo.attese.heritageId = perNome(c, a.a, a.nome, [...getHeritagesForAncestry(c.ancestryId), ...getVersatileHeritages()]).id;
-                return selectHeritage(c, passo.attese.heritageId);
-            }
-            case 'talento retaggio': return talento(c, 'retaggio', a.nome, passo);
-            case 'talento': return talento(c, a.posto, a.nome, passo);
-            case 'specializzazione': {
-                const box = richiedi(c, a.a, a.nome, getFeaturePlanChoices(c, etichette).find(b => b.id === 'classSpecialization'));
-                const id = richiedi(c, a.a, a.nome, box.options.find(o => o.label === a.nome)).value;
-                passo.attese.classSpecializationId = id;
-                return box.select(c, id);
-            }
-            case 'concessione': {
-                const voce = c.feats[indiceTalento(c, a.nome, a.copia)];
-                richiedi(c, 'concessione', a.nome, voce.level === lv && !!voce.grantedBy);
-                return c;
-            }
-            case 'sostituzioni': return sostituzioni(c, a);
-            case 'repertorio': return repertorio(c);
-            case 'incantesimo': return repertorio(c, a);
-            case 'firma': return firma(c, a.variante);
-            case 'scelta': return scelta(c, a, passo);
-            case 'aumenti iniziali': return aumenti(c, a, passo);
-            case 'aumenti': {
-                const { required, usedInBlock } = getLevelUpBoostRules(c.variantRules, c.abilityBoosts.levelUp, lv);
-                const scelti = a.nomi.reduce<AbilityName[]>((v, nome) => toggleLevelUpBoost(v, nome, required, usedInBlock), []);
-                richiedi(c, a.a, a.nomi.join(','), hasAbilityBoostAtLevel(lv) && scelti.length === required && a.nomi.length === required);
-                registra(passo.attese, 'abilityBoosts.levelUp.' + lv, scelti);
-                return applyLevelUpBoosts(c, lv, scelti);
-            }
-            case 'addestramento': return addestramento(c, a);
-            case 'abilità': {
-                const prima = getSkillProficienciesBeforeIncrease(c, lv);
-                const opzioni = getIncreasableSkills(prima, lv);
-                const abilita = opzioni.find(s => a.nome ? s.name.toLowerCase() === a.nome : !a.riservate.includes(s.name.toLowerCase()));
-                const presa = richiedi(c, a.a, a.nome ?? 'libera', getCharacterSkillIncreaseLevels(c).includes(lv) && abilita);
-                if (a.grado) richiedi(c, a.a, presa.name + ' ' + a.grado, getNextProficiency(getSkillRank(prima, presa.name)) === a.grado);
-                passo.attese['skillIncreases.' + lv] = presa.name;
-                return applySkillIncrease(c, lv, presa.name);
-            }
-            case 'intelligenza': {
-                const n = getIntBonusSkillSlots(c, lv);
-                if (!n) return c;
-                const vietate = getIntBonusUnavailableSkills(c, lv);
-                const nomi = getKnownLoreNames().filter(nome => !vietate.has(nome.toLowerCase())).slice(0, n);
-                richiedi(c, a.a, 'Conoscenze', nomi.length === n);
-                registra(passo.attese, 'intBonusSkills.' + lv, nomi.map(normalizeIntBonusPick));
-                return applyIntBonusSkills(c, { ...c.intBonusSkills, [lv]: nomi });
-            }
-            case 'lingue': return lingue(c);
-            default: throw new Error('Azione sconosciuta: ' + a.a);
-        }
     }
 }
 
