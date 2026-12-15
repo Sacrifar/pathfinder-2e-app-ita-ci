@@ -2,8 +2,8 @@
  * Schema dell'atteso (fase 9, lotto L4): le tabelle vere passano, ogni guasto di forma, invariante o riferimento dà un errore
  * col suo percorso. Il contenuto contro i dati Foundry sta in atteso.test.ts e talenti.test.ts.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -96,7 +96,10 @@ describe('schema dell\'atteso: comune e talenti', () => {
 
     const file = (voce: any) => ({ schemaVersion: 1, feats: [voce] });
     it.each<[string, string, (d: any) => void, string]>([
-        ['statistica inventata', 'combat-reading', (v) => { v.delta = [{ stat: 'ac', value: '1' }]; }, 'feats[0].delta[0].stat: valore non ammesso'],
+        ['statistica inventata', 'combat-reading', (v) => { v.delta = [{ stat: 'fortuna', value: '1' }]; }, 'feats[0].delta[0].stat: valore non ammesso'],
+        ['abilità inventata in un delta', 'combat-reading', (v) => { v.delta = [{ stat: 'skill:volo', value: '1' }]; }, 'feats[0].delta[0].stat: valore non ammesso'],
+        ['competenza inventata in un delta', 'combat-reading', (v) => { v.delta = [{ stat: 'proficiency:volo', value: '1' }]; }, 'feats[0].delta[0].stat: valore non ammesso'],
+        ['un talento non dà più di «addestrato»', 'combat-reading', (v) => { v.trainedSkills = [{ skill: 'arcana', rank: 2, alreadyTrained: 'not stated' }]; }, 'feats[0].trainedSkills[0].rank'],
         ['delta numerico senza segno', 'combat-reading', (v) => { v.delta = [{ stat: 'focusPoints', value: '1' }]; }, 'feats[0].delta[0].value: atteso «+N»'],
         ['grado di competenza fuori scala', 'combat-reading', (v) => { v.delta = [{ stat: 'proficiency:spellDC', value: '7' }]; }, 'feats[0].delta[0].value: atteso un grado'],
         ['scelta senza numero', 'combat-reading', (v) => { v.choices = [{ what: 'x' }]; }, 'feats[0].choices[0]: serve count oppure countByLevel'],
@@ -107,6 +110,139 @@ describe('schema dell\'atteso: comune e talenti', () => {
         ['chiave in più', 'combat-reading', (v) => { v.deltas = []; }, 'feats[0].deltas: chiave sconosciuta'],
     ])('talenti: %s', (_nome, slug, guasto, errore) => {
         atteso(validaFileTalenti(file(guasta(talenti(slug), guasto))), errore);
+    });
+});
+
+/** Testo di un privilegio di classe, senza marcatura; il file sta in una sottocartella qualsiasi. */
+function testoPrivilegio(slug: string): string {
+    const radicePrivilegi = join(here, '..', 'data', 'pf2e', 'class-features');
+    const file = readdirSync(radicePrivilegi, { recursive: true, encoding: 'utf8' })
+        .find((f) => basename(f) === `${slug}.json`);
+    const documento = JSON.parse(readFileSync(join(radicePrivilegi, file!), 'utf8'));
+    return documento.system.description.value
+        .replace(/@UUID\[[^\]]*\.Item\.([^\]]+)\]/g, '$1')
+        .replace(/<[^>]+>/g, ' ');
+}
+
+const NOMI_CARATTERISTICHE: Record<string, string> = {
+    str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma',
+};
+
+/** Valori delle tabelle di classe che vengono da un testo dei dati Foundry. */
+function controIDati(tabella: any): string[] {
+    const errori: string[] = [];
+    const incanti = tabella.base.spellcasting;
+    if (incanti) {
+        const testo = testoPrivilegio(`${tabella.class.slug}-spellcasting`);
+        if (!testo.includes(`spells of the ${incanti.tradition} tradition`)) errori.push('base.spellcasting.tradition');
+        if (!testo.includes(`your ${NOMI_CARATTERISTICHE[incanti.ability]} modifier`)) errori.push('base.spellcasting.ability');
+    }
+    for (const archetipo of tabella.classArchetypes) {
+        const testo = testoPrivilegio(archetipo.slug);
+        const meno = (forma: RegExp) => -Number(forma.exec(testo)?.[1]);
+        if (archetipo.slotModifier.perRank !== meno(/spell slots of each spell rank by (\d+)/)) errori.push('slotModifier.perRank');
+        if (archetipo.slotModifier.cantrips !== meno(/cantrips you gain from your class by (\d+)/)) errori.push('slotModifier.cantrips');
+    }
+    for (const fonte of [...tabella.subclasses, ...tabella.classArchetypes]) {
+        if (!fonte.forcedFeats) continue;
+        const livelloDetto = Number(/as your (\d+)(?:st|nd|rd|th)-level class feat/.exec(testoPrivilegio(fonte.slug))?.[1]);
+        for (const talento of fonte.forcedFeats) {
+            if (talento.level !== livelloDetto) errori.push(`${fonte.slug}.forcedFeats: il privilegio dice ${livelloDetto}`);
+        }
+    }
+    return errori;
+}
+
+const scelta = (tabella: any, livello: number, cosa: string) =>
+    tabella.levels[livello - 1].gains.choices.find((c: any) => c.what === cosa);
+const rimuovi = (tabella: any, livello: number, cosa: string) => {
+    const gains = tabella.levels[livello - 1].gains;
+    gains.choices = gains.choices.filter((c: any) => c.what !== cosa);
+};
+const sottoclasse = (tabella: any, slug: string) => tabella.subclasses.find((s: any) => s.slug === slug);
+
+describe('schema dell\'atteso: rilievi della revisione (#798)', () => {
+    it.each<[string, 'rogue' | 'bard', (d: any) => void, string]>([
+        ['incantesimi di 1° diversi dal repertorio', 'bard', (d) => { scelta(d, 1, '1st-rank spells').count = 3; }, 'levels[0].gains.choices: 1st-rank spells'],
+        ['scelta degli incantesimi di 1° tolta', 'bard', (d) => { rimuovi(d, 1, '1st-rank spells'); }, 'levels[0].gains.choices: 1st-rank spells'],
+        ['incantesimi di 10° diversi dal repertorio', 'bard', (d) => { scelta(d, 19, '10th-rank spells').count = 3; }, 'levels[18].gains.choices: 10th-rank spells'],
+        ['trucchetti diversi dal repertorio', 'bard', (d) => { scelta(d, 1, 'cantrips').count = 6; }, 'levels[0].gains.choices: cantrips'],
+        ['trucchetti dello stato diversi', 'bard', (d) => { d.levels[4].state.cantrips = 6; }, 'levels[4].state.cantrips'],
+        ['un distintivo in più', 'bard', (d) => { scelta(d, 5, 'signature spells').count = 2; }, 'levels[4].state.signatureSpells'],
+        ['scelta del distintivo tolta', 'bard', (d) => { rimuovi(d, 5, 'signature spells'); }, 'levels[4].state.signatureSpells'],
+        ['abilità del bardo', 'bard', (d) => { scelta(d, 1, 'trainedSkills').count = '5+Int'; }, 'levels[0].gains.choices: trainedSkills'],
+        ['abilità del ladro', 'rogue', (d) => { scelta(d, 1, 'trainedSkills').count = '8+Int (Avenger 3+Int)'; }, 'levels[0].gains.choices: trainedSkills'],
+        ['abilità dell\'Avenger', 'rogue', (d) => { scelta(d, 1, 'trainedSkills').count = '7+Int (Avenger 4+Int)'; }, 'levels[0].gains.choices: trainedSkills'],
+        ['eccezione dell\'Avenger sparita', 'rogue', (d) => { scelta(d, 1, 'trainedSkills').count = '7+Int'; }, 'levels[0].gains.choices: trainedSkills'],
+        ['due racket', 'rogue', (d) => { scelta(d, 1, 'racket').count = 2; }, 'levels[0].gains.choices: racket'],
+        ['due muse', 'bard', (d) => { scelta(d, 1, 'muse').count = 2; }, 'levels[0].gains.choices: muse'],
+        ['scelta della musa tolta', 'bard', (d) => { rimuovi(d, 1, 'muse'); }, 'levels[0].gains.choices: muse'],
+        ['scelta del racket tolta', 'rogue', (d) => { rimuovi(d, 1, 'racket'); }, 'levels[0].gains.choices: racket'],
+        ['scelta della caratteristica tolta', 'rogue', (d) => { rimuovi(d, 1, 'keyAbility'); }, 'levels[0].gains.choices: keyAbility'],
+        ['debilitazione del 9° tolta', 'rogue', (d) => { rimuovi(d, 9, 'debilitation (in play)'); }, 'levels[8].gains.choices: debilitation'],
+        ['debilitazione del 15° tolta', 'rogue', (d) => { rimuovi(d, 15, 'debilitation (in play)'); }, 'levels[14].gains.choices: debilitation'],
+        ['una sola debilitazione dopo Double Debilitation', 'rogue', (d) => { scelta(d, 15, 'debilitation (in play)').count = 1; }, 'levels[14].gains.choices: debilitation'],
+        ['conteggio dei talenti dove non c\'è il talento', 'bard', (d) => { d.levels[0].gains.classFeatOptions = { all: 1, remaster: 1 }; }, 'levels[0].gains.classFeatOptions: di troppo'],
+        ['tre aumenti liberi al 1°', 'rogue', (d) => { d.base.firstLevelBoosts.free = 3; }, 'base.firstLevelBoosts.free'],
+        ['abilità a scelta ripetuta', 'rogue', (d) => { sottoclasse(d, 'mastermind').trainedSkills.chooseOne = ['arcana', 'arcana']; }, 'trainedSkills: ripetuto'],
+        ['abilità a scelta già fissa', 'rogue', (d) => { sottoclasse(d, 'mastermind').trainedSkills.chooseOne = ['society', 'arcana']; }, 'trainedSkills: ripetuto'],
+        ['divinità scelta al 5°', 'rogue', (d) => { sottoclasse(d, 'avenger').choices[0].level = 5; }, 'choices[0].level'],
+    ])('%s', (_nome, chiave, guasto, errore) => {
+        atteso(validaTabellaClasse(guasta(grezzo[chiave], guasto)), errore);
+    });
+
+    it('un indice singolo in un percorso è ammesso, uno oltre la tabella no', () => {
+        const con = (path: string) => validaTabellaClasse(guasta(grezzo.bard, (d) => {
+            d.interpretations.find((x: any) => x.path.includes('..')).path = path;
+        }));
+        expect(con('levels[18].state.signatureSpells')).toEqual([]);
+        atteso(con('levels[25].state.signatureSpells'), 'non porta a nulla');
+    });
+
+    it.each<[string, any]>([
+        ['statistica semplice', { delta: [{ stat: 'maxHP', value: '1' }] }],
+        ['modificatore di un\'abilità', { delta: [{ stat: 'skill:stealth', value: '1' }] }],
+        ['grado di un tiro salvezza', { delta: [{ stat: 'proficiency:will', value: '2' }] }],
+        ['abilità che dipende da una scelta', { trainedSkills: [{ skill: 'choice', rank: 1, alreadyTrained: 'not stated' }] }],
+    ])('vocabolario delle voci: %s è ammesso', (_nome, campi) => {
+        expect(validaFileTalenti({ schemaVersion: 1, feats: [{ ...talenti('combat-reading'), ...campi }] })).toEqual([]);
+    });
+
+    const errori = (guasto: (d: any) => void): string => {
+        try {
+            componiAtteso(guasta(grezzo, guasto));
+        } catch (errore) {
+            return (errore as Error).message;
+        }
+        return '';
+    };
+    const voceDi = (d: any, slug: string) => d.talenti.flatMap((f: any) => f.feats).find((f: any) => f.slug === slug);
+
+    it.each<[string, (d: any) => void, string]>([
+        ['Avenger Dedication al 1°', (d) => { sottoclasse(d.rogue, 'avenger').forcedFeats[0].level = 1; }, 'avenger-dedication: livello diverso'],
+        ['Wellspring Mage Dedication al 20°', (d) => { d.bard.classArchetypes[0].forcedFeats[0].level = 20; }, 'wellspring-mage-dedication: livello diverso'],
+        ['talento obbligato a un livello senza talento di classe', (d) => {
+            voceDi(d, 'avenger-dedication').level = 3;
+            sottoclasse(d.rogue, 'avenger').forcedFeats[0].level = 3;
+        }, 'avenger-dedication: a quel livello non c\'è un talento di classe'],
+        ['Conoscenza scritta male nella voce', (d) => { voceDi(d, 'bardic-lore').trainedSkills[0].skill = 'lore:bardc'; }, 'bardic-lore senza un talento concesso'],
+        ['Conoscenza scritta male nella tabella', (d) => { sottoclasse(d.bard, 'enigma').trainedSkills.fixed = ['bardc-lore']; }, 'bardc-lore senza un talento concesso'],
+    ])('%s', (_nome, guasto, errore) => {
+        expect(errori(guasto)).toContain(errore);
+    });
+
+    it.each<[string, 'rogue' | 'bard', (d: any) => void, string]>([
+        ['tradizione sbagliata', 'bard', (d) => { d.base.spellcasting.tradition = 'arcane'; }, 'base.spellcasting.tradition'],
+        ['caratteristica degli incantesimi sbagliata', 'bard', (d) => { d.base.spellcasting.ability = 'int'; }, 'base.spellcasting.ability'],
+        ['slot di Wellspring in più', 'bard', (d) => { d.classArchetypes[0].slotModifier.perRank = 1; }, 'slotModifier.perRank'],
+        ['trucchetti di Wellspring invariati', 'bard', (d) => { d.classArchetypes[0].slotModifier.cantrips = 0; }, 'slotModifier.cantrips'],
+        ['talento obbligato non al livello detto dal privilegio', 'rogue', (d) => { sottoclasse(d, 'avenger').forcedFeats[0].level = 4; }, 'forcedFeats'],
+    ])('contro i dati: %s', (_nome, chiave, guasto, errore) => {
+        atteso(controIDati(guasta(grezzo[chiave], guasto)), errore);
+    });
+
+    it.each(['rogue', 'bard'] as const)('contro i dati: %s passa', (chiave) => {
+        expect(controIDati(grezzo[chiave])).toEqual([]);
     });
 });
 

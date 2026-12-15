@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type Eccezione } from './atteso.schema';
 
@@ -18,11 +19,33 @@ const CERTIFICATE: Classe[] = [];
 
 const radice = fileURLToPath(new URL('../..', import.meta.url));
 
-/** La prova positiva deve esistere: file di test presente e con quel nome di test. */
+/**
+ * Titoli dei test che girano in un sorgente: primo argomento testuale di `it`/`test` (anche `.each`), fuori dai gruppi
+ * `describe` spenti o condizionati. Commenti, stringhe e `it.skip`/`it.todo` non contano.
+ */
+function titoliDiTest(sorgente: string): string[] {
+    const file = ts.createSourceFile('prova.test.tsx', sorgente, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const titoli: string[] = [];
+    const visita = (nodo: ts.Node): void => {
+        if (ts.isCallExpression(nodo)) {
+            const chiamato = nodo.expression.getText(file);
+            if (/^describe(\.\w+)*\.(skip|todo|skipIf|runIf)\b/.test(chiamato)) return;
+            const titolo = nodo.arguments[0];
+            if (/^(it|test)(\.each\b.*)?$/s.test(chiamato) && titolo && ts.isStringLiteralLike(titolo)) titoli.push(titolo.text);
+        }
+        ts.forEachChild(nodo, visita);
+    };
+    visita(file);
+    return titoli;
+}
+
+/** La prova positiva è un test che gira: il file esiste e `prova.test` è esattamente il titolo di un suo test. */
 function provaMancante({ prova }: Eccezione): string | null {
+    // Minuscole: su Windows il file si trova anche scritto con un'altra maiuscola.
+    if (prova.file.toLowerCase() === 'src/certificazione/eccezioni.test.ts') return `non vale come prova: ${prova.file}`;
     const percorso = join(radice, prova.file);
     if (!existsSync(percorso)) return `file assente: ${prova.file}`;
-    return readFileSync(percorso, 'utf8').includes(prova.test) ? null : `test assente in ${prova.file}: ${prova.test}`;
+    return titoliDiTest(readFileSync(percorso, 'utf8')).includes(prova.test) ? null : `test assente in ${prova.file}: ${prova.test}`;
 }
 
 const voce = (cambi: Partial<Eccezione> = {}): Eccezione => ({
@@ -31,7 +54,7 @@ const voce = (cambi: Partial<Eccezione> = {}): Eccezione => ({
     controllo: 'inventario',
     voce: 'talento:nimble-dodge',
     motivo: 'Voce finta per provare il cricchetto.',
-    prova: { file: 'src/certificazione/eccezioni.test.ts', test: 'voce finta per provare il cricchetto' },
+    prova: { file: 'src/certificazione/talenti.test.ts', test: 'una voce, e una sola, per ogni talento nel perimetro' },
     ...cambi,
 });
 const file = (...eccezioni: unknown[]) => ({ schemaVersion: 1, eccezioni });
@@ -64,6 +87,10 @@ describe('forma di una eccezione', () => {
         ['prova che non è un test', file(voce({ prova: { file: 'src/a.ts', test: 'x' } })), 'eccezioni[0].prova.file: atteso un testo'],
         ['controllo inventato', file({ ...voce(), controllo: 'tutto' }), 'eccezioni[0].controllo: valore non ammesso'],
         ['classe inventata', file({ ...voce(), classe: 'wizard' }), 'eccezioni[0].classe: valore non ammesso'],
+        ['prova che è solo un segnaposto', file(voce({ prova: { file: 'src/a.test.ts', test: '%s' } })), 'eccezioni[0].prova.test'],
+        ['segnaposto e una parola', file(voce({ prova: { file: 'src/a.test.ts', test: '%s passa $nome' } })), 'eccezioni[0].prova.test'],
+        ['percorso con «.»', file(voce({ prova: { file: 'src/certificazione/./eccezioni.test.ts', test: 'due parole' } })), 'eccezioni[0].prova.file'],
+        ['percorso con «..»', file(voce({ prova: { file: 'src/utils/../certificazione/eccezioni.test.ts', test: 'due parole' } })), 'eccezioni[0].prova.file'],
         ['chiave in più', file({ ...voce(), note: 'x' }), 'eccezioni[0].note: chiave sconosciuta'],
         ['id ripetuto', file(voce(), voce({ voce: 'talento:altro' })), 'eccezioni[1].id: ripetuto'],
         ['voce ripetuta', file(voce(), voce({ id: 'prova-due' })), 'eccezioni[1].voce: ripetuto'],
@@ -71,11 +98,41 @@ describe('forma di una eccezione', () => {
         expect(validaEccezioni(dati)).toContainEqual(expect.stringContaining(errore));
     });
 
-    it('la prova positiva mancante si vede', () => {
-        // voce finta per provare il cricchetto
+});
+
+describe('la prova positiva è un test vero', () => {
+    it('una prova che esiste passa', () => {
         expect(provaMancante(voce())).toBeNull();
-        expect(provaMancante(voce({ prova: { file: 'src/non-esiste.test.ts', test: 'x' } }))).toContain('file assente');
-        expect(provaMancante(voce({ prova: { file: 'src/certificazione/talenti.test.ts', test: 'mai scritto' } }))).toContain('test assente');
+    });
+
+    it.each<[string, string, string, string]>([
+        ['file che non c\'è', 'src/non-esiste.test.ts', 'un test qualunque', 'file assente'],
+        ['nome mai scritto', 'src/certificazione/talenti.test.ts', 'mai scritto', 'test assente'],
+        ['una parola del codice', 'src/certificazione/talenti.test.ts', 'expect', 'test assente'],
+        ['una frase di un commento', 'src/certificazione/talenti.test.ts', 'Copertura e forma dell\'atteso', 'test assente'],
+        ['un pezzo di un nome', 'src/certificazione/talenti.test.ts', 'per ogni talento nel perimetro', 'test assente'],
+        ['il file delle eccezioni stesso', 'src/certificazione/eccezioni.test.ts', 'una prova che esiste passa', 'non vale'],
+        ['lo stesso file con un\'altra maiuscola', 'src/certificazione/Eccezioni.test.ts', 'una prova che esiste passa', 'non vale'],
+    ])('%s', (_nome, file, test, errore) => {
+        expect(provaMancante(voce({ prova: { file, test } }))).toContain(errore);
+    });
+
+    it('contano solo i titoli di test che girano', () => {
+        const sorgente = [
+            '// it(\'commentato\', f);',
+            'const s = \'it("in una stringa", f)\';',
+            'describe(\'un gruppo\', () => {',
+            '    it(\'vero\', f);',
+            '    test(\'anche questo\', f);',
+            '    it.each([1])(\'a tabella %s\', f);',
+            '    it.skip(\'saltato\', f);',
+            '    it.todo(\'da fare\');',
+            '    it.skipIf(true)(\'forse saltato\', f);',
+            '});',
+            'describe.skip(\'spento\', () => { it(\'dentro un gruppo spento\', f); });',
+            'describe.skipIf(x)(\'forse spento\', () => { it(\'dentro un gruppo forse spento\', f); });',
+        ].join('\n');
+        expect(titoliDiTest(sorgente)).toEqual(['vero', 'anche questo', 'a tabella %s']);
     });
 });
 
