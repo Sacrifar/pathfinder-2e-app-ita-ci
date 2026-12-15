@@ -298,13 +298,15 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     }, [secondView, getName]);
 
     // What the browser is filling and the spells it offers (utils/spellOffers.ts)
-    const { slotMode, altMode, bloodragerCantripMustAttack } = getSpellBrowserState(
-        { character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous });
+    const browserQuery = useMemo(
+        () => ({ character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous }),
+        [character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous],
+    );
+    const browserState = useMemo(() => getSpellBrowserState(browserQuery), [browserQuery]);
+    const { slotMode, altMode, bloodragerCantripMustAttack } = browserState;
     const filteredSpells = useMemo(
-        () => getOfferedSpells(allSpells,
-            { character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous },
-            { rankFilter, traditionFilter, searchQuery, showFullList }),
-        [allSpells, character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous, rankFilter, traditionFilter, searchQuery, showFullList],
+        () => getOfferedSpells(allSpells, browserQuery, { rankFilter, traditionFilter, searchQuery, showFullList }, browserState),
+        [allSpells, browserQuery, browserState, rankFilter, traditionFilter, searchQuery, showFullList],
     );
 
     // Browser list is capped for rendering performance only; the full count is shown to the user

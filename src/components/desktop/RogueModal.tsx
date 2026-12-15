@@ -110,7 +110,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
     // Check for special abilities
     const hasSpells = useMemo(() => canUseRogueSpells(character), [character]);
 
-    // The two choices that live only in this modal (utils/rogueChoices.ts): empty with another racket
+    // The two choices that live only in this modal (utils/rogueChoices.ts): not offered with another racket
     const mastermindOptions = getMastermindSkillOptions(character);
     const eldritchOptions = getEldritchArchetypeOptions(character);
 
@@ -267,7 +267,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                     </div>
                                 </div>
 
-                                {mastermindOptions.length > 0 && (
+                                {mastermindOptions && (
                                     <div className="racket-section">
                                         <h4>{t('rogue.mastermindSkill')}</h4>
                                         <select

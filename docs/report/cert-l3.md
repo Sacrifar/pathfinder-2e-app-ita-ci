@@ -16,8 +16,10 @@ Fatto. Tre estrazioni, senza cambiare il comportamento. Branch `claude/cert-l3` 
 |---|---|
 | `src/utils/featOffers.ts` | `getSlotFeats`, `getPrerequisiteCharacter`, `checkSlotFeatPrerequisites`, `featLevelFor`, `additionalOfferFor`, `isSlotFeatSelectable`, `getPickedFeatSource` |
 | `src/utils/spellOffers.ts` | `getSpellBrowserState`, `getOfferedSpells`, `DEFAULT_SPELL_BROWSER_FILTERS`, `getRankSpellLimit`, `getEmptySpellCount` |
-| `src/utils/rogueChoices.ts` | `getMastermindSkillOptions`, `chooseMastermindSkill`, `getEldritchArchetypeOptions`, `chooseEldritchArchetype` |
+| `src/utils/rogueChoices.ts` | `getMastermindSkillOptions` (`null` se la scelta non c'è, come la condizione di prima), `chooseMastermindSkill`, `getEldritchArchetypeOptions`, `chooseEldritchArchetype` |
 | `FeatBrowser.tsx`, `SpellsPanel.tsx`, `RogueModal.tsx` | chiamano le funzioni al posto del codice in linea |
+
+`SpellsPanel` calcola lo stato del browser una volta (`getSpellBrowserState`) e lo passa a `getOfferedSpells` (quarto argomento, facoltativo). `getEmptySpellCount` senza blocco incantesimi conta le voci aggiunte come per un preparato, come faceva il pannello.
 
 I limiti del repertorio per rango (`getSpellsKnownLimits`, `getCantripsKnownLimit`) erano già funzioni pure in `spellListData.ts` e restano lì.
 
@@ -41,8 +43,14 @@ Altri lettori controllati: `ELDRITCH_TRICKSTER_ARCHETYPES` (solo `rogueEldritchT
 | `npm run lint` | 0 errori, 60 avvisi (nessuno nei file toccati) |
 | `importCycles.test.ts` (dentro `test:guardie`) | 8 verdi |
 | dopo `test:guardie`: `spellOffers.test.ts` con il caso Slot Sdoppiato, `tsc -b` | 9 verdi, pulito |
+| dopo la revisione: i tre test a schermo con gli attesi scritti, sui componenti di prima (`215829230`) | 3 file, 36 verdi |
+| dopo la revisione: gli stessi file sulla punta, più `spellOffers.test.ts` e `rogueChoices.test.ts` | 5 file, 48 verdi |
+| dopo la revisione: tutti i test di selettore talenti, pannello incantesimi e `RogueModal` | 124 file, 1398 verdi |
+| dopo la revisione: `check:delegato` senza `--audit`, base `origin/lavoro/migliorie-6` | verde (`tsc -b` 0 errori, eslint 0, fixture QA e 32 file di test verdi) |
 
-Nessun test esistente ha cambiato gli attesi.
+`test:guardie` e `npm run lint` non sono stati rilanciati dopo le correzioni della revisione: li copre la CI.
+
+Nessun test preesistente al lotto ha cambiato gli attesi.
 
 ## Checklist
 
@@ -57,11 +65,11 @@ Nessun test esistente ha cambiato gli attesi.
 9. Doppia applicazione: n.a.
 10. Il report dice quello che fa il codice: sì.
 11. Regola dal manuale: n.a., nessuna regola cambiata.
-12. Advisor: sì, prima del codice e prima della consegna.
+12. Advisor: sì, prima del codice, prima della consegna e sui rilievi della revisione.
 13. Estensione ad altri oggetti: n.a.
 14. Test di tutta l'area: sì, le tre righe vitest sopra.
 15. Tutte le strade dello stesso dato: sì, «Altri lettori controllati».
-16. Collisioni e doppioni: n.a., chiavi React e memo con le stesse dipendenze di prima.
+16. Collisioni e doppioni: n.a., chiavi React invariate. I memo hanno dipendenze equivalenti, non le stesse: l'elenco dei talenti non dipende più da `activeDedicationConstraint` (lo calcola `getSlotFeats` da `character` e `archetypeOnly`); l'elenco degli incantesimi dipende da `browserQuery` e `browserState` (che racchiudono personaggio, linguetta, voce, slot e Possibilità Miracolosa) invece che dai valori derivati `altMode`, `slotMode`, `browserMaxRank`, `deitySpellNames`.
 
 ## Test visti rossi prima del fix
 
@@ -72,11 +80,19 @@ Ordine seguito per ogni voce: funzione e test di parità con il componente **anc
 | `RogueModal.scelte.dom.test.tsx` | un archetipo in meno nell'elenco | 2 rossi su 5 |
 | `FeatBrowser.offerte.dom.test.tsx` | niente archetipi nel posto di classe; «Seleziona» senza prerequisiti | 10 rossi su 14 |
 | `SpellsPanel.offerte.dom.test.tsx` + `spellOffers.test.ts` | niente incantesimi della divinità; caselle vuote senza contare i noti | 6 rossi su 26 |
+| i tre test a schermo con gli attesi scritti (dopo la revisione) | niente archetipi nel posto di classe; niente incantesimi della divinità; caselle vuote senza contare i noti; un archetipo in meno | 12 rossi su 36 |
+| `spellOffers.test.ts`, voci aggiunte senza blocco incantesimi | prima della correzione | 3 invece di 1 |
 
-## Parità componente ↔ funzione
+Le prime tre righe sono dell'estrazione, coi test di allora (confronto componente ↔ funzione col componente intatto).
 
-- Talenti: 7 posti su 5 fixture (classe, abilità, stirpe, generale, archetipo con dedizione aperta). Per ogni livello: stessi nomi, stessi prerequisiti mancanti, stessi «sopra livello»; «Seleziona» acceso o spento e provenienza su un campione per stato.
-- Incantesimi: browser da «Aggiungi», da slot preparato (primo e ultimo libero, anche lista completa del libro), da voce d'archetipo, dalla seconda classe (Classe Doppia), riti, filtro del trucchetto della Furia di Sangue; caselle vuote del repertorio su 4 Bardi.
+## Parità col componente di prima
+
+Dopo il ricollegamento un confronto componente ↔ funzione non prova più nulla (rilievo della revisione): i tre test ora guardano solo lo schermo e confrontano con attesi scritti nel file.
+
+**Come sono stati ricavati gli attesi.** Copia di `215829230` nello scratchpad (`git archive`, dati rigenerati, `node_modules` collegati), stessi file di test lanciati con `RILEVA=1`, valori stampati incollati nel test; poi lo stesso file è verde sulla base e sulla punta. Non importano i moduli nuovi, quindi girano su entrambe. Le opzioni del Ladro sono scritte per esteso e il salvataggio atteso è l'espressione di prima (ricalcolo col campo cambiato). Gli attesi di talenti e incantesimi cambiano con i dati pf2e e le fixture: la ricetta per rifarli è in testa ai due file.
+
+- Talenti: 7 posti su 5 fixture (classe, abilità, stirpe, generale, archetipo con dedizione aperta). Livello per livello: nomi, prerequisiti mancanti, «sopra livello» (conteggi e impronta); «Seleziona» e provenienza su talenti fissati per nome. In questi posti non compare nessuna riga «sopra livello»: quel blocco lo coprono i test che già c'erano.
+- Incantesimi: browser da «Aggiungi», da slot preparato (primo e ultimo libero, anche lista completa del libro), da voce d'archetipo, dalla seconda classe (Classe Doppia), riti, filtro del trucchetto della Furia di Sangue (totale e impronta dei primi 300 nomi per ogni serie di filtri); caselle vuote del repertorio su 4 Bardi, con tutti i ranghi aperti.
 - Ladro: 4 schede (due Truffatori Mistici, un Rissoso, una resa Mente), ogni opzione scelta e confrontata col salvataggio.
 
 ## Per L6: dove il banco deve usare le funzioni
@@ -139,15 +155,16 @@ Nessuno corretto. Da decidere:
 ## Visto di passaggio
 
 - In `getOfferedSpells` gli incantesimi della divinità dipendono da `getClassNameById(classId)` per la voce di classe: un Guerriero che incanta solo con la Dedizione del Chierico non passa da quel ramo. Comportamento di prima, non controllato sulle regole.
-- `docs/MAPPA-APP.md` non è nella riga del lotto: i tre moduli nuovi non ci sono.
+- I tre moduli nuovi sono in `docs/MAPPA-APP.md` (§2.2 e §2.9; file aggiunto al lotto dal coordinatore).
 
 ## Decisioni
 
-Da prendere (coordinatore o utente): i due difetti in «Difetti dell'app trovati»; chi aggiunge i tre moduli a `MAPPA-APP.md`.
+Prese dal coordinatore: i due difetti in «Difetti dell'app trovati» vanno nel lotto `bug-banco-2`, non si correggono qui.
 
 ## Advisor
 
-Due consultazioni.
+Tre consultazioni.
 
+- Sui rilievi della revisione: attesi presi dai componenti di prima in una copia a parte e non dalla funzione di oggi, `null` distinto da elenco vuoto per la Mente, stato del browser calcolato una volta. Seguito.
 - Prima del codice: test di parità col componente intatto prima di ricollegare, «offerto» distinto da «selezionabile», elenchi passati come argomento, niente blocco sul limite del repertorio. Seguito.
 - Prima della consegna: numeri delle ricette da leggere a schermo e non calcolati a mano, caso Slot Sdoppiato mancante, difetto da provare e citare con file e riga, altri lettori e righe di L0 da ricontrollare. Fatto.

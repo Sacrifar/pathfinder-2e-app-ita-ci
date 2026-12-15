@@ -72,15 +72,19 @@ function deitySpellNamesFor(character: Character, browserTarget: 'class' | 'arch
     return new Set(casting === 'Cleric' || casting === 'Cleric Archetype' ? getDeityClericSpellNames(character) : []);
 }
 
-/** Gli incantesimi che il browser elenca (il pannello ne disegna solo i primi, per prestazioni) */
+/**
+ * Gli incantesimi che il browser elenca (il pannello ne disegna solo i primi, per prestazioni).
+ * `state`: lo stato già calcolato per la stessa `query` (il pannello lo ha; chi non lo passa lo fa calcolare qui).
+ */
 export function getOfferedSpells(
     allSpells: LoadedSpell[],
     query: SpellBrowserQuery,
     filters: SpellBrowserFilters = DEFAULT_SPELL_BROWSER_FILTERS,
+    state: ReturnType<typeof getSpellBrowserState> = getSpellBrowserState(query),
 ): LoadedSpell[] {
     const { character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex } = query;
     const { rankFilter, traditionFilter, searchQuery, showFullList } = filters;
-    const { slotMode, altMode, maxRank, bloodragerCantripMustAttack } = getSpellBrowserState(query);
+    const { slotMode, altMode, maxRank, bloodragerCantripMustAttack } = state;
     let spells = allSpells;
 
     // Filter by rank
@@ -144,7 +148,7 @@ export function getRankSpellLimit(character: Character, rank: number, knownLimit
 
 /**
  * Caselle vuote del gruppo di un rango: il limite meno i noti del rango e meno le versioni potenziate che occupano un posto del
- * repertorio (per un preparato tutte le voci aggiunte).
+ * repertorio (per un preparato tutte le voci aggiunte; senza blocco incantesimi si conta come un preparato).
  */
 export function getEmptySpellCount(
     character: Character,
@@ -154,7 +158,7 @@ export function getEmptySpellCount(
     extraSpells: ReadonlyArray<{ id: string }> = [],
 ): number {
     const spellcasting = character.spellcasting;
-    const repertoireExtras = extraSpells.filter(s => spellcasting?.spellcastingType === 'prepared'
-        || spellcasting?.heightenedSpells?.some(h => h.spellId === s.id && h.heightenedLevel === rank)).length;
+    const repertoireExtras = extraSpells.filter(s => !spellcasting || spellcasting.spellcastingType === 'prepared'
+        || spellcasting.heightenedSpells?.some(h => h.spellId === s.id && h.heightenedLevel === rank)).length;
     return Math.max(0, limit - knownCount - repertoireExtras);
 }

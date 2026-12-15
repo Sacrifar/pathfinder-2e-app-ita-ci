@@ -71,6 +71,12 @@ describe('spellOffers: posti del repertorio', () => {
         expect(getRankSpellLimit(spontaneo, rango as number, limiti as Record<number, number>)).toBe(atteso);
     });
 
+    it('senza blocco incantesimi le voci aggiunte contano tutte, come per un preparato', () => {
+        // il pannello di prima ripiegava su un blocco vuoto di tipo «prepared»
+        expect(getEmptySpellCount({} as Character, 2, 4, 1, [{ id: 'a' }, { id: 'b' }])).toBe(1);
+        expect(getRankSpellLimit({} as Character, 2, {})).toBe(0);
+    });
+
     it('le caselle vuote tolgono i noti e le versioni potenziate del rango, mai sotto zero', () => {
         expect(getEmptySpellCount(spontaneo, 2, 4, 1, [{ id: 'a' }, { id: 'b' }])).toBe(2);
         expect(getEmptySpellCount(spontaneo, 2, 2, 5)).toBe(0);

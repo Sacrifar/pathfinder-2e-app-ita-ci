@@ -9,10 +9,13 @@ import type { Character } from '../types/character';
 
 export type MastermindSkill = NonNullable<Character['mastermindSkill']>;
 
-/** Le abilità offerte per la Mente (oltre a «nessuna»); elenco vuoto con un altro racket o senza racket */
-export function getMastermindSkillOptions(character: Character): MastermindSkill[] {
+/**
+ * Le abilità offerte per la Mente (oltre a «nessuna»); `null` = la scelta non c'è (altro racket o nessuno), che è diverso da un
+ * elenco vuoto: la finestra mostra la sezione anche con l'elenco vuoto
+ */
+export function getMastermindSkillOptions(character: Character): MastermindSkill[] | null {
     const racket = getCharacterRacket(character);
-    return racket?.id === 'racket_mastermind' ? (racket.additionalSkills ?? []) as MastermindSkill[] : [];
+    return racket?.id === 'racket_mastermind' && racket.additionalSkills ? racket.additionalSkills as MastermindSkill[] : null;
 }
 
 /** Gli archetipi offerti al Truffatore Mistico (oltre a «nessuno»); elenco vuoto con un altro racket o senza racket */
