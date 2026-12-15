@@ -10,7 +10,8 @@ import { getClassIdByName } from '../data/classMetadata';
 import { en } from '../i18n/en';
 import { it as italian } from '../i18n/it';
 import { getCharacterActions } from './characterActions';
-import { recalculateCharacter } from './characterRecalculator';
+import { getSkillProficienciesBeforeIncrease, recalculateCharacter } from './characterRecalculator';
+import { applySkillIncrease, getIncreasableSkills, getNextProficiency, getSkillRank } from './skillActions';
 import { ANIMIST_APPARITIONS, getActiveApparitions } from './animistApparitions';
 import { getFeatPlanChoices } from './featPlanChoices';
 import type { PlanChoiceLabels } from './planChoiceTypes';
@@ -28,6 +29,29 @@ describe('Dedizione dell’Animista', () => {
     const bonded = (className = 'Fighter'): Character => recalculateCharacter({
         ...createEmptyCharacter(), classId: getClassIdByName(className)!, level: 6,
         feats: [{ featId: 'animist-dedication', source: 'class', level: 6, choiceMap: { apparition: custodian } }],
+    });
+
+    it.each(['Guerriero con Dedizione', 'Animista'])('%s in sintonia: anteprima e Applica partono dal grado permanente di Agricoltura', source => {
+        const c = bonded();
+        const attuned = source === 'Animista'
+            ? { ...createEmptyCharacter(), classId: getClassIdByName('Animist')!, animistApparitions: { boundApparitions: [custodian] } }
+            : getFeatPlanChoices(c, labels).find(s => s.optional)!.select(c, custodian);
+        const lore = 'Farming Lore';
+        const seventh = recalculateCharacter({ ...attuned, level: 7 });
+        expect(getSkillRank(seventh.skills, lore)).toBe('trained');
+        const before = getSkillProficienciesBeforeIncrease(seventh, 7);
+        expect(getIncreasableSkills(before, 7).filter(s => s.name === lore)).toHaveLength(1);
+        const preview = getNextProficiency(getSkillRank(before, lore));
+        const applied = applySkillIncrease(seventh, 7, lore);
+        expect.soft(getSkillRank(applied.skills, lore)).toBe(preview);
+        expect.soft(preview).toBe('trained');
+
+        // Al 9° la sintonia dà già Esperto, ma il primo aumento ha lasciato Addestrato permanente.
+        const ninth = recalculateCharacter({ ...applied, level: 9 });
+        expect(getSkillRank(ninth.skills, lore)).toBe('expert');
+        const previous = getSkillRank(getSkillProficienciesBeforeIncrease(ninth, 9), lore);
+        expect.soft(previous).toBe('trained');
+        expect(getSkillRank(applySkillIncrease(ninth, 9, lore).skills, lore)).toBe(getNextProficiency(previous));
     });
 
     it('Guerriero, sintonia al 6°: niente promozione retroattiva degli aumenti del 3° e del 7°', () => {

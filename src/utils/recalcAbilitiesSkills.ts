@@ -448,9 +448,8 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     const PROFICIENCY_ORDER = ['untrained', 'trained', 'expert', 'master', 'legendary'] as const;
     const skillIncreaseLevels = getCharacterSkillIncreaseLevels(character);
 
-    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
-        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
-        const skillName = savedSkillName(saved);
+    // Both the preview and the increase start a new named Lore at untrained.
+    const skillForIncrease = (list: SkillProficiency[], skillName: string) => {
         const skillKey = skillName.toLowerCase();
         let skill = list.find(s => s.name.toLowerCase() === skillKey);
         if (!skill) {
@@ -459,6 +458,13 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
             skill = { name: skillName, ability: 'int', proficiency: 'untrained' };
             list.push(skill);
         }
+        return skill;
+    };
+
+    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
+        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
+        const skill = skillForIncrease(list, savedSkillName(saved));
+        if (!skill) return;
         const currentIdx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
         // PF2e Remaster: Skill increases can be used to become Trained or to upgrade Trained → Expert → Master → Legendary
         let maxIdx = 2; // expert by default
@@ -511,7 +517,7 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
     }
 
-    // Daily attunement cannot become the starting rank for a permanent skill increase.
+    // Offer attuned Lores in the preview, but apply their temporary ranks only on the final sheet.
     const apparitionLores = getApparitionLoreProficiencies(character);
     const attuned = getDedicationApparition(character, true);
     if (attuned) {
@@ -519,9 +525,8 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         for (const name of attuned.loreSkills) apparitionLores.push({ name, ability: 'int', proficiency });
     }
     for (const lore of apparitionLores) {
-        const existing = updated.skills.find(s => s.name.toLowerCase() === lore.name.toLowerCase());
-        if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
-        else updated.skills.push(lore);
+        const skill = skillForIncrease(updated.skills, lore.name);
+        if (skill && beforeIncreasesOf === undefined) skill.proficiency = maxProficiency(skill.proficiency, lore.proficiency);
     }
 
     // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)

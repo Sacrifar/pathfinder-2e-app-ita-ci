@@ -1,5 +1,52 @@
 # Banco L6, quattro scelte mancanti
 
+## Terzo correttivo PR #804
+
+Corretto su `claude/bug-banco-2` a partire da `d2c945899`, senza commit. **Anche l’Animista di classe aveva lo stesso difetto della Dedizione.** La finestra ricostruiva i gradi prima dell’aumento, ma vi sovrapponeva già quelli della sintonia.
+
+In `src/utils/recalcAbilitiesSkills.ts` la funzione `skillForIncrease` trova la competenza permanente o crea la Conoscenza non addestrata. La usano sia la spesa dell’aumento sia l’anteprima. In questo modo Agricoltura resta tra le scelte anche quando la fornisce solo il Custode. Sul personaggio ricalcolato resta il maggiore fra il grado dopo gli aumenti e quello della sintonia.
+
+Altri lettori controllati: `SkillIncreaseModal` usa `getIncreasableSkills`, `getSkillRank` e `getNextProficiency` per l’offerta e la conferma. `CharacterSheetPage` passa la scelta a `applySkillIncrease` o `applyExtraSkillIncrease`. Percorso aggiunto in `docs/MAPPA-APP.md` §2.9.
+
+### Test visti rossi prima del fix
+
+`src/utils/featPlanChoices.test.ts` › «Guerriero con Dedizione in sintonia» e «Animista in sintonia», entrambi con il Custode. Prima della modifica entrambe le prove fallivano nei due passaggi. Dopo la modifica sono verdi anche le prove sul rilievo 2 del primo correttivo.
+
+| Aumento di Agricoltura | Vecchia anteprima | Nuova anteprima | Dopo Applica |
+|---|---|---|---|
+| 7°, nessun aumento precedente | Addestrato → Esperto | Non addestrato → Addestrato | Addestrato |
+| 9°, aumento del 7° già speso | Esperto → Maestro | Addestrato → Esperto | Esperto |
+
+Player Core p. 138, il Guerriero può spendere un aumento per addestrarsi o avanzare dal grado già ottenuto. War of Immortals pp. 17 e 56, Apparition Attunement «you forget its apparition skills» e Animist Dedication «while attuned to it». La sintonia è temporanea. Il brief specifica che per gli aumenti conta il grado permanente.
+
+### Verifiche del terzo correttivo
+
+- `npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent`, 1.370/1.370 verdi in 39 file (190,12 s), compresi gli 8 test di `importCycles`, `skillActions`, `boostActions` e la famiglia `featPlanChoices`. Per `recalcAbilitiesSkills` e `SkillIncreaseModal` non ci sono file omonimi. Inclusi `skillIncreaseOrder`, `CharacterSheetPage.statActions.dom` e `modalFocus.dom`.
+- test:guardie: verde in 694 s. Principale 6.034 superati e 32 saltati, audit 195 superati e 3 saltati, isolati 14/14. Conteggio separato perché alcuni test sono anche tra i mirati. Lettura CIM negata e richiesta di autorizzazione fallita. Con `Get-Process` ho atteso la fine degli altri processi Node fino a vedere solo il runtime di Codex.
+- `npx tsc -b --noEmit` e `npx eslint src/utils/recalcAbilitiesSkills.ts src/utils/featPlanChoices.test.ts` superati.
+- `npm run check:delegato -- --base d2c945899 --no-tsc` verde con `--allow` sui quattro file sopra e `VITEST_MIN_FORKS=1`, `VITEST_MAX_FORKS=2`. Verificati area, dizionari, fixture QA e il file di test modificato. TypeScript eseguito a parte. Superato anche `git diff --check`.
+
+### Checklist del terzo correttivo
+
+1. Sì, entrambi i casi rossi prima del fix.
+2. N.a., nessun nuovo testo dell’interfaccia.
+3. N.a., localizzazione invariata.
+4. N.a., riconoscimento del talento invariato.
+5. Sì, prove al 7° e 9° e prove esistenti sulle soglie della sintonia.
+6. N.a., nessuna spunta.
+7. Sì, nessun nuovo dato salvato.
+8. Verificato il percorso comune della finestra. Nessun controllo visivo.
+9. Sì, Agricoltura compare una volta e la sintonia non aggiunge un aumento.
+10. Sì, confrontati diff ed esiti.
+11. Sì, fonti e casi sopra.
+12. N.a., advisor non disponibile.
+13. Sì, stessa correzione per classe e Dedizione con prove distinte.
+14. Sì, test pertinenti e guardie sopra.
+15. Sì, seguita la scelta dalla finestra fino alla scheda ricalcolata.
+16. Sì, il grado permanente e quello temporaneo condividono la stessa voce.
+
+Non verificato nel browser. Le nuove prove usano le funzioni della finestra e il ricalcolo di Applica. Suite completa e audit autonomo esclusi. Nessuna decisione richiesta.
+
 ## Secondo correttivo PR #804
 
 Solo rilievo 4, su `claude/bug-banco-2` a partire da `51fb746ca`. Rimossi il campo del personaggio, la scelta nel piano e la pulizia al cambio di classe. La CD del Ladro come seconda classe usa sempre Destrezza. La Dedizione dello Psichico legge l’aumento di classe solo per il Truffatore Mistico come prima classe. L’etichetta «Attributo chiave» resta in entrambe le lingue perché serve alla mente subconscia dello Psichico.
