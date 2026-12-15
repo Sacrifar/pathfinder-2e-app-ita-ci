@@ -64,6 +64,22 @@ const scegli = async (select: HTMLSelectElement, value: string) => {
 };
 
 describe('RogueModal: opzioni e salvataggi successivi', () => {
+    it('senza più attributi a +2 il Truffatore può ancora togliere il Mago salvato', async () => {
+        const c = fixture('QLV-18-ladro-magical-trickster-L3');
+        let current = recalculateCharacter({ ...c,
+            abilityBoosts: { ...c.abilityBoosts, free: ['dex', 'str', 'con', 'wis'] } });
+        expect(Math.max(current.abilityScores.int, current.abilityScores.wis, current.abilityScores.cha)).toBeLessThan(14);
+        expect(current.feats.some(f => f.grantedBy === 'eldritch-trickster' && f.featId === 'wizard-dedication')).toBe(true);
+        const [select] = await tendine(current, next => { current = next; });
+        expect(select).toBeDefined();
+        expect(select.value).toBe('wizard');
+        expect([...select.options].map(o => o.value)).toEqual(['', 'wizard']);
+        await scegli(select, '');
+        expect(current.eldritchTricksterArchetype).toBeUndefined();
+        expect(current.feats.some(f => f.grantedBy === 'eldritch-trickster')).toBe(false);
+        expect(await tendine(current, vi.fn())).toHaveLength(0);
+    });
+
     it('da Bardo a Mago poi nessuno rimane solo la Dedizione concessa dalla scelta corrente', async () => {
         const c = fixture('QLV-18-ladro-magical-trickster-L3');
         let current = recalculateCharacter({ ...c, eldritchTricksterArchetype: undefined,

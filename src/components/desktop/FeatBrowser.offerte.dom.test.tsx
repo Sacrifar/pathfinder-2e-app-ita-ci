@@ -154,6 +154,18 @@ describe('vincoli del selettore', () => {
         expect(await seleziona(c, { ...posto, indice }, 4, 'Basic Arcana')).toBe('spento');
     });
 
+    it('Carica Calpestante resta selezionabile al 10° con Cavaliere e Signore dei Mammut', async () => {
+        const base = fixture(posto.fixture);
+        const c = recalculateCharacter({ ...base, feats: [
+            { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' },
+            { featId: getFeats().find(f => f.id === 'mammoth-lord-dedication')!.rawId!, level: 8, source: 'class', slotType: 'class' },
+        ] });
+        expect(Object.keys(c.archetypeDedications!)).toEqual(['cavalier', 'mammoth lord']);
+        for (const archetypeOnly of [false, true]) {
+            expect(await seleziona(c, { ...posto, livello: 10, archetypeOnly }, 10, 'Trampling Charge')).toBe('class');
+        }
+    });
+
     it('Additional Lore posseduto resta selezionabile', async () => {
         const p = POSTI.find(p => p.slot === 'skill')!;
         const c = fixture(p.fixture);

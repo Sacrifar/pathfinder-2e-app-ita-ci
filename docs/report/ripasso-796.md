@@ -99,3 +99,69 @@ Nessuna consultazione, strumento assente.
 ## Candidato strumento
 
 Per i test con impronte di elenchi troncati, una prova di mutazione oltre l'ultima riga visibile rileverebbe automaticamente una coda esclusa dal confronto.
+
+## Secondo correttivo
+
+Base `8ae973d07` su `claude/codex-ripasso-796`. Tutti e sei i casi riprodotti in Vitest prima delle modifiche alla logica.
+
+**Esito parziale.** Cinque correzioni, nessun falso positivo. N1 resta aperto per il vincolo sui file. Nessun commit.
+
+### Test visti rossi prima del fix
+
+| Rilievo | Verifica e intervento | Prova passata da rossa a verde |
+|---|---|---|
+| 6 | Vero. In `preparedSlots.ts` il secondo bersaglio obbligatorio esclude la combinazione anche con «and the» o «and either». | `spellOffers.test.ts` › Lock Item con Acid Grip nello slot 4, prima offerto e salvato in entrambi gli ordini. Anche Tortoise and the Hare con Slow nello slot 6 passava con il filtro di tutte le tradizioni. Ora la scheda resta identica. |
+| N2 | Vero. `additionalOfferFor` in `featOffers.ts` verifica l'appartenenza originaria senza talenti aggiuntivi, entro il livello del posto. Se il livello originale è già accessibile e almeno altrettanto basso, evita la sostituzione. | `featOffers.test.ts` › il livello del Cavaliere, prima 12 invece di 10 in entrambi gli ordini. Verificati anche 9° e Dedizione futura. `FeatBrowser.offerte.dom.test.tsx` › Carica Calpestante, prima assente, ora selezionata al 10° nei posti di classe e archetipo. |
+| N3 | Vero. `rogueChoices.ts` mantiene l'opzione corrente per poterla cancellare anche se non sono più soddisfatti i requisiti. Riselezionarla lascia invariata la scheda. Le nuove scelte richiedono ancora i prerequisiti al 1°. | `RogueModal.scelte.dom.test.tsx` › senza più attributi a +2, prima mancava la tendina. Ora con Int, Sag e Car sotto +2 si vede Mago, si seleziona «nessuno» e scompaiono scelta e concessione. |
+| N4 | Vero. `preparedSlots.ts` riconosce «enemy» come bersaglio singolo. | `spellOffers.test.ts` › Slow e Duplicate Foe nello slot 9, prima assenti dalle offerte reciproche e senza secondo incantesimo al salvataggio. Ora entrambi gli ordini producono lo slot combinato. |
+| N5 | Vero. `featOffers.ts` esclude gli ID personalizzati dalla ricerca per nome nel registro degli archetipi. | `featOffers.test.ts` › Assisting Shot personalizzato, prima offerto come l'originale al 4°. Ora soltanto l'originale compare nei posti di classe e archetipo. Verificati livello del dettaglio, prerequisiti e posto generale al 12°. |
+
+### Fonti e lettori
+
+Ho letto le description complete dei JSON interessati. Per le condizioni espresse in campi separati riporto il campo pertinente.
+
+- **6 e N4** — Player Core p. 205, Spell Combination, «both must target only one creature or object or have the option to target only one creature or object». Un solo bersaglio comune, stesso TS nei casi provati, almeno due ranghi di scarto. Acid Grip e Slow hanno bersaglio «1 creature». Lock Item richiede «1 object held by 1 creature and the creature holding it» (anche Knights of Lastwall p. 94). Tortoise and the Hare richiede «1 foe, and either yourself or 1 ally» (Impossible Magic p. 168). Duplicate Foe ammette «1 enemy of level 15 or lower» (Player Core p. 327) e dice «The target can attempt a Fortitude save to disrupt the spell».
+- **N2** — Player Core 2 pp. 192–193 e giornale Foundry, Trampling Charge ha prerequisito «Cavalier Dedication» e livello 10. Il 12° è l'offerta aggiuntiva del Signore dei Mammut. La frase «You are riding a mount that has a melee Strike using its legs» riguarda l'uso in gioco.
+- **N3** — Eldritch Trickster, «though you must meet its other prerequisites». Wizard Dedication richiede «Intelligence +2» (Player Core p. 223). La scelta salvata resta fino alla sostituzione o alla rimozione esplicita, senza migrazioni o cambi al ricalcolo delle concessioni.
+- **N5** — La distinzione è nel caricatore. `pf2e-loader.ts` unisce i cataloghi e `customPack.ts` identifica le voci personalizzate tramite `isCustomId`.
+
+Altri lettori controllati: FeatBrowser, featAvailability, characterAtLevel, prereqValidator, featSelection, archetypeDedication, RogueModal, rogueEldritchTrickster, spellOffers, wizardBond e spellsPanelState. La verifica del bersaglio resta basata sul testo inglese di Foundry. Il livello e le condizioni del nemico concreto si verificano al tavolo.
+
+### N1 — Vero, correzione fuori dai file assegnati
+
+Player Core 2 pp. 173 e 185 include nel conteggio i talenti aggiuntivi presi tramite l'archetipo. Ho letto le description di Archer Dedication, Assisting Shot e Running Reload. I livelli 4 e 6 vengono dall'elenco dell'Arciere nel giornale Foundry, non dai requisiti d'uso dei due talenti.
+
+Prova temporanea in `featOffers.test.ts` › «N1 conteggio e rimozione in posti di classe», rimossa dopo il rosso. Con un Ladro senza Dedizioni, per ogni coppia `archer-dedication` al 2°, `assisting-shot` al 4°, `running-reload` al 6° ho passato la voce di `getSlotFeats` ad `applyFeatSelection` con `source` e `slotType` di classe, indice 0. Dopo il ricalcolo ho osservato tutti e tre gli errori.
+
+- `archer.featsCount` vale 1 anziché 3.
+- `canSelectFeatWithDedicationConstraint` segnala irregolare la Dedizione del Cavaliere all'8°.
+- `removeDedicationAndArchetypeFeats` lascia `UiQbjeqBUFjUtgUR` e `meQJfsKVar9tm6c9`.
+
+Serve **`src/utils/archetypeDedication.ts`**. `isArchetypeSlotFeat` esclude i posti di classe nei percorsi di ricalcolo, verifica e rimozione (righe 376, 490, 665–666 e 746). Il selettore consegna una copia, ma `featSelection.ts` salva l'identificatore e il tipo di posto. I lettori ricaricano l'originale. Cambiare il tipo di posto occuperebbe quello sbagliato e renderebbe la scelta dipendente da Archetipo Gratuito. Occorre distinguere le acquisizioni aggiuntive dalle native, preservando il caso Monaco con Crushing Grab di `dedicationRule.test.ts`.
+
+### Checklist del secondo correttivo
+
+1. Sì, sette prove nuove viste rosse e poi verdi. Per N1 solo riproduzione temporanea rossa.
+2. N.a., nessun testo UI aggiunto.
+3. N.a., nessuna nuova etichetta.
+4. Sì, Dedizioni per slug e ID Foundry, talento personalizzato con ID proprio.
+5. Sì, provati livello inferiore, soglia e Dedizione futura senza eliminare scelte.
+6. N.a., nessuna modifica al pannello situazionale.
+7. N.a., nessuna modifica all'inventario.
+8. Parziale, verificati i componenti condivisi in happy-dom. Nessun browser reale.
+9. Sì per l'offerta, una voce con due vie. Il conteggio dopo il salvataggio resta aperto in N1.
+10. Sì, ricontrollati diff e conteggi.
+11. Sì, fonti e campi pertinenti elencati sopra.
+12. N.a., Advisor indisponibile, nessuna consultazione.
+13. Sì, verificato anche il secondo bersaglio di Tortoise and the Hare.
+14. Sì, rieseguiti i 23 file precedenti e altri sei dei lettori interessati.
+15. Sì, lettori elencati sopra, compresi quelli fuori area per N1.
+16. Sì, provati omonimi, vie alternative e rimozione della concessione del Truffatore.
+
+### Comandi e limiti del secondo correttivo
+
+- `npx vitest --run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent <file>` con `RILEVA=0`, **473/473 verdi in 29 file** (51,80 s). Ai 23 elencati nel primo correttivo ho aggiunto featPlanChoices.innatePools, generalActiveFeats, grantsDualClass, petAreaDamage, printCompanions e PetAreaDamage.dom. I giri con filtro per osservare i rossi e le ripetizioni dello script di chiusura non entrano nel totale.
+- `npx tsc -b --noEmit` e `npx eslint` sui sette file TypeScript e TSX, uscita 0. `git diff --check` pulito.
+- `npm run check:delegato -- --base 8ae973d07 --allow "src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/RogueModal.scelte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.ts,src/utils/rogueChoices.ts,src/utils/spellOffers.test.ts,docs/report/ripasso-796.md"` verde con `VITEST_MAX_FORKS=2`. Otto file nell'area autorizzata, nessun residuo, parità i18n, dati Foundry intatti, tipi e lint verdi, fixture QA e sei file di test verdi.
+- test:guardie: non eseguito, nessuna PR in questo incarico. Niente suite completa, build, audit o QA in browser.
+- Candidato strumento — Una prova che seleziona un talento aggiuntivo, ricalcola e rimuove la relativa Dedizione intercetterebbe la perdita della provenienza tra selettore e scheda.

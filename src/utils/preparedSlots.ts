@@ -93,9 +93,11 @@ function spellTarget(id: string): string {
 function combinationResolution(spell: LoadedSpell | undefined, rank: number): string | undefined {
     if (!spell || spell.isRitual || spell.rank < 1 || spell.rank > rank - 2) return undefined;
     const target = spellTarget(spell.id);
+    // Distingui un secondo bersaglio obbligatorio ("and the creature", "and either yourself or 1 ally")
+    // da una condizione sul primo ("and have met in person") o da bersagli facoltativi ("and up to ...").
+    if (/\band\s+(?:another|1|one|the|either)\b/i.test(target)) return undefined;
     if (!/^(?:1|one|up to \d+|any number of|the triggering|the creature|your)\b/i.test(target)
-        || !/\b(?:creatures?|objects?|items?|allies|ally|foes?|undead|humanoid|familiar|companion|eidolon|weapon|armor|shield|door|container)\b/i.test(target)
-        || /\band (?:another|1|one)\b/i.test(target)) return undefined;
+        || !/\b(?:creatures?|objects?|items?|allies|ally|foes?|enemy|undead|humanoid|familiar|companion|eidolon|weapon|armor|shield|door|container)\b/i.test(target)) return undefined;
     if (spell.traits.includes('attack')) {
         // Blazing Bolt dice solo “spell attack roll”, la distanza sta in range.
         const ranged = /ranged spell attack/i.test(spell.description)

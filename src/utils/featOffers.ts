@@ -42,13 +42,18 @@ export interface FeatSlotQuery {
 
 /** Ogni Dedizione già presa offre una via indipendente. A parità di livello l'ordine è irrilevante. */
 export function additionalOfferFor(character: Character | undefined, f: LoadedFeat, level = character?.level) {
-    if (!character || !isAnyAdditionalFeat(f.name)) return undefined;
+    // Il registro Foundry usa il nome inglese, che non identifica gli omonimi dei pacchetti personalizzati.
+    if (!character || isCustomId(f.id) || !isAnyAdditionalFeat(f.name)) return undefined;
     let best: ReturnType<typeof getAdditionalFeatOffer>;
+    let nativeArchetype = false;
     for (const [name, info] of Object.entries(character.archetypeDedications ?? {})) {
         if (level !== undefined && info.dedicationLevel > level) continue;
+        // Carica Calpestante appartiene al Cavaliere al 10° anche quando il Signore dei Mammut la offre al 12°.
+        if (isArchetypeFeat(f) && isFeatOfArchetype(f, name, 0, false)) nativeArchetype = true;
         const offer = getAdditionalFeatOffer(f.name, [name]);
         if (offer && (!best || offer.level < best.level)) best = offer;
     }
+    if (best && nativeArchetype && getEffectiveFeatLevel(character, f) <= best.level) return undefined;
     return best;
 }
 

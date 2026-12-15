@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getFeatById } from '../data';
 import { getClassIdByName } from '../data/classMetadata';
 import { createEmptyCharacter, type Character } from '../types/character';
-import { checkSlotFeatPrerequisites, getSlotFeats } from './featOffers';
+import { checkSlotFeatPrerequisites, featLevelFor, getSlotFeats } from './featOffers';
 
 const ladro = (archer: number): Character => ({
     ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 10,
@@ -14,6 +14,36 @@ const posto = (character: Character, level: number, archetypeOnly = true) => ({
 });
 
 describe('talenti aggiuntivi nel posto aperto', () => {
+    it('il livello del Cavaliere prevale solo se la sua Dedizione è già disponibile', () => {
+        const f = getFeatById('trampling-charge')!;
+        const mammoth = { 'mammoth lord': { dedicationLevel: 4, featsCount: 3 } };
+        const cavalier = { cavalier: { dedicationLevel: 8, featsCount: 3 } };
+        for (const archetypeDedications of [{ ...mammoth, ...cavalier }, { ...cavalier, ...mammoth }]) {
+            const c = { ...ladro(2), archetypeDedications };
+            expect.soft(featLevelFor(c, f, true)).toBe(10);
+            expect.soft(getSlotFeats([f], posto(c, 10, false))).toEqual([f]);
+            expect(getSlotFeats([f], posto(c, 9, false))).toEqual([]);
+        }
+        const future = { ...ladro(2), level: 16, archetypeDedications: {
+            ...mammoth, cavalier: { dedicationLevel: 14, featsCount: 1 },
+        } };
+        expect(getSlotFeats([f], posto(future, 10, false))).toEqual([]);
+        expect(getSlotFeats([f], posto(future, 12, false)).map(x => x.level)).toEqual([12]);
+    });
+
+    it('Assisting Shot personalizzato resta generale di 12° anche accanto all’originale', () => {
+        const f = getFeatById('assisting-shot')!;
+        const custom = { ...f, id: 'custom:assisting-shot', rawId: undefined, category: 'general' as const,
+            level: 12, traits: ['general'], prerequisites: [] };
+        const c = ladro(2);
+        for (const arch of [false, true]) {
+            expect.soft(getSlotFeats([custom, f], posto(c, 4, arch)).map(x => x.id)).toEqual([f.id]);
+            expect.soft(featLevelFor(c, custom, arch)).toBe(12);
+            expect.soft(checkSlotFeatPrerequisites(custom, c, { ...c, level: 4 }, { archetypeOnly: arch }).met).toBe(false);
+        }
+        expect(getSlotFeats([custom, f], { character: c, level: 12, category: 'general' })).toEqual([custom]);
+    });
+
     it('una Dedizione futura non offre Assisting Shot al 4°, neppure come anteprima', () => {
         const f = getFeatById('assisting-shot')!;
         const c = ladro(8);

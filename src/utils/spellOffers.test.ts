@@ -57,6 +57,32 @@ describe('spellOffers: rango massimo dello slot', () => {
         expect(getOfferedSpells(getSpells(), attacco, LISTA_COMPLETA)).toContain(spell('Briny Bolt'));
     });
 
+    it('Lock Item richiede sia l’oggetto sia la creatura, anche a parità di TS con Acid Grip', () => {
+        for (const [first, second] of [['Acid Grip', 'Lock Item'], ['Lock Item', 'Acid Grip']]) {
+            const q = combinato(first, 4);
+            expect.soft(getOfferedSpells(getSpells(), q, LISTA_COMPLETA).includes(spell(second))).toBe(false);
+            expect.soft(aggiungi(q, second) === q.character).toBe(true);
+        }
+    });
+
+    it('Tortoise and the Hare richiede un secondo bersaglio anche se lo si può scegliere', () => {
+        const q = combinato('Slow', 6);
+        const second = spell('Tortoise and the Hare');
+        const lista = getOfferedSpells([second], q, { ...LISTA_COMPLETA, traditionFilter: 'all' });
+        expect.soft(lista).toHaveLength(0);
+        expect(aggiungi(q, second.name) === q.character).toBe(true);
+    });
+
+    it('Slow e Duplicate Foe possono bersagliare un solo nemico con TS su Tempra', () => {
+        for (const [first, second] of [['Slow', 'Duplicate Foe'], ['Duplicate Foe', 'Slow']]) {
+            const q = combinato(first, 9);
+            expect.soft(getOfferedSpells(getSpells(), q, LISTA_COMPLETA).includes(spell(second))).toBe(true);
+            expect.soft(aggiungi(q, second).spellcasting!.preparedSlots![9][0]).toMatchObject({
+                spellId: spell(first).id, altSpellId: spell(second).id, combined: true,
+            });
+        }
+    });
+
     it('due attacchi a distanza anche con bersaglio singolo opzionale, mai in mischia', () => {
         const q = combinato('Hydraulic Push', 4);
         const nomi = getOfferedSpells(getSpells(), q, LISTA_COMPLETA).map(s => s.name);

@@ -26,6 +26,8 @@ export function getEldritchArchetypeOptions(character: Character): typeof ELDRIT
     if (getCharacterRacket(character)?.id !== 'racket_eldritch_trickster') return [];
     const first = characterAtLevel(character, 1);
     return ELDRITCH_TRICKSTER_ARCHETYPES.filter(({ id }) => {
+        // Mostra anche la scelta salvata: se perde i requisiti deve restare possibile toglierla con «nessuno».
+        if (id === character.eldritchTricksterArchetype) return true;
         const feat = getFeatById(`${id}-dedication`);
         if (!feat) return false;
         // Il validatore legge un solo attributo alla volta. Espandi anche il valore
@@ -45,6 +47,6 @@ export function chooseMastermindSkill(character: Character, value: string): Char
 
 /** Il personaggio con l'archetipo del Truffatore Mistico scelto ('' = nessuno), ricalcolato */
 export function chooseEldritchArchetype(character: Character, value: string): Character {
-    if (value && !getEldritchArchetypeOptions(character).some(a => a.id === value)) return character;
+    if (value && (value === character.eldritchTricksterArchetype || !getEldritchArchetypeOptions(character).some(a => a.id === value))) return character;
     return recalculateCharacter({ ...character, eldritchTricksterArchetype: value || undefined });
 }
