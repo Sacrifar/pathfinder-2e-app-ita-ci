@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l6-rogue-03",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-03 L4 [Kreighton's Cognitive Crossover/testo:abilita] non offerta: variante 0",
+      "motivo": "La descrizione richiede due abilità ma il talento acquisito non offre la scelta nel piano.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che Kreighton richieda due abilità e che il talento acquisito non abbia caselle"
+      }
+    },
+    {
+      "id": "l6-rogue-04",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-04 L4 [Kreighton's Cognitive Crossover/testo:abilita] non offerta: variante 1",
+      "motivo": "La descrizione richiede due abilità ma il talento acquisito non offre la scelta nel piano.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che Kreighton richieda due abilità e che il talento acquisito non abbia caselle"
+      }
+    },
+    {
+      "id": "l6-rogue-05",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-05 L3 [Graft Technician/testo:formula] non offerta: variante 1, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Graft Technician.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-rogue-06",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-06 L1 [chiave] non offerta: str",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-07",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-07 L1 [Animist Dedication/testo:percorso] non offerta: variante 0",
+      "motivo": "La Dedizione richiede di scegliere una apparizione. Il selettore è riservato alla classe Animista.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che la Dedizione da Animista richieda una apparizione senza offrire il selettore al Ladro"
+      }
+    },
+    {
+      "id": "l6-rogue-08",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-08 L1 [chiave] non offerta: wis",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-09",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-09 L3 [Tattoo Artist/testo:formula:2] non offerta: variante 5, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-rogue-10",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-10 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-11",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-11 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 7, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-rogue-12",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-12 L1 [chiave] non offerta: wis",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-14",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-14 L1 [chiave] non offerta: wis",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-16",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-16 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-18",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-18 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-20",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-20 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-21",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-21 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-22",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-22 L7 [Magical Crafting/testo:formula] non offerta: variante 3, formula 3",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Magical Crafting.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-rogue-23",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-23 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-25",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-25 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-27",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-27 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-28",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-28 L4 [Kreighton's Cognitive Crossover/testo:abilita] non offerta: variante 3",
+      "motivo": "La descrizione richiede due abilità ma il talento acquisito non offre la scelta nel piano.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che Kreighton richieda due abilità e che il talento acquisito non abbia caselle"
+      }
+    },
+    {
+      "id": "l6-rogue-29",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-29 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-30",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-30 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-32",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-32 L1 [chiave] non offerta: int",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-33",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-33 L1 [chiave] non offerta: str",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-34",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-34 L1 [chiave] non offerta: cha",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-rogue-35",
+      "classe": "rogue",
+      "controllo": "sessione",
+      "voce": "rogue-35 L1 [chiave] non offerta: str",
+      "motivo": "La finestra degli aumenti offre solo Des al Ladro anche quando il racket consente una seconda chiave.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica la chiave offerta per ogni racket e archetipo con alternativa nel piano"
+      }
+    },
+    {
+      "id": "l6-bard-04",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-04 L6 [Kreighton's Cognitive Crossover/testo:abilita] non offerta: variante 0",
+      "motivo": "La descrizione richiede due abilità ma il talento acquisito non offre la scelta nel piano.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che Kreighton richieda due abilità e che il talento acquisito non abbia caselle"
+      }
+    },
+    {
+      "id": "l6-bard-05",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-05 L4 [Kreighton's Cognitive Crossover/testo:abilita] non offerta: variante 1",
+      "motivo": "La descrizione richiede due abilità ma il talento acquisito non offre la scelta nel piano.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "verifica che Kreighton richieda due abilità e che il talento acquisito non abbia caselle"
+      }
+    },
+    {
+      "id": "l6-bard-07",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-07 L4 [Graft Technician/testo:formula] non offerta: variante 0, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Graft Technician.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-08",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-08 L4 [Graft Technician/testo:formula] non offerta: variante 1, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Graft Technician.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-09",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-09 L10 [Tattoo Artist/testo:formula:2] non offerta: variante 0, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-10",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-10 L3 [Tattoo Artist/testo:formula:2] non offerta: variante 1, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-11",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-11 L3 [Tattoo Artist/testo:formula:2] non offerta: variante 2, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-12",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-12 L3 [Tattoo Artist/testo:formula:2] non offerta: variante 3, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-13",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-13 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 4, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-14",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-14 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 5, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-15",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-15 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 6, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-16",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-16 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 7, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-17",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-17 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 8, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    },
+    {
+      "id": "l6-bard-18",
+      "classe": "bard",
+      "controllo": "sessione",
+      "voce": "bard-18 L2 [Tattoo Artist/testo:formula:2] non offerta: variante 9, formula 1",
+      "motivo": "Le prime 50 formule visibili non bastano per scegliere le quattro formule di Tattoo Artist.",
+      "prova": {
+        "file": "src/certificazione/banco/sessione.cert.test.ts",
+        "test": "confronta il catalogo con le formule visibili e selezionabili nel pannello di Fabbricazione"
+      }
+    }
+  ]
+}

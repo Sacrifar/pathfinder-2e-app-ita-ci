@@ -1,0 +1,427 @@
+{
+ "Bloodline: Aberrant": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Volonta' come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Aesir": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Riflessi; 1 danno elettricita' per rango sul tiro di danno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Angelic": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 a tutti i TS come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Demonic": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Intimidire come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Diabolic": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Inganno; 1 danno fuoco per rango sul tiro di danno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Fey": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Esibirsi come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Hag": {
+  "status": "P",
+  "priority": "M",
+  "note": "Doni/focus calcolati; Blood Magic non modellabile da tavolo: scatta come reazione al primo danno subito entro il prossimo turno (4 danni mentali per rango al nemico, o PF temporanei = rango) e dipende da chi infligge il danno; resta nel testo del modale"
+ },
+ "Bloodline: Harrow": {
+  "status": "P",
+  "priority": "M",
+  "note": "Doni/focus calcolati; Blood Magic = occultamento 1 round (non usabile per Nascondersi): effetto contro gli attaccanti, nessuna prova piatta in app, resta nel testo del modale"
+ },
+ "Bloodline: Imperial": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 CA o +1 TS come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Nymph": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 Diplomazia come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Phoenix": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): danno fuoco pari al rango sul tiro di danno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); PF temporanei pari al rango = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Psychopomp": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +2 Tempra; 1 danno per rango (vuoto, vitalita' se non morto) sul tiro di danno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Shadow": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 Furtivita' come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Undead": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): 1 danno vuoto per rango sul tiro di danno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); PF temporanei pari al rango = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Draconic": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 CA come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Genie": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 Inganno come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline: Elemental": {
+  "status": "P",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni 0-9 e focus; influenza elementale selezionabile (sorcererExemplar) con Doni di cantrip/1/3/6 dal testo; Blood Magic (Elemental Fury, 1 danno per rango del tipo dell'elemento) come tick opzionale sul danno degli incantesimi"
+ },
+ "Bloodline: Wyrmblessed": {
+  "status": "A",
+  "priority": "M",
+  "note": "verificato: tradizione, abilita', Doni e focus iniziale come prima; Blood Magic (sorcererBloodMagic.ts): +1 Intimidire come modificatore opzionale che il giocatore spunta quando il Blood Magic scatta (1 round); l'alternativa sul bersaglio (malus/occultamento) = promemoria nel testo del modale. Il vincolo 'una volta per lancio' resta al giocatore"
+ },
+ "Bloodline": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta in classSpecializationId (18 lignaggi): pilota tradizione/incantesimi/abilita'/focus; Blood Magic come modificatori opzionali sul tiro per i lignaggi con bonus numerico (sorcererBloodMagic.ts, Elemental in sorcererPotency.ts); descrizioni UI di classSpecializations ancora inventate (file condiviso non toccato)"
+ },
+ "Bloodline Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "focus spell iniziale del lignaggio calcolato (getSorcererBloodlineFocusSpells), Avanzato/Superiore aggiunti con i talenti omonimi, 1 punto focus (focusCalculator), potenziamento automatico; parse verificato su tutti i 18 lignaggi"
+ },
+ "Sorcerer Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot 3->4 per rango (SORCERER_PROGRESSION, coincide con la tabella), Carisma, spontaneo, tradizione dal lignaggio (spellcastingInitializer), competenza incantesimi da classProgressions"
+ },
+ "Sorcerous Potency": {
+  "status": "A",
+  "priority": "M",
+  "note": "modificatore opzionale 'spell-damage' (stato, pari al rango di lancio) offerto come tick sul tiro di danno/guarigione degli incantesimi (Heal & co. hanno la formula di cura nel campo danni e passano dallo stesso tiro); non offerto per trucchetti, incantesimi focus, ne' per lanci da incantesimi innati/oggetti (SpellsPanel, castSource); resta al giocatore spuntarlo solo sul danno/cura iniziale"
+ },
+ "Spell Repertoire": {
+  "status": "A",
+  "priority": "L",
+  "note": "conoscenze per rango da getSpellsKnown/getCantripsKnown (2 al rango nuovo, poi 3); scambio incantesimi non vincolato; rango 10 generico (2 al liv 19, 3 al 20) senza Bloodline Paragon/Perfection"
+ },
+ "Signature Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "senza regole; limite = 1 per rango (getAvailableSpellRanks) con potenziamento libero; rimossi gli extra inventati per livello (getExtraSignatureSpells)"
+ },
+ "Magical Fortitude": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperta liv 5 (classProgressions 15Yc1r6s9CEhSTMe)"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi esperta liv 7 (FULL_CASTER)"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperti liv 9 (classProgressions)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperta liv 11 (classProgressions)"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/senz'armi esperte liv 11 (classProgressions)"
+ },
+ "Defensive Robes": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura nulla (unarmored) esperta liv 13 (classProgressions)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "liv 13 (CASTER_LEVELS in weaponSpecialization.ts), +2/+3 danni secondo competenza"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi maestra liv 15 (FULL_CASTER)"
+ },
+ "Majestic Will": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra liv 17 calcolata; upgrade successo->critico offerto come modificatore opzionale (degreeNote) sui TS Volonta' da saveDegreeAdjust.ts"
+ },
+ "Bloodline Paragon": {
+  "status": "P",
+  "priority": "L",
+  "note": "slot di 10° rango x1 presente a liv 19 (SORCERER_PROGRESSION) e 2 incantesimi noti di rango 10 al 19; non vincolato (usabile solo per quegli incantesimi) e al liv 20 il repertorio sale a 3"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi leggendaria liv 19 (FULL_CASTER)"
+ },
+ "Ancestral Blood Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "dipende dal Blood Magic (non modellato)"
+ },
+ "Blessed Blood (Sorcerer)": {
+  "status": "A",
+  "priority": "-",
+  "note": "3 slot nel planner con gli incantesimi della divinita' (getBlessedBloodSpellNames, nomi inglesi validati contro la divinita'); entrano nella lista 'mia' del browser incantesimi di SpellsPanel, non nel repertorio (come da testo: si scelgono normalmente); test"
+ },
+ "Blood Rising": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione che attiva il Blood Magic: Blood Magic non modellato, solo testo"
+ },
+ "Counterspell (Spontaneous)": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: nessuna automazione del contro-incantesimo; solo detector in sorcererSimpleFeats"
+ },
+ "Tap into Blood": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con effetti narrativi/abilita' per tradizione; solo testo"
+ },
+ "Anoint Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Bleed Out": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con attacco incantesimo e sanguinamento persistente pari al rango: nessuna automazione"
+ },
+ "Entreat with Forebears": {
+  "status": "A",
+  "priority": "M",
+  "note": "regola Foundry letta (RollOption target:forebear toggleable + FlatModifier): con l'interruttore attivo +1 circostanza a Percezione, a tutti i TS e a Inganno/Diplomazia/Intimidire (mapFeatSelector ora accetta i nomi semplici delle abilita'; test in recalcModifiers.test.ts)"
+ },
+ "Propelling Sorcery": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto di Blood Magic (passo gratuito/spostamento), solo testo"
+ },
+ "Arcane Evolution": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza in un'abilita' a scelta (featSkillGrants); incantesimo firma del giorno scelto nelle scelte del talento (repertorio o qualsiasi incantesimo arcano, per Learn a Spell): conta come firma (isSignatureSpell) e, se non e' nel repertorio, vi entra temporaneamente (sorcererEvolutions.ts, test). La scelta non si azzera da sola al riposo: il giocatore la cambia alla preparazione giornaliera"
+ },
+ "Divine Evolution": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot ristretto extra del rango massimo, solo Heal/Harm (sorcerer-divine-evolution in restrictedSlots, sorcererEvolutions.ts, test)"
+ },
+ "Elaborate Flourish": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Occult Evolution": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza in un'abilita' (featSkillGrants); incantesimo mentale occulto del giorno scelto nelle scelte del talento (solo non conosciuti), aggiunto al repertorio; risorsa giornaliera 1 nel pannello Risorse con reset al riposo (sorcererEvolutions.ts, test). La scelta non si azzera da sola al riposo"
+ },
+ "Primal Evolution": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot ristretto extra del rango massimo, solo Evoca Animale / Evoca Pianta o Fungo (sorcerer-primal-evolution, test)"
+ },
+ "Split Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione su incantesimi con attacco; solo testo"
+ },
+ "Advanced Bloodline": {
+  "status": "A",
+  "priority": "-",
+  "note": "aggiunge l'incantesimo focus avanzato del lignaggio (getSorcererBloodlineFocusSpells cerca 'Advanced Bloodline')"
+ },
+ "Diverting Vortex": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 di stato alla CA come modificatore opzionale (condizione: contro attacchi a distanza dopo un incantesimo non trucchetto, fino al prossimo turno); test"
+ },
+ "Energetic Resonance": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione con resistenza, spende slot: solo testo"
+ },
+ "Energy Ward": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, resistenza 4 + rango: solo testo"
+ },
+ "Safeguard Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Spell Relay": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Bloodline Resistance": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +1 stato ai TS (saving-throw -> all-saves) con predicato magico non risolvibile: offerto come modificatore opzionale per tiro sui tre TS (situationalEffects)"
+ },
+ "Crossblooded Evolution": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo lignaggio scelto nel planner (ChoiceSet generico del talento, choiceMap.bloodline) piu' scelta variabile (esemplare/genio/influenza, choiceMap.secondaryExemplar); se ne conosce il Blood Magic come modificatori opzionali (sorcererCrossblood.ts, sorcererBloodMagic.ts, test)"
+ },
+ "Explosion of Power": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto di Blood Magic (esplosione 1d6 per rango), solo testo"
+ },
+ "Soulsight (Sorcerer)": {
+  "status": "A",
+  "priority": "-",
+  "note": "spiritsense impreciso 60 ft aggiunto ai sensi (recalcMovementSenses, come Soulsight del Bardo); test su hasSorcererSoulsight"
+ },
+ "Ancestral Mage": {
+  "status": "A",
+  "priority": "-",
+  "note": "gli incantesimi innati di ereditarieta' e talenti di ascendenza entrano nel repertorio (applyAncestralMage dopo processInnateSpells, grantedSpells ricostruiti); background e oggetti esclusi; test"
+ },
+ "Energy Fusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con danno extra pari al rango secondario e due slot: solo testo"
+ },
+ "Greater Bloodline": {
+  "status": "A",
+  "priority": "-",
+  "note": "aggiunge l'incantesimo focus superiore (getSorcererBloodlineFocusSpells cerca 'Greater Bloodline')"
+ },
+ "Signature Spell Expansion": {
+  "status": "A",
+  "priority": "L",
+  "note": "senza regole; +2 incantesimi firma al limite (getExtraSignatureSpells); vincolo rango base max 3 per i 2 extra rispettato nella scelta (canAddSignatureSpellOfRank: al massimo limite-2 firma di rango > 3), con messaggio in SpellRow; test"
+ },
+ "Blood Component Substitution": {
+  "status": "B",
+  "priority": "L",
+  "note": "sostituzione componenti con perdita di PF, solo testo"
+ },
+ "Blood Sovereignty": {
+  "status": "B",
+  "priority": "L",
+  "note": "Blood Magic doppio pagando PF: Blood Magic non modellato"
+ },
+ "Bloodline Focus": {
+  "status": "A",
+  "priority": "L",
+  "note": "il Refocus del RestModal riempie tutta la riserva solo con il talento (hasBloodlineFocus, slug e _id, livello); il normale +1 delle altre classi invariato; test"
+ },
+ "Greater Physical Evolution": {
+  "status": "A",
+  "priority": "-",
+  "note": "risorsa giornaliera 1 nel pannello Risorse; la scelta della forma da battaglia e lo slot usato restano al giocatore; test"
+ },
+ "Greater Spiritual Evolution": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption spell-damage ghost-touch, nessun lettore; effetto narrativo contro incorporei"
+ },
+ "Terraforming Trickery": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto di Blood Magic (terreno difficile), solo testo"
+ },
+ "Blood Ascendancy": {
+  "status": "B",
+  "priority": "L",
+  "note": "dipende da Blood Rising, solo testo"
+ },
+ "Consume Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "PF recuperati = 2x livello dell'incantesimo contrastato: nessun contro-incantesimo, solo testo"
+ },
+ "Interweave Dispel": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, lancio gratuito di Dissolvi Magie: solo testo"
+ },
+ "Reflect Harm": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto di Blood Magic, solo testo"
+ },
+ "Spell Shroud": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, nebbia di occultamento: solo testo"
+ },
+ "Greater Mental Evolution": {
+  "status": "A",
+  "priority": "M",
+  "note": "+1 incantesimo noto per ogni rango lanciabile (getSorcererRepertoireBonus nel limite di SpellsPanel, test)"
+ },
+ "Greater Vital Evolution": {
+  "status": "A",
+  "priority": "-",
+  "note": "risorsa giornaliera 2 nel pannello Risorse (applySorcererFreeCasts); il vincolo 'ranghi diversi' e la scelta dell'incantesimo restano al giocatore; test"
+ },
+ "Echoing Spell": {
+  "status": "A",
+  "priority": "-",
+  "note": "gestita al tavolo: secondo lancio gratuito dello stesso incantesimo dopo l'azione, dipende dall'ultimo lancio in scena; nessuno slot da tracciare, il testo del talento resta consultabile"
+ },
+ "Greater Crossblooded Evolution": {
+  "status": "A",
+  "priority": "-",
+  "note": "3 slot nel planner con i Doni del lignaggio secondario (choiceMap.crossGift0..2, validati contro i Doni del lignaggio e il livello); aggiunti al repertorio da classSpellExtras (ricostruiti ogni volta: togliendo il talento o cambiando il secondario spariscono) e al limite di SpellsPanel; la tradizione e' quella primaria perche' il repertorio e' unico; il potenziamento e' libero come per i Doni (test)"
+ },
+ "Bloodline Conduit": {
+  "status": "A",
+  "priority": "-",
+  "note": "risorsa per scontro 1 nel pannello Risorse (frequenza reale 1/minuto, il modello ha solo giornaliero/per scontro); il limite 'rango 5 o inferiore senza durata' e' al giocatore; test"
+ },
+ "Bloodline Metamorphosis": {
+  "status": "B",
+  "priority": "L",
+  "note": "scambio di un incantesimo nella preparazione giornaliera: repertorio gia' modificabile liberamente, solo testo"
+ },
+ "Bloodline Perfection": {
+  "status": "A",
+  "priority": "L",
+  "note": "secondo slot di 10° rango a liv 20 aggiunto da classSpellExtras (getSorcererExtraTenthSlots, test)"
+ },
+ "Ruby Resurrection": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione con PF a 30 e Palla di Fuoco 6° rango: solo testo"
+ },
+ "Tenacious Blood Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "durata del Blood Magic: non modellato"
+ },
+ "Bloodline Mutation": {
+  "status": "A",
+  "priority": "-",
+  "note": "gestita al tavolo: scelte di tratti, visione, volo/anfibio e resistenza 20 sono decisioni narrative del giocatore con il master; nessun modello di tratti creatura del PG in app, il testo del talento resta consultabile"
+ }
+}

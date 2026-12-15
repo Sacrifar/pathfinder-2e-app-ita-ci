@@ -1,0 +1,521 @@
+/* Investigator Modal Styles */
+
+.investigator-modal-content {
+    padding: 20px;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* Tab Navigation */
+.investigator-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.investigator-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: none;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.investigator-tab:hover {
+    background: #4a6785;
+}
+
+.investigator-tab.active {
+    background: var(--desktop-accent-blue-strong);
+    color: #fff;
+}
+
+.investigator-tab .badge {
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.investigator-tab .badge.active {
+    background: var(--desktop-accent-green-strong);
+}
+
+/* Tab Content */
+:where(.investigator-modal-content) .overview-tab,
+:where(.investigator-modal-content) .methodology-tab,
+:where(.investigator-modal-content) .pursue-tab,
+:where(.investigator-modal-content) .feats-tab {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty State */
+:where(.investigator-modal-content) .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #7f8c8d;
+}
+
+:where(.investigator-modal-content) .empty-state-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+:where(.investigator-modal-content) .empty-state-text {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+:where(.investigator-modal-content) .empty-state-hint {
+    font-size: 14px;
+    color: #95a5a6;
+}
+
+/* Methodology Info */
+.methodology-info {
+    background: var(--color-neutral-800);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #3498db;
+}
+
+.methodology-info h3 {
+    margin: 0 0 12px 0;
+    color: #3498db;
+    font-size: 18px;
+}
+
+.methodology-description {
+    color: #ecf0f1;
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+}
+
+.methodology-skill {
+    color: #3498db;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Stratagem Status */
+.stratagem-status {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #9b59b6;
+}
+
+.stratagem-status h3 {
+    margin: 0 0 16px 0;
+    color: var(--desktop-accent-purple-light);
+    font-size: 18px;
+}
+
+.stratagem-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.stratagem-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #7f8c8d;
+    box-shadow: 0 0 8px rgba(127, 140, 141, 0.5);
+    transition: all 0.3s;
+}
+
+.stratagem-dot.active {
+    background: #9b59b6;
+    box-shadow: 0 0 16px rgba(155, 89, 182, 0.8);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.stratagem-text {
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.strategic-strike-bonus {
+    color: var(--desktop-accent-purple-light);
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Pursue Status */
+.pursue-status {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #27ae60;
+}
+
+.pursue-status h3 {
+    margin: 0 0 16px 0;
+    color: #27ae60;
+    font-size: 18px;
+}
+
+.pursue-bonus {
+    color: #27ae60;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 8px 0;
+}
+
+.active-investigations {
+    color: #ecf0f1;
+    font-size: 16px;
+    margin: 0;
+}
+
+.no-investigations {
+    color: #7f8c8d;
+    font-size: 14px;
+    font-style: italic;
+    margin: 0;
+}
+
+/* Methodology Abilities */
+.methodology-abilities {
+    background: var(--color-neutral-800);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #3498db;
+}
+
+.methodology-abilities h4 {
+    color: #3498db;
+    margin: 0 0 12px 0;
+    font-size: 16px;
+}
+
+.methodology-abilities p {
+    color: #ecf0f1;
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+/* Methodologies Grid */
+.all-methodologies-section {
+    margin-bottom: 24px;
+}
+
+.all-methodologies-section h3 {
+    color: #3498db;
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+.methodologies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.methodology-card {
+    background: rgba(52, 73, 94, 0.3);
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.methodology-card:hover {
+    background: rgba(52, 73, 94, 0.5);
+    border-color: #3498db;
+}
+
+.methodology-card.selected {
+    background: rgba(52, 152, 219, 0.2);
+    border-color: #3498db;
+    box-shadow: 0 0 16px rgba(52, 152, 219, 0.3);
+}
+
+.methodology-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.methodology-card-name {
+    color: #85c1e9;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+:where(.investigator-modal-content) .selected-badge {
+    background: var(--desktop-accent-green-strong);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.methodology-card-description {
+    color: #bdc3c7;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 8px 0;
+}
+
+.methodology-skill-badge {
+    display: inline-block;
+    background: rgba(52, 152, 219, 0.2);
+    color: #85c1e9;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Pursue Tab */
+.pursue-info-section {
+    max-width: 700px;
+}
+
+.pursue-info-section h3 {
+    color: #27ae60;
+    margin-bottom: 16px;
+    font-size: 20px;
+}
+
+.pursue-description {
+    color: #ecf0f1;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.pursue-bonus-display {
+    background: var(--desktop-accent-green-strong);
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(39, 174, 96, 0.3);
+}
+
+.bonus-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.bonus-icon {
+    font-size: 32px;
+}
+
+.bonus-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+}
+
+:where(.investigator-modal-content) .bonus-value {
+    font-size: 48px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.bonus-details {
+    color: #fff;
+    font-size: 14px;
+}
+
+/* Active Investigations */
+.active-investigations-section {
+    background: var(--color-neutral-800);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 2px solid #27ae60;
+}
+
+.active-investigations-section h4 {
+    color: #27ae60;
+    margin: 0 0 16px 0;
+    font-size: 16px;
+}
+
+.investigations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.investigation-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(39, 174, 96, 0.15);
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #27ae60;
+}
+
+.target-name {
+    color: #ecf0f1;
+    font-weight: 600;
+}
+
+.bonus-applied {
+    color: #27ae60;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Pursuit Feats */
+.pursuit-feats-section {
+    background: var(--color-neutral-800);
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #27ae60;
+}
+
+.pursuit-feats-section h4 {
+    color: #27ae60;
+    margin: 0 0 16px 0;
+    font-size: 16px;
+}
+
+.pursuit-feats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pursuit-feat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(39, 174, 96, 0.15);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #27ae60;
+}
+
+.pursuit-feat .feat-name {
+    color: #2ecc71;
+    font-weight: 600;
+}
+
+.pursuit-feat .feat-effect {
+    color: #bdc3c7;
+    font-size: 12px;
+}
+
+/* Feats Tab */
+:where(.investigator-modal-content) .feats-section {
+    max-width: 900px;
+}
+
+:where(.investigator-modal-content) .feats-section h3 {
+    color: #3498db;
+    margin-bottom: 20px;
+}
+
+:where(.investigator-modal-content) .feat-category {
+    margin-bottom: 24px;
+}
+
+:where(.investigator-modal-content) .feat-category h4 {
+    color: #95a5a6;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+:where(.investigator-modal-content) .feat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+:where(.investigator-modal-content) .feat-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+:where(.investigator-modal-content) .feat-badge.has {
+    background: rgba(52, 152, 219, 0.2);
+    border: 1px solid #3498db;
+}
+
+:where(.investigator-modal-content) .feat-badge.has .feat-name {
+    color: #5dade2;
+}
+
+:where(.investigator-modal-content) .feat-badge.missing {
+    background: rgba(127, 140, 141, 0.2);
+    border: 1px solid #7f8c8d;
+}
+
+:where(.investigator-modal-content) .feat-badge.missing .feat-name {
+    color: #95a5a6;
+}
+
+:where(.investigator-modal-content) .feat-badge .feat-name {
+    font-weight: 600;
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .investigator-tab {
+        flex: 1 0 auto;
+        white-space: nowrap;
+        min-width: 120px;
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .methodologies-grid {
+        grid-template-columns: 1fr;
+    }
+}
