@@ -1,0 +1,652 @@
+/**
+ * Champion Modal Styles
+ * Styles for the Champion class management modal
+ */
+
+.champion-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Tab Navigation */
+.champion-tabs {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--desktop-bg-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    margin-bottom: 1rem;
+    overflow-x: auto;
+}
+
+.champion-tab {
+    flex-shrink: 0;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.champion-tab:hover:not(:disabled) {
+    color: var(--desktop-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.champion-tab.active {
+    color: var(--desktop-accent-blue);
+    border-bottom-color: var(--desktop-accent-blue);
+}
+
+.champion-tab:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.champion-tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Overview Tab */
+:where(.champion-modal-content) .overview-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.champion-modal-content) .class-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.champion-modal-content) .class-info .section-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 18px;
+    color: var(--desktop-text);
+}
+
+:where(.champion-modal-content) .class-description {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+:where(.champion-modal-content) .key-features {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.champion-modal-content) .key-features .section-title {
+    font-size: 16px;
+    margin-bottom: 1rem;
+    color: var(--desktop-text);
+}
+
+:where(.champion-modal-content) .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.champion-modal-content) .feature-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+:where(.champion-modal-content) .feature-icon {
+    font-size: 24px;
+    margin-bottom: 0.5rem;
+}
+
+:where(.champion-modal-content) .feature-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.champion-modal-content) .feature-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--desktop-accent-blue);
+    margin-bottom: 0.25rem;
+}
+
+:where(.champion-modal-content) .feature-description {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Cause Section */
+.cause-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.champion-modal-content) .cause-section .section-title {
+    font-size: 16px;
+    margin-bottom: 0.75rem;
+    color: var(--desktop-text);
+}
+
+.cause-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.cause-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+.cause-alignment {
+    display: inline-block;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.cause-description {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+/* Stats Summary */
+:where(.champion-modal-content) .stats-summary {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.champion-modal-content) .stats-summary .section-title {
+    font-size: 16px;
+    margin-bottom: 0.75rem;
+    color: var(--desktop-text);
+}
+
+:where(.champion-modal-content) .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.champion-modal-content) .stat-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:where(.champion-modal-content) .stat-label {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.champion-modal-content) .stat-value {
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+/* Riquadro del compagno (ClassCompanionPanel) */
+:where(.champion-modal-content) .companion-stats {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* una colonna sul telefono: le voci hanno testi lunghi a 24px */
+:where(.champion-modal-content) .companion-stats .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+}
+
+:where(.champion-modal-content) .no-companion {
+    text-align: center;
+    color: var(--desktop-text-secondary);
+    font-style: italic;
+    padding: 2rem;
+}
+
+:where(.champion-modal-content) .companion-attacks,
+:where(.champion-modal-content) .companion-abilities {
+    margin-top: 1rem;
+}
+
+:where(.champion-modal-content) .companion-attacks h5,
+:where(.champion-modal-content) .companion-abilities h5 {
+    color: var(--desktop-text);
+    margin: 0 0 0.5rem;
+}
+
+:where(.champion-modal-content) .attack-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--desktop-text);
+}
+
+:where(.champion-modal-content) .ability-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--desktop-border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    margin: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--desktop-text);
+}
+
+/* Reaction Tab */
+.reaction-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.reaction-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+:where(.champion-modal-content) .reaction-header .section-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+.reaction-badge {
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.reaction-description {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+.reaction-description strong {
+    color: var(--desktop-text);
+}
+
+.reaction-effects {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.reaction-effects h4 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.reaction-effects ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.reaction-effects li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+.reaction-stats {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--desktop-border);
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-row.enhancement {
+    color: var(--desktop-accent-green);
+    font-weight: 600;
+}
+
+:where(.champion-modal-content) .no-data {
+    text-align: center;
+    padding: 3rem;
+    color: var(--desktop-text-secondary);
+}
+
+/* Aura Tab */
+.aura-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.aura-base {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-accent-purple);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.champion-modal-content) .aura-base .section-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 16px;
+    color: var(--desktop-text);
+}
+
+.aura-description {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+.auras-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.auras-list h4 {
+    margin: 0 0 0.75rem 0;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.aura-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-left: 4px solid var(--desktop-accent-purple);
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.aura-card h5 {
+    margin: 0 0 0.5rem 0;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.aura-card p {
+    margin: 0 0 0.75rem 0;
+    line-height: 1.5;
+    color: var(--desktop-text-secondary);
+    font-size: 13px;
+}
+
+.aura-effects {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.aura-effects li {
+    margin-bottom: 0.25rem;
+    line-height: 1.4;
+    color: var(--desktop-text-secondary);
+    font-size: 13px;
+}
+
+.aura-resistances {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.aura-resistances h4 {
+    margin: 0 0 0.75rem 0;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+:where(.champion-modal-content) .resistance-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--desktop-border);
+}
+
+:where(.champion-modal-content) .resistance-item:last-child {
+    border-bottom: none;
+}
+
+:where(.champion-modal-content) .resistance-type {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+:where(.champion-modal-content) .resistance-value {
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+/* Blessings Tab */
+.blessings-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.blessings-intro {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.blessings-description {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+}
+
+.blessings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.blessing-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 2px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+}
+
+.blessing-card.has-blessing {
+    border-color: var(--desktop-accent-blue);
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.blessing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.blessing-header h4 {
+    margin: 0;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.blessing-level {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.blessing-description {
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
+    color: var(--desktop-text-secondary);
+    font-size: 13px;
+}
+
+.blessing-benefits {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.blessing-benefits li {
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+.blessing-enhancements {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--desktop-border);
+}
+
+.blessing-enhancements h5 {
+    margin: 0 0 0.75rem 0;
+    font-size: 13px;
+    color: var(--desktop-text);
+}
+
+.enhancement-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.enhancement-name {
+    font-weight: 500;
+    color: var(--desktop-text);
+    font-size: 13px;
+}
+
+.enhancement-level {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Titolo del compagno (ClassCompanionPanel): come le altre finestre di classe */
+:where(.champion-modal-content) .subsection-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 0.75rem 0;
+}
+
+/* Section Title */
+:where(.champion-modal-content) .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 1rem;
+}
+
+/* Badge */
+:where(.champion-modal-content) .badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--desktop-text-secondary);
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .champion-tabs {
+        flex-wrap: wrap;
+    }
+
+    :where(.champion-modal-content) .feature-grid,
+    :where(.champion-modal-content) .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .blessings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reaction-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

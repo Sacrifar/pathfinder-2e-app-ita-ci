@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { createEmptyCharacter } from '../types';
+import type { Character } from '../types/character';
+import { getClassIdByName } from '../data/classMetadata';
+import { en } from '../i18n/en';
+import { it as italian } from '../i18n/it';
+import { getCharacterActions } from './characterActions';
+import { recalculateCharacter } from './characterRecalculator';
+import { ANIMIST_APPARITIONS, getActiveApparitions } from './animistApparitions';
+import { getFeatPlanChoices } from './featPlanChoices';
+import type { PlanChoiceLabels } from './planChoiceTypes';
+
+const labels: PlanChoiceLabels = { language: 'en', t: key => en[key] || key, getName: entity => entity.name };
+const itLabels: PlanChoiceLabels = { language: 'it', t: key => italian[key] || key, getName: e => e.nameIt || e.name };
+
+describe('Dedizione dell’Animista', () => {
+    it('Truffatore Mistico al 1°: trucchetto del legame e Conoscenze solo in sintonia, con i gradi del livello', () => {
+        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!,
+            classSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: 'animist' });
+        const bond = getFeatPlanChoices(c, labels).find(s => s.options.some(o => o.value === 'custodian-of-groves'))!;
+        expect(bond?.options.find(o => o.value === 'custodian-of-groves')?.description).toContain('Tangle Vine');
+        const bound = bond.select(c, 'custodian-of-groves');
+        const rank = (sheet: Character) => sheet.skills.find(s => s.name === 'Farming Lore')?.proficiency;
+        expect(rank(bound)).toBeUndefined();
+        const daily = getFeatPlanChoices(bound, labels).find(s => s.optional)!;
+        const attuned = daily.select(bound, 'custodian-of-groves');
+        expect([1, 7, 8, 15, 16, 1].map(level => rank(recalculateCharacter({ ...attuned, level }))))
+            .toEqual(['trained', 'trained', 'expert', 'expert', 'master', 'trained']);
+        expect(rank(daily.select(attuned, 'none'))).toBeUndefined();
+        const changed = bond.select(attuned, 'crafter-in-the-vault');
+        expect(rank(changed)).toBeUndefined();
+        expect(getFeatPlanChoices(changed, labels).find(s => s.optional)?.value).toBe('none');
+        expect(changed.animistApparitions).toBeUndefined();
+    });
+
+    it.each(['animist-dedication', '5hFFM5TmhKYSQwtG'])('legame permanente separato dalle apparizioni di classe (%s)', featId => {
+        const base = createEmptyCharacter();
+        const c: Character = { ...base, classId: getClassIdByName('Rogue')!, level: 2,
+            variantRules: { ...base.variantRules, freeArchetype: true },
+            feats: [{ featId, source: 'class', slotType: 'archetype', level: 2 }] };
+        const slots = getFeatPlanChoices(c, itLabels);
+        expect(slots).toHaveLength(1);
+        expect(slots[0].options).toHaveLength(ANIMIST_APPARITIONS.length);
+        const option = slots[0].options.find(o => o.label === 'Artefice nel Caveau')!;
+        const chosen = slots[0].select(c, option.value);
+        expect(getFeatPlanChoices(chosen, labels)[0].value).toBe('crafter-in-the-vault');
+        expect(getActiveApparitions(chosen)).toEqual([]);
+        expect(chosen.spellcasting?.apparitionEntry).toBeUndefined();
+        expect(chosen.spellcasting?.keyAbility).toBe('wis');
+        expect(c.feats[0].choiceMap).toBeUndefined();
+        const active = getFeatPlanChoices(chosen, labels).find(s => s.optional)!.select(chosen, option.value);
+        const low = recalculateCharacter({ ...active, level: 1 });
+        expect(getFeatPlanChoices(low, labels)[0].value).toBe(option.value);
+        expect(low.skills.some(s => s.name === 'Architecture Lore')).toBe(false);
+        const restored = recalculateCharacter({ ...low, level: 2 });
+        expect(restored.feats[0].choiceMap).toEqual(active.feats[0].choiceMap);
+        expect(restored.skills.find(s => s.name === 'Architecture Lore')?.proficiency).toBe('trained');
+        const inactive = recalculateCharacter({ ...restored, variantRules: { ...restored.variantRules, freeArchetype: false } });
+        expect(inactive.feats[0].choiceMap).toEqual(active.feats[0].choiceMap);
+        expect(inactive.skills.some(s => s.name === 'Architecture Lore')).toBe(false);
+    });
+});
+
+describe('Kreighton', () => {
+    it.each(["kreighton's-cognitive-crossover", 'kIXFNPFBStOKunq4'])('due abilità distinte e reazione al livello del talento (%s)', featId => {
+        const c: Character = { ...createEmptyCharacter(), level: 4, feats: [{ featId, level: 4, source: 'skill' }] };
+        const [first, second] = getFeatPlanChoices(c, labels);
+        expect(first?.options.map(o => o.label)).toEqual(['Arcana', 'Crafting', 'Lore', 'Medicine', 'Nature', 'Occultism', 'Religion', 'Society']);
+        expect(second.id).not.toBe(first.id);
+        const one = first.select(c, 'arcana');
+        expect(getFeatPlanChoices(one, labels)[1].options.some(o => o.value === 'arcana')).toBe(false);
+        expect(second.select(one, 'arcana')).toBe(one);
+        const two = second.select(one, 'society');
+        expect(getFeatPlanChoices(two, itLabels).map(s => s.options.find(o => o.value === s.value)?.label)).toEqual(['Arcano', 'Società']);
+        expect(getFeatPlanChoices(two, itLabels).map(s => s.prompt)).toEqual([
+            'Se Società non dà informazioni, riprova con', 'Se Arcano non dà informazioni, riprova con',
+        ]);
+        expect(getFeatPlanChoices(two, labels)[0].options.some(o => o.value === 'society')).toBe(false);
+        expect(c.feats[0].choiceMap).toBeUndefined();
+        const low = { ...two, level: 3 };
+        expect(getFeatPlanChoices(low, labels).map(s => s.value)).toEqual(['arcana', 'society']);
+        const reaction = (sheet: Character) => getCharacterActions(sheet, 'en').find(a => a.name.includes('Kreighton'));
+        expect(reaction(low)).toBeUndefined();
+        expect(reaction({ ...low, level: 4 })?.cost).toBe('reaction');
+    });
+
+    it('una Conoscenza specifica senza concedere addestramento', () => {
+        const c: Character = { ...createEmptyCharacter(), level: 4, feats: [{ featId: 'kIXFNPFBStOKunq4', level: 4, source: 'skill' }] };
+        const picked = getFeatPlanChoices(c, labels)[1].select(c, 'lore');
+        const lore = getFeatPlanChoices(picked, labels).find(s => s.text)!;
+        const saved = lore.select(picked, 'Warfare Lore');
+        expect(getFeatPlanChoices(saved, labels).find(s => s.text)?.value).toBe('Warfare Lore');
+        expect(saved.skills.some(s => s.name === 'Warfare Lore')).toBe(false);
+        const paired = getFeatPlanChoices(saved, labels)[0].select(saved, 'nature');
+        expect(getFeatPlanChoices(paired, labels)[0].prompt).toContain('Warfare Lore');
+        const changed = getFeatPlanChoices(saved, labels)[1].select(saved, 'nature');
+        expect(getFeatPlanChoices(changed, labels)).toHaveLength(2);
+    });
+});
+
+// Aldori Duelist Dedication taken at level 2 (each skill offered "untrained -> trained" or "trained -> expert", by the rank
+// the character had BEFORE the feat). The Fighter is trained in Athletics from level 1; Athletics goes to expert at level 3.
+// The choice belongs to the character as he was at the slot's level (2), never to the character as he is now (B598).
+const aldori = (level: number): Character => {
+    const base = createEmptyCharacter();
+    return {
+        ...base, classId: getClassIdByName('Fighter')!, level,
+        variantRules: { ...base.variantRules, freeArchetype: true },
+        skillIncreases: { 3: 'athletics' },
+        feats: [{ featId: 'aldori-duelist-dedication', level: 2, source: 'class', slotType: 'archetype' }],
+    };
+};
+
+const skillOptions = (character: Character) =>
+    getFeatPlanChoices(character, labels).find(s => s.options.some(o => /slug/.test(o.value)))?.options.map(o => o.label) ?? [];
+
+describe('Rank-gated sub-choices are judged on the build at the slot level, not the current level (B598)', () => {
+    it('level 10, feat taken at level 2: Athletics (trained at 2, expert only from 3) is still offered', () => {
+        expect(skillOptions(aldori(10))).toEqual(['Acrobatics', 'Athletics']);
+    });
+
+    it('level 2 and level 10 offer the same options, so lowering and raising the level changes nothing', () => {
+        expect(skillOptions(aldori(2))).toEqual(skillOptions(aldori(10)));
+    });
+
+    it('below the slot (level 1) the feat stays in the plan and the choice still resolves', () => {
+        const character = aldori(1);
+        expect(character.feats).toHaveLength(1);
+        expect(() => getFeatPlanChoices(character, labels)).not.toThrow();
+        expect(skillOptions(character)).toEqual(skillOptions(aldori(2)));
+    });
+});
