@@ -2,7 +2,7 @@
 
 ## Esito
 
-Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 12 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno e ogni posto è pieno. Impronte del piano: Ladro `6bbc43c1`, Bardo `fe371983` (dopo il terzo correttivo; i personaggi non sono cambiati).
+Fatto. L'inventario di Ladro e Bardo si genera dai dati e il piano lo assegna a **35 Ladri e 12 Bardi**, a seme fisso, solo sui dati (test di circa 3 s, più il caricamento). Copre tutti i 111 talenti di classe del Ladro e 95 dei 96 del Bardo; ogni opzione degli elenchi chiusi, anche dei talenti di riempimento usati, è scelta da qualcuno e ogni posto è pieno. Impronte del piano: Ladro `9b57a531`, Bardo `dd70bb9a` (dopo il terzo correttivo e la revisione a tabella; i personaggi non sono cambiati).
 
 Dopo il secondo giro di Codex (24 rilievi, tabella in «Secondo correttivo») il Bardo è passato da 11 a 12 personaggi (+9%, il minimo possibile: Specialty Crafting ha 12 specializzazioni e un personaggio ne prende una); il Ladro resta a 35.
 
@@ -123,7 +123,20 @@ Tutti i 31 verificati su codice, JSON (`src/data/pf2e/`) e description intera; n
 
 Come effetto collaterale del rilievo 17 il lettore ha ora la forma «trained in at least one skill» (Assurance, prima `ignoto`: non si poteva mai prendere come riempimento). Piano: Ladro 35 personaggi (come prima), Bardo 12 (come prima): nessuna crescita. Impronte: Ladro `6bbc43c1`, Bardo `fe371983`; cambiano per le caselle di testo, per i concessi con scelta, per Assurance e per la priorità ad Armor Proficiency.
 
-**Rimasto fuori:** nelle frasi dei talenti di riempimento restano `testo:altro` alcune scelte di costruzione vere (Pet, Secret Speech, Adopted Ancestry): sono caselle per la sessione e non sono in nessuna guardia di classe.
+### Seguito: i rilievi 8-15 come classe (richiesta del coordinatore)
+
+I rilievi 8-15 avevano una causa sola: l'euristica che dalle frasi inglesi indovinava che cosa si sceglie (`OGGETTI`, `TAVOLO`, `RIPETIBILE`, la finestra sull'oggetto). Ritoccarla un talento alla volta lascia aperto il giro dopo, quindi **l'euristica non decide più**: è sostituita da una tabella a mano, rivista fonte per fonte, in [scelteTesto.ts](../../src/certificazione/banco/scelteTesto.ts).
+
+- **Rilevatore** (`clausoleConScelta`, in `inventario.ts`): trova le clausole con «choose», «select» (non «select this feat»), «of your choice», «chosen from», «spell repertoire with», «add/gain the formulas». Non filtra più per ripetibilità o creazione del personaggio: quelle frasi sono ora candidate e le giudica la revisione.
+- **Revisione** (`REVISIONE`): per ognuna delle **129 fonti** con frasi candidate (Ladro e Bardo, compresi riempimento e Dedizioni: 173 frasi lette una a una) una voce `[frasi, oggetti, perché]`: quante frasi aveva, che cosa si sceglie alla costruzione (una casella `testo:<oggetto>`), o `tavolo` (si sceglie giocando), o nessun oggetto (non è una scelta: Bargain Hunter, Composition Spells).
+- **Chiusura:** una fonte senza voce, o con un numero di frasi diverso da quello riveduto (il testo è cambiato), dà `oggetto: null`; il test «ogni fonte con una frase di scelta … è rivista» è rosso finché qualcuno la rilegge. Vale per ogni classe che si aggiunge: nei lotti dopo L5 il test dell'inventario chiede la revisione delle fonti nuove.
+- **Cosa non copre:** una scelta scritta senza le ancore sopra («pick», «decide», «your choice of») non è vista dal rilevatore, quindi non è nella revisione. E una fonte il cui testo cambia ma con lo stesso numero di frasi candidate resta «rivista»: il numero è la rete, non una firma del testo.
+- **Cosa decide ora la tabella (le correzioni 8-15):** Consult the Spirits `abilita` (non `talento`); Eldritch Trickster e Avenger senza `testo:talento` (le Dedizioni le decide il piano); scelte di gioco di Bon Mot, Melodious Spell, Tame Animal, Triumphant Boast, Legendary Sneak, Cooperative Crafting, Paragon Battle Medicine e Trickster's Ace `tavolo`; Bargain Hunter e Composition Spells nessuna scelta; Signature Spells una casella; le formule dei cinque talenti di mestiere; il repertorio di Bard, Oracle e Sorcerer Dedication.
+- **Verifica:** i test per talento reale (`oggetti %j`) restano, scritti a mano a parte, e non leggono la tabella; quattro test nuovi provano il meccanismo (fonte non rivista → `null`, testo cambiato → `null`, «select this feat» non candidata, forma non vista). Il piano ha ora un `oggetto` `elenco` (elenco scritto nella description) e `altro` (scelta vera senza oggetto noto), entrambi coperti da una qualsiasi ChoiceSet della fonte come prima lo era `null`.
+- **Piano:** Ladro 35, Bardo 12, invariati. Impronte: Ladro `9b57a531`, Bardo `dd70bb9a` (le caselle di testo ora vengono dalla tabella: Different Worlds, Battle Prayer, Pet, Secret Speech e le altre di costruzione senza oggetto, e i tavoli già non filtrati dalla ripetibilità).
+- Test: `piano.test.ts` 143 verdi (`--poolOptions.forks.maxForks=2`). Non c'è un «rosso sul codice vecchio» per la tabella: l'API nuova (`REVISIONE`, `clausoleConScelta`) non esiste prima; il rosso del meccanismo è nei test «fonte non rivista» e «testo cambiato».
+
+**Rimasto fuori:** Pet, Secret Speech, Adopted Ancestry, Different Worlds, Battle Prayer sono `altro`: caselle per la sessione, senza guardie di classe.
 
 ## Valori scritti a mano e loro fonte
 
@@ -201,9 +214,9 @@ Le impronte non sono asserite: servono a confrontare PC e CI.
 - `test:guardie` non è stato rilanciato dopo il correttivo (il coordinatore ha chiesto test del lotto, `tsc -b` e `check:delegato`): lo copre la CI.
 - La guardia «due valori per gli elenchi aperti» copre i talenti di classe e le sottoclassi, non il riempimento né le Dedizioni.
 - Le ChoiceSet del supplemento dell'app (Consult the Spirits, Masterful Obfuscation) sono lette dal loader: se il supplemento sbagliasse, il banco lo seguirebbe.
-- Le regex delle frasi (`TAVOLO`, `RIPETIBILE`, finestra sull'oggetto) possono non riconoscere una forma nuova: resta `testo:altro` e il test «ogni scelta è classificata» diventa rosso per i talenti di classe.
+- Le scelte nel testo non sono più indovinate dalle regex: le decide la tabella `REVISIONE` (vedi «Seguito»); una fonte nuova o con un numero di frasi diverso resta non rivista e il test diventa rosso.
 - `check:delegato` e la CI dopo il secondo correttivo (vedi sotto, se rilanciato).
-- Le scelte solo nel testo sono trovate con «choose», «select», «of your choice»: una scelta scritta in altro modo sfugge; alcune trovate sono scelte al tavolo, non di costruzione.
+- Le scelte solo nel testo sono candidate con «choose», «select», «of your choice», «chosen from», «spell repertoire with», «add/gain the formulas»: una scelta scritta in altro modo sfugge anche alla revisione.
 - Con la divinità fissata dal piano (Achaekek) l'eventuale compatibilità di altre scelte legate al dio (santificazione, dominî) non è controllata.
 - La CI.
 
@@ -226,6 +239,7 @@ Nessuno: il lotto legge solo i dati, non il codice dell'app.
 ## Visto di passaggio
 
 - Dedizioni nell'inventario del Ladro: 12, cioè le 11 del Truffatore Mistico più quella dell'Avenger. Hanno la frase «se eri già addestrato» 10 Dedizioni di classe su 11 (l'Animista no); quella dell'Avenger la ha nella sottoclasse.
+- Nel seguito sulla tabella ho creato ancora un `zz_dump.test.ts` con Write (elenco delle frasi candidate) e l'ho tolto con `rm`; mai in un commit.
 - Nel terzo correttivo ho di nuovo creato con Write due test temporanei di ispezione (`zz_dump.test.ts`) nella cartella del banco e li ho tolti con `rm` da shell: la regola «solo Edit/Write» non prevede la cancellazione e non ho un altro modo di togliere un file. Mai in un commit. Per far girare i test nuovi sul codice vecchio ho di nuovo salvato il diff dei due sorgenti in un file dello scratchpad, fatto `git checkout --` su quei due file e riapplicato il diff con `git apply`.
 - Nel secondo correttivo, per ispezionare il piano, ho creato due volte un test temporaneo `zz_dump.test.ts` in `src/certificazione/banco/` e lo ho tolto: la prima volta con `cp` e `rm` da shell (contro la regola «solo Edit/Write»), le altre con Write e `rm`. Nessuno di questi file è in un commit. Ho anche usato `git checkout --` sui due file sorgente per far girare i test nuovi sul codice vecchio (il diff era salvato in un file dello scratchpad e riapplicato con `git apply`).
 - Durante l'analisi un mio comando con una redirezione sbagliata ha creato il file vuoto `C:/Pathbuilder2e Ita/nulla` (fuori dal repo): verificato di 0 byte e appena creato, e rimosso.

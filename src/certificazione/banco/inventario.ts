@@ -9,6 +9,7 @@ import { getGameData } from '../../data/gameDataStore';
 import { getDeityData } from '../../data/deities';
 import { ABILITA, CARATTERISTICHE, leggiPrerequisito, type Requisito } from './prerequisiti';
 import { confronta } from './seme';
+import { REVISIONE, type VoceTesto } from './scelteTesto';
 
 export interface SceltaInventario {
     fonte: string;
@@ -88,86 +89,29 @@ export interface SceltaNelTesto {
     oggetto: string | null;
 }
 
-/** Che cosa si sceglie, dal nome scelto: vale la parola chiave più vicina a «choose» (o a «of your choice»), non la prima dell'elenco */
-const OGGETTI: Array<[string, RegExp]> = [
-    ['chiave', /\bkey (attribute|ability)\b/i],
-    ['scuola', /\bschools?\b/i],
-    ['formula', /\bformulas?\b/i],
-    ['abilita', new RegExp(`\\bskills?\\b|\\blore\\b|\\b(${ABILITA.join('|')})\\b`, 'i')],
-    ['talento', /\bfeats?\b/i], ['arma', /\bweapons?\b/i],
-    ['lingua', /\blanguages?\b/i], ['divinita', /\bdeity\b/i], ['danno', /\b(damage|energy) types?\b/i],
-    // «Choose arcane, divine, occult, or primal magic»: la tradizione si sceglie solo se è la prima cosa nominata
-    ['tradizione', /\btraditions?\b|^(?:choose|select) (?:an? |one )?(?:arcane|divine|occult|primal)(?:,| or )/i],
-    ['incantesimo', /\b(spells?|cantrips?)\b/i],
-    ['sottoclasse', /\b(muse|racket)\b/i],
-    // il percorso di una Dedizione da incantatore: scelta di costruzione, resta alla sessione
-    ['percorso', /\b(apparition|druidic order|conscious mind|bloodline|eidolon|patron)\b/i],
-];
-/**
- * Scelte che si fanno giocando (bersaglio, alleato, debilitazione, incantesimo da controbilanciare, preparativi del giorno):
- * forme strette, una forma nuova resta da classificare.
- */
-const TAVOLO = new RegExp([
-    'list you can choose from', 'choose (a|one) target\\b', 'choose a single target', 'choose a new creature', 'choose an ally',
-    '(creature|enemy|ally|foe|target|audience|onlooker)s? of your choice', 'choose to exclude any senses', 'choose one item that a creature',
-    'choose one of the following traits', 'spell of your choice active', 'choose whether to', '\\bchoose to\\b', 'unless you choose\\b',
-    'choose a (foe|wild animal|large or larger corpse)', 'choose up to\\b', 'choose only one\\b', 'you choose one creature', 'must choose which creature',
-    'to choose them', 'light you choose', 'you can either select a basic action', 'choose an item quirk', 'you choose a spell available to you',
-    // i preparativi del giorno e le azioni di una scena non sono una scelta di costruzione
-    'choose a single spell', 'choose any one spell', 'choose a composition cantrip',
-].join('|'), 'i');
 /** Dove una frase fa scegliere; «select this feat» è l'atto di prendere il talento, non una scelta */
-const ANCORA = /\bchoose\b|\bselect\b(?! (?:this|the|it)\b)|\bof your choice\b|\bchosen from\b|\bspell repertoire with\b|\b(?:add|gain) (?:the )?formulas\b/gi;
-/** Frasi che nominano una scelta senza chiederla: ripetibilità, rimandi, sostituzioni, permessi, effetti legati alla creazione del personaggio */
-const RIPETIBILE = new RegExp([
-    '\\bmore than once\\b', '\\bmultiple times\\b', '\\beach time\\b', '\\bevery time\\b',
-    '\\bif you select\\b', '\\bduring character creation\\b', 'you can select (?:ancestry )?feats\\b', 'the cantrips you choose with\\b', '\\bswap out\\b',
-].join('|'), 'i');
+const ANCORA = /\bchoose\b|\bselect\b(?! (?:this|the|it)\b)|\bof your choice\b|\bchosen from\b|\bspell repertoire with\b|\b(?:add|gain) (?:the )?formulas\b/i;
 
-/** Le parole che dicono che cosa si sceglie: dopo l'ancora (compresa), o prima di «of your choice» / «chosen from» */
-function finestra(clausola: string, m: RegExpMatchArray): { testo: string; indietro: boolean } {
-    const prima = clausola.slice(0, m.index).split(/\s+/).filter(Boolean);
-    const dopo = clausola.slice(m.index!).split(/\s+/).filter(Boolean);
-    const ancora = m[0].toLowerCase();
-    if (ancora === 'of your choice') return { testo: prima.slice(-3).join(' '), indietro: true };
-    if (ancora === 'chosen from') return { testo: prima.slice(-6).join(' '), indietro: true };
-    return { testo: dopo.slice(0, 9).join(' '), indietro: false };
-}
-
-/** L'oggetto la cui parola chiave sta più vicina all'ancora: la prima nel testo, o l'ultima se l'ancora segue */
-function oggettoVicino(testo: string, indietro: boolean): string | undefined {
-    const posizioni = OGGETTI.flatMap(([nome, forma], ordine) => [...testo.matchAll(new RegExp(forma.source, 'ig'))]
-        .map(m => ({ nome, ordine, posto: m.index! })));
-    return posizioni.sort((a, b) => (indietro ? b.posto - a.posto : a.posto - b.posto) || a.ordine - b.ordine)[0]?.nome;
-}
-
-/** Che cosa sceglie una frase: `tavolo`, uno o più oggetti, o `null` se non si riconosce */
-export function oggettiDi(clausola: string): Array<string | null> {
-    // «You can choose Strength as your key attribute» è una scelta di costruzione, non di tavolo
-    if (TAVOLO.test(clausola) && !/\bkey (attribute|ability)\b/i.test(clausola)) return ['tavolo'];
-    const trovati: string[] = [];
-    for (const m of clausola.matchAll(ANCORA)) {
-        const { testo, indietro } = finestra(clausola, m);
-        const oggetto = oggettoVicino(testo, indietro);
-        if (oggetto && !trovati.includes(oggetto)) trovati.push(oggetto);
-    }
-    if (!trovati.length) return [oggettoVicino(clausola, false) ?? null];
-    // la tradizione da scegliere e gli incantesimi che dà: due caselle
-    if (trovati.includes('tradizione') && !trovati.includes('incantesimo') && /\b(cantrips?|spells?)\b/i.test(clausola)) trovati.push('incantesimo');
-    return trovati;
-}
-
-/**
- * Le scelte scritte solo nel testo. `conGiaAddestrato`: la frase «se eri già addestrato» resta una scelta (talenti di riempimento e di
- * classe); le Dedizioni e le sottoclassi la risolvono con i due casi del piano.
- */
-export function scelteNelTesto(fonte: string, html: string, conGiaAddestrato = false): SceltaNelTesto[] {
+/** Le clausole di un testo che chiedono una scelta (le candidate: che cosa si sceglie lo dice `REVISIONE`) */
+export function clausoleConScelta(html: string, conGiaAddestrato: boolean): string[] {
     return frasi(testoSemplice(html))
         .filter(frase => conGiaAddestrato || leggiGiaAddestrato(frase) === null)
-        .filter(frase => !RIPETIBILE.test(frase))
         .flatMap(frase => frase.split(/;\s+/))
-        .filter(clausola => new RegExp(ANCORA.source, 'i').test(clausola))
-        .flatMap(clausola => oggettiDi(clausola).map(oggetto => ({ fonte, frase: clausola, oggetto })));
+        .filter(clausola => ANCORA.test(clausola));
+}
+
+/**
+ * Le scelte scritte solo nel testo di una fonte, dalla revisione a mano (`scelteTesto.ts`). `conGiaAddestrato`: la frase «se eri già
+ * addestrato» resta una scelta (talenti di riempimento e di classe); le Dedizioni e le sottoclassi la risolvono con i due casi del piano.
+ * Una fonte non rivista, o rivista su un testo con un altro numero di frasi, dà una voce `oggetto: null` per frase.
+ */
+export function scelteNelTesto(fonte: string, html: string, conGiaAddestrato = false, revisione: Readonly<Record<string, VoceTesto>> = REVISIONE): SceltaNelTesto[] {
+    const candidate = clausoleConScelta(html, true);
+    if (!candidate.length) return [];
+    const voce = revisione[fonte];
+    if (!voce || voce[0] !== candidate.length) return clausoleConScelta(html, conGiaAddestrato).map(frase => ({ fonte, frase, oggetto: null }));
+    // una casella per oggetto, dalla prima frase che ne ha una (la revisione dice gli oggetti, non quali frasi)
+    return voce[1].map(oggetto => ({ fonte, frase: voce[2], oggetto }));
 }
 
 /** Che cosa copre una ChoiceSet, dalla sua casella: le frasi dello stesso oggetto non sono un'altra scelta */

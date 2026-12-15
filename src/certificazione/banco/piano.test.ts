@@ -10,7 +10,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getDeityData } from '../../data/deities';
 import { getGameData } from '../../data/gameDataStore';
 import { emptyCustomPack, getCustomPack, setCustomPack } from '../../utils/customPack';
-import { etichetteDi, inventario, leggiGiaAddestrato, oggettiDi, risolviNome, type Inventario, type Talento } from './inventario';
+import { clausoleConScelta, etichetteDi, inventario, leggiGiaAddestrato, risolviNome, scelteNelTesto, type Inventario, type Talento } from './inventario';
+import { REVISIONE, type VoceTesto } from './scelteTesto';
 import { pianifica, programma, realizzabile, type Personaggio, type Piano, type SceltaPiano } from './piano';
 import { ABILITA, GRADI, leggiPrerequisito, type Requisito } from './prerequisiti';
 import { confronta, impronta, mulberry32 } from './seme';
@@ -827,9 +828,40 @@ describe('scelte scritte solo nel testo', () => {
         expect(frasi.map(t => t.oggetto), talento).toContain('incantesimo');
     });
 
-    it('«select this feat» e «if you select» non sono scelte; «select a school» sì', () => {
-        expect(oggettiDi('Choose Nature, Occultism, or Religion when you select this feat.')).toEqual(['abilita']);
-        expect(oggettiDi('Select a school')).toEqual(['scuola']);
+    describe('la revisione delle scelte nel testo (scelteTesto.ts)', () => {
+        const testo = '<p>Choose a skill. Then you choose to attack. You select this feat at 1st level.</p>';
+
+        it('una fonte non rivista dà una voce non classificata per frase, e una rivista dà i suoi oggetti', () => {
+            expect(scelteNelTesto('Finto', testo, true, {}).map(s => s.oggetto)).toEqual([null, null]);
+            const voce: Record<string, VoceTesto> = { Finto: [2, ['abilita', 'tavolo'], 'prova'] };
+            expect(scelteNelTesto('Finto', testo, true, voce).map(s => s.oggetto)).toEqual(['abilita', 'tavolo']);
+        });
+
+        it('un testo che cambia (un\'altra quantità di frasi) torna non riveduto', () => {
+            const cambiata: Record<string, VoceTesto> = { Finto: [1, ['abilita'], 'prova'] };
+            expect(scelteNelTesto('Finto', testo, true, cambiata).map(s => s.oggetto)).toEqual([null, null]);
+        });
+
+        it('«select this feat» non è una scelta, e una forma non vista dal rilevatore non è candidata', () => {
+            expect(clausoleConScelta('<p>When you select this feat, you gain a bonus.</p>', true)).toEqual([]);
+            expect(clausoleConScelta('<p>Pick a skill of your liking.</p>', true)).toEqual([]);
+            expect(clausoleConScelta('<p>Select a school of magic.</p>', true)).toHaveLength(1);
+        });
+
+        it('ogni oggetto della revisione è uno di quelli che il piano sa trattare, e ogni fonte ha un perché', () => {
+            const noti = new Set(['abilita', 'arma', 'lingua', 'incantesimo', 'scuola', 'formula', 'tradizione', 'talento', 'divinita', 'percorso', 'sottoclasse', 'chiave', 'elenco', 'altro', 'tavolo']);
+            for (const [fonte, [frasi, oggetti, perche]] of Object.entries(REVISIONE)) {
+                expect(frasi, fonte).toBeGreaterThan(0);
+                expect(perche.length, fonte).toBeGreaterThan(5);
+                for (const o of oggetti) expect(noti.has(o), `${fonte}: ${o}`).toBe(true);
+            }
+        });
+
+        it('ogni fonte della revisione che i due piani usano ha ancora quel numero di frasi', () => {
+            // una fonte rivista su un testo diverso torna null, e lo prende «ogni fonte con una frase di scelta è rivista»; qui solo la rete di sicurezza
+            const viste = new Set([...piani.values()].flatMap(({ inv: i }) => i.testiConScelta.map(t => t.fonte)));
+            expect([...viste].filter(f => !(f in REVISIONE))).toEqual([]);
+        });
     });
 });
 
@@ -918,9 +950,8 @@ describe.each(CLASSI)('inventario e piano: %s', nomeClasse => {
         }
     });
 
-    it('ogni scelta scritta nel testo di ciò che è della classe è classificata', () => {
-        const dellaClasse = new Set([...inv.privilegiDiClasse, ...inv.sottoclassi.map(s => s.nome), ...[...inv.talenti, ...inv.dedizioni].map(t => t.nome)]);
-        expect(inv.testiConScelta.filter(t => !t.oggetto && dellaClasse.has(t.fonte)).map(t => `${t.fonte}: ${t.frase}`)).toEqual([]);
+    it('ogni fonte con una frase di scelta nel testo è rivista in scelteTesto.ts (di classe, di Dedizione e di riempimento)', () => {
+        expect(inv.testiConScelta.filter(t => !t.oggetto).map(t => `${t.fonte}: ${t.frase}`)).toEqual([]);
     });
 
     it('ogni concessione «già addestrata» ha una forma nota', () => {

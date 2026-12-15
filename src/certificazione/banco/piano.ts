@@ -641,9 +641,9 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         // la sottoclasse che dà o fa scegliere una Dedizione: «scegli un talento» è già deciso dalla concessione
         const conDedizione = inv.dedizioni.some(d => usati.has(d.nome));
         for (const testo of inv.testiConScelta) {
-            // una ChoiceSet copre le frasi dello stesso oggetto (o non classificate); le altre sono scelte a parte
+            // una ChoiceSet copre le frasi dello stesso oggetto (o di un elenco o di una scelta senza oggetto noto); le altre sono scelte a parte
             const scelteFonte = perNome.get(testo.fonte)?.scelte ?? (testo.fonte === p.sottoclasse ? v.sottoclasse.scelte : []);
-            const conRegole = scelteFonte.some(c => testo.oggetto === null || c.copre.includes(testo.oggetto))
+            const conRegole = scelteFonte.some(c => testo.oggetto === 'altro' || testo.oggetto === 'elenco' || (testo.oggetto !== null && c.copre.includes(testo.oggetto)))
                 // la divinità o l'eidolon che il piano ha già fissato
                 || (['divinita', 'percorso'].includes(testo.oggetto ?? '') && v.sottoscelte.some(x => x.fonte === testo.fonte))
                 || (testo.fonte === p.sottoclasse && testo.oggetto === 'talento' && conDedizione);
