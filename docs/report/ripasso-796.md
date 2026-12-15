@@ -256,3 +256,228 @@ Altri lettori controllati: `FeatBrowser` (elenco, livello, pulsante e provenienz
 - `npx tsc -b --noEmit` e `npx eslint` sui sette file TS/TSX, uscita 0. `git diff --check` pulito.
 - `npm run check:delegato -- --base 4b559aac9 --allow "docs/report/ripasso-796.md,src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/SpellsPanel.offerte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.test.ts,src/utils/preparedSlots.ts,src/utils/spellOffers.test.ts"` verde con `VITEST_MAX_FORKS=2`. Otto file autorizzati, nessun residuo, parità i18n, dati Foundry intatti, tipi e lint verdi, fixture QA e cinque file di test verdi.
 - test:guardie: non eseguito, la PR è già aperta. Nessuna suite completa, build, audit o QA in browser. Nessuna decisione richiesta.
+
+## Quarto correttivo
+
+Base `bd6e9d595` su `claude/codex-ripasso-796`. N1 resta alla PR separata. Nessun commit o push.
+
+### D3 e D4 — Bersaglio comune
+
+Player Core p. 205, Spell Combination, «If any spell in the combination has further restrictions (such as targeting only living creatures), you must abide by all restrictions». Il manuale richiede un bersaglio unico e la stessa risoluzione. Il criterio di inclusione è la decisione del coordinatore per stimare la compatibilità dai dati disponibili.
+
+In `preparedSlots.ts` ogni alternativa del bersaglio inglese ha un genere e un insieme di qualificatori. Conta almeno una coppia dello stesso genere in cui un insieme è incluso nell'altro. Una creatura o un oggetto produce due forme. Le condizioni relative a chi indossa o impugna un oggetto restano sull'oggetto. Gli incantesimi automatici seguono la stessa regola. Restano invariati i controlli su rango, riti, attacchi a distanza e TS. Un bersaglio mancante o non riconosciuto esclude la combinazione anche al salvataggio.
+
+| Slot | Coppia | Atteso e motivo |
+|---|---|---|
+| 3 | Necromancer's Generosity e Ant Haul | Sì. «your undead minion» restringe «1 creature» con `undead`, `minion` e `you control`. |
+| 3 | Restyle e Invisible Item | Sì. «one piece of clothing currently worn by you or an ally» è un oggetto. Ridisegnare è `Restyle` in Foundry e in `spells.it.json`, indicato come Redesign nel brief. |
+| 4 | Shadow Zombie e Laughing Fit | No. «the target zombie» di livello 1 o inferiore e «1 living creature» hanno restrizioni indipendenti. |
+| 4 | Peaceful Rest e Knock | No. «The targeted corpse» non è una delle alternative «door, lock, or container». Lock e Knock restano compatibili. |
+| 9 | Heat Metal e Grease | No secondo il nuovo criterio. «1 metal item» e «1 object of Bulk 1 or less» hanno vincoli indipendenti. Il terzo correttivo li ammetteva. |
+
+Il criterio è prudente. Anche se al tavolo esistesse un oggetto metallico di Ingombro 1, il filtro non può dedurlo dall'inclusione dei due insiemi. I limiti numerici sono qualificatori interi. Nessuna deduzione di gerarchie fra specie o fra soglie diverse. Le condizioni presenti solo nella descrizione e i cambiamenti del bersaglio con il potenziamento restano fuori dal confronto.
+
+Altri lettori controllati: `wizardBond.getSecondSpellMode`, `PreparedSlotGroup`, `SpellsPanel`, `spellOffers.getOfferedSpells`, `spellsPanelState.addBrowserSpellTo` e `prepareAltSpellInSlot`. Le due vie usano già `combinationPartner`. Nessun cambiamento alle preparazioni salvate.
+
+**Campione riproducibile** in `spellOffers.test.ts`. Dodici coppie con attesi manuali, oltre alle coppie dei rilievi. Estrazione sui 315 JSON Foundry fino al rango 8 esclusi riti, trucchetti e tratto attack, con bersaglio che comincia per «1 » diverso da «1 creature», ordinati per nome inglese in ordine di codice. Seme 800, a ogni scelta `s = (s * 16807) % 2147483647`, indice `s % lunghezza`. Seconda scelta fra nomi diversi con lo stesso `defense.save.statistic` anche assente. Le coppie sono fissate nel test e provate in entrambi gli ordini, elenco e salvataggio.
+
+### Censimento del quarto correttivo
+
+`preparedSlots.test.ts` considera tutti i 1.924 record di `getSpells()` fino al rango 8, inclusi i 1.085 senza TS né tratto di attacco. È un censimento del testo, inclusi riti e trucchetti. Questi ultimi non diventano combinabili.
+
+| Esito per incantesimo | Numero |
+|---|---:|
+| Solo creatura | 736 |
+| Solo oggetto | 104 |
+| Creatura oppure oggetto | 33 |
+| Nessun bersaglio singolo, area o più bersagli obbligatori | 461 |
+| Senza bersaglio e senza area nei dati | 537 |
+| Testo non riconosciuto | 53 |
+
+Le 961 forme riconosciute degli 873 incantesimi hanno **232 qualificatori distinti**. 437 forme non hanno restrizioni, 309 ne hanno una, 175 due, 36 tre e 4 quattro. Ogni qualificatore conta una volta per forma, anche quando compare su più alternative dello stesso incantesimo.
+
+<details>
+<summary>Frequenze dei qualificatori per forma</summary>
+
+| Frequenza | Qualificatori |
+|---:|---|
+| 101 | `willing` |
+| 74 | `living` |
+| 59 | `your` |
+| 22 | `triggering` |
+| 21 | `self` |
+| 20 | `unattended` |
+| 19 | `weapon` |
+| 18 | `companion` · `metal` |
+| 17 | `undead` |
+| 16 | `thrall` |
+| 15 | `non-magical` |
+| 14 | `animal` · `eidolon` |
+| 13 | `ally` |
+| 11 | `bulk <= 1` |
+| 10 | `corpse` |
+| 9 | `familiar` |
+| 7 | `dead` · `size <= large` |
+| 6 | `bulk <= light` · `enemy` · `you're wielding` |
+| 5 | `bulk <= 2` |
+| 4 | `container` · `door` · `level <= 8` · `stone` · `touched` |
+| 3 | `dying` · `hunted` · `inanimate` · `minion` · `other than you` · `prey` · `rope` · `size <= medium` · `surface` · `wall` · `you control` |
+| 2 | `bulk <= 10` · `bulk <= 5` · `bulk <= 80` · `club` · `construct` · `corporeal` · `doorway` · `held` · `humanoid` · `length <= 50 feet` · `level <= 4` · `lock` · `on the ground` · `other` · `other than yourself` · `plant` · `rope-like` · `shield` · `siege` · `staff` · `that fits entirely within the range` · `that has a shadow` · `that has organs` · `that is unattended or wielded by a willing creature` · `tracked` · `whose true name you know` · `with a latch` · `you hit` · `you hold` · `you know by name and have met in person` |
+| 1 | `(cook, lift, or tidy only)` · `(see below)` · `(see text)` · `(such as coins or metal-tipped ammunition)` · `adjacent to a flat surface` · `affected by a curse` · `affected by a disease` · `armor` · `artwork` · `beast` · `being influenced` · `blank` · `broken` · `building` · `bulk <= 15` · `bulk <= 25` · `bulk <= 8` · `bullet` · `cave` · `clothing` · `covered in the skin of sentient humanoids` · `currently worn by you or an ally` · `destroyed` · `device` · `document` · `domesticated` · `extraplanar` · `falling` · `fey` · `flat` · `flying` · `force` · `frame` · `freestanding` · `from 5 to 30 feet long` · `fruit` · `fungus` · `gemstone` · `hinge` · `human-size` · `immobile` · `in line of sight` · `in range` · `in your possession` · `intelligent` · `latch` · `level <= 1` · `level <= 10` · `level <= 13` · `level <= 14` · `level <= 15` · `level <= 16` · `made of flesh` · `made of organic material` · `magic` · `material` · `mindless` · `mounted` · `no larger than 3,000 cubic feet (the size of a huge creature)` · `no more than 10 feet by 10 feet by 10 feet` · `no more than 10 feet tall and 5 feet wide` · `no more than 175 feet long` · `non-hostile` · `of a creature that has a level no greater than your level -4 and has died since the last sunrise` · `of a creature that has died within the past 8 hours` · `of a level no greater than double the bathe in blood ritual's rank` · `of a level no greater than double the geas ritual's rank` · `of a level no greater than double the inveigle ritual's rank` · `of a level no greater than double the ritual's rank who can cast spells` · `of a level no greater than double the terminate bloodline ritual's level` · `of at least 1 bulk` · `of at least 4 bulk` · `of ghosts` · `of lower level than you` · `opening` · `operated by ally crews` · `other than the triggering enemy` · `other than yourself (see text)` · `page` · `parchment` · `per action spent to cast this spell` · `petrified` · `physical` · `piercing` · `sentient` · `ship` · `similar` · `size <= gargantuan` · `slashing` · `sleeping` · `sling` · `snare` · `solid` · `standing on the ground` · `structure` · `taking bleed damage` · `targeted by the attack` · `targeted by the triggering strike` · `that a willing creature is holding` · `that can bleed` · `that can fit in a 20-foot cube` · `that could find you attractive` · `that critically failed an attack roll, perception check, or skill check` · `that died within the last round` · `that has 0 hp` · `that has a soul` · `that have shadows` · `that is currently on the ground` · `that is either taller than you or higher than you` · `that is either unattended or wielded by you or a willing ally` · `that is either wielded by a member of the red mantis or is a praying mantis's leg strike` · `that is unattended or held by a willing creature` · `that is unattended or is wielded by you or a willing ally` · `that is undead or otherwise has void healing` · `that is your companion` · `that isn't on its home plane` · `that needs to breathe` · `that took damage` · `that would take damage from the triggering effect` · `that would take fire damage` · `that you summoned or permanently control` · `that's unattended or attended by a willing creature` · `that's your animal companion or familiar` · `to the red star` · `tool` · `touching or standing on a solid surface` · `trap` · `unconscious` · `unholy` · `up to 20 cubic feet in volume` · `up to 3 square feet in size` · `up to 500 feet by 500 feet` · `up to the level on the table` · `vehicle` · `who would be harmed by the triggering effect` · `whom you love` · `wielded by a separate willing creature within range` · `with a land speed greater than yours` · `with a level no greater than bind undead's spell rank` · `with a level of no more than your level -4` · `with a skeleton` · `with an unarmed claw strike` · `with bones or a natural exoskeleton` · `with no dimension longer than 20 feet` · `with teeth` · `within 60 feet` · `within reach` · `without an unholy rune that is unattended or wielded by you or a willing ally` · `wooden` · `worth 6 gp or more` · `written by a single author and comprised of written text in a single language` · `you are wielding` · `you built` · `you can perceive` · `you can see` · `you dealt damage to on your most recent action` · `you know by name` · `you know well` · `you summoned` · `you're holding` · `you've met` · `zombie` |
+
+</details>
+
+<details>
+<summary>53 testi non riconosciuti, esclusi</summary>
+
+| Incantesimo | Bersaglio Foundry |
+|---|---|
+| Amity Cycle | audience of up to 200 people |
+| Arcane Countermeasure | the spell cast by the triggering creature |
+| Atone | another creature of up to 8th level who is a worshipper of the same deity or philosophy as you |
+| Awaken Curse | 1 curse |
+| Awaken Portal | 1 portal |
+| Blessing of Defiance | varies |
+| Buzzing Servants | one unoccupied 5-foot square |
+| Cleanse Cuisine | 1 cubic foot |
+| Community Repair | 1 damaged or broken public work no larger than 3,000 cubic feet (the size of a Huge creature) |
+| Concordant Choir | varies |
+| Dread Ambience | 1 square mile |
+| Embodied Font | the disembodied wildspell associated with the primary caster |
+| Empower Ley Line | 1 ley line or ley line node up to double this ritual's level |
+| Encroaching Woods | a section of forest no larger than 1,000 square feet |
+| Enhance Victuals | up to 1 gallon of non-magical water or up to 5 pounds of food |
+| Establish Nexus | 1 ley line node up to double establish nexus's level |
+| Extract Poison | 1 poison on or in an object |
+| Faerie Circle Hop | one faerie circle |
+| Festive Finery | 1 room no more than 80 feet in any dimension |
+| Footholds and Foothills | area that doesn't contain any structures |
+| Forgotten Lines | 1 text or remnants thereof |
+| Healing Plaster | a handful of dirt or mud |
+| Locate | 1 specific object or type of object |
+| Loyalty's Ward | a single room no larger than 25 feet by 25 feet |
+| Manifold Lives | 1 target |
+| Misty Memory | 1 body of water of at least 5 square feet |
+| Mother's Blessing | Ulgrem-Axaan's eggs |
+| Oil-Slicked Walls | the outer walls of a settlement |
+| Putrefy Food and Drink | 1 cubic foot of clean food or water |
+| Pyrotechnics | 1 fire |
+| Raise Runelord | 1 dead runelord who is not already active as a risen runelord |
+| Recall Past Life | the secondary caster who doesn't perform the Crafting check |
+| Redact | unattended written materials of up to 1 Bulk or less |
+| Regale the Lost Ones | a settlement with a level equal to or lower than twice the ritual's level |
+| Return To Essence | one magically sealed or warded doorway or chest |
+| Rite of Cleansing Flame | The city-state of Pol-Bailax |
+| Scrying Ripples | 1 gallon of water or more |
+| Shadow Siphon | the triggering spell |
+| Shape Stone | cube of stone 10 feet across or smaller |
+| Shape Wood | an unworked piece of wood up to 20 cubic feet in volume |
+| Shift Blame | the target of the triggering attack or skill check |
+| Split the Tongue | A creature within 30 feet fails a Deception or Diplomacy check. |
+| Swallow Light | 1 magical light effect |
+| Sweep and Soap | 1 room no more than 40 feet in any dimension |
+| Sweetest Solstice | a settlement with a level equal to or lower than twice the ritual's level |
+| Tattoo Whispers | the secondary casters |
+| Thermal Remedy | up to 1 gallon of non-magical liquid or up to 5 pounds of food |
+| Thief of Fortune | one beneficial spell effect currently affecting a creature, with a duration of 10 minutes or less |
+| Transmigrate | the PCs |
+| Turnip Lantern | 1 minute |
+| Waters of Prediction | 1 pool of water |
+| Weaken Earth | 1 creature, unattended object, or hazard or structure made of stone or earth |
+| Weave Wood | 1 piece of unprocessed wood, reeds, or plant fiber of 1 Bulk or less |
+
+</details>
+
+<details>
+<summary>537 voci prive sia di bersaglio sia di area, escluse</summary>
+
+Aberrant Form · Access Lore · Adapt Self · Adaptive Ablation · Aerial Form · Agile Feet · Ancestral Defense · Ancestral Form · Ancestral Memories · Anchoring Air · Angel Form · Angelic Messenger · Angelic Wings · Animal Feature · Animal Form · Animal Messenger · Animus Mine · Approximate · Aqueous Blast · Aqueous Orb · Arcane Weaving · Armor of Bones · Armor of Thorn and Claw · Artistic Recollection · Ash Form · Asmodean Wager · Aspirational State · Athletic Rush · Augmented Body · Augury · Avenging Wildwood
+
+Bacchanalia · Battlefield Persistence · Beckon the Blasphemous Brethren · Blade Barrier · Blanket of Stars · Blazing Blade · Blight · Bloody Tendrils · Bonding Meal · Bone Shield · Bonewall Bulwark · Boots on the Ground · Bottle the Storm · Bracing Tendrils · Bridge of Graves · Bridge of Vines · Bullhorn · Butterfly Bender
+
+Cackle · Call Spirit · Call of the Quenching · Camel Spit · Capital Dividend · Carryall · Catch Your Name · Chromatic Image · Cinder Gaze · City of Sin · Clairaudience · Clairvoyance · Claws of the Otter · Clinging Shadows Stance · Cloak of Light · Clockwork Devotion · Cloud Current · Collective Memories · Commune · Commune with Corazal · Community Restoration · Competitive Edge · Confetti Cloud · Conglomerate of Limbs · Conjured Conveyance · Conjurer's Countermeasure · Construct Mindscape · Contact Friends · Contingency · Control Water · Control Weather · Cornucopia · Corpse Communion · Corrosive Body · Corrosive Muck · Cosmic Form · Cozy Cabin · Create Demiplane · Create Earthen Facsimile · Create Food · Create Thrall · Create Water · Creation · Crescent Scepter · Crown of Prophets · Cutting Eye
+
+Daemon Form · Daemonic Pact · Dance of Darkness · Darkened Forest Form · Darkvision · Death's Call · Deceiver's Cloak · Deep Breath · Deep Sight · Demon Form · Demonic Pact · Devil Form · Devouring Dark Form · Diabolic Pact · Diabolical Mantle · Diadem of Divine Radiance · Dim the Light · Dimensional Assault · Dimensional Steps · Dinosaur Form · Discern Lies · Disperse into Air · Disruptive Transfer · Div Pact · Dive and Breach · Dividing Trench · Doom Mark · Draconic Barrage · Dragon Form · Dragon Wings · Drain Planar Connection
+
+Earthbreaker Stride · Earthworks · Eat Fire · Electrostatic Glider · Elemental Absorption · Elemental Blast · Elemental Counter · Elemental Form · Elemental Motion · Elemental Sense · Elemental Servitor · Elemental Sheath · Elephant Form · Embodiment of Battle · Embrace the Pit · Empty Inside · Enduring Might · Energy Absorption · Entreat Spirit · Entreat Thunderbird · Entropic Wheel · Ephemeral Tracking · Ethereal Jaunt · Euphoric Renewal · Extend Blood Magic · Extend Boost · Extend Spell
+
+Face in the Crowd · Fact Check · False Vitality · Familiar Form · Far Reach · Far Sight · Feast of Supplication · Ferrous Form · Fey Abeyance · Fey Disappearance · Fey Form · Fey Sidekick · Fiery Body · Figment · Filter Air · Final Fate of the Locust Host · Fire Seeds · Fire Shield · Fire's Pathway · Fishing Spot · Flame Wisp · Flaming Fusillade · Flashy Disappearance · Fleet Step · Flicker · Flowing Strike · For Love, For Lightning · Foraging Friends · Force Fling · Forceful Hand · Form of the Sandpoint Devil · Fortifying Brew · Fortissimo Composition · Fractious Echo · Fulminating Impact · Fungal Hyphae
+
+Ghost Rush · Ghost Sound · Ghostly Carrier · Glamorize · Glass Shield · Gloom Mantle · Glowing Trail · Gravity Weapon · Guardian's Aegis
+
+Harmonize Self · Hasted Assault · Healing Well · Heartbond · Helpful Scribe · Helpful Steps · Heroic Feat · Holy Host · Home Among Mulberry Leaves · Honeyed Words · Hop, Skip, Jump · House of Imaginary Walls · Humanoid Form · Hunter's Luck · Hypercognition
+
+Illusory Creature · Impeccable Flow · Incarnate Ancient Specter · Incarnate Archmage · Incarnate Deific Herald · Incarnate Faerie Revelers · Incarnate Shadow Minuet · Incarnate Skeletal Giant · Incarnate Tempest of Shades · Incarnate Wild Rose · Infectious Enthusiasm · Infernal Supervision · Infiltrator's Tunnel · Inkshot · Inner Upheaval · Inscrutable Mask · Insect Form · Inside Ropes · Instant Armor · Instant Minefield · Instant Pottery · Interdisciplinary Incantation · Interposing Earth · Invisibility Cloak · Invisibility Curtain · Iron Gut · It is Written
+
+Jump
+
+Keen Smell · Know Location · Know the Enemy · Know the Way
+
+Life Siphon · Life's Flowing River · Life-Giving Form · Lifelink Surge · Light · Light of Revelation · Liminal Doorway · Lingering Composition · Living Thunderbolt · Localized Quake · Lotus Walk · Lucky Break · Lucky Number · Lure Dream
+
+Magic Passage · Magic Warrior Aspect · Magic Warrior Transformation · Magnetic Repulsion · Mantis Form · Mantle of Heaven's Slopes · Mantle of the Frozen Heart · Mantle of the Magma Heart · Mantle of the Melting Heart · Mantle of the Unwavering Heart · Medusa's Wrath · Mercurial Stride · Mimic Spell · Mimic Undead · Mind of Menace · Mirror Image · Mirror's Misfortune · Mislead · Momentary Recovery · Monstrosity Form · Moonlight Bridge · Mosquito Blight · Moth's Supper · Musical Accompaniment · Mystic Armor · Mystic Carriage
+
+Nature's Bounty · Nature's Pathway · Nothing Up My Sleeve · Nudge the Odds · Nymph's Token
+
+Oathkeeper's Insignia · Ocular Overload · One with Plants · One with Stone · Ooze Form · Owb Pact
+
+Palm-Held Sun · Path of Least Resistance · Patron's Puppet · Perceive the Threads of Fate · Perfect Strike · Perfected Body · Perfected Mind · Perseis's Precautions · Personal Ocean · Pest Form · Pest Swarm · Phantasmal Custodians · Phantasmal Minion · Phantasmal Protagonist · Phoenix Ward · Pillar of Water · Pillars of Sand · Planar Palace · Planar Servitor · Plant Form · Plant Growth · Pocket Library · Pollen Pods · Portrait of the Artist · Power of the Beasts · Primal Chorus · Primal Summons · Project Image · Protector Tree · Protector's Sacrifice · Proximal Shift · Pulse of Civilization · Purify Soul Path · Pyrefowl Rebuke
+
+Qi Rush
+
+Ransack the Night · Rapid Retreat · Ravenous Reanimation · Read Omens · Read the Air · Rebounding Barrier · Recurring Nightmare · Reed Whistle · Reflected Beauty · Reflective Scales · Retreat Among the Rains · Retrocognition · Return Beacon · Revel in Retribution · Rewinding Step · Rigid Form · Rising Surf · River Carving Mountains · Rune of Observation
+
+Sacred Form · Safe Passage · Scholarly Recollection · Scorching Blast · Scouting Eye · Sea Surge · Seashell of Stolen Sound · See the Unseen · Seed of Mercy · Shadow Blast · Shadow Form · Shadow Illusion · Shadow Jump · Shadow Projectile · Shadow Spy · Shall not Falter, Shall not Rout · Shield · Shielding Strike · Shields of the Spirit · Shift Perspective · Shifting Form · Shining Starlight Attack · Shooting Star · Shrink the Span · Shroud of the Mantis · Sign of Conviction · Skeletal Lancers · Skeleton Army · Sky Laughs at Waves · Sky Sight · Sky Signs · Sliding Blocks · Slough Skin · Snake Fangs · Song of Silver · Soothing Spring · Space Fold Gate · Speak With Magic · Speak With Water · Speak with Animals · Speak with Plants · Speak with Stones · Speaking Sky · Spectral Advance · Spectral Blade · Spell Riposte · Spell Turning · Spellmaster's Ward · Spinning Staff · Spirit Veil · Spiritual Attunement · Spiritual Guardian · Spiritual Transport · Spiritual Weapon · Spontaneous Cartography · Sprawling Tunnels · Steel Fortifications · Stonesense · Store Time · Stormwind Flight · Sudden Shift · Summon Anarch · Summon Animal · Summon Axiom · Summon Celestial · Summon Construct · Summon Dragon · Summon Elemental · Summon Elemental Herald · Summon Entity · Summon Fey · Summon Fiend · Summon Giant · Summon Healing Servitor · Summon Instrument · Summon Irii · Summon Lesser Servitor · Summon Monitor · Summon Plant or Fungus · Summon Stampede · Summon Undead · Summon Warden of the Wild · Summoner's Precaution · Supreme Connection · Sure Strike · Swamp of Sloth · Swarm Form · Swarmsense · Swear Oath
+
+Tailwind · Telepathy · Teleportation Circle · Tempest Form · Temporary Glyph · Temporary Tool · Tentacular Innervation · Tentacular Limbs · Terrain Transposition · Tesseract Tunnel · The Everfull Moon · The Unseeing Blade Master · The World's a Stage · Thicket of Knives · Threefold Aspect · Time Beacon · Time Jump · Time Sense · Timely Reminder · Tomorrow's Dawn · Touch of Death · Tracking Mayflies · Transcribe Conflict · Transcribe Moment · Translocate · Travel by Turtle · Traveler's Transit · Traveling Workshop · Tree of Life and Death · Tree of Seasons · Tremorsense · Trickster's Feathers · Trickster's Mirrors · Truesight · Turbulent Tide
+
+Umbral Extraction · Umbral Graft · Umbral Mindtheft · Unbearable Cacophony · Unblinking Flame Aura · Unbreaking Wave Vapor · Uncouple Memory · Unfolding Wind Blitz · Unfolding Wind Buffet · Unfolding Wind Rush · Unholy Army · Unimpeded Stride · Untamed Form · Untamed Shift · Untwisting Iron Augmentation · Untwisting Iron Buffer · Unusual Anatomy
+
+Vanishing Tracks · Variable Gravity · Veil of Confidence · Ventriloquism · Verdant Sprout · Vibrant Thorns · Vicious Howl · Vital Beacon · Vital Luminance
+
+Wall Of Mirrors · Wall of Fire · Wall of Flesh · Wall of Force · Wall of Ice · Wall of Metal · Wall of Radiance · Wall of Shadow · Wall of Shrubs · Wall of Stone · Wall of Thorns · Wall of Virtue · Wall of Water · Wall of Wind · Wanderer's Guide · Ward Domain · Warding Aggression · Warning Stripes · Warp Step · Wash Your Luck · Weapon Storm · Weapon Trance · Whirling Scarves · Wild Allegiance · Wild Winds Stance · Wind Jump · Wind Whispers · Wings of the Valkyrie · Winter's Breath · Wisdom of the Winds · Wish Market · Wood Walk · Wooden Double · Wooden Fists · Word of Truth · World in Shadow
+
+Zephyr Slip
+
+</details>
+
+### D5 — Dedizione nel posto aperto
+
+Player Core 2 pp. 173 e 193, Additional Feats e Quick Mount. Il talento aggiuntivo richiede l'archetipo che lo offre. Montata Rapida è di abilità per il Cavaliere, con prerequisiti «Cavalier Dedication» ed «expert in Nature». Il testo «You and your mount can spring into action at a moment's notice» descrive l'uso. La via aggiuntiva al 4° viene dalla lista del Signore dei Mammut.
+
+In `featOffers.ts` la query di `getSlotFeats` accetta `openSlotFeatIndex` per escludere l'occupante dalle fonti tramite `getPrerequisiteCharacter`. Il controllo della selezione recupera categoria e livello originali per ID prima di cercare le vie sulla scheda senza l'occupante. Il solo Cavaliere conserva la via di abilità. La Dedizione del Signore dei Mammut in un altro posto mantiene disponibile la via di classe.
+
+Altri lettori controllati: `CharacterSheetPage.openSlotFeatIndexFor`, `FeatBrowser`, `characterAtLevel`, `additionalOfferFor`, `featLevelFor`, `isFeatAvailableForCharacter`, `checkSlotFeatPrerequisites` e `isSlotFeatSelectable`.
+
+`FeatBrowser.tsx` passa l'indice solo alla vista dei prerequisiti. Per l'elenco di Archetipo Gratuito, `getSlotFeats` usa lo stesso `findOpenSlotFeatIndex` di `CharacterSheetPage` se manca l'indice esplicito. `levelingSchedule.ts` prevede un solo posto di questo tipo per livello e `Character.extraFeatSlots` ammette solo classe, stirpe, abilità e generale. La prova DOM controlla l'assenza della riga all'8°, la presenza al 10° e la presenza all'8° con il Signore dei Mammut nel posto di classe dello stesso livello. Per i posti di classe, potenzialmente multipli, l'elenco non deduce un indice. Il controllo finale continua a usare l'indice reale del selettore.
+
+### Test visti rossi prima del fix
+
+- D3 e D4. `spellOffers.test.ts` › «bersaglio comune» falliva per le quattro coppie segnalate, Heat Metal / Grease e tre coppie del campione (Tempest Cloak / Celestial Brand, Guiding Star / Gentle Landing, Bone Moth's Kiss / Stop Heart). In `SpellsPanel.offerte.dom.test.tsx`, dopo aver aperto i ranghi compressi, le prime due liste erano vuote e le altre due includevano Laughing Fit e Knock. D1 è rimasto verde. Il censimento misura il nuovo modello.
+- D5. `featOffers.test.ts` › «Montata Rapida non può sostituire la Dedizione» restituiva l'offerta e prerequisiti soddisfatti per slug e ID, posto di classe e di archetipo. In `FeatBrowser.offerte.dom.test.tsx` › «Montata Rapida non può prendere il posto del Signore dei Mammut all’8°» il clic consegnava `class`. Dopo il primo intervento il pulsante era spento, ma la prova di assenza della riga era ancora rossa.
+
+### Checklist del quarto correttivo
+
+1. Sì, riprodotti D3, D4 e D5 in happy-dom e nelle funzioni delle offerte. Le prove positive di regressione erano già verdi.
+2. N.a., nessun testo UI aggiunto.
+3. N.a., nessuna etichetta cambiata.
+4. Sì, Dedizione per slug e ID Foundry, incantesimi per ID.
+5. Sì, soglie del rango, Dedizione futura, stesso livello in un altro posto e posto successivo.
+6. N.a., nessun pannello situazionale.
+7. N.a., nessun inventario.
+8. Parziale, verificati i componenti condivisi in happy-dom, senza misure in browser.
+9. Sì, nessuna duplicazione di scelte, invariata la prova sulle 262 vie ordinate.
+10. Sì, conteggi dal censimento e dal giro integrato.
+11. Sì, Player Core e Player Core 2 e dati Foundry sopra. Nessun tiro o durata modificato.
+12. N.a., Advisor indisponibile, nessuna consultazione.
+13. N.a., nessuna correzione a singole voci del catalogo. Il confronto dipende dal testo del bersaglio.
+14. Sì, inclusi i cinque file richiesti e i test pertinenti trovati per nome e lettore.
+15. Sì, elenco e salvataggio degli incantesimi, anteprima e selezione dei talenti.
+16. Sì, verificati i due ordini delle coppie, la via di abilità e i posti distinti dello stesso livello.
+
+### Verifiche e limiti del quarto correttivo
+
+- `npx vitest run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent <file>`, con `RILEVA=0`. **559/559 verdi in 23 file** (60,64 s), di cui 121 nei cinque file richiesti. Gli altri 18 sono FeatBrowserAdditionalFeats, SpellsPanel.spellshapeCasts.dom, PetAttackRolls.spunte.dom, dedicationRule, wizardBond, spellsPanelState, featPlanChoices.innatePools, petStats, printCompanions, classCompanionUnified, evocatori.activeFeats, itemSpells.consumables, persistentDamageBonus, r1Regole, repeatPreparation, sheetTabs, spellDamageHeightenE15, wayfinderSlots.
+- `npx tsc -b --noEmit` e `npx eslint` sui sette file TS/TSX, uscita 0. Corretto il tipo del parametro di rango facoltativo del test parametrico dopo il primo controllo TypeScript.
+- `npm run check:delegato -- --base bd6e9d595 --allow "docs/report/ripasso-796.md,src/components/desktop/FeatBrowser.offerte.dom.test.tsx,src/components/desktop/SpellsPanel.offerte.dom.test.tsx,src/utils/featOffers.test.ts,src/utils/featOffers.ts,src/utils/preparedSlots.test.ts,src/utils/preparedSlots.ts,src/utils/spellOffers.test.ts"` verde con `VITEST_MAX_FORKS=2`. Otto file in area, nessun residuo, parità i18n, dati Foundry intatti, tipi, lint, fixture QA e cinque file di test verdi. `git diff --check` pulito.
+- test:guardie: non eseguito, PR già aperta. Nessuna suite completa, build, audit o QA in browser. Nessun CSS toccato. Nessuna decisione richiesta.

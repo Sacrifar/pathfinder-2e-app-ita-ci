@@ -160,17 +160,24 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         expect(['0', 'false', '1'].map(rileva)).toEqual([false, false, true]);
     });
 
-    it('Duplicate Foe nello slot di rango 9 offre Slow ma esclude Metal Reverberation', async () => {
+    it.each([
+        ['Duplicate Foe', 9, 'Slow', 'Metal Reverberation'],
+        ["Necromancer's Generosity", 3, 'Ant Haul', 'Invisible Item'],
+        ['Restyle', 3, 'Invisible Item', 'Ant Haul'],
+        ['Shadow Zombie', 4, 'Fear', 'Laughing Fit'],
+        ['Peaceful Rest', 4, 'Invisible Item', 'Knock'],
+    ] as const)('%s nello slot di rango %i offre %s ma esclude %s', async (nome, rango, incluso, escluso) => {
         const base = fixture('Q21-mago-bastone-del-fuoco-L5');
         const mago = recalculateCharacter({ ...base, level: 20, feats: [
             ...base.feats, { featId: 'spell-combination', level: 20, source: 'class', slotType: 'class' },
         ] });
-        const primo = getSpells().find(s => s.name === 'Duplicate Foe')!;
-        await monta(prepareSpellInSlot(mago, 9, 0, primo.id, primo.rank));
-        await clicca(document.querySelector('#spell-rank-rows-9 .second-spell-row .spell-action-btn'));
+        const primo = getSpells().find(s => s.name === nome)!;
+        await monta(prepareSpellInSlot(mago, rango, 0, primo.id, primo.rank));
+        for (const chiuso of document.querySelectorAll('.spell-rank-toggle[aria-expanded="false"]')) await clicca(chiuso);
+        await clicca(document.querySelector(`#spell-rank-rows-${rango} .second-spell-row .spell-action-btn`));
         await impostaFiltri({ listaCompleta: true });
-        expect(nomiMostrati()).toContain('Slow');
-        expect(nomiMostrati()).not.toContain('Metal Reverberation');
+        expect(nomiMostrati()).toContain(incluso);
+        expect(nomiMostrati()).not.toContain(escluso);
     });
 
     it('Mentalismo, ultimo posto di rango 1 con gli altri fuori curriculum', async () => {

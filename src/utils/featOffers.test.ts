@@ -4,7 +4,8 @@ import { ARCHETYPE_ADDITIONAL_FEATS } from '../data/archetypeAdditionalFeats';
 import { getArchetypeNameFromDedication, isArchetypeDedication } from './archetypeDedication';
 import { getClassIdByName } from '../data/classMetadata';
 import { createEmptyCharacter, type Character } from '../types/character';
-import { checkSlotFeatPrerequisites, featLevelFor, getSlotFeats } from './featOffers';
+import { checkSlotFeatPrerequisites, featLevelFor, getPrerequisiteCharacter, getSlotFeats } from './featOffers';
+import { recalculateCharacter } from './characterRecalculator';
 
 const ladro = (archer: number): Character => ({
     ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 10,
@@ -69,6 +70,34 @@ describe('talenti aggiuntivi nel posto aperto', () => {
         expect(getSlotFeats([{ ...f, level: 3 }], posto(c, 10))).toMatchObject([{ category: 'class', level: 3 }]);
         expect(getSlotFeats([f], { character: c, level: 10, category: 'skill' })).toEqual([f]);
         expect(f.category).toBe('skill');
+    });
+
+    it.each(['slug', 'rawId'])('Montata Rapida non può sostituire la Dedizione che la offre (%s)', id => {
+        const f = getFeatById('quick-mount')!;
+        const mammoth = getFeatById('mammoth-lord-dedication')!;
+        const base = ladro(2);
+        const c = recalculateCharacter({ ...base, variantRules: { ...base.variantRules, freeArchetype: true },
+            manualSkillTraining: ['nature'], skillIncreases: { 3: 'nature' }, feats: [
+                { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' },
+                { featId: id === 'slug' ? mammoth.id : mammoth.rawId!, level: 8, source: 'class', slotType: 'archetype' },
+            ] });
+        const openSlotFeatIndex = c.feats.findIndex(entry => entry.slotType === 'archetype');
+        expect(openSlotFeatIndex).toBeGreaterThanOrEqual(0);
+        const without = getPrerequisiteCharacter(c, 8, undefined, openSlotFeatIndex)!;
+        expect(Object.keys(without.archetypeDedications!)).toEqual(['cavalier']);
+        for (const archetypeOnly of [true, false]) {
+            const query = posto(c, 8, archetypeOnly);
+            const [copy] = getSlotFeats([f], posto(c, 10, archetypeOnly));
+            expect(copy.category).toBe('class');
+            expect(checkSlotFeatPrerequisites(copy, c, getPrerequisiteCharacter(c, 8)!, { archetypeOnly }).met).toBe(true);
+            expect.soft(checkSlotFeatPrerequisites(copy, c, without, { archetypeOnly }).met).toBe(false);
+            expect.soft(getSlotFeats([f], { ...query, openSlotFeatIndex }).map(x => x.id)).toEqual([]);
+            expect.soft(getSlotFeats([f], query).map(x => x.id)).toEqual(archetypeOnly ? [] : ['quick-mount']);
+            expect(getSlotFeats([f], posto(without, 8, archetypeOnly))).toEqual([]);
+        }
+        expect(getSlotFeats([f], { character: without, level: 8, category: 'skill' })).toEqual([f]);
+        expect(checkSlotFeatPrerequisites(f, c, without).met).toBe(true);
+        expect(checkSlotFeatPrerequisites(f, without, without, { archetypeOnly: true }).met).toBe(false);
     });
 
     it('il livello del Cavaliere prevale solo se la sua Dedizione è già disponibile', () => {

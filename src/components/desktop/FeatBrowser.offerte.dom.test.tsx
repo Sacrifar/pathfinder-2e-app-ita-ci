@@ -175,6 +175,28 @@ describe('vincoli del selettore', () => {
         expect(await seleziona(c, { ...posto, livello: 10 }, 4, 'Quick Mount')).toBe('class');
     });
 
+    it('Montata Rapida non può prendere il posto del Signore dei Mammut all’8°', async () => {
+        const base = fixture(posto.fixture);
+        const cavaliere = recalculateCharacter({ ...base, variantRules: { ...base.variantRules, freeArchetype: true },
+            manualSkillTraining: ['nature'], skillIncreases: { 3: 'nature' }, feats: [
+                { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' },
+            ] });
+        const p = { ...posto, livello: 8 };
+        await monta(cavaliere, p, 4);
+        expect(righeMostrate().map(nomeDi)).not.toContain('Quick Mount');
+        const c = recalculateCharacter({ ...cavaliere, feats: [...cavaliere.feats,
+            { featId: 'mammoth-lord-dedication', level: 8, source: 'class', slotType: 'archetype' },
+        ] });
+        const indice = c.feats.findIndex(f => f.featId === 'mammoth-lord-dedication');
+        expect(indice).toBeGreaterThanOrEqual(0);
+        expect(await seleziona(c, { ...p, livello: 10 }, 4, 'Quick Mount')).toBe('class');
+        await monta(c, { ...p, indice }, 4);
+        expect(righeMostrate().map(nomeDi)).not.toContain('Quick Mount');
+        const altroPosto = recalculateCharacter({ ...c, feats: c.feats.map((f, i) =>
+            i === indice ? { ...f, slotType: 'class' as const } : f) });
+        expect(await seleziona(altroPosto, p, 4, 'Quick Mount')).toBe('class');
+    });
+
     it('Additional Lore posseduto resta selezionabile', async () => {
         const p = POSTI.find(p => p.slot === 'skill')!;
         const c = fixture(p.fixture);

@@ -3,7 +3,7 @@
  * prendere. Funzioni pure: il selettore le chiama (e ci mette sopra ricerca, filtri di vista, schede e ordine) e il banco di
  * certificazione fa lo stesso. L'elenco completo dei talenti arriva da fuori (`getFeats()`).
  */
-import { getAncestryById, getClassById, getHeritageById } from '../data';
+import { getAncestryById, getClassById, getFeatById, getHeritageById } from '../data';
 import { getAdditionalFeatOffer, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import type { Character, CharacterFeat } from '../types/character';
@@ -12,6 +12,7 @@ import { characterAtLevel } from './characterAtLevel';
 import { viewForClass } from './classFeatureOf';
 import { getCustomClassById, isCustomId } from './customPack';
 import { isArchetypeFeat, isFeatAvailableForCharacter, isRepeatableFeat } from './featAvailability';
+import { findOpenSlotFeatIndex } from './featSelection';
 import { foundrySlug } from './foundrySlug';
 import { isGeneralSlotFeat } from './generalSlotFeat';
 import { getKineticistElements } from './kineticistElements';
@@ -36,6 +37,8 @@ export interface FeatSlotQuery {
     classId?: string;
     /** Posto d'archetipo: solo talenti d'archetipo (e gli Additional Feat) */
     archetypeOnly?: boolean;
+    /** Indice del talento da sostituire, escluso dalle fonti di offerte aggiuntive. */
+    openSlotFeatIndex?: number;
     /** Si offrono solo questi (slug): categoria e livello non contano */
     allowedFeatIds?: string[];
 }
@@ -82,9 +85,15 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
     // Anche un posto di classe può essere speso per un talento aggiuntivo. La copia per il
     // selettore porta livello e tratto dell'archetipo, senza alterare la via nativa della classe.
     const cls = classId && getClassById(classId);
+    // FeatBrowser passa l'indice solo ai prerequisiti. Archetipo Gratuito ha un
+    // unico posto per livello (levelingSchedule), anche con posti personalizzati.
+    const occupant = query.openSlotFeatIndex ?? (archetypeOnly && character?.variantRules?.freeArchetype
+        ? findOpenSlotFeatIndex(character, 'archetype', level, 0) : undefined);
+    const offerCharacter = occupant === undefined ? character
+        : getPrerequisiteCharacter(character, level, allowedFeatIds, occupant);
     const nativeTraits = cls ? [cls.name.toLowerCase(), ...(getCustomClassById(cls.id)?.additionalFeatTraits ?? [])] : [];
     const candidates = category === 'class' && (cls || archetypeOnly) && !allowedFeatIds ? allFeats.map(f => {
-        const offer = additionalOfferFor(character, f, level);
+        const offer = additionalOfferFor(offerCharacter, f, level);
         if (!offer || (!archetypeOnly && f.category === 'class' && f.traits.some(t => nativeTraits.includes(t.toLowerCase()))
             && getEffectiveFeatLevel(character, f) <= offer.level)) return f;
         return { ...f, level: offer.level, category: 'class' as const,
@@ -266,12 +275,18 @@ export function checkSlotFeatPrerequisites(
 ): PrereqResult {
     // Anche la preselezione del dettaglio, che non passa da getSlotFeats.
     if (atCustomLimit(character, feat, prerequisiteCharacter.level)) return { met: false, reasons: [] };
-    const additional = (options.archetypeOnly || isArchetypeFeat(feat)) && additionalOfferFor(character, feat, prerequisiteCharacter.level);
-    const remaining = additional && additionalOfferFor(prerequisiteCharacter, feat);
-    if (additional && !remaining && !feat.archetypeFolder) {
+    // La copia del selettore ha già categoria e livello dell'offerta. Ricalcola le vie
+    // dall'originale: la via di abilità non basta per un posto di classe o d'archetipo.
+    const checkOffer = (options.archetypeOnly || (feat.category === 'class' && isArchetypeFeat(feat)))
+        && !isCustomId(feat.id) && isAnyAdditionalFeat(feat.name);
+    const original = checkOffer ? getFeatById(feat.rawId || feat.id) ?? feat : feat;
+    const remaining = checkOffer && additionalOfferFor(prerequisiteCharacter, original);
+    const additional = checkOffer && !remaining && additionalOfferFor(character, original, prerequisiteCharacter.level);
+    if (additional && (original.category !== 'class' || !original.archetypeFolder)) {
         return checkPrerequisites({ ...feat, prerequisites: [...feat.prerequisites, `${additional.archetype} dedication`] }, prerequisiteCharacter);
     }
-    const effective = options.ignoreFeatLevelPrerequisite ? 0 : remaining ? remaining.level : getEffectiveFeatLevel(character, feat);
+    if (checkOffer && !remaining && original.category !== 'class') return { met: false, reasons: [] };
+    const effective = options.ignoreFeatLevelPrerequisite ? 0 : remaining ? remaining.level : getEffectiveFeatLevel(prerequisiteCharacter, original);
     return checkPrerequisites(effective !== feat.level ? { ...feat, level: effective } : feat, prerequisiteCharacter);
 }
 

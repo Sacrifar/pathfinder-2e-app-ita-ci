@@ -91,17 +91,38 @@ describe('spellOffers: rango massimo dello slot', () => {
         ['Temporal Twin', 'Haste', true],
         ['Temporal Twin', 'Connective Current', false],
         ['Temporal Twin', 'Invisible Item', false],
-        ['Heat Metal', 'Grease', true],
+        // Metallo e limite di 1 Bulk sono restrizioni indipendenti.
+        ['Heat Metal', 'Grease', false],
         ['Heat Metal', 'Acid Grip', true],
         ['Fear', 'Manifold Lives', false],
-    ] as const)('bersaglio comune di %s e %s in entrambi gli ordini (%s)', (a, b, compatibili) => {
+        ["Necromancer's Generosity", 'Ant Haul', true, 3],
+        ['Restyle', 'Invisible Item', true, 3],
+        ['Shadow Zombie', 'Laughing Fit', false, 4],
+        ['Peaceful Rest', 'Knock', false, 4],
+        ['Lock', 'Knock', true, 4],
+        ['Restyle', 'Ant Haul', false, 3],
+        ['Slow', 'Tortoise and the Hare', false, 6],
+        // Campione a seme fisso 800 (estrazione descritta nel report), attesi letti dai bersagli Foundry.
+        ['Illusory Disguise', 'Sand Form', true],
+        ['Tempest Cloak', 'Celestial Brand', false],
+        ['Embed Message', 'Illusory Shroud', true],
+        ['Object Memory', 'Touch of the Void', false],
+        ['Guiding Star', 'Gentle Landing', false],
+        ['Detect Creator', 'Chromatic Armor', false],
+        ['Vampiric Feast', 'Metal Reverberation', false],
+        ["Bone Moth's Kiss", 'Stop Heart', false, 10],
+        ['Magic Stone', 'Soothe', false],
+        ['Claim Undead', "Ibex's Harvest", true],
+        ['Clawsong', 'Stick On', true],
+        ['Magic Stone', "King's Castle", false],
+    ] as const)('bersaglio comune di %s e %s in entrambi gli ordini (%s)', (a, b, compatibili, rango: number = 9) => {
         for (const [first, second] of [[a, b], [b, a]]) {
-            const q = combinato(first, 9);
+            const q = combinato(first, rango);
             const lista = getOfferedSpells([spell(second)], q, { ...LISTA_COMPLETA, traditionFilter: 'all' });
             expect.soft(lista.includes(spell(second)), first).toBe(compatibili);
             const dopo = aggiungi(q, second);
             if (compatibili) {
-                expect.soft(dopo.spellcasting!.preparedSlots![9][0], first).toMatchObject({
+                expect.soft(dopo.spellcasting!.preparedSlots![rango][0], first).toMatchObject({
                     spellId: spell(first).id, altSpellId: spell(second).id, combined: true,
                 });
             } else expect.soft(dopo === q.character, first).toBe(true);
