@@ -2,7 +2,7 @@
 
 ## Esito
 
-Fatto: le tre voci di L2 sono funzioni; la pagina e le cinque finestre le chiamano. È una rifattorizzazione: a schermo non cambia nulla. La tabella «regole e casi limite» non si applica (nessuna regola o numero toccato).
+Le tre voci di L2 sono funzioni che la pagina e le cinque finestre chiamano. Il correttivo di Codex conserva alla riapertura la posizione degli aumenti del background. Le regole di gioco restano invariate.
 
 Ramo `claude/cert-l2`, da `origin/lavoro/migliorie-6` (`250aed13a`, contiene #794, #795, #796).
 
@@ -145,7 +145,7 @@ Per ogni numero: regressione / preesistente / vero / falso. Il confronto con la 
 | 11 | Vero | Gradi attesi per regola: terzo cammino leggendario, primo e secondo maestri, l'altra esperta; al 15° la salvezza scelta è proprio leggendaria | nessun guasto dedicato (rafforzata) |
 | 12 | Vero | Aggiunta `back.psychicSubconsciousMind === 'gathered-lore'` | nessun guasto dedicato (rafforzata) |
 | 13 | Vero | I pulsanti delle caselle del background si confrontano per caratteristica mostrata e scelta; aggiunto il caso «l'altra opzione vincolata (Int) come aumento libero» | etichetta sbagliata nel pulsante della prima casella → rosso |
-| 14 | Vero, ma emerge un **difetto preesistente di `migrateCharacter`** | (Superato dalla «Verifica Codex»: la prova ora riapre la scheda con `migrateCharacter`, ammettendo solo questa differenza.) **Riproduzione**: Acolyte, nella casella libera solo Carisma → si salva `['', 'cha']`; `migrateCharacter` (`types/character.ts:2773-2776`, `boosts()` tiene solo caratteristiche valide) lo riduce a `['cha']`: Carisma passa alla casella vincolata. Per bug-banco-2 | n.a. |
+| 14 | **corretto alla causa** | Con Acolyte, `migrateCharacter` conserva `['', 'cha']` alla riapertura. Vedi «Correttivo (Codex)». | Prima della correzione Carisma passava alla casella vincolata |
 | 15 | Vero | Due prove: unitaria (entrambi gli ordini e cambio della prima) e DOM (seconda casella, poi prima: `['A','B']`) | `applyExtraSkillIncrease` che riparte da `[]` → rossi |
 | 16 | Vero | L'abilità da preselezionare si ricava dalla scheda come si apre davvero (3° già con Atletica) | nessun guasto dedicato |
 | 17 | Vero | `increaseWindow` accetta il grado di partenza; al 7° scelta un'abilità Esperta (scheda investigatore) e il risultato è Maestro | nessun guasto dedicato |
@@ -171,15 +171,32 @@ Tutto vero; sono tutte prove e una copia in più nel codice. Il confronto con la
 |---|---|---|---|
 | 5 | Vero (la mia esclusione non reggeva: `originChoicesOf` è una funzione esportata dall'estrazione) | `originChoicesOf` restituisce **copie** anche delle scelte: opzioni (oggetto per oggetto) e predicato (`structuredClone`); `originGrants.ts` non toccato. Prova: il predicato di `energy1` (Magical Experiment) svuotato e un'opzione aggiunta sulla copia non cambiano né la lettura successiva né la visibilità della scelta (nascosta senza Pelle Resistente, visibile con); il predicato condiviso si ripristina in `finally` (`isolate: false`) | `copy` che restituisce le scelte del loader com'erano → rosso |
 | 9 | Vero | I bonus di oggetto attesi dei quattro casi ABP della finestra sono **letterali** (scritti a mano dalle regole, verificati uno a uno), non più `computeAbpSkillPotency`; le scelte fatte dalla finestra sono pure letterali. Il caso del 17° sceglie Arcano, che **non** è la prima abilità idonea (lo è Acrobazia): `{acrobatics:2, athletics:2, arcana:3, nature:1, thievery:1}`. Lo stesso caso è anche nella prova unitaria (`['arcana','thievery']` al 17°) | nessun guasto dedicato sulla tabella (i letterali si guastano da sé se cambia un valore) |
-| 14 | Vero | `applySame` riapre ora la scheda salvata con `migrateCharacter` (come fa la pagina) e la confronta nei **campi che la finestra ha cambiato**; **seconda verifica di Codex (`7e1538827..971552d2d`): non chiuso** (la prova accettava la scheda «senza segnaposto» costruita da sé, e lo spostamento di Carisma passava). Il difetto è preesistente in `migrateCharacter` (`types/character.ts:2773-2776`, il segnaposto `''` della casella libera del background tolto da `abilityBoosts.background`), quindi fuori da L2 e **non corretto**: tolta l'alternativa che lo copriva. Ora ogni campo cambiato dalla finestra si confronta **esattamente** dopo la riapertura, con **un solo limite noto, dichiarato**: quando la scheda voluta ha il segnaposto, dopo la riapertura non si confronta la sola lista `abilityBoosts.background` (il resto degli aumenti sì); il salvataggio grezzo la confronta sempre. Il limite si toglie quando bug-banco-2 corregge la migrazione. Non si confronta l'intera scheda: la migrazione normalizza anche altri campi non toccati dalle finestre (visto: `spellcasting`) | n.a. |
+| 14 | **corretto alla causa** | `migrateCharacter` conserva le caselle del background. Dopo la riapertura `applySame` confronta con `toEqual` ogni campo cambiato, inclusa tutta la lista `abilityBoosts.background`. | Con la vecchia migrazione il confronto falliva su `['cha']` al posto di `['', 'cha']` |
 | 24 | Vero | Le sigle delle quattro menti subconsce sono scritte a mano (`CAR`, `INT`, `INT`, `CAR`) e il testo intero si confronta con `toBe` (nessuna regex con `[^.\s]+`); l'elenco delle menti deve avere esattamente quelle quattro | `m.keyAbility.toUpperCase()` (sigla inglese `CHA`) nella finestra → rosso |
 | N1 | Vero | Nel test dei blocchi graduali, oltre a `arrayContaining`, ogni caratteristica della regola deve appartenere agli altri livelli del blocco (2°, 3°, 5°). Compatibile con il difetto 1 (che conta solo i livelli prima) | nessun guasto dedicato |
 | N2 | Vero | Ripristinati i due conteggi indipendenti dalle scelte restituite: una salvezza Maestra e una Leggendaria (con `[fortitude, fortitude, fortitude]` non tornerebbero) | nessun guasto dedicato |
 
 Guasti: 5 e 24 messi apposta (`copy` che non copia; sigla `CHA` nella finestra): 2 test rossi, poi tolti con Edit; `git diff` sui due file di codice pulito.
 
+## Correttivo (Codex)
+
+PR #799, ramo `claude/cert-l2`, base del correttivo `bc2db391a`. Modifiche nel worktree, commit al coordinatore.
+
+| Rilievo | Esito | Prova |
+|---|---|---|
+| 14 | **corretto alla causa** | In `src/types/character.test.ts` la migrazione conserva `['', 'cha']` e `['wis', '']`, scarta le voci invalide e riduce `['xyz', 'cha']` a `['cha']`. Stirpe, aumenti liberi, aumenti di livello e Amnesiac restano liste compatte. |
+| N3 | **chiuso** | In `src/pages/CharacterSheetPage.statActions.dom.test.tsx` il confronto esatto comprende anche le caselle vuote. Il caso Acolyte sceglie solo Carisma, applica, smonta la pagina, azzera la cache e riapre da `localStorage`. Verifica `['', 'cha']`, Carisma 12, 8/9 aumenti al 1° livello e 1/2 nel background. |
+
+In `src/types/character.ts` la migrazione segue la convenzione di `toggleBoostSource`, che usa `''` in un `AbilityName[]` per una casella vuota. Il tipo pubblico resta invariato. Se il background è sconosciuto o i dati di gioco devono ancora caricarsi, conserva le posizioni. Con almeno due aumenti tutti liberi la finestra usa la lunghezza della lista, quindi la migrazione scarta i segnaposto. Una lista già salvata come `['cha']` resta tale perché manca l'indicazione della casella originale.
+
+Altri lettori controllati: `getBoostSources` e `AbilityBoostModal` distinguono gli indici 0 e 1 e la finestra conta le sole scelte compilate. `recalculateAbilityScores` ignora la casella vuota e applica l'eventuale aumento obbligato. `getLevelOneBoostProgress`, usato da `levelSections` su desktop e mobile, conta i valori presenti. `buildAncestryBoostSource` e `getAncestryFreePicks` ricostruiscono le scelte di stirpe senza posizioni vuote.
+
 ## Comandi eseguiti
 
+- Correttivo (Codex) — `npm run check:delegato -- --shared --no-tsc --allow "src/types/character.ts,src/types/character.test.ts,src/pages/CharacterSheetPage.statActions.dom.test.tsx,docs/report/cert-l2.md"` verde. Sul codice finale ha rieseguito ESLint, fixture QA e i due file di test modificati, compresa la lettura diretta dei pulsanti di Acolyte (nessuna selezione nella prima casella, `CHA` nella seconda). TypeScript eseguito a parte. I due avvisi di area riguardano i report preesistenti `qa-n264-U.md` e `qa-n265-U.md`, lasciati intatti.
+
+- Correttivo (Codex) — `npx vitest --run` con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Prima del fix, 2 prove selezionate e 2 fallimenti. Dopo il fix, 19 file verdi con 3744 prove superate e 32 saltate dagli `it.skipIf` esistenti di `qaFixtures.test.ts`. Inclusi i test di migrazione con aumenti, pagina, azioni, conteggi, selezioni e cicli di import. Con `--config vitest.isolated.config.ts src/gameDataModuleScan.test.ts` altre 2 prove superate. Totale di 3746 prove superate su 3746 eseguite.
+- Correttivo (Codex) — `npx tsc -b --noEmit`, `npx eslint` sui tre file TypeScript e `git diff --check` senza errori. Nessuna consultazione Advisor, strumento indisponibile. Per questo correttivo della PR già aperta non ho rilanciato `test:guardie`, suite completa, build, audit o QA nel browser.
 - Verifica Codex (sezione sopra): i quattro file di test (boostActions, skillActions, choiceActions e il confronto con le finestre) 78 verdi.
 - Prima di toccare: 15 file di test collegati, 160 verdi.
 - Confronto su pagina intatta e poi collegata: 31 verdi.
@@ -212,7 +229,12 @@ Guasti: 5 e 24 messi apposta (`copy` che non copia; sigla `CHA` nella finestra):
 
 ## Test visti rossi prima del fix
 
-Non c'è un fix. Visti rossi guastando apposta il codice, poi ripristinato:
+Correttivo (Codex), entrambi rossi sulla migrazione di `bc2db391a` prima della modifica. In entrambi i casi mancava `''` davanti a `'cha'`.
+
+- `src/types/character.test.ts` › `keeps empty background slots in place and discards invalid boosts`
+- `src/pages/CharacterSheetPage.statActions.dom.test.tsx` › `Acolyte: alla riapertura il solo Carisma resta nella casella libera`
+
+Estrazione iniziale, prove viste rosse guastando apposta il codice, poi ripristinato:
 
 - `CharacterSheetPage.statActions.dom.test.tsx`: i due casi «tolta l'Intelligenza, va via l'abilità che pagava», «aumento di abilità di un livello, e quello aggiunto a mano», `monkPath` 11 e 15, `abpSkill` 9, 13, 17 e «seconda del 20°»
 - `boostActions.test.ts`: i due casi sull'abilità tolta ai livelli successivi

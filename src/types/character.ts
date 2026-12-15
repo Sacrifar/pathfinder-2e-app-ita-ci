@@ -4,6 +4,7 @@ import { sanitizeSummonPets } from '../utils/summonedCreatures';
 import { migrateFamiliarPets } from '../utils/familiarMigration';
 import { mergeClassCompanionDuplicates } from '../utils/classCompanionMigration';
 import { getBackgroundById, getFeatById, getHeritageById, getSpells } from '../data/pf2e-loader';
+import { isGameDataReady } from '../data/gameDataStore';
 import { getBattleFormMinRank } from '../data/battleFormMinRank';
 import type { InnateSpellFrequency } from '../data/innateSpellSources';
 import type { ItemFrequency } from '../data/spellGrantingItems';
@@ -2770,11 +2771,17 @@ export function migrateCharacter(data: object | null | undefined): Character {
     character.armorClass.base = storedNumber(character.armorClass.base, 10);
     character.armorClass.itemBonus = storedNumber(character.armorClass.itemBonus, 0);
     const abilities = Object.keys(defaults.abilityScores);
-    const boosts = (value: unknown): AbilityName[] => Array.isArray(value)
-        ? value.filter((entry): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry)) : [];
-    for (const field of ['ancestry', 'background', 'free'] as const) {
-        character.abilityBoosts[field] = boosts(character.abilityBoosts[field]);
-    }
+    const isAbility = (entry: unknown): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry);
+    const boosts = (value: unknown): AbilityName[] => Array.isArray(value) ? value.filter(isAbility) : [];
+    // Like boostActions, store '' in AbilityName[] for an empty background slot. Preserve positions until data loads.
+    // All-free backgrounds use a compact list instead, just like ancestry, free and level-up picks.
+    const savedBackground: unknown[] = Array.isArray(character.abilityBoosts.background) ? character.abilityBoosts.background : [];
+    const backgroundBoosts = savedBackground.includes('') && character.backgroundId && isGameDataReady()
+        ? getBackgroundById(character.backgroundId)?.boosts : undefined;
+    const allFree = backgroundBoosts && backgroundBoosts.length >= 2 && backgroundBoosts.every(b => b === 'free');
+    character.abilityBoosts.background = savedBackground.filter(entry => isAbility(entry) || (!allFree && entry === '')) as AbilityName[];
+    character.abilityBoosts.ancestry = boosts(character.abilityBoosts.ancestry);
+    character.abilityBoosts.free = boosts(character.abilityBoosts.free);
     character.abilityBoosts.levelUp = Object.fromEntries(Object.entries(storedRecord(character.abilityBoosts.levelUp))
         .map(([level, value]) => [level, boosts(value)]));
     character.skillIncreases = Object.fromEntries(Object.entries(character.skillIncreases)

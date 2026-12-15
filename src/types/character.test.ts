@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, migrateCharacter } from './character';
+import { backgrounds } from '../data';
 import { getArmorMaterialOptions, getWeaponShieldMaterialOptions } from '../utils/armorMaterialOptions';
 import { isEasyToWearMaterial } from '../utils/armorPenalties';
 import { getMaterialItemLevel, getMaterialItemPrice } from '../utils/materialCost';
 
 describe('imported character sheet data', () => {
+    it('keeps empty background slots in place and discards invalid boosts', () => {
+        const migrate = (background: unknown[]) => migrateCharacter({
+            abilityBoosts: { background, ancestry: ['', 'dex'], free: ['', 'con'], levelUp: { 5: ['', 'wis'] } },
+        }).abilityBoosts;
+        expect(migrate(['', 'cha'])).toEqual({
+            background: ['', 'cha'], ancestry: ['dex'], class: 'str', free: ['con'], levelUp: { 5: ['wis'] },
+        });
+        expect(migrate(['wis', '']).background).toEqual(['wis', '']);
+        expect(migrate(['xyz', 'cha']).background).toEqual(['cha']);
+        expect(migrate([null, '', false, 'cha']).background).toEqual(['', 'cha']);
+
+        const amnesiac = backgrounds.find(b => b.name === 'Amnesiac')!;
+        expect(migrateCharacter({
+            backgroundId: amnesiac.id, abilityBoosts: { background: ['', 'cha'] },
+        }).abilityBoosts.background).toEqual(['cha']);
+    });
+
     it('repairs null and partial nested fields without mutating the export', () => {
         const data = {
             name: null, level: null, heroPoints: null,

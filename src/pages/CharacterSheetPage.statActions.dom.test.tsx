@@ -20,6 +20,7 @@ import {
     previewBoostScores, toggleBoostSource, toggleLevelUpBoost, toggleVoluntaryFlaw, type BoostSource,
 } from '../utils/boostActions';
 import { getSkillProficienciesBeforeIncrease } from '../utils/characterRecalculator';
+import { getLevelOneBoostProgress } from '../utils/levelOneBoosts';
 import {
     applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions, type CharacterChoiceKind,
 } from '../utils/choiceActions';
@@ -109,11 +110,15 @@ const applyWindow = () => click(container.querySelector('.modal-footer .modal-bt
 
 async function open(character: Character) {
     upsertCharacter(character);
+    await mountSheet(character.id);
+}
+
+async function mountSheet(id: string) {
     root = createRoot(container);
     const { default: CharacterSheetPage } = await import('./CharacterSheetPage');
     await act(async () => {
         root!.render(
-            <MemoryRouter initialEntries={[`/sheet/${character.id}`]}>
+            <MemoryRouter initialEntries={[`/sheet/${id}`]}>
                 <Routes><Route path="/sheet/:id" element={<React.Suspense fallback={null}><CharacterSheetPage /></React.Suspense>} /></Routes>
             </MemoryRouter>,
         );
@@ -135,21 +140,13 @@ async function applySame(expected: (before: Character) => Character) {
     expect(flushCharacterStorage().ok).toBe(true);
     const written = (JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) ?? '[]') as Character[]).find(c => c.id === before.id);
     expect(stored(written!)).toEqual(stored(want));
-    // e la scheda come la si riapre (migrateCharacter, come fa la pagina), nei campi che la finestra ha cambiato (gli altri campi li
-    // normalizza la migrazione a modo suo). LIMITE NOTO: `migrateCharacter` toglie il segnaposto '' di una casella libera del
-    // background (`abilityBoosts.background`, types/character.ts: `boosts()`): con ['', 'cha'] salvato riapre ['cha'] e Carisma passa alla
-    // casella vincolata. È un difetto già nel codice di prima (lotto bug-banco-2), fuori da L2: la prova NON lo accetta né lo fissa
-    // (nessuna scheda «senza segnaposto» è data per buona) e, quando la scheda voluta ha il segnaposto, non confronta la sola lista
-    // `abilityBoosts.background` dopo la riapertura (il resto degli aumenti sì). Il salvataggio grezzo, qui sopra, la confronta sempre.
+    // Alla riapertura ogni campo cambiato dalla finestra deve restare identico, comprese le caselle vuote.
     const reopened = stored(migrateCharacter(structuredClone(written!)));
     const wantStored = stored(want);
     const beforeStored = stored(before);
-    const hasPlaceholder = want.abilityBoosts.background.includes('' as never);
-    const withoutBackground = (value: unknown) => ({ ...(value as Record<string, unknown>), background: undefined });
-    const changedFields = Object.keys(wantStored).filter(k => JSON.stringify(wantStored[k]) !== JSON.stringify(beforeStored[k]));
+    const changedFields = Object.keys({ ...beforeStored, ...wantStored }).filter(k => JSON.stringify(wantStored[k]) !== JSON.stringify(beforeStored[k]));
     for (const field of changedFields) {
-        if (field === 'abilityBoosts' && hasPlaceholder) expect(withoutBackground(reopened[field]), field).toEqual(withoutBackground(wantStored[field]));
-        else expect(reopened[field], field).toEqual(wantStored[field]);
+        expect(reopened[field], field).toEqual(wantStored[field]);
     }
     return { before, changed: JSON.stringify(stored(page())) !== JSON.stringify(stored(before)) };
 }
@@ -456,6 +453,30 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         expect(source().selected).toEqual(['wis', 'int']);
         expect((await w.apply()).changed).toBe(true);
         expect(page().abilityBoosts.background).toEqual(['wis', 'int']);
+    });
+
+    it('Acolyte: alla riapertura il solo Carisma resta nella casella libera', async () => {
+        const acolyte = backgrounds.find(b => b.name === 'Acolyte')!;
+        const sheet = investigator();
+        await open({ ...sheet, backgroundId: acolyte.id, abilityBoosts: { ...sheet.abilityBoosts, background: [] } });
+        await openSlot('boost');
+        const w = boostWindow();
+        await w.press('background', 'cha', 1);
+        expect((await w.apply()).changed).toBe(true);
+        expect(page().abilityBoosts.background).toEqual(['', 'cha']);
+
+        await act(async () => { root!.unmount(); });
+        _resetCharacterStorageForTests();
+        await mountSheet(sheet.id);
+        expect(page().abilityBoosts.background).toEqual(['', 'cha']);
+        expect(page().abilityScores.cha).toBe(12);
+        const ancestry = ancestries.find(a => a.id === sheet.ancestryId)!;
+        expect(getLevelOneBoostProgress(page(), ancestry, acolyte)).toEqual({ current: 8, max: 9 });
+        await openSlot('boost');
+        const background = container.querySelector('.boost-slot')!.closest('.boost-source')!;
+        const selected = all('.boost-slot', background).map(slot => slot.querySelector('.boost-option.selected')?.textContent ?? '');
+        expect(selected).toEqual(['', 'CHA']);
+        expect(background.querySelector('.source-count')!.textContent).toBe('1/2');
     });
 
     it('aumenti al 1° con un background di tre aumenti liberi', async () => {
