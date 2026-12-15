@@ -5,6 +5,7 @@ import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
 import { updateDedicationTrackingOnAdd, updateDedicationTrackingOnRemove, reconcileDedicationTracking } from './archetypeDedication';
 import { parseGrantedItems } from './featChoiceParsing';
 import { occupiesFeatSlot } from './featSlotUsage';
+import { featsForSlots } from './featSlotRows';
 import { isSpecializationGrantTag } from './grantTags';
 import { isGrantedFeatEntry } from './backgroundItemFeats';
 import { isRepeatableFeat } from './repeatableFeat';
@@ -68,16 +69,6 @@ export function addMissingRepeatableGrants(character: Character): Character {
 }
 
 /**
- * Adds a selected feat to the character: merges new choices into a feat already owned, otherwise replaces
- * the feat in the same slot (source + level + slotType, Nth slot = slotIndex) or appends it. Adds granted bonus
- * feats, drops the ones granted by the replaced feat, updates dedication tracking, recalculates, and adds
- * spells picked as feat choices to knownSpells.
- * Returns null when the slot holds a feat granted by a class specialization (it cannot be replaced).
- */
-/** A feat a class specialization grants (Empiricism's That's Odd, a Bard muse feat...) or a free bonus grant (Lengthy Diversion, Order Explorer's feat) is extra: it never occupies a feat slot. */
-const usesSlot = occupiesFeatSlot;
-
-/**
  * Picker type of the sheet (CharacterSheetPage `selectionType`) → slot type it fills. ONE map for picking, removing and clearing
  * a slot ('secondClassFeat': a class feat slot of the Dual Class second class).
  */
@@ -97,10 +88,8 @@ export function findOpenSlotFeatIndex(
     slotIndex: number,
 ): number | undefined {
     if (!slotType) return undefined;
-    const idxs = character.feats
-        .map((f, i) => (f.level === level && f.slotType === slotType && usesSlot(f) ? i : -1))
-        .filter(i => i >= 0);
-    return idxs[slotIndex];
+    const entry = featsForSlots(character.feats, level, slotType)[slotIndex];
+    return entry ? character.feats.indexOf(entry) : undefined;
 }
 
 /** Where the picker opened on an entry of the sheet writes: that entry's level and slot type, never the current level's slot */
@@ -117,7 +106,7 @@ export function openedFeatTarget(character: Character, entryIndex: number): Open
     const entry = character.feats[entryIndex];
     if (!entry) return undefined;
     const pickerType = Object.keys(FEAT_PICKER_SLOT).find(key => FEAT_PICKER_SLOT[key] === (entry.slotType ?? entry.source));
-    const sameSlot = character.feats.filter(f => f.level === entry.level && f.slotType === entry.slotType && usesSlot(f));
+    const sameSlot = featsForSlots(character.feats, entry.level, entry.slotType ?? entry.source);
     return { level: entry.level, slotType: entry.slotType, pickerType, slotIndex: Math.max(0, sameSlot.indexOf(entry)) };
 }
 
@@ -129,6 +118,8 @@ export function isLockedFeatEntry(character: Character, entry: CharacterFeat): b
     return entry.source === 'heritage' || entry.slotType === 'impulse' || isGrantedFeatEntry(character, entry);
 }
 
+/** Merge pending choices, replace the entry in the open slot or append a new pick. Rebuild grants and tracking,
+ * recalculate, then add spells picked as feat choices. A granted entry cannot be replaced. */
 export function applyFeatSelection(character: Character, selection: FeatSelection, slotIndex: number): Character | null {
     const { feat, source, slotType, level: targetLevel, choices, grantedItems, grantedBy, customSlot, replaceIndex } = selection;
 
@@ -197,47 +188,26 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
             mergedChoices,
         });
     } else {
-        // Normal behavior: replace existing feat of same source, level, and slotType, or add new
-        // Note: Kineticist level 1 impulses are handled by the dedicated KineticistImpulseBrowser
-        const matchingFeats = character.feats.filter(
-            f => f.source === source && f.level === targetLevel && f.slotType === slotType && usesSlot(f)
-        );
-
-        // Normal behavior: replace existing feat of same source, level, and slotType
-        if (matchingFeats.length === 0 && replaceIndex === undefined) {
-            // No matching feats - add new
+        // A heritage pick has its own row even though its entry carries slotType 'ancestry'.
+        const existingIndex = replaceIndex ?? (occupiesFeatSlot(newFeat)
+            ? findOpenSlotFeatIndex(character, slotType, targetLevel, slotIndex) : undefined);
+        if (existingIndex === undefined) {
             updatedFeats = [...character.feats, newFeat];
         } else {
-            // Check if the existing feat was granted by a specialization (e.g., Bard Muse feat)
-            // Replace the Nth matching feat (N = slot index within the level), append if fewer exist
-            const matchingIdxs = character.feats
-                .map((f, i) => (f.source === source && f.level === targetLevel && f.slotType === slotType && usesSlot(f) ? i : -1))
-                .filter(i => i >= 0);
-            const existingIndex = replaceIndex ?? matchingIdxs[slotIndex] ?? -1;
-            const existingFeat = existingIndex >= 0 ? character.feats[existingIndex] : undefined;
-
-            // If the feat was granted by a specialization, it cannot be replaced
-            if (isSpecializationGrantTag(existingFeat?.grantedBy)) {
-                console.warn('[handleSelectFeat] Cannot replace feat granted by specialization:', existingFeat);
-                return null; // Prevent the feat replacement
-            }
-
-            if (!existingFeat) {
-                updatedFeats = [...character.feats, newFeat];
-            } else {
-                replacedFeatId = existingFeat.featId;
-                updatedFeats = [...character.feats];
-                const sameFeat = featAliases(existingFeat.featId).includes(feat.id);
-                updatedFeats[existingIndex] = sameFeat && !choices
-                    ? { ...existingFeat, ...newFeat, choices: existingFeat.choices, choiceMap: existingFeat.choiceMap }
-                    : { ...newFeat, ...(existingFeat.planChoiceId ? { planChoiceId: existingFeat.planChoiceId } : {}) };
-            }
+            const existingFeat = character.feats[existingIndex];
+            if (!existingFeat || isGrantedFeatEntry(character, existingFeat)) return null;
+            replacedFeatId = existingFeat.featId;
+            updatedFeats = [...character.feats];
+            const sameFeat = featAliases(existingFeat.featId).includes(feat.id);
+            updatedFeats[existingIndex] = sameFeat && !choices
+                ? { ...existingFeat, ...newFeat, choices: existingFeat.choices, choiceMap: existingFeat.choiceMap }
+                : { ...newFeat, ...(existingFeat.planChoiceId ? { planChoiceId: existingFeat.planChoiceId } : {}) };
         }
     }
 
     // Granted feats: drop the ones of the replaced feat, (re)apply the ones of this feat
     const selectedEntry = replaceIndex !== undefined ? updatedFeats[replaceIndex]
-        : updatedFeats.filter(f => f.level === targetLevel && f.source === source && f.slotType === slotType && usesSlot(f))[slotIndex];
+        : occupiesFeatSlot(newFeat) && slotType ? featsForSlots(updatedFeats, targetLevel, slotType)[slotIndex] : undefined;
     const currentChoices = choices || (selectedEntry && featAliases(selectedEntry.featId).includes(feat.id) ? selectedEntry.choiceMap : undefined);
     updatedFeats = applyGrantedFeats(character, updatedFeats, feat, grantedItems, currentChoices, targetLevel, slotType, replacedFeatId, selectedEntry?.planChoiceId);
 
@@ -339,7 +309,7 @@ export function applyFeatInnateSpellSelection(
 
     // Replace existing feat or add new
     const matchingFeats = character.feats.filter(
-        f => f.source === source && f.level === level && f.slotType === slotType && usesSlot(f)
+        f => f.source === source && f.level === level && f.slotType === slotType && occupiesFeatSlot(f)
     );
 
     let updatedFeats: CharacterFeat[];
@@ -349,7 +319,7 @@ export function applyFeatInnateSpellSelection(
         updatedFeats = [...character.feats, newFeat];
     } else {
         const existingIndex = character.feats.findIndex(
-            f => f.source === source && f.level === level && f.slotType === slotType && usesSlot(f)
+            f => f.source === source && f.level === level && f.slotType === slotType && occupiesFeatSlot(f)
         );
         const existingFeat = character.feats[existingIndex];
 
@@ -385,7 +355,7 @@ export function applyFeatInnateSpellSelection(
  * Explorer's feat...) occupy no slot (B599); the heritage's entries and an imposed class archetype Dedication are locked.
  */
 export function clearableSlotFeats(character: Character, slotType: CharacterFeat['slotType']): CharacterFeat[] {
-    return (character.feats || []).filter(f => f.slotType === slotType && usesSlot(f) && !isLockedFeatEntry(character, f));
+    return (character.feats || []).filter(f => f.slotType === slotType && occupiesFeatSlot(f) && !isLockedFeatEntry(character, f));
 }
 
 /**

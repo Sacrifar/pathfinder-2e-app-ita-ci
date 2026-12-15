@@ -5,7 +5,7 @@ Da leggere prima di lanciare qualcosa di più dei test mirati, e prima di CI o d
 ## Commands
 
 ```bash
-npm run dev              # Dev server on port 5173 (host exposed)
+npm run dev              # Dev server on port 5173 (host exposed); restart it after editing JSON data, check the console after changing rules data
 npm run build            # tsc -b && vite build
 npm run lint             # ESLint (--cache: only changed files are re-linted)
 npm test -- --run        # Vitest, single run (plain `npm test` = watch mode)
@@ -23,7 +23,7 @@ npm run obsidian:esporta # generated Obsidian view of the repo in E:\Cervello\Pa
 
 ## Test
 
-Tests live as `*.test.ts` next to the source file. `vitest.config.ts` runs them with `isolate: false` (the game dataset is imported once per worker instead of once per file: far faster than isolating each file), so tests must not depend on fresh module state: reset caches, globals and stubs in `beforeEach`/`afterEach`. Real timings: the main suite takes **~6 min locally with 3 forks** (the cap agreed for this machine, see [LEZIONI-AGENTI.md](LEZIONI-AGENTI.md); the config allows up to 6 forks, fewer on small runners). While working, run just the relevant test files (`npm test -- --run src/utils/x.test.ts`); `vitest related` is slower than the full suite here (it walks the whole import graph). Full suite: see Verifiche under Regole di lavoro in [AGENTS.md](../AGENTS.md).
+Tests live as `*.test.ts` next to the source file. `vitest.config.ts` runs them with `isolate: false` (the game dataset is imported once per worker instead of once per file: far faster than isolating each file), so tests must not depend on fresh module state: reset caches, globals and stubs in `beforeEach`/`afterEach`. Real timings: the main suite takes **~6 min locally with 3 forks**, but it now runs in CI; locally the cap for test files is **2 forks** (`--poolOptions.forks.maxForks=2`, see [AGENTS.md](../AGENTS.md); the config allows up to 6 forks, fewer on small runners). While working, run just the relevant test files (`npm test -- --run src/utils/x.test.ts`); `vitest related` is slower than the full suite here (it walks the whole import graph). Full suite: see Verifiche under Regole di lavoro in [AGENTS.md](../AGENTS.md).
 
 Excluded from the main suite (`vitest.config.ts`, `exclude`) and run by `npm run test:isolated` (`vitest.isolated.config.ts`, `isolate: true`; both suites with `npm run test:all`): `src/services/gmItemLibraryCloud.test.ts`, `gmMonstersCloud.test.ts`, `gmSessionRemoved.test.ts`, `gmSessionCoinGifts.test.ts`, `src/utils/foundryCreatureToGMMonster.test.ts`, `src/utils/summonTexts.orphans.test.ts` (loads all 388 summon creatures, ~15 s), `src/utils/bestiaryTexts.orphans.test.ts`, `src/utils/creatureDescriptions.orphans.test.ts`, `src/utils/monsterRowsItScan.test.ts` (~1,100 Tranche 1 creatures), `src/hooks/useDiceRollerOutcome.test.tsx`, `src/data/i18n/index.test.ts`, `src/data/gameDataStore.loader.test.ts`, `src/App.gameDataGate.test.tsx`, `src/gameDataModuleScan.test.ts`. `src/audit/**` is also excluded: it has its own config (`npm run audit:effects`).
 

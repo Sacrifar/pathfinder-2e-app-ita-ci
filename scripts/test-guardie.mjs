@@ -137,6 +137,8 @@ export const GUARDIE_MAIN = [
   // rilievi della revisione di #164: rilevatori di talenti su tutto il catalogo e chiusura statica dell'avvio (legge i sorgenti)
   'src/utils/featIdDetectors.test.ts',
   'src/startupClosure.test.ts',
+  // banco di certificazione: inventario e piano di Ladro e Bardo, solo dati (un talento di classe nuovo senza posto si vede qui, ~15 s)
+  'src/certificazione/banco/piano.test.ts',
   // cicli tra chunk di produzione (pagina bianca «Cannot access before initialization», 2026-12-09): il ciclo vero lo ferma `vite build`
   // (plugin chunkCycleGuard); qui la guardia statica: classProgressions.ts resta foglia e la regola del chunk resta in vite.config.ts
   'src/utils/chunkCycles.test.ts',

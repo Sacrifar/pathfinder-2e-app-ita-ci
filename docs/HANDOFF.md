@@ -17,11 +17,13 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
-| Unite dopo il deploy: #786-#796 (#789: regole Firestore, ok utente 2026-12-15, prima del deploy; #794-#796 ripasso Codex dopo le 06) | varie | — | ok | verde | sì |
-| L4 schema: correttivo di 3 medie, 6 basse | X | #798 | Claude, poi Codex | — | no |
-| L5 piano: correttivo fatto (3b219cda9) | Y | #797 | Codex 6.3 | in corso | no |
+| Unite dopo il deploy: #786-#796 (#789: regole Firestore prima del deploy, ok utente; #794-#796 ripasso Codex) | varie | — | ok | verde | sì |
+| L4 schema (0d6849cbe) | Codex | #798 | unita (f32f7de20) | in corso | no |
+| L5 piano (1fe8b9ad1) | Codex | #797 | unita (2c4eaca43) | in corso | no |
+| L2 estrazione (39aa61b0c) | Codex | #799 | unita (f387e3090) | in corso | no |
 
 ## Coda
+- Dal 2026-12-20 (Gemini con quota): Claude, Codex, Gemini un piano indipendente ciascuno sui bug sfuggiti, poi confronto.
 - Pilota fase 9: L2 → L6 → L7-L9 → L10 → L11 → L12; atteso-2 (rilievi della prova cieca, voci B). Max 3 riserve insieme (quota).
 - Dopo il deploy (utente 2026-12-14): lotto «guardie dai rilievi» delle ultime ~60 PR, una guardia per classe, provata rossa su un caso storico.
 - Seguiti fino al 2026-12-07, da verificare: incantesimi minuscoli in equipment.it.json e flag di «Talenti concessi» (residui-ui-2.md); altezza delle finestre di classe; Special Rules del mazzo; nomi inglesi nel danno; errori di tipo in src/audit.

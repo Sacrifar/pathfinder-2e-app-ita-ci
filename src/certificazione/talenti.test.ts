@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { abilitaDiVoceNota, statisticaNota, TIPI_RIGA } from './atteso.schema';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const dataDir = join(here, '..', 'data', 'pf2e');
@@ -68,14 +69,8 @@ function inScope(): Doc[] {
         || (f.system.prerequisites?.value ?? []).some((p: any) => p.value.includes('Avenger Dedication')));
 }
 
-const SIMPLE_STATS = ['maxHP', 'ac', 'speed', 'perception', 'fortitude', 'reflex', 'will', 'initiative', 'classDC', 'spellSlots',
-    'cantrips', 'repertoire', 'focusPoints', 'attack', 'damage', 'bulk', 'resistance', 'sense', 'language',
-    'skillFeatPrerequisite', 'maxBoundItems', 'other'];
-const PROFICIENCIES = ['perception', 'fortitude', 'reflex', 'will', 'classDC', 'spellAttack', 'spellDC',
-    'unarmed', 'simple', 'martial', 'advanced', 'unarmored', 'light', 'medium', 'heavy'];
 const ACTION_TYPES = ['action', 'reaction', 'freeAction', 'activity'];
 const SPELL_TYPES = ['focusSpell', 'compositionCantrip', 'spell'];
-const ADDED_TYPES = [...ACTION_TYPES, ...SPELL_TYPES, 'feat', 'note', 'companion', 'familiar', 'item'];
 
 /** Che il costo dichiarato sia quello dei dati. Un'attività è di 2 o 3 azioni, oppure un testo senza costo in azioni. */
 function sameCost(type: string, doc: Doc): boolean {
@@ -111,23 +106,18 @@ describe('atteso per talento', () => {
     });
 
     it('forma delle voci: chiavi, statistiche, abilità e riferimenti esistenti', () => {
-        const skills = new Set<string>([...common.skills, 'choice', 'deity', 'order', 'mystery', 'bloodline', 'patron', 'apparition', 'eidolon']);
         for (const entry of entries) {
             const where = `${entry.file}: ${entry.slug}`;
             for (const key of ['delta', 'trainedSkills', 'added', 'choices', 'situational']) {
                 expect(Array.isArray(entry[key]), `${where}.${key}`).toBe(true);
             }
             for (const d of entry.delta) {
-                const [group, name] = d.stat.split(':');
-                const known = group === 'skill' ? common.skills.includes(name)
-                    : group === 'proficiency' ? PROFICIENCIES.includes(name)
-                        : SIMPLE_STATS.includes(d.stat);
-                expect(known, `${where}: stat ${d.stat}`).toBe(true);
+                expect(statisticaNota(d.stat), `${where}: stat ${d.stat}`).toBe(true);
                 expect(typeof d.value, `${where}: value`).toBe('string');
-                if (group === 'proficiency') expect(d.value, `${where}: ${d.stat}`).toMatch(/^[1-4]$/);
+                if (d.stat.startsWith('proficiency:')) expect(d.value, `${where}: ${d.stat}`).toMatch(/^[1-4]$/);
             }
             for (const t of entry.trainedSkills) {
-                expect(skills.has(t.skill) || /^lore:./.test(t.skill), `${where}: abilità ${t.skill}`).toBe(true);
+                expect(abilitaDiVoceNota(t.skill), `${where}: abilità ${t.skill}`).toBe(true);
                 expect(typeof t.alreadyTrained, `${where}: alreadyTrained`).toBe('string');
                 // Un talento dà «addestrato»: nessuna voce del perimetro concede di più in trainedSkills.
                 expect(t.rank, `${where}: grado di ${t.skill}`).toBe(1);
@@ -163,7 +153,7 @@ describe('atteso per talento', () => {
             const own = feats.find((f) => f.slug === entry.slug)!;
             for (const a of entry.added) {
                 const where = `${entry.file}: ${entry.slug} → ${a.type} ${a.slug ?? a.name}`;
-                expect(ADDED_TYPES, where).toContain(a.type);
+                expect(TIPI_RIGA, where).toContain(a.type);
                 if (ACTION_TYPES.includes(a.type)) {
                     // Senza slug l'azione è quella del talento stesso; con lo slug è un'azione, o ancora il talento.
                     const target = a.slug === undefined ? (a.name === own.name ? own : undefined)

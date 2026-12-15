@@ -11,7 +11,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { Character, CharacterFeat } from '../types';
-import { getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
+import { getBackgrounds, getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
 import { _resetCharacterStorageForTests, getCharacter, upsertCharacter } from '../utils/characterStorage';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
 import { openedFeatTarget } from '../utils/featSelection';
@@ -232,6 +232,33 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
             before => removeFeat(before, fromEntry(before, index), before.feats[index].featId),
         );
         expect(remove.changed).toBe(false);
+    });
+
+    it('«Rimuovi» dal posto sbagliato lascia la scheda identica, dalla riga del background conserva solo la sua scelta', async () => {
+        const c = investigator();
+        const terrain = (level: number, choice: string, source: 'skill' | 'bonus'): CharacterFeat => ({
+            featId: 'terrain-expertise', level, source, choices: [choice], choiceMap: { terrain: choice },
+        });
+        await open({
+            ...c, backgroundId: getBackgrounds().find(b => b.name === 'Miner')!.id,
+            feats: [
+                ...c.feats.filter(f => !['forager', 'multilingual', 'thorough-reports'].includes(f.featId)),
+                terrain(1, 'mountain', 'bonus'), terrain(3, 'desert', 'skill'), terrain(4, 'forest', 'skill'),
+            ],
+        });
+        const copies = () => page().feats.filter(f => f.featId === 'terrain-expertise');
+        expect(copies()).toHaveLength(3);
+        await openSlot('skillFeat', 2);
+        const before = page();
+        await same(() => commands.remove('terrain-expertise'), () => null);
+        expect(page()).toBe(before);
+
+        const index = rowOf('terrain-expertise', 'bonus');
+        const origin = page().feats[index];
+        expect(origin.choiceMap?.terrain).toBe('mountain');
+        await openRow(index);
+        await same(() => commands.remove('terrain-expertise'), sheet => removeFeat(sheet, fromEntry(sheet, index), 'terrain-expertise'));
+        expect(copies()).toEqual([origin]);
     });
 
     it('posto allo stesso livello di un concesso dalla specializzazione: il concesso resta, la scelta si aggiunge', async () => {

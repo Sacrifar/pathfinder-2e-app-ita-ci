@@ -108,3 +108,89 @@ Fuori dai file assegnati, `docs/MAPPA-APP.md` §2.9 e l'elenco `where` di GrantI
 Nessuna consultazione, strumento non disponibile. Nessuna decisione richiesta.
 
 Candidato strumento: mutazioni che interrompono l'inoltro delle scelte o lasciano una concessione orfana nei test che confrontano pagina e funzioni.
+
+## Secondo correttivo
+
+Base `c7696e9a4` sul branch `claude/codex-ripasso-794`, senza commit.
+
+### A. Rimozione dal piano (#795.3)
+
+Il piano, la ricerca dell'indice e la sostituzione usano `featsForSlots` in `featSlotRows.ts`. Conservano la precedenza della Dedizione imposta e il riconoscimento delle voci vecchie dalla fonte. `occupiesFeatSlot` in `featSlotUsage.ts` esclude retaggio, bonus anche senza etichetta e specializzazione.
+
+Completamento 2b (QA E1-4 e #795.3). Dalla riga concessa «Rimuovi» senza posto (`'no-slot'`, compatibile con il vecchio `-1`) toglie le copie personali e conserva la scelta del background. Se il posto del piano è vuoto (`undefined`) o contiene un altro talento, `featActions` ferma la rimozione prima del ricalcolo e del salvataggio.
+
+General Training dice «You can select this feat multiple times, choosing a different feat each time.» Con Fleet del retaggio, tolto il talento del 1°, restano la scelta del 5° e il +2 all'iniziativa. Provati anche background, specializzazione, Dedizione e bonus prima del posto. Primo giro dopo il fix con `featActions`, DOM, `featSlotUsage`, `featSelection` e `importCycles` verde, 66/66.
+
+### B. Attribuzione di Additional Lore alla riapertura
+
+In `archetypeDedication.ts` la migrazione e la rimozione diretta confrontano le corrispondenze fra copie e concessioni. Le etichette già presenti e le chiavi del piano hanno precedenza. Una Conoscenza incompatibile con quella fissa esclude l'abbinamento. A seguire contano il tipo di posto e il livello. Una parità tra fonti o troppe copie indistinguibili per la stessa concessione lasciano la scelta senza etichetta.
+
+Le descrizioni distinguono «for Dueling Lore» del Duellante e «choosing from among Cheliax Lore, Devil Lore, Hell Lore, or a Lore associated with your house» del Rampollo. R7d verifica la casella ancora modificabile, la reintegrazione di Dueling e il grado leggendario di Devil dopo la rimozione. R7e confronta due concessioni libere anche senza il tipo di posto. `rimozioneConcessi` e `repeatableGrantsOnOpen` verdi, 75/75.
+
+### C. Talenti aggiuntivi nel posto di classe (#800 N1)
+
+Player Core 2, pp. 173 e 185. Un talento scelto tramite l'elenco aggiuntivo dell'archetipo conta per la Dedizione. Per l'Arciere l'elenco comprende Assisting Shot al 4° e Running Reload al 6°. La regola è nell'elenco del manuale, la descrizione Foundry di Archer Dedication rimanda alla voce Archer. Verificati anche i tratti di classe nei JSON.
+
+`canBeAdditionalFeat` in `archetypeDedication.ts` usa il posto e i tratti insieme all'elenco della Dedizione. La scheda non memorizza quale offerta sia stata scelta. Se il talento è nativo della classe di quel posto, lo considero di classe. In un posto d'archetipo continua a contare per l'archetipo. Con il Ladro il contatore raggiunge 3, il Cavaliere all'8° è regolare e togliendo l'Arciere escono entrambi i talenti. Il Monaco tiene Crushing Grab. Primo giro con `dedicationRule` e `archetypeDedication` verde, 199/199.
+
+### Test visti rossi prima del fix
+
+- `featActions.test.ts` › Fleet del retaggio, background davanti alla copia personale e indice mancante. Per la specializzazione il test era già verde. Le due prove con Wrestler Dedication e Deceptive Tactics, rafforzate con i GrantItem reali, hanno rilevato che rimuovere Skill Mastery cambiava da 3 a 2 anche il conteggio sulla scheda in ingresso. Gli aggiornamenti incrementali delle Dedizioni ora copiano la mappa in aggiunta e rimozione.
+- `rimozioneConcessi.test.ts` › R7d rosso nelle quattro permutazioni, con Devil al Duellante e copia vuota al Rampollo. R7e rosso in entrambi gli ordini. Aggiunti dopo il fix il confronto per solo livello e R7f sulla parità tra più copie.
+- `dedicationRule.test.ts` › «counts both additional feats for the Rogue» restituiva 1, «accepts Cavalier Dedication at level 8 in the plan and picker» segnalava il Cavaliere e «removes both feats with the Dedication» lasciava due voci. La controprova del Guerriero era già verde. Aggiunta dopo il fix la seconda classe.
+
+Altri lettori controllati: `CharacterSheetPage`, `openedFeatTarget`, `applyFeatSelection`, `customSlotRemoval`, `prepareStoredCharacter`, `addMissingRepeatableGrants`, `getFeatPlanChoices`, `grantOwnership`, `recalculateDedicationTracking`, `findIrregularDedications`, `canSelectFeatWithDedicationConstraint` e `featOffers`. Il selettore delle offerte e gli incantesimi della #800 restano fuori dai file assegnati.
+
+La pagina passa già l'indice della riga oppure le coordinate del posto. `rimozioneConcessi.test.ts` ora usa la stessa azione della pagina. Il banco `src/certificazione/misura/costruzione.ts`, fuori area, continua a usare il valore compatibile `-1` dalla riga concessa.
+
+### Comandi eseguiti
+
+Nel primo giro del secondo correttivo i test indicati nel brief erano verdi, 238/238 su 11 file. `check:delegato` era verde sui dieci file di quel diff. I conteggi dei diversi giri si sovrappongono.
+
+```
+npx vitest run rimozioneConcessi src/utils/archetypeDedication dedicationRule featActions importCycles --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent
+npm run check:delegato -- --base c7696e9a4 --allow "src/utils/archetypeDedication.ts,src/utils/backgroundItemFeats.ts,src/utils/dedicationRule.test.ts,src/utils/featActions.test.ts,src/utils/featActions.ts,src/utils/featSelection.ts,src/utils/featSlotRows.ts,src/utils/featSlotUsage.ts,src/utils/rimozioneConcessi.test.ts,docs/report/ripasso-795.md"
+```
+
+Prima del completamento 2b il giro integrato ha dato 744/745 su 30 file. Ho riprodotto il rosso «senza un posto» di `backgroundRepeatableFeats.test.ts` senza modificare il file. Anche la nuova prova DOM falliva perché restavano desert e forest insieme a mountain. La controprova del posto occupato da un altro talento era già verde.
+
+```
+npx vitest run featActions featSelection.test.ts featSlotUsage rimozioneConcessi archetypeDedication dedicationRule importCycles repeatableGrantsOnOpen repeatableGrantedFeats characterAtLevel.test.ts secondaryClassFeatSlots customSlotRemoval plannerFutureLevelSlots backgroundRepeatableFeats dedicationTrackingStale clearFeatSlotConfirm loreGrantedDedication grantedLoreLevel dedizioniLoreFisse itemArchetypeRemoval classFeatureGrantedFeats secondaryClassGrantedFeats --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent
+```
+
+Dopo il completamento 2b il giro integrato qui sopra è verde, **747/747 su 30 file**, inclusi i 23 test di `backgroundRepeatableFeats`, i 26 di `featActions` e i 19 DOM della pagina. Superati anche `npx tsc -b --noEmit`, `npx eslint` sui dieci file TypeScript e `git diff --check`.
+
+`test:guardie` verde in 466 s. Superati 5.876 test nella fase principale, 195 nella fase di audit e 14 negli isolati, per 6.085 superati e 35 saltati. I conteggi si sovrappongono al giro integrato.
+
+`check:delegato` verde sugli 11 file del diff contro `c7696e9a4`. Superati anche il controllo delle fixture QA e gli 11 file di test associati alle modifiche.
+
+```
+npm run check:delegato -- --base c7696e9a4 --allow "src/pages/CharacterSheetPage.featActions.dom.test.tsx,src/utils/archetypeDedication.ts,src/utils/backgroundItemFeats.ts,src/utils/dedicationRule.test.ts,src/utils/featActions.test.ts,src/utils/featActions.ts,src/utils/featSelection.ts,src/utils/featSlotRows.ts,src/utils/featSlotUsage.ts,src/utils/rimozioneConcessi.test.ts,docs/report/ripasso-795.md"
+```
+
+### Checklist
+
+1. Sì, rossi iniziali di A, B e C descritti sopra. Controprove e aggiunte successive indicate separatamente.
+2. N.a., nessun nuovo testo.
+3. N.a., nessuna modifica ai nomi.
+4. Sì, slug e identificativi Foundry in selezione, riapertura e rimozione.
+5. Sì, prove con scelte a livelli diversi, discesa e risalita di livello.
+6. N.a., nessuna voce situazionale.
+7. N.a., inventario invariato.
+8. Logica condivisa e test DOM della pagina. Nessun CSS o layout toccato.
+9. Sì, bonus all'iniziativa presente una sola volta e riapertura ripetuta di Devil.
+10. Sì, esiti distinti per esecuzione.
+11. Sì, Player Core 2 e descrizioni controllati come indicato sopra.
+12. N.a., Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna nuova regola specifica per singoli talenti.
+14. Test del brief estesi ai lettori collegati, compresa la guardia del background.
+15. Sì, lettori elencati sopra.
+16. Sì, copie a livelli e posti diversi, ordine inverso e ambiguità tra concedenti e tra copie.
+
+### Non verificato
+
+Il sandbox ha negato il conteggio CIM dei processi e la richiesta di autorizzazione è fallita. Prima di `test:guardie` ho verificato con `Get-Process` che i processi Node di progetto fossero terminati.
+
+Nessun browser reale, suite completa, build, audit completo, CI o deploy. Nessun comando Git di scrittura.
+
+Candidato strumento: confrontare automaticamente la voce indicata da ciascuna riga del piano con quella identificata dal selettore per lo stesso posto.

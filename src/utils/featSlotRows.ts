@@ -68,6 +68,12 @@ export function getFeatSlotsByLevel(character: Character): Record<number, FeatSl
     return byLevel;
 }
 
+/** In plan order, including older entries without slotType. An imposed Dedication owns the first slot. */
+export function featsForSlots(feats: CharacterFeat[], level: number, type: string): CharacterFeat[] {
+    return feats.filter(f => f.level === level && occupiesFeatSlot(f) && (f.slotType ?? f.source) === type)
+        .sort((a, b) => Number(isClassArchetypeDedicationGrant(b.grantedBy)) - Number(isClassArchetypeDedicationGrant(a.grantedBy)));
+}
+
 /** The slots of one level in plan order, each with the feat entry that fills it. */
 export function getFeatSlotRows(character: Character, level: number, slotsByLevel: Record<number, FeatSlotInfo[]> = getFeatSlotsByLevel(character)): FeatSlotRow[] {
     const feats = character.feats || [];
@@ -76,32 +82,7 @@ export function getFeatSlotRows(character: Character, level: number, slotsByLeve
         // Count how many slots of this type exist before this one (to get the correct feat index)
         const slotIndex = levelFeatSlots.slice(0, idx).filter(s => s.type === slot.type).length;
 
-        // Find the feat for this slot
-        const featsOfSlotTypeAtLevel = feats.filter(f => {
-            // Match by level
-            if (f.level !== level) return false;
-
-            // Feats granted or picked by the heritage have their own row (they are not the ancestry feat)
-            if (f.source === 'heritage') return false;
-
-            // Feats granted for free (class specialization, bonus grants such as Lengthy Diversion) have their own free row (they do not use the slot)
-            if (!occupiesFeatSlot(f)) return false;
-
-            // For archetype slots, match feats with slotType='archetype'; the second class's slots only take their own entries
-            if (slot.type === 'archetype' || slot.type === 'secondClass') {
-                return f.slotType === slot.type;
-            }
-
-            // For other slots, match by slotType or fall back to source for backwards compatibility
-            if (f.slotType === slot.type) return true;
-
-            // Backwards compatibility: if slotType is undefined, check source
-            if (!f.slotType && f.source === slot.type) return true;
-
-            return false;
-        })
-            // The Dedication imposed by a class archetype always owns its slot (a feat it granted can sit before it in the list)
-            .sort((a, b) => Number(isClassArchetypeDedicationGrant(b.grantedBy)) - Number(isClassArchetypeDedicationGrant(a.grantedBy)));
+        const featsOfSlotTypeAtLevel = featsForSlots(feats, level, slot.type);
         return { slot, idx, slotIndex, feat: featsOfSlotTypeAtLevel[slotIndex] };
     });
 }

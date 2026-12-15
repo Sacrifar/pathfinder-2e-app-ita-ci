@@ -8,15 +8,13 @@ import { getClassIdByName } from '../data/classMetadata';
 import { getBackgrounds, getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
 import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
 import { getAlchemicalCraftingFormulaChoices, confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions } from './alchemicalCraftingFormulas';
-import { applyFeatSelection, clearFeatSlotType } from './featSelection';
-import { setFeatPlanChoice } from './featPlanChoices';
+import { applyFeatSelection, clearFeatSlotType, openedFeatTarget } from './featSelection';
+import { removeFeat as removeFromPicker } from './featActions';
+import { getFeatPlanChoices, setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
-import { ensureBackgroundItemFeats, hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
-import {
-    isArchetypeDedication, isArchetypeEntryFeat, reconcileDedicationTracking, removeDedicationAndArchetypeFeats,
-    removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
-} from './archetypeDedication';
+import { ensureBackgroundItemFeats } from './backgroundItemFeats';
+import { isArchetypeDedication, migrateFeatIds, removeDedicationAndArchetypeFeats } from './archetypeDedication';
 import { removeExtraFeatSlot } from './customSlotRemoval';
 
 /* Banco di certificazione, difetto 1: togliere un talento porta via SOLO ciò che concedeva quella copia. */
@@ -48,16 +46,10 @@ const lore = (c: Character, granter: string, value: string): Character => setFea
 
 /** Come «Rimuovi» sulla riga `index` della scheda (CharacterSheetPage.handleRemoveFeat) */
 const remove = (c: Character, index: number): Character => {
-    const entry = c.feats[index];
-    const feat = def(entry.featId);
-    const removeIdx = isGrantedFeatEntry(c, entry) ? -1 : index;
-    if (hasOnlyGrantedCopies(c, feat)) return c;
-    if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) {
-        const single = removeSingleDedicationEntry(c, feat.id, removeIdx >= 0 ? removeIdx : undefined);
-        return recalculateCharacter(single ?? removeDedicationAndArchetypeFeats(c, feat.id).character);
-    }
-    const feats = withoutRemovedFeat(c, feat.id, feat, removeIdx);
-    return recalculateCharacter(reconcileDedicationTracking(updateDedicationTrackingOnRemove({ ...c, feats }, feat.id)));
+    const target = openedFeatTarget(c, index)!;
+    return removeFromPicker(c, {
+        entryIndex: index, selectionType: target.pickerType ?? null, selectionLevel: target.level, selectionSlotIndex: target.slotIndex,
+    }, slugOf(c.feats[index])) ?? c;
 };
 const removeFeat = (c: Character, slug: string, level?: number): Character =>
     remove(c, c.feats.findIndex(f => slugOf(f) === slug && f.source !== 'bonus' && (level === undefined || f.level === level)));
@@ -220,6 +212,52 @@ describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
         const c = reopen(untag(three(), ALDORI, SCION));
         const after = removeFeat(c, ALDORI);
         expect(lores(after)).toEqual([`Devil@${SCION}`, `Sailing@${AGT}`]);
+    });
+
+    it.each([
+        ['class', 'archetype', false], ['class', 'archetype', true],
+        ['archetype', 'class', false], ['archetype', 'class', true],
+    ] as const)('R7d: manca Dueling, Duellante in %s, Rampollo in %s, ordine inverso %s', (duelist, scion, reverse) => {
+        const parents: CharacterFeat[] = [
+            { featId: def(ALDORI).rawId!, level: 2, source: 'class', slotType: duelist },
+            { featId: SCION, level: 2, source: 'class', slotType: scion },
+        ];
+        const devil: CharacterFeat = { featId: 'additional-lore', level: 2, source: 'bonus', slotType: scion, choices: ['Devil'] };
+        const old = { ...rogue(), feats: [...(reverse ? parents.reverse() : parents), devil] };
+        const c = reopen(old);
+        expect(lores(c)).toEqual([`Devil@${SCION}`, `Dueling@${ALDORI}`]);
+        const index = c.feats.findIndex(f => f.choices?.[0] === 'Devil');
+        expect(getFeatPlanChoices(c, { language: 'it', t: k => k, getName: e => e.nameIt || e.name }, index)).toHaveLength(1);
+        expect(lores(reopen(c))).toEqual(lores(c));
+        expect(ranks(removeFeat(c, ALDORI))).toEqual({ 'Devil Lore': 'legendary' });
+        expect(lores(removeFeat(old, ALDORI))).toEqual([`Devil@${SCION}`]);
+    });
+
+    it.each([false, true])('R7e: due concessioni libere, il posto decide e la parità resta senza etichetta (inverso %s)', reverse => {
+        const parents: CharacterFeat[] = [
+            { featId: SCION, level: 2, source: 'class', slotType: 'archetype' },
+            { featId: 'rogue-dedication', level: 2, source: 'class', slotType: 'class', choiceMap: { skillFeat: 'additional-lore' } },
+        ];
+        if (reverse) parents.reverse();
+        const migrated = (slotType?: CharacterFeat['slotType']) => migrateFeatIds({ ...rogue(), feats: [
+            ...parents, { featId: 'additional-lore', level: 2, source: 'bonus', choices: ['Devil'], slotType },
+        ] });
+        expect(lores(migrated('archetype'))).toEqual([`Devil@${SCION}`]);
+        expect(lores(migrated('class'))).toEqual(['Devil@rogue-dedication']);
+        expect(lores(migrated())).toEqual(['Devil@bonus']);
+        const sameSlot = parents.map(f => ({ ...f, slotType: 'class' as const, level: f.featId === SCION ? 2 : 4 }));
+        const devil: CharacterFeat = { featId: 'additional-lore', level: 2, source: 'bonus', choices: ['Devil'], slotType: 'class' };
+        expect(lores(migrateFeatIds({ ...rogue(), feats: [...sameSlot, devil] }))).toEqual([`Devil@${SCION}`]);
+    });
+
+    it('R7f: una sola concessione e due scelte indistinguibili restano senza etichetta', () => {
+        const sheet: Character = { ...rogue(), feats: [
+            { featId: SCION, level: 2, source: 'class', slotType: 'class' },
+            { featId: 'additional-lore', level: 2, source: 'bonus', slotType: 'class', choices: ['Devil'] },
+            { featId: 'additional-lore', level: 2, source: 'bonus', slotType: 'class', choices: ['Hell'] },
+        ] };
+        expect(lores(migrateFeatIds(sheet))).toEqual(['Devil@bonus', 'Hell@bonus']);
+        expect(lores(removeFeat(sheet, SCION))).toEqual(['Devil@bonus', 'Hell@bonus']);
     });
 
     it.each(['slug', '_id', 'uuid', 'posizione'])(

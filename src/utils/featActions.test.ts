@@ -2,10 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Character } from '../types/character';
+import { createEmptyCharacter } from '../types';
+import { getClassIdByName } from '../data/classMetadata';
 import { getFeats, getHeritages } from '../data/pf2e-loader';
 import { parseGrantedItems } from './featChoiceParsing';
 import { setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
+import { getFeatSlotRows } from './featSlotRows';
+import { withoutRemovedFeat } from './backgroundItemFeats';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage, type FeatPickerPlace } from './featActions';
 
 const fixture = (name: string): Character => JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', name + '.json'), 'utf8'));
@@ -75,6 +79,96 @@ describe('featActions', () => {
         const out = untouched(s => removeFeat(s, place({ selectionLevel: 1 }), 'additional-lore'), start)!;
         expect(out.feats.filter(f => f.featId === other.featId)).toEqual([other]);
         expect(has(out, 'quick-identification')).toBe(true);
+    });
+
+    const training = (): Character => {
+        const c = investigator();
+        return {
+            ...c,
+            feats: [
+                ...c.feats.filter(f => !['natural-skill', 'toughness'].includes(f.featId)),
+                { featId: feat('general-training').rawId!, level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { feat: 'toughness' } },
+                { featId: 'toughness', level: 1, source: 'bonus', slotType: 'ancestry', grantedBy: 'general-training' },
+            ],
+        };
+    };
+
+    it('dal piano del 1° con Fleet di retaggio rimuove solo General Training e Toughness del 1°', () => {
+        const c = training();
+        const row = getFeatSlotRows(c, 1).find(r => r.slot.type === 'ancestry')!;
+        expect(c.feats[0]).toMatchObject({ featId: 'fleet', source: 'heritage' });
+        expect(row.feat?.featId).toBe(feat('general-training').rawId);
+        const slot = place({ selectionType: 'ancestryFeat', selectionLevel: 1, selectionSlotIndex: row.slotIndex });
+        const out = untouched(s => removeFeat(s, slot, 'general-training'), c)!;
+        expect(out.feats.filter(f => f.source === 'ancestry' && f.level === 1)).toEqual([]);
+        expect(has(out, 'toughness')).toBe(false);
+        expect(out.feats).toContainEqual(c.feats[0]);
+        expect(out.feats.filter(f => f.level === 5)).toEqual(c.feats.filter(f => f.level === 5));
+        expect(out.buffs?.filter(b => b.selector === 'initiative' && b.bonus === 2)).toHaveLength(1);
+    });
+
+    it.each([
+        ['background', { featId: 'forager', source: 'bonus' }],
+        ['classe', { featId: 'quick-identification', source: 'class', grantedBy: 'specialization:method_esoterica' }],
+    ] as const)('dal piano salta la concessione di %s prima del posto e conserva la seconda copia', (_name, grant) => {
+        const c = investigator();
+        const other = c.feats.find(f => f.featId === 'additional-lore')!;
+        const first = { ...other, level: 1, choices: ['Sailing'], choiceMap: { lore: 'Sailing' } };
+        const start: Character = {
+            ...c, extraFeatSlots: [{ type: 'skill', level: 1 }],
+            feats: [{ ...grant, level: 1, slotType: 'skill' }, first, ...c.feats.filter(f => f.featId !== grant.featId)],
+        };
+        const row = getFeatSlotRows(start, 1).find(r => r.slot.type === 'skill')!;
+        expect(row.feat).toBe(first);
+        const out = untouched(s => removeFeat(s, place({ selectionLevel: 1, selectionSlotIndex: row.slotIndex }), other.featId), start)!;
+        expect(out.feats.filter(f => f.featId === other.featId)).toEqual([other]);
+        expect(has(out, grant.featId)).toBe(true);
+    });
+
+    it.each([
+        ['Dedizione', 'wrestler-dedication', 'titan-wrestler'],
+        ['bonus', 'deceptive-tactics', 'lengthy-diversion'],
+    ])('dal piano salta la concessione di %s prima del secondo posto di classe', (_name, parent, child) => {
+        const base: Character = {
+            ...createEmptyCharacter(), classId: getClassIdByName('Commander')!, level: 10,
+            extraFeatSlots: [{ type: 'class', level: 8 }],
+        };
+        const slot = (selectionLevel: number, selectionSlotIndex = 0) => place({ selectionType: 'classFeat', selectionLevel, selectionSlotIndex });
+        const take = (c: Character, id: string, level: number, skillMastery?: string, index = 0) =>
+            pickFeat(c, slot(level, index), {
+                feat: feat(id), source: 'class', grantedItems: parseGrantedItems(feat(id)),
+                choices: skillMastery ? { skillMastery } : undefined,
+            })!;
+        const granted = take(take(base, 'rogue-dedication', 2), parent, 8);
+        const first = untouched(s => take(s, 'skill-mastery', 8, 'cat-fall', 1), granted);
+        const c = untouched(s => take(s, 'skill-mastery', 10, 'battle-medicine'), first);
+        const row = getFeatSlotRows(c, 8).filter(r => r.slot.type === 'class')[1];
+        expect(row.feat?.choiceMap?.skillMastery).toBe('cat-fall');
+        const bonus = c.feats.find(f => f.featId === child)!;
+        expect(bonus).toMatchObject({ level: 8, slotType: 'class', grantedBy: parent });
+        expect(c.feats.indexOf(bonus)).toBeLessThan(c.feats.indexOf(row.feat!));
+        expect(has(c, 'cat-fall')).toBe(true);
+        const out = untouched(s => removeFeat(s, slot(8, row.slotIndex), 'skill-mastery'), c)!;
+        expect(out.feats).toContainEqual(bonus);
+        expect(out.archetypeDedications?.rogue?.featsCount).toBe(2);
+        expect(has(out, 'cat-fall')).toBe(false);
+        expect(out.feats.filter(f => f.featId === feat('skill-mastery').rawId).map(f => f.level)).toEqual([10]);
+        expect(out.feats.find(f => f.featId === 'battle-medicine')).toMatchObject({ grantedBy: 'skill-mastery', level: 10 });
+    });
+
+    it('posto non trovato: una casella vuota non rimuove nessuna copia né le sue concessioni', () => {
+        const c = training();
+        const id = 'general-training';
+        expect(withoutRemovedFeat(c, id, feat(id), undefined)).toBe(c.feats);
+        expect(untouched(s => removeFeat(s, place({ selectionType: 'ancestryFeat', selectionLevel: 1, selectionSlotIndex: 1 }), id), c)).toBeNull();
+    });
+
+    it('posto non trovato: se la riga del piano contiene un altro talento la scheda resta identica', () => {
+        const c = training();
+        const row = getFeatSlotRows(c, 9).find(r => r.slot.type === 'ancestry')!;
+        expect(row.feat?.featId).toBe('multitalented');
+        const slot = place({ selectionType: 'ancestryFeat', selectionLevel: 9, selectionSlotIndex: row.slotIndex });
+        expect(untouched(s => removeFeat(s, slot, 'general-training'), c)).toBeNull();
     });
 
     it('removeFeat toglie solo General Training di livello 5 e la sua scelta', () => {

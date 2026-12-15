@@ -1,15 +1,13 @@
 import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, Proficiency } from '../../types';
 import { skills as allSkills } from '../../data';
 import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
+import { getIncreasableSkills, getMaxProficiency, getNextProficiency, getSavedSkillIncrease, getSkillRank } from '../../utils/skillActions';
 import '../../styles/desktop.css';
 import '../../styles/skill-increase.css';
-
-import { getLoreNameIt } from '../../data/translations';
-import { savedSkillName } from '../../utils/ancestryBackgroundEffects';
 
 interface SkillIncreaseModalProps {
     character: Character;
@@ -18,30 +16,6 @@ interface SkillIncreaseModalProps {
     extraIndex?: number;
     onClose: () => void;
     onApply: (skillName: string, newProficiency: Proficiency) => void;
-}
-
-const PROFICIENCY_ORDER: Proficiency[] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
-
-// Max proficiency based on level
-function getMaxProficiency(level: number): Proficiency {
-    if (level >= 15) return 'legendary';
-    if (level >= 7) return 'master';
-    return 'expert';
-}
-
-function getNextProficiency(current: Proficiency): Proficiency | null {
-    const idx = PROFICIENCY_ORDER.indexOf(current);
-    if (idx < PROFICIENCY_ORDER.length - 1) {
-        return PROFICIENCY_ORDER[idx + 1];
-    }
-    return null;
-}
-
-function canIncreaseTo(newProf: Proficiency, level: number): boolean {
-    const maxProf = getMaxProficiency(level);
-    const maxIdx = PROFICIENCY_ORDER.indexOf(maxProf);
-    const newIdx = PROFICIENCY_ORDER.indexOf(newProf);
-    return newIdx <= maxIdx;
 }
 
 export const SkillIncreaseModal: React.FC<SkillIncreaseModalProps> = ({
@@ -54,11 +28,7 @@ export const SkillIncreaseModal: React.FC<SkillIncreaseModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
     // Pre-select the skill already picked for this slot (re-opening an earlier increase)
-    const [selectedSkill, setSelectedSkill] = useState<string | null>(() => {
-        const saved = (extraIndex !== undefined ? character.extraSkillIncreaseChoices?.[level]?.[extraIndex] : character.skillIncreases?.[level]) || null;
-        // A Lore saved with its Italian name («Spionaggio Lore») is the row of its English name
-        return saved && savedSkillName(saved);
-    });
+    const [selectedSkill, setSelectedSkill] = useState<string | null>(() => getSavedSkillIncrease(character, level, extraIndex));
 
     // Ranks as of just before THIS slot's increase (not the character's final state)
     const ranksBefore = useMemo(
@@ -66,43 +36,14 @@ export const SkillIncreaseModal: React.FC<SkillIncreaseModalProps> = ({
         [character, level, extraIndex]
     );
 
-    // Selectable skills: the standard ones (without the generic Lore) plus the character's specific Lore skills
-    const selectableSkills = useMemo(() => {
-        const base = allSkills.filter(s => s.id !== 'lore');
-        const lores = ranksBefore
-            .filter(s => /\blore$/i.test(s.name) && !base.some(b => b.name.toLowerCase() === s.name.toLowerCase()))
-            .map(s => ({
-                id: s.name.toLowerCase(),
-                name: s.name,
-                nameIt: getLoreNameIt(s.name) ?? s.name,
-                ability: s.ability,
-            }));
-        return [...base, ...lores] as typeof allSkills;
-    }, [ranksBefore]);
-
     const getSkillName = (skill: typeof allSkills[0]) => {
         return language === 'it' ? (skill.nameIt || skill.name) : skill.name;
     };
 
-    const getCurrentProficiency = useCallback((skillName: string): Proficiency => {
-        const charSkill = ranksBefore.find(s =>
-            s.name.toLowerCase() === skillName.toLowerCase()
-        );
-        return charSkill?.proficiency || 'untrained';
-    }, [ranksBefore]);
+    const getCurrentProficiency = (skillName: string): Proficiency => getSkillRank(ranksBefore, skillName);
 
-    // Filter skills that can be increased
-    const increasableSkills = useMemo(() => {
-        return selectableSkills.filter(skill => {
-            const current = getCurrentProficiency(skill.name);
-            if (current === 'legendary') return false;
-
-            const next = getNextProficiency(current);
-            if (!next) return false;
-
-            return canIncreaseTo(next, level);
-        });
-    }, [selectableSkills, level, getCurrentProficiency]);
+    // Skills that can be increased (standard ones plus the character's specific Lore skills)
+    const increasableSkills = useMemo(() => getIncreasableSkills(ranksBefore, level), [ranksBefore, level]);
 
     const handleApply = () => {
         if (selectedSkill) {

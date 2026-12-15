@@ -2,6 +2,10 @@
 
 ## Esito
 
+**Unione con L2** — Per il rilievo 4, `SkillTrainingModal.tsx:30–40` conta le scelte piene e delega a `skillActions.ts:68,83–125` la gestione delle posizioni, il subentro della prima scelta oltre il limite e il salvataggio senza vuoti finali. I tre casi DOM di Natura e le due nuove prove in `skillActions.test.ts` sono passati da rossi a verdi. Vitest con due fork al massimo, otto file, **105/106 verdi**. Resta rosso «abilità iniziali, investigatore» in `CharacterSheetPage.statActions.dom.test.tsx:287,562–563` perché `picks.length` conta anche il posto appena liberato. Chiesta autorizzazione per aggiornare il test L2, lasciato invariato. Superati `npx tsc -b --noEmit`, ESLint sui tre sorgenti e `git diff --check`.
+
+**Verifica finale L2** — Con l’autorizzazione del coordinatore, il test delle abilità iniziali ora conta solo le caselle piene in `check()` e nel ciclo di riempimento e ignora `''` quando cerca un’abilità da selezionare o deselezionare. Vitest su otto file con al massimo due fork, **106/106 verdi**, incluso «abilità iniziali, investigatore». ESLint superato su `CharacterSheetPage.statActions.dom.test.tsx`.
+
 Fatto sul branch `claude/codex-ripasso-794`, senza commit. Quattro correzioni di comportamento e cinque interventi sui test. Tutti i riferimenti di riga riguardano il worktree finale. I file sono in `src/utils/` salvo il modale e il suo test DOM, in `src/components/desktop/`.
 
 | Rilievo | Esito | Cosa hai fatto (file e riga) | Prova |

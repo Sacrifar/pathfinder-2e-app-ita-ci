@@ -75,21 +75,21 @@ export function removeFeat(character: Character, place: FeatPickerPlace, featId:
 
     let updatedCharacter: Character;
 
-    // Index of the feat in the opened slot, when it can be identified
+    // The page passes an entry index for a clicked row and slot coordinates for the plan.
+    // Neither a stale row nor a different feat in the open slot authorizes a slotless removal.
     const openSlotType = selectionType ? FEAT_PICKER_SLOT[selectionType] : undefined;
-    const candidate = findOpenSlotFeatIndex(character, openSlotType, selectionLevel ?? character.level, selectionSlotIndex);
-    const isTargetFeat = (storedId: string | undefined) => storedId === featToRemove.id || (!!featToRemove.rawId && storedId === featToRemove.rawId);
-    // The row that opened the picker wins over the slot guess (unless another feat was then picked in the list)
-    const clicked = entryIndex !== null && isTargetFeat(character.feats[entryIndex]?.featId) ? entryIndex : undefined; // feats-grezzo: la voce della riga aperta
-    // A granted copy follows its source: from its row «Remove» takes the player's own copies (-1)
-    const named = clicked !== undefined ? clicked
-        : candidate !== undefined && isTargetFeat(character.feats[candidate]?.featId) ? candidate : undefined; // feats-grezzo: la voce del posto
-    const removeIdx = named !== undefined && !isGrantedFeatEntry(character, character.feats[named]) ? named : -1; // feats-grezzo: la voce da togliere
-    if (hasOnlyGrantedCopies(character, featToRemove)) return null;
+    const index = entryIndex ?? findOpenSlotFeatIndex(character, openSlotType, selectionLevel ?? character.level, selectionSlotIndex);
+    if (index === undefined) return null;
+    const entry = character.feats[index]; // feats-grezzo: la voce della riga o del posto aperto
+    if (!entry || (entry.featId !== featToRemove.id && entry.featId !== featToRemove.rawId)) return null;
+    // «Remove» on a granted row applies to the player's copies, never the granting origin's choice.
+    const granted = isGrantedFeatEntry(character, entry);
+    if (granted && (entryIndex === null || hasOnlyGrantedCopies(character, featToRemove))) return null;
+    const target = granted ? 'no-slot' : index;
 
     if (isArchetypeDedication(featToRemove) || isArchetypeEntryFeat(featToRemove)) {
         // A Dedication stored twice (hand-picked copy + the one granted by Eldritch Trickster): only that copy goes
-        const single = removeSingleDedicationEntry(character, featId, removeIdx >= 0 ? removeIdx : undefined);
+        const single = removeSingleDedicationEntry(character, featId, target === 'no-slot' ? undefined : target);
         if (single) {
             updatedCharacter = recalculateCharacter(single);
         } else {
@@ -102,7 +102,7 @@ export function removeFeat(character: Character, place: FeatPickerPlace, featId:
         }
     } else {
         // Regular feat removal - remove this feat and any bonus feats it granted
-        updatedCharacter = { ...character, feats: withoutRemovedFeat(character, featId, featToRemove, removeIdx) };
+        updatedCharacter = { ...character, feats: withoutRemovedFeat(character, featId, featToRemove, target) };
 
         // Update dedication tracking
         // (a Dedication granted by the removed feat, Multitalented, goes with it: reconcile)

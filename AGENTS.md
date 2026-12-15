@@ -8,18 +8,6 @@ Guida per gli agenti di codice su questo repo (`CLAUDE.md` la importa). Qui solo
 
 Pathfinder 2e (Remaster) character builder + sheet, bilingual English/Italian. React 18 + TypeScript + Vite, desktop-focused, Firebase Hosting (https://pathfinder2e-ita.web.app). Game data: FoundryVTT pf2e JSON. Characters: `localStorage` (`pf2e-characters`), JSON export/import, Firebase cloud sync / GM session.
 
-## Dove sta cosa
-
-| Cartella | Contenuto |
-|---|---|
-| `src/pages`, `src/components`, `src/styles` | pagine, UI, CSS |
-| `src/utils`, `src/hooks` | funzioni di regole, hook |
-| `src/data` | loader, regole a mano, `i18n/`, `custom-items/`, `pf2e/` (JSON Foundry) |
-| `src/i18n` | stringhe dell'interfaccia |
-| `src/types`, `src/services` | modello `Character`, Firebase |
-| `src/audit` | audit degli effetti |
-| `scripts`, `docs` | generatori, controlli, QA; documenti |
-
 ## Da leggere quando serve
 
 - [docs/ARCHITETTURA.md](docs/ARCHITETTURA.md): prima di toccare routing, pipeline dei dati, ricalcolo, sistemi di classe e talento, heightening, modali e pannelli, traduzioni
@@ -46,7 +34,6 @@ npm run check:delegato -- --allow "a.ts" # chiusura del delegato
 
 - I test stanno accanto al file (`*.test.ts`); si lanciano quelli pertinenti: `npm test -- --run <file>`.
 - `vitest.config.ts` usa `isolate: false`: azzera cache, globali e stub in `beforeEach`/`afterEach`.
-- `vitest related` qui è più lento della suite completa: non usarlo.
 
 ## Regole del codice
 
@@ -72,9 +59,7 @@ The sheet is also the builder: level goes up and down freely.
 - Never edit `src/data/pf2e/`: fix data via `fixKnown*` (`errataSystem.ts`) or `featSupplementRules.ts`; missing items go in `src/data/custom-items/`.
 - The patch API of `errataSystem.ts` (`applyErrata`, `PATCHES`, `ERRATA_REGISTRY`) is not wired to the loader.
 - [pf2e-json-slim](vite-plugins/pf2e-json-slim.ts) strips `img`, `folder`, `system.description.gm`, `system.spell`, `system.overlays`: to read one, remove it from the plugin first.
-- After changing rules data, check the browser console in dev.
-- Import game data from `src/data`. Read class features and deities only INSIDE functions; after touching a startup module run `npm run test:isolated` (`gameDataModuleScan`).
-- Restart the dev server after editing JSON data.
+- Import game data from `src/data`, and read class features and deities only INSIDE functions (guard: `gameDataModuleScan`, in CI).
 - **Remaster rules**: there is no alignment (no `alignment` on `Character`). Champion causes are chosen via `classSpecializationId`; deity restrictions use edicts/anathema. Use remaster names (vitality/void, etc.).
 - **Read the full JSON `description`** before implementing any feat/feature/spell: frequency, triggers, durations and exceptions are often only in the text, not in `system.rules`.
 
@@ -86,7 +71,7 @@ The sheet is also the builder: level goes up and down freely.
 
 ## Gotchas
 
-- **File: solo Edit/Write**, mai `sed -i`, `awk`, `perl -i`, heredoc, `tee`, `echo`/`printf >`, riscritture PowerShell (encoding e fine riga). La shell esegue comandi (test, tsc, lint, git in sola lettura). Heredoc e redirezioni solo nello scratchpad. Gli hook in `.claude/hooks/` lo impongono (e bloccano Edit/Write in `src/data/pf2e/`).
+- **File: solo Edit/Write.** La shell esegue comandi (test, tsc, lint, git in sola lettura); heredoc e redirezioni si usano solo nello scratchpad. Gli hook in `.claude/hooks/` bloccano i casi comuni (e Edit/Write in `src/data/pf2e/`).
 - **`@/` path alias exists only in `tsconfig.json`** (no `resolve.alias` in `vite.config.ts`): type-only `@/…` imports work because esbuild erases them, but a value import through `@/` fails at runtime (the build silences `UNRESOLVED_IMPORT`). Use relative imports for values; `@/` is fine for `import type` and interface-only imports (e.g. `@/types/character`).
 - `tsconfig.json` excludes `src/data/module`, `src/data/scripts`, `src/data/util` (legacy Foundry code): don't import from them.
 - Production builds strip `console.log`/`info`/`debug` (terser `pure_funcs`): don't rely on them.

@@ -97,14 +97,16 @@ export function hasOnlyGrantedCopies(character: Pick<Character, 'backgroundId' |
     return copies.length > 0 && copies.every(f => isGrantedFeatEntry(character, f));
 }
 
-/**
- * The entries left after removing a feat, with the bonus feats the removed copies granted. Only the entry at `removeIdx` goes when
- * the opened slot names it; otherwise every copy the player took goes, and the granted ones stay with their choices.
- */
-export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | 'feats'>, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, removeIdx: number): CharacterFeat[] {
+/** A missing slot match (undefined) leaves the sheet alone. Only an explicit slotless removal
+ * ('no-slot', historically -1) takes every personal copy and its grants. */
+export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | 'feats'>, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, target: number | 'no-slot' | undefined): CharacterFeat[] {
     // feats-grezzo: riscrive la lista completa salvata
     const feats = character.feats || [];
-    const removed = feats.filter((f, i) => (f.featId === featId || isCopyOf(f, feat)) && (removeIdx >= 0 ? i === removeIdx : !isGrantedFeatEntry(character, f)));
+    if (target === undefined) return feats;
+    const noSlot = target === 'no-slot' || target === -1;
+    const removed = feats.filter((f, i) => (noSlot || i === target)
+        && (f.featId === featId || isCopyOf(f, feat)) && !isGrantedFeatEntry(character, f));
+    if (!removed.length) return feats;
     const leaving = new Set([...removed, ...grantsLeavingWith(feats, removed)]);
     return feats.filter(f => !leaving.has(f));
 }

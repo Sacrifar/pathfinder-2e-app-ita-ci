@@ -8,44 +8,28 @@ import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
-import { skills as allSkills, backgrounds } from '../../data';
-import { getWeapons } from '../../data/pf2e-loader';
-import { getOriginChoices, visibleOriginChoices, type OriginChoice } from '../../utils/originGrants';
+import { skills as allSkills } from '../../data';
+import { visibleOriginChoices } from '../../utils/originGrants';
 import { originOptionLabel, originOptionList } from '../../utils/originOptionLabel';
 import { foundryChoiceLabel } from '../../utils/featChoiceLabels';
 import { Character } from '../../types/character';
-import { recalculateCharacter } from '../../utils/characterRecalculator';
-import { withPsychicMindBoost } from '../../utils/psychicKeyBoost';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
-import { DEFAULT_MONK_PATH_TO_PERFECTION } from '../../data/classProgressions';
 import { languageLabel } from '../../data/languages';
 import { LanguageSlotModal } from './LanguagePickerModal';
 import { abilityShortLabel } from '../../utils/customPackLabels';
 import {
-    ABP_SKILL_SLOTS, AbpSlotKind, LANGUAGE_NAMES_IT, PSYCHIC_SUBCONSCIOUS_MINDS, SaveName,
-    abpSkillSlotOptions, availableLanguages, computeAbpSkillPotency, effectiveLegendGroup, listWeaponGroups,
-    monkPathOptions, setAbpSkillChoice, setMonkPathChoice, weaponGroupLabel, getPsychicSubconsciousMind,
+    ABP_SKILL_SLOTS, AbpSlotKind, LANGUAGE_NAMES_IT, PSYCHIC_SUBCONSCIOUS_MINDS,
+    computeAbpSkillPotency, effectiveLegendGroup, weaponGroupLabel, getPsychicSubconsciousMind,
 } from '../../utils/characterChoices';
+import {
+    applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions, originChoicesOf,
+    type CharacterChoiceKind,
+} from '../../utils/choiceActions';
 
-export type CharacterChoiceKind =
-    | 'fighterWeaponGroup'
-    | 'fighterWeaponLegend'
-    | 'fighterWarriorOfLegend'
-    | 'monkPath'
-    | 'psychicSubconscious'
-    | 'languages'
-    | 'backgroundSkill'
-    | 'heritageChoices'
-    | 'backgroundChoices'
-    | 'abpSkill';
+export type { CharacterChoiceKind };
 
 interface Option { value: string; label: string }
 
-function originChoicesOf(kind: 'heritageChoices' | 'backgroundChoices', character: Character): { choices: OriginChoice[]; stored: Record<string, string> } {
-    return kind === 'heritageChoices'
-        ? { choices: getOriginChoices('heritage', character.heritageId), stored: character.heritageChoices || {} }
-        : { choices: getOriginChoices('background', character.backgroundId), stored: character.backgroundChoices || {} };
-}
 interface Slot { key: string; label: string; options: Option[]; value: string }
 
 interface CharacterChoiceModalProps {
@@ -123,163 +107,89 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
             return { value: id, label: sk ? getName(sk) : id };
         });
 
-    // Initial slot values + metadata (computed once per open)
+    // Initial slot values + metadata (computed once per open): keys, values and offered values come from choiceActions,
+    // the window adds title and labels
     const initial = useMemo(() => {
-        const groups = listWeaponGroups(getWeapons());
-        const saveOpts = (list: SaveName[]): Option[] => list.map(s => ({ value: s, label: t(`choice.${s}`) }));
-        const skillIds = allSkills.filter(s => s.id !== 'lore').map(s => s.id);
-        let title = '';
-        let desc = '';
-        let slots: Array<Omit<Slot, 'key'> & { key?: string }> = [];
+        const slots = getChoiceSlots(character, kind, level);
+        const lang = language === 'it' ? 'it' : 'en';
+        const labelled = (label: (i: number) => string, option: (value: string) => string): Slot[] =>
+            slots.map((s, i) => ({ key: s.key, value: s.value, label: label(i), options: s.options.map(value => ({ value, label: option(value) })) }));
+        const single = (title: string, desc: string, option: (value: string) => string) => ({ title, desc, slots: labelled(() => title, option) });
+        const skillName = (id: string) => skillOptions([id])[0].label;
 
         switch (kind) {
             case 'fighterWeaponGroup':
-                title = t('choice.fighterWeaponGroup'); desc = t('choice.fighterWeaponGroup.desc');
-                slots = [{ label: title, value: character.fighterWeaponGroup || '', options: groups.map(g => ({ value: g, label: weaponGroupLabel(g, language) })) }];
-                break;
+                return single(t('choice.fighterWeaponGroup'), t('choice.fighterWeaponGroup.desc'), g => weaponGroupLabel(g, language));
             case 'fighterWarriorOfLegend':
-                title = t('choice.fighterWarriorOfLegend'); desc = t('choice.fighterWarriorOfLegend.desc');
-                slots = [{ label: title, value: character.fighterWarriorOfLegend || 'none', options: ['none', 'bludgeoning', 'piercing', 'slashing'].map(v => ({ value: v, label: t(`choice.fighterWarriorOfLegend.${v}`) })) }];
-                break;
+                return single(t('choice.fighterWarriorOfLegend'), t('choice.fighterWarriorOfLegend.desc'), v => t(`choice.fighterWarriorOfLegend.${v}`));
             case 'fighterWeaponLegend':
-                title = t('choice.fighterWeaponLegend'); desc = t('choice.fighterWeaponLegend.desc');
-                slots = [{ label: title, value: effectiveLegendGroup(character) || '', options: groups.map(g => ({ value: g, label: weaponGroupLabel(g, language) })) }];
-                break;
+                return single(t('choice.fighterWeaponLegend'), t('choice.fighterWeaponLegend.desc'), g => weaponGroupLabel(g, language));
             case 'monkPath': {
-                const lv = (level === 11 || level === 15 ? level : 7) as 7 | 11 | 15;
-                const current = character.monkPathToPerfection?.length ? character.monkPathToPerfection : DEFAULT_MONK_PATH_TO_PERFECTION;
-                title = `${t('choice.monkPath')} (${t('character.level')} ${lv})`; desc = t('choice.monkPath.desc');
-                slots = [{ label: t('choice.monkPath.save'), value: current[lv === 7 ? 0 : lv === 11 ? 1 : 2] || '', options: saveOpts(monkPathOptions(current, lv)) }];
-                break;
+                const lv = level === 11 || level === 15 ? level : 7;
+                return {
+                    title: `${t('choice.monkPath')} (${t('character.level')} ${lv})`, desc: t('choice.monkPath.desc'),
+                    slots: labelled(() => t('choice.monkPath.save'), s => t(`choice.${s}`)),
+                };
             }
             case 'psychicSubconscious':
-                title = t('choice.psychicSubconscious'); desc = t('choice.psychicSubconscious.desc');
-                slots = [{
-                    label: title,
-                    value: getPsychicSubconsciousMind(character)?.id || '',
-                    options: PSYCHIC_SUBCONSCIOUS_MINDS.map(m => ({
-                        value: m.id,
-                        label: `${language === 'it' ? m.nameIt : m.name} (${t('choice.keyAttribute')}: ${abilityShortLabel(t, m.keyAbility)})`,
-                    })),
-                }];
-                break;
-            case 'languages': {
-                title = t('choice.languages'); desc = t('choice.languages.desc');
-                const { chosenLanguages: chosen, fixedLanguages: fixed, totalSlots: total } = languageChoices!;
-                slots = Array.from({ length: total }, (_, i) => ({
-                    key: `lang${i}`,
-                    label: `${t('choice.languageSlot')} ${i + 1}`,
-                    value: chosen[i] || '',
-                    options: availableLanguages(fixed, chosen[i]).map(l => ({ value: l, label: languageLabel(l, language, true) })),
-                }));
-                break;
-            }
-            case 'backgroundSkill': {
-                title = t('choice.backgroundSkill'); desc = t('choice.backgroundSkill.desc');
-                const bg = backgrounds.find((b: { id: string }) => b.id === character.backgroundId) as { skillChoices?: string[] } | undefined;
-                slots = [{ label: title, value: character.backgroundSkillChoice || '', options: skillOptions(bg?.skillChoices || []) }];
-                break;
-            }
+                return single(t('choice.psychicSubconscious'), t('choice.psychicSubconscious.desc'), id => {
+                    const m = PSYCHIC_SUBCONSCIOUS_MINDS.find(mind => mind.id === id)!;
+                    return `${language === 'it' ? m.nameIt : m.name} (${t('choice.keyAttribute')}: ${abilityShortLabel(t, m.keyAbility)})`;
+                });
+            case 'languages':
+                return {
+                    title: t('choice.languages'), desc: t('choice.languages.desc'),
+                    slots: labelled(i => `${t('choice.languageSlot')} ${i + 1}`, l => languageLabel(l, language, true)),
+                };
+            case 'backgroundSkill':
+                return single(t('choice.backgroundSkill'), t('choice.backgroundSkill.desc'), skillName);
             case 'heritageChoices':
             case 'backgroundChoices': {
                 const isHeritage = kind === 'heritageChoices';
-                title = t(isHeritage ? 'choice.heritageChoices' : 'choice.backgroundChoices');
-                desc = t(isHeritage ? 'choice.heritageChoices.desc' : 'choice.backgroundChoices.desc');
-                const { choices, stored } = originChoicesOf(kind, character);
-                slots = choices.map(c => ({
-                    key: c.flag,
-                    label: c.prompt ? foundryChoiceLabel(c.prompt, language === 'it' ? 'it' : 'en', t, getName) : title,
-                    value: stored[c.flag] || '',
-                    options: originOptionList(c, language === 'it' ? 'it' : 'en', t, getName),
-                }));
-                break;
+                const title = t(isHeritage ? 'choice.heritageChoices' : 'choice.backgroundChoices');
+                const { choices } = originChoicesOf(kind, character);
+                return {
+                    title, desc: t(isHeritage ? 'choice.heritageChoices.desc' : 'choice.backgroundChoices.desc'),
+                    // Same values as the slot, listed as the window shows them
+                    slots: choices.map((c, i): Slot => ({
+                        key: slots[i].key, value: slots[i].value,
+                        label: c.prompt ? foundryChoiceLabel(c.prompt, lang, t, getName) : title,
+                        options: originOptionList(c, lang, t, getName),
+                    })),
+                };
             }
             case 'abpSkill': {
                 const lv = level ?? 3;
-                title = `${t('choice.abpSkill')} (${t('character.level')} ${lv})`; desc = t('choice.abpSkill.desc');
                 const kinds = ABP_SKILL_SLOTS[lv] || [];
-                slots = kinds.map((k, i) => ({
-                    key: `abp${i}`,
-                    label: t(ABP_KIND_KEY[k]),
-                    value: character.abpSkillChoices?.[lv]?.[i] || '',
-                    options: [],
-                }));
-                break;
+                return {
+                    title: `${t('choice.abpSkill')} (${t('character.level')} ${lv})`, desc: t('choice.abpSkill.desc'),
+                    slots: labelled(i => t(ABP_KIND_KEY[kinds[i]]), skillName),
+                };
             }
         }
-        return { title, desc, slots: slots.map((s, i) => ({ ...s, key: s.key ?? `s${i}` })) as Slot[], skillIds };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [kind, level, language]);
 
     const [values, setValues] = useState<string[]>(() => initial.slots.map(s => s.value));
 
     // Heritage / background ChoiceSets: some are shown only after an earlier pick (Magical Experiment)
-    const isOriginKind = kind === 'heritageChoices' || kind === 'backgroundChoices';
-    const visibleOriginFlags = useMemo(() => {
-        if (kind !== 'heritageChoices' && kind !== 'backgroundChoices') return undefined;
-        const picks: Record<string, string> = {};
-        initial.slots.forEach((s, i) => { if (values[i]) picks[s.key] = values[i]; });
-        return new Set(visibleOriginChoices(originChoicesOf(kind, character).choices, picks).map(c => c.flag));
+    const visibleOriginFlags = useMemo(
+        () => getVisibleChoiceFlags(character, kind, initial.slots.map(s => s.key), values),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [kind, values, initial]);
+        [kind, values, initial]);
 
     // Per-slot options (languages exclude picks in other slots; ABP slots depend on earlier slots)
     const slotsWithOptions: Slot[] = initial.slots.map((slot, i) => {
-        if (kind === 'languages') {
-            const others = values.filter((_, j) => j !== i).filter(Boolean);
-            return { ...slot, options: slot.options.filter(o => !others.some(x => x.toLowerCase() === o.value.toLowerCase())) };
-        }
-        if (kind === 'abpSkill') {
-            const lv = level ?? 3;
-            const local = { ...(character.abpSkillChoices || {}), [lv]: values };
-            const ids = abpSkillSlotOptions(lv, i, local, initial.skillIds);
-            if (values[i] && !ids.includes(values[i])) ids.push(values[i]);
-            return { ...slot, options: skillOptions(ids) };
-        }
-        return slot;
+        if (kind !== 'languages' && kind !== 'abpSkill') return slot;
+        const offered = narrowChoiceOptions(character, kind, level, values, i, slot.options.map(o => o.value));
+        return { ...slot, options: kind === 'abpSkill' ? skillOptions(offered) : slot.options.filter(o => offered.includes(o.value)) };
     });
 
     const abpPreview = kind === 'abpSkill' && (level === 13 || level === 15);
-    const canConfirm = slotIndex !== undefined ? !!values[slotIndex] : kind === 'languages' || isOriginKind ? true : values.every(v => !!v);
+    const canConfirm = canConfirmChoice(kind, values, slotIndex);
 
     const handleConfirm = () => {
-        let patch: Partial<Character> = {};
-        switch (kind) {
-            case 'fighterWeaponGroup': patch = { fighterWeaponGroup: values[0] || undefined }; break;
-            case 'fighterWarriorOfLegend': patch = { fighterWarriorOfLegend: values[0] === 'bludgeoning' || values[0] === 'piercing' || values[0] === 'slashing' ? values[0] : undefined }; break;
-            case 'fighterWeaponLegend': patch = { fighterWeaponLegendGroup: values[0] || undefined }; break;
-            case 'monkPath': {
-                const lv = (level === 11 || level === 15 ? level : 7) as 7 | 11 | 15;
-                patch = { monkPathToPerfection: setMonkPathChoice(character.monkPathToPerfection, lv, values[0] as SaveName, DEFAULT_MONK_PATH_TO_PERFECTION) };
-                break;
-            }
-            case 'psychicSubconscious':
-                // The mind dictates the key attribute: the class boost follows it (still editable in the Ability Boosts modal)
-                patch = { psychicSubconsciousMind: values[0] || undefined, abilityBoosts: withPsychicMindBoost(character, values[0] || undefined) };
-                break;
-            case 'languages': {
-                const chosen = (character.chosenLanguages || []).filter(l => l && !languageChoices!.fixedLanguages.some(k => k.toLowerCase() === l.toLowerCase()));
-                // Preserve choices beyond the currently active slots when the level/Intelligence drops.
-                patch = { chosenLanguages: values.filter(Boolean).concat(chosen.slice(values.length)) };
-                break;
-            }
-            case 'backgroundSkill': patch = { backgroundSkillChoice: values[0] || undefined }; break;
-            case 'heritageChoices':
-            case 'backgroundChoices': {
-                const map: Record<string, string> = {};
-                initial.slots.forEach((s, i) => { if (values[i] && visibleOriginFlags?.has(s.key)) map[s.key] = values[i]; });
-                const stored = Object.keys(map).length > 0 ? map : undefined;
-                patch = kind === 'heritageChoices' ? { heritageChoices: stored } : { backgroundChoices: stored };
-                break;
-            }
-            case 'abpSkill': {
-                let choices = character.abpSkillChoices;
-                values.forEach((v, i) => { choices = setAbpSkillChoice(choices, level ?? 3, i, v); });
-                patch = { abpSkillChoices: choices };
-                break;
-            }
-        }
-        onCharacterUpdate(recalculateCharacter({ ...character, ...patch }));
+        onCharacterUpdate(applyCharacterChoice(character, kind, level, values));
         onClose();
     };
 
@@ -311,7 +221,8 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
                                 onChange={e => setValues(prev => {
                                     const next = [...prev];
                                     next[i] = e.target.value;
-                                    // ABP: later slots of this level may depend on this one; drop picks that became invalid
+                                    // ABP: the options of later slots depend on this one (narrowChoiceOptions); a later pick that
+                                    // became invalid is not removed: it stays listed, selected, until it is changed
                                     return next;
                                 })}
                             >
