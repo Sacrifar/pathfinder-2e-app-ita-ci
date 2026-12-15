@@ -74,7 +74,7 @@ describe('scelte in finestra', () => {
         expect(itemBonuses(result)).toEqual({ acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 });
         const at9 = applyCharacterChoice(frozen(withLevel(9)), 'abpSkill', 9, ['athletics']);
         expect(itemBonuses(at9)).toEqual({ acrobatics: 1, athletics: 2 });
-        // al 17° la scelta (Magia) non è la prima abilità idonea a salire a +3 (Acrobazia lo è): sale quella scelta
+        // al 17° la scelta (Arcano) non è la prima abilità idonea a salire a +3 (Acrobazia lo è): sale quella scelta
         const at17 = applyCharacterChoice(frozen(withLevel(20)), 'abpSkill', 17, ['arcana', 'thievery']);
         expect(itemBonuses(at17)).toEqual({ acrobatics: 2, athletics: 2, arcana: 3, nature: 1, thievery: 1 });
         // senza la variante il bonus non c'è

@@ -135,17 +135,22 @@ async function applySame(expected: (before: Character) => Character) {
     expect(flushCharacterStorage().ok).toBe(true);
     const written = (JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) ?? '[]') as Character[]).find(c => c.id === before.id);
     expect(stored(written!)).toEqual(stored(want));
-    // e la scheda come la si riapre (migrateCharacter, come fa la pagina): la migrazione toglie il segnaposto '' di una casella
-    // libera del background (`abilityBoosts.background`, types/character.ts: `boosts()`), un difetto già nel codice di prima
-    // (lotto bug-banco-2). Qui lo si vede senza fissarlo: la scheda riaperta è quella voluta, con o senza il segnaposto; ogni altra
-    // differenza nei campi che la finestra ha cambiato resta un errore (gli altri campi li normalizza la migrazione a modo suo)
+    // e la scheda come la si riapre (migrateCharacter, come fa la pagina), nei campi che la finestra ha cambiato (gli altri campi li
+    // normalizza la migrazione a modo suo). LIMITE NOTO: `migrateCharacter` toglie il segnaposto '' di una casella libera del
+    // background (`abilityBoosts.background`, types/character.ts: `boosts()`): con ['', 'cha'] salvato riapre ['cha'] e Carisma passa alla
+    // casella vincolata. È un difetto già nel codice di prima (lotto bug-banco-2), fuori da L2: la prova NON lo accetta né lo fissa
+    // (nessuna scheda «senza segnaposto» è data per buona) e, quando la scheda voluta ha il segnaposto, non confronta la sola lista
+    // `abilityBoosts.background` dopo la riapertura (il resto degli aumenti sì). Il salvataggio grezzo, qui sopra, la confronta sempre.
     const reopened = stored(migrateCharacter(structuredClone(written!)));
-    const noPlaceholder = (c: Character): Character => ({ ...c, abilityBoosts: { ...c.abilityBoosts, background: c.abilityBoosts.background.filter(a => !!a) } });
     const wantStored = stored(want);
-    const wantNoPlaceholder = stored(noPlaceholder(want));
     const beforeStored = stored(before);
+    const hasPlaceholder = want.abilityBoosts.background.includes('' as never);
+    const withoutBackground = (value: unknown) => ({ ...(value as Record<string, unknown>), background: undefined });
     const changedFields = Object.keys(wantStored).filter(k => JSON.stringify(wantStored[k]) !== JSON.stringify(beforeStored[k]));
-    for (const field of changedFields) expect([wantStored[field], wantNoPlaceholder[field]], field).toContainEqual(reopened[field]);
+    for (const field of changedFields) {
+        if (field === 'abilityBoosts' && hasPlaceholder) expect(withoutBackground(reopened[field]), field).toEqual(withoutBackground(wantStored[field]));
+        else expect(reopened[field], field).toEqual(wantStored[field]);
+    }
     return { before, changed: JSON.stringify(stored(page())) !== JSON.stringify(stored(before)) };
 }
 
@@ -633,7 +638,7 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
 
     // Le scelte che la finestra fa (l'ultima voce offerta) e i bonus di oggetto che il foglio ne ricava, a mano dalle regole
     // (base: 3° Acrobazia, 6° Atletica, 9° Acrobazia a +2, 13° e 15° l'unico +1 sale a +2 e nasce un nuovo +1, 17° un +2 a +3 e un nuovo +1).
-    // Al 17° la scelta (Magia) NON è la prima abilità idonea (Acrobazia): chi promuovesse sempre la prima passerebbe il confronto con sé stesso.
+    // Al 17° la scelta (Arcano) NON è la prima abilità idonea (Acrobazia): chi promuovesse sempre la prima passerebbe il confronto con sé stesso.
     it.each([
         [3, ['thievery'], { thievery: 1, athletics: 1, arcana: 1, nature: 1, society: 1 }],
         [9, ['athletics'], { acrobatics: 3, athletics: 2, arcana: 2, nature: 1, society: 1 }],
@@ -650,7 +655,7 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
     });
 
     it('scelta di una sola casella (ABP, seconda del 20°): le altre due caselle del 20° restano', async () => {
-        // le tre caselle del 20° già scelte: Magia sale a +3, Società a +2 (da +1), una nuova abilità a +1
+        // le tre caselle del 20° già scelte: Arcano sale a +3, Società a +2 (da +1), una nuova abilità a +1
         const picks20 = ['arcana', 'society', 'stealth'];
         const sheet = abpOn(dualClass());
         const { result, values } = await choose({ ...sheet, abpSkillChoices: { ...abpPicks(), 20: picks20 } }, 'abpSkill', 20, 1);
