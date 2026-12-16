@@ -1,0 +1,117 @@
+// Which feat entries occupy a feat slot. ONE rule shared by the slot rows (featSlotRows), the picker (featSelection) and the
+// custom-slot removal (customSlotRemoval): an entry granted for free (`source: 'bonus'`, e.g. Lengthy Diversion
+// from Deceptive Tactics, the order feat of Order Explorer, Shield Block) or by a class specialization never fills a slot:
+// it is listed as a free row (levelSections, printLevels), so a feat the player picks in that slot must not be swapped with it.
+import type { Character, CharacterFeat } from '../types/character';
+import { redundantFeatCopies } from './redundantFeatCopies';
+import { isSecondClassGrantTag, isSpecializationGrantTag } from './grantTags';
+import { getFeatLevels } from '../data/classProgressions';
+
+// Slug or Foundry _id -> slug (ids that are not feats, e.g. 'eldritch-trickster' or 'classarch:...', stay as they are).
+// The lookup is injected, not imported: this module is read by customPack, which the data loader (pf2e-loader) pulls in through
+// types/character -> customGear -> customMaterials -> customPack, so a static import of the loader here closes an import cycle
+// (same dependency inversion as situationalToggles/activeRules). pf2e-loader registers `getFeatById` when it loads.
+type FeatRef = { id: string; repeatable: boolean };
+let featRefOf: (featId: string) => FeatRef | undefined = () => undefined;
+export function registerFeatSlugResolver(resolver: (featId: string) => FeatRef | undefined): void {
+    featRefOf = resolver;
+}
+const canonId = (featId: string): string => featRefOf(featId)?.id ?? featId;
+
+/**
+ * Dual Class: an entry the second class granted (`second-class:` tag, secondaryClassGrantedFeats.ts) is kept while the variant is
+ * off (builder invariant: a domain chosen on its Domain Initiate comes back with the variant) and gives nothing meanwhile.
+ */
+export function isInactiveSecondClassGrant(
+    character: Partial<Pick<Character, 'variantRules'>>,
+    feat: Pick<CharacterFeat, 'grantedBy'>,
+): boolean {
+    return isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass;
+}
+
+/**
+ * Dual Class off: a skill feat picked at a level where only the second class gives a skill feat (Fighter + Rogue, level 3: GMG p. 193,
+ * «the extra skill feat ... at levels where the other class doesn't provide them») has no slot and gives nothing meanwhile; it comes
+ * back with the variant. Only when the first class's skill feat levels are known.
+ */
+export function isSecondClassOnlySkillFeat(
+    character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>>,
+    feat: Pick<CharacterFeat, 'slotType'> & Partial<Pick<CharacterFeat, 'level'>>,
+): boolean {
+    const { classId, secondaryClassId } = character;
+    if (feat.slotType !== 'skill' || feat.level === undefined || character.variantRules?.dualClass) return false;
+    if (!classId || !secondaryClassId || classId === secondaryClassId) return false;
+    const own = getFeatLevels(classId, 'skillFeats');
+    return own.length > 0 && !own.includes(feat.level) && getFeatLevels(secondaryClassId, 'skillFeats').includes(feat.level);
+}
+
+/**
+ * A feat the player picked by hand in an archetype slot is ignored while Free Archetype is off (the slot does not exist).
+ * An entry GRANTED by something that is not a feat entry (`grantedBy`: Eldritch Trickster's Wizard Dedication, a class archetype's
+ * Dedication...) is active whatever the variant: it never used a Free Archetype slot. An entry granted by a FEAT entry (Titan
+ * Wrestler from a Wrestler Dedication) follows its granter: inactive when every granter entry is itself inactive (a hand-picked
+ * Dedication with Free Archetype off), active otherwise. ONE rule for the feats tab (rows and detail note) and the recalculation.
+ * The other variant that sets entries aside follows the same rule: an entry the SECOND class granted (Dual Class,
+ * `isInactiveSecondClassGrant`) is inactive while Dual Class is off, and so is a feat picked in a slot of the second class
+ * (`slotType: 'secondClass'`, the slot does not exist), with the entries it granted following it as above.
+ */
+export function isInactiveArchetypeFeat(
+    character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>> & { feats?: Character['feats'] },
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy'> & Partial<Pick<CharacterFeat, 'level'>>,
+    seen: ReadonlySet<string> = new Set(),
+): boolean {
+    if (isInactiveSecondClassGrant(character, feat)) return true;
+    const slotOff = (feat.slotType === 'archetype' && !character.variantRules?.freeArchetype)
+        || (feat.slotType === 'secondClass' && !character.variantRules?.dualClass)
+        || isSecondClassOnlySkillFeat(character, feat);
+    if (!slotOff) return false;
+    if (!feat.grantedBy) return true;
+    const granterId = canonId(feat.grantedBy);
+    if (seen.has(granterId)) return false;
+    const granters = (character.feats ?? []).filter(f => canonId(f.featId) === granterId);
+    if (granters.length === 0) return false;
+    const visited = new Set(seen).add(granterId);
+    return granters.every(g => isInactiveArchetypeFeat(character, g, visited));
+}
+
+/** The i18n key saying why an inactive entry is set aside (Dual Class or Free Archetype off): feats tab and level plan. */
+export function inactiveFeatNoteKey(
+    character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>>,
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy'> & Partial<Pick<CharacterFeat, 'level'>>,
+): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' {
+    return isSecondClassGrantTag(feat.grantedBy) || feat.slotType === 'secondClass' || isSecondClassOnlySkillFeat(character, feat)
+        ? 'feats.inactiveDualClass' : 'feats.inactiveFreeArchetype';
+}
+
+/**
+ * The feats that are ACTIVE: every entry except the inactive archetype ones (see `isInactiveArchetypeFeat`). `recalculateCharacter`
+ * returns `feats` complete (builder invariant: nothing is deleted), so a reader that wants "what the character really has" goes
+ * through this. Only the variant rules are applied here (Free Archetype, Dual Class): the level filter (entries above the current
+ * level) stays with the callers, as it is not uniform today (some readers show future-level feats on purpose).
+ */
+export function getActiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats'] }): CharacterFeat[] {
+    return (character.feats ?? []).filter(f => !isInactiveArchetypeFeat(character, f));
+}
+
+/**
+ * The feats that have an EFFECT on the sheet: the ACTIVE ones (`getActiveFeats`) taken at a level up to the character's own
+ * (`(f.level ?? 1) <= (character.level || 1)`). Builder invariant: an entry above the current level stays in `feats` but gives
+ * nothing (going back up restores it). Rule detectors (`has…`) and effect calculators go through this; lists that must show or
+ * plan future-level feats keep `getActiveFeats` / the raw list.
+ */
+export function getEffectiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats']; level?: number }): CharacterFeat[] {
+    const characterLevel = character.level || 1;
+    const inPlay = getActiveFeats(character).filter(f => (f.level ?? 1) <= characterLevel);
+    const redundant = redundantFeatCopies(inPlay, featRefOf);
+    return redundant.size ? inPlay.filter(f => !redundant.has(f)) : inPlay;
+}
+
+/** The copies in `entries` that give nothing: a non-repeatable feat an origin grants and the sheet holds more than once */
+export function getRedundantFeats(entries: readonly CharacterFeat[]): Set<CharacterFeat> {
+    return redundantFeatCopies(entries, featRefOf);
+}
+
+export function occupiesFeatSlot(f: Pick<CharacterFeat, 'source' | 'grantedBy'>): boolean {
+    // Heritage picks have their own row. Background and legacy bonuses can lack grantedBy.
+    return f.source !== 'heritage' && f.source !== 'bonus' && !isSpecializationGrantTag(f.grantedBy);
+}
