@@ -2,110 +2,138 @@
 
 ## Esito
 
-Implementato sul branch `claude/cert-l7`, senza commit. Verifica locale limitata alle parti 0 e 8 di 14, come da brief. Il seme 1 produce il piano completo. Si concatenano prima i Ladri e poi i Bardi e si costruiscono solo i personaggi con `indice % CERT_PARTI === CERT_PARTE`. Senza le due variabili la selezione comprende tutto il piano.
+Primo correttivo della PR #806, branch `claude/cert-l7`, base `0ecb60028`. Modificati solo i due moduli L7, i loro test, il registro condiviso in coda, il relativo cricchetto e questo report. Nessun commit. I dati dell'atteso vengono caricati dal banco con `caricaAtteso()`. Nessun intervento sull'app o sulle tabelle.
 
-**8 personaggi, 160 salvataggi, 47024 confronti eseguiti** (37160 sui livelli e sui talenti, 9864 sulle situazioni), 72 talenti distinti in 100 copie, 550 attivazioni. 0 scarti sui confronti eseguiti, 617 occorrenze con atteso mancante. I confronti comprendono anche verifiche di presenza, conteggio, attivazione, coerenza e unicità. Le voci senza atteso si contano a parte, senza attribuire loro un valore zero. Nella sintesi finale i rossi includono queste lacune. Nel log del test `R` indica i soli scarti effettivi e `M` le lacune.
+Tutti i 33 rilievi sono veri. 27 chiusi, 6 con copertura parziale fino all'integrazione dei dati di atteso-2. Le parti 0 e 8 e i test delle eccezioni sono verdi.
+
+## Rilievi della revisione
+
+La colonna prova riporta il numero del test in `numeri.cert.test.ts` (N) o `situazioni.cert.test.ts` (S). «M» segnala che l'atteso non basta a certificare tutta la regola e indica il lavoro per atteso-2. Una proprietà più debole o un dato sintetico usato per provare il confronto non sostituiscono il valore mancante.
+
+| N. | Esito | Motivazione e intervento | Prova |
+|---:|---|---|---|
+| 1 | Vero | La quantità testuale diventava NaN. Espansione del delta per ogni rango con slot, anche nella rimozione. | N1 toglie l'ultimo posto al 18° e al 19°. |
+| 2 | Vero | Il rango minimo non determina la distribuzione. Risoluzione dei singoli `added` nel catalogo degli incantesimi. | N2 respinge 6/3 invece di 5/4. |
+| 3 | Vero | Eclectic Skill riguarda solo chi non è addestrato. Il contributo entra in entrambi i confronti. | N3 Atletica senza +8, controllo su addestrata. |
+| 4 | Vero | Prima il genitore perdeva anche il figlio senza includerne gli effetti. Ora si sottraggono le copie rimaste della stessa fonte e si cumulano delta e addestramenti persi. | N4 Maestro senza il punto, figlio conservato come controllo. |
+| 5 | Vero | L'identificatore del blocco principale è `class`. La chiave viene dalla Dedizione e dalla scelta, verificata anche nella rimozione. | N5 Mago basato su Carisma. |
+| 6 | Vero | Il limite di grado non certificava gli aumenti. Ricostruzione dalla sequenza delle scelte e dai posti salvati, controllo di grado e totale. | N6 Occultismo fermo a esperto. |
+| 7 | Vero | Il grado positivo non prova la sostituzione. Al 1° si contano anche le scelte libere distinte oltre alle fisse. | N7 Vendicatore con tre scelte anziché quattro. |
+| 8 | Vero · M | La concessione iniziale non basta. Al raggiungimento di leggendario si controlla anche l'aumento. Serve una progressione esplicita per il grado esatto quando la voce non la specifica. | N8 Conoscenze Bardiche rimaste addestrate. |
+| 9 | Vero | La scelta del ramo dipendeva dal lettore. Ora si controllano la modalità richiesta dal talento e le righe del repertorio. | N9 dieci scelte anziché tutto il repertorio. |
+| 10 | Vero · M | Il grado di scheda non può certificare il proprio totale. Il derivato di classe si verifica a parte. Manca la progressione dei talenti generali, inclusa Canny Acumen. | N10 con aumento sintetico a esperto rifiuta maestro. |
+| 11 | Vero · M | Tolti i lettori del ricalcolo. La controprova usa la scelta e le opzioni indipendenti di L5. Servono le corrispondenze complete delle fonti variabili in L4. | N11 seconda abilità della stirpe errata. |
+| 12 | Vero · M | Una condizione attiva poteva essere inerte. Per Spaventato si verifica il calo di prove e CD. Mancano i delta delle condizioni. | S12 CA, Tempra e attacco invariati. |
+| 13 | Vero | La clausola «against that attack» faceva perdere la CA. | S13 parser e spunta senza +2. |
+| 14 | Vero | Il selettore plurale dei tiri per colpire include l'attacco magico. | S14 solo il Colpo aumenta. |
+| 15 | Vero | Il ciclo dipendeva dalle opzioni restituite. L'elenco delle debilitazioni dovute parte dai requisiti della tabella. | S15 precisione assente. |
+| 16 | Vero | Dadi persistenti e ordinari si verificano separatamente, inclusa l'assenza nell'altro campo. | S16 3d6 nel Colpo. |
+| 17 | Vero · M | Una differenza costante sopravviveva alla perturbazione. In assenza di buff il tiro deve coincidere con la base. Servono i bonus specifici dell'iniziativa. | S17 +2 costante con Furtività. |
+| 18 | Vero | Il cricchetto riceve anche le differenze tra conteggi richiesti ed eseguiti per voce. | S18 sintassi non riconosciuta, nessun errore di valore, due confronti mancanti. |
+| 19 | Vero · M | Il Pugno aveva due lettori coincidenti. Controllo della sequenza e proiezione delle penalità. Servono i dadi base e le penalità dell'agile. | N19 con dati sintetici rifiuta d6 e −5/−10. |
+| 20 | Vero | La prima componente nascondeva le altre. La proiezione conserva tipo e termini successivi. | N20 +2 di precisione spurio. |
+| 21 | Vero | La prima abilità divina non è necessariamente la scelta. Si risolve la risposta fra le alternative, distinguendo la sostituzione. | N21 Shelyn con Esibizione. |
+| 22 | Vero | I punti non provano la presenza dell'incantesimo. Controllo di concessioni e aggiunte nella lista e in pagina 4. | N22 manca Lingering Composition. |
+| 23 | Vero | La pagina può divergere dal modello. Verifica dei conteggi stampati e delle statistiche dei gruppi di focalizzazione e innati. | N23 due rapporti alterati. |
+| 24 | Vero | Assenza e zero confluivano nello stesso numero. Ora si confronta anche la presenza. | N24 riga del Pugno a zero perduta. |
+| 25 | Vero | Le sole copie finali nascondevano le lacune di pianificazione. Confronto dell'intero inventario atteso col piano e delle copie col singolo copione. | N25 undici assenze reali, poi rimozione del Mago. |
+| 26 | Vero | Gli elenchi vuoti eliminavano la prova. Per il Bardo si richiedono spunta, offerta e carta della composizione. | S26 spunta e offerte scomparse. |
+| 27 | Vero | Risolta la corrispondenza tra `weakness` e `weakness-vicious`. Confronto del numero nella fonte. | S27 debolezza 4. |
+| 28 | Vero | Una riga priva del vincolo passava. Verifica di critico, Tempra e CD riportata. | S28 nessun critico e CD 30 anziché 32. |
+| 29 | Vero | Il GM copriva l'assenza ordinaria. Verifica separata delle due offerte. | S29 Furtività disponibile solo al GM. |
+| 30 | Vero | L'indice valido poteva superare la lunghezza del piano. | N30 indice 55 su 56 con 55 personaggi. |
+| 31 | Vero | Il rifiuto interrompeva tutti i copioni. Gestione di NonOfferta per singolo personaggio. | N31 primo rifiutato, secondo visitato. |
+| 32 | Vero | La presenza di un operatore non bastava. Lettura dell'attributo esplicito e impronta delle formule supportate, da rivedere a ogni modifica. | N32 Tempra da conMod a wisMod. |
+| 33 | Vero | Diagnostica uniformata a «incantesimi distintivi». | Controllo del testo, N9. |
 
 ## File e comportamento
 
-- `src/certificazione/strati/numeri.ts` legge ogni salvataggio con `readSheet`, `sheetStats`, `getStrikeRows`, `getSpellPrintData`, `buildPrintPage1` e `buildPrintPage4`. Confronta aumenti, caratteristiche, gradi, PF, competenza, CA, CD, TS e miglioramenti degli esiti, Percezione, abilità, privilegi raggiunti e futuri, attacchi, danno fisso, furtivo e specializzazione. Per la magia verifica attacco e CD, slot e repertorio per rango, trucchetti, firme, punti focalizzazione e incantesimi focalizzati di classe. I confronti fra lettori controllano anche la coerenza della stampa.
-- Le scelte iniziali e gli aumenti provengono dal copione. Il grado di classe e dei talenti dichiarati si confronta esattamente dopo aver scorporato i talenti fuori tabella (`withoutFeatEntries`, `prepareCharacterUpdate`) e il contributo degli innati (`getSpellBaseProficiency`). Il grado della scheda completa deve raggiungere almeno quel minimo. Ogni differenza fra i due è un «atteso mancante». La formula dei derivati usa il grado effettivo della scheda. L'addestramento di classe comprende le abilità fisse, le scelte, l'abilità divina e i posti liberi prima di Int.
-- Per ogni copia dichiarata misuro la differenza **al livello di acquisizione**. Un aumento successivo può rendere indistinguibili l'addestramento concesso e quello già posseduto. La rimozione usa `removeFeat` con l'indice della copia, `withoutFeatEntries` per le concessioni e il comando sulla fonte per le concessioni rigenerate. Svuotare la scelta del Truffatore Mistico può cambiare la chiave, svuotare la musa toglie anche il suo incantesimo. Per la Dedizione imposta da un archetipo di classe, se dichiarata, si azzera la specializzazione e si confronta la stessa scheda con e senza la copia reinserita a parità di scelte.
-- La proiezione comune comprende anche iniziativa, velocità, lingue, sensi, ingombro, resistenze, dadi dei Colpi, addestramenti e capacità di lancio. Il delta vuoto controlla ogni chiave su entrambi i lati. Il rango mancante di Perfect Encore è esplicitato nel contratto di `atteso.schema.ts:580–584`. I limiti dei punti focalizzazione vengono dai delta. Il totale iniziale della musa comprende il suo talento.
-- `src/certificazione/strati/situazioni.ts` riparte dalla scheda finita per ogni condizione del loader (valore 2 se graduata), interruttore, debilitazione, preda, spunta di composizione, composizione offerta agli alleati e carta suggerita. Usa `getOfferableAllyBuffs`, `getSuggestedEffects`, rango e scelte iniziali del selettore. Una carta senza scelte valide genera uno scarto. Le varianti con più fonti obbligatorie richiedono un atteso specifico. Si confrontano i delta diretti riconoscibili e si verifica l'unicità degli identificativi nei gruppi, nel pannello, nelle opzioni di tiro e dei Colpi, nelle offerte e nelle carte attive.
-- L'iniziativa percorre anche le abilità disponibili in modalità GM. `getInitiativeCheck` deve selezionare la base richiesta e il tiro deve aumentare di uno aumentando di uno il solo modificatore scelto. È una prova indipendente dal valore assoluto dei bonus.
-- `numeri.cert.test.ts` esegue un unico copione per entrambi i controlli, verifica l'intera sequenza dei livelli e confronta le copie misurate con quelle finali. Prova gli identificatori di entrambe le forme e altera di un punto i PF di una copia al 1° per verificare che lo scarto sia rilevato. Le eccezioni sono filtrate per personaggio prima di cercare scarti nuovi e voci superate. Un'eccezione senza copione nel piano completo fallisce anche nel giro a parti. `situazioni.cert.test.ts` prova doppioni, segno, statistiche coordinate, durata e frequenza.
-
-## Copertura e tempi
-
-Tempi in secondi. La prima colonna di tempi include sessione, letture e controprova sui PF. La colonna dei confronti somma i due controlli.
-
-| Parte | Personaggio | Livelli | Delta | Situazioni | Copie | Attivazioni | Confronti | Atteso mancante |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | rogue-01 | 20,40 | 1,15 | 10,62 | 12 | 68 | 5822 | 105 |
-| 0 | rogue-15 | 14,63 | 1,11 | 7,91 | 13 | 68 | 5569 | 69 |
-| 0 | rogue-29 | 18,09 | 1,25 | 8,17 | 13 | 64 | 4959 | 66 |
-| 0 | bard-08 | 13,27 | 1,18 | 8,12 | 12 | 69 | 6402 | 67 |
-| 8 | rogue-09 | 21,25 | 1,42 | 9,50 | 13 | 71 | 5514 | 92 |
-| 8 | rogue-23 | 27,39 | 1,71 | 9,44 | 13 | 68 | 5320 | 69 |
-| 8 | bard-02 | 21,99 | 1,04 | 10,44 | 12 | 73 | 7454 | 82 |
-| 8 | bard-16 | 14,32 | 1,14 | 6,75 | 12 | 69 | 5984 | 67 |
-
-Media di 29,04 s a personaggio. Le situazioni richiedono 8,87 s contro i 3–4 s della stima iniziale del §2.8, che comprendeva condizioni e interruttori. Qui ci sono anche le carte, tutte le abilità di iniziativa e le prove dei doppioni per ciascuna attivazione. Per 55 personaggi stimo 26,6 minuti in serie sul PC, più il costo fisso di caricamento. Con 14 parti da 3 o 4 personaggi lo strato è compatibile con la divisione prevista. Non ho misurato la CI.
-
-## Atteso mancante
-
-Il log elenca le chiavi per personaggio e accorpa i livelli uguali. Qui si contano le occorrenze prima del raggruppamento. «Atteso mancante» include un testo privo di delta utilizzabile dal banco. Non implica necessariamente l'assenza di una descrizione.
-
-**73 occorrenze per livelli e talenti**.
-
-| Copione | N. | Valori da completare |
-| --- | ---: | --- |
-| rogue-01 | 37 | 34 osservazioni di gradi superiori dovuti a talenti esterni alla tabella di classe per armatura pesante, attacco e CD di incantesimo. Delta `other` di Poison Weapon. Voci Prescient Planner e Prescient Consumable concesse da Predictive Purchase. |
-| rogue-15 | 1 | Delta `other` della Dedizione del Magus. |
-| rogue-29 | 2 | Delta `other` della Dedizione del Mago e lingue al cambio di Int, verificate anche a Int costante. |
-| rogue-09 | 21 | 18 osservazioni per il grado di attacco e CD degli innati ai livelli 12–20. Delta `other` per Bard Dedication, Minor Magic e Poison Weapon. |
-| rogue-23 | 1 | Delta `other` di Sorcerer Dedication. |
-| bard-02 | 11 | 10 osservazioni del grado di Tempra modificato dai talenti fuori tabella ai livelli 3–8 e 17–20. Delta `other` di Eternal Composition. |
-
-**544 situazioni senza delta diretto confrontabile**. Sono 344 prove delle 43 condizioni e 165 di iniziativa con abilità, Conoscenze comprese. Seguono le altre 35, raggruppate per identificativo.
-
-- 9 stati. Nimble Dodge (Ladri 01 e 09), Incredible Improvisation (09 e 15), Talent Envy e Trap Finder (15), spunta di composizione (tutti e tre i Bardi).
-- 13 debilitazioni. Enfeebled e Speed Penalty per tutti e cinque i Ladri, Clumsy e Weakness Vicious per il Ladro 01 e Critical per il Ladro 09.
-- 1 composizione offerta, Rallying Anthem del Bardo 02.
-- 12 carte. Energy Aegis per i tre Bardi, Masquerade of Seasons Stance per il Bardo 08, Eye of the Arclords per il Ladro 09, Saoc Astrology per il Ladro 23 e il Bardo 16, Rallying Anthem e le quattro varianti di Inspire Heroics (Courage e Defense, +2 e +3) per il Bardo 02.
-
-Per le altre sei attivazioni, due per ciascun Bardo, il banco confronta il bonus diretto al Colpo. Ogni prova riparte dalla stessa base.
+- `src/certificazione/strati/numeri.ts` separa i gradi ricostruiti da quelli misurati. La tabella alimenta un elenco di confronti obbligatori per livello. I delta conservano i ranghi, la presenza delle chiavi e le componenti del danno. L'impronta FNV-1a protegge l'intero testo delle formule interpretate. Una modifica, anche di sola formattazione, richiede la revisione del parser.
+- `situazioni.ts` confronta offerte, attivazioni ed effetti numerici. Le prove ripartono dalla stessa base al 20°. Il cricchetto controlla anche i nomi delle verifiche obbligatorie. Un confronto in più su una statistica non compensa la perdita di un'altra.
+- `numeri.cert.test.ts` e `situazioni.cert.test.ts` includono le prove della tabella. I test calcolano il piano completo a seme 1, con Ladri seguiti da Bardi. Solo il test integrato costruisce personaggi, selezionando gli indici con il resto richiesto. Le eccezioni del piano si controllano sull'insieme dei nomi e quelle di sessione sul rifiuto. Un errore diverso da NonOfferta si propaga.
+- Altri lettori controllati: `readSheet`, `sheetStats`, `printStrikes`, `printSheet`, `printSpells`, `printSpellPage`, `initiativeSkill`, `rogueDebilitations`, `skillTrainingSlots`, `featSkillGrantWalk`, `rogueEldritchTrickster`, L5 e L6.
 
 ## Difetti dell'app ed eccezioni
 
-Nessun difetto dell'app confermato nei due campioni. Nessuna aggiunta a `eccezioni.json`, variazione del cricchetto zero. Nella parte 8 il valutatore ha scritto 18 volte su stderr `Formula variable not found: @item.badge.value`. Non c'è uno scarto numerico associato nelle grandezze confrontabili. Resta un avviso da ricontrollare quando saranno disponibili i delta delle carte.
+**Cricchetto aggiornato da 0 a 11** in `src/certificazione/eccezioni.test.ts`. Le 11 eccezioni del controllo `numeri` sono state aggiunte in coda a `src/certificazione/eccezioni.json`, con chiavi `piano/<slug>` e prova positiva N25. Il test confronta le assenze effettive del piano intero con il registro e prova anche a togliere la Dedizione del Mago. La ricomparsa di una voce rende superata la sua eccezione.
 
-## Comandi eseguiti
+| Causa | Voci senza copione |
+|---|---|
+| D15, divergenza dati e app preesistente | `necromancer-dedication` |
+| Piano L5, talenti aggiuntivi del Vendicatore | `zealous-inevitability`, `silence-the-profane`, `shadow-of-death`, `slay`, `twin-takedown`, `twin-parry`, `twin-riposte`, `second-sting`, `improved-twin-riposte-fighter` |
+| Piano L5, archetipo di classe del Bardo | `wellspring-mage-dedication` |
 
-In PowerShell ho usato `npx.cmd` e ho eseguito un solo comando di verifica alla volta.
-
-- `npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con `CERT_PARTI=14`, prima con `CERT_PARTE=0` e poi con `CERT_PARTE=8`. Verdi 8/8 in ciascuna parte, rispettivamente 148,05 s e 169,48 s. Insieme ai 344 test ordinari sono 360 esecuzioni verdi di 352 test distinti.
-- `npx.cmd vitest run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --silent` verde, 344/344 in 91,97 s.
-- `npx.cmd tsc -b --noEmit` e `npx.cmd eslint` sui quattro file TypeScript, entrambi verdi.
-- `git diff --check` e controllo degli spazi finali anche sui cinque file nuovi.
-- `test:guardie` non eseguito, nessuna PR in questo lotto. Non eseguiti `check:delegato`, suite completa, build, audit o giro dei 55.
+Per D15, nel Truffatore Mistico la descrizione di `class-features/eldritch-trickster.json` ammette un multiclasse con talenti di magia base, esperto e maestro. La Dedizione del Necromante non compare fra le undici voci di `src/utils/rogueEldritchTrickster.ts:17–29`. Manca il tag del filtro, come documentato in `docs/certificazione/atteso-ladro-bardo.md:202`. Per gli altri dieci casi manca un copione, senza evidenza di un difetto dell'app. Servono `banco/inventario.ts` e `banco/piano.ts` per estendere le assegnazioni. Nessun altro difetto dell'app confermato nei campioni.
 
 ## Test visti rossi prima del fix
 
-`numeri.cert.test.ts › misura tutti i livelli, le copie dei talenti e le situazioni della parte` ha segnalato 108 scarti nella prima implementazione e 41 nella seconda. Ho corretto nel banco il momento della rimozione, gli effetti della chiave, le concessioni della musa e i gradi esterni alla classe. Il blocco neutro di magia può rimanere salvato anche senza fonti (`recalcSpells.ts:437–454`). Il registro delle fonti distingue questo caso (`spellSources.ts:281–302`). Ho anche corretto l'importazione di `getLanguageChoices`.
+N24, N30 e il parser S13 fallivano sul vecchio codice. N25 ha segnalato le undici assenze del piano. Per N31 ho interrotto il ciclo al primo rifiuto e ho visto mancare il secondo personaggio. N32 ha rilevato la sostituzione di Costituzione con Saggezza. Per i restanti casi di logica ho fatto fallire le asserzioni sui guasti simulati indicati in tabella, poi ho verificato il numero di scarti. Sono prove di sensibilità del banco corretto, non 32 esecuzioni sulla versione precedente. In particolare N10 e N19 usano dati sintetici della revisione. Nel campione 8 il cricchetto ha trovato anche 40 verifiche di pagina 4 perse durante il correttivo. Ho ripristinato il blocco di focalizzazione e richiesto anche le sue altre righe.
 
-Nella parte 8 i primi 65 scarti hanno portato a separare i gradi degli innati e i loro trucchetti, il contributo di Canny Acumen, il talento incluso nella dotazione iniziale della musa, il rango di Perfect Encore e le varianti di Inspire Heroics. Ho verificato le descrizioni JSON di Minor Magic, Canny Acumen, Maestro, Perfect Encore, Fortissimo Composition e delle due carte di Courage potenziato. I test unitari nuovi documentano il comportamento del banco. Non tutti hanno avuto un'esecuzione rossa separata.
+## Atteso mancante per atteso-2
+
+Sei rilievi richiedono dati ulteriori per un confronto esatto. Le voci 8, 10, 11, 12, 17 e 19 sono vere. La tabella specifica le controprove già attive. I dati sintetici di N10 e N19 non sono stati trasferiti nell'oracolo. Le priorità sono le progressioni dei gradi, le mappe scelta → abilità delle Dedizioni, i delta per livello e selettore delle condizioni e dell'iniziativa, i dadi e le penalità dei Colpi di serie.
+
+Le occorrenze del log sono un conteggio diverso. Una voce mancante può ripetersi a ogni livello o essere segnalata sia per la statistica sia per la sua fonte. Comprendono anche i contributi di talenti generali, di stirpe e di abilità fuori tabella, gli innati, le lingue al variare di Int, i due figli di Predictive Purchase, i delta non numerici e le situazioni prive di un delta diretto. Per una debilitazione può essere verificata la riga del tiro e mancare un delta della scheda. Nessuna di queste lacune è uno zero numerico.
+
+## Copertura e tempi
+
+Le due parti comprendono 8 personaggi e 160 salvataggi, 72 talenti distinti in 100 copie, 550 attivazioni, 54370 confronti e 940 occorrenze con atteso mancante. Nessuno scarto numerico nei confronti eseguiti. Tempi in secondi. La prima fase include la sessione e la controprova sui PF.
+
+| Parte | Personaggio | Livelli | Delta | Situazioni | Copie | Attivazioni | Confronti | Atteso mancante |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | rogue-01 | 18,34 | 1,08 | 8,53 | 12 | 68 | 6531 | 134 |
+| 0 | rogue-15 | 13,85 | 1,13 | 7,61 | 13 | 68 | 6418 | 129 |
+| 0 | rogue-29 | 15,05 | 1,01 | 6,10 | 13 | 64 | 5771 | 90 |
+| 0 | bard-08 | 14,76 | 1,42 | 7,89 | 12 | 69 | 7489 | 123 |
+| 8 | rogue-09 | 17,81 | 1,17 | 7,70 | 13 | 71 | 6394 | 178 |
+| 8 | rogue-23 | 15,66 | 1,12 | 6,39 | 13 | 68 | 6142 | 97 |
+| 8 | bard-02 | 13,94 | 0,90 | 8,89 | 12 | 73 | 8600 | 102 |
+| 8 | bard-16 | 11,90 | 1,03 | 5,81 | 12 | 69 | 7025 | 87 |
+
+Media di 23,64 s per personaggio, di cui 7,37 per le situazioni. Stima in serie sui 55 personaggi di 21,67 minuti oltre al caricamento. Le situazioni superano la stima di 3–4 secondi del §2.8 perché includono anche carte, iniziativa e controlli dei doppioni. Mantenere 14 parti da tre o quattro personaggi. Nessuna misura in CI.
+
+### Un caso di aumento e concessione allo stesso livello
+
+In `rogue-23`, l'aumento del 15° porta Artigianato da esperto a maestro. Subito dopo, Legendary Tattoo Artist porta l'abilità a leggendario. La descrizione di `src/data/pf2e/feats/skill/level-15/legendary-tattoo-artist.json` dice «You become legendary in Crafting». Il confronto sul grado programmato va eseguito subito dopo il comando, prima della scelta del talento. A fine livello si conserva il confronto esatto sulla copia isolata e si registra l'assenza del contributo esterno in tabella. Non è un errore dell'app.
+
+## Comandi eseguiti
+
+In PowerShell, un comando per volta. Per tutti i Vitest `--poolOptions.forks.maxForks=2`, con `--poolOptions.forks.minForks=1` salvo nell'ultima verifica del cricchetto.
+
+- `npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati` con `CERT_PARTI=14`. Parte 0 verde 41/41 in 136,31 s. Parte 8 verde 41/41 in 131,60 s. Dopo quest'ultima esecuzione ho tolto una stampa diagnostica dei passaggi a leggendario e riordinato gli import del test. La parte 8 ha emesso 18 avvisi già presenti per `@item.badge.value`.
+- `npx.cmd vitest run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --silent`. Piano 171/171 e importazioni 8/8. Prima dell'aggiornamento del cricchetto, `eccezioni.test.ts` da solo dava 164/165. Falliva solo «ha esattamente il numero di voci scritto nel test», 11 contro 0.
+- `npx.cmd vitest run src/certificazione/eccezioni.test.ts --poolOptions.forks.maxForks=2` dopo l'aggiornamento del cricchetto. Verdi 165/165 in 15,93 s, incluse le verifiche del conteggio e delle prove positive delle 11 voci. Anche `npx.cmd eslint src/certificazione/eccezioni.test.ts` è verde.
+- Totale sugli ultimi esiti dei file richiesti, 426/426 esecuzioni verdi, 385/385 test distinti.
+- `npx.cmd tsc -b --noEmit`, `npx.cmd eslint` sui quattro file TypeScript e `git diff --check` verdi.
+- `test:guardie` non eseguito, nessuna nuova PR. Non eseguiti `check:delegato` (lo script imposta tre fork per i test vicini), suite completa, build, audit, browser o giro dei 55.
 
 ## Checklist
 
-1. **Test rosso prima del fix** · Parziale. Scarti del test integrato e controprove sopra descritte.
-2. **Stringhe in entrambe le lingue** · N.a. Solo diagnostica del banco.
-3. **Nomi inglesi nell'interfaccia italiana** · N.a. Nessuna modifica dell'interfaccia.
-4. **Slug e `_id`** · Sì. Prova sullo slug reale del loader e sull'identificatore Foundry delle copie misurate.
-5. **Livello** · Sì per la salita da 1 a 20 e le soglie. La discesa è del lotto proprietà.
-6. **Righe inerti nel pannello situazionale** · Parziale. Attivazione, unicità e delta disponibili. Mancano attesi per diverse righe.
-7. **Dati calcolati nell'inventario** · N.a. Nessuna scrittura di campi derivati.
-8. **Desktop e mobile** · N.a. Nessun componente modificato.
-9. **Doppia applicazione** · Sì per i delta confrontati e gli identificativi delle righe misurate. Nessuna nuova applicazione di regole.
-10. **Coerenza del report** · Sì. Tempi e conteggi dal log delle due parti.
-11. **Regola dal manuale** · N.a. Il banco legge il contratto del lotto L4 e non introduce correzioni di regole.
-12. **Advisor** · N.a. Strumento non disponibile.
-13. **Estensioni ad altri oggetti** · N.a. Nessun oggetto modificato.
-14. **Test di area** · Parziale. Eseguiti i controlli richiesti nel brief, senza PR.
-15. **Lettori del dato** · Sì per i percorsi indicati in «File e comportamento». Non sono cambiati dati di gioco.
-16. **Collisioni e doppioni** · Sì. Righe, copie, partizione e pulizia dello spazio di archiviazione tra personaggi.
+1. **Test rosso prima del fix** · Parziale. Distinzione fra esecuzioni iniziali e guasti simulati sopra.
+2. **Stringhe bilingui** · N.a. Solo diagnostica interna.
+3. **Nomi inglesi a schermo** · N.a. Nessuna UI modificata.
+4. **Slug e identificatori Foundry** · Sì, entrambi sulle copie dei campioni.
+5. **Livello** · Salita 1–20. La discesa è del lotto proprietà.
+6. **Righe inerti** · Parziale. Verificate le attivazioni e i delta noti.
+7. **Inventario** · N.a. Nessuna modifica persistente.
+8. **Desktop e mobile** · N.a. Modelli di stampa senza DOM della scheda.
+9. **Doppia applicazione** · Controlli di unicità, copie, delta e canali di danno.
+10. **Coerenza** · Conteggi ricavati dai log delle parti.
+11. **Manuali** · Nessuna regola dell'app modificata. Verifica delle descrizioni interessate e riscontri in Player Core, in particolare talenti del Bardo e del Ladro. Le fonti del contratto sono elencate in `docs/certificazione/atteso-ladro-bardo.md`.
+12. **Advisor** · N.a. Non disponibile.
+13. **Estensioni** · N.a. Nessun oggetto di gioco modificato.
+14. **Test di area** · Solo i controlli del brief, senza nuova PR.
+15. **Lettori** · Elencati sopra.
+16. **Collisioni** · Controlli dei duplicati e pulizia dello storage prima e dopo ciascun test e fra i copioni.
 
 ## Da ricontrollare nel browser
 
-Nessuna modifica visiva. Il lotto legge i modelli delle pagine di stampa in inglese. Non monta il DOM della scheda.
+Nessuna modifica visiva. I confronti riguardano il modello delle pagine 1 e 4 in inglese. Nessuna verifica visiva nel browser.
 
 ## Non verificato
 
-- I restanti 47 personaggi e il giro intero spettano al coordinatore. La rimozione della Dedizione imposta dall'archetipo di classe non è passata dai due campioni. I copioni del pilota non equipaggiano armi, quindi le prove del Colpo riguardano le righe disponibili di serie.
-- Le formule comuni e le situazioni sono stringhe. Il banco interpreta le forme note, non è un valutatore di prosa arbitraria. Il banco estrae soglie e costanti dalla formula e implementa la struttura dei calcoli per tipo di statistica. Non si verifica ogni parola del testo. Le abilità variabili delle Dedizioni usano anche i lettori della scelta di divinità, ordine, mistero, stirpe, patrono, eidolon o apparizione. Le prove di coerenza tra lettori non sono un secondo oracolo di regole.
-- Il controllo di unicità distingue gli identificativi. Due effetti semanticamente equivalenti con identificativi diversi possono sfuggire. Un delta diretto verificato non certifica le clausole condizionali della stessa frase, ad esempio un TS contro la paura. Le prove delle carte usano le scelte iniziali, senza esaurire tutte le combinazioni.
+I 47 personaggi rimanenti e il giro intero sono del coordinatore. Le prove sintetiche non sostituiscono gli incroci fra scelte reali degli altri copioni. Il parser accetta le forme note. Le situazioni prive di una corrispondenza esplicita nella tabella restano limitate ai controlli di presenza e coerenza. La presenza dei singoli suggerimenti generici non si può dedurre da una lista completa in L4. L'unicità riguarda gli identificativi, gli effetti semanticamente equivalenti con identificativi diversi possono sfuggire.
 
 ## Decisioni richieste
 
-Alla sessione dell'atteso servono le voci elencate sopra. Sarebbe utile esprimere per ogni variante di situazione il selettore, la condizione e la differenza numerica in campi distinti. Non ho modificato lo schema né i dati dell'atteso.
+Il coordinatore riallineerà il cricchetto alle unioni con L8 e L9. Servono le integrazioni di atteso-2 sopra elencate.

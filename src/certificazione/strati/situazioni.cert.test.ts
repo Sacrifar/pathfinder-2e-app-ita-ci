@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 import { Risultato } from './numeri';
-import { cambi, doppioni } from './situazioni';
+import {
+    cambi, controllaEffetto, doppioni, elencoAtteso, verificaBase, verificaComposizioni, verificaDebilitazione, verificaPenalita,
+} from './situazioni';
 
 it('segnala una seconda riga per lo stesso effetto', () => {
     const r = new Risultato();
@@ -20,3 +22,64 @@ it('propaga il bonus alle statistiche coordinate, senza estenderlo ai tiri condi
     expect([...cambi('+1 to AC and saving throws')])
         .toEqual([['ac', 1], ['fortitude', 1], ['reflex', 1], ['will', 1]]);
 });
+
+it('13 riconosce la CA contro il singolo attacco', () => {
+    expect(cambi('+2 circumstance to AC against that attack').get('ac')).toBe(2);
+});
+
+function guasto(n: number, prova: (r: Risultato) => void) {
+    const r = new Risultato();
+    prova(r);
+    expect(r.scarti()).toHaveLength(n);
+}
+
+it('12 Spaventato 2 non cambia né CA né prove', () => guasto(3, r => {
+    const valori = { ac: 18, fortitude: 7, 'attack:pugno': 6 };
+    verificaPenalita('frightened', valori, valori, r);
+}));
+
+it('13 Schivata Agile lascia invariata la CA', () => guasto(1, r => {
+    controllaEffetto('schivata', '+2 circumstance to AC against that attack', { ac: 19 }, { ac: 19 }, r);
+}));
+
+it('14 Inno Coraggioso aumenta solo il Colpo', () => guasto(1, r => {
+    controllaEffetto('inno', '+1 status bonus to attack rolls', { 'attack:pugno': 7, spellAttack: 9 },
+        { 'attack:pugno': 8, spellAttack: 9 }, r);
+}));
+
+it('15 manca la debilitazione di precisione', () => guasto(1, r => {
+    elencoAtteso('debilitazioni', ['precision-damage'], [], r);
+}));
+
+type Tick = NonNullable<Parameters<typeof verificaDebilitazione>[1]>;
+
+it('16 sanguinamento nel danno ordinario del Colpo', () => guasto(2, r => {
+    verificaDebilitazione({ key: 'bloody', effect: '3d6 persistent bleed', requires: null }, { dice: '3d6' } as Tick, 32, r);
+}));
+
+it('17 Furtività con un +2 costante indesiderato', () => guasto(1, r => {
+    verificaBase('stealth', 10, 12, r);
+}));
+
+it('18 un parser che perde il bonus deve far scattare il cricchetto', () => guasto(2, r => {
+    const v = { 'attack:pugno': 8, spellAttack: 9 };
+    controllaEffetto('inno', '+1 status bonus to attack rolls (sintassi sconosciuta)', v, v, r);
+    expect(r.rossi).toEqual([]);
+}));
+
+it('26 Bardo senza spunta né offerte', () => guasto(2, r => {
+    verificaComposizioni(true, false, 0, r);
+}));
+
+it('27 la debolezza vale quattro', () => guasto(1, r => {
+    verificaDebilitazione({ key: 'weakness', effect: 'weakness 5', requires: null }, { source: 'Weakness 4' } as Tick, 32, r);
+}));
+
+it('28 il critico diventa facoltativo e la CD cambia', () => guasto(2, r => {
+    verificaDebilitazione({ key: 'critical', effect: 'Fortitude', requires: null }, { source: 'Fortitude (DC 30)' } as Tick, 32, r);
+}));
+
+it('29 Furtività offerta solo in modalità GM', () => guasto(1, r => {
+    elencoAtteso('iniziativa/ordinaria', ['stealth'], ['perception'], r);
+    elencoAtteso('iniziativa/GM', ['stealth'], ['stealth'], r);
+}));
