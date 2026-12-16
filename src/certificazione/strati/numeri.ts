@@ -79,7 +79,22 @@ export function richiediLivelli(t: TabellaClasse, r: Risultato) {
     for (const { level, state } of t.levels) {
         const richiedi = (k: string) => r.richiedi('L' + level + '/' + k);
         for (const k of ['PF', 'armorClass', 'classDC', 'fortitude', 'reflex', 'will', 'perception', 'colpi/presenti',
-            'pugno/primo', 'pugno/penalità', 'stampa/magia', 'pagina4/statistiche']) richiedi(k);
+            'pugno/primo', 'pugno/penalità', 'pugno/dadi', 'pugno/MAP', 'stampa/magia', 'pagina4/statistiche',
+            'stampa/PF', 'stampa/CA', 'stampa/CD', 'stampa/colpi', 'magia/principale']) richiedi(k);
+        for (const k of COMPETENZE) richiedi('scheda/grado/' + k);
+        for (const k of CARATTERISTICHE) richiedi('stampa/' + k);
+        for (const k of ABILITA) for (const p of ['limite/', 'stampa/']) richiedi(p + k);
+        for (const k of DEFENSE_DC_KEYS) richiedi('CD/' + k);
+        for (const k of ['expert', 'master', 'legendary']) richiedi('specializzazione/' + k);
+        for (const k of ['fortitude', 'reflex', 'will', 'perception']) {
+            richiedi('competenza/' + k);
+            richiedi('stampa/' + k);
+            if (k !== 'perception') for (const effetto of ['successToCritical', 'criticalFailureToFailure', 'halfDamageOnFailure']) {
+                richiedi(k + ':' + effetto);
+            }
+        }
+        if (level === 1) for (const k of ['addestramento/libere', 'addestramento/Int']) richiedi(k);
+        for (const l of t.levels) for (const f of l.gains.features) richiedi('privilegio/' + f.slug);
         for (const k of CARATTERISTICHE) richiedi('mod/' + k);
         for (const k of COMPETENZE) richiedi('grado/' + k);
         for (const k of ABILITA) {
@@ -92,10 +107,10 @@ export function richiediLivelli(t: TabellaClasse, r: Risultato) {
             for (const x of t.base.focus?.classSpells ?? []) richiedi('focus/' + x.slug);
         }
         if (state.slots) {
-            for (const k of ['pagina4/trucchetti', 'incantesimi distintivi/intero repertorio', 'magia/attacco/class',
-                'magia/CD/class', 'spellAttack', 'spellDC']) richiedi(k);
+            for (const k of ['pagina4/trucchetti', 'incantesimi distintivi/intero repertorio', 'rango/auto',
+                'formula/rango', 'trucchetti', 'trucchetti/scelti']) richiedi(k);
             for (const i of state.slots.keys()) {
-                for (const k of ['slot', 'pagina4/slot', 'repertorio', 'repertorio/scelti', 'pagina4/repertorio']) richiedi(k + '/' + (i + 1));
+                for (const k of ['slot', 'stampa/slot', 'pagina4/slot', 'repertorio', 'repertorio/scelti', 'pagina4/repertorio']) richiedi(k + '/' + (i + 1));
             }
         }
     }
@@ -256,15 +271,28 @@ export function abilitaFormula(formula: string, base: AbilityName) {
     return termini.length === 1 ? termini[0] : base;
 }
 
-export function chiaveMagica(t: TabellaClasse, voci: VoceTalento[], scelta: AbilityName, letta: AbilityName | undefined, r: Risultato, voce: string) {
-    const dedica = t.choiceLists.eldritchDedications?.find(d => voci.some(v => v.slug === d.slug));
+// Solo una concessione effettiva dà un blocco. L'elenco delle Dedizioni
+// ammesse dal racket include anche chi non concede ancora incantesimi.
+function dedicheMagiche(t: TabellaClasse, voci: VoceTalento[]) {
+    return voci.filter(v => t.choiceLists.eldritchDedications?.some(d => d.slug === v.slug)
+        && v.delta.some(d => d.stat === 'cantrips' || d.stat.startsWith('proficiency:spell')));
+}
+
+export function chiaveMagica(t: TabellaClasse, voci: VoceTalento[], scelta: AbilityName, letta: AbilityName | undefined,
+    r: Risultato, voce: string, allaScelta: Partial<Record<AbilityName, number>> = {}) {
+    const fonte = dedicheMagiche(t, voci)[0];
+    const dedica = t.choiceLists.eldritchDedications?.find(d => d.slug === fonte?.slug);
     const opzioni = dedica?.ability ?? (t.base.spellcasting ? [t.base.spellcasting.ability] : []);
-    const chiave = opzioni.length === 1 ? opzioni[0] : opzioni.find(a => a === scelta);
+    if (!opzioni.length) return;
+    // Dark Archive Remastered p. 48. Contano gli attributi al momento della
+    // qualificazione, anche se in seguito il personaggio aumenta l'altro.
+    const valide = opzioni.length === 1 ? opzioni : opzioni.filter(a => (allaScelta[a] ?? 0) >= 2);
+    const chiave = valide.length === 1 ? valide[0] : valide.find(a => a === scelta);
     if (chiave) r.verifica(voce, chiave, letta);
-    else if (opzioni.length) {
-        r.verifica(voce, true, !!letta && opzioni.includes(letta));
+    else {
+        r.verifica(voce, true, !!letta && valide.includes(letta));
         r.manca(voce + '/scelta');
-    } else r.manca(voce);
+    }
     return chiave;
 }
 
@@ -307,23 +335,28 @@ export function bonusEclettico(livello: number, grado: number, voci: VoceTalento
     return !grado && voci.some(v => v.slug === 'eclectic-skill' && v.level <= livello) ? livello : 0;
 }
 
-export function verificaGrado(r: Risultato, voce: string, previsto: number, letto: number, esterno: boolean, aumento?: number) {
-    if (esterno && aumento === undefined) {
-        r.verifica(voce + '/minimo', true, letto >= previsto);
-    } else r.verifica(voce, Math.max(previsto, aumento ?? 0), letto);
+export function haTalento(feats: CharacterFeat[], nome: string) {
+    return feats.some(f => (getFeatById(f.featId)?.id ?? f.featId) === nome);
 }
 
-export function verificaPugno(r: Risultato, voce: string, danno: string, attacchi: string, bonus: number,
-    regola?: { dadi: string; penalita: number[] }) {
-    const [primo, secondo, terzo] = attacchi.split('/').map(Number);
-    r.verifica(voce + '/primo', bonus, primo);
-    r.verifica(voce + '/penalità', true, primo > secondo && primo - secondo === secondo - terzo);
-    if (!regola) {
-        r.manca(voce + '/dadi e penalità');
-        return;
+// Player Core pp. 253, 299. La scelta è un ingresso, il grado della scheda no.
+function gradoEsterno(c: Character, k: string) {
+    const scelta = c.feats.find(f => f.level <= c.level && haTalento([f], 'canny-acumen'));
+    const percorso = k === 'perception' ? 'system.perception.rank' : 'system.saves.' + k + '.rank';
+    if (scelta && [...Object.values(scelta.choiceMap ?? {}), ...scelta.choices ?? []].includes(percorso)) {
+        return c.level < 17 ? 2 : 3;
     }
-    r.verifica(voce + '/dadi', regola.dadi, danno.match(/^\d+d\d+/)?.[0]);
-    r.verifica(voce + '/MAP', regola.penalita.join(), [secondo - primo, terzo - primo].join());
+    if ((k === 'spellAttack' || k === 'spellDC') && c.spellcasting?.innateSpells?.length) return c.level < 12 ? 1 : 2;
+    return 0;
+}
+
+// Pugno base dell'Umano senza equipaggiamento (Player Core pp. 277, 402).
+export function verificaPugno(r: Risultato, voce: string, danno: string, attacchi: string, bonus: number) {
+    const [primo, ...successivi] = attacchi.split('/').map(Number);
+    r.verifica(voce + '/primo', bonus, primo);
+    r.verifica(voce + '/penalità', 2, successivi.length);
+    r.verifica(voce + '/dadi', '1d4', danno.match(/^\d+d\d+/)?.[0]);
+    r.verifica(voce + '/MAP', '-4,-8', successivi.map(x => x - primo).join());
 }
 
 export function verificaConcesso(r: Risultato, voce: string, nome: string, noti: string[], stampati: string[]) {
@@ -353,7 +386,8 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const sub = t.subclasses.find(s => azioni.some(a => a.a === 'specializzazione' && a.nome === s.name));
     if (!sub) throw new Error(c.name + ' senza sottoclasse attesa');
     const { state: stato } = t.levels[lv - 1];
-    const voci = c.feats.flatMap(f => voceDi(f, atteso) ?? []);
+    const attivi = c.feats.filter(f => f.level <= lv);
+    const voci = attivi.flatMap(f => voceDi(f, atteso) ?? []);
     const delta = voci.flatMap(v => deltaDi(v, stato, r));
     if (lv === 1) verificaFormule(atteso.comune, r);
     const l = readSheet(c);
@@ -362,10 +396,12 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const prova = (k: string, n: unknown, letto: unknown) => r.verifica(prefisso + k, n, letto);
     const previsto = gradiAttesi(stato, sub, lv, delta);
     const letti = competenze(c, l);
-    const esterni = new Set<string>();
-    // I talenti di riempimento non hanno una tabella L4. Misuriamo separatamente il
-    // contributo che sparisce togliendoli. Il grado di classe deve comunque essere esatto.
-    const extra = c.feats.filter(f => !voceDi(f, atteso));
+    const completi = { ...previsto };
+    // Conservare anche i genitori delle voci in tabella (es. Multitalented).
+    // Senza il genitore la rimozione dell'app elimina pure la Dedizione.
+    const genitori = new Set(attivi.filter(f => voceDi(f, atteso)).map(f => f.grantedBy).filter(Boolean));
+    const extra = attivi.filter(f => !voceDi(f, atteso) && !genitori.has(f.featId)
+        && !genitori.has(getFeatById(f.featId)?.id) && !genitori.has(getFeatById(f.featId)?.rawId));
     const isolato = prepareCharacterUpdate(withoutFeatEntries(c, extra));
     const letturaIsolata = readSheet(isolato);
     const senzaExtra = competenze(isolato, letturaIsolata);
@@ -378,10 +414,12 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     }
     for (const k of COMPETENZE) {
         prova('grado/' + k, previsto[k], diClasse[k]);
-        if (diClasse[k] !== senzaExtra[k]) r.manca(prefisso + 'innati/grado/' + k);
-        if (letti[k] !== diClasse[k]) esterni.add(k);
-        verificaGrado(r, prefisso + 'scheda/grado/' + k, previsto[k], letti[k], esterni.has(k));
-        if (letti[k] !== senzaExtra[k]) r.manca(prefisso + 'talenti fuori tabella/grado/' + k);
+        completi[k] = Math.max(previsto[k], gradoEsterno(c, k));
+        const esatto = ['fortitude', 'reflex', 'will', 'perception', 'spellAttack', 'spellDC'].includes(k);
+        if (!esatto && letti[k] !== diClasse[k]) {
+            r.manca(prefisso + 'talenti fuori tabella/grado/' + k);
+            prova('scheda/grado/' + k, true, letti[k] >= previsto[k]);
+        } else prova('scheda/grado/' + k, completi[k], letti[k]);
     }
     const divinita = c.deityId && getDeityById(c.deityId);
     if (sub.rankOverlay?.deityFavoredWeapon) {
@@ -410,7 +448,8 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     }
     const stirpe = getAncestryById(c.ancestryId);
     if (stirpe && mod.con !== undefined && /con/i.test(formule.maxHP.formula)) {
-        prova('PF', totale(stirpe.hitPoints + stato.classHP + lv * mod.con, delta, 'maxHP'), l.hp);
+        const robustezza = haTalento(attivi, 'toughness') ? lv : 0;
+        prova('PF', totale(stirpe.hitPoints + stato.classHP + lv * mod.con + robustezza, delta, 'maxHP'), l.hp);
     } else r.manca(prefisso + 'formula/maxHP');
     prova('stampa/PF', l.hp, p.hitPoints.max);
     derivato('armorClass', 'dex', previsto.unarmored, l.ac);
@@ -420,18 +459,10 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const upgrades = getSaveDegreeAdjustments(c);
     for (const k of ['fortitude', 'reflex', 'will', 'perception'] as const) {
         const attributo = k === 'fortitude' ? 'con' : k === 'reflex' ? 'dex' : 'wis';
-        const valore = esterni.has(k) ? letturaIsolata[k] : l[k];
-        derivato(k, attributo, previsto[k], valore);
-        if (esterni.has(k)) {
-            // Fuori tabella: controllare almeno l'identità tra la variazione del
-            // grado e quella del totale, senza certificare il grado esterno.
-            const base = prof(previsto[k]);
-            const extra = prof(letti[k]);
-            if (base !== undefined && extra !== undefined) prova('scarto/' + k, extra - base, l[k] - valore);
-        }
+        derivato(k, attributo, completi[k], l[k]);
         const stampa = k === 'perception' ? p.perception : p.saves.find(s => s.key === k);
         prova('stampa/' + k, l[k], stampa?.total);
-        if (!esterni.has(k)) prova('competenza/' + k, prof(previsto[k]), stampa?.proficiency);
+        prova('competenza/' + k, prof(completi[k]), stampa?.proficiency);
         if (k === 'perception') continue;
         for (const effetto of ['successToCritical', 'criticalFailureToFailure', 'halfDamageOnFailure'] as const) {
             const id = `${k}:${effetto}` as const;
@@ -452,7 +483,7 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         else r.manca(prefisso + 'addestramento/scelta');
     }
     if (sub.trainedSkills?.deityDivineSkill) {
-        const divine = daScelta(inv, azioni, sub.slug);
+        const divine = daScelta(inv, azioni, sub.slug).slice(0, 1);
         prova('addestramento/divinità', true, divine.some(x => grado(p.skills.find(s => s.key === x)?.rank) > 0));
         if (lv === 1) {
             const posti = sub.trainedSkills.additionalBeforeInt ?? t.base.trainedSkills.additionalBeforeInt;
@@ -464,7 +495,8 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     for (const f of c.feats) {
         const v = voceDi(f, atteso);
         if (!v?.trainedSkills.length) continue;
-        const { concessi, sostituzioni } = addestramenti(f, v, azioni, inv, {});
+        const prima = Object.fromEntries([...fisse, ...c.manualSkillTraining ?? []].map(x => ['training:' + slug(x), 1]));
+        const { concessi, sostituzioni } = addestramenti(f, v, azioni, inv, prima);
         fisse.push(...concessi.map(a => a.nome).filter(Boolean), ...sostituzioni);
     }
     const attesi = gradiAbilita(c, azioni, fisse, t, r);
@@ -511,6 +543,7 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         prova('specializzazione/' + g, stato.weaponSpecialization?.[g] ?? 0, getWeaponSpecializationDamage(c, grado(g) * 2));
     }
     const colpi = getStrikeRows(c, { language: 'en' });
+    for (const colpo of colpi) for (const k of ['attacco/', 'danno/', 'stampa/attacco/', 'stampa/danno/']) r.richiedi(prefisso + k + colpo.key);
     prova('colpi/presenti', true, colpi.length > 0);
     prova('stampa/colpi', colpi.length, p.strikes.melee.length + p.strikes.ranged.length);
     for (const colpo of colpi) {
@@ -537,35 +570,69 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     prova('stampa/magia', magia.hasContent, pagina !== null);
     const righe = pagina?.columns.columns.flat() ?? [];
     const principale = magia.entries.find(e => e.id === 'class');
-    const haMagia = !!t.base.spellcasting || t.choiceLists.eldritchDedications?.some(d => voci.some(v => v.slug === d.slug));
-    if (haMagia) prova('magia/principale', true, !!principale);
-    const rac = c.feats.find(f => f.grantedBy === ELDRITCH_TRICKSTER_GRANT);
-    const dedica = rac && voceDi(rac, atteso);
-    const a = haMagia ? chiaveMagica(t, dedica ? [dedica] : voci, chiave, principale?.keyAbility, r, prefisso + 'magia/chiave') : undefined;
+    const dediche = dedicheMagiche(t, voci);
+    const haMagia = !!t.base.spellcasting || dediche.length > 0;
+    prova('magia/principale', haMagia, !!principale);
+    const nomeDedica = (e: typeof magia.entries[number]) => e.archetype
+        ? slug(e.archetype.replace(/ Archetype$/, '')) + '-dedication' : undefined;
+    // Più dedizioni possono scambiarsi il blocco principale. Ogni fonte deve
+    // comparire una volta e conservare la propria chiave, qualunque sia l'ordine.
+    for (const v of dediche) {
+        prova('magia/fonte/' + v.slug, 1, magia.entries.filter(e => nomeDedica(e) === v.slug).length);
+    }
+    if (haMagia) for (const k of ['spellAttack', 'spellDC', 'magia/chiave scheda']) r.richiedi(prefisso + k);
     for (const e of magia.entries) {
-        const stampata = righe.find(x => x.kind === 'entry' && x.entryKind === e.kind && x.archetype === e.archetype);
-        if (a && e.id === 'class' && !esterni.has('spellAttack')) {
-            derivato('spellAttack', a, previsto.spellAttack, e.stats.spellAttack, 'magia/attacco/' + e.id);
-            derivato('spellDC', a, previsto.spellDC, e.stats.spellDC, 'magia/CD/' + e.id);
+        for (const k of ['stampa/attacco/', 'stampa/CD/', 'stampa/chiave/', 'stampa/grado/', 'pagina4/trucchetti/']) {
+            r.richiedi(prefisso + k + e.id);
+        }
+        const indice = righe.findIndex(x => x.kind === 'entry' && x.entryKind === e.kind && x.archetype === e.archetype);
+        const stampata = righe[indice];
+        const fine = righe.findIndex((x, i) => i > indice && x.kind === 'entry');
+        const sezione = indice < 0 ? [] : righe.slice(indice + 1, fine < 0 ? undefined : fine);
+        const trucchetti = sezione.find(x => x.kind === 'heading' && x.id === 'cantrips');
+        const { spells, limit } = e.cantrips;
+        const conto = limit ? spells.length + '/' + limit : spells.length ? String(spells.length) : undefined;
+        prova('pagina4/trucchetti/' + e.id, conto, trucchetti?.kind === 'heading' ? trucchetti.count : undefined);
+        for (const b of e.ranks) {
+            const linea = sezione.find(x => x.kind === 'rank' && x.rank === b.rank);
+            const k = 'pagina4/conteggio/' + e.id + '/' + b.rank;
+            r.richiedi(prefisso + k);
+            prova(k, b.knownLimit ? (b.knownCount ?? b.spells.length) + '/' + b.knownLimit : undefined,
+                linea?.kind === 'rank' ? linea.known : undefined);
+        }
+        const v = dediche.find(x => x.slug === nomeDedica(e));
+        if (v || (e === principale && t.base.spellcasting)) {
+            const quando = v ? attivi.find(f => voceDi(f, atteso) === v)!.level : 1;
+            const iniziali = modificatori(azioni, quando, atteso.comune, r);
+            const a = chiaveMagica(t, v ? [v] : [], chiave, e.keyAbility, r, prefisso + 'magia/chiave/' + e.id, iniziali.mod);
+            if (v) prova('magia/trucchetti/' + e.id, totale(0, v.delta, 'cantrips'), limit);
+            for (const k of ['magia/chiave/', 'magia/attacco/', 'magia/CD/']) r.richiedi(prefisso + k + e.id);
+            if (a) {
+                derivato('spellAttack', a, completi.spellAttack, e.stats.spellAttack, 'magia/attacco/' + e.id);
+                derivato('spellDC', a, completi.spellDC, e.stats.spellDC, 'magia/CD/' + e.id);
+                if (e === principale) {
+                    prova('magia/chiave scheda', a, l.spell?.ability);
+                    derivato('spellAttack', a, completi.spellAttack, l.spell?.attack);
+                    derivato('spellDC', a, completi.spellDC, l.spell?.dc);
+                }
+            }
         } else r.manca(prefisso + 'magia/fonte/' + e.id);
         prova('stampa/attacco/' + e.id, e.stats.spellAttack, stampata?.kind === 'entry' ? stampata.attack : undefined);
         prova('stampa/CD/' + e.id, e.stats.spellDC, stampata?.kind === 'entry' ? stampata.dc : undefined);
         prova('stampa/chiave/' + e.id, e.keyAbility, stampata?.kind === 'entry' ? stampata.keyAbility : undefined);
+        prova('stampa/grado/' + e.id, e.proficiency, stampata?.kind === 'entry' ? stampata.proficiency : undefined);
     }
-    if (a) prova('magia/chiave scheda', a, l.spell?.ability);
-    if (a && !esterni.has('spellAttack')) {
-        derivato('spellAttack', a, previsto.spellAttack, l.spell?.attack);
-        derivato('spellDC', a, previsto.spellDC, l.spell?.dc);
-    } else if (l.spell && getSpellSources(c).length) r.manca(prefisso + 'magia/innati');
     const gruppi = [...magia.focus.groups.filter(g => g.spells.length), ...(magia.innate.rows.length ? [...magia.innate.strips, ...magia.innate.ownStrips] : [])];
-    const stats = gruppi.map(g => g.stats);
+    const stats = gruppi.map(g => ({ ...g.stats, proficiency: 'mythic' in g && g.mythic ? 'mythic' : g.stats.proficiency }));
     if (magia.innate.rows.length && magia.innate.headerStats) stats.push(magia.innate.headerStats);
     const statistiche = righe.filter(x => x.kind === 'stats');
     prova('pagina4/statistiche', stats.length, statistiche.length);
+    for (const i of stats.keys()) for (const k of ['attacco', 'CD', 'chiave', 'grado']) r.richiedi(prefisso + 'pagina4/' + k + '/' + i);
     stats.forEach((g, i) => {
         prova('pagina4/attacco/' + i, g.spellAttack, statistiche[i]?.attack);
         prova('pagina4/CD/' + i, g.spellDC, statistiche[i]?.dc);
         prova('pagina4/chiave/' + i, g.keyAbility, statistiche[i]?.keyAbility);
+        prova('pagina4/grado/' + i, g.proficiency, statistiche[i]?.proficiency);
     });
     const aggiunti = [
         ...sub.grants.filter(g => g.type === 'focusSpell' && g.level <= lv),
@@ -575,6 +642,10 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const insegnati = [...t.choiceLists.focusSpellFeats ?? [], ...t.choiceLists.compositionCantripFeats ?? []]
         .filter(x => voci.some(v => v.slug === x.feat)).map(x => x.spell);
     const concessi = new Set([...aggiunti.map(g => g.slug ?? slug(g.name)), ...insegnati]);
+    for (const nome of concessi) {
+        r.richiedi(prefisso + 'focus/concesso/' + nome);
+        r.richiedi(prefisso + 'pagina4/concesso/' + nome);
+    }
     for (const nome of concessi) {
         verificaConcesso(r, prefisso, nome, noti, righe.flatMap(x => x.kind === 'spell' ? [slug(x.name)] : []));
     }
@@ -600,7 +671,9 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         prova('trucchetti/scelti', limite, e?.cantrips.spells.length);
         const trucchetti = righe.find(x => x.kind === 'heading' && x.id === 'cantrips');
         conteggioPagina(r, prefisso + 'pagina4/trucchetti', limite, trucchetti?.kind === 'heading' ? trucchetti.count : undefined);
-        verificaDistintivi(voci.some(v => v.slug === 'ultimate-polymath'), getSignatureSpellState(c),
+        const tutto = voci.some(v => v.slug === 'ultimate-polymath');
+        for (const suffisso of tutto ? ['/presente', '/righe'] : ['']) r.richiedi(prefisso + 'incantesimi distintivi' + suffisso);
+        verificaDistintivi(tutto, getSignatureSpellState(c),
             stato.signatureSpells, e?.ranks.flatMap(b => b.spells) ?? [], r, prefisso + 'incantesimi distintivi');
         stato.slots.forEach((base, i) => {
             const rango = i + 1;
@@ -630,12 +703,16 @@ export function daScelta(inv: Inventario, azioni: Copione, fonte: string) {
 }
 
 export function abilitaDivina(opzioni: string[], scelte: string[], prima: Valori) {
-    return opzioni.find(x => prima['training:' + x]) ?? (opzioni.length === 1 ? opzioni[0] : scelte.find(x => opzioni.includes(x)));
+    const gia = opzioni.find(x => prima['training:' + x]);
+    if (gia || opzioni.length === 1) return gia ?? opzioni[0];
+    const scelta = scelte[prima['training:religion'] ? 1 : 0];
+    return opzioni.includes(scelta) ? scelta : undefined;
 }
 
 function addestramenti(copia: CharacterFeat, v: VoceTalento, azioni: Copione, inv: Inventario, prima: Valori, r?: Risultato) {
-    const risposte = Object.entries(copia.choiceMap ?? {});
-    const scelte = risposte.filter(([k]) => /(^|_)(skill|skillOne|skillTwo|grantPick_\d+)$/.test(k)).map(([, x]) => slug(x));
+    const indice = (k: string) => Number(k.match(/grantPick_(\d+)/)?.[1] ?? 0);
+    const risposte = Object.entries(copia.choiceMap ?? {}).sort(([a], [b]) => indice(a) - indice(b));
+    const scelte = risposte.filter(([k]) => /(^|_)(skill|skillOne|skillTwo|grantPick_\d+)(?:_\d+)?$/.test(k)).map(([, x]) => slug(x));
     const sostituzioni = [...new Set(risposte.filter(([k]) => /(^|_)(conditionalSkill_|grantPick_)/.test(k)).map(([, x]) => slug(x)))];
     const variabili = daScelta(inv, azioni, v.slug);
     function nomi(k: string): string[] {
@@ -778,8 +855,12 @@ export function confrontaTalenti(c: Character, azioni: Copione, t: TabellaClasse
             const k = d.rank ? d.stat + ':' + d.rank : d.stat;
             if (k in prima || d.rank) r.verifica(id + '/delta riconosciuto/' + k, false, mancanti.has(k));
         }
+        // Entrambi sostituiscono il bonus di competenza. Dal 7° Improvisation
+        // vale già il livello, prima di poter acquisire Eclectic Skill (8°).
+        const rimasti = senza.feats.filter(x => x.level <= c.level);
+        const bonusGiaPresente = haTalento(rimasti, 'untrained-improvisation') || haTalento(rimasti, 'eclectic-skill');
         for (const k of Object.keys(prima).filter(k => k.startsWith('skill:'))) {
-            previsto[k] += bonusEclettico(c.level, prima['training:' + k.slice(6)], contributi);
+            if (!bonusGiaPresente) previsto[k] += bonusEclettico(c.level, prima['training:' + k.slice(6)], contributi);
         }
         if (racket) effettoChiave(c, senza, azioni, t, atteso.comune, previsto, r);
         if (dallaSpecializzazione) {
@@ -816,10 +897,9 @@ export function confrontaTalenti(c: Character, azioni: Copione, t: TabellaClasse
                 if (bonus !== undefined && base !== undefined) previsto[stat] = (previsto[stat] ?? mod.int ?? 0) + bonus - base;
             }
         }
-        if (racket || v.delta.some(d => d.stat.startsWith('proficiency:spell'))) {
-            const scelta = modificatori(azioni, c.level, atteso.comune, r).chiave;
-            const a = chiaveMagica(t, [v], scelta, c.spellcasting?.keyAbility, r, id + '/chiave');
-            const mod = modificatori(azioni, c.level, atteso.comune, r).mod;
+        if (dedicheMagiche(t, [v]).length) {
+            const { chiave, mod } = modificatori(azioni, c.level, atteso.comune, r);
+            const a = chiaveMagica(t, [v], chiave, c.spellcasting?.keyAbility, r, id + '/chiave', mod);
             for (const k of ['spellAttack', 'spellDC'] as const) {
                 const bonus = bonusCompetenza(atteso.comune, c.level, previsto['proficiency:' + k]);
                 const base = k === 'spellDC' ? Number(atteso.comune.formulas.spellDC.formula.match(/\b\d+\b/)?.[0]) : 0;

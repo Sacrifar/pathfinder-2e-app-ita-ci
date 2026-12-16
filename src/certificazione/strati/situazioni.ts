@@ -1,6 +1,6 @@
 /** Situazioni L7. Ogni prova riparte dalla stessa scheda al 20°. */
 import type { Character } from '../../types';
-import { getConditions } from '../../data';
+import { getConditions, skills } from '../../data';
 import { getOfferableAllyBuffs } from '../../components/desktop/MyAllyOffersSection';
 import { addManualAllyOffer, ownCardId } from '../../utils/allyOffers';
 import { BARD_COMPOSITION_TOGGLE, hasBardCompositionCritSpec, isBardCompositionOn } from '../../utils/bardComposition';
@@ -21,7 +21,7 @@ import { getInitiativeCheck, getInitiativeReadiness, getInitiativeSkills } from 
 import { calculateSkills, getPerceptionMod } from '../../utils/sheetStats';
 import { getSheetContext } from '../../utils/printSheet';
 import { ABILITA, type Atteso, type TabellaClasse } from '../atteso.schema';
-import { misura, slug, voceDi, type Risultato } from './numeri';
+import { haTalento, misura, slug, voceDi, type Risultato } from './numeri';
 
 export function doppioni(id: string[], dove: string, r: Risultato) {
     for (const k of new Set(id)) r.verifica(dove + '/' + k, 1, id.filter(x => x === k).length);
@@ -117,15 +117,74 @@ export function elencoAtteso(nome: string, attese: string[], lette: string[], r:
     }
 }
 
-export function verificaPenalita(nome: string, base: Valori, dopo: Valori, r: Risultato) {
-    for (const k of Object.keys(base).filter(x => ['ac', 'fortitude', 'reflex', 'will', 'perception', 'classDC'].includes(x)
-        || x.startsWith('attack:') || x.startsWith('skill:') || (x.startsWith('spell') && ['spellAttack', 'spellDC'].includes(x) && base[x]))) {
-        r.verifica(nome + '/penalità/' + k, true, dopo[k] < base[k]);
+// Player Core, appendice delle condizioni. Una sola condizione per prova,
+// valore 2 per le graduate. Le concessioni sono incluse nel delta finale.
+export function verificaPenalita(nome: string, base: Valori, dopo: Valori, r: Risultato, c?: Character) {
+    const cond = nome.split('/').at(-1);
+    const chiavi = Object.keys(base);
+    const salvezze = ['fortitude', 'reflex', 'will'];
+    const prove = chiavi.filter(k => k.startsWith('skill:'));
+    const attacchi = chiavi.filter(k => k.startsWith('attack:'));
+    const magia = ['spellAttack', 'spellDC'];
+    const valori = new Map<string, number>();
+    const applica = (n: number, ...voci: string[]) => {
+        for (const k of voci) if (k in base) valori.set(k, n);
+    };
+    const attributi = (...nomi: string[]) => prove.filter(k => {
+        const a = skills.find(s => s.id === k.slice(6))?.ability ?? 'int';
+        return nomi.includes(a);
+    });
+    const classe = c?.classKeyAbility ?? (c?.classDCs?.[0]?.ability);
+    switch (cond) {
+        case 'frightened': case 'sickened':
+            applica(-2, 'ac', 'classDC', 'perception', 'initiative', ...salvezze, ...prove, ...attacchi, ...magia);
+            break;
+        case 'clumsy': case 'encumbered': {
+            const n = cond === 'clumsy' ? -2 : -1;
+            applica(n, 'ac', 'reflex', ...attributi('dex'));
+            if (classe === 'dex') applica(n, 'classDC');
+            if (cond === 'encumbered') applica(Math.max(5 - base.speed, -10), 'speed');
+            break;
+        }
+        case 'enfeebled':
+            applica(-2, ...attributi('str'));
+            if (classe === 'str') applica(-2, 'classDC');
+            break;
+        case 'drained':
+            applica(-2, 'fortitude');
+            if (c) applica(-2 * c.level, 'maxHP');
+            break;
+        case 'stupefied':
+            applica(-2, 'will', 'perception', 'initiative', ...attributi('int', 'wis', 'cha'), ...magia);
+            if (classe && ['int', 'wis', 'cha'].includes(classe)) applica(-2, 'classDC');
+            break;
+        case 'fatigued': applica(-1, 'ac', ...salvezze); break;
+        case 'fascinated': applica(-2, 'perception', 'initiative', ...prove); break;
+        case 'blinded': applica(-4, 'perception', 'initiative'); break;
+        case 'deafened': applica(-2, 'initiative'); break;
+        case 'confused': case 'grabbed': case 'off-guard': case 'paralyzed': case 'restrained':
+            applica(-2, 'ac');
+            break;
+        case 'prone': applica(-2, 'ac', ...attacchi, 'spellAttack'); break;
+        case 'dying': case 'unconscious':
+            applica(-6, 'ac');
+            applica(-4, 'perception', 'initiative', 'reflex');
+            applica(-2, ...attacchi, 'spellAttack');
+            break;
+        case 'petrified': applica(9 - base.ac, 'ac'); break;
     }
+    for (const k of valori.keys()) r.richiedi(nome + '/penalità/' + k);
+    for (const [k, delta] of valori) r.verifica(nome + '/penalità/' + k, delta, dopo[k] - base[k]);
+    return valori.size;
 }
 
-export function verificaBase(nome: string, base: number | undefined, tiro: number, r: Risultato) {
+export function verificaBase(nome: string, base: number | undefined, tiro: number, r: Risultato,
+    totale?: number, talenti: Character['feats'] = []) {
     r.verifica(nome + '/senza bonus', base, tiro);
+    if (totale !== undefined) {
+        const bonus = haTalento(talenti, 'incredible-initiative') ? 2 : 0;
+        r.verifica(nome + '/totale', base === undefined ? undefined : base + bonus, totale);
+    }
 }
 
 export function verificaComposizioni(bardo: boolean, spunta: boolean, offerte: number, r: Risultato) {
@@ -157,7 +216,7 @@ export function confrontaSituazioni(c: Character, t: TabellaClasse, atteso: Atte
         r.richiedi('delta/stato/nimble-dodge');
     }
     for (const id of ABILITA) {
-        for (const k of ['disponibile', 'selezione', 'senza bonus', 'base']) r.richiedi('iniziativa/' + id + '/' + k);
+        for (const k of ['disponibile', 'selezione', 'senza bonus', 'base', 'totale']) r.richiedi('iniziativa/' + id + '/' + k);
     }
     const verifica = (nome: string, pg: Character, fonti: string[], iniziativa?: number) => {
         r.situazioni++;
@@ -167,23 +226,19 @@ export function confrontaSituazioni(c: Character, t: TabellaClasse, atteso: Atte
         const fontiNote = new Set(fonti.map(slug));
         const dichiarate = casi.filter(s => fontiNote.has(s.source) || fontiNote.has(slug(s.when)));
         const n = dichiarate.reduce((n, s) => n + controllaEffetto(nome, s.changes, base, dopo, r), 0);
-        if (!n) r.manca(nome);
+        const penalita = nome.startsWith('condizione/') ? verificaPenalita(nome, base, dopo, r, c) : 0;
+        if (!n && !penalita) r.manca(nome);
         for (const fonte of fontiObbligatorie) {
             if (fontiNote.has(fonte)) {
                 r.verifica('delta/' + nome.split('/')[0] + '/' + fonte, true,
                     dichiarate.some(s => s.source === fonte && cambi(s.changes).size > 0));
             }
         }
-        if (nome === 'condizione/frightened' && !n) {
-            // Proprietà più debole del delta esatto (manca nella tabella delle classi).
-            verificaPenalita(nome, base, dopo, r);
-        }
     };
     const pannello = righe(c, 'base', r);
     const condizioni = getConditions();
     r.verifica('condizioni/copertura', 43, condizioni.length);
     for (const cond of condizioni) r.richiedi('condizione/' + getConditionSlug(cond.id) + '/attiva');
-    r.richiedi('condizione/frightened/penalità/ac');
     for (const cond of condizioni) {
         const key = getConditionSlug(cond.id);
         const nome = 'condizione/' + key;
@@ -279,8 +334,7 @@ export function confrontaSituazioni(c: Character, t: TabellaClasse, atteso: Atte
         r.verifica(nome + '/selezione', id, tiro.skill);
         const s = abilita.find(x => slug(x.name) === id || slug(x.id) === id);
         const pulito = getInitiativeCheck({ ...pg, buffs: [] }, percezione, abilita);
-        verificaBase(nome, s?.modifier, pulito.modifier, r);
-        if (!c.buffs.some(x => x.selector.startsWith('initiative'))) r.verifica(nome + '/totale', s?.modifier, tiro.modifier);
+        verificaBase(nome, s?.modifier, pulito.modifier, r, tiro.modifier, c.feats.filter(f => f.level <= c.level));
         // Il bonus specifico può restare. Con due basi diverse deve restare identica la differenza.
         const aumentate = abilita.map(x => x === s ? { ...x, modifier: x.modifier + 1 } : x);
         const altro = getInitiativeCheck(pg, percezione, aumentate);

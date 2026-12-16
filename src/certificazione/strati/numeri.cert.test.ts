@@ -3,6 +3,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vite
 import { builtinEnvironments, type EnvironmentReturn } from 'vitest/environments';
 import type { Character, CharacterFeat } from '../../types';
 import { getFeatById } from '../../data';
+import { getClassIdByName } from '../../data/classMetadata';
+import { getDeities } from '../../data/deities';
+import { createEmptyCharacter } from '../../types/character';
+import { prepareCharacterUpdate } from '../../utils/characterUpdate';
+import { readSheet } from '../../utils/__reference__/readSheet';
+import { hasSurpriseAttack } from '../../utils/initiativeSkill';
+import type { Copione } from '../banco/azioni';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
 import { caricaAtteso, caricaEccezioni, confrontaEccezioni } from '../atteso.schema';
 import { copione } from '../banco/azioni';
@@ -11,7 +18,7 @@ import { inventario } from '../banco/inventario';
 import { NonOfferta, Sessione } from '../banco/sessione';
 import {
     abilitaDivina, bonusEclettico, chiaveMagica, concessioniPerse, conteggioPagina, daScelta, danni, deltaDi,
-    gradiAbilita, riservaAbilita, verificaConcesso, verificaConoscenza, verificaDistintivi, verificaGrado, verificaPugno,
+    gradiAbilita, riservaAbilita, verificaConcesso, verificaConoscenza, verificaDistintivi, verificaPugno,
     richiediLivelli, verificaFormule, slug, applicaDelta, confrontaLivello, confrontaTalenti, parte, Risultato, verificaDelta, voceDi,
 } from './numeri';
 import { confrontaSituazioni } from './situazioni';
@@ -175,9 +182,68 @@ it('9 Ultimate Polymath non riconosciuto con dieci scelte normali', () => guasto
     verificaDistintivi(true, { all: false, active: Array(10).fill('id') }, 10, [{}], r, 'incantesimi distintivi');
 }));
 
-it('10 Canny Acumen dà maestro al terzo livello', () => guasto(1, r => {
-    verificaGrado(r, 'Tempra', 1, 3, true, 2);
+function esempio(classe: 'Rogue' | 'Bard', sub: string, dati: Partial<Character>) {
+    const atteso = caricaAtteso();
+    const t = classe === 'Rogue' ? atteso.classi.rogue : atteso.classi.bard;
+    const inv = inventario(classe);
+    const c = prepareCharacterUpdate({ ...createEmptyCharacter(), classId: getClassIdByName(classe)!, ...dati });
+    const azioni: Copione = [
+        { a: 'specializzazione', livello: 1, nome: sub },
+        { a: 'aumenti iniziali', livello: 1, chiave: classe === 'Rogue' ? 'dex' : 'cha', stirpe: ['int'], background: ['int'], liberi: [] },
+    ];
+    const misura = (r: Risultato, pg = c) => confrontaLivello(pg, azioni, t, atteso, r, inv);
+    return { c, azioni, t, atteso, inv, misura };
+}
+
+it('5b Psichico con chiave di classe Des e solo Int sufficiente per qualificarsi', () => guasto(1, r => {
+    const t = caricaAtteso();
+    chiaveMagica(t.classi.rogue, [t.talenti.get('psychic-dedication')!], 'dex', 'cha', r, 'class', { int: 2, cha: 0 });
+    expect(r.rossi).toEqual(['class (int → cha)']);
 }));
+
+it('nuovo 1 la sola Dedizione dell’Evocatore non richiede un blocco magico', () => {
+    const t = caricaAtteso();
+    const r = new Risultato();
+    expect(chiaveMagica(t.classi.rogue, [t.talenti.get('summoner-dedication')!], 'dex', undefined, r, 'class')).toBeUndefined();
+    expect(r.rossi).toEqual([]);
+});
+
+it('nuovo 2 togliere Eclectic Skill lascia il bonus di Untrained Improvisation', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Bard', 'Polymath', { level: 8, feats: [
+        { featId: 'eclectic-skill', level: 8, source: 'class', slotType: 'class' },
+        { featId: 'untrained-improvisation', level: 3, source: 'general' },
+    ] });
+    const r = new Risultato();
+    confrontaTalenti(c, azioni, t, atteso, r, inv);
+    expect(r.talenti).toContain('eclectic-skill');
+    expect(r.scarti()).toEqual([]);
+});
+
+it('10 Canny Acumen dà maestro al terzo livello', () => {
+    const { c, misura } = esempio('Rogue', 'Thief', { level: 3, feats: [
+        { featId: 'canny-acumen', level: 3, source: 'general', choiceMap: { 'canny-acumen_cannyAcumen_0': 'system.saves.fortitude.rank' } },
+    ] });
+    const r = new Risultato();
+    misura(r, { ...c, saves: { ...c.saves, fortitude: 'master' } });
+    expect(r.rossi).toContain('L3/scheda/grado/fortitude (2 → 3)');
+});
+
+it('18b il cricchetto richiede danno e singola concessione anche senza confronti', () => {
+    const { misura } = esempio('Bard', 'Maestro', { level: 1, feats: [
+        { featId: 'lingering-composition', level: 1, source: 'class' },
+    ] });
+    const r = new class extends Risultato {
+        override verifica(k: string, n: unknown, letto: unknown) {
+            if (!/danno\/fist|concesso\/lingering-composition/.test(k)) super.verifica(k, n, letto);
+        }
+    }();
+    misura(r);
+    expect(r.scarti()).toEqual(expect.arrayContaining([
+        expect.stringMatching(/^copertura\/L1\/danno\/fist/),
+        'copertura/L1/focus/concesso/lingering-composition (1 → 0)',
+        'copertura/L1/pagina4/concesso/lingering-composition (1 → 0)',
+    ]));
+});
 
 it('11 una stirpe addestra la seconda abilità sbagliata', () => guasto(1, r => {
     const inv = inventario('Rogue');
@@ -191,7 +257,7 @@ it('11 una stirpe addestra la seconda abilità sbagliata', () => guasto(1, r => 
 }));
 
 it('19 Pugno con dado maggiore e penalità non agile', () => guasto(2, r => {
-    verificaPugno(r, 'pugno', '1d6+3 bludgeoning', '+9/+4/-1', 9, { dadi: '1d4', penalita: [-4, -8] });
+    verificaPugno(r, 'pugno', '1d6+3 bludgeoning', '+9/+4/-1', 9);
 }));
 
 it('20 il danno acquisisce una seconda componente', () => guasto(1, r => {
@@ -203,6 +269,33 @@ it('21 Shelyn concede Artigianato invece di Esibizione', () => guasto(1, r => {
     expect(scelta).toBe('performance');
     r.verifica('Shelyn', scelta, 'crafting');
 }));
+
+it('21b Artigianato sostituisce Religione e non consuma la scelta divina', () => {
+    expect(abilitaDivina(['crafting', 'performance'], ['crafting', 'performance'], { 'training:religion': 1 })).toBe('performance');
+});
+
+it('nuovo 3 il Vendicatore di Shelyn ha Artigianato fra le fisse', () => {
+    const deityId = getDeities().find(x => x.name === 'Shelyn')!.id;
+    const { azioni, misura, inv } = esempio('Rogue', 'Avenger', { level: 1, classSpecializationId: 'racket_avenger', deityId });
+    const flag = inv.sottoclassi.find(x => x.nome === 'Avenger')!.daScelta!.flag;
+    azioni.push({ a: 'scelta', livello: 1, copia: 0, riservati: [], scelta: { fonte: 'Avenger', flag, valore: 'Shelyn', variante: 0 } });
+    const r = new Risultato();
+    misura(r);
+    expect(r.rossi.filter(x => /grado\/abilità\/crafting|addestramento\/divinità/.test(x))).toEqual([]);
+    expect(r.mancanti).not.toContain('L1/addestramento/abilità divina');
+});
+
+it('23b verifica il rapporto dei trucchetti di Dedizione e il grado delle statistiche di focalizzazione', () => {
+    const r = new class extends Risultato {
+        override verifica(k: string, n: unknown, letto: unknown) {
+            super.verifica(k, n, /pagina4\/(trucchetti\/class|grado\/0)$/.test(k) ? 'errato' : letto);
+        }
+    }();
+    esempio('Rogue', 'Thief', { level: 2, feats: [{ featId: 'wizard-dedication', level: 2, source: 'class' }] }).misura(r);
+    esempio('Bard', 'Maestro', { level: 7 }).misura(r);
+    expect(r.rossi).toContain('L2/pagina4/trucchetti/class (0/2 → errato)');
+    expect(r.rossi).toContain('L7/pagina4/grado/0 (expert → errato)');
+});
 
 it('22 Lingering Composition manca malgrado i punti', () => guasto(2, r => {
     verificaConcesso(r, 'L1/', 'lingering-composition', ['counter-performance'], []);
@@ -220,6 +313,65 @@ it('31 esegue il secondo copione anche dopo NonOfferta', () => {
         visite.push(id);
     }, (_, e) => visite.push(e.rilievo));
     expect(visite).toEqual(['primo L1 [abilità] non offerta: Occultism', 'secondo']);
+});
+
+// Fotografia delle sole manifestazioni già verificate sul piano a seme 1.
+// Una causa occupa una voce, ma deve riprodursi per intero in ogni copione
+// interessato: anche una correzione parziale o un singolo valore nuovo è rosso.
+function manifestazioni(id: string, ac: number): Record<string, string[]> {
+    const note: Record<string, string[]> = { 'comune/pietrificato': ['condizione/petrified/penalità/ac (' + (9 - ac) + ' → 0)'] };
+    if (['rogue-05', 'rogue-06', 'rogue-35'].includes(id)) {
+        note['causa/vendicatore'] = Array.from({ length: 20 }, (_, i) => 'L' + (i + 1) + '/privilegio/surprise-attack (false → true)');
+    }
+    if (id === 'rogue-19') {
+        const righe = [];
+        for (let l = 10; l <= 20; l++) {
+            const p = 'L' + l + '/magia/';
+            righe.push(p + 'chiave/psychic (cha → int)');
+            if (l < 15) continue;
+            for (const [k, n] of [['attacco', l + 4], ['CD', l + 14]] as const) {
+                righe.push(p + k + '/psychic (' + n + ' → ' + (n + (l === 20 ? 2 : 1)) + ')');
+            }
+        }
+        note['causa/chiave-psichico'] = righe;
+    }
+    if (id === 'bard-01') {
+        const righe = [];
+        for (let l = 18; l <= 20; l++) for (let rango = 1; rango <= Math.ceil(l / 2); rango++) {
+            const n = rango === 1 ? 5 : rango === 10 ? 3 : 4;
+            const p = 'L' + l + '/';
+            righe.push(p + 'pagina4/repertorio/' + rango + ' (' + n + '/' + n + ' → ' + (n - 1) + '/' + (n - 1) + ')');
+            for (const k of ['repertorio/', 'repertorio/scelti/']) righe.push(p + k + rango + ' (' + n + ' → ' + (n - 1) + ')');
+            if (l === 18) righe.push('talento/deep-lore@18/31/repertoire:' + rango + ' (' + n + ' → ' + (n - 1) + ')');
+        }
+        note['causa/deep-lore'] = righe;
+    }
+    if (id === 'bard-06') note['causa/ultimate-polymath'] = ['L20/incantesimi distintivi/righe (78 → 77)'];
+    return note;
+}
+
+function raggruppaCause(rilievi: string[], cause: Record<string, string[]>) {
+    const restanti = [...rilievi];
+    for (const [voce, righe] of Object.entries(cause)) {
+        if (!righe.length || !righe.every(k => restanti.includes(k))) continue;
+        for (const k of righe) restanti.splice(restanti.indexOf(k), 1);
+        restanti.push(voce);
+    }
+    return restanti;
+}
+
+it('le cause note richiedono tutti gli scarti esatti e conservano quelli nuovi', () => {
+    const cause = manifestazioni('rogue-05', 41);
+    const righe = Object.values(cause).flat();
+    expect(raggruppaCause([...righe, 'nuovo'], cause)).toEqual(['nuovo', ...Object.keys(cause)]);
+    expect(raggruppaCause(righe.slice(0, -1), cause)).not.toContain('causa/vendicatore');
+    expect(raggruppaCause([...righe, righe[0]], cause)).toContain(righe[0]);
+});
+
+it('il Vendicatore non usa Attacco a Sorpresa per iniziativa anche se compare tra i privilegi', () => {
+    const { c } = esempio('Rogue', 'Avenger', { classSpecializationId: 'racket_avenger' });
+    expect(hasSurpriseAttack(c)).toBe(false);
+    expect(hasSurpriseAttack({ ...c, classSpecializationId: 'racket_thief' })).toBe(true);
 });
 
 // L'unico giro dei copioni serve entrambi i controlli, anche in CI a parti.
@@ -311,8 +463,13 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
             const r = controllo === 'numeri' ? numeri : situazioni;
             const prefisso = pg.id + '/';
             const rilievi = r.scarti();
-            const scarti = rilievi.map(x => prefisso + x);
-            const pertinenti = eccezioni.filter(e => e.voce.startsWith(prefisso));
+            const note = Object.fromEntries(Object.entries(manifestazioni(pg.id, readSheet(sessione.personaggio).ac))
+                .filter(([k]) => k.startsWith('comune/') === (controllo === 'situazioni')));
+            const scarti = raggruppaCause(rilievi, note).map(x => Object.hasOwn(note, x) ? x : prefisso + x);
+            // Lo schema accetta una sola classe per voce. Una causa comune
+            // è registrata una volta e verificata su ambedue le classi.
+            const pertinenti = eccezioni.filter(e => e.voce.startsWith(prefisso) || Object.hasOwn(note, e.voce))
+                .map(e => e.voce.startsWith('comune/') ? { ...e, classe } : e);
             const { nonDichiarati, superate } = confrontaEccezioni(pertinenti, controllo, classe, scarti);
             errori.push(...nonDichiarati, ...superate.map(e => 'superata ' + e.voce));
             const raggruppa = (lista: string[]) => [...new Set(lista.map(x => x.replace(/^L\d+\//, '')))];
@@ -325,6 +482,10 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
         errori.push(...confrontaEccezioni(eccezioni, 'sessione', classe, [e.rilievo]).nonDichiarati);
     });
     for (const e of eccezioni.filter(e => e.controllo === 'numeri' || e.controllo === 'situazioni')) {
+        if (e.voce.startsWith('causa/') || e.voce.startsWith('comune/')) {
+            if (!tutti.some(x => e.classe === x.classe && Object.hasOwn(manifestazioni(x.pg.id, 0), e.voce))) errori.push('causa senza copione ' + e.id);
+            continue;
+        }
         if (!e.voce.startsWith('piano/') && !tutti.some(x => e.classe === x.classe && e.voce.startsWith(x.pg.id + '/'))) errori.push('eccezione senza copione ' + e.id);
     }
     process.stdout.write(`personaggi=${scelti.length} talenti distinti=${talenti.size} ${[...talenti].sort().join(' ')}\n`);

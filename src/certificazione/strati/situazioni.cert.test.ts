@@ -38,8 +38,21 @@ it('12 Spaventato 2 non cambia né CA né prove', () => guasto(3, r => {
     verificaPenalita('frightened', valori, valori, r);
 }));
 
+it('12b Spaventato 2 applica solo meno uno e Affaticato resta inerte', () => guasto(5, r => {
+    const base = { ac: 18, fortitude: 7, perception: 6 };
+    verificaPenalita('frightened', base, { ac: 17, fortitude: 6, perception: 5 }, r);
+    verificaPenalita('fatigued', base, base, r);
+    expect(r.rossi).toContain('frightened/penalità/ac (-2 → -1)');
+}));
+
 it('13 Schivata Agile lascia invariata la CA', () => guasto(1, r => {
     controllaEffetto('schivata', '+2 circumstance to AC against that attack', { ac: 19 }, { ac: 19 }, r);
+}));
+
+it('Pietrificato richiede CA nove anche con basi diverse', () => guasto(1, r => {
+    verificaPenalita('petrified', { ac: 41 }, { ac: 9 }, r);
+    verificaPenalita('petrified', { ac: 38 }, { ac: 38 }, r);
+    expect(r.rossi).toEqual(['petrified/penalità/ac (-29 → 0)']);
 }));
 
 it('14 Inno Coraggioso aumenta solo il Colpo', () => guasto(1, r => {
@@ -59,6 +72,12 @@ it('16 sanguinamento nel danno ordinario del Colpo', () => guasto(2, r => {
 
 it('17 Furtività con un +2 costante indesiderato', () => guasto(1, r => {
     verificaBase('stealth', 10, 12, r);
+}));
+
+it('17b Incredible Initiative dà quattro invece di due con Furtività', () => guasto(1, r => {
+    verificaBase('stealth', 10, 10, r, 14, [{ featId: 'incredible-initiative', level: 1, source: 'general' }]);
+    verificaBase('stealth', 10, 10, r, 12, [{ featId: '2kwXTUjYYhoAGySr', level: 1, source: 'general' }]);
+    expect(r.rossi).toEqual(['stealth/totale (12 → 14)']);
 }));
 
 it('18 un parser che perde il bonus deve far scattare il cricchetto', () => guasto(2, r => {

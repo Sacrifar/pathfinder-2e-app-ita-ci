@@ -1,5 +1,124 @@
 # L7 · Numeri e situazioni
 
+## Secondo correttivo PR #806 · base `59c1b1104`
+
+Il resoconto del primo correttivo resta sotto come storico. Intervento confinato al banco, ai test L7, al registro e a questo report. Nessun commit. I valori vengono caricati solo dal banco. Le regole integrative del pilota sono ricavate dai manuali e dalle descrizioni, in attesa della centralizzazione in L4.
+
+### Test visti rossi prima del fix
+
+Con `CERT_PARTI=14 CERT_PARTE=0` e filtro `^(?!misura tutti)`, 11 rossi, 38 verdi e una prova integrata esclusa. Le prove sono in `numeri.cert.test.ts` (N) e `situazioni.cert.test.ts` (S).
+
+| Rilievo | Prova e guasto osservato | Correzione |
+|---|---|---|
+| 5 | N5b accettava Carisma con sola Int +2 | Ricostruzione degli attributi al livello della scelta e confronto per fonte. |
+| 10 | N10 non vedeva maestro al 3° | Grado esatto dalla risposta di Canny Acumen, confronto anche sul totale e sulla stampa. |
+| 12 | S12b accettava −1 con Spaventato 2 | Delta per condizione e statistica. |
+| 17 | S17b accettava +4 con Incredible Initiative | Totale assoluto con e senza bonus. |
+| 18 | N18b perdeva il danno e due confronti su Lingering Composition | Richieste distinte per riga e concessione, oltre a quelle per livello. |
+| 19 | N19 non segnalava né d6 né −5/−10 | Regola del Pugno applicata nel percorso ordinario. |
+| 21 | N21b consumava Artigianato due volte | Scelte ordinate, sostituzione di Religione distinta dalla scelta divina. |
+| 23 | N23b non intercettava la stampa alterata | Conteggi nella sezione di ogni fonte e grado nelle intestazioni e nelle statistiche. |
+| Nuovo 1 | N nuovo 1 pretendeva Carisma per il solo eidolon | Richiesti blocco e chiave dalle concessioni effettive. |
+| Nuovo 2 | N nuovo 2 aspettava 16 invece di 8 su 14 abilità | La rimozione conserva la competenza già sostituita. |
+| Nuovo 3 | N nuovo 3, ripetuto con l'id reale di Shelyn, dava `crafting (0 → 1)` | Prima abilità divina fra le fisse del Vendicatore. |
+
+Seguito aperto, nuovo 4. Una NonOfferta dichiarata successiva a uno scarto può impedirne il trasferimento in `errori`. Il registro attuale non ha rifiuti di sessione.
+
+Altri lettori controllati: `readSheet`, `activeRules`, `fighterWarriorOfLegend`, `rogueAvenger`, `specializationSkills`, `featSkillGrantWalk`, `sheetStats`, `initiativeSkill`, `conditionModifiers`, `spellSources`, `dedicationSpellcasting`, `recalcSpells`, `spellListData`, `spellHeightening`, `printStrikes`, `printSpells`, `printSpellPage`, L5 e L6.
+
+### Cause del giro completo e cricchetto
+
+Il log ricevuto contiene 374 scarti di livello e 13 di rimozione. Le sette cause spiegano tutti i 387 scarti su 13 personaggi. Le prime quattro producono 230 falsi positivi. Le ultime tre producono 157 scarti dell'app. Due ulteriori difetti dell'app emergono aumentando la precisione dei confronti.
+
+| Causa | Scarti del log | Esito e riferimento |
+|---|---:|---|
+| Evocatore, rogue-24 e 25 | 154 | Banco. La Dedizione da sola non crea un blocco. Nella rimozione si confrontano i valori del blocco neutro senza imporre Carisma. Impossible Magic p. 91, `summoner-dedication` «You gain an eidolon» e `basic-summoner-spellcasting` «You gain a spell repertoire and two cantrips». |
+| Multitalented, rogue-04 dal 13° | 16 | Banco. Conservare il genitore evita che l'isolamento cancelli anche la Dedizione. Player Core p. 65 «You gain a 2nd-level multiclass dedication feat». War of Immortals p. 56, `animist-dedication` «You're trained in the spell attack modifier and spell DC statistics». |
+| Due Dedizioni, rogue-19 dal 9° | 12 | Banco. Identificazione per archetipo. Il blocco principale ora è del Chierico, lo Psichico è nella seconda voce. La sostituzione del blocco non cambia la chiave di nessuna delle due fonti. |
+| Toughness, rogue-10, 18, 26, 35 e bard-14 | 48 | Banco. Player Core p. 263 «Increase your maximum Hit Points by your level». Una volta dal livello di acquisizione. |
+| Surprise Attack, rogue-05, 06 e 35 | 60 | App, `causa/vendicatore`. Player Core p. 167, `classes/rogue.json:164-166` dal 1°. War of Immortals p. 58, `avenger` «You do not gain the … Surprise Attack … class feature». `activeRules.ts:842-849` e `fighterWarriorOfLegend.ts:47-48` lo includono fra i privilegi e quindi nei fatti. `initiativeSkill.ts:57-59` invece lo esclude correttamente per il tiro. |
+| Deep Lore, bard-01 dal 18° | 96 | App, `causa/deep-lore`. Player Core p. 107 «Add one spell to your repertoire of each spell rank you can cast». `spellListData.ts:79-111` non aumenta i limiti. `deepLore.ts:174-202` aggiunge solo le scelte salvate. 29 ranghi × tre riscontri più nove delta alla rimozione. |
+| Ultimate Polymath, bard-06 al 20° | 1 | App, `causa/ultimate-polymath`. Player Core pp. 97–98 e 107, `polymath` «Muse Spell … Phantasmal Minion», `ultimate-polymath` «All of the spells in your repertoire are signature spells for you». `spellListData.ts:39-44` aggiunge la magia della musa, `spellHeightening.ts:266-267` controlla solo la lista salvata. 77 su 78. |
+| Psichico, rogue-19 dal 10° | nuovo | App, `causa/chiave-psichico`. Dark Archive Remastered p. 48, «the attribute you used to qualify for the archetype». Carisma +2 e Int +0 al 1°. `dedicationSpellcasting.ts:255-258` sceglie Int al pareggio al 10°. Undici chiavi errate e dal 15° anche sei attacchi e sei CD. |
+| Pietrificato, entrambe le classi | nuovo | App, `comune/pietrificato`. Player Core p. 445 «AC 9, Hardness 8». `sheetStats.ts:178-243` e `conditionModifiers.ts:489-545` mantengono la CA di partenza. Lo schema richiede una classe. La voce è registrata sotto Ladro e richiesta su ogni Ladro e ogni Bardo. |
+
+Il cricchetto passa da **11 a 16** (+4 numeri, +1 situazioni). Il registro conserva le 11 voci di piano. Per ogni causa l'elenco delle manifestazioni è una fotografia del seme 1, separata dal calcolo degli attesi. Si consuma una sola copia di ogni scarto esatto e si segnala una voce superata anche se manca una sola manifestazione. I confronti restano attivi. Una variazione del piano può richiedere la revisione della fotografia.
+
+### Regole integrative del banco
+
+- Player Core pp. 104 e 264. `eclectic-skill` «Your proficiency bonus to untrained skill checks is equal to your level» e `untrained-improvisation` «your full level at 7th level». La seconda fonte copre già tutto il livello quando diventa disponibile la prima.
+- Player Core pp. 217, 253 e 256. `cleric-dedication` «for each of these skills in which you were already trained, you instead become trained in a skill of your choice». `canny-acumen` «You become an expert in your choice. At 17th level, you become a master in your choice». `incredible-initiative` «You gain a +2 circumstance bonus to initiative rolls».
+- Player Core pp. 277, 299 e 402. Pugno umano di base 1d4 agile, penalità −4/−8. Gli innati danno addestrato, esperto dal 12°, conservando il grado migliore.
+- Player Core pp. 442–446 e `conditions/*.json`. Spaventato «a status penalty equal to this value to all your checks and DCs», Affaticato «a –1 status penalty to AC and saving throws». Le condizioni graduate sono provate a 2, una alla volta, prima del decadimento. Si confrontano i delta diretti e quelli derivati, compresa la CA di chi è privo di sensi (−4 di status e −2 di circostanza una sola volta). Il JSON di Nauseato rimanda a una chiave localizzata, il testo del manuale specifica prove e CD.
+
+### Verifiche e tempi del secondo correttivo
+
+`npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati` con `CERT_PARTI=14`, un processo di verifica alla volta, `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Verdi le parti 0, 3, 4, 5, 7, 9 e 12, 53/53 per parte. Ultimi tempi in ordine 103,68 · 115,01 · 108,48 · 109,46 · 120,95 · 118,36 · 98,75 s. Le parti 3, 4, 5 e 7 precedono l'ultimo ampliamento delle richieste sui tiri salvezza, sull'addestramento e sui distintivi e l'ordinamento per indice delle risposte. Dopo il ritocco ho verificato 9, 12 e ripetuto 0. Le prove iniziali sulle parti 3, 4 e 12 hanno riprodotto rispettivamente 18, 32 e 1 scarti del log.
+
+Il campione di 28 PG copre 560 livelli, 129 talenti distinti in 350 copie e 1.897 attivazioni. Dei 188.115 confronti, 188 hanno dato gli scarti dichiarati e nessuno ha prodotto scarti nuovi. Rimangono 1.699 occorrenze senza atteso completo, comprese situazioni senza variazioni dirette. Media 18,38 s a personaggio, 5,54 s per le situazioni. Stima in serie sui 55 di 16,85 minuti più avvio, consigliate ancora 14 parti. Tempi individuali in millisecondi, sessione con controlli per livello, rimozioni, situazioni. N conta i confronti, R gli scarti prima del registro, M le occorrenze prive di atteso.
+
+| Parte | PG | Livelli | Rimozioni | Situazioni | Copie | Attivazioni | N | R | M |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | rogue-01 | 14088 | 864 | 6995 | 12 | 68 | 6717 | 1 | 70 |
+| 0 | rogue-15 | 10880 | 739 | 5222 | 13 | 68 | 6656 | 1 | 89 |
+| 0 | rogue-29 | 10665 | 849 | 4743 | 13 | 64 | 6005 | 1 | 50 |
+| 0 | bard-08 | 8940 | 781 | 5548 | 12 | 69 | 7819 | 1 | 83 |
+| 3 | rogue-04 | 12452 | 843 | 6662 | 13 | 70 | 6563 | 1 | 57 |
+| 3 | rogue-18 | 11164 | 779 | 5857 | 13 | 67 | 6464 | 1 | 49 |
+| 3 | rogue-32 | 11709 | 669 | 4550 | 12 | 66 | 5786 | 1 | 65 |
+| 3 | bard-11 | 12845 | 781 | 4728 | 15 | 69 | 7742 | 1 | 50 |
+| 4 | rogue-05 | 11275 | 887 | 7324 | 12 | 69 | 6906 | 21 | 57 |
+| 4 | rogue-19 | 17557 | 900 | 4752 | 14 | 66 | 5855 | 24 | 51 |
+| 4 | rogue-33 | 11929 | 729 | 4414 | 12 | 65 | 5433 | 1 | 121 |
+| 4 | bard-12 | 7926 | 632 | 4045 | 12 | 69 | 7376 | 1 | 47 |
+| 5 | rogue-06 | 16786 | 1029 | 6432 | 12 | 69 | 6358 | 21 | 65 |
+| 5 | rogue-20 | 14685 | 826 | 4678 | 13 | 64 | 5739 | 1 | 46 |
+| 5 | rogue-34 | 9639 | 634 | 4936 | 12 | 67 | 5785 | 1 | 48 |
+| 5 | bard-13 | 8251 | 684 | 4362 | 12 | 68 | 7481 | 1 | 46 |
+| 7 | rogue-08 | 14265 | 882 | 5838 | 13 | 68 | 6228 | 1 | 100 |
+| 7 | rogue-22 | 13163 | 887 | 6073 | 13 | 67 | 6206 | 1 | 54 |
+| 7 | bard-01 | 12595 | 877 | 6099 | 12 | 71 | 7871 | 97 | 68 |
+| 7 | bard-15 | 11996 | 973 | 6529 | 12 | 70 | 8211 | 1 | 48 |
+| 9 | rogue-10 | 14853 | 861 | 8910 | 13 | 71 | 6986 | 1 | 64 |
+| 9 | rogue-24 | 17478 | 1034 | 6033 | 13 | 67 | 5663 | 1 | 50 |
+| 9 | bard-03 | 13217 | 776 | 5863 | 12 | 69 | 7483 | 1 | 61 |
+| 9 | bard-17 | 7784 | 656 | 4066 | 12 | 68 | 7619 | 1 | 46 |
+| 12 | rogue-13 | 11179 | 761 | 6192 | 13 | 69 | 6089 | 1 | 52 |
+| 12 | rogue-27 | 14384 | 939 | 5662 | 13 | 64 | 5866 | 1 | 65 |
+| 12 | bard-06 | 8471 | 590 | 4577 | 12 | 68 | 7833 | 2 | 49 |
+| 12 | bard-20 | 7022 | 560 | 4054 | 10 | 67 | 7375 | 1 | 48 |
+
+- Vitest ordinario con gli stessi limiti e `--silent` su `eccezioni.test.ts`, `banco/piano.test.ts`, `utils/importCycles.test.ts` e `certificazione/talenti.test.ts`. Verdi 356/356 in 61,24 s. Totale sulle ultime esecuzioni per parte e per file **727/727** (409 distinti).
+- Verdi `npx.cmd tsc -b --noEmit`, `npx.cmd eslint` sui cinque file TypeScript modificati e `git diff --check`.
+- **test:guardie: verde in 589 s** con `npm.cmd run test:guardie`, inclusa la rigenerazione preliminare dei dati. Principale 96 file in 362 s, audit 14 in 149 s, isolati 3 in 78 s. Totale 6.256 test superati e 35 saltati dalla configurazione. Il conteggio dei processi con `Get-CimInstance` era negato e la richiesta di elevazione non è andata a buon fine. Prima dell'avvio ho verificato con `Get-Process` che gli altri processi Node attivi fossero terminati. Rimaneva il solo processo inattivo avviato il 13 dicembre.
+
+### Checklist del secondo correttivo
+
+1. **Rossi** · Sì per gli undici rilievi. Le prove aggiuntive sulla classificazione degli scarti, l'iniziativa del Vendicatore e la CA della statua sono controlli positivi.
+2. **Stringhe** · N.a., diagnostica del banco.
+3. **Nomi a schermo** · N.a., nessun testo della scheda.
+4. **Identificatori** · Sì, risoluzione dal loader, prove con slug e id.
+5. **Livello** · Sì in salita dal 1° al 20°. Discesa fuori dal lotto.
+6. **Pannello** · Nessuna riga aggiunta.
+7. **Inventario** · Nessuna scrittura di derivati.
+8. **Desktop e mobile** · N.a., nessuna UI modificata.
+9. **Doppia applicazione** · Prova di rimozione con due sostituzioni della stessa competenza.
+10. **Report** · Conteggi da log per parte.
+11. **Manuali** · Riferimenti e frasi sopra. Nessun contrasto sulla regola applicata.
+12. **Advisor** · Nessuna consultazione, strumento non disponibile.
+13. **Estensioni** · Solo il pilota Umano Ladro/Bardo senza equipaggiamento.
+14. **Test di area** · Strati L7 e controlli mirati del banco. Nessuna modifica dell'app.
+15. **Lettori** · Elencati sopra.
+16. **Collisioni** · Prova di copia eccedente e manifestazione mancante, confronto per sezione della stampa.
+
+### Non verificato e seguiti
+
+Nessun giro intero, build, suite completa, browser o CI. I 27 PG fuori campione restano al coordinatore. Nessun intervento sulle cinque cause nell'app. I confronti delle condizioni riguardano le statistiche misurate, non tutti i possibili tiri al tavolo, le durate o gli effetti situazionali legati al bersaglio. Le scelte di preparazione delle Dedizioni possono essere incomplete e i conteggi di stampa sono confrontati con le scelte effettive e il limite, separatamente. Per due caratteristiche entrambe sufficienti senza scelta esplicita, il banco non può stabilire una chiave univoca. Serve in L4 una rappresentazione esplicita dei delta integrativi. Nessuna modifica visiva da ricontrollare nel browser.
+
+`check:delegato` omesso perché `scripts/check-delegato.mjs:202` imposta tre fork, oltre il limite di due. Candidato strumento per il coordinatore, un'opzione di quello script per rispettare il limite locale.
+
+## Storico del primo correttivo
+
 ## Esito
 
 Primo correttivo della PR #806, branch `claude/cert-l7`, base `0ecb60028`. Modificati solo i due moduli L7, i loro test, il registro condiviso in coda, il relativo cricchetto e questo report. Nessun commit. I dati dell'atteso vengono caricati dal banco con `caricaAtteso()`. Nessun intervento sull'app o sulle tabelle.
