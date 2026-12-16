@@ -1,6 +1,98 @@
 # L6 — Sessione del banco di certificazione
 
-## Esito
+## Seme 1 dopo la #801
+
+Su `claude/cert-l6` alla base `4fd921d84`, **0 rifiuti cambiati** rispetto alla tabella dopo la #804. Con il registro vuoto la prova del seme 1 è risultata rossa (418,02 s). Coincidono tutti i 16 primi rifiuti per personaggio, livello, talento, casella e variante. Completano il 20° con riapertura **39 su 55** (25 Ladri e 14 Bardi). Il Ladro 25 si ferma durante il 20°.
+
+Registrate **16 eccezioni** in `eccezioni.json` (Secret Speech 6, Pet 6, Quah Bond 4) e portato `NUMERO_VOCI` a 16. Le tre prove positive di `sessione.cert.test.ts` verificano su ciascun copione la richiesta, la frase della descrizione e l'assenza di caselle sul talento acquisito. I percorsi oltre il primo rifiuto restano da verificare dopo la PR «bug del banco 3». Nessuna modifica all'app.
+
+Altri lettori controllati: `getFeatPlanChoices`, `caricaEccezioni`, `confrontaEccezioni` e `provaMancante`. Con `vitest.cert.config.ts` la sessione supera **65/65** prove in 436,85 s, senza rifiuti non dichiarati né voci superate.
+
+Con la configurazione ordinaria passano registro (165), cicli di importazione (8), piano (171) e fixture QA (3.479, altre 32 saltate) in 75,12 s. Verdi `npx tsc -b --noEmit` e `git diff --check`. ESLint senza errori sui due TypeScript, con due avvisi per JSON e Markdown privi di configurazione. Vitest sempre con al massimo due fork. Nessuna apertura di PR, quindi `test:guardie` non eseguito. Omesso `check:delegato` perché imposta tre fork in `scripts/check-delegato.mjs:202`.
+
+## Riallineamento L6 dopo la #804
+
+Base `58b785f4e`, branch `claude/cert-l6`. Il file di verifica allegato conferma i quattro rilievi chiusi nella revisione precedente. Le sezioni successive al riallineamento documentano i giri storici.
+
+**Esito parziale.** Al 20° con riapertura arrivano **39 su 55** (25 Ladri su 35, 14 Bardi su 20), 24 in più. Superate tutte le 40 voci precedenti, 26 del Ladro e 14 del Bardo. Rimosse da `eccezioni.json` e abbassato `NUMERO_VOCI` a 0 in `eccezioni.test.ts`. I 16 rifiuti nuovi restano visibili nel test del seme 1, fuori dal registro. Nessuna modifica dell'app.
+
+### Test visti rossi prima del fix
+
+Riprodotti 11 rossi su 61 in `sessione.cert.test.ts` (76,00 s). Il primo controllo della chiave su rogue-06 aspettava Des fissa. La #804 offre ora Des e l'alternativa del racket. Il copione del Truffatore deve inoltre soddisfare i requisiti della Dedizione quando la chiede a `getEldritchArchetypeOptions`. In `azioni.ts` gli aumenti iniziali partono da Des e la chiave mentale, se prevista, si sceglie dopo la concessione.
+
+La classificazione riguarda lo scopo di ciascuna prova. Dove il copione si fermava prima dell'asserzione, ho distinto il problema di preparazione dall'attesa finale. Dopo il solo riordino e la correzione della prova della chiave, sono passate 5 prove mirate su 7. Le due rimanenti hanno raggiunto il selettore dell'Animista e il libro.
+
+| Prova inizialmente rossa | Classe | Riscontro |
+|---|---|---|
+| Chiave per racket e archetipo | a | La #804 corregge la lista statica del Ladro. Controllo Des proposta, alternativa presente e valore scelto dopo Applica. |
+| Due abilità di Kreighton | a | La #804 aggiunge le due caselle che la prova pretendeva assenti. Il banco rilegge l'offerta dopo la prima risposta e compila la specialità se una delle due è Conoscenza. |
+| Apparizione di Animist Dedication, rogue-07 | a | Dopo aver anticipato gli aumenti, il vecchio confronto con la lista vuota falliva su `apparition`. La #804 separa il legame dalla sintonia giornaliera, lasciata spenta dal copione. |
+| Formule visibili e selezionabili | a | La #804 elimina il taglio alle prime 50. La prova passa dalle vecchie disponibilità 0, 0 e 2 a quattro ID distinti e compatibili per ognuna delle tre fonti, anche oltre pagina 1. |
+| Terza formula di rogue-22 | a | Il limite delle 50 generava il rifiuto reale. Ora la prova simula il rifiuto alla terza conferma dopo due riuscite e controlla memoria e salvataggio. |
+| R1, sovrascrittura dell'addestramento di rogue-10 | b | Mancava Car al momento di richiedere Bard Dedication. Resta obbligatoria la risposta precedente. |
+| R3, sostituzione errata di rogue-10 | b | Stessa causa. Resta il guasto concorde in mappa e array. |
+| Due addestramenti sostitutivi di rogue-10 | b | Stessa causa. Restano obbligatori due addestramenti distinti ed effettivi. |
+| Nessuna sostituzione per rogue-09 | b | Stessa causa. Senza sovrapposizione il copione non assegna sostituzioni. |
+| Lingua dopo il rifiuto di una formula | b | Il vecchio lettore del DOM falliva prima del rifiuto simulato. Ora il libro senza opzioni genera il rifiuto e la chiave di lingua resta assente. |
+| Seme 1 e registro | b | L'interpretazione del nuovo DOM del libro interrompeva l'intera prova su una riga senza nome. La sessione usa gli ID delle pagine esposte dall'app. |
+
+**Classificazione delle 11 prove iniziali** — 5 attese obsolete (a), 6 disallineamenti del banco (b), 0 regressioni della #804 (c). Il test del seme 1, inizialmente bloccato dal DOM, ora termina e segnala i tre difetti descritti sotto.
+
+### File e comportamento
+
+`sessione.ts` usa `hasCraftingTab`, `getFormulaBookPage` e `confirmFormulaBookChoice`. Il banco scorre le pagine fino alla variante richiesta o alla fine dell'offerta e riparte dal libro aggiornato per ogni formula. Rimane il percorso dedicato per Alchemical Crafting. Eliminato il montaggio di CraftingPanel e chiuso il rilievo 16. Le risposte di Kreighton e dell'Animista passano da `getFeatPlanChoices` e dalla funzione `select` di ogni casella. La prova del Ladro con Bard Dedication usa il copione originale anche per la chiave.
+
+Altri lettori controllati: `RogueModal`, `getBoostSources`, `toggleBoostSource`, `chooseEldritchArchetype`, `CraftingPanel`, `setFeatPlanChoice`, `crossoverPicks`, `getDedicationApparition`, `campiSalvati` e `prepareStoredCharacter`. Le fonti di gioco sono nelle sezioni storiche e nel [rapporto della #804](bug-banco-2.md). Per l'ordine del Truffatore vale «you must meet its other prerequisites» in `class-features/eldritch-trickster.json`.
+
+### Nuovi primi rifiuti del seme 1
+
+Il primo giro completo dopo il riallineamento ha dato 60/61 verdi in 393,31 s. Il confronto con le 40 voci originarie ha segnalato tutti e 40 gli ID come superati e i 16 rifiuti sotto come nuovi. Il piano contiene le tre richieste in `scelteTesto.ts:64–71`. Le schede hanno acquisito il talento e si fermano quando `sessione.ts:557–558` cerca la casella sulla sua copia. Il confronto in `sessione.cert.test.ts:935–955` continua a visitare entrambe le classi e mostra anche i dettagli dei rifiuti nuovi.
+
+| Fonte e casella | Ladri, livello e variante | Bardi, livello e variante |
+|---|---|---|
+| Secret Speech, `testo:altro` | 09 L14 v0, 10 L3 v1, 25 L20 v2, 34 L5 v3 | 13 L16 v0, 14 L3 v1 |
+| Pet, `testo:altro:tipo` | 11 L5 v0, 12 L3 v1, 27 L11 v2, 35 L15 v3 | 15 L7 v0, 16 L5 v1 |
+| Quah Bond, `testo:abilita` | 22 L17 v2, 29 L17 v3 | 09 L17 v0, 10 L9 v1 |
+
+Sono tre lacune dell'offerta dell'app emerse dopo il superamento dei blocchi precedenti. Nessuna delle tre scelte rientra nelle quattro correzioni della #804. I percorsi di seguito sono relativi a `src/data/pf2e/feats/`. Il piano dell'app combina le scelte lette dai dati e le aggiunte dedicate in `src/utils/featPlanChoices.ts:283–301`.
+
+- **Secret Speech** — `skill/level-1/secret-speech.json:15`, «Choose a secret society». Ogni copia richiede una società diversa. Nessuna regola strutturata nel JSON. Fonte *Pathfinder #147, Tomorrow Must Burn*, testo non trovato nei manuali locali.
+- **Pet** — `general/level-1/pet.json:15`, «a Tiny animal of a type you choose» (*Player Core* p. 259). La linguetta può aprirsi ma la finestra offre famiglio, compagno animale ed eidolon (`PetAddModal.tsx:102` e seguenti, `PetsPanel.tsx:243–263`, `types/character.ts:784`). Nessuno rappresenta l'animale del talento. Il rifiuto sul tipo precede la variante acquatica e le due capacità.
+- **Quah Bond** — `ancestry/human/level-1/quah-bond.json:15`, «the skill listed for your quah» (*Lost Omens Character Guide* p. 12). Occorre l'abilità della quah o un'altra se già addestrati. Il JSON concede Assurance, che deve usare la stessa abilità. La scelta sulla copia di Quah Bond manca prima di arrivare alla verifica del vincolo con Assurance.
+
+### Verifiche dopo la #804
+
+Tutti i comandi Vitest sono stati eseguiti in sequenza con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`.
+
+- `npx vitest run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts src/certificazione/eccezioni.test.ts --silent` comprende solo la sessione perché il filtro del progetto ammette esclusivamente `*.cert.test.ts(x)`. Risultato finale **61/62** in 430,94 s. Il seme 1 impiega 370,52 s. Unico rosso il confronto con il registro, con 10 nuovi rifiuti del Ladro, 6 del Bardo e 0 voci superate. Confermata l'offerta vuota in tutti i 16 casi. I risultati positivi richiedono anche la riapertura, quindi rogue-25, fermo durante il 20°, resta escluso.
+- Ripetute anche le sette prove di Kreighton e degli addestramenti del Bardo, 7/7 in 32,01 s. La prova in più sulla specialità di Conoscenza di rogue-04 è stata aggiunta dopo il primo giro completo.
+- `npx vitest run src/certificazione/eccezioni.test.ts src/utils/importCycles.test.ts src/certificazione/banco/piano.test.ts src/utils/qaFixtures.test.ts --silent` con configurazione ordinaria, 3.823 verdi e 32 saltati in 74,86 s. Registro 165/165, cicli 8/8, piano 171/171 e fixture QA 3.479 verdi con 32 saltate.
+- `npx tsc -b --noEmit`, `npx eslint` sui quattro file TypeScript modificati e `git diff --check` superati.
+
+### Checklist dopo la #804
+
+1. **Rossi** — Sì per le 11 prove iniziali. La prova aggiuntiva sulla specialità è nata dopo il fix.
+2. **Stringhe bilingui** — N.a. Solo diagnostica interna.
+3. **Interfaccia italiana** — N.a. Nessun testo a schermo.
+4. **Identificativi** — Sì. Talenti risolti con il loader e formule selezionate per ID.
+5. **Livello** — Sì. Aumenti al 1°, progressione e prove esistenti di discesa e risalita.
+6. **Pannello situazionale** — N.a. Nessuna modifica.
+7. **Inventario** — N.a. Nessun derivato aggiunto.
+8. **Desktop e mobile** — N.a. Nessuna modifica visiva.
+9. **Doppia applicazione** — Sì. Quattro formule distinte, nessuna scrittura parziale al rifiuto.
+10. **Report** — Sì. Confrontati i 40 ID superati e i 16 rifiuti delle due corse.
+11. **Manuali** — Nessuna regola di gioco modificata. Fonti e limiti sopra.
+12. **Advisor** — Nessuna consultazione, strumento assente.
+13. **Altri oggetti** — N.a. Nessuna estensione di regole.
+14. **Test dell'area** — Verifiche mirate sopra. Nessuna apertura di PR.
+15. **Lettori** — Sì. Offerte, conferme, salvataggio e riapertura.
+16. **Collisioni** — Sì. Abilità distinte, duplicati nel libro e terza conferma rifiutata.
+
+### Non verificato dopo la #804
+
+I 16 percorsi restano da verificare oltre il primo rifiuto. Nessun altro seme, browser, suite completa, build, audit, CI o deploy. `test:guardie` non eseguito, con il seme 1 ancora rosso e nessuna PR da aprire. `check:delegato` non eseguito perché `scripts/check-delegato.mjs:202` impone tre fork contro il limite di due del brief. Nessun commit, push o cambio di branch.
+
+## Esito storico precedente alla #804
 
 **PR #802, conservazione per dichiarazione** — [Implementazione e verifiche](#pr-802--implementazione-della-conservazione-per-dichiarazione) su `claude/cert-l6`, senza commit. Coperte 11 voci su 11 e 9 casi storici su 9. **426/426 test verdi** nei cinque file richiesti. Raggiungono il 20° con riapertura 15 personaggi su 55, con le stesse 40 eccezioni.
 

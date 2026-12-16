@@ -10,7 +10,7 @@ import { getClassTrainedSkills } from './classTrainedSkills';
 import { savedSkillName } from './ancestryBackgroundEffects';
 import { recalculateSkills } from './recalcAbilitiesSkills';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
-import { getSkillTrainingPicks, getSkillTrainingSlots } from './skillTrainingSlots';
+import { getSkillTrainingSlotPicks, getSkillTrainingSlots, storedSkillTrainingSlots } from './skillTrainingSlots';
 import { getSpecializationTrainedSkills } from './specializationSkills';
 import type { Character, Proficiency, SkillProficiency } from '../types';
 
@@ -34,7 +34,7 @@ export interface SkillTrainingOffer {
     otherTrainedSkills: Set<string>;
     /** Lowercase, '' when none */
     bonusSkill: string;
-    /** Only stored manual picks consume the slots: calculated skills also contain grants */
+    /** Manual picks in plan order. An empty string holds a vacant position before another pick. */
     initialPicks: string[];
 }
 
@@ -65,7 +65,7 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
         otherTrainedSkills: new Set(recalculateSkills({ ...character, manualSkillTraining: [] }).skills
             .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase())),
         bonusSkill: character.skillIncreases?.[0]?.toLowerCase() || '',
-        initialPicks: [...getSkillTrainingPicks({ ...character, manualSkillTraining: character.manualSkillTraining ?? [] }, { classSkills: autoTrainedSkills, backgroundSkills })],
+        initialPicks: storedSkillTrainingSlots(getSkillTrainingSlotPicks(character)),
     };
 }
 
@@ -80,14 +80,27 @@ export function isSkillAlreadyTrained(offer: SkillTrainingOffer, skillName: stri
         || (!isSelected && offer.otherTrainedSkills.has(lower));
 }
 
-export function toggleSkillPick(offer: SkillTrainingOffer, selected: string[], skillName: string): string[] {
-    if (offer.autoTrainedSkills.includes(skillName)) return selected; // Can't toggle auto-trained
-    if (selected.includes(skillName)) return selected.filter(s => s !== skillName);
-    return selected.length < offer.totalSlots ? [...selected, skillName] : selected;
+export function toggleSkillPick(offer: SkillTrainingOffer, boxes: string[], skillName: string): string[] {
+    if (offer.autoTrainedSkills.includes(skillName)) return boxes; // Can't toggle auto-trained
+    const index = boxes.indexOf(skillName);
+    if (index < 0) {
+        const empty = boxes.indexOf('');
+        const target = empty < 0 ? boxes.length : empty;
+        if (target >= offer.totalSlots) return boxes;
+        const next = [...boxes];
+        next[target] = skillName;
+        return next;
+    }
+
+    const next = [...boxes];
+    // Only the overflow can shift: its first pick takes a newly vacant plan slot.
+    if (index >= offer.totalSlots) next.splice(index, 1);
+    else next[index] = next.splice(offer.totalSlots, 1)[0] ?? '';
+    return storedSkillTrainingSlots(next);
 }
 
 /** What «Apply» hands to the sheet: the whole skill list, the picks and the class skill choice */
-export function buildSkillTraining(offer: SkillTrainingOffer, selected: string[]): {
+export function buildSkillTraining(offer: SkillTrainingOffer, boxes: string[]): {
     skills: SkillProficiency[];
     manualSkillTraining: string[];
     classSkillChoice: string | undefined;
@@ -96,7 +109,7 @@ export function buildSkillTraining(offer: SkillTrainingOffer, selected: string[]
     const trained = [
         ...offer.autoTrainedSkills.map(s => s.toLowerCase()),
         ...offer.backgroundSkills,
-        ...selected.map(s => s.toLowerCase()),
+        ...boxes.filter(Boolean).map(s => s.toLowerCase()),
     ];
     if (offer.classSkillChoice) trained.push(offer.classSkillChoice.toLowerCase());
     trained.push(...offer.specializationSkills);
@@ -109,7 +122,7 @@ export function buildSkillTraining(offer: SkillTrainingOffer, selected: string[]
             ability: skill.ability,
             proficiency: trained.includes(skill.name.toLowerCase()) ? 'trained' : 'untrained',
         })),
-        manualSkillTraining: [...selected],
+        manualSkillTraining: storedSkillTrainingSlots(boxes),
         classSkillChoice: offer.classChoiceOptions.length > 0 ? offer.classSkillChoice || undefined : undefined,
     };
 }

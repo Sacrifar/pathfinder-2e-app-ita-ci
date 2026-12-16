@@ -1,4 +1,4 @@
-import type { AbilityName, Character } from '../types';
+import type { Character } from '../types';
 import { isBackgroundOwnEntry } from './backgroundItemFeats';
 import { getClasses } from '../data/pf2e-loader';
 import { ancestries, backgrounds } from '../data';
@@ -8,6 +8,7 @@ import { getGrantedFeatsForSpecialization } from '../data/classGrantedFeats';
 import { hasCoveringGrantedFeat, specializationGrantTag } from './specializationGrantedFeats';
 import { recalculateCharacter } from './characterRecalculator';
 import { clearPreviousClassState, dropClassOwnedFields } from './classChange';
+import { getClassKeyAbilityOptions } from './classKeyAbility';
 import { mergeNecromancerSelection } from './necromancerThralls';
 import { initializeSpellcastingForClass } from './spellcastingInitializer';
 import { findBackgroundClassSkillOverlap, getClassTrainedSkills } from './classTrainedSkills';
@@ -138,11 +139,11 @@ export function applyClassSelection(character: Character, classId: string): Char
 
     // Automatically set class boost if class has only one key ability option
     if (classData?.keyAbility) {
-        const keyAbility = Array.isArray(classData.keyAbility) ? classData.keyAbility : [classData.keyAbility];
-        if (keyAbility.length === 1 && keyAbility[0] !== 'free') {
+        const keyAbility = getClassKeyAbilityOptions(classId, classData.keyAbility, updatedCharacter);
+        if (keyAbility.length === 1) {
             updatedCharacter.abilityBoosts = {
                 ...updatedCharacter.abilityBoosts,
-                class: keyAbility[0] as AbilityName,
+                class: keyAbility[0],
             };
         }
     }

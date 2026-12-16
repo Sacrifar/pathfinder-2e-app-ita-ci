@@ -10,10 +10,11 @@ import { matchesRemasterAlias } from '../data/remasterAliases';
 import type { Character } from '../types/character';
 import { getBloodragerCantripStatus, spellRequiresAttackRoll } from './bloodragerSpellFeatures';
 import { getDeityClericSpellNames } from './classSpellExtras';
-import { getPreparationSource, isPreparedCaster, isSpellInPreparationBook, miraculousSpellRank } from './preparedSlots';
+import { combinationPartner, getPreparationSource, isPreparedCaster, isSpellInPreparationBook, miraculousSpellFilter, miraculousSpellRank } from './preparedSlots';
 import { getSacredListSpellIds } from './sacredSpells';
+import { bondedSpellIds } from './animistApparitions';
 import { getBlessedBloodSpellNames } from './sorcererEvolutions';
-import { findArchetypeEntry } from './spellsPanelState';
+import { findArchetypeEntry, repertoireFilter } from './spellsPanelState';
 import { getSecondSpellMode } from './wizardBond';
 import { isCurriculumSpell, mustPrepareCurriculumSpell } from './wizardCurriculumSlot';
 
@@ -54,9 +55,9 @@ export function getSpellBrowserState(query: SpellBrowserQuery) {
     const slotMode = browserSlotRank !== null && browserSlotIndex !== null && browserTarget === 'class'
         && activeSubTab !== 'rituals' && isPreparedCaster(character);
     // Highest spell rank the browser may offer: a Spell Combination partner must be 2+ ranks below the slot
-    const altMode = browserSlotAlt && browserSlotRank !== null && browserSlotIndex !== null
+    const altMode = slotMode && browserSlotAlt
         ? getSecondSpellMode(character, browserSlotRank, browserSlotIndex) : null;
-    const maxRank = browserSlotRank === null ? null
+    const maxRank = !slotMode ? null
         : altMode === 'combination' ? browserSlotRank - 2
         : browserMiraculous ? miraculousSpellRank(browserSlotRank) : browserSlotRank;
     // Bloodrager: at least one of the two cantrips must require a spell attack roll, so the last one is filtered to those
@@ -65,11 +66,12 @@ export function getSpellBrowserState(query: SpellBrowserQuery) {
     return { slotMode, altMode, maxRank, bloodragerCantripMustAttack };
 }
 
-// Deity cleric spells join the cleric's own list (class or Cleric archetype casting)
+// Cleric Dedication grants no other benefits of the deity, even on the first casting entry.
 function deitySpellNamesFor(character: Character, browserTarget: 'class' | 'archetype'): Set<string> {
-    const casting = browserTarget === 'archetype' ? character.spellcasting?.archetypeCasting : getClassNameById(character.classId);
+    if (browserTarget === 'archetype' || character.spellcasting?.archetypeCasting) return new Set();
+    const casting = getClassNameById(character.classId);
     if (casting === 'Sorcerer') return new Set(getBlessedBloodSpellNames(character)); // Blessed Blood: fino a 3 incantesimi della divinita'
-    return new Set(casting === 'Cleric' || casting === 'Cleric Archetype' ? getDeityClericSpellNames(character) : []);
+    return new Set(casting === 'Cleric' ? getDeityClericSpellNames(character) : []);
 }
 
 /**
@@ -90,14 +92,17 @@ export function getOfferedSpells(
     // Filter by rank
     if (rankFilter !== 'all') {
         spells = spells.filter(s => s.rank === rankFilter);
-    } else if (browserSlotRank !== null && character.spellcasting?.spellcastingType === 'prepared' && activeSubTab !== 'rituals') {
-        // Prepared slot of rank N: any ranked spell of rank <= N (lower ones are prepared heightened)
-        spells = spells.filter(s => s.rank >= 1 && s.rank <= maxRank!);
     }
 
     // Prepared slot mode: never above the slot rank; book casters only see their repertoire unless the full list is on
-    if (slotMode) {
+    if (slotMode && browserSlotRank !== null && browserSlotIndex !== null) {
         spells = spells.filter(s => s.rank >= 1 && s.rank <= maxRank!);
+        if (query.browserSlotAlt) {
+            const slot = character.spellcasting?.preparedSlots?.[browserSlotRank]?.[browserSlotIndex];
+            if (!altMode || !slot?.spellId || slot.expended) return [];
+            if (altMode === 'combination') spells = spells.filter(combinationPartner(slot.spellId, browserSlotRank));
+        }
+        if (query.browserMiraculous) spells = spells.filter(miraculousSpellFilter(character, browserSlotRank, browserSlotIndex, getDeityClericSpellNames));
         if (getPreparationSource(character) === 'book' && !showFullList) {
             spells = spells.filter(s => isSpellInPreparationBook(character, s));
         }
@@ -113,15 +118,18 @@ export function getOfferedSpells(
         // Show all rituals except unique ones (matching AON reference)
         spells = spells.filter(s => s.isRitual === true && s.rarity !== 'unique');
     } else {
+        spells = spells.filter(repertoireFilter(character, browserTarget, browserArchetypeSlug));
         // Filter by tradition (default to character's tradition) - skip for rituals
+        const entry = browserTarget === 'archetype' ? findArchetypeEntry(character, browserArchetypeSlug) : undefined;
         const tradToFilter = traditionFilter === 'all'
             ? undefined
-            : traditionFilter === 'mine' ? (browserTarget === 'archetype' ? findArchetypeEntry(character, browserArchetypeSlug)?.tradition : character.spellcasting?.tradition) : traditionFilter;
+            : traditionFilter === 'mine' ? (browserTarget === 'archetype' ? entry?.tradition : character.spellcasting?.tradition) : traditionFilter;
         if (tradToFilter) {
             const ownList = traditionFilter === 'mine';
             const deitySpellNames = deitySpellNamesFor(character, browserTarget);
             const sacred = new Set(getSacredListSpellIds(character)); // Sacred Spells: nella propria lista qualunque sia la tradizione
-            spells = spells.filter(s => s.traditions.includes(tradToFilter) || (ownList && (deitySpellNames.has(s.name) || sacred.has(s.id))));
+            const bonded = bondedSpellIds(character, entry);
+            spells = spells.filter(s => s.traditions.includes(tradToFilter) || (ownList && (deitySpellNames.has(s.name) || sacred.has(s.id) || bonded.has(s.id))));
         }
     }
 

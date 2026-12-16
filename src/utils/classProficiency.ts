@@ -9,6 +9,7 @@
 
 import type { AbilityName, Character, Proficiency } from '../types/character';
 import { getPsychicClassKeyAbility } from './characterChoices';
+import { rogueClassKey } from './classKeyAbility';
 import { getWarriorOfLegendType, WARRIOR_OF_LEGEND_WEAPON_GROUPS } from './fighterWarriorOfLegend';
 import {
     FIGHTER_WEAPON_LEGEND_GROUP,
@@ -52,6 +53,8 @@ const mod = (score: number | undefined) => Math.floor(((score ?? 10) - 10) / 2);
  * - no options listed (e.g. Psychic): the spellcasting key attribute, then the class boost
  */
 export function resolveClassKeyAbility(character: Character, options: AbilityName[]): AbilityName | undefined {
+    const fromRacket = rogueClassKey(character);
+    if (fromRacket) return fromRacket;
     // Psychic: the chosen subconscious mind dictates the key attribute (Foundry lists ['int','cha'] as options)
     const fromMind = getPsychicClassKeyAbility(character);
     if (fromMind && (options.length === 0 || options.includes(fromMind))) return fromMind;

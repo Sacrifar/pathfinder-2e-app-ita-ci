@@ -18,6 +18,7 @@ import { actionWithLevelDamage, actionWithPickedDamageType, descriptionWithLevel
 import { hasCompanionFeat } from './animalCompanion';
 import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
 import { classViewOf, classViews, viewForClass } from './classFeatureOf';
+import { crossoverPicks } from './kreightonCrossover';
 import { blessingOfTheFiveRoll } from './hellknightOrderBenefits';
 import { getPreparedTacticIds } from './commanderTactics';
 
@@ -373,14 +374,20 @@ export function getCharacterActions(character: Character, language: string): Cha
                 else if (feat.actionCost === 2) cost = '2';
                 else if (feat.actionCost === 3) cost = '3';
 
+                const crossover = feat.id === "kreighton's-cognitive-crossover"
+                    ? getEffectiveFeatEntries(character).find(f => f.featId === feat.id || f.featId === feat.rawId) : undefined;
+                const pair = crossover && crossoverPicks(crossover, language).picks;
+                const reminder = pair?.every(p => p.label) ? pair.map(p => p.label).join(' ↔ ') : '';
+                // The Lore subject can be free text. Keep it literal in the formatted action, too.
+                const safeReminder = reminder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 actions.push({
                     id: `feat-${feat.id}`,  // Use feat ID prefix
                     name: feat.name,
                     nameIt: feat.nameIt,
                     cost: cost,
-                    description: language === 'it' && feat.descriptionIt ? feat.descriptionIt : feat.description,
+                    description: (reminder ? reminder + ' — ' : '') + (language === 'it' && feat.descriptionIt ? feat.descriptionIt : feat.description),
                     // the dice of the inline roll at the character's level (Pummeling Whirlpool: 11d6 from 17, lotto I2)
-                    rawDescription: (descriptionWithLevelDamage(language === 'it' && (feat.rawDescriptionIt || feat.descriptionIt) ? (feat.rawDescriptionIt || feat.descriptionIt) as string : feat.rawDescription ?? '', character, { featId: feat.rawId || feat.id })
+                    rawDescription: ((safeReminder ? `<p><strong>${safeReminder}</strong></p>` : '') + descriptionWithLevelDamage(language === 'it' && (feat.rawDescriptionIt || feat.descriptionIt) ? (feat.rawDescriptionIt || feat.descriptionIt) as string : feat.rawDescription ?? '', character, { featId: feat.rawId || feat.id })
                         + (feat.id === 'blessing-of-the-five' ? blessingOfTheFiveRoll(character, language === 'it' ? 'it' : 'en') : '')) || undefined,
                     traits: feat.traits,
                     source: 'feat',

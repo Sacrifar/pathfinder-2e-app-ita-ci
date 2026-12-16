@@ -6,16 +6,15 @@ import { ancestries } from '../data';
 import { loadContentTranslations } from '../data/i18n';
 import { getClassIdByName } from '../data/classMetadata';
 import { getBackgrounds, getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
-import { parseGrantedItems } from './featChoiceParsing';
-import { applyFeatSelection, clearFeatSlotType } from './featSelection';
-import { setFeatPlanChoice } from './featPlanChoices';
+import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
+import { getAlchemicalCraftingFormulaChoices, confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions } from './alchemicalCraftingFormulas';
+import { applyFeatSelection, clearFeatSlotType, openedFeatTarget } from './featSelection';
+import { removeFeat as removeFromPicker } from './featActions';
+import { getFeatPlanChoices, setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
-import { backgroundItemFeatIds, ensureBackgroundItemFeats, hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from './backgroundItemFeats';
-import {
-    isArchetypeDedication, isArchetypeEntryFeat, reconcileDedicationTracking, removeDedicationAndArchetypeFeats,
-    removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
-} from './archetypeDedication';
+import { ensureBackgroundItemFeats } from './backgroundItemFeats';
+import { isArchetypeDedication, migrateFeatIds, removeDedicationAndArchetypeFeats } from './archetypeDedication';
 import { removeExtraFeatSlot } from './customSlotRemoval';
 
 /* Banco di certificazione, difetto 1: togliere un talento porta via SOLO ciò che concedeva quella copia. */
@@ -47,16 +46,10 @@ const lore = (c: Character, granter: string, value: string): Character => setFea
 
 /** Come «Rimuovi» sulla riga `index` della scheda (CharacterSheetPage.handleRemoveFeat) */
 const remove = (c: Character, index: number): Character => {
-    const entry = c.feats[index];
-    const feat = def(entry.featId);
-    const removeIdx = isGrantedFeatEntry(c, entry) ? -1 : index;
-    if (hasOnlyGrantedCopies(c, feat)) return c;
-    if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) {
-        const single = removeSingleDedicationEntry(c, feat.id, removeIdx >= 0 ? removeIdx : undefined);
-        return recalculateCharacter(single ?? removeDedicationAndArchetypeFeats(c, feat.id).character);
-    }
-    const feats = withoutRemovedFeat(c, feat.id, feat, removeIdx);
-    return recalculateCharacter(reconcileDedicationTracking(updateDedicationTrackingOnRemove({ ...c, feats }, feat.id)));
+    const target = openedFeatTarget(c, index)!;
+    return removeFromPicker(c, {
+        entryIndex: index, selectionType: target.pickerType ?? null, selectionLevel: target.level, selectionSlotIndex: target.slotIndex,
+    }, slugOf(c.feats[index])) ?? c;
 };
 const removeFeat = (c: Character, slug: string, level?: number): Character =>
     remove(c, c.feats.findIndex(f => slugOf(f) === slug && f.source !== 'bonus' && (level === undefined || f.level === level)));
@@ -74,6 +67,14 @@ const ranks = (c: Character) => Object.fromEntries(c.skills.filter(s => s.profic
 const ALDORI = 'aldori-duelist-dedication';
 const SCION = 'chelaxian-scion-dedication';
 const AGT = 'advanced-general-training';
+
+const untag = (c: Character, ...parents: string[]): Character => ({
+    ...c, feats: c.feats.map(f => {
+        if (!f.grantedBy || !parents.includes(f.grantedBy)) return f;
+        const { grantedBy: _gone, ...legacy } = f;
+        return legacy;
+    }),
+});
 
 const three = (reverse = false): Character => {
     const steps: ((c: Character) => Character)[] = [
@@ -138,6 +139,38 @@ describe('difetto 1: una Dedizione porta via solo i talenti che concedeva', () =
     });
 });
 
+// Elenco indipendente dal parser. Contiamo anche concessioni uguali (Linguist, Hellbreaker).
+function checkFixedGrants(legacy: boolean) {
+    const base = rogue();
+    const feats = getFeats();
+    const tested = new Set<string>();
+    for (const ded of feats.filter(isArchetypeDedication)) {
+        const refs: string[] = (ded.rules ?? []).flatMap(rule =>
+            rule.key === 'GrantItem' && /^Compendium\.pf2e\.feats-srd\./.test(rule.uuid) ? [rule.uuid] : []);
+        if (!refs.length) continue;
+        const expected = refs.map(ref => {
+            const name = ref.split('.').pop();
+            return feats.find(f => f.name === name || f.rawId === name)!.id;
+        }).sort();
+        const grants = parseGrantedItems(ded);
+        expect(grants.filter(g => g.type === 'feat' && !g.uuid.includes('{')).map(g => g.uuid).sort(), ded.id).toEqual(refs.sort());
+        // Hunt Prey è un privilegio del Ranger. La scheda non emette self:has-familiar:
+        // simuliamo il requisito soddisfatto solo per la concessione del Familiar Master.
+        const start = ded.id === 'bounty-hunter-dedication' ? recalculateCharacter({ ...base, classId: getClassIdByName('Ranger')! }) : base;
+        const taken = applyFeatSelection(start, {
+            feat: ded, source: 'class', slotType: 'archetype', level: 2,
+            grantedItems: grants.map(g => ded.id === 'familiar-master-dedication' && g.type === 'feat' ? { ...g, predicate: undefined } : g),
+        }, 0)!;
+        expect(taken.feats.filter(f => f.source === 'bonus' && f.grantedBy === ded.id).map(slugOf).sort(), ded.id).toEqual(expected);
+        const sheet = legacy ? untag(taken, ded.id) : taken;
+        if (legacy) expect(sheet.feats.filter(f => f.source === 'bonus' && !f.grantedBy).map(slugOf).sort(), ded.id).toEqual(expected);
+        const after = legacy ? removeDedicationAndArchetypeFeats(sheet, ded.id).character : removeFeat(sheet, ded.id);
+        expect(after.feats, ded.id).toEqual(start.feats);
+        tested.add(ded.id);
+    }
+    expect(tested.has(ALDORI)).toBe(true);
+}
+
 describe('difetto 1: le altre Dedizioni che concedono talenti', () => {
     const eagle = () => take(recalculateCharacter({
         ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 8, variantRules: { ...createEmptyCharacter().variantRules, freeArchetype: true },
@@ -152,47 +185,118 @@ describe('difetto 1: le altre Dedizioni che concedono talenti', () => {
     });
 
     // Il rovescio: chi toglie una Dedizione non deve lasciare indietro nulla di ciò che ha concesso
-    const granting = () => getFeats().filter(f => isArchetypeDedication(f) && parseGrantedItems(f).some(g => g.type === 'feat' && !g.uuid.includes('{')));
-    it('D11: ogni Dedizione con concessioni fisse le porta via tutte', () => {
-        const base = rogue();
-        const left: string[] = [];
-        let granted = 0;
-        for (const ded of granting()) {
-            const taken = take(base, ded.id, 'archetype', 2);
-            granted += taken.feats.filter(f => f.source === 'bonus').length;
-            const after = removeFeat(taken, ded.id);
-            if (after.feats.length !== base.feats.length) left.push(`${ded.id}: ${after.feats.map(f => f.featId).join(',')}`);
-        }
-        expect(granted).toBeGreaterThan(10);
-        expect(left).toEqual([]);
-    }, 120000);
+    it('D11: ogni Dedizione con concessioni fisse le porta via tutte', () => checkFixedGrants(false), 120000);
 });
 
 describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
-    it('R4: di ogni Dedizione con concessioni fisse, senza il segno di chi li ha dati, non resta nulla', () => {
-        const base = rogue();
-        const left: string[] = [];
-        let stripped = 0;
-        for (const ded of getFeats().filter(f => isArchetypeDedication(f) && parseGrantedItems(f).some(g => g.type === 'feat' && !g.uuid.includes('{')))) {
-            const taken = take(base, ded.id, 'archetype', 2);
-            const legacy = {
-                ...taken, feats: taken.feats.map(f => {
-                    if (f.grantedBy !== ded.id) return f;
-                    stripped++;
-                    const { grantedBy: _gone, ...untagged } = f;
-                    return untagged;
-                }),
-            };
-            const after = removeDedicationAndArchetypeFeats(legacy, ded.id).character;
-            if (after.feats.length !== base.feats.length) left.push(`${ded.id}: ${after.feats.map(f => f.featId).join(',')}`);
-        }
-        expect(stripped).toBeGreaterThan(10);
-        expect(left).toEqual([]);
-    }, 120000);
+    it.each([ALDORI, SCION])('R7: due Dedizioni senza etichette, tolgo %s', removed => {
+        const c = untag(three(true), ALDORI, SCION);
+        expect(lores(c)).toEqual(['Devil@bonus', 'Dueling@bonus', `Sailing@${AGT}`]);
+        const after = lowerAndRaise(c, low => removeFeat(low, removed));
+        const kept = removed === ALDORI ? 'Devil Lore' : 'Dueling Lore';
+        expect(ranks(after)).toEqual({ [kept]: 'legendary', 'Sailing Lore': 'legendary' });
+        expect(lores(after)).toHaveLength(2);
+        expect(ranks(reopen(after))).toEqual(ranks(after));
+        expect(ranks(removeFeat(after, removed === ALDORI ? SCION : ALDORI))).toEqual({ 'Sailing Lore': 'legendary' });
+    });
+
+    it('R7b: stesso livello, la scelta fissa del Duellante distingue i bonus in ordine inverso', () => {
+        const c = untag(three(), ALDORI, SCION);
+        const feats = c.feats.map(f => f.level === 10 ? { ...f, level: 2 } : f);
+        const reversed = [...feats.filter(f => f.source !== 'bonus'), ...feats.filter(f => f.source === 'bonus').reverse()];
+        const after = removeFeat({ ...c, feats: reversed }, ALDORI);
+        expect(ranks(after)).toEqual({ 'Devil Lore': 'legendary', 'Sailing Lore': 'legendary' });
+    });
+
+    it('R7c: dopo la migrazione della scheda vecchia resta una sola copia con la scelta del Rampollo', () => {
+        const c = reopen(untag(three(), ALDORI, SCION));
+        const after = removeFeat(c, ALDORI);
+        expect(lores(after)).toEqual([`Devil@${SCION}`, `Sailing@${AGT}`]);
+    });
+
+    it.each([
+        ['class', 'archetype', false], ['class', 'archetype', true],
+        ['archetype', 'class', false], ['archetype', 'class', true],
+    ] as const)('R7d: manca Dueling, Duellante in %s, Rampollo in %s, ordine inverso %s', (duelist, scion, reverse) => {
+        const parents: CharacterFeat[] = [
+            { featId: def(ALDORI).rawId!, level: 2, source: 'class', slotType: duelist },
+            { featId: SCION, level: 2, source: 'class', slotType: scion },
+        ];
+        const devil: CharacterFeat = { featId: 'additional-lore', level: 2, source: 'bonus', slotType: scion, choices: ['Devil'] };
+        const old = { ...rogue(), feats: [...(reverse ? parents.reverse() : parents), devil] };
+        const c = reopen(old);
+        expect(lores(c)).toEqual([`Devil@${SCION}`, `Dueling@${ALDORI}`]);
+        const index = c.feats.findIndex(f => f.choices?.[0] === 'Devil');
+        expect(getFeatPlanChoices(c, { language: 'it', t: k => k, getName: e => e.nameIt || e.name }, index)).toHaveLength(1);
+        expect(lores(reopen(c))).toEqual(lores(c));
+        expect(ranks(removeFeat(c, ALDORI))).toEqual({ 'Devil Lore': 'legendary' });
+        expect(lores(removeFeat(old, ALDORI))).toEqual([`Devil@${SCION}`]);
+    });
+
+    it.each([false, true])('R7e: due concessioni libere, il posto decide e la parità resta senza etichetta (inverso %s)', reverse => {
+        const parents: CharacterFeat[] = [
+            { featId: SCION, level: 2, source: 'class', slotType: 'archetype' },
+            { featId: 'rogue-dedication', level: 2, source: 'class', slotType: 'class', choiceMap: { skillFeat: 'additional-lore' } },
+        ];
+        if (reverse) parents.reverse();
+        const migrated = (slotType?: CharacterFeat['slotType']) => migrateFeatIds({ ...rogue(), feats: [
+            ...parents, { featId: 'additional-lore', level: 2, source: 'bonus', choices: ['Devil'], slotType },
+        ] });
+        expect(lores(migrated('archetype'))).toEqual([`Devil@${SCION}`]);
+        expect(lores(migrated('class'))).toEqual(['Devil@rogue-dedication']);
+        expect(lores(migrated())).toEqual(['Devil@bonus']);
+        const sameSlot = parents.map(f => ({ ...f, slotType: 'class' as const, level: f.featId === SCION ? 2 : 4 }));
+        const devil: CharacterFeat = { featId: 'additional-lore', level: 2, source: 'bonus', choices: ['Devil'], slotType: 'class' };
+        expect(lores(migrateFeatIds({ ...rogue(), feats: [...sameSlot, devil] }))).toEqual([`Devil@${SCION}`]);
+    });
+
+    it('R7f: una sola concessione e due scelte indistinguibili restano senza etichetta', () => {
+        const sheet: Character = { ...rogue(), feats: [
+            { featId: SCION, level: 2, source: 'class', slotType: 'class' },
+            { featId: 'additional-lore', level: 2, source: 'bonus', slotType: 'class', choices: ['Devil'] },
+            { featId: 'additional-lore', level: 2, source: 'bonus', slotType: 'class', choices: ['Hell'] },
+        ] };
+        expect(lores(migrateFeatIds(sheet))).toEqual(['Devil@bonus', 'Hell@bonus']);
+        expect(lores(removeFeat(sheet, SCION))).toEqual(['Devil@bonus', 'Hell@bonus']);
+    });
+
+    it.each(['slug', '_id', 'uuid', 'posizione'])(
+        'R8: la Dedizione del Ladro porta via il talento di abilità scelto (%s)', format => {
+            const parent = 'rogue-dedication';
+            const skillFeat = format === '_id' ? def('battle-medicine').rawId!
+                : format === 'uuid' ? 'Compendium.pf2e.feats-srd.Item.Battle Medicine' : 'battle-medicine';
+            const sheet = untag(take(rogue(), parent, 'archetype', 2, { skillFeat }), parent);
+            const c = format !== 'posizione' ? sheet : { ...sheet, feats: sheet.feats.map(f => slugOf(f) === parent
+                ? { ...f, choiceMap: undefined, choices: parseFeatChoices(def(parent)).map(choice => choice.flag === 'skillFeat' ? skillFeat : '') }
+                : f) };
+            expect(given(c, 'battle-medicine')).toEqual(['-@bonus']);
+            expect(given(removeFeat(c, parent), 'battle-medicine')).toEqual([]);
+        });
+
+    it('R4: di ogni Dedizione con concessioni fisse, senza il segno di chi li ha dati, non resta nulla', () => checkFixedGrants(true), 120000);
 
     const CRAFTING = 'alchemical-crafting';
     const ALCHEMIST = 'alchemist-dedication';
     const alchemist = (c = rogue()) => take(c, ALCHEMIST, 'archetype', 2);
+    it.each(['normale', 'senza etichetta', 'riaperta'])('R9: la copia condivisa passa all’Erborista con la formula (%s)', mode => {
+        const herbalist = 'herbalist-dedication';
+        const both = take(alchemist(), herbalist, 'class', 10);
+        const id = getAlchemicalCraftingFormulaOptions(both)[0].id;
+        const selected = confirmAlchemicalCraftingFormula(both, 0, id);
+        expect(given(selected, CRAFTING)).toEqual([`-@${ALCHEMIST}`]);
+        const sheet = mode === 'riaperta' ? reopen(selected) : mode === 'normale' ? selected : untag(selected, ALCHEMIST);
+        const c = { ...sheet, feats: sheet.feats.map(f => slugOf(f) === herbalist ? { ...f, planChoiceId: 'herb-10' } : f) };
+        expect(getAlchemicalCraftingFormulaChoices(c)[0]).toBe(id);
+        const result = removeDedicationAndArchetypeFeats(c, def(ALCHEMIST).rawId!);
+        expect(result.removedFeatIds).not.toContain(CRAFTING);
+        expect(given(result.character, CRAFTING)).toEqual([`-@${herbalist}`]);
+        const after = lowerAndRaise(c, low => removeFeat(low, ALCHEMIST));
+        expect(given(after, CRAFTING)).toEqual([`-@${herbalist}`]);
+        expect(after.feats.find(f => slugOf(f) === CRAFTING)).toMatchObject({ level: 10, slotType: 'class', choiceParentId: 'herb-10' });
+        expect(getAlchemicalCraftingFormulaChoices(reopen(after))[0]).toBe(id);
+        expect(given(removeFeat(after, herbalist), CRAFTING)).toEqual([]);
+        expect(given(selected, CRAFTING)).toEqual([`-@${ALCHEMIST}`]);
+    });
     /** La scheda vecchia: il concesso della Dedizione senza il segno di chi l'ha dato */
     const old = (c: Character, featId = CRAFTING, extra: CharacterFeat[] = []): Character => ({
         ...c, feats: [...c.feats.filter(f => f.grantedBy !== ALCHEMIST), { featId, level: 2, source: 'bonus', slotType: 'archetype' }, ...extra],
@@ -203,15 +307,12 @@ describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
 
     /** Additional Lore dal background (al 1°) e dalla Dedizione del Duellante, senza il segno di chi l'ha dato (al 2°) */
     const twoLores = () => {
-        const background = getBackgrounds().find(b => backgroundItemFeatIds(b).map(id => def(id).id).join() === 'additional-lore')!;
-        const sheet = take(ensureBackgroundItemFeats({ ...rogue(), backgroundId: background.id }), ALDORI, 'archetype', 2);
-        return recalculateCharacter({
-            ...sheet, feats: sheet.feats.map(f => {
-                if (f.grantedBy !== ALDORI) return f;
-                const { grantedBy: _gone, ...untagged } = f;
-                return untagged;
-            }),
-        });
+        const background = getBackgrounds().find(b => b.name === 'Library Dweller')!;
+        const sheet = ensureBackgroundItemFeats({ ...rogue(), backgroundId: background.id });
+        const index = sheet.feats.findIndex(f => slugOf(f) === 'additional-lore');
+        expect(sheet.feats[index].choices?.[0]).not.toBe('Mining');
+        const chosen = setFeatPlanChoice(sheet, index, 'lore', 'Mining');
+        return recalculateCharacter(untag(take(chosen, ALDORI, 'archetype', 2), ALDORI));
     };
 
     it.each([
@@ -220,9 +321,11 @@ describe('correttivo B1: concessi di schede vecchie, senza grantedBy', () => {
     ])('%s', (_name, build) => {
         const c = build();
         expect(ranks(c)).toHaveProperty('Dueling Lore');
+        expect(lores(c)).toContain('Mining@bonus');
+        expect(ranks(c)['Mining Lore']).toBe('legendary');
         const after = removeFeat(c, ALDORI);
-        expect(lores(after)).toHaveLength(1);
-        expect(given(after, 'additional-lore')[0]).toMatch(/@bonus$/);
+        expect(lores(after)).toEqual(['Mining@bonus']);
+        expect(ranks(after)['Mining Lore']).toBe('legendary');
         expect(ranks(after)).not.toHaveProperty('Dueling Lore');
     });
 
@@ -365,9 +468,25 @@ describe('difetto 2: due copie dello stesso talento, ognuna porta via il suo', (
         expect(granted(after)).toEqual(['toughness:-@13']);
     });
 
-    it.each([0, 1])('E8: copie indistinguibili, tolgo la numero %i: se ne va una sola concessione', index => {
-        const c = blurred(sameLevel('additional-lore', 'additional-lore'));
-        expect(granted(c)).toHaveLength(2);
-        expect(granted(remove(c, rows(c)[index]))).toHaveLength(1);
+    const namedCopies = () => lore(lore(sameLevel('additional-lore', 'additional-lore'), AGT, 'Mining'), AGT, 'Sailing');
+
+    it.each(['chiave', 'slot'])('E7: copie distinguibili solo per %s, con i concessi in ordine inverso', criterion => {
+        const sheet = namedCopies();
+        const parents = sheet.feats.filter(f => slugOf(f) === AGT);
+        const children = sheet.feats.filter(f => f.grantedBy === AGT).reverse();
+        const c = { ...sheet, feats: [...parents, ...children].map(f => criterion === 'chiave'
+            ? { ...f, slotType: 'ancestry' as const }
+            : { ...f, planChoiceId: undefined, choiceParentId: undefined }) };
+        expect(granted(remove(c, 0))).toEqual(['additional-lore:Sailing@13']);
+        expect(granted(remove(c, 1))).toEqual(['additional-lore:Mining@13']);
+    });
+
+    it.each([0, 1])('E8: copie indistinguibili, tolgo la numero %i e resta la scelta dell’altra', index => {
+        const c = blurred(namedCopies());
+        expect(granted(c)).toEqual(['additional-lore:Mining@13', 'additional-lore:Sailing@13']);
+        const kept = index === 0 ? 'Sailing' : 'Mining';
+        const after = remove(c, rows(c)[index]);
+        expect(granted(after)).toEqual([`additional-lore:${kept}@13`]);
+        expect(ranks(after)).toEqual({ [`${kept} Lore`]: 'legendary' });
     });
 });

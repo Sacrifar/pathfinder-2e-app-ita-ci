@@ -3,12 +3,87 @@ import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat } from '../types';
 import { ancestries, classes } from '../data';
 import { getFeatById, getFeats, getHeritages } from '../data/pf2e-loader';
-import { applyFeatSelection } from './featSelection';
+import { applyFeatSelection, clearFeatSlotType } from './featSelection';
+import { setFeatPlanChoice } from './featPlanChoices';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { parseGrantedItems } from './featChoiceParsing';
 import { chosenFeats } from './__fixtures__/chosenFeats';
 
 const feat = (name: string) => getFeatById(name.toLowerCase().replace(/\s+/g, '-'))!;
 const fighter = () => ({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level: 2 }) as Character;
+
+describe('D2: riapertura completa delle concessioni senza etichetta', () => {
+    const scion = 'chelaxian-scion-dedication';
+    const rogue = 'rogue-dedication';
+    const open = (sheet: Character) => prepareStoredCharacter(JSON.parse(JSON.stringify(sheet)));
+    const copies = (sheet: Character) => sheet.feats.filter(f => f.featId === 'additional-lore');
+    const orders = (['class', 'archetype'] as const).flatMap(slot => [false, true].map(reverse => ({ slot, reverse })));
+    const eagle = 'eagle-knight-dedication';
+    const legacy = (giver: string, slot: 'class' | 'archetype', reverse: boolean, level: number,
+        lore?: string, saved?: CharacterFeat['slotType'], other = rogue) => {
+        const base = fighter();
+        const parents: CharacterFeat[] = [
+            { featId: giver, level: 2, source: 'class', slotType: slot },
+            { featId: feat(other).rawId!, level: 2, source: 'class', slotType: slot === 'class' ? 'archetype' : 'class',
+                choiceMap: other === rogue ? { skillFeat: 'additional-lore' } : undefined },
+        ];
+        return open({ ...base, level,
+            variantRules: { ...base.variantRules, freeArchetype: true, freeArchetypeIgnoreDedicationRestriction: true },
+            feats: [...(reverse ? parents.reverse() : parents), {
+                featId: feat('additional-lore').rawId!, level: 2, source: 'bonus', choices: lore ? [lore] : undefined, slotType: saved,
+            }],
+        });
+    };
+
+    it.each(orders)('N1: Aquila in $slot, ordine inverso $reverse, vecchia copia vuota', ({ slot, reverse }) => {
+        const first = legacy(eagle, slot, reverse, 7);
+        expect(first.skills.find(s => s.name === 'Politics Lore')?.proficiency).toBe('master');
+        expect(copies(first)).toHaveLength(2);
+        expect(copies(first)).toContainEqual(expect.objectContaining({ grantedBy: eagle, choices: ['Politics'] }));
+        expect(copies(open(first))).toEqual(copies(first));
+    });
+
+    it.each(orders)('N1: due scelte fisse, Aquila in $slot, ordine inverso $reverse', ({ slot, reverse }) => {
+        const aldori = 'aldori-duelist-dedication';
+        const first = legacy(eagle, slot, reverse, 7, undefined, undefined, aldori);
+        expect(copies(first)).toHaveLength(2);
+        for (const [grantedBy, lore] of [[aldori, 'Dueling'], [eagle, 'Politics']]) {
+            expect(first.skills.find(s => s.name === lore + ' Lore')?.proficiency).toBe('master');
+            expect(copies(first)).toContainEqual(expect.objectContaining({ grantedBy, choices: [lore] }));
+        }
+        expect(copies(open(first))).toEqual(copies(first));
+    });
+
+    it.each(orders.flatMap(o => (['class', 'archetype'] as const).map(clear => ({ ...o, clear }))))(
+        'N2: Rampollo in $slot, ordine inverso $reverse, Svuota prima $clear', ({ slot, reverse, clear }) => {
+            const first = legacy(scion, slot, reverse, 2, 'Devil');
+            const [old, extra] = copies(first);
+            expect(old.choices).toEqual(['Devil']);
+            expect(extra.choices).toBeUndefined();
+            const filled = setFeatPlanChoice(first, first.feats.indexOf(extra), 'lore', 'Hell');
+            expect(copies(filled).map(f => f.choices?.[0])).toEqual(['Devil', 'Hell']);
+            const one = clearFeatSlotType(filled, clear)!;
+            const none = clearFeatSlotType(one, clear === 'class' ? 'archetype' : 'class')!;
+            expect.soft(copies(none)).toEqual([]);
+            expect.soft(none.skills.filter(s => ['Devil Lore', 'Hell Lore'].includes(s.name) && s.proficiency !== 'untrained')).toEqual([]);
+            expect.soft(copies(one)).toHaveLength(1);
+            expect.soft(extra).toMatchObject({ grantedBy: rogue, slotType: slot === 'class' ? 'archetype' : 'class', level: 2 });
+            expect.soft(copies(one)[0].choices?.[0]).toBe(extra.slotType === clear ? 'Devil' : 'Hell');
+            expect(copies(open(filled))).toEqual(copies(filled));
+        });
+
+    const cases = orders.flatMap(o => ([undefined, 'class', 'archetype'] as const).map(saved => ({ ...o, saved })));
+
+    it.each(cases)('R7e: Rampollo in $slot, ordine inverso $reverse, posto salvato $saved', ({ slot, reverse, saved }) => {
+        const first = legacy(scion, slot, reverse, 2, 'Devil', saved);
+        const lore = copies(first);
+        expect(lore).toHaveLength(2);
+        expect(lore.map(f => f.choices?.[0])).toEqual(['Devil', undefined]);
+        expect(lore[0].grantedBy).toBe(saved ? (saved === slot ? scion : rogue) : undefined);
+        if (saved) expect(lore[1].grantedBy).toBe(saved === slot ? rogue : scion);
+        expect(copies(open(first))).toEqual(lore);
+    });
+});
 
 describe('applyFeatSelection', () => {
     it('adds a feat to an empty slot and replaces it on a new pick for the same slot', () => {

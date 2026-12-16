@@ -10,9 +10,13 @@ import { setItemNoRetry } from './safeStorage';
 import { applySpellshapesOnCast, consumeArmedSpellshape } from './spellshapeBar';
 import { getPreparableSpellIds, getPreparationSource, castMiraculousSlot, prepareAltSpellInSlot, prepareSpellInSlot, isSpellInPreparationBook, repeatLastPreparation } from './preparedSlots';
 import { hasCurriculumSlot, isCurriculumSpell } from './wizardCurriculumSlot';
+import { getSecondSpellMode } from './wizardBond';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import { getAvailableWizardSpellshapes, getWizardSpellshapeResistances, hasIrresistibleMagic } from './wizardSpellshape';
 import { getSignatureRefusal } from './signatureSpellRules';
 import type { LoadedSpell } from '../data/pf2e-loader';
+import { getSpellByStoredId } from './spellSlug';
+import { getMaxCastRank, getMaxSlotRank } from './spellHeightening';
 
 /**
  * Ranghi comprimibili del repertorio (S11, D6). Si ricorda solo ciò che l'utente ha scelto (aperto/chiuso per rango, per personaggio);
@@ -164,13 +168,29 @@ export function getRepertoireKeys(character: Character): Set<string> {
     return new Set(getPreparableSpellIds(character).map(x => x.toLowerCase()));
 }
 
+type BrowserSpell = Pick<LoadedSpell, 'id' | 'name' | 'rank' | 'isRitual'>;
+
+/** Player Core, Learned Spells: un libro può registrare una formula in anticipo.
+ * Un repertorio spontaneo riceve solo incantesimi della progressione della sua voce. */
+export function repertoireFilter(character: Character, target: 'class' | 'archetype', slug: string | null) {
+    const entry = target === 'archetype' ? findArchetypeEntry(character, slug) : undefined;
+    const caster = entry ?? character.spellcasting;
+    const max = entry
+        ? Math.max(0, ...Object.entries(entry.spellSlots).filter(([, s]) => s.max > 0).map(([rank]) => Number(rank)))
+        : getMaxSlotRank(character);
+    return (spell: BrowserSpell | LoadedSpell) => !spell.isRitual && (caster?.spellcastingType !== 'spontaneous'
+        || spell.rank <= max || (!entry && 'traits' in spell && spell.rank <= getMaxCastRank(character, spell)));
+}
+
 /** Il personaggio dopo aver aggiunto `spell` dal browser nel posto giusto (rituali, archetipo, lancio miracoloso, slot preparato o incantesimi noti) */
-export function addBrowserSpellTo(character: Character, spell: Pick<LoadedSpell, 'id' | 'name' | 'rank'>, ctx: BrowserAddContext): Character {
+export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx: BrowserAddContext): Character {
     if (ctx.activeSubTab === 'rituals') {
         const currentRituals = character.spellcasting?.rituals || [];
         const updatedRituals = currentRituals.includes(spell.id) ? currentRituals : [...currentRituals, spell.id];
         return { ...character, spellcasting: { ...character.spellcasting!, rituals: updatedRituals } };
     }
+    const loaded = getSpellByStoredId(spell.id);
+    if (!repertoireFilter(character, ctx.browserTarget, ctx.browserArchetypeSlug)(loaded ?? spell)) return character;
     if (ctx.browserTarget === 'archetype' && findArchetypeEntry(character, ctx.browserArchetypeSlug)) {
         const entry = findArchetypeEntry(character, ctx.browserArchetypeSlug)!;
         return updateArchetypeEntryOf(character, entry.archetypeSlug, e => ({
@@ -180,19 +200,20 @@ export function addBrowserSpellTo(character: Character, spell: Pick<LoadedSpell,
     }
     if (ctx.slotMode && ctx.browserMiraculous) {
         // Miraculous Possibility: cast the chosen spell from the designated slot
-        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, getDeityClericSpellNames);
     }
     if (ctx.slotMode) {
         // Prepare in the chosen slot; a spell from outside the repertoire (full list) is also learned into it
-        let next = character;
+        const next = ctx.browserSlotAlt
+            ? prepareAltSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination', getSecondSpellMode)
+            : prepareSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        if (next === character) return character;
         const keys = getRepertoireKeys(character);
         const inRepertoire = keys.has(spell.id.toLowerCase()) || keys.has(spellNameSlug(spell.name));
         if (getPreparationSource(character) === 'book' && !inRepertoire) {
-            next = { ...next, spellcasting: { ...next.spellcasting!, knownSpells: [...next.spellcasting!.knownSpells, spell.id] } };
+            return { ...next, spellcasting: { ...next.spellcasting!, knownSpells: [...next.spellcasting!.knownSpells, spell.id] } };
         }
-        return ctx.browserSlotAlt
-            ? prepareAltSpellInSlot(next, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination')
-            : prepareSpellInSlot(next, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        return next;
     }
     // Add to knownSpells; never learn the same spell twice (cantrips included)
     const currentKnown = character.spellcasting?.knownSpells || [];

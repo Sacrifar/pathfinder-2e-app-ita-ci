@@ -166,6 +166,11 @@ export function getSkillTrainingSlotPicks(character: Character): string[] {
 export function setSkillTrainingSlotPick(character: Character, index: number, skill: string): string[] {
     const boxes = getSkillTrainingSlotPicks(character);
     boxes[index] = skill;
+    return storedSkillTrainingSlots(boxes);
+}
+
+/** Both the plan and the training window drop only empty boxes at the end. */
+export function storedSkillTrainingSlots(boxes: string[]): string[] {
     let end = boxes.length;
     while (end > 0 && !boxes[end - 1]) end--;
     return Array.from(boxes.slice(0, end), name => name ?? '');

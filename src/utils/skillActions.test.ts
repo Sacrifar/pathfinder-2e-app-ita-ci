@@ -72,6 +72,28 @@ describe('abilità addestrate', () => {
         expect(toggleSkillPick(offer, ['Deception'], 'Deception')).toEqual([]);
     });
 
+    it('conserva Natura nella terza casella quando si riempie e si svuota la prima', () => {
+        const sheet = frozen({ ...fixture('Q19b-investigatore-L9'), manualSkillTraining: ['', '', 'Nature'] });
+        const offer = makeOffer(sheet);
+        expect(offer.initialPicks.slice(0, 3)).toEqual(['', '', 'Nature']);
+        const added = toggleSkillPick(offer, frozen(offer.initialPicks), 'Arcana');
+        expect(buildSkillTraining(offer, added).manualSkillTraining).toEqual(['Arcana', '', 'Nature']);
+        const cleared = toggleSkillPick(offer, frozen(added), 'Arcana');
+        const built = buildSkillTraining(offer, cleared);
+        const applied = applySkillTraining(sheet, built.skills, built.manualSkillTraining, built.classSkillChoice);
+        expect(applied.manualSkillTraining).toEqual(['', '', 'Nature']);
+        expect(rankOf(applied, 'Nature')).toBeGreaterThan(0);
+    });
+
+    it('la prima scelta oltre il limite occupa il posto liberato senza spostare le altre', () => {
+        const offer = { ...makeOffer(), totalSlots: 2 };
+        const picks = frozen(['Arcana', 'Nature', 'Deception', 'Performance']);
+        const next = toggleSkillPick(offer, picks, 'Arcana');
+        expect(buildSkillTraining(offer, next).manualSkillTraining).toEqual(['Deception', 'Nature', 'Performance']);
+        expect(toggleSkillPick(offer, next, 'Deception')).toEqual(['Performance', 'Nature']);
+        expect(toggleSkillPick(offer, picks, 'Deception')).toEqual(['Arcana', 'Nature', 'Performance']);
+    });
+
     it('«Applica»: addestrate le scelte e le gratuite, la scelta finisce in manualSkillTraining', () => {
         const sheet = frozen(fixture('Q19b-investigatore-L9'));
         const picked = ['Deception'];

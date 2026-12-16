@@ -2,7 +2,8 @@
  * Rogue Eldritch Trickster (racket): scegli un archetipo multiclasse da incantatore e ottieni la sua
  * Dedizione come talento bonus (anche senza il prerequisito di livello). Il talento e' una voce 'bonus'
  * marcata grantedBy 'eldritch-trickster', ricostruita a ogni ricalcolo: cambiando racket o scelta sparisce da sola.
- * Magical Trickster e' di livello 2 per questo racket (getEffectiveFeatLevel, usato da FeatBrowser). Non gestito: attributo chiave a scelta (si imposta a mano).
+ * Magical Trickster e' di livello 2 per questo racket (getEffectiveFeatLevel, usato da FeatBrowser).
+ * classKeyAbility propone anche la caratteristica da incantatore della Dedizione scelta.
  */
 
 import type { Character } from '../types/character';

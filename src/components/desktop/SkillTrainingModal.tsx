@@ -27,16 +27,17 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
     const { classSkillSlots, intMod, overlapSlots, totalSlots, autoTrainedSkills } = offer;
     const skillByName = (name: string) => allSkills.find(s => s.name.toLowerCase() === name.toLowerCase());
 
-    const [selectedSkills, setSelectedSkills] = useState<string[]>(() => offer.initialPicks);
+    const [boxes, setBoxes] = useState(() => offer.initialPicks);
+    const selectedSkills = boxes.filter(Boolean);
 
     // Toggle skill selection
     const toggleSkill = (skillName: string) => {
-        setSelectedSkills(prev => toggleSkillPick(offer, prev, skillName));
+        setBoxes(prev => toggleSkillPick(offer, prev, skillName));
     };
 
     // Apply the skill selections
     const handleApply = () => {
-        const { skills, manualSkillTraining, classSkillChoice } = buildSkillTraining(offer, selectedSkills);
+        const { skills, manualSkillTraining, classSkillChoice } = buildSkillTraining(offer, boxes);
         // Pass both the calculated skills AND the manual skill training selections
         onApply(skills, manualSkillTraining, classSkillChoice);
     };

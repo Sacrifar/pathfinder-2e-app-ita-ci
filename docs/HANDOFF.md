@@ -18,32 +18,19 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
 | Unite dopo il deploy: #786-#799 (#789: regole Firestore prima del deploy, ok utente) | varie | — | ok | verde | sì |
-| Ripasso 794+795 | Codex A | #801 | correttivo 2 | — | no |
-| Ripasso 796 | Codex C | #800 | correttivo 3 | — | no |
-| Chorus nel piano | Codex B | #803 | ok | verde | sì |
-| L6 sessione | Codex D | — | scrittura | — | no |
+| Ripasso 794+795 | Codex A | #801 | ok (verifica 6; D1 ai seguiti) | verde | sì |
+| Ripasso 796 | Codex C | #800 | ok (verifica 5) | verde | sì |
+| L6 sessione | Codex C | #802 | ok (verifica 2 per dichiarazione); riallineamento dopo la #804 in corso | verde prima della #804 | no |
+| Bug del banco 2 | Codex D | #804 | ok (verifica 2) | verde | sì |
 
 ## Coda
-- Dal 2026-12-20 (Gemini con quota): Claude, Codex, Gemini un piano indipendente ciascuno sui bug sfuggiti, poi confronto.
-- Pilota fase 9: L2 → L6 → L7-L9 → L10 → L11 → L12; atteso-2 (rilievi della prova cieca, voci B). Max 3 riserve insieme (quota).
-- Dopo il deploy (utente 2026-12-14): lotto «guardie dai rilievi» delle ultime ~60 PR, una guardia per classe, provata rossa su un caso storico.
-- Seguiti fino al 2026-12-07, da verificare: incantesimi minuscoli in equipment.it.json e flag di «Talenti concessi» (residui-ui-2.md); altezza delle finestre di classe; Special Rules del mazzo; nomi inglesi nel danno; errori di tipo in src/audit.
-- In EN Sfoglia mostra i tratti come slug grezzi («entrench-ranged»): da decidere (prerequisiti a 5 voluti dopo T2, Occhio Onniveggente tradotto in R2).
-- Seguiti E1 (C12/C13 nel lotto da fare): «Colpitore» → «Colpo Potente»; rune «Colpo Potente (Mitico)», «+4»; basi delle rune di proprietà diverse dal catalogo; armi salvano il nome composto nella lingua dell'interfaccia.
-- Seguiti E1: 105 note delle armi da scrivere (weaponNotes.test.ts a cricchetto); 55 righe del pannello in inglese (situationalRowNames.test.ts, elenco d'attesa); Child of Notoriety dà sempre Genealogy Lore; 9 talenti con righe «solo se» a scelta non fatta.
-- Seguiti E1: talento non ripetibile già posseduto dato dal background (avviso nel piano); Incantesimi del Qi esauriti ancora offerti; docs/audit/archetype-testmatrix.md indietro (l'audit lo rigenera); SpellsPanel.innateSummon timeout di resolveId sotto carico (2 volte).
-- Revisione #361: descrizione di Grievous in weaponRunes.ts (~r.350) è pre-Remaster («persistent bleed…»), nel GM Core dà un beneficio alla specializzazione critica per gruppo; nota «Compra» spento senza classi, da vedere nel browser.
-- Da 1D (#362) a un lotto dopo: N21 Qi Spells (talento offerto a opzioni finite, Ki Cutting Sight sì/no); Sprite's Spark con eredità versatile o non scelta resta «senza tipo»; Mortal Possibility mostra il bersaglio grezzo {item|…}.
-- Da 1C (#363): Breath Control (1I/1J) ed Energized Spark restano aperti; 1K toglie Rogue|Avenger#2 ed Exemplar|Divine Spark and Ikons#0 da KNOWN_MISSING; il fix del limite del famiglio riconosca incredible-familiar-animist; Relinquish Control con interruttore in due posti.
-- Da 1G (#366): forme fuori lista con dadi, tipi o tratti sbagliati (Coarti, Levaloch, Meladaemon, Vloriak, Aberrant/Ofalth; report fix-1g-forme.md); cave worm e sea serpent del vaso non controllano talento e apparizione; rangeRules.known.ts:118 «LACUNA VERA» forse superata.
-- Da 1H/1I: Bone Magic con la scelta «occulto» resta primale (serve una casella sul talento, letta anche da Bone Caller e Bone Investiture; col Makari vince divino); morso del Kholo; nomi IT delle evoluzioni di Grande Metamorfosi (oggi slug); Talon delle creature evocate.
-- Fuori lista QA ondata 1 (qa-ondata1.md FL-2…FL-6): nomi abilità spezzati a 375; Versatile-Force, Alchemical Crafting, Relinquish Control in inglese; Morente in stampa a 4 caselle con Tenace.
-- Seguiti ondata 1 (report fix-1k, fix-avviso-primo-livello): Pistolero con le gesta di tutte le Vie (FL-1); Dedizione Esemplare senza Spostare l'Immanenza; passive «1 azione»; Breath Control, Energized Spark.
-- Seguiti ondata 2: «incantesimo psico» in translations.ts:1086-1090 (forse «psichico»); Elementally Infused non assegna il trucchetto; editor mostri: tipo ignoto sparisce cambiando campo; «Tutto (eccetto mentale)» da verificare (PC p. 408); check:delegato non vede avvisi lint nuovi.
-- Seguiti ondata 2: etichetta MAP su armi e impulsi; rituali (descrizioni vuote, costi); artigli e posture negli ikon; «Olfatto» dei compagni.
-- Candidato hook (1F): avviso quando un Edit ha old_string che finisce con uno spazio (lezione in docs/lezioni/modificare-file.md).
-- Layout: stampa a 375, `.ps-act-head` ad altezza fissa taglia 2 px (voce nota da #363, lotto di layout dell'ondata 3).
-- Nota QA #310 (non dimostrata): GM a 375, Esc con la barra PF fuori schermo riporta la pagina in cima (closeField → barRef.focus()).
+<!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
+Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
+1. Chiudere #802 (#801 e #804 unite); il riallineamento dopo la #804 fa anche il punto 2. Niente ripassi Codex nuovi di PR già unite.
+2. Rigirare la L6 (le 40 eccezioni devono calare).
+3. L7-L9, poi L10, L11, L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
+4. Giro completo, QA, deploy.
+5. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
 
 ## Decisioni da riportare all'utente
 - Termini approvati dall'utente il 2026-11-23: Esalare Veleno, Interdizione del Protettore, Tiro Accidentale, Tossina della Coda, Retribuzione Divina, Strumento in uso.

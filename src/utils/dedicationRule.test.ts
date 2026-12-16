@@ -15,6 +15,7 @@ import {
 import { isFeatAvailableForCharacter, hasDedicationFor } from './featAvailability';
 import { ARCHETYPE_ADDITIONAL_FEATS, getAdditionalFeatOffer } from '../data/archetypeAdditionalFeats';
 import { getClassIdByName } from '../data/classMetadata';
+import { ensureClassArchetypeDedication } from './classArchetypeDedication';
 import { removeDedicationAndArchetypeFeats, getArchetypeNameFromDedication } from './archetypeDedication';
 
 const feat = (name: string) => {
@@ -207,6 +208,30 @@ describe('findIrregularDedications (whole build, level by level)', () => {
         // counted again: one of the two level-2 Dedications is irregular whichever order they are picked in
         expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toHaveLength(1);
     });
+
+    it('reports Pathfinder Agent at level 4 only when the automatic Palatine Detective Dedication counts', () => {
+        const ch = ensureClassArchetypeDedication(withFeats([['Pathfinder Agent Dedication', 4, { slotType: 'class' }]], {
+            classId: getClassIdByName('Investigator')!, classSpecializationId: 'method_esoterica', level: 4,
+        }));
+        expect(ch.feats).toContainEqual(expect.objectContaining({
+            featId: 'palatine-detective-dedication', level: 2, grantedBy: 'class-archetype:palatine-detective:dedication',
+        }));
+        expect(findIrregularDedications(ch)).toEqual([]);
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toEqual([expect.objectContaining({
+            featName: 'Pathfinder Agent Dedication', level: 4,
+            constraints: [expect.objectContaining({ archetypeName: 'palatine detective', remainingFeatsNeeded: 2 })],
+        })]);
+    });
+
+    it('accepts Pathfinder Agent at level 8 after two feats of the automatic Palatine Detective Dedication', () => {
+        const ch = ensureClassArchetypeDedication(withFeats([
+            ['Esoteric Spellcasting', 4, { slotType: 'class' }],
+            ['Palatine Enchantment', 6, { slotType: 'class' }],
+            ['Pathfinder Agent Dedication', 8, { slotType: 'class' }],
+        ], { classId: getClassIdByName('Investigator')!, classSpecializationId: 'method_esoterica', level: 8 }));
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: false })).toEqual([]);
+        expect(findIrregularDedications(ch, { countClassArchetypeDedications: true })).toEqual([]);
+    });
 });
 
 describe('selector warning for same-level Dedications (Horatio: Agent + Eldritch Archer, then Scrollmaster)', () => {
@@ -262,6 +287,48 @@ describe('Archetype Additional Feats (Palatine Detective)', () => {
     it('counts toward the Palatine Detective archetype (Horatio takes it at level 16 in a Free Archetype slot)', () => {
         const ch = withFeats([['Palatine Detective Dedication', 2], ['Thaumaturgic Ritualist', 16]]);
         expect(recalculateDedicationTracking(ch).archetypeDedications?.['palatine detective']?.featsCount).toBe(2);
+    });
+});
+
+describe('Additional Feats taken through Archer in class slots', () => {
+    const archer = () => withFeats([
+        ['Archer Dedication', 2, { slotType: 'class' }],
+        ['Assisting Shot', 4, { slotType: 'class', featId: feat('Assisting Shot').rawId! }],
+        ['Running Reload', 6, { slotType: 'class' }],
+    ], { classId: getClassIdByName('Rogue')! });
+
+    it('counts both additional feats for the Rogue', () => {
+        expect(recalculateDedicationTracking(archer()).archetypeDedications?.archer?.featsCount).toBe(3);
+    });
+
+    it('accepts Cavalier Dedication at level 8 in the plan and picker', () => {
+        const c = archer();
+        const cavalier = feat('Cavalier Dedication');
+        expect(findIrregularDedications({ ...c, feats: [...c.feats, { featId: cavalier.id, level: 8, source: 'class', slotType: 'class' }] })).toEqual([]);
+        expect(canSelectFeatWithDedicationConstraint(recalculateDedicationTracking(c), cavalier, 8).irregular).toBe(false);
+    });
+
+    it('removes both feats with the Dedication', () => {
+        expect(removeDedicationAndArchetypeFeats(archer(), feat('Archer Dedication').rawId!).character.feats).toEqual([]);
+    });
+
+    it('keeps the Fighter’s own Assisting Shot and a bonus from another source', () => {
+        const c = { ...archer(), classId: getClassIdByName('Fighter')! };
+        const bonus = { ...c.feats[2], source: 'bonus' as const, grantedBy: 'other' };
+        const sheet = { ...c, feats: [...c.feats.slice(0, 2), bonus] };
+        expect(recalculateDedicationTracking(sheet).archetypeDedications?.archer?.featsCount).toBe(1);
+        expect(removeDedicationAndArchetypeFeats(sheet, feat('Archer Dedication').id).character.feats).toEqual(sheet.feats.slice(1));
+    });
+
+    it('uses the class of the second slot to identify its native feats', () => {
+        const c = archer();
+        const sheet = {
+            ...c, secondaryClassId: getClassIdByName('Fighter')!,
+            variantRules: { ...createEmptyCharacter().variantRules, dualClass: true },
+            feats: c.feats.map(f => f.level === 2 ? f : { ...f, slotType: 'secondClass' as const }),
+        };
+        expect(recalculateDedicationTracking(sheet).archetypeDedications?.archer?.featsCount).toBe(2);
+        expect(removeDedicationAndArchetypeFeats(sheet, feat('Archer Dedication').id).character.feats).toEqual([sheet.feats[1]]);
     });
 });
 

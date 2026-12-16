@@ -41,10 +41,13 @@ describe('sequenza di salvataggio della scheda', () => {
 
     it('salendo di livello gli slot si aggiornano, e non tocca la scheda ricevuta', () => {
         const before = wizard();
+        expect(before.spellcasting?.spellSlots[4]).toBeUndefined();
+        expect(before.secondarySpellcasting?.spellSlots[4]).toBeUndefined();
         const input = { ...before, level: 7 };
         const copy = structuredClone(input);
         const after = prepareCharacterUpdate(input);
-        expect(after.spellcasting?.spellSlots?.[4]?.max).toBeGreaterThan(0);
+        expect(after.spellcasting?.spellSlots[4]).toEqual({ max: 2, used: 0 });
+        expect(after.secondarySpellcasting?.spellSlots[4]).toEqual({ max: 2, used: 0 });
         expect(input).toEqual(copy);
     });
 });

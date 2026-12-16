@@ -1,5 +1,5 @@
 // Which feat entries occupy a feat slot. ONE rule shared by the slot rows (featSlotRows), the picker (featSelection) and the
-// custom-slot removal (customSlotRemoval): an entry granted for free (`source: 'bonus'` + `grantedBy`, e.g. Lengthy Diversion
+// custom-slot removal (customSlotRemoval): an entry granted for free (`source: 'bonus'`, e.g. Lengthy Diversion
 // from Deceptive Tactics, the order feat of Order Explorer, Shield Block) or by a class specialization never fills a slot:
 // it is listed as a free row (levelSections, printLevels), so a feat the player picks in that slot must not be swapped with it.
 import type { Character, CharacterFeat } from '../types/character';
@@ -112,7 +112,6 @@ export function getRedundantFeats(entries: readonly CharacterFeat[]): Set<Charac
 }
 
 export function occupiesFeatSlot(f: Pick<CharacterFeat, 'source' | 'grantedBy'>): boolean {
-    if (!f.grantedBy) return true;
-    if (isSpecializationGrantTag(f.grantedBy)) return false;
-    return f.source !== 'bonus';
+    // Heritage picks have their own row. Background and legacy bonuses can lack grantedBy.
+    return f.source !== 'heritage' && f.source !== 'bonus' && !isSpecializationGrantTag(f.grantedBy);
 }

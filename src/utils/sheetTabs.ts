@@ -27,6 +27,7 @@ const ALTERNATIVE_CRAFTING_FEATS: Record<string, { skill: string; requiredClass?
     'herbalist dedication': { skill: 'nature' }, // Alchemical healing consumables.
     'skilled herbalist': { skill: 'nature' }, // Alchemical items with the healing trait.
     'medical researcher': { skill: 'medicine' }, // Non-magical medical/healing items.
+    'graft technician': { skill: 'medicine' }, // Four graft formulas even without Crafting training.
     'monster crafting': { skill: 'survival' }, // Craft using monster body parts.
     'rune singer': { skill: 'performance' }, // Crafting checks related to runes.
     'snarecrafter dedication': { skill: 'survival', requiredClass: 'ranger' }, // Snares; ranger-only substitution.

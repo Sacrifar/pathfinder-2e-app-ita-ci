@@ -57,6 +57,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
     // Build boost sources (rebuilt only when what they depend on changes, so the picks in the window are kept)
     const [boostSources, setBoostSources] = useState<LabelledSource[]>([]);
     const { ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind } = character;
+    const { classSpecializationId, eldritchTricksterArchetype } = character;
 
     useEffect(() => {
         const labels: Record<BoostSource['id'], string> = {
@@ -65,9 +66,11 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
             class: t('abilityBoostModal.class'),
             free: t('abilityBoostModal.free'),
         };
-        setBoostSources(getBoostSources({ ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind })
+        setBoostSources(getBoostSources({ ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts,
+            psychicSubconsciousMind, classSpecializationId, eldritchTricksterArchetype })
             .map(source => ({ ...source, label: labels[source.id] })));
-    }, [ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind, language, t]);
+    }, [ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind,
+        classSpecializationId, eldritchTricksterArchetype, language, t]);
 
     // Boosts as currently picked in the modal
     const draftBoosts = useMemo(

@@ -3152,10 +3152,12 @@ export function migrateCharacter(data: object | null | undefined): Character {
         character.biography = biography as CharacterBiography;
     }
 
-    // Migrate classSpecializationId (added for Class Specializations system)
-    // Note: Default specialization will be assigned in CharacterSheetPage on load
-    if (character.classSpecializationId === undefined) {
-        character.classSpecializationId = undefined;
+    // A Rogue has a single racket. Imported one-element arrays must also grant its dedication.
+    for (const field of ['classSpecializationId', 'secondaryClassSpecializationId'] as const) {
+        const spec = character[field];
+        if (Array.isArray(spec) && spec.length === 1 && typeof spec[0] === 'string' && spec[0].startsWith('racket_')) {
+            character[field] = spec[0];
+        }
     }
     // Old Witch characters stored 'lesson_*' ids as the patron: no longer valid, clear so the user re-picks the patron
     {

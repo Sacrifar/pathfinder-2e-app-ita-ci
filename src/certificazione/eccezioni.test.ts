@@ -21,7 +21,7 @@ import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type
  * Regola del cricchetto: si alza solo nella stessa modifica che aggiunge la voce (lotti L5, L6 e L9), ogni voce nuova con il suo
  * test positivo; si abbassa quando una voce si chiude.
  */
-const NUMERO_VOCI = 40; // Eccezioni di sessione documentate in docs/report/cert-l6.md.
+const NUMERO_VOCI = 16; // Eccezioni di sessione documentate in docs/report/cert-l6.md.
 const CERTIFICATE: Classe[] = [];
 
 const radice = fileURLToPath(new URL('../..', import.meta.url));

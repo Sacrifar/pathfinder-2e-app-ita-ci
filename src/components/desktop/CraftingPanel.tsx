@@ -16,6 +16,7 @@ import { isEligibleAdvancedAlchemyItem, getAdvancedAlchemyRemainingSlots } from 
 import { completeCraftingProject } from '../../utils/sheetCharacterActions';
 import { getHerbalItemBatchSize, getPreparedGadgetSlots, getPreparedSnareEntries, getSnarecrafterClassDC } from '../../utils/craftingSlots';
 import '../../styles/crafting-formula-modal.css';
+import { confirmFormulaBookChoice, getFormulaBookPage } from '../../utils/craftingFormulaBook';
 import {
     ALCHEMICAL_CRAFTING_FORMULA_SLOTS,
     confirmAlchemicalCraftingFormula,
@@ -175,6 +176,8 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
     const { t, language } = useLanguage();
     const [activeTab, setActiveTab] = useState<'formulas' | 'projects' | 'daily'>('formulas');
     const [showAddFormula, setShowAddFormula] = useState(false);
+    const [formulaSearch, setFormulaSearch] = useState('');
+    const [formulaPage, setFormulaPage] = useState(1);
     const [showNewProject, setShowNewProject] = useState(false);
     const [selectedFormulaId, setSelectedFormulaId] = useState('');
     const [projectCost, setProjectCost] = useState('');
@@ -233,15 +236,11 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
         && herbalFormulas.some(item => item.id === id);
 
     // Get available formulas (items character doesn't have yet)
-    const availableFormulas = allGear.filter(item => !formulas.includes(item.id));
+    const availableFormulas = showAddFormula ? getFormulaBookPage(character, formulaSearch, formulaPage, allGear) : null;
 
     // Add formula to character's formula book
     const handleAddFormula = (formulaId: string) => {
-        const updatedFormulas = [...formulas, formulaId];
-        onCharacterUpdate({
-            ...character,
-            formulas: updatedFormulas,
-        });
+        onCharacterUpdate(confirmFormulaBookChoice(character, formulaId, allGear));
         setShowAddFormula(false);
     };
 
@@ -443,7 +442,11 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                             {t('crafting.formulas')}
                         </h3>
                         <button
-                            onClick={() => setShowAddFormula(true)}
+                            onClick={() => {
+                                setFormulaSearch('');
+                                setFormulaPage(1);
+                                setShowAddFormula(true);
+                            }}
                             className="crafting-add-btn"
                         >
                             + {t('crafting.addFormula')}
@@ -895,7 +898,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
             })()}
 
             {/* Add Formula Modal */}
-            {showAddFormula && (
+            {availableFormulas && (
                 <div
                     style={{
                         position: 'fixed',
@@ -930,38 +933,37 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                         }}>
                             {t('crafting.addFormula')}
                         </h3>
+                        <div className="crafting-formula-filters">
+                            <label>
+                                {t('crafting.formulaSearch')}
+                                <input type="search" autoFocus value={formulaSearch} placeholder={t('crafting.formulaSearchPlaceholder')}
+                                    onChange={event => { setFormulaSearch(event.target.value); setFormulaPage(1); }} />
+                            </label>
+                        </div>
+                        {availableFormulas.pages > 1 && <div className="crafting-formula-filters">
+                            <button type="button" className="crafting-add-btn" disabled={availableFormulas.page === 1}
+                                onClick={() => setFormulaPage(availableFormulas.page - 1)}>{t('crafting.previousPage')}</button>
+                            <span aria-live="polite">{availableFormulas.page} / {availableFormulas.pages}</span>
+                            <button type="button" className="crafting-add-btn" disabled={availableFormulas.page === availableFormulas.pages}
+                                onClick={() => setFormulaPage(availableFormulas.page + 1)}>{t('crafting.nextPage')}</button>
+                        </div>}
+                        {!availableFormulas.items.length && <p>{t('crafting.noFormulaResults')}</p>}
 
                         <div style={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
                             gap: '8px',
                         }}>
-                            {availableFormulas.slice(0, 50).map(formula => (
-                                <div
-                                    key={formula.id}
+                            {availableFormulas.items.map(formula => (
+                                <button type="button" className="crafting-formula-option"
+                                    key={formula.id} data-formula-id={formula.id}
                                     onClick={() => handleAddFormula(formula.id)}
-                                    style={{
-                                        padding: '12px',
-                                        background: 'var(--bg-secondary, #2a2a2a)',
-                                        border: '1px solid var(--border-primary, #333)',
-                                        borderRadius: '6px',
-                                        cursor: 'pointer',
-                                    }}
                                 >
-                                    <div style={{
-                                        color: 'var(--text-primary, #fff)',
-                                        fontSize: '14px',
-                                    }}>
-                                        {language === 'it' && formula.nameIt ? formula.nameIt : formula.name}
-                                    </div>
-                                    <div style={{
-                                        fontSize: '12px',
-                                        color: 'var(--text-secondary, #888)',
-                                        marginTop: '4px',
-                                    }}>
-                                        {t('crafting.level')}: {formula.level}
-                                    </div>
-                                </div>
+                                    <strong>{getName(formula)}</strong>
+                                    <span className="crafting-formula-description">
+                                        {t('crafting.level')}: {formula.level} · {t('runeUi.rarity.' + formula.rarity)} · {formatAmount(formula.priceGp, language, 2)} {getCurrencyUnits(t).gp}
+                                    </span>
+                                </button>
                             ))}
                         </div>
 

@@ -28,7 +28,9 @@ function iniziali(p: Personaggio, classe: string): Extract<Comando, { a: 'aument
     if (!chiave) throw new Error(`${p.id}: chiave sconosciuta ${p.chiave}`);
     const minimi: Record<string, number> = { ...p.caratteristicheMinime, con: Math.max(2, p.caratteristicheMinime.con ?? 0) };
     const background: AbilityName[] = ['dex', 'con'];
-    const manca = (a: AbilityName) => (minimi[a] ?? 0) - Number(a === chiave) - Number(background.includes(a));
+    // Il Truffatore deve qualificarsi con Des prima di poter scegliere la chiave della Dedizione.
+    const chiavePrima = p.sottoclasse === 'Eldritch Trickster' ? 'dex' : chiave;
+    const manca = (a: AbilityName) => (minimi[a] ?? 0) - Number(a === chiavePrima) - Number(background.includes(a));
     const priorita = [...new Set([chiave, ...attributi])];
     const stirpe = [...priorita].sort((a, b) => manca(b) - manca(a)).slice(0, 2);
     const residuo = (a: AbilityName) => manca(a) - Number(stirpe.includes(a));
@@ -60,11 +62,13 @@ export function copione(classe: string, p: Personaggio): Copione {
     const addestra = (completa: boolean) => aggiungi({
         a: 'addestramento', nomi: p.abilitaIniziali, completa, riservate: p.aumenti.map(a => a.abilita),
     });
+    const base = iniziali(p, classe);
+    const truffatore = p.sottoclasse === 'Eldritch Trickster';
+    if (truffatore) aggiungi({ ...base, chiave: 'dex' });
     // Le abilità del caso «già addestrato» precedono la concessione.
     if (p.giaAddestrato) addestra(false);
     for (const scelta of rimaste) if (scelta.fonte === p.sottoclasse) scegli(scelta);
-    const base = iniziali(p, classe);
-    aggiungi(base);
+    if (!truffatore || base.chiave !== 'dex') aggiungi(base);
     aggiungi({ a: 'talento retaggio', nome: 'Fast Recovery' });
 
     const copie = new Map<string, number>();

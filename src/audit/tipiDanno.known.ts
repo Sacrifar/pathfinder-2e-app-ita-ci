@@ -57,6 +57,14 @@ export const ECCEZIONI: Array<{ elenco: string; voci: string; motivo: string }> 
     { elenco: 'src/utils/rollFrom3DResults.ts#parseDiceFormula', voci: 'aether air chaos chaotic earth evil good healing holy lawful metal negative physical positive unholy water wood', motivo: 'legge le parole dentro una formula di tiro, comprese quelle vecchie: non offre scelte' },
     { elenco: 'src/utils/exemplarImmanence.ts#getExemplarCritThreshold', voci: 'p s', motivo: 'sigle di perforante e tagliente nei tratti versatili' },
     { elenco: 'src/utils/prereqValidator.ts#checkSpellcastingPrereq', voci: 'necromancy', motivo: 'parole cercate in un prerequisito' },
+    {
+        elenco: 'src/utils/preparedSlots.ts#modifiers',
+        voci: 'ally animal blank broken cave corporeal dead destroyed domesticated dying extraplanar falling flat flying freestanding '
+            + 'held human-size humanoid hunted immobile inanimate intelligent living magic metal mindless mounted non-hostile non-magical '
+            + 'other petrified physical rope-like sentient siege similar sleeping sling solid specific stone touched triggering unattended '
+            + 'unconscious undead unholy willing wooden your',
+        motivo: 'Combinazione di Incantesimi usa queste parole per riconoscere i vincoli del bersaglio. Anche slashing, piercing e force qualificano il bersaglio e non offrono una scelta di danno.',
+    },
     { elenco: 'src/icons/damageTypes.ts#chiavi di DAMAGE_TYPE_ICON', voci: 'precision', motivo: 'tabella delle icone: l\'icona del danno di precisione, non una scelta' },
     { elenco: 'src/data/damageTypes.ts#chiavi di OTHER_DAMAGE_TYPE_IT', voci: 'evil good holy negative nonlethal physical positive unholy', motivo: 'parole riconosciute nelle schede già salvate (tipo personalizzato e danni di prima del Remaster): non offre scelte' },
     { elenco: 'src/data/damageTypes.ts#valori di OTHER_DAMAGE_TYPE_IT', voci: 'evil good holy negative nonlethal physical positive unholy', motivo: 'le stesse parole in italiano, riconosciute nelle schede già salvate: non offre scelte' },

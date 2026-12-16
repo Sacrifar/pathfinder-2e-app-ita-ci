@@ -10,6 +10,7 @@ import {
     getPoolAnswer, getSavedSelection, getTraditionFromFeat, INNATE_TRADITION_KEY, INNATE_VARIANT_KEY, isPickInPool, isPickOnTradition, resolveInnateSourceKey, resolveSourceTradition, selectionSpellIds,
 } from '../data/innateSpellSources';
 import { getSpellBySlug } from './spellSlug';
+import { ANIMIST_APPARITIONS, getApparitionById } from './animistApparitions';
 import { choiceSlug, parseFeatChoices, parseGrantedItems, getFeatChoiceValue, pickBelowLevel, pickOutOfStyle, isHeritageKeyed, isUnpickedEnhancement, needsLesserAugmentation, getCharacterEnhancementPicks, luminousSpark, fitsCantripChoice, LORE_SUBCATEGORY_PROMPT, FAVORED_TERRAINS, type FeatChoice } from './featChoiceParsing';
 import { getChoiceOptions, prerequisitesNameSkill } from './featChoiceOptions';
 import { getChoiceOptionText, localizeFoundryOptionLabel, removedSpellName } from './featChoiceLabels';
@@ -62,6 +63,7 @@ import { getVerdantWeaponOptions, isVerdantWeaponFeatId, legacyVerdantPick } fro
 import { getIkonById } from './exemplarIkons';
 import { getOriginFeatPreset } from './originFeatPresets';
 import { gateFixedChoice, heldByOtherCopies, isChoiceAsked, spellsPickedByOtherCopies } from './repeatableChoiceCopies';
+import { CROSSOVER_FLAGS, CROSSOVER_SKILLS, crossoverLore, crossoverPicks } from './kreightonCrossover';
 
 /** Replace one entry in place: repeated feats (even at the same level) never edit their neighbour. */
 export function setFeatPlanChoice(character: Character, entryIndex: number, flag: string, value: string, choiceIndex?: number): Character {
@@ -71,6 +73,17 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const parsed = parseFeatChoices(feat);
     const index = choiceIndex ?? parsed.findIndex(c => c.flag === flag);
     const map = { ...entry.choiceMap };
+    if (feat.id === 'animist-dedication') {
+        if (flag === 'apparition' && map.apparition !== value) {
+            if (value && !getApparitionById(value)) return character;
+            delete map.apparitionAttunement;
+        }
+        if (flag === 'apparitionAttunement' && value !== 'none' && value !== map.apparition) return character;
+    }
+    if (feat.id === "kreighton's-cognitive-crossover" && CROSSOVER_FLAGS.includes(flag)) {
+        if (value && (!CROSSOVER_SKILLS.includes(value) || CROSSOVER_FLAGS.some(other => other !== flag && map[other] === value))) return character;
+        if (map[flag] === 'lore' && value !== 'lore') delete map.crossoverLore;
+    }
     const repeatedFlag = parsed.filter(c => c.flag === flag).length > 1;
     // Remove ALL old aliases so a bare/raw-id key cannot override a changed value.
     for (const key of Object.keys(map)) {
@@ -285,6 +298,49 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         const values = Object.fromEntries(choices.map((c, i) => [c.flag, indexedValues[i]]));
         const parentId = `feat-${entryIndex}`;
         const common = { parentId, label: labels.getName(feat), description: describe(feat) };
+        if (feat.id === 'animist-dedication') {
+            const bound = getApparitionById(entry.choiceMap?.apparition ?? '');
+            slots.push({ ...common, id: `${parentId}-apparition`, level: entry.level,
+                prompt: labels.t('builder.apparitionBond'), value: bound?.id ?? '',
+                options: ANIMIST_APPARITIONS.map(a => {
+                    const cantrip = a.spells.find(s => s.rank === 0);
+                    const spell = cantrip && labels.getName(getSpellBySlug(cantrip.id) ?? cantrip);
+                    const lores = a.loreSkills.map(name => labels.language === 'it' ? getLoreNameIt(name) ?? name : name);
+                    const description = [describe(a), spell && `${labels.t('builder.cantrip')} — ${spell}`, lores.join(', ')].join('<br>');
+                    return { value: a.id, label: labels.getName(a), description };
+                }),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'apparition', value),
+            });
+            if (bound) slots.push({ ...common, id: `${parentId}-apparitionAttunement`, level: entry.level, optional: true,
+                prompt: labels.t('builder.apparitionAttunement'),
+                value: entry.choiceMap?.apparitionAttunement === bound.id ? bound.id : 'none',
+                options: [{ value: bound.id, label: labels.getName(bound) }, { value: 'none', label: labels.t('common.none') }],
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'apparitionAttunement', value),
+            });
+        }
+        if (feat.id === "kreighton's-cognitive-crossover") {
+            // These are the two directions of a reaction, never grants of skill training.
+            const { picks, lore } = crossoverPicks(entry, labels.language);
+            const allowed = skills.filter(s => CROSSOVER_SKILLS.includes(s.id));
+            CROSSOVER_FLAGS.forEach((flag, i) => {
+                const { value: other, label: trigger } = picks[1 - i];
+                slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level,
+                    prompt: trigger ? labels.t('featChoice.crossoverRetry').replace('{skill}', () => trigger) : `${labels.t('label.skill')} ${i + 1}`,
+                    value: picks[i].value,
+                    options: allowed.filter(s => s.id !== other)
+                        .map(s => ({ value: s.id, label: labels.getName(s) })),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, flag, value),
+                });
+            });
+            if (CROSSOVER_FLAGS.some(flag => entry.choiceMap?.[flag] === 'lore')) {
+                // A skill already known is a valid choice too.
+                slots.push({ ...common, id: `${parentId}-crossoverLore`, level: entry.level, text: true,
+                    prompt: labels.t('featChoice.grantLore'), value: lore,
+                    options: getLoreSuggestions({ ...character, skills: [] }, labels.language, lore),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, 'crossoverLore', crossoverLore(value)),
+                });
+            }
+        }
         // Only the predicates read the facts, and they depend on the level alone: built once per level, when first needed
         const factsLevel = slotLevel;
         const getFacts = () => {

@@ -20,9 +20,12 @@
  * - Avatar form at level 19 (Supreme Incarnation)
  */
 
-import type { Character } from '../types/character';
+import type { ArchetypeSpellcastingEntry, Character } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getContentNameIt } from '../data/translations';
+import { getEffectiveFeats } from './featSlotUsage';
+import { characterHasEffectiveFeatId, featIdMatches } from './featIdMatch';
+import { getSpellBySlug } from './spellSlug';
 
 /** Nome italiano dell'incantesimo del vaso: sempre da spells.it.json / translations.ts (fonte unica, come ovunque nell'app); ripiego sul nome inglese. */
 export function getVesselSpellNameIt(apparition: { vesselSpellName: string }): string {
@@ -770,6 +773,29 @@ export function getMaxApparitions(level: number): number {
 export function isAnimist(character: Character): boolean {
     const animist = getClassIdByName('Animist');
     return !!animist && (character.classId === animist || character.secondaryClassId === animist);
+}
+
+/** War of Immortals p. 56. This bond never occupies a class slot or grants a vessel spell. */
+export function getDedicationApparition(character: Character, requireAttunement = false): Apparition | undefined {
+    const choices = getEffectiveFeats(character).find(f => featIdMatches(f.featId, 'animist-dedication'))?.choiceMap;
+    if (!choices?.apparition || (requireAttunement && choices.apparitionAttunement !== choices.apparition)) return undefined;
+    return getApparitionById(choices.apparition);
+}
+
+/** War of Immortals p. 56. The bond, not daily attunement, extends only the Animist dedication's list. */
+export function bondedSpellIds(character: Character, entry?: ArchetypeSpellcastingEntry): Set<string> {
+    const ids = new Set<string>();
+    if (entry ? entry.archetypeSlug !== 'animist' : character.spellcasting?.archetypeCasting !== 'Animist Archetype') return ids;
+    const bond = getDedicationApparition(character);
+    if (!bond) return ids;
+    const slots = (entry ?? character.spellcasting)?.spellSlots;
+    const basic = characterHasEffectiveFeatId(character, 'basic-animist-spellcasting');
+    for (const spell of bond.spells) {
+        if (spell.rank && (!basic || !slots?.[spell.rank]?.max)) continue;
+        const id = getSpellBySlug(spell.id)?.id;
+        if (id) ids.add(id);
+    }
+    return ids;
 }
 
 /**

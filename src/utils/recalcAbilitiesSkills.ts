@@ -5,6 +5,7 @@
 
 import { getAncestryFreePicks, getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from './ancestryBoosts';
 import { getAppliedLevelUpBoosts } from './levelUpBoosts';
+import { rogueClassKey } from './classKeyAbility';
 import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { getEpithetTrainedSkills } from './exemplarEpithets';
 import { getSpecializationTrainedSkills } from './specializationSkills';
@@ -21,7 +22,8 @@ import { resolveBackgroundSkillChoice } from './characterChoices';
 import { getBackgroundPickedSkills, getHeritageSkillPick } from './backgroundPickedSkills';
 import { getLoreContext, getSecondClassLore } from './loreSources';
 import { getCharacterSkillIncreaseLevels } from './levelingSchedule';
-import { getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { apparitionLoreProficiency, getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { getDedicationApparition } from './animistApparitions';
 import { initializeBardicLore, hasBardicLoreFeat } from './bardicLore';
 import { applyApexItem } from './equipmentRules';
 import { getTomeSkillRanks, getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
@@ -127,7 +129,7 @@ export function recalculateAbilityScores(character: Character): Character {
     // Apply class boost (key ability)
     const classData = classes.find((c) => c.id === character.classId);
     if (classData && character.abilityBoosts?.class) {
-        const classBoost = character.abilityBoosts.class;
+        const classBoost = rogueClassKey(character) ?? character.abilityBoosts.class;
         if (classBoost) {
             baseScores[classBoost] = applyAbilityBoost(baseScores[classBoost]);
         }
@@ -430,14 +432,6 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         else skillMap.set(secondLoreName.toLowerCase(), lore);
     }
 
-    // Animist: Lore skills of the attuned apparitions (trained, expert 8, master 16)
-    for (const lore of getApparitionLoreProficiencies(character)) {
-        const key = lore.name.toLowerCase();
-        const existing = skillMap.get(key);
-        if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
-        else skillMap.set(key, lore);
-    }
-
     // Convert map back to array
     updated.skills = Array.from(skillMap.values());
 
@@ -454,9 +448,8 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     const PROFICIENCY_ORDER = ['untrained', 'trained', 'expert', 'master', 'legendary'] as const;
     const skillIncreaseLevels = getCharacterSkillIncreaseLevels(character);
 
-    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
-        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
-        const skillName = savedSkillName(saved);
+    // Both the preview and the increase start a new named Lore at untrained.
+    const skillForIncrease = (list: SkillProficiency[], skillName: string) => {
         const skillKey = skillName.toLowerCase();
         let skill = list.find(s => s.name.toLowerCase() === skillKey);
         if (!skill) {
@@ -465,6 +458,13 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
             skill = { name: skillName, ability: 'int', proficiency: 'untrained' };
             list.push(skill);
         }
+        return skill;
+    };
+
+    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
+        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
+        const skill = skillForIncrease(list, savedSkillName(saved));
+        if (!skill) return;
         const currentIdx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
         // PF2e Remaster: Skill increases can be used to become Trained or to upgrade Trained → Expert → Master → Legendary
         let maxIdx = 2; // expert by default
@@ -515,6 +515,18 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     // better of the two (Wisdom when Intelligence is not higher), never worse than the normal Wisdom check
     if (hasOfficersMedicalTraining(updated) && updated.abilityScores.int > updated.abilityScores.wis) {
         updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
+    }
+
+    // Offer attuned Lores in the preview, but apply their temporary ranks only on the final sheet.
+    const apparitionLores = getApparitionLoreProficiencies(character);
+    const attuned = getDedicationApparition(character, true);
+    if (attuned) {
+        const proficiency = apparitionLoreProficiency(character.level);
+        for (const name of attuned.loreSkills) apparitionLores.push({ name, ability: 'int', proficiency });
+    }
+    for (const lore of apparitionLores) {
+        const skill = skillForIncrease(updated.skills, lore.name);
+        if (skill && beforeIncreasesOf === undefined) skill.proficiency = maxProficiency(skill.proficiency, lore.proficiency);
     }
 
     // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)

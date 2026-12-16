@@ -11,53 +11,79 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { Character, CharacterFeat } from '../types';
-import { getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
+import { getBackgrounds, getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
 import { _resetCharacterStorageForTests, getCharacter, upsertCharacter } from '../utils/characterStorage';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
 import { openedFeatTarget } from '../utils/featSelection';
+import { getPickedFeatSource } from '../utils/featOffers';
+import { parseFeatChoices, parseGrantedItems } from '../utils/featChoiceParsing';
+import { getHeritageFeatChoices, getHeritageFeatOptions } from '../utils/heritageFeatChoices';
+import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage, type FeatPickerPlace } from '../utils/featActions';
 
 interface Commands {
     openSlot: (type: string, level?: number, slotIndex?: number) => void;
     openEntry: (featId: string, level?: number, index?: number) => void;
-    select: (feat: LoadedFeat, source: CharacterFeat['source']) => void;
+    select: (feat: LoadedFeat, source: CharacterFeat['source'], choices?: HeritageFeatPick['choices'], grantedItems?: HeritageFeatPick['grantedItems']) => void;
     remove: (featId: string) => void;
     heritage: (heritageId: string) => void;
-    heritageFeat: (featId: string, pick?: { feat: LoadedFeat }) => void;
+    heritageFeat: (featId: string, pick?: HeritageFeatPick) => void;
 }
 
-const seen = vi.hoisted(() => ({ character: null as unknown, commands: {} as Record<string, unknown> }));
-const commands = seen.commands as unknown as Commands;
+const seen = vi.hoisted(() => ({ character: null as Character | null, commands: {} as Partial<Commands>, realPicker: false }));
+const commands = seen.commands as Commands;
+
+function resetPicker() {
+    delete seen.commands.select;
+    delete seen.commands.remove;
+    delete seen.commands.heritage;
+    delete seen.commands.heritageFeat;
+}
 
 vi.mock('../hooks/useLanguage', () => ({
     useLanguage: () => ({ t: (k: string) => k, language: 'en' }),
     useLocalizedName: () => (e: { name: string }) => e.name,
+    useLocalizedRawDescription: () => (e: { description: string }) => e.description,
 }));
 vi.mock('../hooks/useTurnEffects', () => ({ useTurnEffects: () => undefined }));
 vi.mock('../hooks/useAllyEffectsReconcile', () => ({ useAllyEffectsReconcile: () => undefined }));
 vi.mock('../components/desktop/SheetInitiativePanel', () => ({ SheetInitiativePanel: () => null }));
-vi.mock('../components/desktop', () => {
+vi.mock('../components/desktop', async () => {
+    const { FeatBrowser } = await import('../components/desktop/FeatBrowser');
     const Null = () => null;
     return {
-        DesktopCharacterLayout: (p: { character: Character; onOpenSelection: unknown; onOpenFeatBrowser: unknown }) => {
+        DesktopCharacterLayout: (p: { character: Character; onOpenSelection: Commands['openSlot']; onOpenFeatBrowser: Commands['openEntry'] }) => {
             seen.character = p.character;
             seen.commands.openSlot = p.onOpenSelection;
             seen.commands.openEntry = p.onOpenFeatBrowser;
             return null;
         },
-        FeatBrowser: (p: { onSelect: unknown; onRemove: unknown }) => {
-            seen.commands.select = p.onSelect;
+        FeatBrowser: (p: React.ComponentProps<typeof FeatBrowser>) => {
+            if (seen.realPicker) return <FeatBrowser {...p} />;
+            seen.commands.select = (feat, source, choices, grantedItems) => {
+                expect(source).toBe(getPickedFeatSource(feat, p.filterCategory));
+                p.onSelect(feat, source, choices, grantedItems);
+            };
             seen.commands.remove = p.onRemove;
             return null;
         },
-        HeritageBrowser: (p: { onSelect: unknown }) => { seen.commands.heritage = p.onSelect; return null; },
-        HeritageFeatModal: (p: { onApply: unknown }) => { seen.commands.heritageFeat = p.onApply; return null; },
+        HeritageBrowser: (p: { onSelect: Commands['heritage'] }) => { seen.commands.heritage = p.onSelect; return null; },
+        HeritageFeatModal: (p: { onApply: Commands['heritageFeat']; heritageId: string; character: Character }) => {
+            const choice = getHeritageFeatChoices(p.heritageId)[0];
+            const options = choice ? getHeritageFeatOptions(choice, p.character) : [];
+            if (options.length) seen.commands.heritageFeat = (id, pick) => {
+                expect(options.some(f => f.id === id)).toBe(true);
+                p.onApply(id, pick);
+            };
+            return null;
+        },
         AncestryBrowser: Null, BackgroundBrowser: Null, ClassBrowser: Null, AbilityBoostModal: Null, SkillTrainingModal: Null,
         LevelUpBoostModal: Null, SkillIncreaseModal: Null, CustomSlotsModal: Null, TacticBrowser: Null, IntBonusSkillModal: Null,
     };
 });
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const actEnvironment = () => (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT;
+const originalAct = actEnvironment();
 
 let container: HTMLDivElement;
 let root: Root | null = null;
@@ -75,6 +101,11 @@ const page = () => seen.character as Character;
 const stored = (c: Character) => JSON.parse(JSON.stringify({ ...c, updatedAt: undefined })) as Record<string, unknown>;
 const feat = (id: string) => getFeats().find(f => f.id === id)!;
 const ids = () => page().feats.map(f => f.featId);
+const expectHeritageFeat = (id: string) => {
+    expect(page().feats.filter(f => f.source === 'heritage')).toEqual([
+        expect.objectContaining({ featId: feat(id).rawId, level: 1, slotType: 'ancestry', grantedBy: page().heritageId }),
+    ]);
+};
 const rowOf = (id: string, source?: CharacterFeat['source']) => page().feats.findIndex(f => f.featId === id && (!source || f.source === source));
 
 async function open(character: Character) {
@@ -113,11 +144,17 @@ const fromEntry = (character: Character, index: number): FeatPickerPlace => {
 };
 
 const openSlot = async (type: string, level: number, slotIndex = 0) => {
+    resetPicker();
     await act(async () => { commands.openSlot(type, level, slotIndex); });
+    const command = type === 'heritage' || type === 'heritageFeat' ? type : 'select';
+    expect(seen.commands[command], type).toBeTypeOf('function');
 };
 const openRow = async (index: number) => {
     const entry = page().feats[index];
+    resetPicker();
     await act(async () => { commands.openEntry(entry.featId, entry.level, index); });
+    expect(seen.commands.select).toBeTypeOf('function');
+    expect(seen.commands.remove).toBeTypeOf('function');
 };
 
 describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
@@ -125,6 +162,7 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         localStorage.clear();
         _resetCharacterStorageForTests();
         alerts.length = 0;
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
         vi.stubGlobal('alert', (message: string) => { alerts.push(message); });
         container = document.createElement('div');
         document.body.appendChild(container);
@@ -133,11 +171,49 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
     afterEach(async () => {
         if (root) await act(async () => { root!.unmount(); });
         root = null;
+        resetPicker();
+        delete seen.commands.openSlot;
+        delete seen.commands.openEntry;
+        seen.character = null;
+        seen.realPicker = false;
         vi.unstubAllGlobals();
         container.remove();
         document.body.innerHTML = '';
         localStorage.clear();
         _resetCharacterStorageForTests();
+        expect(actEnvironment()).toBe(originalAct);
+    });
+
+    it.each([false, true])('D4: Caduta del Gatto dal selettore reale di un altro posto (occupato %s) e dal suo', async occupied => {
+        seen.realPicker = true;
+        const feats: CharacterFeat[] = [{ featId: feat('cat-fall').rawId!, level: 2, source: 'skill', slotType: 'skill' }];
+        if (occupied) feats.push({ featId: 'battle-medicine', level: 4, source: 'skill', slotType: 'skill' });
+        await open({ ...investigator(), feats });
+        const removeButton = () => Array.from(container.querySelectorAll('button')).find(b => b.textContent === 'actions.remove');
+        const showCatFall = async (level: number) => {
+            await act(async () => { commands.openSlot('skillFeat', level); });
+            const row = Array.from(container.querySelectorAll<HTMLElement>('.browser-item')).find(r => r.textContent?.includes('Cat Fall'));
+            expect(row).toBeDefined();
+            await act(async () => { row!.click(); });
+            expect(container.querySelector('h3')?.textContent).toContain('Cat Fall');
+        };
+        await showCatFall(4);
+        if (occupied) {
+            await act(async () => { removeButton()!.click(); });
+            expect(alerts).toEqual([expect.stringContaining('feats.lockedEntry')]);
+            expect(container.querySelector('h3')?.textContent).toContain('Cat Fall');
+            expect(ids()).toContain('battle-medicine');
+        } else {
+            expect(removeButton()).toBeUndefined();
+        }
+        expect(ids()).toContain('cat-fall');
+        await act(async () => { container.querySelector<HTMLButtonElement>('.modal-close')!.click(); });
+        expect(container.querySelector('.browser-item')).toBeNull();
+        await showCatFall(2);
+        expect(removeButton()).toBeDefined();
+        await act(async () => { removeButton()!.click(); });
+        expect(ids()).not.toContain('cat-fall');
+        expect(container.querySelector('.browser-item')).toBeNull();
     });
 
     it('talento scelto in un posto: sostituisce quello che c\'è', async () => {
@@ -168,14 +244,15 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         await open(investigator());
         const index = rowOf('toughness', 'general');
         await openRow(index);
-        // Un talento di abilità in un posto generale: l'origine non coincide con quella della voce, conta solo la riga aperta
-        const pick = { feat: feat('cat-fall'), source: 'skill' as const };
+        // Il browser attribuisce al posto generale anche i talenti di abilità.
+        const pick = { feat: feat('cat-fall'), source: 'general' as const };
         const { changed, before } = await same(
             () => commands.select(pick.feat, pick.source),
             sheet => pickFeat(sheet, fromEntry(sheet, index), pick),
         );
         expect(changed).toBe(true);
         expect(ids()).not.toContain('toughness');
+        expect(page().feats[index]).toMatchObject({ featId: pick.feat.rawId, source: 'general', slotType: 'general', level: 3 });
         expect(page().feats.length).toBe(before.feats.length);
     });
 
@@ -193,16 +270,44 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         expect(remove.changed).toBe(false);
     });
 
+    it('«Rimuovi» dal posto sbagliato lascia la scheda identica, dalla riga del background conserva solo la sua scelta', async () => {
+        const c = investigator();
+        const terrain = (level: number, choice: string, source: 'skill' | 'bonus'): CharacterFeat => ({
+            featId: 'terrain-expertise', level, source, choices: [choice], choiceMap: { terrain: choice },
+        });
+        await open({
+            ...c, backgroundId: getBackgrounds().find(b => b.name === 'Miner')!.id,
+            feats: [
+                ...c.feats.filter(f => !['forager', 'multilingual', 'thorough-reports'].includes(f.featId)),
+                terrain(1, 'mountain', 'bonus'), terrain(3, 'desert', 'skill'), terrain(4, 'forest', 'skill'),
+            ],
+        });
+        const copies = () => page().feats.filter(f => f.featId === 'terrain-expertise');
+        expect(copies()).toHaveLength(3);
+        await openSlot('skillFeat', 2);
+        const before = page();
+        await same(() => commands.remove('terrain-expertise'), () => null);
+        expect(page()).toBe(before);
+
+        const index = rowOf('terrain-expertise', 'bonus');
+        const origin = page().feats[index];
+        expect(origin.choiceMap?.terrain).toBe('mountain');
+        await openRow(index);
+        await same(() => commands.remove('terrain-expertise'), sheet => removeFeat(sheet, fromEntry(sheet, index), 'terrain-expertise'));
+        expect(copies()).toEqual([origin]);
+    });
+
     it('posto allo stesso livello di un concesso dalla specializzazione: il concesso resta, la scelta si aggiunge', async () => {
-        await open(investigator());
+        await open({ ...investigator(), extraFeatSlots: [{ type: 'skill', level: 1 }] });
         await openSlot('skillFeat', 1);
-        const pick = { feat: feat('cat-fall'), source: 'class' as const };
+        const pick = { feat: feat('cat-fall'), source: 'skill' as const };
         const { before } = await same(
             () => commands.select(pick.feat, pick.source),
             sheet => pickFeat(sheet, fromSlot('skillFeat', 1), pick),
         );
         expect(page().feats.length).toBe(before.feats.length + 1);
         expect(ids()).toContain('quick-identification');
+        expect(page().feats).toContainEqual(expect.objectContaining({ featId: pick.feat.rawId, source: 'skill', slotType: 'skill', level: 1 }));
         expect(alerts).toHaveLength(0);
     });
 
@@ -215,7 +320,9 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
     });
 
     it('Doppia Classe: talento scelto e rimosso nel posto della seconda classe', async () => {
-        await open(dualClass());
+        const c = dualClass();
+        const first: CharacterFeat = { featId: 'double-slice', level: 2, source: 'class', slotType: 'class' };
+        await open({ ...c, feats: [...c.feats, first] });
         await openSlot('secondClassFeat', 2);
         const pick = { feat: feat('reach-spell'), source: 'class' as const };
         const added = await same(
@@ -223,19 +330,25 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
             before => pickFeat(before, fromSlot('secondClassFeat', 2), pick),
         );
         expect(added.changed).toBe(true);
+        expect(page().feats.filter(f => f.slotType === 'secondClass')).toEqual([
+            expect.objectContaining({ featId: pick.feat.rawId, level: 2, source: 'class' }),
+        ]);
+        expect(page().feats.filter(f => f.slotType === 'class')).toEqual([first]);
         await openSlot('secondClassFeat', 2);
         const removed = await same(
             () => commands.remove('reach-spell'),
             before => removeFeat(before, fromSlot('secondClassFeat', 2), 'reach-spell'),
         );
         expect(removed.changed).toBe(true);
+        expect(page().feats.filter(f => f.slotType === 'secondClass')).toEqual([]);
+        expect(page().feats.filter(f => f.slotType === 'class')).toEqual([first]);
     });
 
     it.each([
-        ['talento normale che concede una Dedizione (Multitalented)', 'multitalented'],
-        ['Dedizione: va via con i talenti dell\'archetipo', 'eldritch-archer-dedication'],
-        ['talento che concede un altro talento (General Training)', 'general-training'],
-    ])('«Rimuovi», %s', async (_name, id) => {
+        { id: 'multitalented', children: ['wizard-dedication'] },
+        { id: 'eldritch-archer-dedication', children: ['basic', 'expert', 'master'].map(rank => rank + '-eldritch-archer-spellcasting') },
+        { id: 'general-training', children: ['incredible-initiative'] },
+    ])('«Rimuovi», $id porta via le sue concessioni e i talenti dell’archetipo', async ({ id, children }) => {
         await open(investigator());
         const index = rowOf(id);
         await openRow(index);
@@ -244,7 +357,9 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
             sheet => removeFeat(sheet, fromEntry(sheet, index), id),
         );
         expect(changed).toBe(true);
-        expect(page().feats.length).toBeLessThan(before.feats.length);
+        const gone = [id, ...children];
+        expect(before.feats.map(f => f.featId)).toEqual(expect.arrayContaining(gone));
+        expect(ids().sort()).toEqual(before.feats.map(f => f.featId).filter(x => !gone.includes(x)).sort());
     });
 
     it.each(['archetype-hand', 'archetype-granted'])('Dedizione salvata due volte (%s): «Rimuovi» dalla riga', async which => {
@@ -291,18 +406,56 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
             before => pickHeritageFeat(before, 'diehard', { feat: feat('diehard') }),
         );
         expect(changed).toBe(true);
-        expect(page().feats.filter(f => f.source === 'heritage')).toHaveLength(1);
+        expectHeritageFeat('diehard');
         expect(page().heritageChoice).toBe('diehard');
     });
 
-    it.each([
-        ['cavaliere dell\'unicorno', rider],
-        ['automa cineta', automaton],
-    ])('retaggio su un\'altra scheda (%s): cambio e talento del retaggio', async (_name, sheet) => {
-        await open(sheet());
-        const current = page().heritageId!;
-        const slug = getHeritages().find(x => x.id === current)!.ancestrySlug;
-        const other = getHeritages().find(h => h.id !== current && h.ancestrySlug === slug)!;
+    it('il comando del browser inoltra la scelta e il GrantItem di General Training', async () => {
+        await open(dualClass());
+        await openSlot('ancestryFeat', 1);
+        const training = feat('general-training');
+        const pick = { feat: training, source: 'ancestry' as const, choices: { feat: 'fleet' }, grantedItems: parseGrantedItems(training) };
+        await same(
+            () => commands.select(training, pick.source, pick.choices, pick.grantedItems),
+            before => pickFeat(before, fromSlot('ancestryFeat', 1), pick),
+        );
+        expect(page().feats.find(f => f.featId === training.rawId)?.choiceMap).toEqual(pick.choices);
+        expect(page().feats.find(f => f.featId === 'fleet')).toMatchObject({ source: 'bonus', level: 1, grantedBy: training.id });
+    });
+
+    it('Elfo Antico inoltra la scelta e il talento concesso da Inventor Dedication', async () => {
+        const elf = fixture('Q22e-elfo-antico-L1');
+        // Il terzo aumento di Intelligenza soddisfa il prerequisito della Dedizione.
+        await open({ ...elf, abilityBoosts: { ...elf.abilityBoosts, free: ['str', 'dex', 'con', 'int'] } });
+        await openSlot('heritageFeat', 1);
+        const dedication = feat('inventor-dedication');
+        const innovation = parseFeatChoices(dedication).find(c => c.flag === 'innovation')!.options![0].value;
+        const pick = { feat: dedication, choices: { innovation }, grantedItems: parseGrantedItems(dedication) };
+        await same(
+            () => commands.heritageFeat(dedication.id, pick),
+            before => pickHeritageFeat(before, dedication.id, pick),
+        );
+        expectHeritageFeat(dedication.id);
+        expect(page().feats.find(f => f.source === 'heritage')?.choiceMap).toEqual(pick.choices);
+        expect(page().feats.find(f => f.featId === 'inventor')).toMatchObject({ source: 'bonus', level: 1, grantedBy: dedication.id });
+    });
+
+    it('automa cineta: il retaggio difensivo concede Toughness e conserva la copia personale futura', async () => {
+        await open(automaton());
+        const other = getHeritages().find(h => h.name === 'Defensive Automaton')!;
+        await openSlot('heritage', 1);
+        await same(() => commands.heritage(other.id), before => selectHeritage(before, other.id));
+        expect(page().heritageId).toBe(other.id);
+        expect(getHeritageFeatChoices(other.id)).toEqual([]);
+        expect(page().feats.filter(f => f.featId === 'toughness')).toEqual(expect.arrayContaining([
+            expect.objectContaining({ source: 'heritage', level: 1, grantedBy: 'heritage-grant:' + other.id }),
+            expect.objectContaining({ source: 'general', level: 3 }),
+        ]));
+    });
+
+    it('cavaliere dell’unicorno: passaggio a Umano Versatile e scelta di Diehard', async () => {
+        await open(rider());
+        const other = getHeritages().find(h => h.name === 'Versatile Human')!;
         await openSlot('heritage', 1);
         await same(() => commands.heritage(other.id), before => selectHeritage(before, other.id));
         expect(page().heritageId).toBe(other.id);
@@ -314,5 +467,6 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         );
         expect(changed).toBe(true);
         expect(page().heritageChoice).toBe('diehard');
+        expectHeritageFeat('diehard');
     });
 });

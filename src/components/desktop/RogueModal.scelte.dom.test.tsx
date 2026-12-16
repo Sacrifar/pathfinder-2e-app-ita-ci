@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 /**
  * Banco di certificazione, lotto L3: le due scelte della finestra del Ladro, sulle fixture QA. Opzioni scritte qui e salvataggio
- * scritto come lo faceva la finestra di prima dell'estrazione in utils/rogueChoices.ts (ricalcolo del personaggio col campo
- * cambiato, commit 215829230): il test guarda solo la finestra e non importa i moduli nuovi.
+ * verificato dopo ogni cambio col personaggio aggiornato. Le due fixture del Truffatore hanno
+ * Intelligenza e Destrezza almeno +2 al primo livello, Saggezza e Carisma +0.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { RogueModal } from './RogueModal';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const prima = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
 
 const fixture = (file: string, extra: Partial<Character> = {}): Character => recalculateCharacter({
     ...migrateCharacter(JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', `${file}.json`), 'utf8'))),
@@ -22,7 +22,7 @@ const fixture = (file: string, extra: Partial<Character> = {}): Character => rec
 });
 
 const ABILITA_MENTE = ['arcana', 'nature', 'occultism', 'religion'];
-const ARCHETIPI = ['animist', 'bard', 'cleric', 'druid', 'magus', 'oracle', 'psychic', 'sorcerer', 'summoner', 'witch', 'wizard'];
+const ARCHETIPI = ['magus', 'psychic', 'witch', 'wizard'];
 
 type Caso = [string, () => Character, 'mastermindSkill' | 'eldritchTricksterArchetype' | null, string[]];
 const CASI: Caso[] = [
@@ -35,11 +35,18 @@ const CASI: Caso[] = [
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
 });
-afterEach(() => { act(() => root.unmount()); container.remove(); document.body.innerHTML = ''; });
+afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    document.body.innerHTML = '';
+    vi.unstubAllGlobals();
+    expect(Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')).toBe(prima);
+});
 
 /** Monta la finestra sulla linguetta del racket e restituisce le tendine */
 const tendine = async (character: Character, onUpdate: (c: Character) => void) => {
@@ -56,11 +63,39 @@ const scegli = async (select: HTMLSelectElement, value: string) => {
     await act(async () => { select.dispatchEvent(new Event('change', { bubbles: true })); });
 };
 
-describe('RogueModal: stesse opzioni e stesso salvataggio di prima dell\'estrazione', () => {
+describe('RogueModal: opzioni e salvataggi successivi', () => {
+    it('senza più attributi a +2 il Truffatore può ancora togliere il Mago salvato', async () => {
+        const c = fixture('QLV-18-ladro-magical-trickster-L3');
+        let current = recalculateCharacter({ ...c,
+            abilityBoosts: { ...c.abilityBoosts, free: ['dex', 'str', 'con', 'wis'] } });
+        expect(Math.max(current.abilityScores.int, current.abilityScores.wis, current.abilityScores.cha)).toBeLessThan(14);
+        expect(current.feats.some(f => f.grantedBy === 'eldritch-trickster' && f.featId === 'wizard-dedication')).toBe(true);
+        const [select] = await tendine(current, next => { current = next; });
+        expect(select).toBeDefined();
+        expect(select.value).toBe('wizard');
+        expect([...select.options].map(o => o.value)).toEqual(['', 'wizard']);
+        await scegli(select, '');
+        expect(current.eldritchTricksterArchetype).toBeUndefined();
+        expect(current.feats.some(f => f.grantedBy === 'eldritch-trickster')).toBe(false);
+        expect(await tendine(current, vi.fn())).toHaveLength(0);
+    });
+
+    it('da Bardo a Mago poi nessuno rimane solo la Dedizione concessa dalla scelta corrente', async () => {
+        const c = fixture('QLV-18-ladro-magical-trickster-L3');
+        let current = recalculateCharacter({ ...c, eldritchTricksterArchetype: undefined,
+            abilityBoosts: { ...c.abilityBoosts, ancestry: ['dex', 'cha'], free: ['dex', 'cha', 'con', 'int'] } });
+        for (const id of ['bard', 'wizard', '']) {
+            const [select] = await tendine(current, next => { current = next; });
+            expect(select.value).toBe(current.eldritchTricksterArchetype ?? '');
+            await scegli(select, id);
+            expect(current.feats.filter(f => f.grantedBy === 'eldritch-trickster').map(f => f.featId))
+                .toEqual(id ? [id + '-dedication'] : []);
+        }
+    });
     it.each(CASI)('%s', async (_nome, crea, campo, attese) => {
-        const character = crea();
+        let character = crea();
         let salvato: Character | undefined;
-        const selects = await tendine(character, c => { salvato = c; });
+        let selects = await tendine(character, c => { salvato = c; });
         // la prima voce di ogni tendina è «nessuna», col valore vuoto
         expect(selects.map(s => [...s.options].map(o => o.value))).toEqual(campo ? [['', ...attese]] : []);
         if (!campo) return;
@@ -68,6 +103,9 @@ describe('RogueModal: stesse opzioni e stesso salvataggio di prima dell\'estrazi
             await scegli(selects[0], value);
             expect(salvato![campo]).toBe(value || undefined);
             expect(salvato).toEqual(recalculateCharacter({ ...character, [campo]: value || undefined }));
+            character = salvato!;
+            selects = await tendine(character, c => { salvato = c; });
+            expect(selects[0].value).toBe(value);
         }
     });
 });

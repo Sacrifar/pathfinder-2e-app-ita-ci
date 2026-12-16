@@ -27,8 +27,9 @@ const filled = (c: Character, ...first: string[]) => boxes(c).map((_, i) => firs
 const reopen = (c: Character) => prepareStoredCharacter(JSON.parse(JSON.stringify(c)) as Character);
 
 describe('caselle «Scelta N» dell\'addestramento iniziale', () => {
-    it('premessa: il Guerriero ha almeno quattro caselle', () => {
-        expect(getSkillTrainingSlots(fighter()).totalSlots).toBeGreaterThanOrEqual(3);
+    it('premessa: il Guerriero ha tre caselle di classe prima del modificatore di Intelligenza', () => {
+        expect(getSkillTrainingSlots(fighter()).classSkillSlots).toBe(3);
+        expect(boxes(fighter()).length).toBeGreaterThanOrEqual(3);
     });
 
     it('S1: un valore messo in una casella avanti resta lì', () => {

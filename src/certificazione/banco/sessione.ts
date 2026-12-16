@@ -1,10 +1,6 @@
 /** Esecuzione del copione sulla scheda. Solo le trasformazioni della UI scrivono le scelte. */
-import { createElement as h } from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot } from 'react-dom/client';
-import { CraftingPanel } from '../../components/desktop/CraftingPanel';
-import { LanguageProvider } from '../../hooks/useLanguage';
-import { peekDictionary } from '../../i18n/dictionaries';
+import { confirmFormulaBookChoice, getFormulaBookPage } from '../../utils/craftingFormulaBook';
+import { CROSSOVER_FLAGS, crossoverPicks } from '../../utils/kreightonCrossover';
 import { ancestries, backgrounds, classes, createAnimalCompanion, getAnimalCompanionTemplates, getFeatById, getFeats, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
 import { getDeities } from '../../data/deities';
 import { en } from '../../i18n/en';
@@ -16,7 +12,7 @@ import { markCompanionsSeparate } from '../../utils/classCompanionPets';
 import { getClassKeyAbilityOptions, sanitizeClassBoost } from '../../utils/classKeyAbility';
 import { isCompanionTemplateAvailable } from '../../utils/companionStage';
 import { isAnimalCompanionPet } from '../../utils/petStats';
-import { hasCompanionSource } from '../../utils/sheetTabs';
+import { hasCompanionSource, hasCraftingTab } from '../../utils/sheetTabs';
 import { applyAbilityBoosts, applyLevelUpBoosts, boostsFromSources, getBoostSources, getLevelUpBoostRules, previewBoostScores, toggleBoostSource, toggleLevelUpBoost } from '../../utils/boostActions';
 import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection } from '../../utils/characterSelections';
@@ -34,7 +30,7 @@ import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { getSpecializationById } from '../../data/classSpecializations';
 import { FATAL_METHODS, GRIM_FASCINATIONS } from '../../data/necromancerData';
-import { ANIMISTIC_PRACTICES } from '../../utils/animistApparitions';
+import { ANIMISTIC_PRACTICES, getDedicationApparition } from '../../utils/animistApparitions';
 import { normalizeLoreName } from '../../utils/ancestryBackgroundEffects';
 import { getBackgroundLorePick, getBackgroundWeaponChoice, getHeritageSkillPick, PERSONA_FLAG } from '../../utils/backgroundPickedSkills';
 import { getAnimalChoice } from '../../utils/barbarianAnimalInstinct';
@@ -64,7 +60,6 @@ import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
 import { ELDRITCH_TRICKSTER_GRANT, getEldritchDedicationSlug } from '../../utils/rogueEldritchTrickster';
-import { safeSetItem } from '../../utils/safeStorage';
 import { specializationGrantTag } from '../../utils/specializationGrantedFeats';
 import { applySkillIncrease, applySkillTraining, buildSkillTraining, getIncreasableSkills, getNextProficiency, getSkillRank, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { getSignatureSpellLimit, isSignatureSpell } from '../../utils/spellHeightening';
@@ -397,7 +392,6 @@ function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Ri
     return risposta(c, indiceTalento(c, s.fonte, copia), casella, opzione.value);
 }
 
-// Il pannello generico mostra solo le prime 50 formule non possedute, senza ricerca.
 // I vincoli del talento si applicano a ciò che il giocatore può effettivamente selezionare.
 export function formuleCompatibili(fonte: string, flag: string, catalogo: ReturnType<typeof getCraftingFormulaItems>) {
     return catalogo.filter(item => {
@@ -414,58 +408,24 @@ export function formuleCompatibili(fonte: string, flag: string, catalogo: Return
     });
 }
 
-type Catalogo = ReturnType<typeof getCraftingFormulaItems>;
-
-// L'elenco finale e handleAddFormula sono interni a CraftingPanel. Si usa il pannello vero
-// per non riprodurre nel banco né il suo limite né la scrittura nel libro delle formule.
-function pannello<T>(c: Character, visita: (visibili: Catalogo, nodo: HTMLElement, clicca: (item: Catalogo[number]) => Character) => T): T {
-    const nodo = document.createElement('div');
-    const root = createRoot(nodo);
-    const lang = document.documentElement.lang;
-    const salvata = localStorage.getItem('pf2e-language');
-    let risultato: Character | undefined;
-    try {
-        flushSync(() => root.render(h(LanguageProvider, { children: h(CraftingPanel, {
-            character: c, onCharacterUpdate: nuovo => { risultato = nuovo; },
-        }) })));
-        flushSync(() => nodo.querySelector<HTMLButtonElement>('.crafting-add-btn')!.click());
-        const lingua = document.documentElement.lang === 'it' ? 'it' : 'en';
-        const titolo = peekDictionary(lingua)!['crafting.addFormula'];
-        const griglia = [...nodo.querySelectorAll('h3')].find(x => x.textContent === titolo)?.nextElementSibling;
-        if (!griglia) throw new Error('Elenco delle formule non trovato in CraftingPanel');
-        const righe = [...griglia.children] as HTMLElement[];
-        const catalogo = getCraftingFormulaItems().filter(f => !c.formulas?.includes(f.id));
-        const visibili = righe.map(r => {
-            const nome = r.firstElementChild?.textContent;
-            const indice = catalogo.findIndex(f => (lingua === 'it' && f.nameIt || f.name) === nome);
-            if (indice < 0) throw new Error('Formula non riconosciuta nel pannello: ' + nome);
-            return catalogo.splice(indice, 1)[0];
-        });
-        return visita(visibili, nodo, scelta => {
-            const riga = righe[visibili.indexOf(scelta)];
-            if (!riga) throw new NonOfferta(c, 'formule', scelta.name);
-            flushSync(() => riga.click());
-            if (!risultato?.formulas?.includes(scelta.id)) throw new Error('Formula non aggiunta: ' + scelta.name);
-            return risultato;
-        });
-    } finally {
-        root.unmount();
-        document.documentElement.lang = lang;
-        if (salvata === null) localStorage.removeItem('pf2e-language');
-        else safeSetItem('pf2e-language', salvata);
+function offerteLibro(c: Character, s: SceltaPiano, catalogo: ReturnType<typeof getCraftingFormulaItems>) {
+    richiedi(c, s.fonte, 'libro delle formule', hasCraftingTab(c));
+    const opzioni: typeof catalogo = [];
+    // La variante è un indice nell'offerta compatibile, anche quando copre più pagine.
+    for (let pagina = 1; ; pagina++) {
+        const { items, pages } = getFormulaBookPage(c, '', pagina, catalogo);
+        opzioni.push(...formuleCompatibili(s.fonte, s.flag, items));
+        if (opzioni.length > s.variante || pagina >= pages) return opzioni;
     }
-}
-
-export function dalPannello(c: Character, scegli: (visibili: Catalogo, pannello: HTMLElement) => Catalogo[number]): Character {
-    return pannello(c, (visibili, nodo, clicca) => clicca(scegli(visibili, nodo)));
 }
 
 function formule(c: Character, s: SceltaPiano, indice: number) {
     const passi: Passo[] = [];
     const alchemiche = s.fonte === 'Alchemical Crafting';
+    const catalogo = getCraftingFormulaItems();
     for (let i = 0; i < 4; i++) {
         const opzioni = alchemiche ? getAlchemicalCraftingFormulaOptions(c, i).filter(f => !c.formulas?.includes(f.id))
-            : pannello(c, visibili => formuleCompatibili(s.fonte, s.flag, visibili));
+            : offerteLibro(c, s, catalogo);
         const { id } = richiedi(c, s.fonte + '/' + s.flag,
             'variante ' + s.variante + ', formula ' + (i + 1), opzioni[s.variante % opzioni.length]);
         const feats = [...c.feats];
@@ -475,7 +435,7 @@ function formule(c: Character, s: SceltaPiano, indice: number) {
         if (alchemiche) feats[indice] = { ...f, choiceMap: { ...f.choiceMap, [chiave]: id } };
         c = { ...c, feats, formulas: [...(c.formulas ?? []).filter(x => x !== vecchia), id] };
         passi.push({ atteso: c, applica: pg => alchemiche ? confirmAlchemicalCraftingFormula(pg, i, id)
-            : dalPannello(pg, lista => richiedi(pg, s.fonte, id, lista.find(f => f.id === id))) });
+            : confirmFormulaBookChoice(pg, id, catalogo) });
     }
     return sequenza(c, passi);
 }
@@ -570,18 +530,24 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
         }
         return sequenza(c, passi);
     }
-    if (flag === 'testo:incantesimo' && fonte === 'Minor Magic') {
+    const kreighton = flag === 'testo:abilita' && fonte === "Kreighton's Cognitive Crossover";
+    if (kreighton || (flag === 'testo:incantesimo' && fonte === 'Minor Magic')) {
         const passi: Passo[] = [];
-        for (const chiave of ['cantrip1', 'cantrip2']) {
+        const scegli = (chiave: string) => {
             const box = getFeatPlanChoices(c, etichette, indice).find(b => b.level <= c.level && b.id === b.parentId + '-' + chiave);
             const passo = opzione(c, richiedi(c, posto, chiave, box), s, risposte, riservati, copia);
             passi.push(passo);
             c = passo.atteso;
+        };
+        for (const chiave of kreighton ? CROSSOVER_FLAGS : ['cantrip1', 'cantrip2']) scegli(chiave);
+        if (kreighton && crossoverPicks(c.feats[indice], etichette.language).picks.some(p => p.value === 'lore')) {
+            scegli('crossoverLore');
         }
         return sequenza(c, passi);
     }
     const caselle = getFeatPlanChoices(c, etichette, indice).filter(b => b.level <= c.level);
     const chiavi: Record<string, string> = {
+        'testo:percorso': fonte === 'Animist Dedication' ? 'apparition' : flag,
         'testo:tradizione': 'tradition', 'testo:scuola': 'school', 'testo:arma': 'advancedWeapon', arma: 'weapon',
         'testo:abilita': fonte === 'Additional Lore' ? 'lore' : flag, 'testo:incantesimo': fonte === 'Psychic Dedication' ? 'psiCantrip' : flag, eidolon: 'eidolonType',
     };
@@ -886,6 +852,11 @@ function verificaPiano(c: Character) {
             const flag = flagDi(f, box);
             const dato = getFeatChoiceValue(f, feat, flag, box.choiceIndex);
             let letto = dato;
+            if (feat.id === 'animist-dedication' && flag === 'apparition') letto = getDedicationApparition(c)?.id;
+            if (feat.id === "kreighton's-cognitive-crossover") {
+                const { picks, lore } = crossoverPicks(f, etichette.language);
+                letto = flag === 'crossoverLore' ? lore : picks[CROSSOVER_FLAGS.indexOf(flag)]?.value;
+            }
             if (feat.id === 'sorcerer-dedication' && flag === 'bloodline') letto = getDedicationBloodlineKey(f);
             if (feat.id === 'sorcerer-dedication' && flag === 'draconicExemplar') letto = getDedicationExemplar(c, f);
             if (feat.id === 'psychic-dedication' && flag === 'consciousMind') letto = getArchetypeConsciousMind(c)?.id;

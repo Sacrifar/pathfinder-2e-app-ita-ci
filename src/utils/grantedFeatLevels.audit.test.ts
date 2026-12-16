@@ -18,7 +18,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../types/character';
 import { backgrounds } from '../data';
 import { getClassIdByName } from '../data/classMetadata';
-import { getFeats, getFeatById } from '../data/pf2e-loader';
+import { getFeats, getFeatById, getHeritages } from '../data/pf2e-loader';
+import { pickHeritageFeat } from './featActions';
 import { getSpecializationsForClass, getKineticistElementFromGateId } from '../data/classSpecializations';
 import { getGrantedFeatsForSpecialization } from '../data/classGrantedFeats';
 import { loadContentTranslations } from '../data/i18n';
@@ -246,6 +247,13 @@ const CASES: Case[] = [
     { mechanism: 'applyGrantedFeats', name: 'Eagle Knight Dedication → Additional Lore (Politics)', sources: [2, 4],
       build: (src, level) => recalculateCharacter({ ...takeFeat(char('Fighter', Math.max(level, src)), 'Eagle Knight Dedication', src), level }),
       grants: [{ slug: 'additional-lore', level: same }], fixedSource: true },
+    { mechanism: 'pickHeritageFeat', name: 'Elfo Antico → Inventor Dedication → Inventor', sources: [1],
+      build: (_src, level) => {
+          const heritageId = getHeritages().find(h => h.name === 'Ancient Elf')!.id;
+          const feat = getFeatById('inventor-dedication')!;
+          return pickHeritageFeat(char('Fighter', level, { heritageId }), feat.id, { feat, grantedItems: parseGrantedItems(feat) })!;
+      },
+      grants: [{ slug: 'inventor-dedication', level: fixed(1) }, { slug: 'inventor', level: fixed(1) }], fixedSource: true },
     // ----- Cavaliere Infernale: il beneficio dell'ordine arriva al livello del talento che lo concede -----
     { mechanism: 'ensureHellknightOrderFeats', name: 'Order Training: beneficio minore del proprio ordine', sources: [8, 10],
       build: (src, level) => hellknight(level, entry('order-training', src)),
@@ -436,6 +444,7 @@ const WRITER_FILES: Record<string, string[] | string> = {
     'runesmithGrantedFeats.ts': ['ensureRunesmithGrantedFeats'],
     'thaumaturgeImplement.ts': ['ensureThaumaturgeShieldBlock'],
     'featSelection.ts': ['applyGrantedFeats'],
+    'grantOwnership.ts': ['applyGrantedFeats'],
     'featurePlanChoices.ts': 'Mago, Experimental Spellshaping: talento di 1° a scelta, voce a livello 1 per costruzione (privilegio di 1°), nessuna sorgente che cambia livello; non provato qui',
     'fighterCombatFlexibility.ts': ['syncTemporaryFeats'],
     'fighterWarriorOfLegend.ts': 'Diehard a livello 1 fisso (Dedizione Warrior of Legend); non provato qui',
@@ -457,7 +466,8 @@ const WRITER_FILES: Record<string, string[] | string> = {
     'wizardUnifiedTheory.ts': 'Mago, Teoria Unificata della Magia: talento della scuola di 1° a scelta, livello 1 per costruzione; non provato qui',
     // File fuori da src/utils (la scansione copre tutto src): percorso relativo a src.
     'audit/backgroundHeritageSuite.ts': 'controprova dell\'audit di background ed eredita\' (non e\' codice dell\'app): su una scheda di prova riscrive la chiave grantedBy di un oggetto d\'inventario, non di un talento, per mostrare che la sola chiave non e\' un effetto; non concede niente, nessun livello da coprire',
-    'featActions.ts': 'talento di retaggio scelto (pickHeritageFeat): passa grantedBy = id del retaggio a applyFeatSelection a livello 1 fisso (source heritage, slot ancestry); il retaggio e\' di 1° livello per costruzione, nessuna sorgente che cambia livello; il percorso generico e\' coperto da applyFeatSelection / applyGrantedFeats; non provato qui (vedi WRITER_FILES.heritageFeatChoices.ts)',
+    'featActions.ts': ['pickHeritageFeat'],
+    'archetypeDedication.ts': 'ricollega bonus preesistenti alla fonte e trasferisce quelli condivisi secondo planGrantedFeatRemoval, senza creare talenti (rimozioneConcessi R7–R9)',
     'components/desktop/ActiveConditions.tsx': 'campo grantedBy di una condizione concessa da un\'altra (stringa per l\'etichetta), non character.feats',
     'data/allyBuffCatalog.ts': 'campo grantedBy del catalogo dei buff agli alleati ({ featSlug, featRawId }): descrive quale talento li concede, non scrive voci in character.feats',
     // Forma di battaglia (fix-forme-talenti-2): `grantedBy` della selezione e dello stato della forma = nome inglese del talento o retaggio che la dà
@@ -470,8 +480,8 @@ const COVERED_BY_TABLE = new Set(CASES.map(c => c.mechanism));
 
 /** Scrittura di `grantedBy` come campo: `grantedBy: x`, forma abbreviata `grantedBy,` / `grantedBy }`. Una lettura (`f.grantedBy,`) non conta. */
 const WRITES_GRANTED_BY = /(?<![.\w])grantedBy\s*[:,}]/;
-/** Funzioni esportate che possono concedere talenti: ensure*, sync*, apply* e migrate* (le migrazioni riscrivono le voci concesse). */
-const GRANTING_FN = /export (?:async )?(?:function|const) ((?:ensure|sync|apply|migrate)[A-Za-z]*)\b/g;
+/** Anche i comandi pick* possono delegare la scrittura passando grantedBy ad applyFeatSelection. */
+const GRANTING_FN = /export (?:async )?(?:function|const) ((?:ensure|sync|apply|migrate|pick)[A-Za-z]*)\b/g;
 const EXPORT_DECL = /^export /gm;
 /** Chiamata all'helper condiviso ensureGrantedFeats( (ensureGrantedFeat.ts): e' una scrittura di grantedBy anche se il chiamante non contiene la parola. La definizione stessa (`function ensureGrantedFeats(`) non conta. */
 const CALLS_HELPER = /(?<!function\s)\bensureGrantedFeats\s*\(/;
@@ -488,7 +498,7 @@ const callsHelper = (text: string): boolean => helperCallRegex(text).test(text);
 const writesGrantedFeats = (text: string): boolean => WRITES_GRANTED_BY.test(text) || callsHelper(text);
 
 /**
- * Funzioni ensure/sync/apply/migrate di un file che aggiungono voci concesse a character.feats (grantedBy scritto a mano o
+ * Funzioni ensure/sync/apply/migrate/pick di un file che aggiungono voci concesse a character.feats (grantedBy scritto a mano o
  * chiamata a ensureGrantedFeats). Il corpo va dalla dichiarazione alla prossima dichiarazione `export` (o a fine file):
  * nessuna finestra fissa, quindi una scrittura lontana dall'inizio della funzione (commenti, codice prima) non la fa
  * sfuggire. Include gli helper non esportati tra due export: puo' dare un falso positivo, mai un falso negativo.
@@ -500,7 +510,10 @@ function findGrantingFunctions(text: string): string[] {
     for (const m of text.matchAll(GRANTING_FN)) {
         const next = exports.find(i => i > m.index!);
         const body = text.slice(m.index, next ?? text.length);
-        if ((/grantedBy/.test(body) || calls.test(body)) && /feats/.test(body)) found.push(m[1]);
+        const grants = m[1].startsWith('pick')
+            ? WRITES_GRANTED_BY.test(body) || calls.test(body)
+            : (/grantedBy/.test(body) || calls.test(body)) && /feats/.test(body);
+        if (grants) found.push(m[1]);
     }
     return found;
 }
@@ -530,7 +543,7 @@ describe('Copertura dei meccanismi che concedono talenti', () => {
         for (const name of findGrantingFunctions(text)) found.add(name);
     }
 
-    it('ogni funzione ensure, sync o apply che concede talenti e\' nella tabella, in UNCOVERED o in APPLY_OTHER con il motivo', () => {
+    it('ogni funzione ensure, sync, apply, migrate o pick che concede talenti è classificata', () => {
         const unknown = [...found].filter(n => !COVERED_BY_TABLE.has(n) && !(n in UNCOVERED) && !(n in APPLY_OTHER));
         expect(unknown, 'aggiungi un caso a CASES o una voce a UNCOVERED / APPLY_OTHER (con il motivo)').toEqual([]);
     });
@@ -562,6 +575,14 @@ describe('Copertura dei meccanismi che concedono talenti', () => {
             expect(v, `${p} scrive grantedBy a mano: elencalo in WRITER_FILES`).toBeTruthy();
             expect(String(v).trim().length).toBeGreaterThan(0);
         }
+    });
+
+    it('autocontrollo: una nuova scrittura in pickFeat nello stesso file di pickHeritageFeat va classificata a parte', () => {
+        const fake = [
+            'export function pickFeat(c) { return { ...c, feats: [...c.feats, { grantedBy: "x", level: 99 }] }; }',
+            'export function pickHeritageFeat(c) { return applyFeatSelection(c, { grantedBy: c.heritageId, level: 1 }, 0); }',
+        ].join('\n');
+        expect(findGrantingFunctions(fake)).toEqual(['pickFeat', 'pickHeritageFeat']);
     });
 
     it('autocontrollo: un chiamante finto che usa SOLO ensureGrantedFeats( (senza la parola grantedBy) viene rilevato', () => {

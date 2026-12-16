@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * Banco di certificazione, lotto L3: cosa elenca il browser degli incantesimi (nomi in ordine e totale) e quante caselle vuote ha il
- * repertorio, sulle fixture QA. Gli attesi sono scritti qui sotto e sono stati osservati montando il pannello di PRIMA
- * dell'estrazione in utils/spellOffers.ts (commit 215829230): il test guarda solo lo schermo e non importa i moduli nuovi.
+ * repertorio, sulle fixture QA. Per gli elenchi troncati controlliamo anche l'intero risultato ricevuto dal pannello.
  *
  * Gli attesi cambiano se cambiano i dati pf2e o le fixture. Per rifarli: `RILEVA=1 npx vitest run <questo file>` (senza
  * `--silent`), leggere le righe «RILEVA», confrontare con quelle vecchie che il cambio sia voluto, incollarle in ATTESI.
@@ -21,30 +20,35 @@ import * as languageModule from '../../hooks/useLanguage';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { en } from '../../i18n/en';
 import { SpellsPanel } from './SpellsPanel';
+import { getAllArcaneSchools } from '../../utils/wizardArcaneSchool';
+import { applyClassSpecializationSelection } from '../../utils/characterSelections';
+import { prepareSpellInSlot } from '../../utils/preparedSlots';
+import * as offers from '../../utils/spellOffers';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const prima = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+const rileva = (value?: string) => value === '1';
 
 /**
- * «… aggiungi» e «… slot»: una coppia «totale:impronta dei nomi mostrati (i primi 300)» per ogni serie di filtri, nell'ordine di
+ * «… aggiungi» e «… slot»: una coppia «totale:impronta dei nomi in ordine» per ogni serie di filtri, nell'ordine di
  * FILTRI (o di quella passata a `osserva`). «… caselle»: le caselle vuote «rango:numero».
  */
 const ATTESI: Record<string, string> = {
-    'QFA-14-bardo-spenti-L10 aggiungi': '757:e3c4b806 104:5e77ed65 40:33ee4112 281:46928cda 64:6a1c3a12 18:d0802ed0 757:e3c4b806',
-    'Q12-bardo-composizioni-L20 aggiungi': '757:e3c4b806 104:5e77ed65 40:33ee4112 281:46928cda 64:6a1c3a12 18:d0802ed0 757:e3c4b806',
-    'SS1-bardo-incantesimi-sacri-L8 aggiungi': '762:0ea477fc 106:bb3983e5 41:c8d32299 281:46928cda 64:6a1c3a12 18:d0802ed0 762:0ea477fc',
-    'Q13-chierico-fonte-divina-L12 aggiungi': '513:2780b029 65:c197c541 34:ce2a1fe9 281:46928cda 64:6a1c3a12 38:e77d49c1 513:2780b029',
-    'Q21-mago-bastone-del-fuoco-L5 aggiungi': '905:d727d240 134:be68ccb6 57:fcc34fc6 281:46928cda 64:6a1c3a12 3:13af5ee7 905:d727d240',
-    'DD1-guerriero-dedizione-chierico-L2 aggiungi': '510:8e28eb20 64:2da1d986 34:ce2a1fe9 281:46928cda 64:6a1c3a12 38:e77d49c1 510:8e28eb20',
-    'Q13-chierico-fonte-divina-L12 slot primo': '398:54e714b3 65:c197c541 0:da39a3ee 281:46928cda 53:f33a9c48 31:07f3af45 398:54e714b3',
-    'Q13-chierico-fonte-divina-L12 slot ultimo': '398:54e714b3 65:c197c541 0:da39a3ee 281:46928cda 53:f33a9c48 31:07f3af45 398:54e714b3',
-    'Q21-mago-bastone-del-fuoco-L5 slot primo': '1:734e89b7 0:da39a3ee 0:da39a3ee 1:734e89b7 1:734e89b7 0:da39a3ee 424:ec57ff3c',
-    'Q21-mago-bastone-del-fuoco-L5 slot ultimo': '1:734e89b7 0:da39a3ee 0:da39a3ee 1:734e89b7 1:734e89b7 0:da39a3ee 424:ec57ff3c',
-    'Q52-mago-guerra-master-spotter-L14 slot primo': '0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 761:ec57ff3c',
-    'Q52-mago-guerra-master-spotter-L14 slot ultimo': '0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 761:ec57ff3c',
-    'SS2-mago-incantesimi-sacri-L8 slot primo': '3:087709e3 2:62c67a29 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 545:0afe4ed6',
-    'SS2-mago-incantesimi-sacri-L8 slot ultimo': '3:087709e3 2:62c67a29 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 545:0afe4ed6',
-    'archetipo': '510:8e28eb20 64:2da1d986 74:b1ec7578',
-    'seconda classe': '510:8e28eb20 94:0977ee41',
+    'QFA-14-bardo-spenti-L10 aggiungi': '590:66c916a6 104:5e77ed65 40:33ee4112 256:229d6ece 52:1d7de6bd 15:ebb68421 590:66c916a6',
+    'Q12-bardo-composizioni-L20 aggiungi': '756:c289e04e 104:5e77ed65 40:33ee4112 256:229d6ece 64:6a1c3a12 18:d0802ed0 756:c289e04e',
+    'SS1-bardo-incantesimi-sacri-L8 aggiungi': '506:2d15beaf 106:bb3983e5 41:c8d32299 256:229d6ece 41:4c55a1c6 12:752f1bfc 506:2d15beaf',
+    'Q13-chierico-fonte-divina-L12 aggiungi': '512:9136d6a6 65:c197c541 34:ce2a1fe9 256:229d6ece 64:6a1c3a12 38:e77d49c1 512:9136d6a6',
+    'Q21-mago-bastone-del-fuoco-L5 aggiungi': '905:2e94201f 134:be68ccb6 57:fcc34fc6 256:229d6ece 64:6a1c3a12 3:13af5ee7 905:2e94201f',
+    'DD1-guerriero-dedizione-chierico-L2 aggiungi': '509:9006dbc9 64:2da1d986 34:ce2a1fe9 256:229d6ece 64:6a1c3a12 38:e77d49c1 509:9006dbc9',
+    'Q13-chierico-fonte-divina-L12 slot primo': '397:6561556f 65:c197c541 0:da39a3ee 256:229d6ece 53:f33a9c48 31:07f3af45 397:6561556f',
+    'Q13-chierico-fonte-divina-L12 slot ultimo': '397:6561556f 65:c197c541 0:da39a3ee 256:229d6ece 53:f33a9c48 31:07f3af45 397:6561556f',
+    'Q21-mago-bastone-del-fuoco-L5 slot primo': '1:734e89b7 0:da39a3ee 0:da39a3ee 1:734e89b7 1:734e89b7 0:da39a3ee 424:ff86d18a',
+    'Q21-mago-bastone-del-fuoco-L5 slot ultimo': '1:734e89b7 0:da39a3ee 0:da39a3ee 1:734e89b7 1:734e89b7 0:da39a3ee 424:ff86d18a',
+    'Q52-mago-guerra-master-spotter-L14 slot primo': '0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 761:fa45813c',
+    'Q52-mago-guerra-master-spotter-L14 slot ultimo': '0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 761:fa45813c',
+    'SS2-mago-incantesimi-sacri-L8 slot primo': '3:087709e3 2:62c67a29 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 545:f56ff9cf',
+    'SS2-mago-incantesimi-sacri-L8 slot ultimo': '3:087709e3 2:62c67a29 0:da39a3ee 0:da39a3ee 0:da39a3ee 0:da39a3ee 545:f56ff9cf',
+    'archetipo': '509:9006dbc9 64:2da1d986 70:17183f85',
+    'seconda classe': '509:9006dbc9 94:0977ee41',
     'furia di sangue': '10:a175ed0c',
     'riti': '168:9e608651 161:c40cfca8',
     'QFA-14-bardo-spenti-L10 caselle': '0:5 1:3 2:3 3:3 4:3 5:3',
@@ -54,12 +58,13 @@ const ATTESI: Record<string, string> = {
 };
 
 const verifica = (chiave: string, osservato: string) => {
-    if (process.env.RILEVA) process.stdout.write(`RILEVA ${JSON.stringify(chiave)}: ${JSON.stringify(osservato)},\n`);
+    if (rileva(process.env.RILEVA)) process.stdout.write(`RILEVA ${JSON.stringify(chiave)}: ${JSON.stringify(osservato)},\n`);
     else expect(osservato, chiave).toBe(ATTESI[chiave]);
 };
 
 const t = (key: string) => en[key] || key;
 beforeAll(() => {
+    vi.spyOn(offers, 'getOfferedSpells');
     vi.spyOn(languageModule, 'useLanguage').mockImplementation((() => ({ language: 'en', t })) as never);
     vi.spyOn(languageModule, 'useLocalizedName').mockImplementation((() => (e: { name: string }) => e.name) as never);
     vi.spyOn(languageModule, 'useLocalizedRawDescription').mockImplementation((() => () => '') as never);
@@ -69,12 +74,20 @@ afterAll(() => { vi.restoreAllMocks(); });
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     localStorage.clear();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
 });
-afterEach(() => { act(() => root.unmount()); container.remove(); document.body.innerHTML = ''; });
+afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    document.body.innerHTML = '';
+    vi.mocked(offers.getOfferedSpells).mockClear();
+    vi.unstubAllGlobals();
+    expect(Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT')).toBe(prima);
+});
 
 const fixture = (file: string): Character =>
     recalculateCharacter(migrateCharacter(JSON.parse(readFileSync(join(process.cwd(), 'scripts/qa/fixtures', `${file}.json`), 'utf8'))));
@@ -129,14 +142,61 @@ const osserva = async (chiave: string, serie: Filtri[]) => {
         const nomi = nomiMostrati();
         const nota = document.querySelector('.spell-list-note')?.textContent?.match(/\/ (\d+)/);
         const totale = nota ? Number(nota[1]) : nomi.length;
-        visti.push(`${totale}:${createHash('sha1').update(nomi.join('\n')).digest('hex').slice(0, 8)}`);
+        // Intercetta la chiamata reale senza ricalcolare l'atteso con il filtro sotto prova.
+        const risultati = vi.mocked(offers.getOfferedSpells).mock.results;
+        const ultimo = risultati[risultati.length - 1];
+        const tutti = ultimo?.type === 'return' ? ultimo.value.map(s => s.name) : [];
+        expect(tutti).toHaveLength(totale);
+        expect(nomi).toEqual(tutti.slice(0, 300));
+        visti.push(`${totale}:${createHash('sha1').update(tutti.join('\n')).digest('hex').slice(0, 8)}`);
     }
     // almeno una serie deve elencare qualcosa: un browser rimasto chiuso darebbe solo zeri
     expect(visti.some(v => !v.startsWith('0:')), chiave).toBe(true);
     verifica(chiave, visti.join(' '));
 };
 
-describe('browser degli incantesimi: stesso elenco di prima dell\'estrazione', () => {
+describe('browser degli incantesimi: offerte per destinazione', () => {
+    it('rilevazione soltanto con 1', () => {
+        expect(['0', 'false', '1'].map(rileva)).toEqual([false, false, true]);
+    });
+
+    it.each([
+        ['Duplicate Foe', 9, 'Slow', 'Metal Reverberation'],
+        ["Necromancer's Generosity", 3, 'Ant Haul', 'Invisible Item'],
+        ['Restyle', 3, 'Invisible Item', 'Ant Haul'],
+        ['Shadow Zombie', 4, 'Fear', 'Laughing Fit'],
+        ['Peaceful Rest', 4, 'Invisible Item', 'Knock'],
+        ['Weaken Earth', 5, 'Slow', 'Haste'],
+        ['Locate', 5, 'Invisible Item', 'Haste'],
+        ['Haste', 6, 'Ant Haul', 'Detect Creator'],
+        ['Conductive Weapon', 5, 'Ghostly Weapon', 'Haste'],
+    ] as const)('%s nello slot di rango %i offre %s ma esclude %s', async (nome, rango, incluso, escluso) => {
+        const base = fixture('Q21-mago-bastone-del-fuoco-L5');
+        const mago = recalculateCharacter({ ...base, level: 20, feats: [
+            ...base.feats, { featId: 'spell-combination', level: 20, source: 'class', slotType: 'class' },
+        ] });
+        const primo = getSpells().find(s => s.name === nome)!;
+        await monta(prepareSpellInSlot(mago, rango, 0, primo.id, primo.rank));
+        for (const chiuso of document.querySelectorAll('.spell-rank-toggle[aria-expanded="false"]')) await clicca(chiuso);
+        await clicca(document.querySelector(`#spell-rank-rows-${rango} .second-spell-row .spell-action-btn`));
+        await impostaFiltri({ listaCompleta: true });
+        expect(nomiMostrati()).toContain(incluso);
+        expect(nomiMostrati()).not.toContain(escluso);
+    });
+
+    it('Mentalismo, ultimo posto di rango 1 con gli altri fuori curriculum', async () => {
+        const scuola = getAllArcaneSchools().find(s => s.name === 'School of Mentalism')!;
+        let c = recalculateCharacter(applyClassSpecializationSelection(fixture('Q21-mago-bastone-del-fuoco-L5'), scuola.id));
+        const max = c.spellcasting!.spellSlots[1].max;
+        const paura = getSpells().find(s => s.name === 'Fear')!;
+        for (let i = 0; i < max - 1; i++) c = prepareSpellInSlot(c, 1, i, paura.id, 1);
+        await monta(c);
+        const vuoti = document.querySelectorAll('#spell-rank-rows-1 > .spell-row.placeholder');
+        expect(vuoti).toHaveLength(1);
+        await clicca(vuoti[0]);
+        await impostaFiltri({ listaCompleta: true });
+        expect(nomiMostrati()).toEqual(['Dizzying Colors', 'Sleep', 'Sure Strike']);
+    });
     it.each([
         'QFA-14-bardo-spenti-L10', 'Q12-bardo-composizioni-L20', 'SS1-bardo-incantesimi-sacri-L8', 'Q13-chierico-fonte-divina-L12',
         'Q21-mago-bastone-del-fuoco-L5', 'DD1-guerriero-dedizione-chierico-L2',

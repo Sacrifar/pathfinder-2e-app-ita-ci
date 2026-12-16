@@ -280,11 +280,11 @@ async function trainingWindow() {
     const list = allSkills.filter(s => s.id !== 'lore');
     let picks = offer.initialPicks;
     const buttons = () => all<HTMLButtonElement>('.skill-option');
-    const free = (name: string) => !picks.includes(name) && !isSkillAlreadyTrained(offer, name, false);
+    const free = (name: string) => name !== '' && !picks.includes(name) && !isSkillAlreadyTrained(offer, name, false);
     const check = () => list.forEach((skill, i) => {
         const selected = picks.includes(skill.name);
         expect(buttons()[i].classList.contains('selected')).toBe(selected);
-        expect(buttons()[i].disabled).toBe(isSkillAlreadyTrained(offer, skill.name, selected) || (!selected && picks.length >= offer.totalSlots));
+        expect(buttons()[i].disabled).toBe(isSkillAlreadyTrained(offer, skill.name, selected) || (!selected && picks.filter(Boolean).length >= offer.totalSlots));
     });
     const press = async (name: string) => {
         await click(buttons()[list.findIndex(s => s.name === name)]);
@@ -559,8 +559,9 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
     ])('abilità iniziali, %s', async (_name, sheet) => {
         await open(sheet());
         const w = await trainingWindow();
-        if (w.picks.length) await w.press(w.picks[0]);
-        while (w.picks.length < w.offer.totalSlots) await w.press(w.lastFree());
+        const firstPick = w.picks.find(Boolean);
+        if (firstPick) await w.press(firstPick);
+        while (w.picks.filter(Boolean).length < w.offer.totalSlots) await w.press(w.lastFree());
         const { changed } = await w.apply();
         expect(changed).toBe(true);
     });
