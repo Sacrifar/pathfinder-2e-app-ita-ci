@@ -208,6 +208,21 @@ it('nuovo 1 la sola Dedizione dell’Evocatore non richiede un blocco magico', (
     expect(r.rossi).toEqual([]);
 });
 
+it('togliere la Dedizione dell’Evocatore sposta l’aumento di classe da Carisma a Destrezza', () => {
+    const { c, t, atteso, inv } = esempio('Rogue', 'Eldritch Trickster', {
+        classSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: 'summoner',
+        abilityBoosts: { ancestry: ['cha'], background: [], class: 'cha', free: ['cha'], levelUp: {} },
+    });
+    const azioni: Copione = [
+        { a: 'aumenti iniziali', livello: 1, chiave: 'cha', stirpe: ['cha'], background: [], liberi: ['cha'] },
+    ];
+    const r = new Risultato();
+    confrontaTalenti(c, azioni, t, atteso, r, inv);
+    expect(r.talenti).toContain('summoner-dedication');
+    expect(readSheet(c).spell).toMatchObject({ ability: 'cha', attack: 6, dc: 16 });
+    expect(r.scarti()).toEqual([]);
+});
+
 it('nuovo 2 togliere Eclectic Skill lascia il bonus di Untrained Improvisation', () => {
     const { c, azioni, t, atteso, inv } = esempio('Bard', 'Polymath', { level: 8, feats: [
         { featId: 'eclectic-skill', level: 8, source: 'class', slotType: 'class' },

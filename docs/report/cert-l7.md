@@ -1,5 +1,17 @@
 # L7 · Numeri e situazioni
 
+## Ritocco PR #806 · `rogue-25` al 1° livello · base `9c055ac5c`
+
+Errore del banco. In *Impossible Magic*, p. 91, la Dedizione conferisce l’eidolon («You gain an eidolon»). Solo `basic-summoner-spellcasting` conferisce il lancio («You gain the Cast a Spell activity»). Il JSON di `eldritch-trickster` permette comunque la scelta di Carisma come chiave di classe («You can choose the spellcasting ability score for the multiclass archetype you chose as your key ability score»).
+
+Togliendo la Dedizione, l’aumento di classe torna a Destrezza e Carisma scende da +3 a +2. Il blocco neutro letto da `readSheet` usa ancora Carisma. Prima della correzione il nuovo test di rimozione in `numeri.cert.test.ts` ha riprodotto i due scarti del giro completo, attacco 5 → 6 e CD 15 → 16. Ora `effettoChiave` in `numeri.ts` applica a entrambi i valori la variazione del modificatore ricostruita dagli aumenti del copione. Nessuna modifica all’app o al registro, cricchetto invariato a 16.
+
+Altri lettori controllati: `classKeyAbility`, `recalcAbilitiesSkills`, `rogueChoices`, `dedicationSpellcasting`, `recalcSpells`, `spellStats` e `readSheet`.
+
+Verifiche con `CERT_PARTI=14 CERT_PARTE=10` e massimo due processi Vitest. Numeri e situazioni 54/54 in 92,48 s, zero scarti numerici sui quattro personaggi. Tempi individuali in secondi per `rogue-11` 18,33, `rogue-25` 17,27, `bard-04` 16,28 e `bard-18` 9,65. Stima sui 55 di 14,1 minuti più avvio, senza ripetere il giro intero. Registro, piano e cicli di importazione 344/344 in 54,80 s.
+
+Superati anche `npx.cmd tsc -b --noEmit` ed ESLint sui due file TypeScript modificati. Verifiche limitate al ritocco, senza ripetere `test:guardie`, `check:delegato` o la suite completa.
+
 ## Secondo correttivo PR #806 · base `59c1b1104`
 
 Il resoconto del primo correttivo resta sotto come storico. Intervento confinato al banco, ai test L7, al registro e a questo report. Nessun commit. I valori vengono caricati solo dal banco. Le regole integrative del pilota sono ricavate dai manuali e dalle descrizioni, in attesa della centralizzazione in L4.

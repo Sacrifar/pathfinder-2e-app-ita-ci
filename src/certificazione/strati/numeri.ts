@@ -756,6 +756,13 @@ function effettoChiave(c: Character, senza: Character, azioni: Copione, t: Tabel
         previsto.language = lingue;
     }
     previsto.classDC += (mod[chiave] ?? 0) - (prima[base] ?? 0);
+    // Anche il blocco neutro letto da readSheet risente dell'aumento di classe.
+    // Se la Dedizione concede magia, confrontaTalenti ricalcola entrambi i totali con la nuova fonte.
+    if (senza.spellcasting) {
+        const variazione = scarto(senza.spellcasting.keyAbility);
+        previsto.spellAttack += variazione;
+        previsto.spellDC += variazione;
+    }
     for (const k of Object.keys(previsto)) {
         if (k.startsWith('skill:')) {
             const a = skills.find(x => x.id === k.slice(6))?.ability ?? 'int';
