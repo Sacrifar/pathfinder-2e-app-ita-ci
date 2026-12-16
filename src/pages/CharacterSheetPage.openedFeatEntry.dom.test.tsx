@@ -106,6 +106,7 @@ const fighterClassFeats = () => [
 ];
 
 beforeEach(() => {
+    vi.stubGlobal('alert', vi.fn());
     localStorage.clear();
     _resetCharacterStorageForTests();
     seen.browserProps = null;
@@ -114,6 +115,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+    vi.unstubAllGlobals();
     await act(async () => { root.unmount(); });
     container.remove();
     document.body.innerHTML = '';
@@ -250,6 +252,8 @@ describe('FL-A2: «Rimuovi» e i talenti concessi', () => {
         seen.remove = 'qi-spells';
         await click('remove');
         expect(rows()).toEqual(before);
+        expect(alert).toHaveBeenCalledTimes(1);
+        expect(alert).toHaveBeenCalledWith(expect.stringContaining('feats.lockedEntry'));
     });
 
     it('con una copia presa dal giocatore «Rimuovi» toglie quella, anche dalla riga della concessione', async () => {
@@ -264,5 +268,6 @@ describe('FL-A2: «Rimuovi» e i talenti concessi', () => {
         seen.remove = 'qi-spells';
         await click('remove');
         expect(rows().filter(r => r.startsWith('qi-spells'))).toEqual(['qi-spells@4/archetype']);
+        expect(alert).not.toHaveBeenCalled();
     });
 });
