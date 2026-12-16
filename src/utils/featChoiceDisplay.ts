@@ -145,8 +145,8 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
         if (textPicks) {
             for (const slot of mine) {
                 if (slot.value === 'Lore' && slot.id.endsWith('-grantPick_0')) continue;
-                const label = slot.valueLabel ?? (slot.text && slot.value ? loreDisplayName(slot.value, labels.language)
-                    : slot.options.find(o => o.value === slot.value)?.label);
+                const label = slot.valueLabel ?? slot.options.find(o => o.value === slot.value)?.label
+                    ?? (slot.text && slot.value ? loreDisplayName(slot.value, labels.language) : undefined);
                 if (label) out.push(label);
             }
         }

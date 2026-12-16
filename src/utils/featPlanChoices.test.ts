@@ -398,6 +398,30 @@ describe('Scelte dal testo dei talenti', () => {
         expect(assuredSkills(cleared)).toEqual([]);
     });
 
+    it('Quah Bond conserva warfare lore importata alla riconferma di Conoscenza', () => {
+        const c = overlap();
+        const imported = recalculateCharacter(migrateCharacter({
+            ...c, feats: [{ ...c.feats[0], choices: ['warfare lore'] }, ...c.feats.slice(1)],
+        }));
+        expect(assuredSkills(imported)).toEqual(['Warfare Lore']);
+        const box = getFeatPlanChoices(imported, itLabels, 0)[1];
+        expect(box.value).toBe('Lore');
+        const confirmed = box.select(imported, box.value);
+        expect.soft(confirmed.feats[0].choices).toEqual(['Warfare Lore']);
+        expect.soft(getSkillRank(confirmed.skills, 'Warfare Lore')).toBe('trained');
+        expect(assuredSkills(confirmed)).toEqual(['Warfare Lore']);
+    });
+
+    it('Quah Bond mostra il suggerimento Conoscenza Elfica nei Talenti', () => {
+        const c = overlap();
+        const lore = bondBoxes(c)[1].select(c, 'Lore');
+        const subject = getFeatPlanChoices(lore, itLabels, 0)[2];
+        const option = subject.options.find(o => o.value === 'Elven Lore')!;
+        expect(option.label).toBe('Conoscenza Elfica');
+        const chosen = subject.select(lore, option.value);
+        expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toEqual(['Lyrune-Quah — Religione', option.label]);
+    });
+
     it('Quah Bond mostra Valleverde come Conoscenza nel piano e nei Talenti', () => {
         const c = chooseLore(overlap(), 'Valleverde');
         const label = planRows(c).find(r => r.id.endsWith('-quahLore'))?.value;

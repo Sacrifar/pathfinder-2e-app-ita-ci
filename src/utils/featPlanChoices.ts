@@ -29,7 +29,7 @@ import { classes } from '../data';
 import { fixedGrantedLore, isPresetGrantedLore } from './grantedLore';
 import { getInvalidAncestryFeats, recalculateCharacter } from './characterRecalculator';
 import { DRACONIC_EXEMPLARS, getDedicationBloodlineKey, isSorcererClass } from './bloodlineSkills';
-import { buildWalkContext, getDedicationMystery, QUAH_SKILLS, quahSkill, quahTraining } from './featSkillGrantWalk';
+import { buildWalkContext, canonicalSkillName, getDedicationMystery, QUAH_SKILLS, quahSkill, quahTraining } from './featSkillGrantWalk';
 import { getMysteryById } from './oracleMystery';
 import { checkPrerequisites } from './prereqValidator';
 import { planCharacterAtLevel, recalculateForPlan } from './planRecalc';
@@ -100,7 +100,7 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     if (feat.id === 'quah-bond' && flag === 'quahSkill' && value && !QUAH_SKILLS.some(([, id]) => id === value)) return character;
     if (feat.id === 'quah-bond' && flag === 'grantPick_0' && value) {
         const baseline = recalculateForPlan(characterWithoutEntry(character, entry));
-        const saved = textPick(entry.choices?.[0]);
+        const saved = canonicalSkillName(textPick(entry.choices?.[0]));
         const picks = !quahSubject && value === 'Lore' && saved.endsWith(' Lore') ? [saved] : [value];
         const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, picks, entry.featId, { ...character, level: entry.level }));
         if (!options || (!skill && value !== 'Lore')) return character;

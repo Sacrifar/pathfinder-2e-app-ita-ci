@@ -12,12 +12,13 @@ Branch `claude/bug-banco-3`, base `812c60b8b`. Questa tabella aggiorna il primo 
 | 15 | Chiuso | Due società identiche o due Scurovisioni danno due righe da compilare in `isChoicePending`. L’etichetta tradotta resta nell’avviso e nella linguetta Talenti. |
 | 16 | Limite accettato, seguiti | Rimosso lo scambio di società su decisione del coordinatore. Ogni copia riserva la propria società, anche se futura o inattiva. |
 | 19 | Chiuso | Ripetuta la richiesta esplicita di Religione dopo una sostitutiva ordinaria e una Conoscenza. Il banco valuta la scelta salvata sul genitore atteso a ogni passo, con i gradi permanenti prima del talento. |
-| D1 | Chiuso | Riconfermare Conoscenza conserva Guerra, grado e Assicurazione. Svuotare la specialità lascia la categoria e richiede il nome. |
+| D1 | Chiuso al terzo correttivo | Con Religione già addestrata e `choices: ['warfare lore']` importata, riconfermare Conoscenza salvava solo `Lore` e faceva perdere grado e Assicurazione. Prova prima rossa, poi verde con `canonicalSkillName` come in `featSkillGrantWalk`. Restano `Warfare Lore`, addestramento e Assicurazione. Svuotare la specialità lascia la categoria e richiede il nome. |
 | D2 | Chiuso | La vista senza Legame Quah esclude la sintonia di classe e di Dedizione. Agricoltura conserva Assicurazione durante e dopo la sintonia con il Custode. Erboristeria resta disponibile durante la sintonia. |
 | D3 | Chiuso | Da Elfo la casella del quah resta facoltativa, anche vuota. Medicina resta visibile e torna attiva ripristinando Umano. |
 | D4 | Chiuso | Guerriero/Ladro con le due copie al 2° e 3°, con e senza Doppia Classe. Nessuna opzione di scambio e nessuna modifica digitando la società già presa. Rimossa la chiave EN e IT. |
 | D5 | Chiuso | Il banco respinge la società della seconda copia già compilata prima di scrivere sulla prima. Verificata la riapertura di entrambe. |
 | D6 | Chiuso | Piano e Talenti usano `loreDisplayName` in `loreSuggestions.ts`. Verificati «Conoscenza (Valleverde)» e «Valleverde Lore». |
+| N1 | Chiuso al terzo correttivo | Selezionando `Elven Lore`, la prova sui Talenti mostrava «Conoscenza (Elven)». Ora passa con «Conoscenza Elfica», l’etichetta del suggerimento. `loreDisplayName` resta per il testo libero senza opzione, come Valleverde. |
 
 ### Test visti rossi prima del fix
 
