@@ -1,0 +1,52 @@
+{
+ "Death Dive": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Drake Rider Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "nessuna regola: compagno drago giovane dipende dalla gestione generica compagni (pets); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Flair Rider Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Guided Hover": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incredible Dragon Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno agile/selvaggio (companionStage)"
+ },
+ "Mature Dragon Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno maturo (companionStage)"
+ },
+ "Strafing Breath": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "War Rider Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wing Rider": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Winged Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

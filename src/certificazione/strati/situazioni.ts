@@ -1,0 +1,170 @@
+/** Situazioni L7. Ogni prova riparte dalla stessa scheda al 20°. */
+import type { Character } from '../../types';
+import { getConditions } from '../../data';
+import { getOfferableAllyBuffs } from '../../components/desktop/MyAllyOffersSection';
+import { addManualAllyOffer, ownCardId } from '../../utils/allyOffers';
+import { BARD_COMPOSITION_TOGGLE, hasBardCompositionCritSpec, isBardCompositionOn } from '../../utils/bardComposition';
+import { hasAvengerRacket } from '../../utils/rogueAvenger';
+import { addPrey, getHuntedPrey } from '../../utils/rangerHuntPrey';
+import { getConditionSlug, getEffectiveConditions } from '../../utils/conditionModifiers';
+import { prepareCharacterUpdate } from '../../utils/characterUpdate';
+import { getEffectSourceRule, getSuggestedEffects } from '../../utils/effectSuggestions';
+import { effectChoiceFacts } from '../../utils/effectChoiceFacts';
+import { initialEffectRank } from '../../utils/effectPickerRank';
+import { withWeaponOptions } from '../../utils/weaponChoiceEffects';
+import { createActiveEffect, defaultEffectChoices, effectChoicesComplete } from '../../utils/effectInstances';
+import { activateEffect } from '../../utils/effectActivation';
+import { collectSituationalEffects, groupsForPanel, listOptionalRollModifiers } from '../../utils/situationalEffects';
+import { isToggleOn, setSituationToggle } from '../../utils/situationalToggles';
+import { getActiveDebilitations, getAvailableDebilitations, getDebilitatingStrikeModifiers, toggleDebilitation } from '../../utils/rogueDebilitations';
+import { getInitiativeCheck, getInitiativeReadiness, getInitiativeSkills } from '../../utils/initiativeSkill';
+import { calculateSkills, getPerceptionMod } from '../../utils/sheetStats';
+import { getSheetContext } from '../../utils/printSheet';
+import type { Atteso, TabellaClasse } from '../atteso.schema';
+import { misura, slug, voceDi, type Risultato } from './numeri';
+
+export function doppioni(id: string[], dove: string, r: Risultato) {
+    for (const k of new Set(id)) r.verifica(dove + '/' + k, 1, id.filter(x => x === k).length);
+}
+
+function righe(c: Character, dove: string, r: Risultato) {
+    const pannello = collectSituationalEffects(c);
+    const gruppi = groupsForPanel(pannello.groups);
+    doppioni(gruppi.map(g => g.toggle), dove + '/gruppi', r);
+    doppioni(gruppi.flatMap(g => g.effects.map(e => e.id)), dove + '/pannello', r);
+    doppioni(listOptionalRollModifiers(c).map(x => x.id), dove + '/opzioni', r);
+    doppioni(listOptionalRollModifiers(c, { forStrike: true }).map(x => x.id), dove + '/opzioni-colpo', r);
+    doppioni((c.activeEffects ?? []).map(e => e.effectId), dove + '/carte', r);
+    return pannello;
+}
+
+// Accetta solo variazioni direttamente numeriche. Una condizione, una durata o una CD
+// nel testo non sono, da sole, una variazione del valore sulla scheda.
+export function cambi(testo: string): Map<string, number> {
+    const out = new Map<string, number>();
+    const nomi: Record<string, string> = {
+        ac: 'ac', speed: 'speed', initiative: 'initiative', perception: 'perception', 'class dc': 'classDC',
+        'spell dc': 'spellDC', 'attack rolls': 'attack', 'damage rolls': 'damage', 'spell attack': 'spellAttack',
+        fortitude: 'fortitude', reflex: 'reflex', will: 'will', 'max hp': 'maxHP', 'temporary hp': 'temporaryHP',
+    };
+    for (const frase of testo.toLowerCase().replace(/−/g, '-').split(/[;.]/)) {
+        let precedente: number | undefined;
+        for (const parte of frase.split(/,|\band\b/).map(x => x.trim()).filter(Boolean)) {
+            const prima = /^([+-]\d+)\s+(?:(?:status|circumstance|item) )?(?:(?:bonus|penalty) )?(?:to )?([a-z ]+)$/.exec(parte);
+            const dopo = /^([a-z ]+?)\s*:?\s*([+-]\d+)$/.exec(parte);
+            const nome = prima?.[2] ?? dopo?.[1] ?? parte;
+            if (prima || dopo) precedente = Number(prima?.[1] ?? dopo?.[2]);
+            const chiavi = nome === 'saving throws' || nome === 'saves' ? ['fortitude', 'reflex', 'will'] : [nomi[nome]];
+            if (!chiavi[0]) precedente = undefined;
+            if (precedente !== undefined) for (const stat of chiavi) out.set(stat, precedente);
+        }
+    }
+    return out;
+}
+
+export function confrontaSituazioni(c: Character, t: TabellaClasse, atteso: Atteso, r: Risultato) {
+    const base = misura(c);
+    const casi = [
+        ...t.situations.filter(s => s.from <= c.level),
+        ...c.feats.flatMap(f => {
+            const v = voceDi(f, atteso);
+            return v?.situational.map(s => ({ ...s, source: v.slug })) ?? [];
+        }),
+    ];
+    const verifica = (nome: string, pg: Character, fonti: string[], iniziativa?: number) => {
+        r.situazioni++;
+        const dopo = misura(pg);
+        if (iniziativa !== undefined) dopo.initiative = iniziativa;
+        righe(pg, nome, r);
+        const fontiNote = new Set(fonti.map(slug));
+        const dichiarate = casi.filter(s => fontiNote.has(s.source) || fontiNote.has(slug(s.when)));
+        const variazioni = dichiarate.flatMap(s => [...cambi(s.changes)]);
+        if (!variazioni.length) r.manca(nome);
+        for (const [k, delta] of variazioni) {
+            const chiavi = Object.keys(base).filter(x => x === k || x.startsWith(k + ':'));
+            if (!chiavi.length) r.manca(nome + '/' + k);
+            for (const x of chiavi) r.verifica(nome + '/' + x, delta, dopo[x] - base[x]);
+        }
+    };
+    const pannello = righe(c, 'base', r);
+    for (const cond of getConditions()) {
+        const key = getConditionSlug(cond.id);
+        const nome = 'condizione/' + key;
+        const pg = prepareCharacterUpdate({ ...c, conditions: [{ id: cond.id, ...(cond.isValued ? { value: 2 } : {}) }] });
+        r.verifica(nome + '/attiva', true, getEffectiveConditions(pg).some(x => getConditionSlug(x.id) === key));
+        verifica(nome, pg, [key]);
+    }
+    for (const g of pannello.groups) {
+        const nome = 'stato/' + g.toggle;
+        const pg = prepareCharacterUpdate(setSituationToggle(c, g.toggle, !g.on));
+        r.verifica(nome + '/attivo', !g.on, isToggleOn(pg, g.toggle));
+        verifica(nome, pg, [g.toggle, ...g.effects.map(e => e.source.slug ?? e.source.name)]);
+    }
+    // Le spunte della riga del Colpo e della finestra di classe hanno comandi propri.
+    if (hasBardCompositionCritSpec(c)) {
+        const pg = prepareCharacterUpdate(setSituationToggle(c, BARD_COMPOSITION_TOGGLE, true));
+        r.verifica('composizione/attiva', true, isBardCompositionOn(pg));
+        verifica('stato/composizione', pg, [BARD_COMPOSITION_TOGGLE, 'bard-weapon-expertise']);
+    }
+    if (hasAvengerRacket(c)) {
+        const pg = prepareCharacterUpdate(addPrey(c, 'Prey'));
+        r.verifica('preda/attiva', 1, getHuntedPrey(pg).filter(p => p.isHunted).length);
+        verifica('stato/preda', pg, ['hunt-prey', 'avenger']);
+    }
+    for (const d of getAvailableDebilitations(c)) {
+        const nome = 'debilitazione/' + d.id;
+        const pg = prepareCharacterUpdate({ ...c, rogueDebilitations: toggleDebilitation(c, d.id) });
+        r.verifica(nome + '/attiva', true, getActiveDebilitations(pg).some(x => x.id === d.id));
+        const tick = getDebilitatingStrikeModifiers(pg);
+        r.verifica(nome + '/righe', 1, tick.length);
+        const dichiarata = t.choiceLists.debilitations?.find(x => x.key === d.id);
+        const dadi = dichiarata?.effect.match(/\d+d\d+/)?.[0];
+        if (dadi) r.verifica(nome + '/dadi', dadi, tick[0]?.dice ?? tick[0]?.persistentRoll?.base);
+        verifica(nome, pg, [d.id]);
+    }
+    const composizioni = getOfferableAllyBuffs(c).filter(x => x.entry.category === 'composition');
+    doppioni(composizioni.map(x => x.entry.key), 'composizioni', r);
+    for (const { entry, def, sourceNames } of composizioni) {
+        const nome = 'composizione/' + entry.key;
+        const pg = prepareCharacterUpdate(addManualAllyOffer(c, { key: entry.key, choices: defaultEffectChoices(def) }));
+        r.verifica(nome + '/attiva', true, pg.activeEffects?.some(x => x.id === ownCardId(entry.key)));
+        verifica(nome, pg, [def.name, ...sourceNames]);
+    }
+    const suggerite = getSuggestedEffects(c);
+    doppioni(suggerite.map(x => x.def.id), 'suggerimenti', r);
+    const fatti = effectChoiceFacts(c);
+    for (const s of suggerite) {
+        const def = withWeaponOptions(s.def, c, 'en', 'Missing weapon');
+        const nome = 'effetto/' + def.id;
+        const choices = defaultEffectChoices(def, fatti);
+        const completa = effectChoicesComplete(def, choices, fatti);
+        r.verifica(nome + '/scelte disponibili', true, completa);
+        if (!completa) continue;
+        const effetto = createActiveEffect(def, nome, { rank: initialEffectRank(def, c), choices });
+        const pg = prepareCharacterUpdate(activateEffect(c, effetto));
+        r.verifica(nome + '/attivo', true, pg.activeEffects?.some(x => x.id === nome));
+        // Se occorrono più fonti insieme la variante ha un effetto proprio.
+        const regola = getEffectSourceRule(def);
+        const fonti = regola?.all && regola.names.length > 1 ? [regola.names.join(' ')] : s.sourceNames;
+        verifica(nome, pg, [def.name, ...fonti]);
+    }
+    const { conditionPenalties, armorPenaltyInfo } = getSheetContext(c);
+    const abilita = calculateSkills(c, conditionPenalties, armorPenaltyInfo);
+    const percezione = getPerceptionMod(c, conditionPenalties);
+    const gm = { ...c, initiativeContext: 'gm' as const };
+    const offerte = getInitiativeSkills(c);
+    for (const { id } of getInitiativeSkills(gm)) {
+        if (id === 'perception') continue;
+        const nome = 'iniziativa/' + id;
+        const pg = { ...(offerte.some(x => x.id === id) ? c : gm), initiativeSkill: id, initiativeRequirementsMet: true };
+        r.verifica(nome + '/disponibile', true, getInitiativeReadiness(pg, id).canRoll);
+        const tiro = getInitiativeCheck(pg, percezione, abilita);
+        r.verifica(nome + '/selezione', id, tiro.skill);
+        const s = abilita.find(x => slug(x.name) === id || slug(x.id) === id);
+        // Il bonus specifico può restare. Con due basi diverse deve restare identica la differenza.
+        const aumentate = abilita.map(x => x === s ? { ...x, modifier: x.modifier + 1 } : x);
+        const altro = getInitiativeCheck(pg, percezione, aumentate);
+        r.verifica(nome + '/base', 1, altro.modifier - tiro.modifier);
+        verifica(nome, pg, [id, 'initiative'], tiro.modifier);
+    }
+}
