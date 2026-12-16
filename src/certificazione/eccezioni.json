@@ -2,77 +2,11 @@
   "schemaVersion": 1,
   "eccezioni": [
     {
-      "id": "l8-rogue-01-shield-block",
-      "classe": "rogue",
-      "controllo": "proprieta",
-      "voce": "rogue-01 copie shield-block/9/ancestry/bonus/viking-shieldbearer presente,attive.1,ripristinata",
-      "motivo": "La copia manuale futura sopprime la concessione del talento precedente. Nell’ordine inverso la concessione rimane dopo la rimozione della copia manuale.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-rogue-01-ordine-feats",
-      "classe": "rogue",
-      "controllo": "proprieta",
-      "voce": "rogue-01 ripresa ordine feats agli indici 0,1,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28,29,30,31,34,35,36,37,38,39,41,42,43,44,45,46",
-      "motivo": "La ripresa in un posto vuoto accoda il talento. Per gli indici elencati cambia l’ordine di feats. Il confronto per posto preserva tutte le voci e le risposte e la scheda viene confrontata prima del riordino.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-rogue-15-ordine-feats",
-      "classe": "rogue",
-      "controllo": "proprieta",
-      "voce": "rogue-15 ripresa ordine feats agli indici 0,1,2,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44",
-      "motivo": "La ripresa in un posto vuoto accoda il talento. Per gli indici elencati cambia l’ordine di feats. Il confronto per posto preserva tutte le voci e le risposte e la scheda viene confrontata prima del riordino.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-rogue-29-ordine-feats",
-      "classe": "rogue",
-      "controllo": "proprieta",
-      "voce": "rogue-29 ripresa ordine feats agli indici 1,2,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,40,41,42,43,44",
-      "motivo": "La ripresa in un posto vuoto accoda il talento. Per gli indici elencati cambia l’ordine di feats. Il confronto per posto preserva tutte le voci e le risposte e la scheda viene confrontata prima del riordino.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-bard-08-ordine-feats",
-      "classe": "bard",
-      "controllo": "proprieta",
-      "voce": "bard-08 ripresa ordine feats agli indici 0,1,2,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,31,32,33",
-      "motivo": "La ripresa in un posto vuoto accoda il talento. Per gli indici elencati cambia l’ordine di feats. Il confronto per posto preserva tutte le voci e le risposte e la scheda viene confrontata prima del riordino.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-rogue-15-untrained-improvisation",
-      "classe": "rogue",
-      "controllo": "proprieta",
-      "voce": "rogue-15 copie untrained-improvisation/9/ancestry/bonus/clever-improviser presente,attive.1,senza.scheda.skills.athletics,senza.scheda.skills.nature,senza.scheda.skills.religion,senza.scheda.skills.survival,senza.pagina.skills.2.total,senza.pagina.skills.2.item,senza.pagina.skills.8.total,senza.pagina.skills.8.item,senza.pagina.skills.11.total,senza.pagina.skills.11.item,senza.pagina.skills.14.total,senza.pagina.skills.14.item,ripristinata",
-      "motivo": "La copia manuale futura sopprime la concessione del talento precedente. Nell’ordine inverso la concessione rimane dopo la rimozione della copia manuale.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
       "id": "l8-rogue-29-wizard-dedication",
       "classe": "rogue",
       "controllo": "proprieta",
       "voce": "rogue-29 ripresa wizard-dedication/1/archetype/bonus/eldritch-trickster Error: wizard-dedication/1/archetype/bonus/eldritch-trickster-conditionalSkill_0 non offerta Acrobatics",
-      "motivo": "La sostituzione di Arcana ha assegnato Acrobatics, selezionata poi anche nell’addestramento iniziale. Riprendendo la Dedizione la casella non offre più Acrobatics.",
+      "motivo": "La sostituzione di Arcano ha assegnato Acrobazia, selezionata poi anche nell’addestramento iniziale. Riprendendo la Dedizione la casella non offre più Acrobazia.",
       "prova": {
         "file": "src/certificazione/strati/scelte.cert.test.ts",
         "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
@@ -83,7 +17,7 @@
       "classe": "bard",
       "controllo": "proprieta",
       "voce": "bard-08 ripresa song-of-marching/6/class/class/ spellcasting.focusSpells.2,spellcasting.focusSpells.3,spellcasting.focusSpells.4,spellcasting.archetypeFocusSpells.0,spellcasting.archetypeFocusSpells.1,spellcasting.archetypeFocusSpells.2",
-      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di focus. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
+      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di incantesimi di focalizzazione. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
       "prova": {
         "file": "src/certificazione/strati/scelte.cert.test.ts",
         "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
@@ -94,43 +28,10 @@
       "classe": "bard",
       "controllo": "proprieta",
       "voce": "bard-08 ripresa symphony-of-the-unfettered-heart/10/class/class/ spellcasting.focusSpells.3,spellcasting.focusSpells.4,spellcasting.archetypeFocusSpells.1,spellcasting.archetypeFocusSpells.2",
-      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di focus. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
+      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di incantesimi di focalizzazione. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
       "prova": {
         "file": "src/certificazione/strati/scelte.cert.test.ts",
         "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-bard-08-untrained-improvisation",
-      "classe": "bard",
-      "controllo": "proprieta",
-      "voce": "bard-08 copie untrained-improvisation/17/ancestry/bonus/clever-improviser presente,attive.0.1,attive.1,senza.scheda.skills.arcana,senza.scheda.skills.athletics,senza.scheda.skills.diplomacy,senza.scheda.skills.intimidation,senza.scheda.skills.nature,senza.scheda.skills.religion,senza.scheda.skills.stealth,senza.scheda.skills.survival,senza.scheda.skills.thievery,senza.pagina.skills.1.total,senza.pagina.skills.1.item,senza.pagina.skills.2.total,senza.pagina.skills.2.item,senza.pagina.skills.5.total,senza.pagina.skills.5.item,senza.pagina.skills.6.total,senza.pagina.skills.6.item,senza.pagina.skills.8.total,senza.pagina.skills.8.item,senza.pagina.skills.11.total,senza.pagina.skills.11.item,senza.pagina.skills.13.total,senza.pagina.skills.13.item,senza.pagina.skills.14.total,senza.pagina.skills.14.item,senza.pagina.skills.15.total,senza.pagina.skills.15.item,ripristinata",
-      "motivo": "La copia manuale futura sopprime la concessione del talento precedente. Nell’ordine inverso la concessione rimane dopo la rimozione della copia manuale.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
-      }
-    },
-    {
-      "id": "l8-rogue-15-necromancer",
-      "classe": "rogue",
-      "controllo": "scelte",
-      "voce": "rogue-15 dedizione assente necromancer-dedication",
-      "motivo": "Con Intelligenza +2 il Truffatore Mistico soddisfa il requisito. L’elenco statico non comprende la Dedizione del Necromante. La Dedizione scelta dal copione è disponibile e concessa.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
-      }
-    },
-    {
-      "id": "l8-rogue-29-necromancer",
-      "classe": "rogue",
-      "controllo": "scelte",
-      "voce": "rogue-29 dedizione assente necromancer-dedication",
-      "motivo": "Con Intelligenza +2 il Truffatore Mistico soddisfa il requisito. L’elenco statico non comprende la Dedizione del Necromante. La Dedizione scelta dal copione è disponibile e concessa.",
-      "prova": {
-        "file": "src/certificazione/strati/scelte.cert.test.ts",
-        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
       }
     },
     {
@@ -138,10 +39,153 @@
       "classe": "rogue",
       "controllo": "scelte",
       "voce": "rogue-15 in sospeso feat-0-conditionalSkill_0 Magus Dedication — Skill",
-      "motivo": "La ricostruzione senza Dedizione del Magus rigenera la Dedizione del racket e fa risultare già addestrata Arcana. La prova verifica che la casella aggiuntiva sia compilabile.",
+      "motivo": "La ricostruzione senza Dedizione del Magus rigenera la Dedizione del racket e fa risultare già addestrato Arcano. La prova verifica che la casella aggiuntiva sia compilabile.",
       "prova": {
         "file": "src/certificazione/strati/scelte.cert.test.ts",
         "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-nimble-strike",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "nimble-strike",
+      "motivo": "Il selettore ammette Colpo Agile senza Rotolata Agile. Il requisito dell’atteso manca nel JSON e il selettore non mostra alcun avviso.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-necromancer",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "necromancer",
+      "motivo": "La lista statica del Truffatore Mistico omette la Dedizione del Necromante anche quando il personaggio ne soddisfa i requisiti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-privilegio-avenger",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "privilegio-avenger",
+      "motivo": "Il piano mostra Attacco a Sorpresa anche quando il racket Avenger lo sostituisce. Restano sotto confronto tutti gli altri privilegi e la molteplicità.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-armatura",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "armatura",
+      "motivo": "Il menu rilegge la competenza media già ottenuta dalla scelta e offre anche quella pesante nella stessa casella.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-fourberie",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "fourberie",
+      "motivo": "Manca la scelta fra pugnali e dardi entrando nella posizione. Il banco cerca entrambe le alternative anche tra gli effetti suggeriti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-filtro-musa",
+      "classe": "bard",
+      "controllo": "scelte",
+      "voce": "filtro-musa",
+      "motivo": "Il menu di Muse Multiple propone anche talenti di primo livello che non richiedono la musa scelta. La prova verifica separatamente la concessione e la musa di ogni copia.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-concessione-futura",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "concessione-futura",
+      "motivo": "La copia manuale futura sopprime la concessione precedente anche dopo la rimozione della copia. Si verificano la presenza nell’ordine inverso e i derivati con la sola fonte.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-dedizione-futura",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "dedizione-futura",
+      "motivo": "Una copia manuale futura della Dedizione di classe impedisce la concessione al secondo livello. Il controllo verifica la voce bloccata e la riattivazione alla rimozione della copia.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-base-archetipo",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "base-archetipo",
+      "motivo": "La riattivazione di una Dedizione ricrea la fotografia della competenza o della tradizione dal blocco di magia corrente. Si confrontano ancora i valori risolti e ogni altro campo.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-fonti",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-fonti",
+      "motivo": "La Dedizione ripresa si accoda fra le fonti della competenza magica. Rimangono obbligatori identità, molteplicità e ordine delle fonti superstiti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-innati",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-innati",
+      "motivo": "Il ricalcolo accoda gli incantesimi innati della fonte ripresa. Su una scheda con soli innati la tradizione segue il primo. Si verifica la sequenza completa degli incantesimi.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-bonus",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-bonus",
+      "motivo": "La ripresa del talento sposta in coda i suoi modificatori. Si confrontano tutte le proprietà di ogni modificatore e i valori calcolati.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ripresa-formule",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ripresa-formule",
+      "motivo": "Le quattro formule restano note ma dopo la ripresa di Fabbricare Oggetti Alchemici non si possono riconfermare nelle caselle del talento. Si verifica anche il contenuto del formulario.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
       }
     }
   ]

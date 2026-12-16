@@ -10,7 +10,9 @@ import { applyAbilityBoosts, applyLevelUpBoosts, previewBoostScores } from '../.
 import { importCharacterFileAsNew, withUsedCustomDefinitions } from '../../utils/characterExport';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection, applyClassSpecializationSelection } from '../../utils/characterSelections';
 import { prepareCharacterUpdate as salva } from '../../utils/characterUpdate';
-import { getCharacter } from '../../utils/characterStorage';
+import { resolveCompanionStage } from '../../utils/companionStage';
+import { hasChorusCompanion } from '../../utils/bardSimpleFeats';
+import { CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
 import { applyCharacterChoice } from '../../utils/choiceActions';
 import { isClassArchetypeDedicationGrant } from '../../utils/classArchetypeDedication';
 import { isSpecializationGrantTag } from '../../utils/grantTags';
@@ -25,7 +27,7 @@ import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { getPickedFeatSource, isSlotFeatSelectable } from '../../utils/featOffers';
 import { getOwnedFeatIds, removeHeritageFeat } from '../../utils/heritageFeatChoices';
 import { applyIntBonusSkills } from '../../utils/intBonusSkills';
-import { isAnimalCompanionPet } from '../../utils/petStats';
+import { calculateCompanionStats, isAnimalCompanionPet } from '../../utils/petStats';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
 import { buildPrintPage1 } from '../../utils/printSheet';
 import { isRepeatableFeat } from '../../utils/repeatableFeat';
@@ -41,12 +43,44 @@ const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const apri = (c: Character) => prepareStoredCharacter(json(c));
 const livello = (c: Character, level: number) => salva({ ...c, level });
 const slug = (id: string) => getFeatById(id)?.id ?? id;
-const chiave = (f: CharacterFeat) => [slug(f.featId), f.level, f.slotType, f.source, slug(f.grantedBy ?? '')].join('/');
-const indice = (c: Character, f: CharacterFeat) => c.feats.findIndex(x => chiave(x) === chiave(f));
+const posto = (f: CharacterFeat) => [slug(f.featId), f.level, f.slotType, f.source, slug(f.grantedBy ?? '')].join('/');
+export const chiave = (f: CharacterFeat) => posto(f) + (f.choiceParentId ? '@' + f.choiceParentId : '')
+    + (f.planChoiceId ? '#' + f.planChoiceId : '');
+function indice(c: Pick<Character, 'feats'>, f: CharacterFeat) {
+    const esatto = c.feats.findIndex(x => chiave(x) === chiave(f));
+    if (esatto >= 0) return esatto;
+    // Alla prima risposta il genitore riceve un ID. Prima non lo ha ancora.
+    const candidati = c.feats.flatMap((x,i) => posto(x) === posto(f) && x.choiceParentId === f.choiceParentId ? [i] : []);
+    return candidati.length === 1 && (!c.feats[candidati[0]].planChoiceId || !f.planChoiceId) ? candidati[0] : -1;
+}
+// Tra due esecuzioni del copione il suffisso posizionale può cambiare. Trasporta
+// il legame tramite il posto del genitore, mai tramite il solo nome del figlio.
+function nellaReplica(c: Character, riferimento: Character, f: CharacterFeat) {
+    // La permutazione sposta anche il suffisso del planChoiceId del genitore.
+    if (!f.choiceParentId) {
+        const candidati = c.feats.filter(x => posto(x) === posto(f) && !x.choiceParentId);
+        return candidati.length === 1 ? candidati[0] : f;
+    }
+    const padre = riferimento.feats.find(x => x.planChoiceId === f.choiceParentId);
+    if (!padre) throw new Error('Genitore assente ' + chiave(f));
+    const candidati = c.feats.filter(x => posto(x) === posto(padre));
+    const replica = candidati.length === 1 ? candidati[0] : candidati.find(x => x.planChoiceId === padre.planChoiceId);
+    if (!replica?.planChoiceId) throw new Error('Genitore non risolto ' + chiave(f));
+    return { ...f, choiceParentId: replica.planChoiceId };
+}
 const nuove = (prima: string[] = [], dopo: string[] = []) => dopo.filter(x => !prima.includes(x));
 
-function derivati(c: Character) {
+export function derivati(c: Character) {
     return json({
+        // Nel pilota i compagni aggiunti dal giocatore nascono con la Dedizione.
+        animali: (c.pets ?? []).filter(isAnimalCompanionPet).filter(p => p.data.classSource ||
+            !c.feats.some(f => slug(f.featId) === 'beastmaster-dedication' && f.level > c.level))
+            .map(p => {
+                const stats = calculateCompanionStats(p, c);
+                if (!stats) throw new Error('Compagno senza statistiche ' + p.data.companionType);
+                return { ...stats, tipo: p.data.companionType, stage: resolveCompanionStage(c, p.data.stage, p.data),
+                    coro: hasChorusCompanion(c), esibizione: stats.skills?.find(s => s.id === 'performance')?.rank ?? 'untrained' };
+            }),
         scheda: readSheet(c), pagina: buildPrintPage1(c, 'en'),
         compagni: COMPANION_SOURCES.map(s => resolveCompanion(c, s)),
     });
@@ -75,25 +109,42 @@ function prendi(c: Character, f: CharacterFeat) {
 
 // Una scelta può aprirne altre. Ritrova il genitore dal posto e la casella dal suffisso,
 // mai dall'indice del primo copione. Ogni risposta usa la casella della nuova scheda.
-function rispondi(c: Character, f: CharacterFeat, riferimento: Character, prima?: Character) {
-    const leggi = (pg: Character) => getFeatPlanChoices(pg, enLabels, indice(pg, f));
+export function rispondi(c: Character, f: CharacterFeat, riferimento: Character, prima?: Character, segnalazioni?: string[], lettore = getFeatPlanChoices, origine = f) {
+    const posizione = indice(c, f);
+    // Una selezione può assegnare un nuovo planChoiceId alla voce appena ripresa.
+    const leggi = (pg: Character) => lettore(pg, enLabels, pg === riferimento ? indice(pg, origine)
+        : pg === prima ? indice(pg, f) : posizione);
     const precedenti = prima && indice(prima, f) >= 0 ? leggi(prima) : [];
     const nome = (x: typeof precedenti[number]) => x.id.slice(x.parentId.length);
     for (const b of leggi(riferimento)) {
         if (!b.value || precedenti.some(p => nome(p) === nome(b) && p.value === b.value)) continue;
         const attuale = leggi(c).find(x => nome(x) === nome(b));
         if (!attuale || (!attuale.text && !attuale.options.some(o => o.value === b.value))) {
-            // Se la risposta non è più disponibile, distingui una casella funzionante da
-            // una che non accetta neppure un'alternativa. La prova non cambia la scheda.
+            // La prova alternativa verrà confrontata anche con la stessa modifica sull’originale.
             if (!attuale?.options.length) throw new Error(chiave(f) + nome(b) + ' senza opzioni');
             const alternativa = attuale.options[0].value;
-            const prova = attuale.select(c, alternativa);
+            const prova = attuale.select(json(c), alternativa);
+            for (const [i, x] of c.feats.entries()) {
+                const valore = prova.feats[i];
+                if (!valore || x.featId !== valore.featId || (i !== posizione && !isDeepStrictEqual(json(x), json(valore)))) {
+                    throw new Error('alternativa altera altra voce ' + chiave(x));
+                }
+            }
             if (!leggi(prova).some(x => nome(x) === nome(b) && x.value === alternativa)) {
                 throw new Error(chiave(f) + nome(b) + ' alternativa rifiutata');
             }
-            throw new Error(chiave(f) + nome(b) + ' non offerta ' + b.value);
+            const messaggio = chiave(f) + nome(b) + ' non offerta ' + b.value;
+            if (!segnalazioni) throw new Error(messaggio);
+            segnalazioni.push('Error: ' + messaggio);
+            c = prova;
+            continue;
         }
-        if (attuale.value !== b.value) c = attuale.select(c, b.value);
+        // Anche una risposta già visibile può provenire dalla migrazione di un
+        // vecchio campo (mente cosciente). Ripeti il gesto con la chiave del piano.
+        if (attuale.value !== b.value || (!prima && f.choiceMap && b.choiceIndex !== undefined
+            && Object.hasOwn(f.choiceMap, slug(f.featId) + '_' + nome(b).slice(1) + '_' + b.choiceIndex))) {
+            c = attuale.select(c, b.value);
+        }
     }
     return c;
 }
@@ -126,7 +177,7 @@ function esegui(c: Character, passo: Passo): Character {
             const preso = a.a === 'concessione' ? f : dopo.feats.find(x => x.level === lv && getFeatById(x.featId)?.name === a.nome
                 && (a.a === 'talento' ? x.slotType === a.posto : x.source === 'heritage'))!;
             if (preso.grantedBy && preso.source !== 'heritage') {
-                if (indice(c, preso) < 0) throw new Error('Concessione persa ' + chiave(preso));
+                if (indice(c, nellaReplica(c, dopo, preso)) < 0) throw new Error('Concessione persa ' + chiave(preso));
                 return c;
             }
             return prendi(c, preso);
@@ -177,7 +228,7 @@ function esegui(c: Character, passo: Passo): Character {
             }
             const fonte = a.a === 'scelta' ? a.scelta.fonte : a.nome;
             const f = dopo.feats.filter(x => x.level <= lv && getFeatById(x.featId)?.name === fonte)[a.copia];
-            return rispondi(c, f, dopo, prima);
+            return rispondi(c, nellaReplica(c, dopo, f), dopo, prima, undefined, getFeatPlanChoices, f);
         }
     }
 }
@@ -250,12 +301,36 @@ function perPosto(c: Character) {
     return pg;
 }
 
-function rimettili(pg: Character, f: CharacterFeat, via: Character) {
+export function rimettili(pg: Character, f: CharacterFeat, via: Character, segnalazioni: string[] = []) {
     const rimossi = pg.feats.filter(x => indice(via, x) < 0);
-    let c = salva(ripristina(via, f, pg));
+    // Una Dedizione trascina i talenti del proprio archetipo. Non riparare altre perdite.
+    const radice = getFeatById(f.featId);
     for (const x of rimossi) {
-        if (indice(c, x) < 0 && !x.grantedBy) c = salva(prendi(c, x));
-        if (indice(c, x) >= 0 && (x.choiceMap || x.choices)) c = salva(rispondi(c, x, pg));
+        if (chiave(x) === chiave(f)) continue;
+        if (x.grantedBy && (x.choiceParentId
+            ? rimossi.some(p => p.planChoiceId === x.choiceParentId)
+            : rimossi.some(p => slug(p.featId) === slug(x.grantedBy!)) || (dallaSottoclasse(f) && dallaSottoclasse(x)))) continue;
+        if (radice?.archetypeFolder && radice.name.endsWith(' Dedication')
+            && getFeatById(x.featId)?.archetypeFolder === radice.archetypeFolder) continue;
+        throw new Error('perdita collaterale ' + chiave(x));
+    }
+    let c = salva(ripristina(via, f, pg));
+    const nuoviId = new Map<string,string>();
+    for (const x of rimossi) {
+        const voce = x.choiceParentId && nuoviId.has(x.choiceParentId) ? { ...x, choiceParentId: nuoviId.get(x.choiceParentId) } : x;
+        if (indice(c, voce) < 0 && !voce.grantedBy) c = salva(prendi(c, voce));
+        const i = indice(c, voce);
+        if (i < 0) continue;
+        if (x.choiceMap || x.choices) c = salva(rispondi(c, voce, pg, undefined, segnalazioni, getFeatPlanChoices, x));
+        if (slug(x.featId) === 'alchemical-crafting') {
+            for (const [k, id] of Object.entries(x.choiceMap ?? {})) {
+                if (/^alchemicalCraftingFormula[1-4]$/.test(k)) {
+                    c = salva(confirmAlchemicalCraftingFormula(c, Number(k.slice(-1)) - 1, id));
+                }
+            }
+        }
+        const nuovo = c.feats[i]?.planChoiceId;
+        if (x.planChoiceId && nuovo) nuoviId.set(x.planChoiceId, nuovo);
     }
     return apri(c);
 }
@@ -263,7 +338,7 @@ function rimettili(pg: Character, f: CharacterFeat, via: Character) {
 // Si prova la via della scheda in entrambi i sensi. Se il secondo comando è disabilitato
 // per un non ripetibile, si verifica il blocco e la riapertura del comando tolta la prima copia.
 // Le concessioni automatiche invece devono funzionare anche con una copia manuale futura.
-function copie(passo: Passo, f: CharacterFeat) {
+function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const feat = getFeatById(f.featId)!;
     const ripetibile = isRepeatableFeat(feat);
     const stesso = (x: CharacterFeat) => slug(x.featId) === feat.id;
@@ -305,10 +380,14 @@ function copie(passo: Passo, f: CharacterFeat) {
     // Ricarica di due copie salvate: il browser blocca il secondo acquisto dei non ripetibili.
     const dopo = aggiungi(fontePrima);
     const controlla = (pg: Character, ordine: string) => {
-        if (pg.feats.filter(manuale).length !== 1) throw new Error(ordine + ' copia manuale persa');
+        // La Dedizione di un archetipo di classe assorbe la copia importata.
+        // Verifica che sia rimasta proprio la voce bloccata al livello originario.
+        const assorbita = isClassArchetypeDedicationGrant(f.grantedBy) && !pg.feats.some(manuale)
+            && pg.feats.filter(stesso).length === 1 && indice(pg, f) >= 0;
+        if (!assorbita && pg.feats.filter(manuale).length !== 1) throw new Error(ordine + ' copia manuale persa');
         const anticipata = getEffectiveFeats(livello(pg, f.level)).filter(stesso);
         const c = livello(pg, 20);
-        const senza = eliminaManuale(c);
+        const senza = assorbita ? c : eliminaManuale(c);
         return {
             presente: anticipata.length > 0,
             attive: getEffectiveFeats(c).filter(stesso).map(x => [slug(x.featId), x.level, x.choices]).sort(),
@@ -318,9 +397,85 @@ function copie(passo: Passo, f: CharacterFeat) {
     };
     const x = controlla(prima, 'manuale prima');
     const y = controlla(dopo, 'fonte prima');
-    const diff = differenze(x, y);
-    // Test positivo anche quando la copia manuale presa prima ha soppresso la concessione.
+    const base = derivati(apri(livello(fontePrima, 20)));
+    const diff = confrontoCopie(x, y, ripetibile, base, info);
+    if (ripetibile) diff.push(...differenze(x, y));
+    // Anche a parità di effetto al 20° la fonte deve valere prima della copia
+    // futura e sopravvivere alla sua rimozione. Il secondo ordine fa da controllo.
     if (!y.presente || !y.ripristinata) diff.push('concessione persa con fonte prima');
+    diff.push(...differenze(base, y.senza, 'fonte prima senza'));
+    if (!x.presente) diff.push('fonte assente al suo livello');
+    if (!x.ripristinata) diff.push('fonte persa dopo rimozione');
+    diff.push(...differenze(base, x.senza, 'manuale prima senza'));
+    return diff;
+}
+
+export function leggiArchivio(id: string) {
+    const elenco: Character[] = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) ?? '[]');
+    return elenco.find(c => c.id === id);
+}
+
+type EsitoCopia = { attive: unknown[]; derivati: unknown };
+export function confrontoCopie(x: EsitoCopia, y: EsitoCopia, ripetibile: boolean, base: unknown, info: string[] = []) {
+    const diff: string[] = [];
+    for (const [i, esito] of [x,y].entries()) {
+        const ordine = i ? 'fonte prima' : 'manuale prima';
+        if (!ripetibile && esito.attive.length > 1) info.push(ordine + ' attive ' + esito.attive.length);
+        else if (esito.attive.length !== (ripetibile ? 2 : 1)) diff.push(ordine + ' attive ' + esito.attive.length);
+        if (!ripetibile) diff.push(...differenze(base, esito.derivati, ordine + ' effetto'));
+    }
+    return diff;
+}
+
+// La ripresa può accodare le sole voci tolte. Il resto deve conservare l’ordine originale.
+export function confrontoOrdine(prima: Character, dopo: Character, via: Character) {
+    const chiavi = (c: Character) => c.feats.map(chiave);
+    const iniziali = chiavi(prima), finali = chiavi(dopo);
+    const presenti = new Set(chiavi(via));
+    const rimaste = iniziali.filter(k => presenti.has(k));
+    const attuali = finali.filter(k => presenti.has(k));
+    const diff = differenze(rimaste, attuali, 'ordine superstiti');
+    const manuali = (c: Character) => c.feats.filter(x => !x.grantedBy).map(posto);
+    const vecchie = manuali(prima), nuove = manuali(dopo), conservate = manuali(via);
+    const accodate = vecchie.filter(v => !conservate.includes(v));
+    if (!isDeepStrictEqual(vecchie, nuove) && !isDeepStrictEqual([...conservate, ...accodate], nuove)) diff.push('ordine di ripresa');
+    return diff;
+}
+
+export function confrontoIncantesimi(prima: string[], dopo: string[], via: string[]) {
+    const diff = differenze(prima, dopo);
+    const restanti = [...via];
+    const superstiti: string[] = [];
+    const rimossi = prima.filter(id => {
+        const i = restanti.indexOf(id);
+        if (i < 0) return true;
+        restanti.splice(i,1);
+        superstiti.push(id);
+        return false;
+    });
+    if (diff.length && !isDeepStrictEqual(via, superstiti)) diff.push('permutazione durante rimozione');
+    if (diff.length && !isDeepStrictEqual(dopo, [...via, ...rimossi])) diff.push('permutazione inattesa ' + dopo.join('/'));
+    return diff;
+}
+
+// La lista complessiva mantiene i blocchi classe, devozione, archetipo.
+// L'accodamento avviene nel blocco di provenienza, non in fondo a tutti e tre.
+type Magia = Pick<Character, 'spellcasting'>;
+export function verificaOrdineMagia(prima: Magia, dopo: Magia, via: Magia) {
+    const diff: string[] = [];
+    for (const k of ['devotionFocusSpells','archetypeFocusSpells'] as const) {
+        const serie = (c: Magia) => c.spellcasting?.[k] ?? [];
+        const ordine = confrontoIncantesimi(serie(prima), serie(dopo), serie(via));
+        diff.push(...ordine.filter(x => x.startsWith('permutazione')).map(x => k + ' ' + x));
+    }
+    const focus = (c: Magia) => c.spellcasting?.focusSpells ?? [];
+    const blocchi = (c: Magia) => [...c.spellcasting?.devotionFocusSpells ?? [], ...c.spellcasting?.archetypeFocusSpells ?? []];
+    if (!isDeepStrictEqual(focus(prima), focus(dopo)) || !isDeepStrictEqual(blocchi(prima), blocchi(dopo))) {
+        const classe = focus(prima).filter(id => !blocchi(prima).includes(id));
+        for (const c of [prima, via, dopo]) {
+            if (!isDeepStrictEqual(focus(c), [...classe, ...blocchi(c)])) diff.push('ordine blocchi di focalizzazione');
+        }
+    }
     return diff;
 }
 
@@ -361,7 +516,10 @@ export async function proprieta({ livelli, passi }: Costruito) {
     const file = new File([JSON.stringify(withUsedCustomDefinitions(pg))], 'pg.json', { type: 'application/json' });
     const importato = await importCharacterFileAsNew(file);
     if (!importato.saved.ok || importato.character.id === pg.id || importato.missingCustom.length) errori.push('importazione fallita');
-    const salvato = getCharacter(importato.character.id);
+    const originale = leggiArchivio(pg.id);
+    if (!originale) throw new Error('Originale perso in archivio');
+    nota('originale', differenze(base, senzaVolatili(apri(originale))));
+    const salvato = leggiArchivio(importato.character.id);
     if (!salvato) throw new Error('Importazione assente in archivio');
     nota('importazione', differenze(base, senzaVolatili(apri(salvato))));
     prova('permutato', () => differenze(costruiti[19], derivati(rigioca(permuta(passi, 1), false))));
@@ -371,11 +529,11 @@ export async function proprieta({ livelli, passi }: Costruito) {
     let nCopie = 0;
     const tolti = new Set<string>();
     const atteso = perPosto(pg);
-    // Una sola voce per PG elenca esattamente le operazioni (indici iniziali, base zero)
-    // che cambiano l'ordine di feats. Il confronto per posto rimane una prova positiva separata.
+    // Diagnostica per occorrenza. I confronti strutturali restano bloccanti.
+    const copieInEccesso: string[] = [];
     const riordini: number[] = [];
     for (const f of pg.feats) {
-        const nome = chiave(f);
+        const nome = posto(f);
         const padre = f.grantedBy && pg.feats.some(x => slug(x.featId) === slug(f.grantedBy!));
         if (!padre) prova('ripresa ' + nome, () => {
             const rimosso = togli(json(pg), f);
@@ -389,33 +547,79 @@ export async function proprieta({ livelli, passi }: Costruito) {
                     errori.push('rimozione ' + nome + ' persa concessione di un altro genitore ' + chiave(x));
                 }
             }
-            const ripreso = rimettili(pg, f, via);
+            const segnalazioni: string[] = [];
+            const ripreso = rimettili(pg, f, via, segnalazioni);
+            for (const messaggio of segnalazioni) errori.push('ripresa ' + nome + ' ' + messaggio);
+            // Confronta con la stessa risposta alternativa applicata all’originale, senza copiare
+            // dal risultato le altre scelte né alcun derivato.
+            let riferimento = pg;
+            if (segnalazioni.length) {
+                const nuoveCaselle = getFeatPlanChoices(ripreso, enLabels, indice(ripreso, nellaReplica(ripreso, pg, f)));
+                for (const b of getFeatPlanChoices(pg, enLabels, indice(pg, f))) {
+                    const k = b.id.slice(b.parentId.length);
+                    if (!segnalazioni.includes('Error: ' + chiave(f) + k + ' non offerta ' + b.value)) continue;
+                    const scelta = nuoveCaselle.find(x => x.id.slice(x.parentId.length) === k);
+                    if (!scelta?.value) throw new Error('alternativa persa');
+                    riferimento = apri(salva(b.select(riferimento, scelta.value)));
+                }
+            }
+            const previsto = riferimento === pg ? atteso : perPosto(riferimento);
             const inOrdine = senzaVolatili(ripreso);
             const nuovo = perPosto(ripreso);
             if (!isDeepStrictEqual(base.feats, inOrdine.feats) && isDeepStrictEqual(atteso.feats, nuovo.feats)) {
                 riordini.push(indice(pg, f));
             }
-            const diff = differenze(atteso, nuovo);
-            const focus = ['focusSpells','archetypeFocusSpells'] as const;
-            for (const k of focus) {
-                if (!isDeepStrictEqual(atteso.spellcasting?.[k]?.slice().sort(), nuovo.spellcasting?.[k]?.slice().sort())) {
-                    diff.push('contenuto ' + k);
+            const diff = [...differenze(previsto, nuovo), ...confrontoOrdine(pg, ripreso, via)];
+            diff.push(...verificaOrdineMagia(previsto, nuovo, via));
+            if (slug(f.featId) === 'alchemical-crafting') {
+                const i = indice(previsto, f);
+                const mappa = previsto.feats[i]?.choiceMap;
+                const chiavi = Object.keys(mappa ?? {});
+                if (mappa && chiavi.length === 4 && chiavi.every(k => /^alchemicalCraftingFormula[1-4]$/.test(k)
+                    && nuovo.formulas?.includes(mappa[k])) && !nuovo.feats[i]?.choiceMap && diff.includes('feats.' + i + '.choiceMap')) {
+                    diff[diff.indexOf('feats.' + i + '.choiceMap')] = 'formule note non riconfermabili';
                 }
             }
-            return [...diff, ...differenze(costruiti[19], derivati(ripreso), 'derivati')];
+            if (diff.includes('spellcasting.tradition') && [previsto, nuovo].every(c =>
+                c.spellcasting?.tradition && c.spellcasting.tradition === c.spellcasting.innateSpells?.find(s => s.tradition)?.tradition)) {
+                diff[diff.indexOf('spellcasting.tradition')] = 'tradizione del primo innato';
+            }
+            // Gli indici da soli non dimostrano un cambio d'ordine. Ogni elemento
+            // deve riapparire identico e i superstiti conservare la sequenza.
+            const sequenze = (c: Pick<Character, 'spellcasting' | 'spellcastingFromFeats' | 'buffs'>) => ({
+                spellcastingFromFeats: c.spellcastingFromFeats,
+                'spellcasting.innateSpells': c.spellcasting?.innateSpells?.map(x => JSON.stringify(x)),
+                buffs: c.buffs?.map(x => JSON.stringify(x)),
+            });
+            for (const k of ['spellcastingFromFeats','spellcasting.innateSpells','buffs'] as const) {
+                if (!diff.some(d => d.startsWith(k + '.'))) continue;
+                const serie = (c: Parameters<typeof sequenze>[0]) => sequenze(c)[k] ?? [];
+                const ordine = confrontoIncantesimi(serie(previsto), serie(nuovo), serie(via));
+                diff.push(...ordine.filter(x => x.startsWith('permutazione')).map(x => k + ' ' + x));
+            }
+            return [...diff, ...differenze(riferimento === pg ? costruiti[19] : derivati(riferimento), derivati(ripreso), 'derivati')];
         });
     }
-    nota('ripresa ordine feats agli indici', riordini.map(String));
+
     const fineRimozioni = performance.now();
     for (const f of pg.feats) {
         if (!tolti.has(chiave(f))) errori.push('mai tolto ' + chiave(f));
-        if (f.grantedBy) prova('copie ' + chiave(f), () => {
-            const fonte = passi.find(p => indice(p.prima, f) < 0 && indice(p.dopo, f) >= 0);
+        const etichetta = pg.feats.filter(x => posto(f) === posto(x)).length > 1 ? chiave(f) : posto(f);
+        if (f.grantedBy) prova('copie ' + etichetta, () => {
+            // Un GrantItem automatico può ricevere choiceParentId solo alla risposta
+            // successiva. La nascita della concessione precede il collegamento.
+            const esiste = (c: Character) => indice(c, f) >= 0 || (f.choiceParentId &&
+                pg.feats.filter(x => posto(x) === posto(f)).length === 1 &&
+                c.feats.some(x => !x.choiceParentId && posto(x) === posto(f)));
+            const fonte = passi.find(p => !esiste(p.prima) && esiste(p.dopo));
             if (!fonte) throw new Error('fonte assente');
             nCopie++;
-            return copie(fonte, f);
+            const info: string[] = [];
+            const diff = copie(fonte, f, info);
+            if (info.length) copieInEccesso.push(etichetta + ' ' + info.join(','));
+            return diff;
         });
     }
-    return { errori, tolti: tolti.size, nCopie, rimozioniMs: Math.round(fineRimozioni - inizioRimozioni),
+    return { errori, riordini, copieInEccesso, tolti: tolti.size, nCopie, rimozioniMs: Math.round(fineRimozioni - inizioRimozioni),
         totaleMs: Math.round(performance.now() - inizio) };
 }

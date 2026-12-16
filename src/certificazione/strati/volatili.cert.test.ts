@@ -19,7 +19,7 @@ function esempio(n: number) {
 it('riconosce istanze diverse senza mutare i dati o perdere i riferimenti', () => {
     const a = esempio(0), b = esempio(3);
     const prima = JSON.stringify(a);
-    expect(Object.keys(VOLATILI)).toHaveLength(10);
+    expect(Object.keys(VOLATILI)).toHaveLength(13);
     expect(senzaVolatili(a)).toEqual(senzaVolatili(b));
     expect(JSON.stringify(a)).toBe(prima);
     b.feats[2].choiceParentId = b.feats[1].planChoiceId;
@@ -46,4 +46,21 @@ it('rifiuta due istanze con lo stesso identificativo', () => {
     const a = esempio(0);
     a.equipment[1].instanceId = a.equipment[0].instanceId;
     expect(() => senzaVolatili(a)).toThrow('duplicato');
+});
+
+it('23 collega le applicazioni e le armi designate alla copia esatta', () => {
+    const conArma = (n: number) => {
+        const c = esempio(n);
+        c.equipment[1].affixedTo = 'a' + n;
+        c.feats.push({ featId: 'signature-weapon', source: 'class', level: 2,
+            choices: ['a' + n], choiceMap: { weapon: 'a' + n } });
+        return c;
+    };
+    const a = conArma(0), b = conArma(1);
+    expect(senzaVolatili(a)).toEqual(senzaVolatili(b));
+    b.equipment[1].affixedTo = 'orfano';
+    expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+    b.equipment[1].affixedTo = 'a1';
+    b.feats[3].choiceMap!.weapon = 'b1';
+    expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
 });

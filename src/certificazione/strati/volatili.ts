@@ -1,3 +1,4 @@
+import { getFeatById } from '../../data';
 import type { Character } from '../../types';
 
 /** Elenco chiuso per L8 e L10. I riferimenti non vengono eliminati: seguono lo stesso identificativo canonico. */
@@ -8,6 +9,9 @@ export const VOLATILI = {
     'feats[].planChoiceId': 'Il suffisso posizionale dipende dall’ordine di acquisizione della copia.',
     'feats[].choiceParentId': 'Riferimento alla copia che concede il talento.',
     'equipment[].instanceId': 'Una nuova copia di inventario riceve un identificativo generato.',
+    'equipment[].affixedTo': 'Riferimento alla copia a cui è applicato l’oggetto.',
+    'feats[].choiceMap[arma designata]': 'La designazione identifica la copia, anche per la spada del Tengu.',
+    'feats[].choices[arma designata]': 'La risposta compatta conserva lo stesso riferimento.',
     equippedArmorInstanceId: 'Riferimento alla copia indossata.',
     equippedShieldInstanceId: 'Riferimento alla copia dello scudo.',
     'grantedItemLedger.*': 'Riferimento alla copia concessa, oppure stringa vuota se già presente.',
@@ -43,6 +47,17 @@ export function senzaVolatili(personaggio: Character) {
             e.instanceId = copie.get(e.instanceId)!;
         }
     });
+    const riferimento = (v: string) => copie.get(v) ?? v;
+    for (const e of pg.equipment) if (e.affixedTo) e.affixedTo = riferimento(e.affixedTo);
+    for (const f of pg.feats) {
+        const tipo = getFeatById(f.featId)?.id ?? f.featId;
+        if (tipo === 'signature-weapon' || tipo === 'aristocratic-arms') {
+            if (f.choices) f.choices = f.choices.map(riferimento);
+            if (f.choiceMap) for (const [k,v] of Object.entries(f.choiceMap)) f.choiceMap[k] = riferimento(v);
+        } else if (tipo === 'tengu-weapon-familiarity' && f.choiceMap?.tenguFamiliarSword) {
+            f.choiceMap.tenguFamiliarSword = riferimento(f.choiceMap.tenguFamiliarSword);
+        }
+    }
     for (const k of ['equippedArmorInstanceId', 'equippedShieldInstanceId'] as const) {
         const valore = pg[k];
         if (valore) pg[k] = copie.get(valore) ?? valore;

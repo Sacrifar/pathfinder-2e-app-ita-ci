@@ -1,12 +1,25 @@
 /** Strato 2. Il verbale conserva le risposte vere, per rigiocarle anche se cambia l'ordine dei menu. */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { EidolonOptions } from '../../components/desktop/EidolonOptions';
+import { LanguageProvider } from '../../hooks/useLanguage';
+import { getActiveLanguage, setActiveLanguage } from '../../utils/defaultLanguage';
+import { getDedicationEidolon } from '../../utils/summonerDedication';
+import { createEidolon } from '../../data/pets';
+import { isEidolonPet } from '../../utils/petStats';
+import { it } from '../../i18n/it';
 import { buildLevelSections, isChoicePending } from '../../components/desktop/levelSections';
 import { ancestries, backgrounds, classes, getFeatById, getFeats, getHeritages, getSpells } from '../../data';
 import { en } from '../../i18n/en';
 import type { Character } from '../../types';
+import { prepareCharacterUpdate } from '../../utils/characterUpdate';
+import { addTacticToFolio, getFolioTacticIds, getTacticsByTier } from '../../utils/commanderTactics';
 import { getBoostSources } from '../../utils/boostActions';
 import { getChoiceSlots, narrowChoiceOptions } from '../../utils/choiceActions';
-import { featLevelFor, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
-import { parseFeatChoices, pickBelowLevel } from '../../utils/featChoiceParsing';
+import { findOpenSlotFeatIndex } from '../../utils/featSelection';
+import { isSpecializationGrantTag } from '../../utils/grantTags';
+import { checkSlotFeatPrerequisites, getPrerequisiteCharacter, featLevelFor, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
+import { getFeatChoiceValue, parseFeatChoices, pickBelowLevel } from '../../utils/featChoiceParsing';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { foundrySlug } from '../../utils/foundrySlug';
@@ -17,14 +30,14 @@ import { getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../ut
 import { getSkillTrainingSlots } from '../../utils/skillTrainingSlots';
 import { DEFAULT_SPELL_BROWSER_FILTERS, getOfferedSpells } from '../../utils/spellOffers';
 import { getSpellByStoredId } from '../../utils/spellSlug';
-import type { Atteso, Classe } from '../atteso.schema';
+import type { Atteso, Classe, VoceTalento } from '../atteso.schema';
 import { copione, type Azione } from '../banco/azioni';
 import type { Inventario } from '../banco/inventario';
 import { getSuggestedEffects } from '../../utils/effectSuggestions';
 import { effectChoiceOptions } from '../../utils/effectChoiceLabels';
 import { visibleEffectChoices } from '../../utils/effectInstances';
 import { effectChoiceFacts } from '../../utils/effectChoiceFacts';
-import { leggiPrerequisito, type Requisito } from '../banco/prerequisiti';
+import { CARATTERISTICHE, GRADI, leggiPrerequisito, type Requisito } from '../banco/prerequisiti';
 import type { Personaggio, Piano } from '../banco/piano';
 import { getAlchemicalCraftingFormulaOptions, getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
 import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
@@ -35,7 +48,7 @@ import { formuleCompatibili, Sessione } from '../banco/sessione';
 
 export const enLabels: PlanChoiceLabels = { language: 'en', t: k => en[k] || k, getName: e => e.name };
 export interface Passo { azione: Azione; prima: Character; dopo: Character }
-export interface Costruito { livelli: Character[]; passi: Passo[]; caselle: number; errori: string[] }
+export interface Costruito { livelli: Character[]; passi: Passo[]; caselle: number; errori: string[]; mancanti: string[] }
 
 export function stessaLista(a: string[], b: string[]) {
     return JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -62,8 +75,8 @@ export function valoriAperti(passi: Passo[]) {
     for (const { azione: a, prima, dopo } of passi) {
         if (a.a === 'firma') {
             const firme = dopo.spellcasting?.signatureSpells ?? [];
-            if (firme.length && !prima.spellcasting?.signatureSpells?.length) {
-                valori.push({ chiave: 'Signature Spells', valore: JSON.stringify(firme) });
+            for (const id of firme.filter(v => !prima.spellcasting?.signatureSpells?.includes(v))) {
+                valori.push({ chiave: 'Signature Spells|' + getSpellByStoredId(id)!.rank, valore: id });
             }
         }
         if (a.a !== 'scelta' || a.scelta.valore !== null) continue;
@@ -71,15 +84,30 @@ export function valoriAperti(passi: Passo[]) {
         const voce = (pg: Character) => pg.feats.filter(x => getFeatById(x.featId)?.name === fonte)[a.copia];
         const f = voce(dopo);
         const vecchia = voce(prima);
-        const cambiati = Object.entries(f?.choiceMap ?? {}).filter(([k, v]) => v && v !== vecchia?.choiceMap?.[k]).map(([,v]) => v);
+        const cambiati = Object.entries(f?.choiceMap ?? {}).filter(([k, v]) => v && v !== vecchia?.choiceMap?.[k])
+            .sort(([x],[y]) => x < y ? -1 : x > y ? 1 : 0).map(([,v]) => v);
+        const multiple = fonte === 'Pet' && flag === 'testo:elenco' ? ['petAbility1','petAbility2']
+            : fonte === 'Minor Magic' && flag === 'testo:incantesimo' ? ['cantrip1','cantrip2']
+            : fonte === "Kreighton's Cognitive Crossover" && flag === 'testo:abilita' ? ['crossoverSkill1','crossoverSkill2'] : [];
+        if (multiple.length) {
+            for (const k of multiple) {
+                const v = f?.choiceMap?.[k];
+                if (!v) throw new Error(dopo.name + ' senza risposta ' + fonte + '/' + k);
+                valori.push({ chiave: [fonte,flag,k].join('|'), valore: v });
+            }
+            continue;
+        }
         const aggiunte = (a: string[] = [], b: string[] = []) => b.filter(x => !a.includes(x));
         const dati = flag === 'testo:lingua' ? aggiunte(prima.chosenLanguages, dopo.chosenLanguages)
             : flag.startsWith('testo:formula') ? aggiunte(prima.formulas, dopo.formulas)
-            : flag === 'companionType' && dopo.pets?.length ? dopo.pets.map(x => x.name)
+            : flag === 'companionType' && dopo.pets?.length ? dopo.pets.filter(x => !prima.pets?.some(p => p.id === x.id)).map(x => x.name)
             : flag === 'testo:incantesimo' && !cambiati.length ? aggiunte(prima.spellcasting?.knownSpells, dopo.spellcasting?.knownSpells)
             : cambiati.length ? cambiati : f?.choices;
         if (!dati?.some(Boolean)) throw new Error(dopo.name + ' senza risposta misurabile ' + fonte + '/' + flag);
-        valori.push({ chiave: fonte + '|' + flag, valore: JSON.stringify(dati) });
+        dati.forEach((v,i) => {
+            if (!v) throw new Error(fonte + '/' + flag + ' risposta vuota ' + i);
+            valori.push({ chiave: fonte + '|' + flag + (dati.length > 1 ? '|' + (i + 1) : ''), valore: v });
+        });
     }
     return valori;
 }
@@ -104,12 +132,252 @@ function requisito(c: Character, r: Requisito): boolean {
     }
 }
 
+type Opzione = { label: string; value: string };
+export function elencoChiuso(fonte: string, attese: string[], offerte: Opzione[], escluse: string[] = []) {
+    const normalizza = (testo: string) => {
+        if (fonte === 'druid-dedication' || fonte === 'oracle-dedication') testo = testo.replace(/ \([^()]+\)$/, '');
+        if (fonte === 'druid-dedication') testo = testo.replace(/ order$/i, '');
+        if (fonte === 'psychic-dedication') testo = testo.replace(/^the /i, '');
+        return foundrySlug(testo);
+    };
+    const previste = attese.map(normalizza).filter(x => !escluse.includes(x));
+    return stessaLista(offerte.map(o => normalizza(o.label)), previste)
+        || stessaLista(offerte.map(o => normalizza(o.value)), previste);
+}
+
+// La caratteristica della Dedizione concessa si sceglie fra gli aumenti di classe.
+// La sua offerta completa (compresa Des) è confrontata in controllaRighe.
+export function sceltaDiChiave(atteso: Atteso, slug: string, opzioni: string[]) {
+    const ded = atteso.classi.rogue.choiceLists.eldritchDedications?.find(d => d.slug === slug);
+    return !!ded && stessaLista(ded.ability, opzioni.map(v => CARATTERISTICHE[v.toLowerCase()] ?? v.toLowerCase()));
+}
+
+// La Dedizione sceglie il tipo. La caratteristica si sceglie sulla carta
+// dell'eidolon, in un selettore distinto da quello del talento.
+export function caratteristicheEidolon(character: Character): Opzione[] {
+    const templateId = getDedicationEidolon(character)?.template?.id;
+    if (!templateId) return [];
+    const pet = createEidolon('Eidolon', templateId, character.level);
+    if (!isEidolonPet(pet)) throw new Error('Eidolon non creato');
+    const lingua = getActiveLanguage();
+    try {
+        const contenitore = document.createElement('div');
+        contenitore.innerHTML = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(EidolonOptions, {
+            character, data: pet.data, templateId, shrinkSizes: [], weightyEligible: [], onChange: () => {},
+        })));
+        const etichetta = (getActiveLanguage() === 'it' ? it : en)['eidolon.keyAttribute'];
+        const menu = Array.from(contenitore.querySelectorAll('label')).filter(l => l.querySelector('span')?.textContent === etichetta);
+        return menu.flatMap(l => Array.from(l.querySelectorAll('option'), o => ({ value: o.value, label: Object.keys(CARATTERISTICHE).find(k => CARATTERISTICHE[k] === o.value) ?? o.value })));
+    } finally { setActiveLanguage(lingua); }
+}
+
+export function talentiDellaMusa(atteso: Atteso, musa: string, offerte: string[]) {
+    const sub = atteso.classi.bard.subclasses.find(s => s.slug === musa);
+    if (!sub) throw new Error('Musa non riconosciuta ' + musa);
+    const validi = sub.classFeats.filter(v => v.level === 1);
+    return offerte.filter(id => !validi.some(v => v.id === id || v.slug === id || getFeatById(id)?.rawId === v.id));
+}
+
+// FeatBrowser mostra warnings quando met è vero. Un altro avviso sulla stessa
+// riga non giustifica il requisito mancante. Il formato del testo è quello del talento.
+export function verificaAvviso(testo: string, esito: ReturnType<typeof checkSlotFeatPrerequisites>, disponibile: boolean) {
+    if (!disponibile) return;
+    if (!esito.met) return 'blocco aggirato';
+    const r = leggiPrerequisito(testo);
+    const blocca = r.tipo === 'abilita' || r.tipo === 'percezione' || r.tipo === 'caratteristica'
+        || r.tipo === 'oppure' || / muse$/i.test(testo) || (r.tipo === 'nome' && !!getFeatById(foundrySlug(testo)));
+    if (blocca) return 'blocco assente';
+    if (!esito.warnings?.some(w => w.trim().toLowerCase() === testo.trim().toLowerCase())) return 'avviso assente';
+}
+
+// Tre esiti: non trasformare un requisito senza interprete in un sì.
+export function prerequisitiAttesi(c: Character, v: VoceTalento, atteso: Atteso, classe: Classe, sottoclasse?: string,
+    mancanti: string[] = []) {
+    const tabella = atteso.classi[classe];
+    const posseduti = c.feats.filter(f => f.level <= c.level);
+    const ha = (nome: string) => posseduti.some(f => getFeatById(f.featId)?.name.toLowerCase() === nome.toLowerCase());
+    const stato = tabella.levels[c.level - 1].state;
+    const sub = tabella.subclasses.find(s => s.name === sottoclasse);
+    const privilegi = tabella.levels.slice(0,c.level).flatMap(l => l.gains.features)
+        .filter(f => !sub?.suppresses?.includes(f.slug));
+    const valuta = (r: Requisito): boolean | undefined => {
+        switch (r.tipo) {
+            case 'nome': {
+                if (privilegi.some(p => p.name.toLowerCase() === r.nome) || sub?.grants.some(g =>
+                    g.level <= c.level && g.name.toLowerCase() === r.nome) || ha(r.nome)) return true;
+                const nome = foundrySlug(r.nome);
+                if (nome === 'focus-pool') return (stato.focusPoints ?? 0) > 0;
+                if (nome === 'ruffian-rogue') return sub?.slug === 'ruffian';
+                if (nome === 'avenger' || nome === 'wellspring-magic') return sub?.slug === nome;
+                if (tabella.base.focus?.classSpells.some(x => x.slug === nome && x.level <= c.level)) return true;
+                if (atteso.talenti.has(nome + '-' + classe)) return posseduti.some(f =>
+                    foundrySlug(getFeatById(f.featId)!.name) === nome + '-' + classe);
+                if (atteso.talenti.has(nome) || tabella.levels.some(l =>
+                    l.gains.features.some(f => f.name.toLowerCase() === r.nome))) return false;
+                return undefined;
+            }
+            case 'sottoclasse': return sottoclasse?.toLowerCase() === r.nome ||
+                posseduti.some(f => getFeatById(f.featId)?.id === 'multifarious-muse' && getFeatChoiceValue(f, getFeatById(f.featId)!, 'muse') === foundrySlug(r.nome));
+            case 'caratteristica': return requisito(c,r);
+            case 'dadi': return r.nome === 'sneak attack' ? parseInt(stato.sneakAttack ?? '0') >= r.dadi : undefined;
+            case 'percezione': return stato.ranks.perception >= GRADI.indexOf(r.grado) + 1;
+            case 'archetipo': return r.talenti.every(ha);
+            case 'abilita': {
+                const nomi = [...r.abilita];
+                if (ha('Versatile Performance') && nomi.some(n => ['deception','diplomacy','intimidation'].includes(n))
+                    && v.slug !== 'versatile-performance' && getFeatById(v.id)?.category === 'skill') nomi.push('performance');
+                return c.skills.some(s => nomi.includes(s.name.toLowerCase()) && s.proficiency !== 'untrained'
+                    && GRADI.indexOf(s.proficiency) >= GRADI.indexOf(r.grado));
+            }
+            case 'oppure': {
+                const esiti = r.alternative.map(valuta);
+                return esiti.includes(true) || (esiti.includes(undefined) ? undefined : false);
+            }
+            default: return undefined;
+        }
+    };
+    const esiti = (v.expectedPrerequisites ?? v.prerequisites).map(t => {
+        const esito = valuta(leggiPrerequisito(t));
+        if (esito === false) mancanti.push(t);
+        return esito;
+    });
+    return esiti.includes(false) ? false : esiti.includes(undefined) ? undefined : true;
+}
+
+export function verificaRiempimento(inv: Inventario, nome: string, caselle: PlanChoice[], sottoclasse?: string, c?: Character, indice?: number) {
+    const voce = Object.values(inv.riempimento).flat().find(x => x.nome === nome);
+    const errori: string[] = [];
+    for (const scelta of voce?.scelte ?? []) {
+        if (!scelta.opzioni) continue;
+        const armature = [...inv.difeseClasse, ...inv.sottoclassi.find(s => s.nome === sottoclasse)?.armature ?? []];
+        const altre = c?.feats.filter((f,i) => i !== indice && getFeatById(f.featId)?.name === nome) ?? [];
+        const escluse = altre.flatMap(f => f.choices ?? []);
+        const previste = scelta.difese ? ['light','medium','heavy'].filter(x => !armature.includes(x)).slice(0,1) : scelta.opzioni.filter(o => !escluse.includes(o));
+        const box = caselle.filter(b => b.id === b.parentId + '-' + scelta.flag || 'scelta' + b.choiceIndex === scelta.flag);
+        if (box.length !== 1 || !elencoChiuso(foundrySlug(nome), previste, box[0].options)) {
+            errori.push(nome + ' elenco chiuso ' + scelta.flag + ' attese ' + previste.join(',') + ' offerte ' +
+                box.flatMap(b => b.options.map(o => o.value)).sort().join(','));
+        }
+    }
+    return errori;
+}
+
+export function verificaInnati(caselle: PlanChoice[], tradizione: string, numero: number) {
+    const errori: string[] = [];
+    if (caselle.length !== numero) errori.push('numero trucchetti ' + caselle.length);
+    for (const b of caselle) {
+        if (b.options.some(o => {
+            const inc = getSpellByStoredId(o.value);
+            return !inc || inc.rank !== 0 || inc.rarity !== 'common' || inc.isRitual || !inc.traditions.some(t => t === tradizione);
+        })) errori.push(b.id + ' trucchetto fuori lista ' + tradizione);
+    }
+    return errori;
+}
+
+export const debolezza = (id: string, fonte?: string) => id === 'weakness' && fonte === 'vicious-debilitations' ? 'weakness-vicious' : id;
+
+export function righeAggiuntive(c: Character, righeOra: { id: string; featEntryIndex?: number; maxValue?: number }[], caselle: PlanChoice[], precedente?: Character) {
+    const l = c.level;
+    const errori: string[] = [];
+    const registrate = c.intBonusSkills?.[l]?.length ?? 0;
+    const int = precedente ? Math.max(0, Math.floor(c.abilityScores.int / 2) - Math.floor(precedente.abilityScores.int / 2)) : registrate;
+    const righeInt = righeOra.filter(r => r.id.startsWith('intBonusSkills'));
+    if (int !== registrate || righeInt.length !== Number(int > 0) || (int && (righeInt[0]?.id !== 'intBonusSkills' + l
+        || righeInt[0].maxValue !== int))) errori.push('intBonusSkills' + l);
+    const gratuite = c.feats.flatMap((f,i) => {
+        if (f.level !== l || !f.grantedBy || (f.source !== 'bonus' && !isSpecializationGrantTag(f.grantedBy))) return [];
+        const figlia = caselle.some(b => b.level === l && b.parentId.startsWith('feat-') && b.value &&
+            getFeatById(b.value)?.id === getFeatById(f.featId)?.id &&
+            getFeatById(c.feats[Number(b.parentId.slice(5))]?.featId)?.id === getFeatById(f.grantedBy)?.id);
+        return figlia ? [] : [String(i)];
+    });
+    const viste = righeOra.filter(r => r.id.startsWith('freeFeat-')).map(r => String(r.featEntryIndex));
+    if (!stessaLista(gratuite, viste)) errori.push('freeFeat attese ' + gratuite + ' presenti ' + viste);
+    return errori;
+}
+
+export function occupante(c: Character, indice: number, tipo: string, nome: string) {
+    const f = c.feats[indice];
+    return !!f && f.level === c.level && (f.slotType ?? f.source) + 'Feat' === tipo
+        && f.source !== 'heritage' && f.source !== 'bonus' && !isSpecializationGrantTag(f.grantedBy)
+        && getFeatById(f.featId)?.name === nome;
+}
+
+export function figlie(livello: number, righe: string[], caselle: PlanChoice[]) {
+    return stessaLista(righe, caselle.filter(b => b.level <= livello && b.parentId !== 'class-skill-training').map(b => b.level + '/' + b.id));
+}
+
+// I talenti ricevuti da un menu libero possono aprire domande che il copione
+// non conosce. Si completano sulla copia di prova, senza cambiare la base di L6
+// usata per la riproduzione. Una risposta prevista o già data non si ripara.
+function completaExtra(c: Character, caselle: PlanChoice[], pendenti: ReturnType<typeof righe>, pg: Personaggio) {
+    const risposte = new Map<string,string>();
+    for (const b of caselle) if (b.value) risposte.set(b.id, b.value);
+    const usate = new Set<string>();
+    const errori: string[] = [];
+    const leggi = () => [...getFeaturePlanChoices(c, enLabels), ...getFeatPlanChoices(c, enLabels)];
+    const aperte = (sezioni: typeof pendenti) => sezioni.flatMap(s =>
+        s.choices.filter(isChoicePending).map(r => ({ r, livello: s.level })));
+    const coda = aperte(pendenti);
+    const viste = new Set(coda.map(x => x.r.id));
+    for (const { r, livello } of coda) {
+        if (r.type === 'tactics' && r.maxValue && r.currentCount === 0) {
+            for (const tattica of getTacticsByTier('basic').slice(0, r.maxValue)) {
+                c = prepareCharacterUpdate(addTacticToFolio(c, tattica.id, livello));
+                if (!getFolioTacticIds(c, livello).includes(tattica.id)) errori.push(r.id + ' tattica rifiutata');
+            }
+            continue;
+        }
+        const b = caselle.find(x => x.id === r.id);
+        if (!b || risposte.has(r.id) || b.value || b.stalePick || b.duplicate || !b.parentId.startsWith('feat-')) continue;
+        const entry = c.feats[Number(b.parentId.slice(5))];
+        const f = getFeatById(entry.featId)!;
+        const flag = b.id.slice(b.parentId.length + 1);
+        // Il piano specifica già le risposte delle Dedizioni del racket. La
+        // casella di sostituzione generata dalla Dedizione stessa resta un rilievo.
+        if (entry.grantedBy === 'eldritch-trickster') continue;
+        if (pg.scelte.some(s => s.fonte === f.name && (s.flag === flag || s.flag === 'scelta' + b.choiceIndex))) continue;
+        const testo = (f.id === 'natural-skill' && /^naturalLore(One|Two)$/.test(flag))
+            || (f.id === 'additional-lore' && flag === 'lore');
+        const concessione = entry.grantedBy && (f.traits.includes('dedication') || f.id === 'adopted-ancestry');
+        if (!testo && !concessione && !(f.id === 'deep-lore' && /^deep-lore-\d+$/.test(b.id))) continue;
+        const valore = b.options.find(o => !usate.has(o.value))?.value ?? b.options[0]?.value;
+        if (!valore) continue;
+        c = prepareCharacterUpdate(b.select(c, valore));
+        risposte.set(b.id, valore);
+        usate.add(valore);
+        caselle = leggi();
+        // La via del Pistolero, per esempio, può aprire una sostituzione.
+        // Ogni casella entra in coda una volta. Una risposta persa resta rossa.
+        if (concessione) for (const x of aperte(righe(c))) {
+            if (viste.has(x.r.id)) continue;
+            viste.add(x.r.id);
+            coda.push(x);
+        }
+    }
+    const finali = leggi();
+    for (const [id, valore] of risposte) {
+        if (!finali.some(b => b.id === id && b.value === valore)) errori.push(id + ' risposta non conservata');
+    }
+    for (const r of righe(c).flatMap(x => x.choices).filter(isChoicePending)) {
+        const b = finali.find(x => x.id === r.id);
+        const entry = b && c.feats[Number(b.parentId.slice(5))];
+        const racket = entry?.grantedBy === 'eldritch-trickster' && /^feat-\d+-(conditionalSkill|grantPick)_\d+$/.test(r.id);
+        errori.push((racket ? 'sostituzione racket ' : 'in sospeso ') + r.id + ' ' + r.label);
+    }
+    return errori;
+}
+
 export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, classe: Classe): Costruito {
-    const risultato: Costruito = { livelli: [], passi: [], caselle: 0, errori: [] };
+    const risultato: Costruito = { livelli: [], passi: [], caselle: 0, errori: [], mancanti: [] };
     const t = atteso.classi[classe];
     const sub = t.subclasses.find(x => x.name === pg.sottoclasse)!;
     const minimi = inv.sottoclassi.find(x => x.nome === pg.sottoclasse)!.livelliRidotti;
     const sessione = new Sessione();
+    const perId = new Map([...atteso.talenti.values()].map(v => [v.id,v]));
+    const manca = (k: string) => {
+        if (!risultato.mancanti.includes(k)) risultato.mancanti.push(k);
+    };
     const errore = (voce: string) => risultato.errori.push(voce);
     const lista = (id: string, offerta: string[], prevista: string[]) => {
         if (!stessaLista(offerta, prevista)) errore(id + ' offerta ' + offerta.length +
@@ -127,12 +395,18 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
         const posti = righeOra.filter(r => /^(class|ancestry|skill|general)Feat\d+-\d+$/.test(r.id));
         lista(pref + 'posti', posti.map(x => x.type), Object.entries(gains.feats).flatMap(([k,n]) => Array<string>(n).fill(k + 'Feat')));
         for (const r of posti) {
-            const f = c.feats[r.featEntryIndex ?? -1];
-            if (!f || f.level !== l || (f.slotType ?? f.source) + 'Feat' !== r.type) errore(pref + r.id + ' occupante');
+            const tipo = r.type.replace(/Feat$/, '');
+            const attesoPosto = pg.posti.find(x => x.livello === l && x.tipo === tipo && !x.origine);
+            if (!attesoPosto || !occupante(c, r.featEntryIndex ?? -1, r.type, attesoPosto.talento)) errore(pref + r.id + ' occupante');
         }
-        lista(pref + 'privilegi', righeOra.filter(x => x.id.startsWith('classFeature-')).map(x =>
-            classes.find(k => k.id === c.classId)?.classFeatures.find(r => r.name === x.label)?.sourceName ?? x.label),
-            gains.features.filter(x => !sub.suppresses?.includes(x.slug)).map(x => x.name));
+        const presenti = righeOra.filter(x => x.id.startsWith('classFeature-')).map(x =>
+            classes.find(k => k.id === c.classId)?.classFeatures.find(r => r.name === x.label)?.sourceName ?? x.label);
+        const previsti = gains.features.filter(x => !sub.suppresses?.includes(x.slug)).map(x => x.name);
+        for (const x of gains.features.filter(x => sub.suppresses?.includes(x.slug) && presenti.includes(x.name))) {
+            errore(pref + 'privilegio sostituito ancora visibile ' + x.slug);
+            previsti.push(x.name); // contalo una volta, senza perdere le altre differenze
+        }
+        lista(pref + 'privilegi', presenti, previsti);
         const attese = l === 1 ? ['class','ancestry','background','heritage','heritageFeat','classSpecialization','skillTraining','boosts'] : [];
         if (gains.skillIncreases) attese.push('skillIncrease' + l);
         if (l > 1 && gains.attributeBoosts) attese.push('boosts' + l);
@@ -164,19 +438,18 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             const offerte = getAvailableDebilitations(c);
             if (quanti && getMaxDebilitations(c) !== quanti) errore(pref + 'numero debilitazioni');
             if (quanti !== 0 && gains.choices.some(x => x.what === 'debilitation (in play)')) risultato.caselle += quanti;
-            // Le chiavi delle debolezze nell'app nominano il talento, la tabella può nominare
-            // il danno. L'identità comune è la debolezza più l'ID del talento che la concede.
-            const debolezza = (id: string, fonte?: string) => id.includes('weakness') && fonte ? 'weakness/' + fonte : id;
-            lista(pref + 'debilitazioni', offerte.map(o => debolezza(o.id, o.feat?.slug)),
+            lista(pref + 'debilitazioni', offerte.map(o => o.id),
                 opzioni.map(o => debolezza(o.key, o.requires?.slug ?? getFeatById(o.requires?.id)?.id)));
         }
+        const caselle = [...getFeaturePlanChoices(c, enLabels), ...getFeatPlanChoices(c, enLabels)];
+        const righeFiglie = sezioni.filter(x => x.level <= l).flatMap(x => x.choices.filter(r => r.parentId).map(r => x.level + '/' + r.id));
+        if (!figlie(l, righeFiglie, caselle)) errore(pref + 'figlie');
+        for (const e of righeAggiuntive(c, righeOra, caselle, risultato.livelli[l-2])) errore(pref + e);
+        risultato.caselle += c.intBonusSkills?.[l]?.length ?? 0;
         if (l === 20) {
-            for (const r of sezioni.flatMap(x => x.choices).filter(isChoicePending)) {
-                errore('in sospeso ' + r.id + ' ' + r.label);
+            if (sezioni.some(s => s.choices.some(isChoicePending))) {
+                completaExtra(c, caselle, sezioni, pg).forEach(errore);
             }
-            const caselle = [...getFeaturePlanChoices(c, enLabels), ...getFeatPlanChoices(c, enLabels)];
-            lista('figlie', sezioni.flatMap(x => x.choices.filter(r => r.parentId).map(r => x.level + '/' + r.id)),
-                caselle.filter(b => b.parentId !== 'class-skill-training').map(b => b.level + '/' + b.id));
             verificaCaselle(c, caselle);
         }
     }
@@ -209,17 +482,66 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             if (visti.has(f.id) && !isRepeatableFeat(f)) errore(f.name + ' doppio');
             visti.add(f.id);
             const delTalento = caselle.filter(b => b.parentId === 'feat-' + i);
-            const voceAttesa = atteso.talenti.get(foundrySlug(f.name)) ?? [...atteso.talenti.values()].find(x => x.id === f.rawId);
+            const voceAttesa = perId.get(f.rawId ?? '') ?? atteso.talenti.get(foundrySlug(f.name));
+            if (!voceAttesa) {
+                for (const e of verificaRiempimento(inv, f.name, delTalento, pg.sottoclasse, c, i)) errore(e);
+            }
+            const escluse: string[] = [];
+            if (voceAttesa?.slug === 'multifarious-muse') {
+                escluse.push(sub.slug);
+                for (const altra of c.feats) {
+                    if (altra === voce || getFeatById(altra.featId)?.id !== f.id) continue;
+                    const scelta = getFeatChoiceValue(altra, f, 'muse');
+                    if (scelta) escluse.push(scelta);
+                }
+                const musa = getFeatChoiceValue(voce, f, 'muse');
+                const concessione = delTalento.find(b => b.id === b.parentId + '-feat');
+                if (!musa || !concessione || escluse.includes(musa)) errore(f.name + ' musa o concessione assente o duplicata');
+                else if (!voceAttesa.choices.some(s => s.filter)) manca(f.id + '/filtro talento');
+                else {
+                    const errati = talentiDellaMusa(atteso, musa, concessione.options.map(o => o.value));
+                    if (errati.length) errore(f.name + ' talenti senza requisito ' + musa + ' ' + errati.sort().join(','));
+                }
+            }
+            if (voceAttesa?.slug === 'psychic-dedication') {
+                const psi = delTalento.find(b => b.id === b.parentId + '-psiCantrip');
+                if (!psi) errore(f.name + ' trucchetto psi assente');
+                else {
+                    const incantesimi = getSpells();
+                    for (const o of psi.options) {
+                        const inc = getSpellByStoredId(o.value) ?? incantesimi.find(s => s.name === o.value);
+                        if (!inc || inc.rank !== 0 || inc.isRitual) errore(psi.id + ' trucchetto ' + o.value);
+                    }
+                    // La tabella descrive il filtro ma non associa i nomi dei due
+                    // trucchetti standard a ciascuna mente cosciente.
+                    const mente = getFeatChoiceValue(voce, f, 'consciousMind')?.replace(/^the-/, '');
+                    const lista = mente && voceAttesa.choices.find(x => x.options && foundrySlug(x.what).includes(mente));
+                    if (!lista || !lista.options) manca(f.id + '/trucchetti standard per mente');
+                    else if (!elencoChiuso(f.id, lista.options, psi.options)) errore(psi.id + ' trucchetti della mente');
+                }
+            }
+            if (voceAttesa?.slug === 'minor-magic') {
+                const filtro = voceAttesa.choices.find(s => s.filter && s.count === 2);
+                if (!filtro) manca(f.id + '/trucchetti');
+                else {
+                    const innati = delTalento.filter(b => /-cantrip\d+$/.test(b.id));
+                    for (const e of verificaInnati(innati, voce.choiceMap?.tradition ?? '', filtro.count!)) errore(e);
+                }
+            }
             for (const scelta of voceAttesa?.choices ?? []) {
                 if (!scelta.options) continue;
+                if (voceAttesa!.slug === c.eldritchTricksterArchetype + '-dedication'
+                    && sceltaDiChiave(atteso, voceAttesa!.slug, scelta.options)) continue;
                 const alTavolo = effetti.filter(e => e.sourceNames.includes(f.name)).flatMap(e =>
                     visibleEffectChoices(e.def, undefined, effectChoiceFacts(c)).map(x => ({ options: effectChoiceOptions(x, enLabels.t, 'en') })));
                 risultato.caselle += alTavolo.length;
-                const compatibili = [...delTalento, ...alTavolo].filter(b => stessaLista(b.options.map(o => foundrySlug(o.label)), scelta.options!.map(foundrySlug))
-                    || stessaLista(b.options.map(o => o.value), scelta.options!));
+                const eidolon = f.id === 'summoner-dedication' && /eidolon/i.test(scelta.what) && /attribute|ability/i.test(scelta.what);
+                const menu = eidolon ? [{ options: caratteristicheEidolon(c) }] : [...delTalento, ...alTavolo];
+                const compatibili = menu.filter(b => elencoChiuso(voceAttesa!.slug, scelta.options!, b.options, escluse));
                 const progressione = Object.entries(scelta.countByLevel ?? {}).filter(([l]) => Number(l) <= c.level);
                 const n = progressione.length ? progressione[progressione.length - 1][1] : scelta.count ?? 1;
-                if (compatibili.length !== n) errore(f.name + ' elenco chiuso ' + compatibili.length);
+                if (compatibili.length !== n) errore(f.name + ' elenco chiuso ' + compatibili.length + '/' + n
+                    + ' menu ' + (menu.map(b => b.options.length).join(',') || 'assente'));
             }
         }
     }
@@ -245,10 +567,34 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             });
             risultato.caselle++;
             const ownedFeatIds = getOwnedFeatIds(prima.feats);
+            const aperto = tipo && findOpenSlotFeatIndex(prima, tipo, l, 0);
+            const alPosto = getPrerequisiteCharacter(prima, l, allowedFeatIds, aperto)!;
             for (const f of offerti) {
                 // Il browser rende visibili anche voci disabilitate (vincolo di dedizione).
-                const disponibile = isSlotFeatSelectable(f, { ownedFeatIds, aboveSlotLevel: featLevelFor(prima, f) > l, prerequisitesMet: true });
-                if (disponibile && ((minimi[f.name] ?? f.level) > l || (ownedFeatIds.has(f.id) && !isRepeatableFeat(f)))) {
+                const v = perId.get(f.rawId ?? '') ?? atteso.talenti.get(foundrySlug(f.name));
+                const sopra = featLevelFor(prima, f) > l;
+                // Per le voci fuori tabella restano gli invarianti di livello e di unicità.
+                // La verifica completa dell'app serve solo per le possibili violazioni.
+                const oltre = (minimi[f.name] ?? f.level) > l;
+                const duplicato = ownedFeatIds.has(f.id) && !isRepeatableFeat(f);
+                if (!v && !oltre && !duplicato) continue;
+                const esito = checkSlotFeatPrerequisites(f, prima, alPosto);
+                const disponibile = isSlotFeatSelectable(f, { ownedFeatIds, aboveSlotLevel: sopra, prerequisitesMet: esito.met });
+                // Il copione registra anche la conferma di una concessione bloccata
+                // già presente nel posto. Solo una nuova presa usa Seleziona.
+                const preso = f.name === azione.nome && !prima.feats.some(x => x.grantedBy
+                    && x.level === l && x.slotType === tipo && getFeatById(x.featId)?.id === f.id);
+                if (preso && !disponibile) errore('L' + l + ' ' + f.name + ' presa non consentita');
+                if ((disponibile || preso) && v) {
+                    const assenti: string[] = [];
+                    const validi = prerequisitiAttesi(alPosto, v, atteso, classe, pg.sottoclasse, assenti);
+                    for (const testo of assenti) {
+                        const scarto = verificaAvviso(testo, esito, disponibile || preso);
+                        if (scarto) errore('L' + l + ' ' + v.slug + ' ' + scarto + ' ' + testo);
+                    }
+                    if (validi === undefined) manca(v.slug + '/prerequisiti');
+                }
+                if (disponibile && (oltre || duplicato)) {
                     errore('L' + l + ' ' + tipo + ' ' + f.name + ' illegale');
                 }
             }
@@ -258,12 +604,17 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
         if (azione.a === 'scelta' && azione.scelta.flag === 'eldritchTrickster') {
             risultato.caselle++;
             const valide = t.choiceLists.eldritchDedications!.filter(d => {
-                const f = getFeatById(d.id)!;
-                return f.prerequisites.every(r => requisito(prima, leggiPrerequisito(r)));
+                const voce = perId.get(d.id);
+                if (!voce) {
+                    manca(d.slug + '/prerequisiti');
+                    return false;
+                }
+                return (voce.expectedPrerequisites ?? voce.prerequisites).every(r => requisito(prima, leggiPrerequisito(r)));
             });
             const offerte = getEldritchArchetypeOptions(prima).map(o => o.id + '-dedication');
             for (const d of valide) if (!offerte.includes(d.slug)) errore('dedizione assente ' + d.slug);
-            for (const nome of offerte) if (!valide.some(d => d.slug === nome)) errore('dedizione inattesa ' + nome);
+            for (const nome of offerte) if (!valide.some(d => d.slug === nome)
+                && !risultato.mancanti.includes(nome + '/prerequisiti')) errore('dedizione inattesa ' + nome);
         }
         if (azione.a === 'lingue' || (azione.a === 'scelta' && azione.scelta.flag === 'testo:lingua')) {
             const posti = getChoiceSlots(prima, 'languages');
@@ -291,7 +642,8 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             const aggiunte = firme.filter(id => !prima.spellcasting?.signatureSpells?.includes(id));
             risultato.caselle += aggiunte.length;
             const offerte = (prima.spellcasting?.knownSpells ?? []).filter(id => canMakeSignatureSpell(prima, id));
-            if (offerte.some(id => getSpellByStoredId(id)!.rank > Math.ceil(l / 2))
+            if (firme.length !== t.levels[l - 1].state.signatureSpells
+                || offerte.some(id => getSpellByStoredId(id)!.rank > Math.ceil(l / 2))
                 || aggiunte.some(id => !offerte.includes(id)) || new Set(firme).size !== firme.length) errore('L' + l + ' firma');
         }
         if (azione.a === 'aumenti iniziali' || azione.a === 'aumenti') {
@@ -318,13 +670,31 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
         if (azione.a === 'repertorio' || (azione.a === 'scelta' && azione.scelta.flag === 'testo:incantesimo')) {
             const nuovi = dopo.spellcasting?.knownSpells.filter(id => !prima.spellcasting?.knownSpells.includes(id)) ?? [];
             risultato.caselle += nuovi.length;
-            for (const rango of new Set(nuovi.map(id => getSpellByStoredId(id)!.rank))) {
+            const fonte = azione.a === 'scelta' ? foundrySlug(azione.scelta.fonte) : undefined;
+            const previsti = t.levels[l - 1].gains.repertoire;
+            const ranghi = new Set(nuovi.map(id => getSpellByStoredId(id)!.rank));
+            // Anche se il copione non aggiunge nulla, apri il menu del rango atteso.
+            // Le scelte innate e psi hanno caselle proprie, esterne al repertorio.
+            if (!fonte && previsti) {
+                ranghi.add(previsti.rank);
+                if (previsti.cantrips) ranghi.add(0);
+            }
+            if (fonte?.endsWith('-dedication') && fonte !== 'psychic-dedication') ranghi.add(0);
+            for (const rango of ranghi) {
                 const opzioni = getOfferedSpells(getSpells(), { character: prima, activeSubTab: 'spells', browserTarget: 'class',
                     browserArchetypeSlug: null, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false, browserMiraculous: false },
                 { ...DEFAULT_SPELL_BROWSER_FILTERS, rankFilter: rango });
                 if (opzioni.some(o => o.rank !== rango || o.rank > Math.ceil(l / 2))) errore('L' + l + ' rango ' + rango);
+                if (!opzioni.length) errore('L' + l + ' repertorio vuoto rango ' + rango);
+                const filtro = fonte && atteso.talenti.get(fonte)?.choices.map(x => x.filter).join(' ');
+                const tradizioni = new Set((filtro || '').toLowerCase().match(/\b(arcane|divine|occult|primal)\b/g));
+                const tradizione = fonte ? (tradizioni.size === 1 ? [...tradizioni][0] : undefined)
+                    : t.base.spellcasting?.tradition;
+                if (!tradizione) manca((fonte ?? classe) + '/tradizione repertorio');
+                else if (opzioni.some(o => !o.traditions.includes(tradizione))) errore('L' + l + ' tradizione ' + tradizione + ' rango ' + rango);
             }
         }
     }
+
     return risultato;
 }

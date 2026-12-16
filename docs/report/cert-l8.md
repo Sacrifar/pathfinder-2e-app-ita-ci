@@ -1,6 +1,236 @@
 # L8 — Scelte e proprietà del banco
 
-## Esito
+## Secondo correttivo della PR 807
+
+Base `ee3673e57`, branch `claude/cert-l8`. Solo banco L8 e registro. Le sezioni dei due interventi precedenti sono storiche.
+
+### Requisiti del selettore
+
+Il confronto riguarda la voce nel posto aperto, con lo stato al livello del posto. Per ogni requisito mancante secondo l’atteso si verifica la presenza del testo specifico in `warnings` (riga e dettaglio in `FeatBrowser.tsx:711-716,847-850`) oppure il blocco di Seleziona (`featOffers.ts:270-301`). Un avviso estraneo non basta. I casi sconosciuti restano in `mancanti`. La prova diretta ha trovato l’avviso su racket, prerequisiti col nome breve e Dedizioni di classe. Per Colpo Agile manca proprio il requisito nel dato, come documentato nel primo correttivo. L’offerta senza avviso resta un rilievo.
+
+### Dal log alle cause
+
+Il log del coordinatore contiene 110 resoconti per 55 PG. Ho contato 400 messaggi nelle liste `errori`, compresi quelli già dichiarati. Le 209 righe aggregate sui prerequisiti comprendono 31 vecchie voci e 178 scarti. Le 62 sulle copie attive comprendono 14 vecchie voci e 48 scarti. Sono conteggi del log di partenza. I tempi e i test di questo giro sono separati.
+
+- **Copie.** Le copie attive in eccesso di un non ripetibile sono in `copieInEccesso` per fonte e ordine. Nessun raddoppio dei derivati era dimostrato dalle 62 righe. Restano bloccanti l’assenza di copie, il conteggio dei ripetibili, gli effetti diversi dalla sola fonte anche se identici nei due ordini, la perdita anticipata della fonte e il mancato ripristino. Seguito per il coordinatore in `redundantFeatCopies.ts:20-25,54-70` e `featSlotUsage.ts` sulle fonti automatiche non riconosciute. La copia assorbita da una Dedizione di classe è valida solo se resta la concessione originaria (`classArchetypeDedication.ts:145-155`).
+- **Caselle.** Il banco completa le risposte accessorie su una copia al 20° e rilegge piano e valori. Le proprietà continuano a partire dal personaggio di L6. Per le Conoscenze aperte si sceglie fra i suggerimenti, per le tattiche fra quelle base. Per Deep Lore si passa da `featurePlanChoices.ts:449-465` per ogni rango. Le risposte delle Dedizioni del racket rimangono sotto controllo separato. Per la Dedizione dell’Evocatore il menu Forza/Destrezza è nella carta (`EidolonOptions.tsx:87`), quello del tipo nel talento (`featChoiceParsing.ts:724-738`).
+- **Ripresa.** Il suffisso posizionale del genitore viene risolto nella replica quando il posto è univoco. Questo corregge la permutazione di Muse Multiple. Per la Dedizione dello Psichico si riconferma la scelta anche quando appare già compilata dalla migrazione (`featChoiceMigration.ts:58-65`). Per la Strega il confronto dell’alternativa usa la chiave completa, compreso l’identificativo del genitore. I 2.066 riordini di `feats` nel vecchio log sono misure. Si verificano ancora voci per posto, ordine dei superstiti e ripresa in coda, senza eccezioni sugli indici.
+- **Rilievo 24.** Applicati i quattro testi della tabella del primo correttivo. Invariati `id`, `voce` e prova. Le quattro stringhe restano verifiche esatte dei casi originali.
+
+### Cricchetto e tabella delle cause
+
+**Da 64 a 17 voci, delta −47.** Sette voci di scelte, dieci di proprietà. Le cause distinte sono 16. L’unico scarto tra i due conteggi è la coppia di prove storiche su Song of Marching e Symphony of the Unfettered Heart. Il punto 4 richiede di conservare entrambe le stringhe `voce`. Hanno una sola chiave nel confronto. Per le altre cause comuni alle due classi il campo `classe` dello schema indica la classe del caso di riferimento. La verifica riguarda entrambe. Il registro conserva le prove positive dei due test di integrazione.
+
+| Chiave | Voci nel registro | Causa, verifica e riferimento applicativo |
+|---|---:|---|
+| `nimble-strike` | 1 | Requisito omesso già in `nimble-strike.json`. Colpo Agile al 10° con e senza Rotolata Agile, `prereqValidator.ts:305-329`. Nel log 35 PG con almeno un’offerta. |
+| `privilegio-avenger` | 1 | Il filtro di `fighterWarriorOfLegend.ts:47-49` usato in `levelSections.ts:263,790` lascia Attacco a Sorpresa al 1° per Avenger. Verificato l’intero elenco, compresi i doppioni. |
+| `necromancer` | 1 | Sette menu del Truffatore Mistico senza la Dedizione del Necromante. Elenco statico in `rogueEldritchTrickster.ts:17-29`. Verificata anche la concessione scelta. |
+| `sostituzione-racket` | 1 | Dieci caselle di abilità delle Dedizioni del Truffatore. `featPlanChoices.ts:371-380` ricostruisce la base e `rogueEldritchTrickster.ts:44-53` rigenera la Dedizione. Il banco prova la risposta. Rimane la voce storica del Magus. |
+| `armatura` | 1 | Quattro menu riaperti di Armor Proficiency con pesante oltre a media, `featChoiceOptions.ts:105-109` e `featPlanChoices.ts:639-644`. Verificata la scelta salvata. |
+| `fourberie` | 1 | Fane’s Fourberie non offre il menu all’ingresso nella posizione. Nessuna opzione nelle caselle del talento né negli effetti suggeriti (`effectSuggestions.ts:153`, `featPlanChoices.ts:354`). |
+| `filtro-musa` | 1 | Sei menu di Muse Multiple. Il filtro dei talenti di primo livello del Bardo e i prerequisiti del PG non impongono che il talento richieda la musa selezionata (`featChoiceOptions.ts:451-505`, `featPlanChoices.ts:574-593`). Rilevati Well-Versed e Hymn of Healing. |
+| `concessione-futura` | 1 | Sei concessioni di Blocco con lo Scudo e sette di Untrained Improvisation. La copia manuale al 19° impedisce quella precedente e rimuoverla non basta (`grantOwnership.ts:193-196`, `featActions.ts:102-109`). Con Untrained Improvisation cambiano anche le abilità in scheda e stampa. |
+| `dedizione-futura` | 1 | Avenger, tre PG. La copia futura impedisce la concessione al 2° in `classArchetypeDedication.ts:156-161`. Dopo la rimozione ritorna. Nell’ordine inverso la voce concessa assorbe la copia. |
+| `ripresa-sostituzione` | 1 | Quattro risposte di abilità non più offerte alla ripresa della Dedizione del racket. `featPlanChoices.ts:557-559` esclude le abilità già addestrate. Confronto con la stessa alternativa sull’originale. Rimane il caso del Mago. |
+| `base-archetipo` | 1 | Una sequenza di salti e quattro riprese cambiano la fotografia della competenza o della tradizione. `recalcSpells.ts:325-326` memorizza la base dell’incantatore prima dell’archetipo. Restano sotto confronto i valori finali. |
+| `ordine-focus` | 2 | 29 riprese. In `recalcSpells.ts:522-523,571-582` prima vengono le fonti di devozione, poi gli archetipi. Verifica delle due sequenze e della concatenazione con gli incantesimi della classe. Le due prove del Bardo restano esatte. |
+| `ordine-fonti` | 1 | Tre riprese di Dedizioni cambiano l’ordine di `spellcastingFromFeats`, ricreato da `featProficiencies.ts:104-110`. Controllato l’accodamento. |
+| `ordine-innati` | 1 | Minor Magic e Arcane Sense. La tradizione del blocco con soli innati segue il primo (`recalcSpells.ts:417-422`). Verificati anche dati e ordine degli incantesimi. |
+| `ordine-bonus` | 1 | General Training. I modificatori vengono ricostruiti nell’ordine dei talenti da `activeRules.ts` e `recalcModifiers.ts`. Un valore diverso o una permutazione estranea fallisce. |
+| `ripresa-formule` | 1 | Sei riprese di Alchemical Crafting. Le quattro formule restano nel formulario ma il comando rifiuta quelle già presenti (`CraftingPanel.tsx:49-52`, `alchemicalCraftingFormulas.ts:104-112`). Riprovate le conferme. L’eccezione richiede che tutte e quattro siano ancora note. |
+
+### Fonti e lettori del correttivo
+
+Nessuna regola di gioco modificata. Oltre ai riferimenti del primo correttivo ho confrontato i seguenti testi locali con le descrizioni dei dati di gioco.
+
+- *Player Core*, pp. 101, 107, 175, 252. Muse Multiple limita la concessione a «a 1st-level feat that requires that muse». Deep Lore chiede «Add one spell to your repertoire of each spell rank you can cast». Per Colpo Agile il manuale richiede Rotolata Agile. Alchemical Crafting aggiunge «the formulas for four common 1st-level alchemical items». La regola non prescrive l’ordine dei campi JSON.
+- *War of Immortals*, p. 53. Avenger impone la Dedizione al secondo livello e sostituisce Attacco a Sorpresa con Cacciare Prede. Il JSON specifica «You do not gain the … Surprise Attack … class feature».
+- *Pathfinder Society Guide*, p. 118. Fane’s Fourberie richiede una decisione entrando nella posizione («as daggers or darts»), valida fino all’uscita.
+- *Battlecry!*, p. 52. La Dedizione del Comandante prevede «two common mobility or offensive tactics». *Guns & Gears*, p. 127. Scegliere una via può aprire una sostituzione («if you were already trained in this skill, you become trained in a skill of your choice»).
+- *Impossible Magic*, p. 91. La Dedizione dell’Evocatore distingue il tipo dalla caratteristica iniziale («Strength or Dexterity»). La verifica interroga il selettore renderizzato in memoria, non misura gli aumenti successivi.
+
+Altri lettori controllati: `FeatBrowser` (riga, dettaglio e pulsante), `featOffers`, `prereqValidator`, `levelSections`, `getOwnedClassFeatures`, `featChoiceOptions`, `featChoiceMigration`, `featPlanChoices`, `featurePlanChoices`, `commanderTactics`, `summonerDedication`, `EidolonOptions`, `CraftingPanel`, `alchemicalCraftingFormulas`, `getEffectiveFeats`, `classArchetypeDedication`, `recalcSpells`, `featProficiencies`, `readSheet`, `buildPrintPage1` e la raccolta per L11.
+
+### Raccolta delle parti
+
+Il singolo PG fallisce per una causa sconosciuta. Per dichiarare superata una causa serve il giro intero. L11 dovrà conservare sia le righe `CERT_L8` sia le righe `CERT_L8_PROPRIETA` nello stesso file e passarlo in `CERT_L8_RISPOSTE` al test di aggregazione. Il test esige i due frammenti di ogni parte con gli stessi PG. Nel giro senza partizione il controllo delle voci superate avviene direttamente alla fine di ciascuno strato.
+
+### Tempi del secondo correttivo
+
+| PG | Caselle | Tolti | Fonti di copie | Segnalazioni informative | Costruzione e scelte (ms) | Proprietà (ms) | Di cui rimozioni (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rogue-01 | 137 | 48 | 7 | 3 | 15391 | 28804 | 10425 |
+| rogue-15 | 118 | 46 | 5 | 2 | 18217 | 22409 | 7943 |
+| rogue-29 | 133 | 46 | 5 | 1 | 15478 | 22738 | 8062 |
+| bard-08 | 132 | 35 | 5 | 2 | 10731 | 14275 | 4853 |
+| rogue-09 | 131 | 46 | 5 | 2 | 19600 | 32845 | 9694 |
+| rogue-23 | 134 | 46 | 5 | 2 | 15392 | 21485 | 7726 |
+| bard-02 | 144 | 36 | 6 | 2 | 12099 | 19954 | 7039 |
+| bard-16 | 138 | 34 | 4 | 1 | 10639 | 17215 | 5263 |
+| rogue-12 | 138 | 45 | 4 | 1 | 17879 | 19444 | 7231 |
+| rogue-26 | 116 | 46 | 5 | 1 | 18851 | 24405 | 9414 |
+| bard-05 | 134 | 34 | 4 | 1 | 10906 | 17957 | 5177 |
+| bard-19 | 129 | 36 | 6 | 1 | 13229 | 15836 | 4763 |
+| rogue-13 | 116 | 45 | 4 | 1 | 13992 | 23769 | 10046 |
+| rogue-27 | 137 | 46 | 5 | 1 | 16501 | 27624 | 10638 |
+| bard-06 | 133 | 34 | 4 | 1 | 11209 | 14155 | 4703 |
+| bard-20 | 125 | 34 | 4 | 1 | 9260 | 11973 | 3714 |
+| Totale | 2095 | 657 | 78 | 23 | 229374 | 334888 | 116691 |
+
+Parti 0, 8, 11 e 12 su 14. Nove Ladri e sette Bardi. Con le medie per classe su 35 Ladri e 20 Bardi, circa **33,3 minuti** in serie, escluso l’avvio. Con 12 parti, fattore 1,6 e 90 s fissi, stima media di 5,9 minuti a parte. Confermerei 12 parti per L11.
+
+### Test visti rossi prima del fix
+
+- Nel log di partenza erano rossi i due test di integrazione di `scelte.cert.test.ts` per scelte e proprietà. Nei giri diagnostici delle parti 2, 4 e 9 ho riprodotto fra l’altro la Dedizione di classe, le chiavi della mente cosciente, il menu dell’eidolon e la perdita di `choiceMap` delle formule.
+- `proprieta.cert.test.ts` prova 09, rossa quando il conteggio in eccesso era ancora bloccante. Il controllo sull’effetto doppio è rimasto. La prova della sequenza di devozione è stata aggiunta dopo la correzione, il caso di Muse Multiple era rosso nel log.
+- `scelte.cert.test.ts` prova della caratteristica dell’eidolon, rossa confrontando il menu del tipo. Prova di più livelli e cause superate, rossa con il registro precedente. La nuova prova degli avvisi è partita rossa per funzione mancante. Per i casi di regressione ho provato anche avviso estraneo, avviso assente e blocco aggirato.
+- Il test delle caselle sulla parte 11 è stato rosso anche dopo la prima modifica. La via della Dedizione del Pistolero apre una seconda domanda sull’abilità (`featPlanChoices.ts:177,378`, `featSkillGrantWalk.ts:320`). Le caselle nuove entrano una volta in coda e si verificano anche le risposte preesistenti. La parte completa è poi passata.
+
+### Comandi eseguiti
+
+- I comandi della versione verificata sono `npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con `CERT_PARTI=14`, parti 0, 8, 11, 12. **38/38** per parte in 177,71 s, 181,10 s, 174,40 s e 161,53 s. La parte 4 era verde con **37/37** in 149,52 s prima dell’ultima prova di ordine e del restringimento dei tipi. Non entra nel totale.
+- `npx.cmd vitest run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con parte 0, **344/344** in 61,87 s, ripetuti in 65,12 s dopo l’ultima modifica.
+- Dopo la modifica alla coda, oltre alla parte 11 completa, ho ripetuto il controllo delle caselle con `-t "controlla righe e offerte"` sulle parti 0, 7 e 12, verde in 88,04 s, 88,83 s e 85,09 s. Il totale **497/497** conta quattro parti da 38, i 344 controlli ordinari e la prova delle caselle della parte 7. Esclude le ripetizioni, i giri diagnostici e le guardie.
+- `npx.cmd tsc -b --noEmit` e `npx.cmd eslint` sui cinque file TypeScript modificati verdi. `git diff --check` pulito. I file di codice sono `strati/scelte.ts`, `strati/proprieta.ts`, i rispettivi `.cert.test.ts` e `eccezioni.test.ts`. Completano la consegna `eccezioni.json` e questo report.
+- test:guardie: **verde**. `npm.cmd run test:guardie` in 573 s (593 s compresa la rigenerazione). Principale 6.047 superati e 32 saltati in 362 s, audit 195 superati e 3 saltati in 141 s, isolati 14 superati in 69 s. Nessun file generato nel diff. Per verificare che il PC fosse libero ho confrontato due letture di `Get-Process` come da `docs/lezioni/shell-comandi.md:24`, perché `Get-CimInstance` dava accesso negato.
+
+### Checklist
+
+1. **Test rosso prima del fix** — solo in parte. I due test di integrazione erano rossi. Dettagli sopra.
+2. **Stringhe bilingui** — n.a., diagnostica del banco.
+3. **Nomi inglesi** — n.a., nessun testo utente aggiunto.
+4. **Slug e identificativi** — sì per i talenti della prova, risolti con `getFeatById`. Nessun nuovo registro di dati di gioco.
+5. **Livello** — sì, offerte per livello, discesa, risalita e concessione anteriore alla copia manuale.
+6. **Pannello situazionale** — n.a., invariato.
+7. **Inventario** — n.a., nessuna scrittura di derivati.
+8. **Desktop e mobile** — n.a., nessun CSS o componente modificato.
+9. **Doppia applicazione** — sì, confronto con la sola fonte in entrambi gli ordini.
+10. **Report e codice** — sì, ricontati registro, parti e misure dei singoli PG.
+11. **Manuali** — sì per i casi di regole, riferimenti sopra. Nessun intervento sulle regole dell’app.
+12. **Advisor** — n.a., strumento non disponibile, nessuna consultazione.
+13. **Estensioni** — n.a., nessuna correzione di oggetti o talenti.
+14. **Test dell’area** — sì per i file L8 e i tre controlli richiesti. Campionamento come da brief.
+15. **Lettori** — sì per il banco, elencati sopra.
+16. **Collisioni** — sì, cause sconosciute, eccezioni superate, frammenti duplicati e ordine delle copie.
+
+### Non verificato e consegna
+
+- Resta al coordinatore il giro intero sui 55 PG, compreso il controllo globale delle cause superate. Le quattro parti complete coprono 11 cause su 16. Per `privilegio-avenger`, `fourberie`, `filtro-musa`, `dedizione-futura` e `ordine-bonus` il riscontro di partenza è nel log del coordinatore.
+- Per atteso-2, in `mancanti` ci sono la tradizione del repertorio delle Dedizioni dello Stregone e della Strega, i trucchetti standard per mente dello Psichico (parte 4) e i prerequisiti di `sawtooth-grapple` (log del coordinatore).
+- Nessuna suite completa, build, CI o sessione browser. `check:delegato` non eseguito perché `scripts/check-delegato.mjs:202` imposta tre fork. Le prove del brief usano al massimo due fork. Nessun commit o push.
+- **Da ricontrollare nel browser** per L10, su un Ladro con requisiti mancanti, confrontare avviso sulla riga, dettaglio e disponibilità del pulsante. L8 legge lo stato del selettore. Per l’eidolon legge anche le opzioni del componente renderizzato in memoria.
+- **Decisioni richieste** — nessuna. Per l’integrazione applicare il delta −47 alle voci di L8 e conservare gli apporti degli altri lotti.
+
+**ESITO: cause 16, eccezioni da 64 a 17, test 497/497 verdi, guardie verdi**
+
+## Primo correttivo della PR 807
+
+Base `ff8abfeb5`, branch `claude/cert-l8`. Modifiche al solo banco. In fondo resta il resoconto della prima consegna come riferimento storico.
+
+Dei 24 rilievi, tutti confermati, ho corretto i 23 di logica. Per il 24 ho preparato le quattro sostituzioni in fondo al correttivo. Il vincolo di sola aggiunta impedisce di applicarle alle voci esistenti. Le due parti e i tre file di controllo totalizzano **412/412** prove superate su 8 personaggi, senza contare due volte le ripetizioni mirate.
+
+### Rilievi della revisione
+
+| N. | Esito | Motivo e prova di regressione |
+|---|---|---|
+| 1 | Vero | La ripresa ordinaria accoda la voce (`featSelection.ts:196-199`) per qualsiasi PG. Si confrontano i superstiti in ordine e tutti i campi per posto. Gli indici storici restano misure controllate. Prova con tre voci di `rogue-02` e inversione dei superstiti. |
+| 2 | Vero | Muse Multiple esclude la principale e le muse delle altre copie. Prova Maestro con una copia Guerriero. |
+| 3 | Vero | Ordine e mistero hanno un’abilità fra parentesi nella tabella. La mente può avere l’articolo inglese nel menu. Alias limitati alle tre Dedizioni e controllo negativo. |
+| 4 | Vero | Il filtro della seconda scelta richiede la musa scelta. Si cercano i talenti di primo livello della sottoclasse nell’atteso. Enigma esclude Hymn of Healing. |
+| 5 | Vero | Si verifica se la scheda consente davvero la presa e si confrontano separatamente i requisiti dell’atteso, dando precedenza a `expectedPrerequisites`. Prova di Colpo Agile con e senza il requisito. |
+| 6 | Vero | Le liste chiuse di riempimento sono nell’inventario L5. La terza opzione di Viking Shieldbearer è rilevata. |
+| 7 | Vero | Le due caselle innate di Minor Magic esistono anche senza indice. Controllo di numero, rango, rarità e tradizione, compresa l’offerta divina in una lista arcana. |
+| 8 | Vero | La ripresa automatica nascondeva perdite estranee. Il banco verifica la parentela delle voci mancanti prima di riprendere il talento. Prova con due voci manuali scomparse. |
+| 9 | Vero | Si confrontano anche molteplicità e, per i non ripetibili, derivati con la sola fonte. Prove con due copie attive e con effetto doppio in entrambi gli ordini. |
+| 10 | Vero | La cache precede la scrittura (`characterStorage.ts:477-486`). Il test cancella l’archivio a cache calda. L’importazione verifica i due PG dal JSON persistito. |
+| 11 | Vero | `pets` conserva i compagni della Dedizione. Si misurano stadio e statistiche risolte, comprese le abilità, oltre alle fonti di classe. Prova con un orso. |
+| 12 | Vero | Due varianti pianificate possono coincidere. Ogni parte emette le risposte vere. L’aggregazione verifica anche parti mancanti e ripetute e fallisce su due valori uguali. |
+| 13 | Vero | Le righe di Intelligenza e delle concessioni gratuite sono controllate separatamente. La prova le fa sparire entrambe. |
+| 14 | Vero | Il nome viene dal posto del copione. Il retaggio non occupa il posto di stirpe anche a parità di livello e tipo. |
+| 15 | Vero | A ogni livello si confrontano le figlie del piano fino a quel livello. Prova di assenza al 2° e presenza al 20°. |
+| 16 | Vero | Unico alias per la chiave attesa `weakness` di Vicious Debilitations. Una chiave di Heartless Debilitations rimane diversa. |
+| 17 | Vero | Ogni nuova firma ha una chiave per rango. Le risposte multiple hanno chiavi distinte, comprese le due capacità di Pet. |
+| 18 | Vero | L’identità della concessione include `choiceParentId` e quella della copia `planChoiceId`. La prova distingue due figli omonimi dello stesso livello. |
+| 19 | Vero | Una risposta alternativa fa proseguire le altre caselle. Si confronta il risultato con la stessa alternativa sull’originale. Prova con Acrobazia e seconda risposta. |
+| 20 | Vero | Gli indici da soli non distinguono due rotazioni. Si controllano anche la sequenza dopo la rimozione e l’accodamento esatto. |
+| 21 | Vero | Prima della prova si ripristinano cache e archivio al solo originale, anche per costruzioni già in memoria. |
+| 22 | Vero | La parte 55 di 56 è vuota. La selezione la respinge prima dei test. |
+| 23 | Vero | La rinumerazione segue `affixedTo` e le risposte di designazione nelle due rappresentazioni. Le copie scambiate e gli orfani restano visibili. Volatili da 10 a 13. |
+| 24 | Vero | Glossario IT, righe 63 e 122. Le quattro motivazioni richiedono Arcano, Acrobazia e incantesimi di focalizzazione. |
+
+### Test visti rossi prima del fix
+
+Prove numerate come sopra. Prima esecuzione con filtro numerico, 15 fallimenti per 02–07, 12–17 e 21–23. Seconda esecuzione, 8 fallimenti per 01, 08–11 e 18–20. Nei casi senza un confronto precedente ho isolato il risultato preesistente (nessuna segnalazione) dietro le funzioni poi collegate al banco. La riga 24 è di sola prosa.
+
+### Fonti e lettori
+
+- *Player Core*, pp. 101 e 175. Muse Multiple richiede «a 1st-level feat that requires that muse» e ogni copia una musa diversa. La description di Colpo Agile cita «If you use the … Nimble Roll … feat» e il JSON omette il prerequisito. [Archives of Nethys, Nimble Strike](https://2e.aonprd.com/Feats.aspx?ID=4962) conferma il requisito del manuale.
+- *Lost Omens Character Guide*, p. 13. Viking Shieldbearer limita la scelta a «the battle axe or longsword». Minor Magic richiede «two cantrips from the common cantrips that are available in that tradition». Pet (*Player Core*, p. 259) chiede «choose two of the following abilities».
+- *Player Core 2*, p. 188. La Dedizione dà un compagno giovane, Mature Beastmaster Companion dice «All of your animal companions grow up». *Howl of the Wild*, p. 65. Chorus Companion dice «trained in Performance (or expert if it was already trained)».
+- Altri lettori controllati: `featChoiceParsing`, `featChoiceOptions`, `featPlanChoices`, `featSlotRows`, `featOffers`, `prereqValidator`, `spellOffers`, `companionStats`, `companionStage`, `redundantFeatCopies`, `characterStorage`, `designatedItems` e i copioni di L5 e L6.
+
+### Cricchetto e rilievi applicativi del correttivo
+
+**Da 13 a 64, delta +51**. Si aggiungono 33 voci per `scelte` e 18 per `proprieta`. Le 51 voci sono occorrenze nei due sottoinsiemi, più occorrenze possono dipendere dalla stessa causa. Nessuna modifica applicativa.
+
+| Voci | Riscontro |
+|---|---|
+| 31 | Un gruppo per PG e identica sequenza di livelli dei posti. Gli identificativi completi e i livelli sono parte della chiave. `FeatBrowser.tsx:936-940` usa il risultato di `featOffers.ts:270-300`. `prereqValidator.ts:269,305-328,1124-1129` tratta alcuni requisiti come avvisi. Sono scelte consentite dalla scheda anche quando il PG non soddisfa il requisito. L’avviso non bloccante è una decisione dell’app. L8 registra la differenza dalle regole. |
+| 1 | `rogue-02`, Armor Proficiency. La risposta media è conservata. Il menu aperto dopo la presa permette anche quella pesante perché vede già la media (`featChoiceOptions.ts:105-109`, `featPlanChoices.ts:557-559,638-640`). Il talento dà il grado successivo rispetto alla situazione precedente. *Player Core*, p. 252, «If you were trained in both, you become trained in heavy armor». |
+| 1 | `rogue-16`, Dedizione del Necromante assente. Stessa causa dei due Truffatori della parte 0. |
+| 14 | `getEffectiveFeats` restituisce due copie di un non ripetibile. `redundantFeatCopies.ts:20-25,54-70` riconosce solo alcune fonti automatiche. Coinvolti Blocco con lo Scudo, Untrained Improvisation, le due concessioni di Predictive Purchase, le Dedizioni del Magus e del Mago e Bardic Lore. È una misura delle voci efficaci, non una dimostrazione di raddoppio numerico. I derivati con la copia manuale vengono confrontati anche con la sola fonte. |
+| 2 | `rogue-02` al 9° e `rogue-30` al 13°, Blocco con lo Scudo perso con la copia manuale futura. Stessa causa di `rogue-01`. |
+| 1 | `rogue-16`, sostituzione di Arcano con Acrobazia alla ripresa della Dedizione del Magus. Stessa causa di `rogue-29`. |
+| 1 | `bard-09`, Dirge of Doom all’8°, «You learn the … Dirge of Doom … composition cantrip». Accodamento nei due elenchi di incantesimi di focalizzazione come per `bard-08`. |
+
+Per le 31 voci, il campo controllato è `system.prerequisites.value` dei JSON dei talenti, con la correzione indipendente per Colpo Agile. Le Dedizioni Avenger e Wellspring Mage richiedono l’opzione di classe corrispondente. Clever Gambit e Methodical Debilitations richiedono Mastermind, Distracting Feint e Tactical Debilitations Scoundrel, Unbalancing Blow e Precise Debilitations Thief, Brutal Beating, Vicious Debilitations e Ambushing Knockdown Ruffian, Eldritch Debilitations Eldritch Trickster. Ricochet Feint richiede Ricochet Stance, Implausible Purchase richiede Predictive Purchase, Shared Sight richiede Soulsight. I nomi con suffisso della classe sono risolti nella tabella. *Player Core*, pp. 171, 175–177, per i casi del Ladro. Il nome della sottoclasse viene dal copione.
+
+### Aggregazione per L11
+
+Ogni parte scrive una riga `CERT_L8` con numero, totale, PG e risposte per chiave. A fine matrice L11 dovrà raccogliere le righe dello stesso giro in un unico log, impostare `CERT_L8_RISPOSTE` al percorso del log e lanciare il solo test `aggrega i valori effettivi di tutte le parti del piano`. Il controllo rifiuta una parte assente, doppia, con PG errati o senza risposte. La prova locale usa due frammenti sintetici, compreso il caso di varianti con risposta identica. La matrice reale non è stata eseguita.
+
+### Tempi del correttivo
+
+| PG | Caselle | Tolti | Concessioni | Costruzione e scelte (ms) | Proprietà (ms) | Di cui rimozioni (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| rogue-01 | 137 | 48 | 7 | 16747 | 31213 | 11718 |
+| rogue-15 | 118 | 46 | 5 | 13300 | 23600 | 8684 |
+| rogue-29 | 133 | 46 | 5 | 13877 | 22509 | 8308 |
+| bard-08 | 132 | 35 | 5 | 10412 | 14413 | 4832 |
+| rogue-02 | 120 | 49 | 8 | 16594 | 29790 | 10016 |
+| rogue-16 | 127 | 45 | 4 | 16422 | 23532 | 8752 |
+| rogue-30 | 123 | 45 | 4 | 12630 | 18854 | 6731 |
+| bard-09 | 141 | 35 | 5 | 11060 | 14943 | 4794 |
+| Totale | 1031 | 349 | 43 | 111042 | 178854 | 63835 |
+
+Sei Ladri e due Bardi, 160 livelli costruiti. Con le medie per classe applicate a 35 Ladri e 20 Bardi si stimano 31,7 minuti in serie prima dell’avvio. Con 12 parti, fattore 1,6 e 90 secondi fissi come nel §2.8, circa 5,7 minuti medi per parte. Confermerei 12 parti per L11. Stima indicativa su PC condiviso. Le misure si riferiscono ai due giri con le proprietà.
+
+### Controlli del correttivo
+
+- `npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`, con `CERT_PARTI=14`, prima parte 1 e poi parte 0. **34/34** su ciascuna, rispettivamente in 175,52 e 177,96 secondi. Emesse 44 e 32 risposte aperte. La prova in più sulla voce 3 ha evidenziato anche la caratteristica dello Psichico. Il menu corrispondente è quello degli aumenti del Truffatore Mistico (`classKeyAbility.ts:12-23`). Il test dei tre menu reali è verde dopo aver distinto la caratteristica dalla mente.
+- `npx.cmd vitest run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con parte 0 di 14. **344/344** in 66,66 secondi.
+- `npx.cmd tsc -b --noEmit`, `npx.cmd eslint src/certificazione/strati src/certificazione/eccezioni.test.ts` e `git diff --check` verdi.
+- test:guardie e check:delegato non eseguiti. Il brief limita le prove locali ai file mirati, senza suite completa, build, audit, CI o browser. Nessun commit, push o cambio di branch. Nessun CSS o testo dell’interfaccia modificato. Advisor non disponibile.
+
+Ho poi ripetuto `scelte.cert.test.ts` col filtro `-t "^(?!verifica la rimozione)"` per coprire i ranghi previsti anche in assenza di aggiunte al repertorio, l’offerta dello Psichico e il numero di firme. Parte 0, **20/20** in 81,60 secondi. Parte 1, **20/20** in 88,89 secondi. La prova delle proprietà, già verde in entrambe, è esclusa dal filtro.
+
+### Limiti e consegna ad atteso-2
+
+- **Atteso mancante, una voce**. Per la Dedizione dello Psichico manca una corrispondenza strutturata fra ogni mente cosciente e i suoi trucchetti standard. La description chiede «one standard psi cantrip of your choice from your conscious mind». Il banco confronta l’elenco delle menti e distingue la caratteristica, verifica il rango delle offerte e segnala la lacuna in `mancanti` quando incontra la fonte. La lista dell’app non è usata come atteso. Nei due sottoinsiemi costruiti non ci sono lacune segnalate a runtime. Il menu dello Psichico è stato provato a parte.
+- Restano 47 PG da eseguire dal coordinatore. Nessuna previsione di verde sugli altri PG. Il controllo dei requisiti usa le voci dell’atteso, per i talenti fuori tabella restano livello, doppioni e le liste chiuse dell’inventario. I casi non interpretati sono indicati in `mancanti`. Per i compagni si confrontano le abilità risolte, incluso il grado di Esibizione, e l’attività di Chorus Companion. L’eventuale mancanza dello stesso bonus in entrambe le costruzioni è materia dello strato numerico.
+- **Rilievo 24**. Il vincolo del brief consente solo aggiunte in coda a `eccezioni.json`. Le quattro motivazioni già presenti restano da sostituire senza cambiare `voce`. Testi pronti per il coordinatore nella tabella seguente.
+
+| ID | Motivazione corretta |
+|---|---|
+| `l8-rogue-29-wizard-dedication` | La sostituzione di Arcano ha assegnato Acrobazia, selezionata poi anche nell’addestramento iniziale. Riprendendo la Dedizione la casella non offre più Acrobazia. |
+| `l8-bard-08-song-of-marching` e `l8-bard-08-symphony-of-the-unfettered-heart` | La ripresa accoda il talento e cambia l’ordine dei due elenchi di incantesimi di focalizzazione. Si controllano anche molteplicità, identità degli incantesimi e derivati. |
+| `l8-rogue-15-magus` | La ricostruzione senza Dedizione del Magus rigenera la Dedizione del racket e fa risultare già addestrato Arcano. La prova verifica che la casella aggiuntiva sia compilabile. |
+
+<details>
+<summary>Prima consegna (storico, precedente al correttivo)</summary>
+
+### Esito
 
 Implementato su `claude/cert-l8`, senza commit né modifiche all’app. Prova locale sulla parte 0 di 14. Dei 55 personaggi pianificati, costruiti i quattro agli indici globali 0, 14, 28 e 42, prima i Ladri poi i Bardi. Seme 1.
 
@@ -127,4 +357,8 @@ Nessuna modifica visiva. Per L10 sono utili i menu delle Dedizioni al 1° e la r
 
 Nessuna decisione di prodotto. È probabile che anche altri PG presentino il riordino di `feats`. Non sono state inserite eccezioni preventive per casi non eseguiti. Restano da verificare gli altri personaggi. Se L7 o L9 aggiungono eccezioni, il coordinatore riallineerà il cricchetto all’unione.
 
-ESITO: personaggi 4, caselle controllate 509, proprietà violate 10 (difetti app 4, regole d'ordine 6), campi volatili 10, test 353/353 verdi nelle rispettive ultime esecuzioni
+Esito storico della prima consegna su 4 personaggi e 509 caselle controllate, con 10 proprietà violate (4 difetti app e 6 regole d'ordine), 10 campi volatili e 353/353 test verdi nelle rispettive ultime esecuzioni.
+
+</details>
+
+Esito storico del primo correttivo, 23 corretti, 0 falsi, 0 fuori ambito, atteso mancante 1, eccezioni +51, test 412/412 verdi.
