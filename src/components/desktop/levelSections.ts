@@ -34,8 +34,8 @@ import { getClassIdByName, getClassNameById } from '../../data/classMetadata';
 
 import { hasClassFeatureOf } from '../../utils/classFeatureOf';
 import { filterSharedClassParagraphs } from '../../utils/sharedFeatureClassFilter';
-import { normalizeLoreName, savedSkillName } from '../../utils/ancestryBackgroundEffects';
-import { getLoreNameIt } from '../../data/translations';
+import { savedSkillName } from '../../utils/ancestryBackgroundEffects';
+import { loreDisplayName } from '../../utils/loreSuggestions';
 import { savedLoreLabel } from '../../utils/knownLore';
 import { ABP_SKILL_SLOTS, LANGUAGE_NAMES_IT } from '../../utils/characterChoices';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
@@ -726,11 +726,13 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
             const entryIndex = slot.parentId.startsWith('feat-') ? Number(slot.parentId.slice('feat-'.length)) : -1;
             // A pick that gives a feat and names one the character gets anyway (featSelection then grants nothing here)
             const grantedPick = slot.grantsFeat && slot.value ? alreadyGrantedNote(ctx, grants, slot.value, slot.level) : undefined;
+            // An invalid duplicate names the saved pick in the warning, without completing the row.
+            const duplicateLabel = slot.duplicate && !slot.value ? slot.valueLabel : undefined;
             const row = {
                 id: slot.id, parentId: slot.parentId,
                 type: 'generalFeat', label: `${stripTrailingPunctuation(slot.label)} — ${slot.prompt}`,
                 // A saved value no longer among the options (a feat picked before its prerequisite changed) still shows its translated feat name, not the raw id
-                value: slot.text && slot.value ? slot.valueLabel ?? loreDisplayName(slot.value, language)
+                value: duplicateLabel ? '' : slot.text && slot.value ? slot.valueLabel ?? loreDisplayName(slot.value, language)
                     : (slot.options.find(o => o.value === slot.value)?.label || slot.valueLabel || (slot.value && getFeatById(slot.value) ? getFeatName(slot.value) : slot.value)),
                 required: true,
                 // The sub-choices of an inactive entry stay, with what was picked, but nothing is asked
@@ -738,7 +740,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 featAction: slot.value ? featActionOf(slot.value) : undefined,
                 ...(slot.staleLabel ? { staleNote: t('featChoice.staleSpell').replace('{name}', slot.staleLabel) }
                     : slot.stalePick ? { staleNote: t(STALE_PICK_NOTES[slot.stalePick.reason]).replace('{name}', slot.stalePick.label) }
-                    : slot.duplicate ? { staleNote: t('featChoice.alreadyChosen') }
+                    : slot.duplicate ? { staleNote: [duplicateLabel, t('featChoice.alreadyChosen')].filter(Boolean).join(' — ') }
                     : grantedPick ? { staleNote: grantedPick } : {}),
                 ...(isInlinePlanChoice(slot) ? { inlineChoice: slot } : {}),
                 onClick: () => ctx.onOpenPlanChoice?.(slot),
@@ -883,8 +885,4 @@ export function methodologyFeatureLabel(character: Pick<Character, 'classSpecial
     return language === 'it' ? `Metodologia ${name}` : `${name} Methodology`;
 }
 
-/** Plan row text of a hand-written Lore name: "warfare" -> "Warfare Lore" / "Conoscenza (Guerra)" */
-export function loreDisplayName(raw: string, language: string): string {
-    const name = normalizeLoreName(raw);
-    return (language === 'it' ? getLoreNameIt(name) : undefined) ?? name;
-}
+export { loreDisplayName };

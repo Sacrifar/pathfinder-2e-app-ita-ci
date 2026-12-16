@@ -243,9 +243,17 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
         ...character, level,
         skillIncreases: before(character.skillIncreases) ?? {}, extraSkillIncreaseChoices: before(character.extraSkillIncreaseChoices),
         swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow),
+        animistApparitions: permanent ? undefined : character.animistApparitions,
         thaumaturgeImplements: permanent && implementsBefore ? { ...implementsBefore, tomeSkills: [] } : implementsBefore,
         // (a feat without _id must not take away the entries without grantedBy)
-        feats: permanent ? rest.filter(f => getFeatById(f.featId)?.id !== 'flexible-studies') : rest,
+        feats: permanent ? rest.flatMap(f => {
+            const id = getFeatById(f.featId)?.id;
+            if (id === 'flexible-studies') return [];
+            if (id === 'animist-dedication' && f.choiceMap?.apparitionAttunement) {
+                return [{ ...f, choiceMap: { ...f.choiceMap, apparitionAttunement: 'none' } }];
+            }
+            return [f];
+        }) : rest,
     };
 }
 

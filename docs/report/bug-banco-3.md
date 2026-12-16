@@ -1,6 +1,76 @@
 # Banco 3 — Scelte di tre talenti
 
-## Primo correttivo della PR #805
+## Secondo e ultimo correttivo della PR #805
+
+Branch `claude/bug-banco-3`, base `812c60b8b`. Questa tabella aggiorna il primo correttivo. Il 16 è una decisione sullo scambio, già conteggiata in D4 e D5.
+
+**Esito** — Chiusi 9 su 9, di cui 8 corretti e il 9 chiuso per decisione del coordinatore. Banco 55/55 con zero eccezioni. Superate 7.433 prove distinte, 35 saltate.
+
+| N. | Esito | Motivo e prova |
+|---|---|---|
+| 9 | Fuori ambito, seguiti | Nessuna modifica alle capacità aggiuntive di Friend of the Sea e Pirate’s Pet. |
+| 15 | Chiuso | Due società identiche o due Scurovisioni danno due righe da compilare in `isChoicePending`. L’etichetta tradotta resta nell’avviso e nella linguetta Talenti. |
+| 16 | Limite accettato, seguiti | Rimosso lo scambio di società su decisione del coordinatore. Ogni copia riserva la propria società, anche se futura o inattiva. |
+| 19 | Chiuso | Ripetuta la richiesta esplicita di Religione dopo una sostitutiva ordinaria e una Conoscenza. Il banco valuta la scelta salvata sul genitore atteso a ogni passo, con i gradi permanenti prima del talento. |
+| D1 | Chiuso | Riconfermare Conoscenza conserva Guerra, grado e Assicurazione. Svuotare la specialità lascia la categoria e richiede il nome. |
+| D2 | Chiuso | La vista senza Legame Quah esclude la sintonia di classe e di Dedizione. Agricoltura conserva Assicurazione durante e dopo la sintonia con il Custode. Erboristeria resta disponibile durante la sintonia. |
+| D3 | Chiuso | Da Elfo la casella del quah resta facoltativa, anche vuota. Medicina resta visibile e torna attiva ripristinando Umano. |
+| D4 | Chiuso | Guerriero/Ladro con le due copie al 2° e 3°, con e senza Doppia Classe. Nessuna opzione di scambio e nessuna modifica digitando la società già presa. Rimossa la chiave EN e IT. |
+| D5 | Chiuso | Il banco respinge la società della seconda copia già compilata prima di scrivere sulla prima. Verificata la riapertura di entrambe. |
+| D6 | Chiuso | Piano e Talenti usano `loreDisplayName` in `loreSuggestions.ts`. Verificati «Conoscenza (Valleverde)» e «Valleverde Lore». |
+
+### Test visti rossi prima del fix
+
+- `featPlanChoices.test.ts` › «Scelte dal testo dei talenti», 9 rossi. «società duplicate importate» e «Pet segnala due Scurovisioni» trovavano 0 righe in attesa invece di 2. «Secret Speech non scambia» falliva con entrambe le impostazioni di Doppia Classe. «dopo il cambio da Umano a Elfo», «conserva Guerra», «mostra Valleverde» e «mantiene Agricoltura» (classe e Dedizione) riproducevano D3, D1, D6 e D2. Dopo le modifiche 43/43 in 23,94 s.
+- `sessione.cert.test.ts` › «Quah esplicito ripetuto in Religione» falliva al confronto intermedio con Acrobazia e con Architecture Lore. «Secret Speech rifiuta come non offerta» vedeva il confronto fallire dopo lo scambio. Il solo tipo di eccezione passava già prima, quindi la prova ora distingue il rifiuto all’offerta dal confronto dei campi salvati. Tre rossi in 24,36 s.
+
+### File, regole e lettori
+
+`featPlanChoices.ts` distingue la conferma della categoria dalla modifica della specialità, lasciando un solo nome completo in `grantPick_0`. La vista senza il talento in `recalcAbilitiesSkills.ts` lascia intatta la preparazione sulla scheda. `sessione.ts` usa il genitore atteso, prima di applicare le risposte, e verifica i passaggi intermedi di Assicurazione. `levelSections.ts` distingue avviso e valore della riga. `featChoiceDisplay.ts` condivide con il piano il formato delle Conoscenze. Rimossa `featChoice.swapSociety` in `en.ts` e `it.ts`. Aggiornati i lettori in MAPPA-APP §2.9.
+
+Rilette le descrizioni Foundry. Per Legame Quah (*Lost Omens Character Guide*, p. 12), Discorso Segreto (*Tomorrow Must Burn*, volume assente dai manuali locali), Pet e Assicurazione (*Player Core*, pp. 259 e 252) valgono gli estratti riportati sotto. «You learn the secret speech of a different society each time» richiede società diverse anche dopo una modifica. «You gain the trained proficiency rank in the skill listed for your quah (or another skill of your choice, if you're already trained in that skill)» lega la sostitutiva all’addestramento precedente.
+
+*War of Immortals*, pp. 12, 17–18 e 56. La sintonia è giornaliera. Apparition Attunement, «Your attuned apparitions each grant you knowledge in the form of Lore skills» e Custodian of Groves and Gardens, «Apparition Skills Farming Lore, Herbalism Lore». Animist Dedication, «you can attune to it each day during your daily preparations to become trained in its apparition skills». Il grado temporaneo continua ad applicarsi sulla scheda finale. La prova verifica che al cambio di preparazione rimanga quello permanente.
+
+Altri lettori controllati: `featSkillGrantWalk`, `featSkillEffects`, `getDedicationApparition`, `getApparitionLoreProficiencies`, `featSlotUsage`, `featPlanCache`, `PlanChoiceModal`, `LevelSidebar`, `MobileCharacterSheet`, `FeatsPanel`, `campiSalvati`, `sequenza` e `verificaPiano`.
+
+### Comandi eseguiti
+
+Un comando alla volta. Vitest con minimo un fork e massimo due. Banco mirato su Discorso Segreto e Quah esplicito, 7/7 in 25,51 s. Sul codice integrato 617/617 in 42 file in 128,28 s, inclusi i cicli di importazione (8/8), il registro delle eccezioni, i modali, le concessioni a coppie e la cache del piano. `npx tsc -b --noEmit` e `npx eslint` sui dieci file TypeScript modificati con uscita 0.
+
+`npx vitest --run --config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts` con i limiti indicati e `--silent`, 75/75 in 643,41 s. Seme 1 in 507,46 s. Riaperti al 20° tutti i 35 Ladri e i 20 Bardi. Zero eccezioni.
+
+Altri 493/493 in 19 file in 61,42 s sui lettori di Assicurazione, selezione, ripetibilità, seconda classe, mobile, Tomo e stampa.
+
+- test:guardie: verde in 666 s. Principale 6.047 superati e 32 saltati, audit 195 superati e 3 saltati, isolati 14 superati. Totale 6.256 prove eseguite su 113 file.
+- Conteggio delle prove distinte — 617 + 493 + 75 + 6.256 meno gli 8 test di `importCycles.test.ts`, unico file comune ai mirati e alle guardie. `git diff --check` pulito.
+
+### Checklist
+
+1. **Rossi** — Sì, nove nel piano e tre nel banco, elencati sopra.
+2. **Testi bilingui** — Sì, rimossa la stessa chiave in EN e IT.
+3. **Italiano** — Sì, Valleverde e gli avvisi mantengono le etichette tradotte.
+4. **Identificativi** — Sì, restano le prove con slug e ID per tutti e tre i talenti.
+5. **Livello** — Sì, prenotazione futura e ritorno al livello dello slot.
+6. **Pannello situazionale** — N.a., nessun nuovo effetto.
+7. **Inventario** — N.a., nessuna modifica.
+8. **Desktop e mobile** — Sì per i dati condivisi e le funzioni del modale. Nessuna prova visiva.
+9. **Doppia applicazione** — Sì, coperti sia la copia concessa sia il caso con Assicurazione indipendente.
+10. **Report** — Sì, i conteggi escludono le ripetizioni dei filtri mirati.
+11. **Manuali** — Sì per i volumi disponibili, eccezione indicata per Discorso Segreto.
+12. **Advisor** — N.a., nessuna consultazione, strumento assente.
+13. **Estensioni** — Sì, la sintonia della Dedizione è verificata insieme a quella di classe.
+14. **Test dell’area** — Sì, ricerca per nome, identificativo e chiavi. Le attese precedenti su scambio e quah vuoto da Elfo cambiano per decisione esplicita del brief.
+15. **Lettori** — Sì, elenco sopra.
+16. **Collisioni** — Sì, duplicati salvati, copie inattive, sovrapposizione fra grado temporaneo e permanente.
+
+### Da ricontrollare nel browser e limiti
+
+Nessuna modifica di layout o CSS. Nessuna sessione browser a 1440 o 375 px. La prova di riconferma passa al selettore lo stesso valore trasmesso dal modale mobile. Nessuna suite generale, build, CI o deploy. `check:delegato` non eseguito perché `scripts/check-delegato.mjs:202` impone tre fork. Verifiche separate con il limite di due. Nessun commit, push o cambio di branch.
+
+Candidato strumento — ripetere una scelta già confermata e confrontare scelte salvate, righe da compilare e competenze dopo ogni risposta intermedia.
+
+## Primo correttivo della PR #805 (storico)
 
 Branch `claude/bug-banco-3`, punta iniziale `3bd5004ae`. La sezione sotto «Consegna iniziale» documenta lo stato precedente. Questa revisione supera l’elenco chiuso delle società e l’esclusione di tutti i Pet concessi.
 
@@ -20,17 +90,17 @@ I casi del piano sono in `src/utils/featPlanChoices.test.ts`, gruppo «Scelte da
 | 6 | Vero | Le preparazioni entravano nel confronto. Provati Studi Flessibili con Natura e Tomo con Medicina, prima e dopo il cambio di preparazione. |
 | 7 | Vero | Il legame con `grantedBy` Foundry non era riconosciuto. La prova controlla una sola figlia ricollegata e grado 1. |
 | 8 | Vero | Gli esempi non esauriscono le società. Provata una terza casella obbligatoria senza suggerimenti e testo libero del GM. |
-| 9 | Vero | Friend of the Sea e Pirate’s Pet conservano due capacità ordinarie. Prove con slug e ID, ambiente acquatico fisso per il primo. Restano ai seguiti Scurovisione e Resistente aggiuntive, terza capacità e lista ampliata del Pirata. Familiar ed Elver Pet restano senza caselle. |
+| 9 | Fuori ambito, seguiti | Friend of the Sea e Pirate’s Pet conservano due capacità ordinarie. Prove con slug e ID, ambiente acquatico fisso per il primo. Restano ai seguiti Scurovisione e Resistente aggiuntive, terza capacità e lista ampliata del Pirata. Familiar ed Elver Pet restano senza caselle. |
 | 10 | Vero | Il prefisso del background nascondeva l’origine. Provato Eagle Hunter effettivo, unica opzione Aquila e rifiuto di Gatto. |
 | 11 | Fuori ambito | Il vincolo sulle capacità naturali richiede di associare specie libera e capacità. Seguito concordato per il gufo senza Volatore, nessuna modifica. |
 | 12 | Fuori ambito | Veloce richiede di distinguere la Velocità aumentata. Seguito concordato per l’animale terrestre con Volatore, nessuna modifica. |
 | 13 | Vero | `Invented Skill` creava una competenza. Provati importazione, rifiuto al salvataggio, casella da ricompilare e nessuna Assicurazione. |
 | 14 | Vero | Il ritorno anticipato saltava la dicitura di inattività. Provati «Furtività, non attiva» e insieme delle etichette attenuate. |
-| 15 | Vero | Due Scurovisioni o due Reti della Campanula perdevano l’etichetta. Verificati nome tradotto, duplicato, casella richiesta e valori estranei di ambiente e capacità. |
-| 16 | Vero | Due società già scelte bloccavano lo scambio. Provato lo scambio delle due copie attive senza modificare il personaggio iniziale. |
+| 15 | Chiuso al secondo giro | Due Scurovisioni o due Reti della Campanula perdevano l’etichetta. Aggiunta al secondo giro la verifica di entrambe le righe con `isChoicePending`. |
+| 16 | Limite accettato, seguiti | Lo scambio introdotto al primo giro è stato rimosso al secondo per D4 e D5. |
 | 17 | Vero | Il dettaglio non distingueva le società. Invertite due copie con stesso posto e verificata anche la chiusura quando manca la seconda. |
 | 18 | Vero | Il glossario prescrive «Rete della Campanula». Verificata la dicitura italiana dopo discesa e risalita di livello. |
-| 19 | Vero | Il banco includeva il quah stesso fra gli addestramenti. Provata la seconda scelta esplicita di Medicina. |
+| 19 | Chiuso al secondo giro | Il primo giro copriva Medicina. Il secondo copre anche Religione con una sostitutiva già salvata. |
 | 20 | Vero | Il banco richiedeva Religione anche come sostitutiva. Provata Religione già addestrata e scelta per variante della sostitutiva. |
 | 21 | Vero | Il vincolo ignorava il valore esplicito. Dopo Medicina il banco deve accettare Medicina e rifiutare Furtività. |
 | 22 | Vero | Una verifica del numero di voci non rilevava lo scambio Natura/Diplomazia. Ora si controllano le sette coppie nel piano e nel banco. |

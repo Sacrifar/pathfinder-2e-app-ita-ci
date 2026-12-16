@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, migrateCharacter } from '../types';
 import { ancestries } from '../data';
-import { buildLevelSections } from '../components/desktop/levelSections';
+import { buildLevelSections, isChoicePending } from '../components/desktop/levelSections';
 import { getFeatChoiceDisplayLabels, hasShownFeatChoices } from './featChoiceDisplay';
 import { getOfferedSpells, type SpellBrowserQuery } from './spellOffers';
 import { getSpellBySlug } from './spellSlug';
@@ -161,6 +161,12 @@ describe('Dedizione dell’Animista', () => {
 });
 
 describe('Scelte dal testo dei talenti', () => {
+    const planRows = (character: Character) => buildLevelSections({
+        character, ...itLabels, choiceSummary: () => '', ancestryName: '', className: '', secondaryClassName: null,
+        backgroundName: '', heritageName: '', selectedAncestry: undefined, selectedBackground: undefined, selectedClass: undefined,
+        onOpenSelection: () => {}, openChoiceModal: () => {},
+    }).flatMap(s => s.choices);
+
     it.each([{ value: 'cat' }, 42])('un valore importato non testuale %j lascia vuote le caselle', bad => {
         const c = migrateCharacter({ ...createEmptyCharacter(), level: 5, feats: [
             { featId: 'pet', level: 3, source: 'general', choiceMap: { petType: bad, petHabitat: bad, petAbility1: bad, petAbility2: bad } },
@@ -196,12 +202,15 @@ describe('Scelte dal testo dei talenti', () => {
         expect(first.select(low, 'Rete della Campanula')).toBe(low);
     });
 
-    it('Secret Speech scambia le società di due copie compilate senza duplicarle', () => {
+    it.each([true, false])('Secret Speech non scambia le società tra copie compilate, Doppia Classe %s', dualClass => {
         const c = speech('lacunafex', 'bellflower-network');
-        expect.soft(getFeatPlanChoices(c, itLabels)[0].options.map(o => o.label)).toContain('Scambia con Rete della Campanula');
-        const swapped = getFeatPlanChoices(c, labels)[0].select(c, 'Bellflower Network');
-        expect(swapped.feats.map(f => f.choiceMap?.secretSociety)).toEqual(['bellflower-network', 'lacunafex']);
-        expect(c.feats[0].choiceMap?.secretSociety).toBe('lacunafex');
+        const both = recalculateCharacter({ ...c, classId: getClassIdByName('Fighter')!, secondaryClassId: getClassIdByName('Rogue'),
+            variantRules: { ...c.variantRules, dualClass: true },
+            feats: c.feats.map((f, i) => ({ ...f, slotType: 'skill', level: i + 2 })) });
+        const sheet = recalculateCharacter({ ...both, variantRules: { ...both.variantRules, dualClass } });
+        const first = getFeatPlanChoices(sheet, itLabels, 0)[0];
+        expect.soft(first.options.map(o => o.value)).toEqual(['lacunafex']);
+        expect(first.select(sheet, 'Bellflower Network') === sheet).toBe(true);
     });
 
     it('il dettaglio della seconda società segue la copia dopo uno spostamento', () => {
@@ -217,6 +226,9 @@ describe('Scelte dal testo dei talenti', () => {
         expect(boxes.every(b => b.duplicate)).toBe(true);
         expect(boxes.every(b => isPlanChoiceRequired(b, 4))).toBe(true);
         expect([...getFeatChoiceDisplayLabels(c, itLabels).values()]).toEqual([['Rete della Campanula'], ['Rete della Campanula']]);
+        const rows = planRows(c).filter(r => r.id.endsWith('-secretSociety'));
+        expect(rows.filter(isChoicePending)).toHaveLength(2);
+        expect(rows.every(r => r.staleNote?.includes(italian['featChoice.alreadyChosen']))).toBe(true);
     });
 
     it('Pet segnala due Scurovisioni importate e richiede di nuovo i valori estranei', () => {
@@ -227,6 +239,9 @@ describe('Scelte dal testo dei talenti', () => {
         expect.soft(boxes.slice(2).every(b => isPlanChoiceRequired(b, 3))).toBe(true);
         expect.soft(isPlanChoiceRequired(boxes[1], 3)).toBe(true);
         expect.soft(getFeatChoiceDisplayLabels(c, itLabels).get(0)).toEqual(['Scurovisione', 'Scurovisione']);
+        const rows = planRows(c).filter(r => r.id.includes('-petAbility'));
+        expect(rows.filter(isChoicePending)).toHaveLength(2);
+        expect(rows.every(r => r.staleNote?.includes(italian['featChoice.alreadyChosen']))).toBe(true);
         c.feats[0].choiceMap!.petAbility2 = 'invented';
         expect(isPlanChoiceRequired(getFeatPlanChoices(c, labels)[3], 3)).toBe(true);
     });
@@ -275,11 +290,7 @@ describe('Scelte dal testo dei talenti', () => {
         const species = (name: string) => {
             const character = recalculateCharacter({ ...createEmptyCharacter(), level: 3, classId: getClassIdByName('Fighter')!,
                 feats: [{ featId: 'pet', level: 3, source: 'general', choiceMap: { petType: name } }] });
-            return buildLevelSections({
-                character, ...itLabels, choiceSummary: () => '', ancestryName: '', className: '', secondaryClassName: null,
-                backgroundName: '', heritageName: '', selectedAncestry: undefined, selectedBackground: undefined, selectedClass: undefined,
-                onOpenSelection: () => {}, openChoiceModal: () => {},
-            }).flatMap(s => s.choices).find(b => b.id === 'feat-0-petType')?.value;
+            return planRows(character).find(b => b.id === 'feat-0-petType')?.value;
         };
         expect.soft(species('cat')).toBe('Gatto');
         expect(species('Cavalluccio marino')).toBe('Cavalluccio marino');
@@ -327,8 +338,13 @@ describe('Scelte dal testo dei talenti', () => {
         expect(getSkillRank(elf.skills, 'Medicine')).toBe('untrained');
         expect.soft(assuredSkills(elf)).toEqual([]);
         expect.soft(elf.feats.find(f => f.grantedBy === 'quah-bond')?.choices).toBeUndefined();
-        expect.soft(bondBoxes(elf)[0].value).toBe('');
-        expect(assuredSkills(recalculateCharacter({ ...elf, ancestryId: c.ancestryId }))).toEqual(['Medicine']);
+        expect.soft(bondBoxes(elf)[0].value).toBe('medicine');
+        const empty = choose(elf, '');
+        expect.soft(isChoicePending(planRows(empty).find(r => r.id.endsWith('-quahSkill'))!)).toBe(false);
+        const saved = choose(empty, 'medicine');
+        expect.soft(bondBoxes(saved)[0]).toMatchObject({ optional: true, value: 'medicine' });
+        expect(assuredSkills(saved)).toEqual([]);
+        expect(assuredSkills(recalculateCharacter({ ...saved, ancestryId: c.ancestryId }))).toEqual(['Medicine']);
     });
 
     it('Quah Bond senza quahSkill ignora la vecchia Assurance compilata a mano', () => {
@@ -362,6 +378,50 @@ describe('Scelte dal testo dei talenti', () => {
         expect(getSkillRank(chosen.skills, 'Warfare Lore')).toBe('trained');
         expect(assuredSkills(chosen)).toEqual(['Warfare Lore']);
         expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toContain('Conoscenza (Guerra)');
+    });
+
+    const chooseLore = (c: Character, name: string) => {
+        const lore = bondBoxes(c)[1].select(c, 'Lore');
+        return bondBoxes(lore)[2].select(lore, name);
+    };
+
+    it('Quah Bond conserva Guerra alla riconferma di Conoscenza nel modale', () => {
+        const c = chooseLore(overlap(), 'Conoscenza (Guerra)');
+        const box = getFeatPlanChoices(c, itLabels, 0)[1];
+        expect(box.options.find(o => o.value === box.value)?.label).toBe('Conoscenza');
+        const confirmed = box.select(c, box.value);
+        expect(confirmed.feats[0].choices).toEqual(['Warfare Lore']);
+        expect(getSkillRank(confirmed.skills, 'Warfare Lore')).toBe('trained');
+        expect(assuredSkills(confirmed)).toEqual(['Warfare Lore']);
+        const cleared = bondBoxes(confirmed)[2].select(confirmed, '');
+        expect(isPlanChoiceRequired(bondBoxes(cleared)[2], 5)).toBe(true);
+        expect(assuredSkills(cleared)).toEqual([]);
+    });
+
+    it('Quah Bond mostra Valleverde come Conoscenza nel piano e nei Talenti', () => {
+        const c = chooseLore(overlap(), 'Valleverde');
+        const label = planRows(c).find(r => r.id.endsWith('-quahLore'))?.value;
+        expect(label).toBe('Conoscenza (Valleverde)');
+        expect(getFeatChoiceDisplayLabels(c, itLabels).get(0)).toEqual(['Lyrune-Quah — Religione', label]);
+        expect(getFeatChoiceDisplayLabels(c, labels).get(0)).toContain('Valleverde Lore');
+    });
+
+    it.each(['Animista', 'Dedizione'])('Quah Bond mantiene Agricoltura durante la sintonia del Custode (%s)', source => {
+        const c = human({ classId: getClassIdByName(source === 'Animista' ? 'Animist' : 'Fighter')!, manualSkillTraining: ['Religion'] });
+        const chosen = chooseLore(choose(c, 'religion'), 'Farming Lore');
+        expect(assuredSkills(chosen)).toEqual(['Farming Lore']);
+        const apparition = 'custodian-of-groves';
+        const attuned = recalculateCharacter(source === 'Animista'
+            ? { ...chosen, animistApparitions: { boundApparitions: [apparition] } }
+            : { ...chosen, feats: [...chosen.feats, { featId: 'animist-dedication', source: 'class', level: 2,
+                choiceMap: { apparition, apparitionAttunement: apparition } }] });
+        expect(getSkillRank(attuned.skills, 'Herbalism Lore')).toBe('trained');
+        expect.soft(assuredSkills(attuned)).toEqual(['Farming Lore']);
+        expect(bondBoxes(attuned)[2]?.value).toBe('Farming Lore');
+        const changed = recalculateCharacter({ ...attuned, animistApparitions: undefined,
+            feats: attuned.feats.map(f => f.featId === 'animist-dedication' ? { ...f, choiceMap: { apparition } } : f) });
+        expect(assuredSkills(changed)).toEqual(['Farming Lore']);
+        expect(getSkillRank(changed.skills, 'Farming Lore')).toBe('trained');
     });
 
     it.each(['Investigator', 'Thaumaturge'])('Quah Bond ignora la preparazione temporanea di %s', cls => {

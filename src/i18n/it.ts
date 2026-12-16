@@ -1352,7 +1352,6 @@ export const it: Record<string, string> = {
     'featChoice.grantLore': 'Conoscenza a tua scelta (es. Guerra)',
     'featChoice.crossoverRetry': 'Se Ricordare Conoscenza con {skill} non dà informazioni, riprova con',
     'featChoice.secretSociety': 'Società segreta',
-    'featChoice.swapSociety': 'Scambia con {name}',
     'featChoice.lacunafex': 'Lacunafex',
     'featChoice.bellflower-network': 'Rete della Campanula',
     'featChoice.quahSkill': 'Quah e abilità',

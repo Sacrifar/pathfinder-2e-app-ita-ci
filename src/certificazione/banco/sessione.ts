@@ -25,6 +25,8 @@ import { pickFeat, pickHeritageFeat, selectHeritage } from '../../utils/featActi
 import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from '../../utils/featChoiceParsing';
 import { checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
 import { FEAT_CHOICE_CLEANUPS, getFeatPlanChoices } from '../../utils/featPlanChoices';
+import { buildWalkContext, quahTraining } from '../../utils/featSkillGrantWalk';
+import { recalculateForPlan } from '../../utils/planRecalc';
 import { findOpenSlotFeatIndex, grantedChoiceFlag } from '../../utils/featSelection';
 import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
@@ -306,13 +308,16 @@ function flagDi(f: CharacterFeat, box: PlanChoice) {
     return feat.id === 'sorcerer-dedication' && nome === 'exemplar' ? 'draconicExemplar' : nome;
 }
 
-function risposta(c: Character, i: number, box: PlanChoice, valore: string): Passo {
+function risposta(c: Character, i: number, box: PlanChoice, selezione: string): Passo {
     const voce = c.feats[i];
     const feat = getFeatById(voce.featId)!;
     // La specialità completa il nome dell'abilità nello stesso posto della sostitutiva.
     const specialitaQuah = feat.id === 'quah-bond' && nomeCasella(box) === 'quahLore';
     const flag = specialitaQuah ? 'grantPick_0' : flagDi(voce, box);
     const pos = specialitaQuah ? 0 : box.choiceIndex;
+    // Riconfermare la categoria nel modale lascia intatta la specialità già compilata.
+    const valore = feat.id === 'quah-bond' && flag === 'grantPick_0' && selezione === 'Lore'
+        && box.value === 'Lore' && voce.choices?.[0]?.endsWith(' Lore') ? voce.choices[0] : selezione;
     const choices = [...voce.choices ?? []];
     const choiceMap = { ...voce.choiceMap };
     const domande = parseFeatChoices(feat);
@@ -380,7 +385,7 @@ function risposta(c: Character, i: number, box: PlanChoice, valore: string): Pas
         atteso.feats = senzaCopie(atteso.feats, f => vecchi.includes(f));
         atteso.feats.push(...nuovi.filter(f => !atteso.feats.includes(f)));
     }
-    return { atteso, applica: pg => box.select(pg, valore) };
+    return { atteso, applica: pg => box.select(pg, selezione) };
 }
 
 function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Risposte, riservati: string[], copia: number): Passo {
@@ -550,30 +555,32 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
     const quah = fonte === 'Quah Bond' && flag === 'testo:abilita';
     if (kreighton || pet || quah || (flag === 'testo:incantesimo' && fonte === 'Minor Magic')) {
         const passi: Passo[] = [];
-        const scegli = (chiave: string, abilitaGiaNote?: Set<string>) => {
+        const prima = quah ? recalculateForPlan(characterWithoutEntry(c, c.feats[indice])) : undefined;
+        const scegli = (chiave: string) => {
             const box = getFeatPlanChoices(c, etichette, indice).find(b => b.level <= c.level && b.id === b.parentId + '-' + chiave);
             const richiesta = quah && chiave !== 'quahSkill' ? { ...s, valore: null } : s;
             const passo = opzione(c, richiedi(c, posto, chiave, box), richiesta, risposte, riservati, copia);
-            if (abilitaGiaNote) {
+            let sostitutiva = false;
+            if (prima) {
                 const abilita = risposte.get(postoChiave)!.toLowerCase();
-                const sostituire = abilitaGiaNote.has(abilita);
-                if (chiave !== 'quahSkill' && sostituire) throw new NonOfferta(c, posto, abilita);
-                const sospesa = sostituire || abilita === 'lore';
+                // Anche al primo passo può già esserci una sostitutiva valida sulla copia attesa.
+                const padre = passo.atteso.feats[indice];
+                const { skill, options } = quahTraining(buildWalkContext(prima, prima.skills, padre.choices, padre.featId, passo.atteso));
+                sostitutiva = !!options;
+                const assicurata = skill?.toLowerCase();
+                if (chiave !== 'quahSkill' && abilita !== 'lore' && assicurata !== abilita) throw new NonOfferta(c, posto, abilita);
                 risposte.set(postoChiave, abilita);
                 passo.atteso.feats = passo.atteso.feats.map(f => f.grantedBy && slug(f.grantedBy) === 'quah-bond' && slug(f.featId) === 'assurance'
-                    ? { ...f, choices: sospesa ? undefined : [abilita], choiceMap: sospesa ? undefined : { assurance: abilita } } : f);
+                    ? { ...f, choices: assicurata ? [assicurata] : undefined, choiceMap: assicurata ? { assurance: assicurata } : undefined } : f);
             }
             passi.push(passo);
             c = passo.atteso;
+            return sostitutiva;
         };
         const postoChiave = fonte + '|' + flag;
-        if (quah) {
-            const prima = characterWithoutEntry(c, c.feats[indice]);
-            const note = new Set(getSkillProficienciesBeforeIncrease(prima, prima.level)
-                .filter(x => x.proficiency !== 'untrained').map(x => x.name.toLowerCase()));
-            scegli('quahSkill', note);
-            if (note.has(risposte.get(postoChiave)!)) scegli('grantPick_0', note);
-            if (risposte.get(postoChiave) === 'lore') scegli('quahLore', note);
+        if (prima) {
+            if (scegli('quahSkill')) scegli('grantPick_0');
+            if (risposte.get(postoChiave) === 'lore') scegli('quahLore');
             return sequenza(c, passi);
         }
         for (const chiave of kreighton ? CROSSOVER_FLAGS : pet ? ['petAbility1', 'petAbility2'] : ['cantrip1', 'cantrip2']) scegli(chiave);

@@ -373,6 +373,34 @@ function legameQuah(religione = false) {
     return s;
 }
 
+it('Secret Speech rifiuta come non offerta la società della seconda copia già compilata', () => {
+    const s = ladro();
+    s.esegui({ a: 'addestramento', livello: 1, nomi: ['deception'], completa: false, riservate: [] });
+    const nome = 'Secret Speech';
+    const societa = (copia: number, valore: string): Azione => ({
+        a: 'scelta', livello: s.personaggio.level, copia, riservati: [], scelta: { fonte: nome, flag: 'testo:altro', valore, variante: 0 },
+    });
+    s.esegui({ a: 'talento', livello: 1, posto: 'skill', nome });
+    s.esegui(societa(0, 'lacunafex'));
+    s.esegui({ a: 'livello', livello: 2 });
+    s.esegui({ a: 'talento', livello: 2, posto: 'skill', nome });
+    const prima = s.esegui(societa(1, 'bellflower-network'));
+    expect(() => s.esegui(societa(0, 'bellflower-network'))).toThrow('[Secret Speech/testo:altro] non offerta: bellflower-network');
+    verificaRiapertura(prima);
+});
+
+it.each([false, true])('Quah esplicito ripetuto in Religione conserva la sostitutiva, Conoscenza %s', conoscenza => {
+    const s = legameQuah(true);
+    const variante = conoscenza ? s.personaggio.skills.filter(x => x.proficiency === 'untrained' && !x.name.endsWith(' Lore')).length : 0;
+    const comando: Azione = { a: 'scelta', livello: 1, copia: 0, riservati: [],
+        scelta: { fonte: 'Quah Bond', flag: 'testo:abilita', valore: 'religion', variante } };
+    const prima = s.esegui(comando);
+    const abilita = prima.feats.find(f => getFeatById(f.featId)?.id === 'quah-bond')?.choices?.[0];
+    expect(abilita?.endsWith(' Lore')).toBe(conoscenza);
+    const dopo = verificaRiapertura(s.esegui(comando));
+    expect(dopo.skills.find(x => x.name === abilita)?.assuranceRanks).toBe(1);
+});
+
 it('Quah esplicito ripetuto non richiede una sostitutiva per il proprio addestramento', () => {
     const s = legameQuah();
     const medicina = scelta('Quah Bond', 'testo:abilita', 'medicine');

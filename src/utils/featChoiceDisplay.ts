@@ -12,6 +12,7 @@ import { getLoreNameIt, loreSubtypeTranslations } from '../data/translations';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
 import { hasConditionalSkillPicks, storedGrantPicks } from './featSkillEffects';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
+import { loreDisplayName } from './loreSuggestions';
 import { loreWithSubject } from './oracleMystery';
 import { isVerdantWeaponFeatId } from './druidGaps';
 import { crossoverPicks } from './kreightonCrossover';
@@ -144,7 +145,8 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
         if (textPicks) {
             for (const slot of mine) {
                 if (slot.value === 'Lore' && slot.id.endsWith('-grantPick_0')) continue;
-                const label = slot.valueLabel ?? slot.options.find(o => o.value === slot.value)?.label ?? (slot.text ? slot.value : '');
+                const label = slot.valueLabel ?? (slot.text && slot.value ? loreDisplayName(slot.value, labels.language)
+                    : slot.options.find(o => o.value === slot.value)?.label);
                 if (label) out.push(label);
             }
         }

@@ -88,27 +88,27 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const feat = entry && getFeatById(entry.featId);
     if (!feat) return character;
     const parsed = parseFeatChoices(feat);
+    const quahSubject = feat.id === 'quah-bond' && flag === 'quahLore';
+    if (quahSubject) {
+        // Only the subject field can clear a named Lore while keeping the category selected.
+        flag = 'grantPick_0';
+        value = normalizeLoreName(value) || 'Lore';
+    }
     const index = choiceIndex ?? (feat.id === 'quah-bond' && flag === 'grantPick_0' ? 0 : parsed.findIndex(c => c.flag === flag));
     const map = { ...entry.choiceMap };
     if (feat.id === 'assurance' && getFeatById(entry.grantedBy)?.id === 'quah-bond') return character;
     if (feat.id === 'quah-bond' && flag === 'quahSkill' && value && !QUAH_SKILLS.some(([, id]) => id === value)) return character;
     if (feat.id === 'quah-bond' && flag === 'grantPick_0' && value) {
         const baseline = recalculateForPlan(characterWithoutEntry(character, entry));
-        const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, [value], entry.featId, { ...character, level: entry.level }));
+        const saved = textPick(entry.choices?.[0]);
+        const picks = !quahSubject && value === 'Lore' && saved.endsWith(' Lore') ? [saved] : [value];
+        const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, picks, entry.featId, { ...character, level: entry.level }));
         if (!options || (!skill && value !== 'Lore')) return character;
         value = skill ?? 'Lore';
     }
     if (feat.id === 'secret-speech' && flag === 'secretSociety') {
         value = societyName(value);
-        const { saved, taken, swaps } = societyChoices(character, entryIndex);
-        if (taken(value)) {
-            const swap = swaps.find(s => sameSociety(s.value, value));
-            if (!swap) return character;
-            // feats-grezzo: scambio atomico alle due posizioni salvate.
-            const feats = character.feats.map((f, i) => i === entryIndex || i === swap.index
-                ? { ...f, choiceMap: { ...f.choiceMap, secretSociety: i === entryIndex ? swap.value : saved } } : f);
-            return recalculateCharacter({ ...character, feats });
-        }
+        if (societyChoices(character, entryIndex).taken(value)) return character;
     }
     if (feat.id === 'pet') {
         const pet = petRules(entry.grantedBy);
@@ -210,21 +210,15 @@ function societyName(raw: unknown): string {
     return /^lacunafex$/i.test(name) ? 'lacunafex' : name;
 }
 
-const sameSociety = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-
 function societyChoices(character: Character, index: number) {
     const entry = character.feats[index]; // feats-grezzo: posizione della casella nel piano completo
     const saved = societyName(entry.choiceMap?.secretSociety);
     // feats-grezzo: anche una copia pianificata a un livello futuro riserva la sua società.
-    const others = character.feats.flatMap((f, i) => {
+    const others = new Set(character.feats.flatMap((f, i) => {
         const value = societyName(f.choiceMap?.secretSociety);
-        return value && i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [{ index: i, level: f.level, value }] : [];
-    });
-    const taken = (name: string) => others.some(s => sameSociety(s.value, name));
-    // Only completed, unambiguous active copies can exchange names. Never rewrite a future pick.
-    const swaps = !saved || taken(saved) || entry.level > character.level ? [] : others.filter(s =>
-        s.level <= character.level && !others.some(o => o !== s && sameSociety(o.value, s.value)));
-    return { saved, taken, swaps };
+        return value && i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [value.toLowerCase()] : [];
+    }));
+    return { saved, taken: (name: string) => others.has(name.toLowerCase()) };
 }
 
 /** Familiar and Elver Pet use Pet internally. Only these two fixed feat grants keep the ordinary picks. */
@@ -391,7 +385,7 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         if (feat.id === 'quah-bond') {
             const valid = !getInvalidAncestryFeats(owner).includes(entry);
             slots.push({ ...common, id: `${parentId}-quahSkill`, level: entry.level, prompt: labels.t('featChoice.quahSkill'),
-                value: valid ? quahSkill(entry) : '',
+                value: quahSkill(entry), optional: !valid,
                 options: QUAH_SKILLS.map(([quah, value]) => ({ value, label: `${quah} — ${labels.getName(skills.find(s => s.id === value)!)}` })),
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, 'quahSkill', value),
             });
@@ -406,18 +400,17 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
             });
             if (lore) slots.push({ ...common, id: `${parentId}-quahLore`, level: entry.level, prompt: labels.t('featChoice.grantLore'),
                 text: true, value: skill ?? '', options: getLoreSuggestions(baseline, labels.language, skill),
-                select: (current, value) => select(current, normalizeLoreName(value) || 'Lore'),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'quahLore', value),
             });
             return;
         }
         if (feat.id === 'secret-speech') {
-            const { saved, taken, swaps } = societyChoices(character, entryIndex);
+            const { saved, taken } = societyChoices(character, entryIndex);
             const labelOf = (value: string) => {
                 const known = SECRET_SOCIETIES.find(s => s.value === value);
                 return known ? labels.t(known.labelKey) : value;
             };
             const options = SECRET_SOCIETIES.filter(s => !taken(s.value)).map(({ value }) => ({ value, label: labelOf(value) }));
-            for (const { value } of swaps) options.push({ value, label: labels.t('featChoice.swapSociety').replace('{name}', labelOf(value)) });
             slots.push({ ...common, id: `${parentId}-secretSociety`, level: entry.level, prompt: labels.t('featChoice.secretSociety'),
                 text: true, value: taken(saved) ? '' : saved, duplicate: taken(saved), valueLabel: labelOf(saved), options,
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, 'secretSociety', value),

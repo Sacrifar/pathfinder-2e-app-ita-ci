@@ -1352,7 +1352,6 @@ export const en: Record<string, string> = {
     'featChoice.grantLore': 'Lore of your choice (e.g. Warfare)',
     'featChoice.crossoverRetry': 'If you Recall Knowledge with {skill} and gain no information, retry with',
     'featChoice.secretSociety': 'Secret society',
-    'featChoice.swapSociety': 'Swap with {name}',
     'featChoice.lacunafex': 'Lacunafex',
     'featChoice.bellflower-network': 'Bellflower Network',
     'featChoice.quahSkill': 'Quah and skill',

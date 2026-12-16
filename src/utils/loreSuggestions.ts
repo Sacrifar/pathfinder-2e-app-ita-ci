@@ -12,6 +12,12 @@ import { normalizeLoreName } from './ancestryBackgroundEffects';
 
 export interface LoreSuggestion { value: string; label: string }
 
+/** Plan and feats tab text of a hand-written Lore name: "warfare" -> "Warfare Lore" / "Conoscenza (Guerra)" */
+export function loreDisplayName(raw: string, language: string): string {
+    const name = normalizeLoreName(raw);
+    return (language === 'it' ? getLoreNameIt(name) : undefined) ?? name;
+}
+
 /** Normalized (lower-case) names of the Lore skills the character already has trained */
 function ownedLoreKeys(character: Character): Set<string> {
     const owned = new Set<string>();
