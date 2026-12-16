@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l9-viking-shieldbearer-it",
+      "classe": "rogue",
+      "controllo": "scheda",
+      "voce": "rogue-01|it|stampa 1 grezzo weapon-base-{item|flags.system.rulesSelections.weapon}|9,10,11,12,13,14,15,16,17,18,19,20",
+      "motivo": "Viking Shieldbearer conserva la scelta ma la categoria della competenza stampata contiene il riferimento Foundry.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "verifica la scelta di Viking Shieldbearer e il segnaposto nelle competenze stampate oltre a nomi e numeri di ogni livello"
+      }
+    },
+    {
+      "id": "l9-viking-shieldbearer-en",
+      "classe": "rogue",
+      "controllo": "scheda",
+      "voce": "rogue-01|en|stampa 1 grezzo weapon-base-{item|flags.system.rulesSelections.weapon}|9,10,11,12,13,14,15,16,17,18,19,20",
+      "motivo": "Viking Shieldbearer conserva la scelta ma la categoria della competenza stampata contiene il riferimento Foundry.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "verifica la scelta di Viking Shieldbearer e il segnaposto nelle competenze stampate oltre a nomi e numeri di ogni livello"
+      }
+    },
+    {
+      "id": "l9-tratti-azioni-rogue",
+      "classe": "rogue",
+      "controllo": "comandi",
+      "voce": "pannelli|tratti azioni|80|2014584323",
+      "motivo": "Le otto azioni di abilità comuni mostrano chiavi traits.*. Per ogni personaggio della classe la prova richiede esattamente le stesse 20 coppie azione/tratto in ciascuna delle quattro viste al primo livello. L'impronta comprende ogni occorrenza, lingua, livello e larghezza.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "controlla tiri, progetti, compagni, repertorio e i tratti visibili delle otto azioni di abilità"
+      }
+    },
+    {
+      "id": "l9-tratti-azioni-bard",
+      "classe": "bard",
+      "controllo": "comandi",
+      "voce": "pannelli|tratti azioni|80|2014584323",
+      "motivo": "Le otto azioni di abilità comuni mostrano chiavi traits.*. Per ogni personaggio della classe la prova richiede esattamente le stesse 20 coppie azione/tratto in ciascuna delle quattro viste al primo livello. L'impronta comprende ogni occorrenza, lingua, livello e larghezza.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "controlla tiri, progetti, compagni, repertorio e i tratti visibili delle otto azioni di abilità"
+      }
+    }
+  ]
+}
