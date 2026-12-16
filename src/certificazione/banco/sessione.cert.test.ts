@@ -251,6 +251,18 @@ it('completa anche la specialità quando Kreighton offre Conoscenza come seconda
     expect(picks[1].label).toBe(lore);
 });
 
+it('A2 accetta la variante 0 di Kreighton dopo Conoscenza con specialità', () => {
+    const fonte = "Kreighton's Cognitive Crossover";
+    const { s, indice, azione } = primaDellaScelta(fonte, 'rogue-04');
+    const prima = s.esegui(azione);
+    const { picks, lore } = crossoverPicks(prima.feats[indice], 'en');
+    expect(picks.map(p => p.value)).toEqual(['crafting', 'lore']);
+    expect(lore).toBeTruthy();
+    const dopo = verificaRiapertura(s.esegui({ ...scelta(fonte, 'testo:abilita'), livello: prima.level }));
+    expect(crossoverPicks(dopo.feats[indice], 'en').picks.map(p => p.value)).toEqual(['arcana', 'crafting']);
+    expect(dopo.feats[indice].choiceMap).not.toHaveProperty('crossoverLore');
+});
+
 it('lega al Ladro una sola apparizione della Dedizione da Animista senza attivare la sintonia', () => {
     const { s, azione, descrizione, caselle } = primaDellaScelta('Animist Dedication');
     expect(descrizione).toContain('Choose a single apparition');
@@ -260,6 +272,29 @@ it('lega al Ladro una sola apparizione della Dedizione da Animista senza attivar
     expect(isAnimist(c)).toBe(false);
     expect(getDedicationApparition(c)?.id).toBe('crafter-in-the-vault');
     expect(getDedicationApparition(c, true)).toBeUndefined();
+});
+
+it('A2 accetta il cambio di apparizione con la sintonia attiva', () => {
+    const fonte = 'Animist Dedication';
+    const { s, indice, azione } = primaDellaScelta(fonte, 'rogue-07');
+    const { level: livello } = s.esegui(azione);
+    const prima = s.esegui({ ...scelta(fonte, 'apparitionAttunement', 'crafter-in-the-vault'), livello });
+    expect(getDedicationApparition(prima, true)?.id).toBe('crafter-in-the-vault');
+    const dopo = verificaRiapertura(s.esegui({ ...scelta(fonte, 'testo:percorso', 'custodian-of-groves'), livello }));
+    expect(getDedicationApparition(dopo)?.id).toBe('custodian-of-groves');
+    expect(dopo.feats[indice].choiceMap).not.toHaveProperty('apparitionAttunement');
+    expect(getDedicationApparition(dopo, true)).toBeUndefined();
+});
+
+it('R6 rifiuta la sintonia mostrata come attiva senza averla scelta', () => {
+    const { s, indice, azione } = primaDellaScelta('Animist Dedication', 'rogue-07');
+    const prima = s.esegui(azione);
+    expect(getDedicationApparition(prima)?.id).toBe('crafter-in-the-vault');
+    expect(prima.feats[indice].choiceMap).not.toHaveProperty('apparitionAttunement');
+    const leggi = pianoTalenti.getFeatPlanChoices;
+    vi.spyOn(pianoTalenti, 'getFeatPlanChoices').mockImplementation((...args) =>
+        leggi(...args).map(b => b.id === `feat-${indice}-apparitionAttunement` ? { ...b, value: 'crafter-in-the-vault' } : b));
+    expect(() => s.esegui({ a: 'salva', livello: prima.level })).toThrow(/incoerente.*apparitionAttunement.*lettore: none/);
 });
 
 it('registra quattro formule compatibili per fonte anche oltre la prima pagina del libro', () => {

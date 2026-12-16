@@ -65,6 +65,23 @@ import { getOriginFeatPreset } from './originFeatPresets';
 import { gateFixedChoice, heldByOtherCopies, isChoiceAsked, spellsPickedByOtherCopies } from './repeatableChoiceCopies';
 import { CROSSOVER_FLAGS, CROSSOVER_SKILLS, crossoverLore, crossoverPicks } from './kreightonCrossover';
 
+/** Dependent keys stored directly in choiceMap. Check the old value before replacing the flag. */
+export const FEAT_CHOICE_CLEANUPS: readonly {
+    featId: string;
+    flags: readonly string[];
+    when: (previous: string | undefined, next: string) => boolean;
+    remove: readonly string[];
+}[] = [
+    {
+        featId: 'animist-dedication', flags: ['apparition'],
+        when: (previous, next) => previous !== next, remove: ['apparitionAttunement'],
+    },
+    {
+        featId: "kreighton's-cognitive-crossover", flags: CROSSOVER_FLAGS,
+        when: (previous, next) => previous === 'lore' && next !== 'lore', remove: ['crossoverLore'],
+    },
+];
+
 /** Replace one entry in place: repeated feats (even at the same level) never edit their neighbour. */
 export function setFeatPlanChoice(character: Character, entryIndex: number, flag: string, value: string, choiceIndex?: number): Character {
     const entry = character.feats[entryIndex];
@@ -74,15 +91,15 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const index = choiceIndex ?? parsed.findIndex(c => c.flag === flag);
     const map = { ...entry.choiceMap };
     if (feat.id === 'animist-dedication') {
-        if (flag === 'apparition' && map.apparition !== value) {
-            if (value && !getApparitionById(value)) return character;
-            delete map.apparitionAttunement;
-        }
+        if (flag === 'apparition' && map.apparition !== value && value && !getApparitionById(value)) return character;
         if (flag === 'apparitionAttunement' && value !== 'none' && value !== map.apparition) return character;
     }
     if (feat.id === "kreighton's-cognitive-crossover" && CROSSOVER_FLAGS.includes(flag)) {
         if (value && (!CROSSOVER_SKILLS.includes(value) || CROSSOVER_FLAGS.some(other => other !== flag && map[other] === value))) return character;
-        if (map[flag] === 'lore' && value !== 'lore') delete map.crossoverLore;
+    }
+    for (const rule of FEAT_CHOICE_CLEANUPS) {
+        if (rule.featId !== feat.id || !rule.flags.includes(flag) || !rule.when(map[flag], value)) continue;
+        for (const key of rule.remove) delete map[key];
     }
     const repeatedFlag = parsed.filter(c => c.flag === flag).length > 1;
     // Remove ALL old aliases so a bare/raw-id key cannot override a changed value.

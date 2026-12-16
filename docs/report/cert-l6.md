@@ -1,5 +1,7 @@
 # L6 — Sessione del banco di certificazione
 
+L’[ultimo correttivo della #802](#pr-802--scelte-dipendenti-di-kreighton-e-della-dedizione-dellanimista) chiude i tre rilievi su A2 e R6 e conferma i risultati del seme 1.
+
 ## Seme 1 dopo la #801
 
 Su `claude/cert-l6` alla base `4fd921d84`, **0 rifiuti cambiati** rispetto alla tabella dopo la #804. Con il registro vuoto la prova del seme 1 è risultata rossa (418,02 s). Coincidono tutti i 16 primi rifiuti per personaggio, livello, talento, casella e variante. Completano il 20° con riapertura **39 su 55** (25 Ladri e 14 Bardi). Il Ladro 25 si ferma durante il 20°.
@@ -712,3 +714,63 @@ Comandi eseguiti in sequenza sullo stato finale del codice, **226/226 test verdi
 ### Non verificato
 
 Le famiglie di caselle esterne ai copioni sono state controllate sui sorgenti. Il guasto nuovo per R6 riguarda `class-training-0`. Nessun altro seme, browser, suite completa, build, audit o CI. `check:delegato` non eseguito perché il comando interno per i test vicini imposta `maxForks=3` e usa la configurazione che esclude il test di sessione. Nessuna decisione richiesta.
+
+## PR #802 — Scelte dipendenti di Kreighton e della Dedizione dell’Animista
+
+Base `d4bb720cd` sul branch `claude/cert-l6`. Nessun commit.
+
+### Test visti rossi prima del fix
+
+In `src/certificazione/banco/sessione.cert.test.ts` le tre prove nuove sono fallite insieme prima di modificare app e banco.
+
+- **A2 accetta la variante 0 di Kreighton dopo Conoscenza con specialità** — Su `rogue-04` al 4° il banco attendeva ancora `crossoverLore=Abyssal Lore` dopo il passaggio da Artigianato e Conoscenza ad Arcano e Artigianato.
+- **A2 accetta il cambio di apparizione con la sintonia attiva** — Su `rogue-07` al 1° il banco attendeva ancora `apparitionAttunement=crafter-in-the-vault` dopo il nuovo legame con `custodian-of-groves`.
+- **R6 rifiuta la sintonia mostrata come attiva senza averla scelta** — Su `rogue-07` il salvataggio riusciva anche alterando il solo valore mostrato della sintonia da `none` a `crafter-in-the-vault`.
+
+### File e comportamento
+
+`src/utils/featPlanChoices.ts` esporta `FEAT_CHOICE_CLEANUPS`. Le due voci indicano talento, flag, condizione sul valore precedente e sul nuovo, chiavi da rimuovere. `setFeatPlanChoice` mantiene le validazioni e applica le regole alla copia di `choiceMap` prima di sostituire la risposta. Il cambio di apparizione elimina la sintonia. Lasciare `lore` in una delle due abilità di Kreighton elimina la specialità.
+
+In `src/certificazione/banco/sessione.ts`, `risposta` usa la stessa tabella per l’attesa. Le prove A2 controllano le chiavi rimosse e le nuove scelte anche alla riapertura. Per R6, `verificaPiano` legge il legame con `getDedicationApparition(c)` e la sintonia con `getDedicationApparition(c, true)`. Quando manca la sintonia attiva, verifica che la casella mostri `none`.
+
+Altri lettori controllati: `getFeatPlanChoices`, `getFeatChoiceValue`, `crossoverPicks`, `featChoiceDisplay`, `characterActions`, `getDedicationApparition`, `recalcAbilitiesSkills` e `campiSalvati`.
+
+### Esito e verifiche
+
+**Tre difetti chiusi su tre.** Il seme 1 conserva 0 rossi, 16 eccezioni e 39 personaggi su 55 al 20° con riapertura (25 Ladri e 14 Bardi). I primi rifiuti coincidono con il registro, senza voci nuove o superate. Restano 6 Secret Speech, 6 Pet e 4 Quah Bond. Invariati `eccezioni.json` e `NUMERO_VOCI = 16`.
+
+### Comandi eseguiti
+
+**259/259 test verdi.** Un comando alla volta. Ogni `npx vitest run` con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`.
+
+| File o comando | Esito |
+|---|---|
+| `src/utils/featPlanChoices.test.ts` invariato | 18/18 in 26,31 s |
+| `--config vitest.cert.config.ts src/certificazione/banco/sessione.cert.test.ts src/certificazione/eccezioni.test.ts --reporter=verbose` | Solo sessione, 68/68 in 619,57 s. Il seme 1 ha richiesto 479,59 s |
+| `src/certificazione/eccezioni.test.ts --silent` | 165/165 in 18,05 s con la configurazione ordinaria. Quella di certificazione include solo `*.cert.test.ts(x)` |
+| `src/utils/importCycles.test.ts --silent` | 8/8 in 27,85 s |
+| `npx tsc -b --noEmit` e `git diff --check` | Verdi |
+| `npx eslint` sui quattro file modificati | Nessun errore. Un avviso per il Markdown privo di configurazione |
+
+### Checklist del correttivo
+
+1. **Rossi** — Sì, tre fallimenti sulla base, poi tre prove verdi.
+2. **Stringhe bilingui** — N.a. Nessun testo nuovo nell’app.
+3. **Interfaccia italiana** — N.a. Nessun cambiamento visibile.
+4. **Identificativi** — Sì, `getFeatById` risolve slug e ID Foundry. Entrambe le forme sono coperte dai test dell’app.
+5. **Livello** — Sì, restano verdi discesa, risalita e riapertura.
+6. **Pannello situazionale** — N.a. Nessuna riga aggiunta.
+7. **Inventario** — N.a. Nessun dato modificato.
+8. **Desktop e mobile** — N.a. Nessuna schermata modificata.
+9. **Doppia applicazione** — Sì, rimosse le due cancellazioni precedenti. App e banco lavorano su copie distinte.
+10. **Report** — Sì, conteggi verificati sui risultati di Vitest e sul registro.
+11. **Regole di gioco** — N.a. L’app conserva il comportamento precedente. Lette entrambe le descrizioni JSON.
+12. **Advisor** — N.a. Strumento assente, nessuna consultazione.
+13. **Altri oggetti** — N.a. Estrazione limitata alle due regole richieste.
+14. **Test dell’area** — Sì, eseguiti i quattro file del brief.
+15. **Lettori** — Sì, elencati sopra.
+16. **Collisioni** — Sì, restano verdi le prove sugli alias e sulla conservazione delle altre risposte.
+
+### Non verificato
+
+Nessun altro seme o tratto di copione oltre il primo rifiuto. Nessuna verifica nel browser, suite completa, build, audit o CI. `test:guardie` non eseguito, nessuna apertura di PR. Omesso `check:delegato` perché `scripts/check-delegato.mjs:202` imposta tre fork, oltre il limite di due del brief. Nessuna decisione richiesta.

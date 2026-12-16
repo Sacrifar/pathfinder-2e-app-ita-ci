@@ -24,7 +24,7 @@ import { applyCharacterChoice, getChoiceSlots, narrowChoiceOptions } from '../..
 import { pickFeat, pickHeritageFeat, selectHeritage } from '../../utils/featActions';
 import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from '../../utils/featChoiceParsing';
 import { checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats, isSlotFeatSelectable } from '../../utils/featOffers';
-import { getFeatPlanChoices } from '../../utils/featPlanChoices';
+import { FEAT_CHOICE_CLEANUPS, getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { findOpenSlotFeatIndex, grantedChoiceFlag } from '../../utils/featSelection';
 import { getFeatSlotRows } from '../../utils/featSlotRows';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
@@ -314,6 +314,10 @@ function risposta(c: Character, i: number, box: PlanChoice, valore: string): Pas
     const choices = [...voce.choices ?? []];
     const choiceMap = { ...voce.choiceMap };
     const domande = parseFeatChoices(feat);
+    for (const regola of FEAT_CHOICE_CLEANUPS) {
+        if (regola.featId !== feat.id || !regola.flags.includes(flag) || !regola.when(choiceMap[flag], valore)) continue;
+        for (const chiave of regola.remove) delete choiceMap[chiave];
+    }
     // Come setFeatPlanChoice, sostituisci anche gli alias storici (flag nudo o prefisso
     // con ID Foundry). Per un flag ripetuto le altre posizioni sono risposte distinte.
     const ripetuto = domande.filter(d => d.flag === flag).length > 1;
@@ -852,7 +856,10 @@ function verificaPiano(c: Character) {
             const flag = flagDi(f, box);
             const dato = getFeatChoiceValue(f, feat, flag, box.choiceIndex);
             let letto = dato;
-            if (feat.id === 'animist-dedication' && flag === 'apparition') letto = getDedicationApparition(c)?.id;
+            if (feat.id === 'animist-dedication') {
+                if (flag === 'apparition') letto = getDedicationApparition(c)?.id;
+                if (flag === 'apparitionAttunement') letto = getDedicationApparition(c, true)?.id ?? 'none';
+            }
             if (feat.id === "kreighton's-cognitive-crossover") {
                 const { picks, lore } = crossoverPicks(f, etichette.language);
                 letto = flag === 'crossoverLore' ? lore : picks[CROSSOVER_FLAGS.indexOf(flag)]?.value;
