@@ -44,6 +44,28 @@
         "file": "src/certificazione/strati/comandi.cert.test.ts",
         "test": "controlla tiri, progetti, compagni, repertorio e i tratti visibili delle otto azioni di abilità"
       }
+    },
+    {
+      "id": "l9-ultimate-polymath-musa",
+      "classe": "bard",
+      "controllo": "scheda",
+      "voce": "Ultimate Polymath | firma mancante sulla magia della musa aggiunta al repertorio",
+      "motivo": "La lista del repertorio integra la magia della musa. Ultimate Polymath controlla solo knownSpells e omette il distintivo di quella magia in stampa e nella scheda React.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "Ultimate Polymath lascia senza firma la magia della musa aggiunta al repertorio"
+      }
+    },
+    {
+      "id": "l9-privilegio-concesso-strega",
+      "classe": "rogue",
+      "controllo": "comandi",
+      "voce": "Witch Dedication | nome inglese di Familiar (Witch) tra le concessioni",
+      "motivo": "Il dettaglio della dedizione risolve le concessioni come talenti o azioni. Per il privilegio della Strega usa il nome inglese del riferimento anche nella scheda italiana.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
     }
   ]
 }

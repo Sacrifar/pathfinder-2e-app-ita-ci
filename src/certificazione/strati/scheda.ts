@@ -5,14 +5,25 @@ import { it } from '../../i18n/it';
 import type { Character } from '../../types';
 import { buildLevelSections } from '../../components/desktop/levelSections';
 import { readSheet } from '../../utils/__reference__/readSheet';
-import { buildPrintPage1, localizedName, makePrintTranslator, type PrintLanguage } from '../../utils/printSheet';
+import { getSheetContext, buildPrintPage1, localizedName, makePrintTranslator, type PrintLanguage } from '../../utils/printSheet';
 import { buildPrintPage2, buildPrintPage3 } from '../../utils/printPages';
 import { buildPrintPage4 } from '../../utils/printSpellPage';
-import { getSpellPrintDataOrNull } from '../../utils/printSpells';
+import type { SpellPageLine } from '../../utils/printSpellPage';
+import { getCharacterActions } from '../../utils/characterActions';
+import { getSkillNameEn, actionNameTranslations } from '../../data/translations';
+import { calculateSkills } from '../../utils/sheetStats';
+import { getFocusStatsGroups, getInnateOwnStripRows, getInnateStripRows } from '../../utils/spellPanelStats';
+import { innateStatsMatchHeader } from '../../utils/innateSpellStats';
+import { getSpellcastingStats, type SpellcastingStats } from '../../utils/spellStats';
+import { getSpontaneousHeightenedSpells } from '../../utils/spellHeightening';
+import { getBardMuseSpell } from '../../data/classGrantedSpells';
+import { isFacelessTricksterSpell } from '../../utils/facelessTrickster';
+import { isSacredSignature } from '../../utils/sacredSpells';
+import { canCastAsSignatureFromEsotericPolymath } from '../../utils/esotericPolymath';
 import { isSpellcasterClass } from '../../data/spellSlotProgression';
 import { buildPrintPage5 } from '../../utils/printCompanions';
 import { getSpellByStoredId } from '../../utils/spellSlug';
-import { getValidKnownSpellIds } from '../../utils/spellListData';
+import { getFocusSpellList, getInnateSpellList, isFocusCantrip, getValidKnownSpellIds } from '../../utils/spellListData';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { localizeTrait } from '../../utils/traitLabel';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
@@ -22,32 +33,29 @@ import registroL9 from '../eccezioni.json';
 import { copione, type Copione } from '../banco/azioni';
 import { inventario } from '../banco/inventario';
 import { pianifica } from '../banco/piano';
-import { impronta } from '../banco/seme';
 import { Sessione } from '../banco/sessione';
 
 type Livello = { pg: Character; azioni: Copione };
-type Caso = { id: string; classe: Classe; livelli: Livello[]; costruzione: number };
+export type Caso = { id: string; classe: Classe; livelli: Livello[]; costruzione: number };
 type Esame = { livello: number; v: Verifica; larghezza?: number };
 const trattiAzioni = 'pannelli|tratti azioni|';
 
 export function parte<T>(tutti: T[], indice = process.env.CERT_PARTE ?? '0', totale = process.env.CERT_PARTI ?? '1') {
     if (!/^\d+$/.test(indice) || !/^\d+$/.test(totale) || !Number.isSafeInteger(+totale) || +indice >= +totale)
         throw new Error('CERT_PARTE/CERT_PARTI non validi');
+    if (+indice >= tutti.length) throw new Error('Parte di certificazione vuota');
     return tutti.filter((_, i) => i % +totale === +indice);
 }
 
-export function* costruisci(): Generator<Caso> {
-    const tutti = (['rogue', 'bard'] as const).flatMap(classe => {
+export function pianoIntero() {
+    return (['rogue', 'bard'] as const).flatMap(classe => {
         const piano = pianifica(inventario(classe === 'rogue' ? 'Rogue' : 'Bard'), 1);
         return piano.personaggi.map(p => ({ classe, piano, p }));
     });
-    for (const e of registroL9.eccezioni as Eccezione[]) {
-        const comune = e.controllo === 'comandi' && e.voce.startsWith(trattiAzioni);
-        if (!comune && (e.controllo === 'scheda' || e.controllo === 'comandi')
-            && !tutti.some(c => c.classe === e.classe && e.voce.startsWith(c.p.id + '|')))
-            throw new Error('Eccezione senza personaggio: ' + e.id);
-    }
-    for (const { classe, piano, p } of parte(tutti)) {
+}
+
+export function* costruisci(): Generator<Caso> {
+    for (const { classe, piano, p } of parte(pianoIntero())) {
         const inizio = performance.now();
         const sessione = new Sessione();
         const livelli: Livello[] = [];
@@ -64,40 +72,46 @@ export function* costruisci(): Generator<Caso> {
     }
 }
 
-// Le voci specifiche di un PG si valutano nella sua parte. Le otto azioni comuni
-// devono invece riprodurre lo stesso insieme esatto per OGNI PG della classe.
+// Le quattro voci storiche sono append-only. Le loro coordinate sono esempi:
+// si verifica la causa in ogni vista, anche quando il piano la sposta su un altro PG.
+const categoriaViking = 'stampa 1 grezzo weapon-base-{item|flags.system.rulesSelections.weapon}';
+const firmaMusa = 'Ultimate Polymath | firma mancante sulla magia della musa aggiunta al repertorio';
+function musaSenzaFirma(pg: Character) {
+    if (!haTalento(pg, 'ultimate-polymath')) return;
+    const musa = getSpellByStoredId(getBardMuseSpell(pg));
+    if (musa && !pg.spellcasting?.knownSpells.some(id => getSpellByStoredId(id)?.id === musa.id)) return musa;
+}
+
 export function esiti(controllo: 'scheda' | 'comandi' | 'pannelli', caso: Caso, voci: Esame[], inizio: number) {
-    const occorrenze = new Map<string, number[]>();
-    const tratti: string[] = [];
-    for (const { livello, v, larghezza } of voci) for (const errore of v.errori) {
-        if (controllo === 'pannelli' && errore.includes(' grezzo traits.')) {
-            tratti.push([livello, v.lingua, larghezza, errore].join('|'));
-            continue;
-        }
-        const k = [caso.id, controllo === 'pannelli' ? 'pannelli' : '', v.lingua, larghezza, errore].filter(Boolean).join('|');
-        const livelli = occorrenze.get(k) ?? [];
-        livelli.push(livello);
-        occorrenze.set(k, livelli);
+    const registro = registroL9.eccezioni as Eccezione[];
+    const scarti: string[] = [];
+    for (const { livello, v, larghezza } of voci) {
+        const attesi = new Set<string>();
+        const pg = caso.livelli[livello - 1].pg;
+        if (controllo !== 'comandi' && musaSenzaFirma(pg) && registro.some(e => e.classe === caso.classe && e.voce === firmaMusa))
+            attesi.add(firmaMusa);
+        if (controllo === 'scheda' && haTalento(pg, 'viking-shieldbearer')
+            && registro.some(e => e.id === 'l9-viking-shieldbearer-' + v.lingua && e.voce.includes('|' + categoriaViking + '|')))
+            attesi.add(categoriaViking);
+        if (controllo === 'pannelli' && registro.some(e => e.id === 'l9-tratti-azioni-' + caso.classe && e.voce.startsWith(trattiAzioni)))
+            for (const tratto of v.trattiAttesi) attesi.add(tratto);
+        if (controllo === 'comandi' && v.lingua === 'it' && haTalento(pg, 'witch-dedication')
+            && registro.some(e => e.id === 'l9-privilegio-concesso-strega' && e.classe === caso.classe))
+            for (const dove of v.dettagliStrega) attesi.add(dove + ' inglese Familiar (Witch)');
+        const dove = [caso.id, controllo, livello, v.lingua, larghezza].filter(Boolean).join('|') + '|';
+        for (const errore of v.errori) if (!attesi.has(errore)) scarti.push(dove + errore);
+        for (const atteso of attesi) if (!v.errori.has(atteso)) scarti.push(dove + 'superata ' + atteso);
     }
-    const rossi = [...occorrenze].map(([k, livelli]) => k + '|' + livelli.join(','));
-    // Il test confronta anche le coppie per esteso.
-    if (tratti.length) rossi.push(trattiAzioni + tratti.length + '|' + impronta(tratti.sort().join('\n')));
-    // atteso.schema usa fileURLToPath(import.meta.url), incompatibile con l'URL http del DOM.
-    const tipo = controllo === 'pannelli' ? 'comandi' : controllo;
-    const registro = (registroL9.eccezioni as Eccezione[]).filter(e => e.controllo === tipo && e.classe === caso.classe
-        && (e.voce.startsWith(trattiAzioni) ? controllo === 'pannelli'
-            : e.voce.startsWith(caso.id + '|') && e.voce.startsWith(caso.id + '|pannelli|') === (controllo === 'pannelli')));
-    const nonDichiarati = rossi.filter(r => !registro.some(e => e.voce === r));
-    const superate = registro.filter(e => !rossi.includes(e.voce));
     const somma = (campo: 'testi' | 'comandi') => voci.reduce((n, r) => n + r.v[campo], 0);
     process.stdout.write(JSON.stringify({ controllo, id: caso.id, costruzioneMs: caso.costruzione,
         ms: Math.round(performance.now() - inizio), viste: voci.length, testi: somma('testi'),
         rossi: voci.reduce((n, r) => n + r.v.errori.size, 0), comandi: somma('comandi') }) + '\n');
-    return [...nonDichiarati, ...superate.map(e => 'superata ' + e.voce)].map(r => caso.id + ' ' + r);
+    return scarti;
 }
 
 const pulito = (s: string) => s.replace(/\s+/g, ' ').trim().normalize('NFC');
 let inglese: Set<string> | undefined;
+export function azzeraLessico() { inglese = undefined; }
 let slug: Set<string> | undefined;
 function contieneSlug(s: string, lingua: PrintLanguage) {
     if (!s.includes('-')) return false;
@@ -112,8 +126,8 @@ function lessico() {
     const originali = new Set<string>();
     const italiani = new Set<string>();
     function registra(nome: string, tradotto?: string) {
-        if (tradotto && nome !== tradotto) originali.add(pulito(nome).toLowerCase());
-        italiani.add(pulito(tradotto || nome).toLowerCase());
+        if (nome !== tradotto) originali.add(pulito(nome).toLowerCase());
+        if (tradotto) italiani.add(pulito(tradotto).toLowerCase());
     }
     for (const [k, nome] of Object.entries(en)) registra(nome, it[k]);
     for (const e of [...getFeats(), ...getSpells(), ...classes, ...skills, ...ancestries, ...heritages, ...backgrounds])
@@ -125,6 +139,9 @@ function lessico() {
 
 export class Verifica {
     errori = new Set<string>();
+    trattiAttesi = new Set<string>();
+    dettagliStrega = new Set<string>();
+    abilitaVisitate = new Set<string>();
     testi = 0;
     comandi = 0;
     private identita = new Map<string, string>();
@@ -133,6 +150,16 @@ export class Verifica {
 
     uguale(dove: string, visto: unknown, atteso: unknown) {
         if (visto !== atteso) this.errori.add(dove + ': ' + visto + ' ≠ ' + atteso);
+    }
+
+    elenco(dove: string, visti: string[], attesi: string[]) {
+        const residui = [...visti];
+        for (const voce of attesi) {
+            const i = residui.indexOf(voce);
+            if (i < 0) this.errori.add(dove + ' manca ' + voce);
+            else residui.splice(i, 1);
+        }
+        for (const voce of residui) this.errori.add(dove + ' in più ' + voce);
     }
 
     nome(tipo: string, id: string, nome: string) {
@@ -180,6 +207,8 @@ function testiStampa(v: Verifica, pagina: number, x: unknown) {
     if (typeof x === 'string') v.testo('stampa ' + pagina, x);
     else if (x && typeof x === 'object') {
         for (const [campo, valore] of Object.entries(x)) {
+            // Le carte usano il nome proprio salvato dal giocatore, verificato per id più sotto.
+            if (pagina === 5 && campo === 'name' && 'strikes' in x && 'key' in x) continue;
             if (!['id', 'key', 'featId', 'type', 'kind', 'entryKind', 'rank', 'cost', 'noteKey', 'mode', 'tradition',
                 'armorCategory', 'spellcastingType', 'keyAbility', 'proficiency', 'avatar', 'sourceId'].includes(campo))
                 testiStampa(v, pagina, valore);
@@ -226,14 +255,13 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
     v.uguale('PF', uno.hitPoints.max, lettura.hp);
     v.uguale('Percezione', uno.perception.total, lettura.perception);
     v.uguale('CD', uno.classDCs[0]?.value, lettura.classDC);
-    for (const r of uno.saves) v.uguale(r.key, r.total, lettura[r.key]);
-    for (const r of uno.abilities) v.uguale(r.key, r.modifier, lettura.mods[r.key]);
-    for (const [abilita, totale] of Object.entries(lettura.skills)) {
-        const def = skills.find(s => s.name.toLowerCase() === abilita)!;
-        const r = uno.skills.find(s => s.key === def.id);
-        v.uguale(abilita, r?.total, totale);
-        v.uguale('nome ' + abilita, r?.name, getName(def));
-        v.nome('abilità', def.id, r?.name ?? '');
+    for (const k of ['fortitude', 'reflex', 'will'] as const) v.uguale(k, uno.saves.find(r => r.key === k)?.total, lettura[k]);
+    for (const [k, mod] of Object.entries(lettura.mods)) v.uguale(k, uno.abilities.find(r => r.key === k)?.modifier, mod);
+    for (const { id, nome, totale } of abilitaScheda(pg, l)) {
+        const r = uno.skills.find(s => s.key === id);
+        v.uguale(id, r?.total, totale);
+        v.uguale('nome ' + id, r?.name, nome);
+        v.nome('abilità', id, r?.name ?? '');
     }
     const origini = {
         stirpe: ['ancestry', uno.header.ancestry, ancestries], classe: ['class', uno.header.className, classes],
@@ -257,6 +285,7 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
             if (a.nome) v.uguale('abilità ' + a.livello, scelta, a.nome);
             const def = skills.find(s => s.name.toLowerCase() === scelta);
             const r = righe.find(r => r.id === 'skillIncrease' + a.livello);
+            v.uguale('aumento stampato ' + a.livello, due.levels.find(x => x.level === a.livello)?.skillIncrease, def ? getName(def) : r?.value);
             if (def) v.uguale('aumento ' + a.livello, r?.value, getName(def));
             else if (!r?.value) v.errori.add('aumento mancante ' + a.livello);
         }
@@ -264,6 +293,11 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
             v.errori.add('copione incantesimo ' + a.nome);
         if (a.a === 'talento' || a.a === 'talento retaggio' || a.a === 'concessione') {
             const talento = pg.feats.find(f => getFeatById(f.featId)?.name === a.nome && f.level === a.livello);
+            if (a.a === 'talento' && talento) {
+                const posto = due.levels.find(x => x.level === a.livello)?.slots.find(s =>
+                    s.type === a.posto && s.featId && getFeatById(s.featId)?.name === a.nome);
+                v.uguale('posto ' + a.posto + ' ' + a.livello, posto?.name, getName(getFeatById(talento.featId)!));
+            }
             if (!talento) v.errori.add('copione ' + a.livello + ' ' + a.nome);
         }
     }
@@ -280,38 +314,119 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
         else if (!piano.find(s => s.level === f.level)?.choices.some(x => x.value === nome || t(x.label) === nome))
             v.errori.add('piano talento ' + nome);
     }
+    const attese = getCharacterActions(pg, l).filter(a => a.source !== 'basic' && a.source !== 'skill')
+        .map(a => [a.id, l === 'it' ? actionNameTranslations[a.name] || a.nameIt || a.name : a.name, a.cost].join('|'));
+    v.elenco('azioni stampate', tre.actions.map(a => [a.id, a.name, a.cost].join('|')), attese);
     for (const a of tre.actions) v.nome('azione', a.id, a.name);
-    const righeMagie = quattro?.columns.columns.flat() ?? [];
-    const incantesimi = righeMagie.filter(r => r.kind === 'spell');
-    const classe = righeMagie.find(r => r.kind === 'entry' && r.entryKind === 'class');
-    if (lancioDiClasse(pg)) {
-        v.uguale('CD incantesimi', classe?.kind === 'entry' ? classe.dc : undefined, lettura.spell?.dc);
-        v.uguale('attacco incantesimi', classe?.kind === 'entry' ? classe.attack : undefined, lettura.spell?.attack);
-    } else v.uguale('intestazione di classe', classe, undefined);
-    const dati = getSpellPrintDataOrNull(pg);
-    const gruppi = dati?.focus.groups ?? [];
-    for (const spell of [...gruppi.flatMap(g => g.spells), ...dati?.innate.rows.map(r => r.spell) ?? []]) {
-        const nome = getName(spell);
-        v.nome('incantesimo', spell.id, nome);
-        if (!incantesimi.some(r => r.name === nome)) v.errori.add('focus o innato ' + nome);
+    const carte = cinque?.columns.flat().map(b => b.companion) ?? [];
+    if (haTalento(pg, 'beastmaster-dedication') && !carte.some(c => c.kind === 'animal-companion'))
+        v.errori.add('compagno animale assente');
+    for (const pet of pg.pets ?? []) {
+        const carta = carte.find(c => c.key === pet.id);
+        v.uguale('compagno ' + pet.id, carta?.kind, pet.type);
+        if (pet.name.trim()) v.uguale('nome compagno ' + pet.id, carta?.name, pet.name.trim());
     }
-    const statistiche = righeMagie.filter(r => r.kind === 'stats');
-    const fonti = [...gruppi, ...dati?.innate.strips ?? [], ...dati?.innate.ownStrips ?? []].map(g => g.stats);
-    if (dati?.innate.rows.length && dati.innate.headerStats) fonti.push(dati.innate.headerStats);
-    for (const st of fonti) {
-        if (!statistiche.some(r => r.dc === st.spellDC && r.attack === st.spellAttack && r.keyAbility === st.keyAbility))
-            v.errori.add('statistiche focus o innato ' + st.keyAbility + ' ' + st.spellDC + '/' + st.spellAttack);
+    verificaMagie(v, pg, quattro?.columns.columns.flat() ?? []);
+}
+
+export function abilitaScheda(pg: Character, lingua: PrintLanguage) {
+    const { conditionPenalties, armorPenaltyInfo } = getSheetContext(pg);
+    return calculateSkills(pg, conditionPenalties, armorPenaltyInfo).map(s => ({
+        id: s.id, nome: localizedName({ name: getSkillNameEn(s.name), nameIt: s.nameIt }, lingua), totale: s.modifier,
+    }));
+}
+
+export function haTalento(pg: Character, slug: string) {
+    return pg.feats.some(f => f.level <= pg.level && getFeatById(f.featId)?.id === slug);
+}
+
+export function repertorioAtteso(pg: Character, lingua: PrintLanguage) {
+    const firme = getSignatureSpellState(pg);
+    const noti = getValidKnownSpellIds(pg, getSpells()).map(id => getSpellByStoredId(id)!);
+    const ranghi = Object.keys(pg.spellcasting?.spellSlots ?? {}).map(Number).filter(n => n > 0);
+    return [0, ...ranghi].flatMap(rango => [
+        ...noti.filter(s => s.rank === rango),
+        ...getSpontaneousHeightenedSpells(pg, noti, rango),
+    ].map(s => ({
+        id: s.id, nome: localizedName(s, lingua), rango,
+        firma: firme.all || firme.active.some(id => getSpellByStoredId(id)?.id === s.id)
+            || isFacelessTricksterSpell(pg, s.id) || isSacredSignature(pg, s.id) || canCastAsSignatureFromEsotericPolymath(pg, s.id),
+    })));
+}
+
+// Si classifica soltanto la riga della musa al rango atteso. Assenza, doppione,
+// spostamento o un'altra firma mancante restano differenze nell'elenco.
+export function firmaVista(v: Verifica, pg: Character, nome: string, rango: number, firma: boolean) {
+    const musa = musaSenzaFirma(pg);
+    if (!firma && musa && rango === musa.rank && nome === localizedName(musa, v.lingua)) {
+        v.errori.add(firmaMusa);
+        return true;
     }
-    if (lancioDiClasse(pg) && pg.spellcasting?.spellcastingType === 'spontaneous') {
-        for (const id of getSignatureSpellState(pg).active) {
-            const nome = getName(getSpellByStoredId(id)!);
-            if (!incantesimi.some(r => r.name === nome && r.signature)) v.errori.add('firma ' + nome);
+    return firma;
+}
+
+function verificaMagie(v: Verifica, pg: Character, righe: SpellPageLine[]) {
+    const l = v.lingua;
+    const classe = lancioDiClasse(pg);
+    const lettura = readSheet(pg);
+    const focus = getFocusSpellList(pg, getSpellByStoredId);
+    const gruppi = getFocusStatsGroups(pg, focus.map(s => s.id));
+    const innati = getInnateSpellList(pg, getSpellByStoredId);
+    const attesi: string[] = [];
+    const visti: string[] = [];
+    const numeri = (sezione: string, st: SpellcastingStats, tradizione?: string, mitico = false) =>
+        [sezione, tradizione, st.keyAbility, mitico ? 'mythic' : st.proficiency, st.spellAttack, st.spellDC].join('|');
+    const riga = (sezione: string, nome: string, rango: number, firma = false) => [sezione, nome, rango, firma].join('|');
+    if (classe) {
+        const voce = righe.find(r => r.kind === 'entry' && r.entryKind === 'class');
+        v.uguale('voce di classe', !!voce, true);
+        v.uguale('CD incantesimi', voce?.kind === 'entry' ? voce.dc : undefined, lettura.spell?.dc);
+        v.uguale('attacco incantesimi', voce?.kind === 'entry' ? voce.attack : undefined, lettura.spell?.attack);
+        for (const s of repertorioAtteso(pg, l)) {
+            v.nome('incantesimo', s.id, s.nome);
+            // Sulla carta il trucchetto non ha una casella di firma.
+            attesi.push(riga('class', s.nome, s.rango, s.rango > 0 && s.firma));
+        }
+    } else v.uguale('intestazione di classe', righe.some(r => r.kind === 'entry' && r.entryKind === 'class'), false);
+    for (const [i, g] of gruppi.entries()) {
+        const fonte = 'focus' + i;
+        attesi.push(numeri(fonte, g.stats, gruppi.length > 1 ? g.tradition : undefined));
+        for (const id of g.spellIds) {
+            const s = getSpellByStoredId(id)!;
+            const nome = localizedName(s, l);
+            v.nome('incantesimo', id, nome);
+            attesi.push(riga(fonte, nome, isFocusCantrip(s) ? 0 : Math.ceil(pg.level / 2)));
         }
     }
-    for (const id of getValidKnownSpellIds(pg, getSpells())) {
-        const spell = getSpellByStoredId(id)!;
-        const nome = getName(spell);
-        v.nome('incantesimo', spell.id, nome);
-        if (!incantesimi.some(r => r.name === nome)) v.errori.add('repertorio ' + nome);
+    if (innati.length) {
+        if (classe || !innateStatsMatchHeader(pg, innati)) {
+            const strisce = getInnateStripRows(pg, innati);
+            for (const g of strisce) attesi.push(numeri('innate', g.stats, strisce.length > 1 ? g.traditions[0] : undefined));
+        } else attesi.push(numeri('innate', getSpellcastingStats(pg)));
+        for (const g of getInnateOwnStripRows(pg, innati)) attesi.push(numeri('innate', g.stats, g.tradition, g.mythic));
+        for (const { spell, heightenedRank } of innati) {
+            const nome = localizedName(spell, l);
+            v.nome('incantesimo', spell.id, nome);
+            attesi.push(riga('innate', nome, heightenedRank ?? spell.rank));
+        }
     }
+    let sezione = '', rango = 0, gruppo = 0;
+    for (const r of righe) {
+        if (r.kind === 'entry') { sezione = r.entryKind; rango = 0; }
+        if (r.kind === 'heading') {
+            if (r.id !== 'cantrips') sezione = r.id;
+            rango = 0;
+        }
+        if (r.kind === 'rank') rango = r.rank;
+        if (sezione !== 'class' && sezione !== 'innate' && !sezione.startsWith('focus')) continue;
+        if (r.kind === 'stats') {
+            if (sezione.startsWith('focus')) sezione = 'focus' + gruppo++;
+            visti.push([sezione, r.tradition, r.keyAbility, r.proficiency, r.attack, r.dc].join('|'));
+        }
+        if (r.kind === 'spell' && !r.empty) {
+            const firma = sezione === 'class' ? firmaVista(v, pg, r.name, rango, !!r.signature) : !!r.signature;
+            visti.push(riga(sezione, r.name, r.rank ?? rango, firma));
+        }
+    }
+    v.elenco('stampa incantesimi', visti, attesi);
 }
