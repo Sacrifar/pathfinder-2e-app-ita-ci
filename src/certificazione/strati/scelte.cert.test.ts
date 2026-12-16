@@ -345,6 +345,24 @@ it('12 confronta risposte effettive anche se le varianti sono in parti diverse',
     expect(verificaVarianti([[r],[{ ...r, valore: 'scent' }]])).toEqual([]);
 });
 
+it('confronta sulla stessa chiave l’abilità di Quah Bond diretta e quella sostitutiva', () => {
+    const chiave = 'Quah Bond|testo:abilita';
+    const risposta = (quahSkill: string, sostitutiva?: string) => {
+        const prima = createEmptyCharacter();
+        const dopo = createEmptyCharacter();
+        dopo.feats = [{ featId: 'quah-bond', level: 1, source: 'ancestry',
+            choiceMap: { quahSkill, 'quah-bond_grantPick_0_0': sostitutiva ?? '' },
+            choices: sostitutiva ? [sostitutiva] : [] }];
+        const scelta = { fonte: 'Quah Bond', flag: 'testo:abilita', valore: null, variante: 0 };
+        return valoriAperti([{ prima, dopo, azione: { a: 'scelta', scelta, livello: 1, copia: 0, riservati: [] } }])
+            .filter(r => r.chiave === chiave);
+    };
+    const diretta = risposta('medicine');
+    expect(diretta).toEqual([{ chiave, valore: 'medicine' }]);
+    expect(verificaVarianti([diretta, risposta('athletics', 'Medicine')])).toEqual([chiave]);
+    expect(verificaVarianti([diretta, risposta('athletics', 'Nature')])).toEqual([]);
+});
+
 it('13 pretende sia la riga di Intelligenza sia la concessione gratuita', () => {
     const c = createEmptyCharacter();
     c.level = 5;

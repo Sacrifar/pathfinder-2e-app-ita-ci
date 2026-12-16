@@ -1,5 +1,48 @@
 # L8 — Scelte e proprietà del banco
 
+## Ritocco finale della PR 807
+
+Base `96f10284d`, branch `claude/cert-l8`. Due chiavi del banco L8 in `strati/scelte.ts`, con prova in `strati/scelte.cert.test.ts`. Nessun cambiamento all’app, al piano, alla sessione o al registro delle eccezioni.
+
+### Test visti rossi prima del fix
+
+Nel giro del coordinatore sui 55 PG (`giro-l8-2.txt`, 37/38) falliva «controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti» alla riga 183. Il test aggiunto «confronta sulla stessa chiave l’abilità di Quah Bond diretta e quella sostitutiva» è stato visto rosso in locale. Medicina diretta e Natura sostitutiva risultavano una sola risposta sulla chiave comune.
+
+- **Quah Bond** (*Lost Omens Character Guide*, p. 12, `quah-bond.json`, «or another skill of your choice, if you're already trained in that skill»). La sostituzione scrive due campi. Prima comparivano solo le chiavi per posizione. Il banco le conserva e registra anche sulla chiave comune l’abilità effettiva di Assurance, normalizzata in minuscolo. Il test verifica anche che Medicina diretta e Medicina sostitutiva contino una volta sola.
+- **Tattoo Artist** (*Impossible Magic*, p. 241, `tattoo-artist.json`, «you gain the formulas for four common magical tattoos of 7th level or lower»). I Bardi arrivano alla concessione da maestro con formule note diverse. L’indice 1 dopo le esclusioni portava alla stessa quarta formula dell’indice 0. Solo per questa concessione aperta del Bardo, L8 distanzia gli indici di quattro posti. La sessione seleziona ciascuna formula dal libro aggiornato. Il confronto continua a usare gli ID salvati posizione per posizione.
+
+Altri lettori controllati: `copione`, `Sessione` (scelta, formule e vincolo di Assurance), `valoriAperti`, `verificaVarianti`, `aggrega` e la replica delle formule in `proprieta.ts`.
+
+### Risposte e tempi
+
+Confronto delle righe `CERT_L8` sulle cinque parti che contengono tutte le occorrenze delle due chiavi. Per i quattro Ladri la risposta coincide con quella di Assurance. Le due chiavi numerate delle sostituzioni conservano tre valori distinti ciascuna. Per i Bardi ciascuna delle quattro posizioni da maestro ha due ID diversi. Prima del ritocco anche `bard-18` aveva `LDtIZ822rqBD88U2` al quarto posto.
+
+| Parte su 14 | PG | Abilità o quarta formula | Costruzione (s) | Rimozioni e copie (s) |
+|---|---|---|---:|---:|
+| 0 | rogue-29 | society | 17,28 | 26,61 |
+| 1 | bard-09 | Bewitching Bloom (Magnolia) `LDtIZ822rqBD88U2` | 14,11 | 25,39 |
+| 7 | rogue-22 | nature | 19,92 | 29,53 |
+| 9 | rogue-10 | survival | 24,35 | 32,24 |
+| 10 | rogue-11 | medicine | 26,67 | 39,97 |
+| 10 | bard-18 | Boozy Bottle `Lj6diNjoD5ilz7jd` | 13,30 | 17,84 |
+
+### Comandi eseguiti
+
+- `npx.cmd vitest run --config vitest.cert.config.ts src/certificazione/strati/scelte.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con `CERT_PARTI=14`, parti 0, 1, 7, 9 e 10. **25/25 per parte** in 210,24, 249,06, 226,60, 207,30 e 244,76 s. Sui 20 PG la media dei tempi interni è 47,67 s a PG, circa 44 minuti stimati per 55 PG sullo stesso PC escluso l’avvio.
+- `npx.cmd vitest run src/certificazione/eccezioni.test.ts src/certificazione/banco/piano.test.ts src/utils/importCycles.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` con parte 0 di 14, **344/344** in 74,75 s.
+
+- `npx.cmd tsc -b --noEmit` e `npx.cmd eslint src/certificazione/strati/scelte.ts src/certificazione/strati/scelte.cert.test.ts` superati. Totale **469/469** (125 nelle cinque parti e 344 ordinari), esclusi i lanci diagnostici.
+
+### Checklist del ritocco
+
+1. Rosso iniziale confermato nel log e per il nuovo test in locale.
+2–9. Nessuna modifica a interfaccia, traduzioni, identificativi, regole di livello, effetti, inventario o applicazione dei bonus.
+10–11. Risposte ricontate dai frammenti, fonti riportate sopra.
+12–13. Advisor non disponibile. Nessuna estensione ad altri talenti.
+14–16. Verificate tutte le occorrenze delle due chiavi, i lettori e la collisione fra valori identici.
+
+Nessun nuovo difetto dell’app o eccezione. Nessuna decisione richiesta. Il giro intero sui 55 PG e l’aggregazione di tutte le 14 parti restano al coordinatore. Nessuna suite completa, build, CI o prova browser. `test:guardie` non ripetuto per il ritocco mirato su PR già aperta. `check:delegato` non eseguito perché imposta tre fork in `scripts/check-delegato.mjs:202`. Nessun commit o push.
+
 ## Secondo correttivo della PR 807
 
 Base `ee3673e57`, branch `claude/cert-l8`. Solo banco L8 e registro. Le sezioni dei due interventi precedenti sono storiche.

@@ -23,9 +23,9 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | L6 sessione | Codex C | #802 | ok (verifica finale 3/3; eccezioni da 40 a 16) | verde | sì |
 | Bug del banco 2 | Codex D | #804 | ok (verifica 2) | verde | sì |
 | Bug del banco 3 (Secret Speech, Pet, Quah Bond) | Codex D | #805 | ok (verifica 3: 10/10; fuori ambito nei seguiti) | verde | sì |
-| L7 numeri (worktree cert-l7) | Codex A | — | — | — | no |
-| L8 scelte e proprietà (worktree cert-l8) | Codex B | — | — | — | no |
-| L9 scheda (worktree cert-l9) | Codex C | — | — | — | no |
+| L7 numeri | Codex A | #806 | ok (2 correttivi + ritocco; giro intero 55 verde; residui nei seguiti; 5 difetti app per causa → bug-banco-4) | verde | sì |
+| L8 scelte e proprietà (worktree cert-l8) | Codex B | #807 (bozza) | correttivo 2 ultimo (eccezioni per causa, 64→17); giro intero: 2 chiavi rosse, ritocco in corso; residui nei seguiti | verde | no |
+| L9 scheda (worktree cert-l9) | Codex C | #808 (bozza) | correttivo 1 (24/24, guardia storage); verifica: 4 aperti + 2 nuovi → correttivo 2 ultimo in corso | verde | no |
 
 ## Coda
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->

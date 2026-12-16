@@ -86,6 +86,13 @@ export function valoriAperti(passi: Passo[]) {
         const vecchia = voce(prima);
         const cambiati = Object.entries(f?.choiceMap ?? {}).filter(([k, v]) => v && v !== vecchia?.choiceMap?.[k])
             .sort(([x],[y]) => x < y ? -1 : x > y ? 1 : 0).map(([,v]) => v);
+        // Con la sostitutiva restano anche i due controlli per posizione. Sulla chiave
+        // comune conta l'abilità che riceve Assurance, come nel caso senza sostituzione.
+        if (fonte === 'Quah Bond' && flag === 'testo:abilita' && cambiati.length > 1) {
+            const abilita = f?.choices?.[0];
+            if (!abilita) throw new Error(dopo.name + ' Quah Bond senza abilità sostitutiva');
+            valori.push({ chiave: fonte + '|' + flag, valore: abilita.toLowerCase() });
+        }
         const multiple = fonte === 'Pet' && flag === 'testo:elenco' ? ['petAbility1','petAbility2']
             : fonte === 'Minor Magic' && flag === 'testo:incantesimo' ? ['cantrip1','cantrip2']
             : fonte === "Kreighton's Cognitive Crossover" && flag === 'testo:abilita' ? ['crossoverSkill1','crossoverSkill2'] : [];
@@ -546,7 +553,12 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
         }
     }
 
-    for (const azione of copione(inv.classe, pg)) {
+    for (const passo of copione(inv.classe, pg)) {
+        // Le prime quattro formule note cambiano tra Bardi. Per le quattro da maestro
+        // distanzia le varianti di un gruppo intero nell'offerta residua.
+        const azione = classe === 'bard' && passo.a === 'scelta' && passo.scelta.fonte === 'Tattoo Artist'
+            && passo.scelta.flag === 'testo:formula:7' && passo.scelta.valore === null
+            ? { ...passo, scelta: { ...passo.scelta, variante: passo.scelta.variante * 4 } } : passo;
         const prima = azione.a === 'nuovo' ? undefined : sessione.personaggio;
         const dopo = sessione.esegui(azione);
         if (!prima) continue;

@@ -2,6 +2,182 @@
   "schemaVersion": 1,
   "eccezioni": [
     {
+      "id": "l7-piano-necromancer-dedication",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/necromancer-dedication",
+      "motivo": "D15. La Dedizione del Necromante è prevista dal Truffatore Mistico ma il tag Foundry e il selettore dell’app la escludono.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-takedown",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-takedown",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-parry",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-parry",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-riposte",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-riposte",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-second-sting",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/second-sting",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-improved-twin-riposte-fighter",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/improved-twin-riposte-fighter",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-vendicatore",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "causa/vendicatore",
+      "motivo": "src/utils/activeRules.ts:842-849 include Surprise Attack dal primo livello anche per Avenger. Il filtro in src/utils/fighterWarriorOfLegend.ts:47-48 non gestisce la sostituzione con Hunt Prey.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "il Vendicatore non usa Attacco a Sorpresa per iniziativa anche se compare tra i privilegi"
+      }
+    },
+    {
+      "id": "l7-chiave-psichico",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "causa/chiave-psichico",
+      "motivo": "src/utils/dedicationSpellcasting.ts:255-258 ricalcola la chiave dello Psichico sugli attributi correnti. Con Des di classe e qualificazione tramite Carisma passa a Int al pareggio del 10° e altera attacco e CD dal 15°.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "5b Psichico con chiave di classe Des e solo Int sufficiente per qualificarsi"
+      }
+    },
+    {
+      "id": "l7-deep-lore",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "causa/deep-lore",
+      "motivo": "src/utils/spellListData.ts:79-111 omette il posto aggiuntivo di Deep Lore per ogni rango. Ne risentono i limiti, il completamento del repertorio, la stampa e la rimozione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "1 Deep Lore perde il nono e il decimo rango"
+      }
+    },
+    {
+      "id": "l7-ultimate-polymath",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "causa/ultimate-polymath",
+      "motivo": "src/utils/spellHeightening.ts:266-267 cerca solo in knownSpells. Phantasmal Minion della musa Polymath entra nel repertorio tramite src/utils/spellListData.ts:39-44 e resta privo del contrassegno distintivo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "9 Ultimate Polymath non riconosciuto con dieci scelte normali"
+      }
+    },
+    {
+      "id": "l7-pietrificato",
+      "classe": "rogue",
+      "controllo": "situazioni",
+      "voce": "comune/pietrificato",
+      "motivo": "Causa comune a Ladro e Bardo. src/utils/sheetStats.ts:178-243 conserva la CA del personaggio invece della CA 9 della statua. src/utils/conditionModifiers.ts:489-545 non applica la sostituzione.",
+      "prova": {
+        "file": "src/certificazione/strati/situazioni.cert.test.ts",
+        "test": "Pietrificato richiede CA nove anche con basi diverse"
+      }
+    },
+    {
       "id": "l8-rogue-29-wizard-dedication",
       "classe": "rogue",
       "controllo": "proprieta",

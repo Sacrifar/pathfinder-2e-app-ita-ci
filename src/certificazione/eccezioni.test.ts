@@ -21,7 +21,7 @@ import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type
  * Il cricchetto si alza solo nella stessa modifica che aggiunge la voce e il suo test positivo.
  * Si abbassa quando una voce si chiude.
  */
-const NUMERO_VOCI = 17;
+const NUMERO_VOCI = 33;
 const CERTIFICATE: Classe[] = [];
 
 const radice = fileURLToPath(new URL('../..', import.meta.url));
