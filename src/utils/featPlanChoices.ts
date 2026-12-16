@@ -1,7 +1,7 @@
 import type { Character } from '../types';
 import { getWitchLesson } from './witchLessons';
 import { getActiveFeats } from './featSlotUsage';
-import { getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
+import { getBackgroundById, getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
 import { recordEnglishNames } from './planOptionOrder';
 import { englishOptionText } from './englishOptionText';
 import { skills } from '../data/skills';
@@ -27,9 +27,9 @@ import { isDomainInitiateFromFeat } from './archetypeDomainFeats';
 import { reconcileDedicationTracking, localizeArchetypeName } from './archetypeDedication';
 import { classes } from '../data';
 import { fixedGrantedLore, isPresetGrantedLore } from './grantedLore';
-import { recalculateCharacter } from './characterRecalculator';
+import { getInvalidAncestryFeats, recalculateCharacter } from './characterRecalculator';
 import { DRACONIC_EXEMPLARS, getDedicationBloodlineKey, isSorcererClass } from './bloodlineSkills';
-import { getDedicationMystery, QUAH_SKILLS } from './featSkillGrantWalk';
+import { buildWalkContext, getDedicationMystery, QUAH_SKILLS, quahSkill, quahTraining } from './featSkillGrantWalk';
 import { getMysteryById } from './oracleMystery';
 import { checkPrerequisites } from './prereqValidator';
 import { planCharacterAtLevel, recalculateForPlan } from './planRecalc';
@@ -46,7 +46,7 @@ import { getSwashbucklerArchetype } from './swashbucklerArchetype';
 import { getThaumaturgeArchetype } from './thaumaturgeArchetype';
 import { getAllWerecreatureTypes, savedWerecreatureState } from './werecreatureArchetype';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
-import { grantedAncestryPreset, resolveGrantedFeat } from './originGrants';
+import { BACKGROUND_GRANT_PREFIX, grantedAncestryPreset, resolveGrantedFeat } from './originGrants';
 import { ARCHETYPE_SPELL_PICK_FLAG } from './archetypeSpellPicks';
 import { getHellknightOrder, needsHellknightOrder, HELLKNIGHT_ORDER_FLAG, HELLKNIGHT_CROSS_ORDER_FLAG } from './hellknightOrderBenefits';
 import { buildSheetFacts, evaluateSheetPredicate } from './activeRules';
@@ -88,14 +88,34 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const feat = entry && getFeatById(entry.featId);
     if (!feat) return character;
     const parsed = parseFeatChoices(feat);
-    const index = choiceIndex ?? parsed.findIndex(c => c.flag === flag);
+    const index = choiceIndex ?? (feat.id === 'quah-bond' && flag === 'grantPick_0' ? 0 : parsed.findIndex(c => c.flag === flag));
     const map = { ...entry.choiceMap };
     if (feat.id === 'assurance' && getFeatById(entry.grantedBy)?.id === 'quah-bond') return character;
     if (feat.id === 'quah-bond' && flag === 'quahSkill' && value && !QUAH_SKILLS.some(([, id]) => id === value)) return character;
-    if (feat.id === 'secret-speech' && flag === 'secretSociety' && value && !availableSocieties(character, entryIndex).some(s => s.value === value)) return character;
-    if (feat.id === 'pet' && value) {
-        if (flag === 'petHabitat' && !PET_HABITATS.includes(value)) return character;
-        if (PET_FLAGS.includes(flag) && (!PET_ABILITIES.includes(value) || PET_FLAGS.some(other => other !== flag && map[other] === value))) return character;
+    if (feat.id === 'quah-bond' && flag === 'grantPick_0' && value) {
+        const baseline = recalculateForPlan(characterWithoutEntry(character, entry));
+        const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, [value], entry.featId, { ...character, level: entry.level }));
+        if (!options || (!skill && value !== 'Lore')) return character;
+        value = skill ?? 'Lore';
+    }
+    if (feat.id === 'secret-speech' && flag === 'secretSociety') {
+        value = societyName(value);
+        const { saved, taken, swaps } = societyChoices(character, entryIndex);
+        if (taken(value)) {
+            const swap = swaps.find(s => sameSociety(s.value, value));
+            if (!swap) return character;
+            // feats-grezzo: scambio atomico alle due posizioni salvate.
+            const feats = character.feats.map((f, i) => i === entryIndex || i === swap.index
+                ? { ...f, choiceMap: { ...f.choiceMap, secretSociety: i === entryIndex ? swap.value : saved } } : f);
+            return recalculateCharacter({ ...character, feats });
+        }
+    }
+    if (feat.id === 'pet') {
+        const pet = petRules(entry.grantedBy);
+        if (!pet || (flag === 'petType' && pet.eagle) || (flag === 'petHabitat' && pet.aquatic)) return character;
+        value = textPick(value);
+        if (flag === 'petHabitat' && value && !PET_HABITATS.includes(value)) return character;
+        if (PET_FLAGS.includes(flag) && value && (!PET_ABILITIES.includes(value) || PET_FLAGS.some(other => other !== flag && textPick(map[other]) === value))) return character;
     }
     if (feat.id === 'animist-dedication') {
         if (flag === 'apparition' && map.apparition !== value && value && !getApparitionById(value)) return character;
@@ -144,7 +164,7 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
             const previous = applyGrantedFeats(character, [parent], feat, grants, parent.choiceMap, parent.level, parent.slotType, undefined)
                 .filter(f => f.source === 'bonus' && f.grantedBy === feat.id);
             for (const child of previous) {
-                const childIndex = feats.findIndex((f, i) => !assigned.has(i) && f.source === 'bonus' && f.level === parent.level && f.grantedBy === feat.id
+                const childIndex = feats.findIndex((f, i) => !assigned.has(i) && f.source === 'bonus' && f.level === parent.level && getFeatById(f.grantedBy)?.id === feat.id
                     && (!f.choiceParentId || f.choiceParentId === key) && getFeatById(f.featId)?.id === getFeatById(child.featId)?.id);
                 if (childIndex < 0) continue;
                 assigned.add(childIndex);
@@ -180,10 +200,40 @@ const PET_HABITATS = ['land', 'aquatic'];
 const PET_ABILITIES = ['amphibious', 'burrower', 'climber', 'darkvision', 'echolocation', 'fast-movement', 'flier', 'manual-dexterity', 'scent', 'tough'];
 const PET_FLAGS = ['petAbility1', 'petAbility2'];
 
-function availableSocieties(character: Character, index: number) {
+function textPick(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+function societyName(raw: unknown): string {
+    const name = textPick(raw).replace(/\s+/g, ' ');
+    if (/^(bellflower[ -]network|rete della campanula|rete del campanulino)$/i.test(name)) return 'bellflower-network';
+    return /^lacunafex$/i.test(name) ? 'lacunafex' : name;
+}
+
+const sameSociety = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+function societyChoices(character: Character, index: number) {
+    const entry = character.feats[index]; // feats-grezzo: posizione della casella nel piano completo
+    const saved = societyName(entry.choiceMap?.secretSociety);
     // feats-grezzo: anche una copia pianificata a un livello futuro riserva la sua società.
-    const taken = character.feats.flatMap((f, i) => i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [f.choiceMap?.secretSociety] : []);
-    return SECRET_SOCIETIES.filter(s => !taken.includes(s.value));
+    const others = character.feats.flatMap((f, i) => {
+        const value = societyName(f.choiceMap?.secretSociety);
+        return value && i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [{ index: i, level: f.level, value }] : [];
+    });
+    const taken = (name: string) => others.some(s => sameSociety(s.value, name));
+    // Only completed, unambiguous active copies can exchange names. Never rewrite a future pick.
+    const swaps = !saved || taken(saved) || entry.level > character.level ? [] : others.filter(s =>
+        s.level <= character.level && !others.some(o => o !== s && sameSociety(o.value, s.value)));
+    return { saved, taken, swaps };
+}
+
+/** Familiar and Elver Pet use Pet internally. Only these two fixed feat grants keep the ordinary picks. */
+export function petRules(grantedBy?: string) {
+    const giver = getFeatById(grantedBy);
+    const aquatic = giver?.id === 'friend-of-the-sea';
+    if (!aquatic && giver?.id !== "pirate's-pet" && giver?.rules?.some(r => r.key === 'GrantItem' && r.uuid === 'Compendium.pf2e.feats-srd.Item.Pet')) return;
+    const eagle = !!grantedBy?.startsWith(BACKGROUND_GRANT_PREFIX) && getBackgroundById(grantedBy.slice(BACKGROUND_GRANT_PREFIX.length))?.name === 'Eagle Hunter';
+    return { aquatic, eagle };
 }
 
 /** An Inventor modification's name, as the Inventor window writes it */
@@ -330,7 +380,8 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         // level (same bound as the offered feats below), so lowering and raising the level leaves options and saved picks unchanged.
         const slotLevel = Math.max(1, entry.level ?? 1);
         const baseline = needsBaseline ? recalculateForPlan(characterWithoutEntry(character, entry), skillBaselines) : character;
-        const additional = calculateDedicationAdditionalChoices(feat, baseline, { ...character, level: slotLevel });
+        const owner = { ...character, level: slotLevel };
+        const additional = feat.id === 'quah-bond' ? [] : calculateDedicationAdditionalChoices(feat, baseline, owner);
         const choices = [...parsed, ...additional.filter(c => !parsed.some(p => p.flag === c.flag))];
         const grantingFlags = new Set(parseGrantedItems(feat).filter(g => g.type === 'feat').map(g => grantedChoiceFlag(g.uuid)));
         const indexedValues = choices.map((c, i) => getFeatChoiceValue(entry, feat, c.flag, i) ?? entry.choices?.[i] ?? '');
@@ -338,36 +389,60 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         const parentId = `feat-${entryIndex}`;
         const common = { parentId, label: labels.getName(feat), description: describe(feat) };
         if (feat.id === 'quah-bond') {
+            const valid = !getInvalidAncestryFeats(owner).includes(entry);
             slots.push({ ...common, id: `${parentId}-quahSkill`, level: entry.level, prompt: labels.t('featChoice.quahSkill'),
-                value: entry.choiceMap?.quahSkill || '',
+                value: valid ? quahSkill(entry) : '',
                 options: QUAH_SKILLS.map(([quah, value]) => ({ value, label: `${quah} — ${labels.getName(skills.find(s => s.id === value)!)}` })),
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, 'quahSkill', value),
             });
+            if (!valid) return;
+            const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, entry.choices, entry.featId, owner));
+            if (!options) return;
+            const lore = skill?.endsWith(' Lore') || entry.choices?.[0] === 'Lore';
+            const select = (current: Character, value: string) => setFeatPlanChoice(current, entryIndex, 'grantPick_0', value, 0);
+            slots.push({ ...common, id: `${parentId}-grantPick_0`, level: entry.level, prompt: labels.t('featChoice.grantSkill'),
+                choiceIndex: 0, value: lore ? 'Lore' : skill ?? '', select,
+                options: options.map(value => ({ value, label: labels.getName(skills.find(s => s.name === value)!) })),
+            });
+            if (lore) slots.push({ ...common, id: `${parentId}-quahLore`, level: entry.level, prompt: labels.t('featChoice.grantLore'),
+                text: true, value: skill ?? '', options: getLoreSuggestions(baseline, labels.language, skill),
+                select: (current, value) => select(current, normalizeLoreName(value) || 'Lore'),
+            });
+            return;
         }
         if (feat.id === 'secret-speech') {
-            const value = entry.choiceMap?.secretSociety || '';
-            const available = availableSocieties(character, entryIndex);
+            const { saved, taken, swaps } = societyChoices(character, entryIndex);
+            const labelOf = (value: string) => {
+                const known = SECRET_SOCIETIES.find(s => s.value === value);
+                return known ? labels.t(known.labelKey) : value;
+            };
+            const options = SECRET_SOCIETIES.filter(s => !taken(s.value)).map(({ value }) => ({ value, label: labelOf(value) }));
+            for (const { value } of swaps) options.push({ value, label: labels.t('featChoice.swapSociety').replace('{name}', labelOf(value)) });
             slots.push({ ...common, id: `${parentId}-secretSociety`, level: entry.level, prompt: labels.t('featChoice.secretSociety'),
-                value, duplicate: !!value && !available.some(s => s.value === value),
-                options: available.map(({ value, labelKey }) => ({ value, label: labels.t(labelKey) })),
+                text: true, value: taken(saved) ? '' : saved, duplicate: taken(saved), valueLabel: labelOf(saved), options,
                 select: (current, value) => setFeatPlanChoice(current, entryIndex, 'secretSociety', value),
             });
         }
-        // A fixed Pet grant backs a familiar or a special companion with its own rules.
-        // The ordinary feat can also be chosen through a dynamic grant (General Training).
-        if (feat.id === 'pet' && !getFeatById(entry.grantedBy)?.rules?.some(r => r.key === 'GrantItem' && r.uuid === 'Compendium.pf2e.feats-srd.Item.Pet')) {
-            const add = (flag: string, prompt: string, ids: string[]) => {
-                const value = entry.choiceMap?.[flag] || '';
+        if (feat.id === 'pet') {
+            const pet = petRules(entry.grantedBy);
+            if (!pet) return;
+            const add = (flag: string, prompt: string, ids: string[], fixed?: string, other?: string) => {
+                const raw = fixed ?? textPick(entry.choiceMap?.[flag]);
+                const text = flag === 'petType' && !fixed;
+                const duplicate = !!raw && raw === other && ids.includes(raw);
+                const value = !duplicate && (text || ids.includes(raw)) ? raw : '';
+                if (other) ids = ids.filter(v => v !== other);
                 const options = ids.map(value => ({ value, label: labels.t(`featChoice.pet.${value}`) }));
-                slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level, prompt, value, options,
-                    ...(flag === 'petType' ? { text: true, valueLabel: options.find(o => o.value === value)?.label ?? value } : {}),
+                slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level, prompt, value, options, text,
+                    ...(text ? { valueLabel: options.find(o => o.value === value)?.label ?? value } : {}),
+                    ...(duplicate ? { duplicate, valueLabel: labels.t(`featChoice.pet.${raw}`) } : {}),
                     select: (current, value) => setFeatPlanChoice(current, entryIndex, flag, value),
                 });
             };
-            add('petType', labels.t('featChoice.petType'), ['cat', 'bird', 'rodent']);
-            add('petHabitat', labels.t('featChoice.petHabitat'), PET_HABITATS);
+            add('petType', labels.t('featChoice.petType'), pet.eagle ? ['eagle'] : ['cat', 'bird', 'rodent'], pet.eagle ? 'eagle' : undefined);
+            add('petHabitat', labels.t('featChoice.petHabitat'), pet.aquatic ? ['aquatic'] : PET_HABITATS, pet.aquatic ? 'aquatic' : undefined);
             PET_FLAGS.forEach((flag, i) => add(flag, `${labels.t('featChoice.petAbility')} ${i + 1}`,
-                PET_ABILITIES.filter(v => v !== entry.choiceMap?.[PET_FLAGS[1 - i]])));
+                PET_ABILITIES, undefined, textPick(entry.choiceMap?.[PET_FLAGS[1 - i]])));
         }
         if (feat.id === 'animist-dedication') {
             const bound = getApparitionById(entry.choiceMap?.apparition ?? '');

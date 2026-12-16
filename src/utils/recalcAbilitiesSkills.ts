@@ -36,7 +36,7 @@ import { getWarriorOfLegendSkills } from './fighterWarriorOfLegend';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { getFeatSkillGrantByName, grantRankReading } from '../data/featSkillGrants';
-import { buildWalkContext, walkSkillGrant } from './featSkillGrantWalk';
+import { buildWalkContext, quahTraining } from './featSkillGrantWalk';
 import { applyCustomProficiencies } from './customEffects';
 
 /** Training before this junction: later choices must never consume its replacement grant. */
@@ -236,12 +236,16 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
     // Only what is there at this level: so the build is the same from any build it is asked from
     // feats-grezzo: build ipotetica, la filtra il ricalcolo
     const rest = feats.filter(f => !gone.has(f) && Math.max(1, f.level ?? 1) <= level && !(f.grantedBy && ids.includes(f.grantedBy)));
+    // Both the plan and the skill timeline judge Quah Bond without daily training.
+    const permanent = feat?.id === 'quah-bond';
+    const implementsBefore = getThaumaturgicPicksBefore(character, increasesBelow);
     return {
         ...character, level,
         skillIncreases: before(character.skillIncreases) ?? {}, extraSkillIncreaseChoices: before(character.extraSkillIncreaseChoices),
-        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow), thaumaturgeImplements: getThaumaturgicPicksBefore(character, increasesBelow),
+        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow),
+        thaumaturgeImplements: permanent && implementsBefore ? { ...implementsBefore, tomeSkills: [] } : implementsBefore,
         // (a feat without _id must not take away the entries without grantedBy)
-        feats: rest,
+        feats: permanent ? rest.filter(f => getFeatById(f.featId)?.id !== 'flexible-studies') : rest,
     };
 }
 
@@ -508,17 +512,25 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     };
     // Quah Bond grants Assurance in the skill actually trained. Revisit the same baseline on every
     // recalculation: an earlier training can appear or disappear without an edit to the feat itself.
-    const bond = getEffectiveFeats(updated).find(f => f.choiceMap?.quahSkill !== undefined && getFeatById(f.featId)?.id === 'quah-bond');
-    if (bond) {
-        const before = sheetWithout(bond, () => characterWithoutEntry(character, bond));
-        const ctx = buildWalkContext(before.build, before.skills, bond.choices, bond.featId, updated);
-        const { ops, slots } = walkSkillGrant(getFeatSkillGrantByName('Quah Bond')!, ctx);
-        const skill = ops.find(op => ctx.rankOf(op.skill) === 0 && (!slots.length || slots[0].options?.includes(op.skill)))?.skill;
-        const value = skill?.toLowerCase();
+    const effective = getEffectiveFeats(updated);
+    const granted = effective.filter(f => f.grantedBy && getFeatById(f.grantedBy)?.id === 'quah-bond' && getFeatById(f.featId)?.id === 'assurance');
+    if (granted.length) {
+        const bond = effective.find(f => getFeatById(f.featId)?.id === 'quah-bond');
+        const child = granted.find(f => f.level === bond?.level && f.choiceParentId === bond?.planChoiceId)
+            ?? granted.find(f => f.level === bond?.level);
+        let value: string | undefined;
+        if (bond && child) {
+            const before = sheetWithout(bond, () => characterWithoutEntry(character, bond));
+            const ctx = buildWalkContext(before.build, before.skills, bond.choices, bond.featId, updated);
+            const { skill } = quahTraining(ctx);
+            // Assurance may precede the grant in a save. Reserve the row, leaving the rank to the timeline.
+            if (skill?.endsWith(' Lore')) skillForIncrease(updated.skills, skill);
+            value = skill?.toLowerCase();
+        }
         // feats-grezzo: aggiorna in posizione solo la copia concessa, lasciando intatte le altre.
         updated.feats = updated.feats.map(f => {
-            if (f.level !== bond.level || getFeatById(f.grantedBy)?.id !== 'quah-bond' || getFeatById(f.featId)?.id !== 'assurance') return f;
-            if (!value) return { ...f, choices: undefined, choiceMap: undefined };
+            if (!granted.includes(f)) return f;
+            if (!value || f !== child) return { ...f, choices: undefined, choiceMap: undefined };
             return { ...f, choices: [value], choiceMap: { assurance_assurance_0: value } };
         });
     }

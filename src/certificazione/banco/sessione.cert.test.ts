@@ -217,12 +217,21 @@ function verificaSceltaOfferta(fonte: string, flag: string, frase: string, perso
         const c = verificaRiapertura(s.esegui(azione));
         const mappa = c.feats[indice].choiceMap!;
         if (fonte === 'Quah Bond') {
-            expect(caselle[0].options, id).toHaveLength(7);
+            expect(Object.fromEntries(caselle[0].options.map(o => [o.label.split(' — ')[0], o.value])), id).toEqual({
+                'Lyrune-Quah': 'religion', 'Shadde-Quah': 'athletics', 'Shriikirri-Quah': 'nature', 'Shundar-Quah': 'diplomacy',
+                'Sklar-Quah': 'intimidation', 'Skoan-Quah': 'medicine', 'Tamiir-Quah': 'acrobatics',
+            });
             const abilita = c.feats[indice].choices?.[0]?.toLowerCase() || mappa.quahSkill;
             expect(c.feats.find(f => f.grantedBy === 'quah-bond')?.choices, id).toEqual([abilita]);
             expect(c.skills.find(x => x.name.toLowerCase() === abilita)?.assuranceRanks, id).toBe(1);
         } else {
             const scelta = fonte === 'Pet' ? mappa.petType : mappa.secretSociety;
+            if (fonte === 'Pet') {
+                expect(caselle[0].options.map(o => o.value).sort(), id).toEqual(['bird', 'cat', 'rodent']);
+                for (const box of caselle.slice(2)) expect(box.options.map(o => o.value).sort(), id).toEqual([
+                    'amphibious', 'burrower', 'climber', 'darkvision', 'echolocation', 'fast-movement', 'flier', 'manual-dexterity', 'scent', 'tough',
+                ]);
+            }
             expect(caselle[0].options.map(o => o.value), id).toContain(scelta);
         }
     }
@@ -356,6 +365,49 @@ function maestro() {
 function scelta(fonte: string, flag: string, valore: string | null = null): Azione {
     return { a: 'scelta', livello: 1, copia: 0, riservati: [], scelta: { fonte, flag, valore, variante: 0 } };
 }
+
+function legameQuah(religione = false) {
+    const s = umano();
+    if (religione) s.esegui({ a: 'addestramento', livello: 1, nomi: ['religion'], completa: false, riservate: [] });
+    s.esegui({ a: 'talento', livello: 1, posto: 'ancestry', nome: 'Quah Bond' });
+    return s;
+}
+
+it('Quah esplicito ripetuto non richiede una sostitutiva per il proprio addestramento', () => {
+    const s = legameQuah();
+    const medicina = scelta('Quah Bond', 'testo:abilita', 'medicine');
+    s.esegui(medicina);
+    const c = verificaRiapertura(s.esegui(medicina));
+    expect(c.skills.find(x => x.name === 'Medicine')?.assuranceRanks).toBe(1);
+});
+
+it('Quah esplicito in Religione già addestrata lascia libera la sostitutiva', () => {
+    const s = legameQuah(true);
+    expect(s.personaggio.skills.find(x => x.name === 'Religion')?.proficiency).toBe('trained');
+    const c = verificaRiapertura(s.esegui(scelta('Quah Bond', 'testo:abilita', 'religion')));
+    const sostitutiva = c.feats.find(f => getFeatById(f.featId)?.id === 'quah-bond')?.choices?.[0];
+    expect(sostitutiva?.toLowerCase()).not.toBe('religion');
+    expect(c.skills.find(x => x.name === sostitutiva)?.assuranceRanks).toBe(1);
+});
+
+it('Quah esplicito con variante Conoscenza completa la specialità prima di verificare Assurance', () => {
+    const s = legameQuah(true);
+    const variante = s.personaggio.skills.filter(x => x.proficiency === 'untrained' && !x.name.endsWith(' Lore')).length;
+    const c = verificaRiapertura(s.esegui({ a: 'scelta', livello: 1, copia: 0, riservati: [],
+        scelta: { fonte: 'Quah Bond', flag: 'testo:abilita', valore: 'religion', variante } }));
+    const lore = c.feats.find(f => getFeatById(f.featId)?.id === 'quah-bond')?.choices?.[0];
+    expect(lore).toMatch(/ Lore$/);
+    expect(c.skills.find(x => x.name === lore)?.assuranceRanks).toBe(1);
+});
+
+it('Quah esplicito in Medicina rifiuta Assurance vincolata ma richiesta per Furtività', () => {
+    const s = legameQuah();
+    s.esegui(scelta('Quah Bond', 'testo:abilita', 'medicine'));
+    const comando = (valore: string): Azione => ({ a: 'scelta', livello: 1, copia: 0, riservati: [],
+        scelta: { fonte: 'Assurance', flag: 'assurance', stessaDi: 'Quah Bond|testo:abilita', valore, variante: 0 } });
+    s.esegui(comando('medicine'));
+    expect(() => s.esegui(comando('stealth'))).toThrow(NonOfferta);
+});
 
 function guasto(altera: (c: Character) => Character) {
     const vero = ricalcolo.recalculateCharacter;

@@ -2,7 +2,7 @@ import type { Character } from '../types';
 import { getFeatById, getSpellById } from '../data/pf2e-loader';
 import { getSpellBySlug } from './spellSlug';
 import { skills } from '../data/skills';
-import { getFeatPlanChoices, proficiencyRankOptionLabel } from './featPlanChoices';
+import { getFeatPlanChoices, petRules, proficiencyRankOptionLabel } from './featPlanChoices';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
 import { traitNameIt } from './traitLabel';
 import { DRAGON_TYPES } from './dragonDisciple';
@@ -106,7 +106,10 @@ function bespokePicks(entry: Character['feats'][number], language: string): stri
 // Text-only choices stored by flag. Reuse the plan's localized options, including the free animal type.
 function hasTextPicks(entry: Character['feats'][number]): boolean {
     const map = entry.choiceMap;
-    return !!(map?.secretSociety || map?.petType || map?.petHabitat || map?.petAbility1 || map?.petAbility2 || map?.quahSkill);
+    if ([map?.secretSociety, map?.petType, map?.petHabitat, map?.petAbility1, map?.petAbility2, map?.quahSkill]
+        .some(value => typeof value === 'string' && value.trim())) return true;
+    const pet = entry.grantedBy && getFeatById(entry.featId)?.id === 'pet' ? petRules(entry.grantedBy) : undefined;
+    return !!(pet?.aquatic || pet?.eagle);
 }
 
 /** C'è qualcosa da scrivere accanto a un talento (serve il piano delle scelte) */
@@ -137,13 +140,14 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
         const textPicks = hasTextPicks(feat);
         if (!feat.choices?.length && !textPicks && !manifold && !verdant) return;
         const mine = slots.filter(s => s.parentId === `feat-${entryIndex}`);
-        if (textPicks) {
-            const shown = mine.map(s => s.options.find(o => o.value === s.value)?.label ?? (s.text ? s.value : ''))
-                .filter(Boolean);
-            if (shown.length) result.set(entryIndex, shown);
-            return;
-        }
         const out: string[] = [];
+        if (textPicks) {
+            for (const slot of mine) {
+                if (slot.value === 'Lore' && slot.id.endsWith('-grantPick_0')) continue;
+                const label = slot.valueLabel ?? slot.options.find(o => o.value === slot.value)?.label ?? (slot.text ? slot.value : '');
+                if (label) out.push(label);
+            }
+        }
         // Verdant Weapon: the seed's weapon is not in `choices`; what an old sheet kept there answered questions no longer asked
         if (verdant) {
             const box = mine.find(s => s.id.endsWith('-seed'));
@@ -170,7 +174,8 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
             if (label) out.push(label);
         }
         (feat.choices ?? []).forEach((raw, k) => {
-            if (!isReadableFeatChoice(raw)) return;
+            if (typeof raw !== 'string' || !isReadableFeatChoice(raw)) return;
+            if (textPicks && (!idle.has(raw) || raw === 'Lore')) return;
             // A pick the heritage or level no longer allows: the name of what the box (and the Strike) use instead, nothing while it is still
             // to pick. A pick the data no longer has is said to be not valid, as the plan box says
             const replaced = mine.find(s => s.choiceIndex === k && s.stalePick !== undefined);

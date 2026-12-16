@@ -4,7 +4,7 @@
  *  - Player Core p. 212 («Familiars») e p. 259 («Pet»): CA e tiri salvezza = quelli del padrone prima di bonus e penalita' di circostanza e di stato
  *    (cioe' i numeri della scheda del PG senza buff, letti con readSheet); Percezione, Acrobazia e Furtivita' = livello + 3, o livello + modificatore
  *    di caratteristica degli incantesimi se piu' alto; PF = 5 x livello (+2 per livello con Robusto); Velocita' 25 piedi; visione crepuscolare;
- *    le abilita' del famiglio (Volatore: volo 25; Scalatore: scalata 25; Movimento Rapido: 40; Scavatore: scavo 5; Scurovisione...).
+ *    le abilita' del famiglio (Volare: volo 25; Scalatore: scalata 25; Movimento Rapido: 40; Scavatore: scavo 5; Scurovisione...).
  *  - Numero di abilita' al giorno: Pet = 2; Famiglio Potenziato (base 4) e Famiglio Incredibile (base 6), dal testo Foundry dei talenti;
  *    Strega: una in piu' selezionabile al 1°, un'altra al 6°, 12° e 18° (privilegio «Familiar (Witch)»; quella unica del patrono e' a parte);
  *    tesi Sintonia Famigliare Migliorata: una in piu' al 1°, 6°, 12° e 18°.

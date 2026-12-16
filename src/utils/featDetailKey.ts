@@ -9,10 +9,14 @@ export interface DetailKey {
     slotType?: CharacterFeat['slotType'];
     planChoiceId?: string;
     choices: string[];
+    secretSociety?: string;
 }
 
+const societyOf = (feat: CharacterFeat) => typeof feat.choiceMap?.secretSociety === 'string' ? feat.choiceMap.secretSociety : undefined;
+
 export function makeDetailKey(feat: CharacterFeat, index: number): DetailKey {
-    return { index, featId: feat.featId, source: feat.source, level: feat.level, slotType: feat.slotType, planChoiceId: feat.planChoiceId, choices: [...(feat.choices ?? [])] };
+    return { index, featId: feat.featId, source: feat.source, level: feat.level, slotType: feat.slotType,
+        planChoiceId: feat.planChoiceId, choices: [...(feat.choices ?? [])], secretSociety: societyOf(feat) };
 }
 
 /**
@@ -25,7 +29,7 @@ export function resolveDetailFeat(feats: CharacterFeat[], key: DetailKey): Chara
         && f.slotType === key.slotType && f.planChoiceId === key.planChoiceId;
     const sameChoices = (f: CharacterFeat) => {
         const choices = f.choices ?? [];
-        return choices.length === key.choices.length && choices.every((choice, i) => choice === key.choices[i]);
+        return societyOf(f) === key.secretSociety && choices.length === key.choices.length && choices.every((choice, i) => choice === key.choices[i]);
     };
     const atIndex = feats[key.index];
     if (sameSlot(atIndex) && sameChoices(atIndex)) return atIndex;

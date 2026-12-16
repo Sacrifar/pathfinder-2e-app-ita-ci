@@ -247,6 +247,7 @@ unconscious = Privo di Sensi, fatigued = Affaticato, fascinated = Affascinato, c
 - **Exacting Strike = «Colpo Esigente»**; **Precise Strike = «Colpo Preciso»** (anche il danno nelle frasi: «il tuo colpo preciso»).
 - **Swim Speed = «Velocità di nuoto»**, mai «di nuotare».
 - **Tipi di Velocità**: sempre i nomi volo, nuoto, scalata, scavo (righe delle creature, forme di battaglia, pacchetti, finestre di classe), mai i verbi delle azioni («volare 12 m»). Le azioni restano Volare, Nuotare, Scalare, Scavare.
+- **Flier = «Volare»** (capacità del famiglio e dell'animale domestico; mai «Volatore»); **Fast Movement = «Movimento Rapido»** (mai «Veloce»). Decisioni utente 2026-12-16.
 - **Maiuscola di «Velocità»**: la statistica del gioco (Speed) ha la maiuscola anche nel testo corrente («Velocità di volo», «la tua Velocità», «a piena Velocità»). Restano minuscole la velocità di viaggio, l'andatura dell'esplorazione («a metà velocità»), la velocità di oggetti e cadute («a una velocità di 18 m per round») e la parola comune («uno scatto di velocità»). La regola automatica `velocita-tipi-maiuscola` copre i tipi.
 - **Land Speed = «Velocità sul terreno»** (lotto compagni-testi 2026-12-12, la forma più usata), mai «terrestre», «di terra», «a terra» o «sulla terraferma»; regola automatica `velocita-sul-terreno`.
 - **Riflessivo «sé stesso/a/i/e»**, con l'accento (lotto compagni-testi 2026-12-12, la forma più usata), mai «se stesso»; resta senza accento solo il verbo («come se stessi usando», «come se stesse Attivando»). Regola automatica `se-stesso-accento`.

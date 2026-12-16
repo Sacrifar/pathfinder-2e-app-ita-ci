@@ -22,7 +22,7 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | Ripasso 796 | Codex C | #800 | ok (verifica 5) | verde | sì |
 | L6 sessione | Codex C | #802 | ok (verifica finale 3/3; eccezioni da 40 a 16) | verde | sì |
 | Bug del banco 2 | Codex D | #804 | ok (verifica 2) | verde | sì |
-| Bug del banco 3 (Secret Speech, Pet, Quah Bond) | Codex D | da aprire | — | — | no |
+| Bug del banco 3 (Secret Speech, Pet, Quah Bond) | Codex D | #805 (bozza) | revisione 1: 27 rilievi; correttivo 1 Codex D in corso; da fare anche `featChoice.pet.flier` = «Volare» e `featChoice.pet.fast-movement` = «Movimento Rapido» (utente 2026-12-16) | in corso | no |
 
 ## Coda
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->

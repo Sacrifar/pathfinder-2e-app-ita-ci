@@ -16,6 +16,9 @@ import { getSkillProficienciesBeforeIncrease, recalculateCharacter } from './cha
 import { applySkillIncrease, getIncreasableSkills, getNextProficiency, getSkillRank } from './skillActions';
 import { ANIMIST_APPARITIONS, getActiveApparitions } from './animistApparitions';
 import { getFeatPlanChoices } from './featPlanChoices';
+import { makeDetailKey, resolveDetailFeat } from './featDetailKey';
+import { isPlanChoiceRequired } from './planChoiceRequired';
+import { skills } from '../data/skills';
 import type { PlanChoiceLabels } from './planChoiceTypes';
 
 const labels: PlanChoiceLabels = { language: 'en', t: key => en[key] || key, getName: entity => entity.name };
@@ -158,6 +161,76 @@ describe('Dedizione dell’Animista', () => {
 });
 
 describe('Scelte dal testo dei talenti', () => {
+    it.each([{ value: 'cat' }, 42])('un valore importato non testuale %j lascia vuote le caselle', bad => {
+        const c = migrateCharacter({ ...createEmptyCharacter(), level: 5, feats: [
+            { featId: 'pet', level: 3, source: 'general', choiceMap: { petType: bad, petHabitat: bad, petAbility1: bad, petAbility2: bad } },
+            { featId: 'secret-speech', level: 4, source: 'skill', choiceMap: { secretSociety: bad } },
+            { featId: 'quah-bond', level: 5, source: 'ancestry', choiceMap: { quahSkill: bad } },
+        ] });
+        const boxes = getFeatPlanChoices(c, itLabels);
+        expect.soft(boxes.map(b => b.value)).toEqual(Array(6).fill(''));
+        expect.soft(boxes.every(b => !b.valueLabel)).toBe(true);
+        expect(getFeatChoiceDisplayLabels(c, itLabels).size).toBe(0);
+    });
+
+    const speech = (...names: string[]): Character => ({ ...createEmptyCharacter(), level: 4,
+        feats: names.map(secretSociety => ({ featId: 'secret-speech', level: 4, source: 'skill', choiceMap: { secretSociety } })) });
+
+    it('Secret Speech accetta la terza società concordata col GM anche senza suggerimenti', () => {
+        const c = speech('lacunafex', 'bellflower-network', '');
+        const third = getFeatPlanChoices(c, labels, 2)[0];
+        expect.soft(isPlanChoiceRequired(third, 4)).toBe(true);
+        const changed = third.select(c, '  La Luna Rossa  ');
+        expect(getFeatChoiceDisplayLabels(changed, itLabels).get(2)).toEqual(['La Luna Rossa']);
+        const fourth = speech('lacunafex', 'bellflower-network', 'La Luna Rossa', '');
+        expect(getFeatPlanChoices(fourth, labels, 3)[0].select(fourth, 'la luna rossa')).toBe(fourth);
+    });
+
+    it('Secret Speech riserva la società di una copia futura anche al livello 2', () => {
+        const c = speech('', 'bellflower-network');
+        c.feats[0].level = 2;
+        const low = recalculateCharacter({ ...c, level: 2 });
+        const first = getFeatPlanChoices(low, labels, 0)[0];
+        expect(first.options.map(o => o.value)).toEqual(['lacunafex']);
+        expect(first.select(low, 'bellflower-network')).toBe(low);
+        expect(first.select(low, 'Rete della Campanula')).toBe(low);
+    });
+
+    it('Secret Speech scambia le società di due copie compilate senza duplicarle', () => {
+        const c = speech('lacunafex', 'bellflower-network');
+        expect.soft(getFeatPlanChoices(c, itLabels)[0].options.map(o => o.label)).toContain('Scambia con Rete della Campanula');
+        const swapped = getFeatPlanChoices(c, labels)[0].select(c, 'Bellflower Network');
+        expect(swapped.feats.map(f => f.choiceMap?.secretSociety)).toEqual(['bellflower-network', 'lacunafex']);
+        expect(c.feats[0].choiceMap?.secretSociety).toBe('lacunafex');
+    });
+
+    it('il dettaglio della seconda società segue la copia dopo uno spostamento', () => {
+        const { feats } = speech('lacunafex', 'bellflower-network');
+        const key = makeDetailKey(feats[1], 1);
+        expect(resolveDetailFeat([feats[1], feats[0]], key)).toBe(feats[1]);
+        expect(resolveDetailFeat([feats[0]], key)).toBeNull();
+    });
+
+    it('società duplicate importate restano tradotte e segnalate', () => {
+        const c = speech('bellflower-network', 'bellflower-network');
+        const boxes = getFeatPlanChoices(c, itLabels);
+        expect(boxes.every(b => b.duplicate)).toBe(true);
+        expect(boxes.every(b => isPlanChoiceRequired(b, 4))).toBe(true);
+        expect([...getFeatChoiceDisplayLabels(c, itLabels).values()]).toEqual([['Rete della Campanula'], ['Rete della Campanula']]);
+    });
+
+    it('Pet segnala due Scurovisioni importate e richiede di nuovo i valori estranei', () => {
+        const c: Character = { ...createEmptyCharacter(), level: 3, feats: [{ featId: 'pet', source: 'general', level: 3,
+            choiceMap: { petHabitat: 'unknown', petAbility1: 'darkvision', petAbility2: 'darkvision' } }] };
+        const boxes = getFeatPlanChoices(c, itLabels);
+        expect.soft(boxes.slice(2).every(b => b.duplicate)).toBe(true);
+        expect.soft(boxes.slice(2).every(b => isPlanChoiceRequired(b, 3))).toBe(true);
+        expect.soft(isPlanChoiceRequired(boxes[1], 3)).toBe(true);
+        expect.soft(getFeatChoiceDisplayLabels(c, itLabels).get(0)).toEqual(['Scurovisione', 'Scurovisione']);
+        c.feats[0].choiceMap!.petAbility2 = 'invented';
+        expect(isPlanChoiceRequired(getFeatPlanChoices(c, labels)[3], 3)).toBe(true);
+    });
+
     it('Secret Speech offre le due società una sola volta fra copie dello stesso livello', () => {
         const c = recalculateCharacter({ ...createEmptyCharacter(), level: 4, feats:
             ['secret-speech', 'wbjTkaKRygpaZS0r'].map(featId => ({ featId, level: 4, source: 'skill' as const })) });
@@ -166,13 +239,13 @@ describe('Scelte dal testo dei talenti', () => {
         expect(boxes[0].options.map(o => o.label).sort()).toEqual(['Bellflower Network', 'Lacunafex']);
         const one = boxes[0].select(c, 'bellflower-network');
         expect(boxes[1].select(one, 'bellflower-network')).toBe(one);
-        expect(boxes[1].select(one, 'unknown')).toBe(one);
+        expect(boxes[1].select(one, '  Bellflower Network  ')).toBe(one);
         const second = getFeatPlanChoices(one, itLabels, 1)[0];
         expect(second.options.map(o => o.label)).toEqual(['Lacunafex']);
         const two = second.select(one, 'lacunafex');
         const low = recalculateCharacter({ ...two, level: 3 });
         const shown = getFeatChoiceDisplayLabels(recalculateCharacter({ ...low, level: 4 }), itLabels);
-        expect(shown.get(0)).toEqual(['Rete del Campanulino']);
+        expect(shown.get(0)).toEqual(['Rete della Campanula']);
         expect(shown.get(1)).toEqual(['Lacunafex']);
     });
 
@@ -182,7 +255,10 @@ describe('Scelte dal testo dei talenti', () => {
         expect(boxes().map(b => b.prompt)).toEqual(['Tipo di animale', 'Ambiente', 'Capacità 1', 'Capacità 2']);
         expect(boxes()[0].text).toBe(true);
         expect(boxes()[1].options.map(o => o.label)).toEqual(['Terrestre', 'Acquatico']);
-        expect(boxes()[2].options).toHaveLength(10);
+        expect(boxes()[0].options.map(o => o.label).sort()).toEqual(['Gatto', 'Roditore', 'Uccello']);
+        for (const box of boxes().slice(2)) expect(box.options.map(o => o.value).sort()).toEqual([
+            'amphibious', 'burrower', 'climber', 'darkvision', 'echolocation', 'fast-movement', 'flier', 'manual-dexterity', 'scent', 'tough',
+        ]);
         c = boxes()[0].select(c, 'Cavalluccio marino');
         c = boxes()[1].select(c, 'aquatic');
         c = boxes()[2].select(c, 'darkvision');
@@ -209,10 +285,142 @@ describe('Scelte dal testo dei talenti', () => {
         expect(species('Cavalluccio marino')).toBe('Cavalluccio marino');
     });
 
-    it.each(['familiar', 'bcxIg7wi8ZAhvhOD'])('il Pet interno di %s non chiede un secondo animale', grantedBy => {
+    it.each(['familiar', 'bcxIg7wi8ZAhvhOD', 'elver-pet', 'aBa7dGY2TuDE4R7A'])('il Pet interno di %s non chiede un secondo animale', grantedBy => {
         const c = recalculateCharacter({ ...createEmptyCharacter(), level: 1,
             feats: [{ featId: 'pet', source: 'bonus', level: 1, grantedBy }] });
         expect(getFeatPlanChoices(c, labels, 0).map(b => b.id)).toEqual([]);
+    });
+
+    it.each(['general-training', 'D3SuA5MaKucO1flE', "pirate's-pet", 'TICDIaGvSqWHncox', 'friend-of-the-sea', 'EzI59y5268cLH3Fe'])(
+        'il Pet concesso da %s offre entrambe le capacità ordinarie', grantedBy => {
+            const c: Character = { ...createEmptyCharacter(), level: 4, feats: [{ featId: 'pet', source: 'bonus', level: 4, grantedBy }] };
+            const boxes = getFeatPlanChoices(c, itLabels);
+            expect(boxes.map(b => b.prompt)).toEqual(['Tipo di animale', 'Ambiente', 'Capacità 1', 'Capacità 2']);
+            if (['friend-of-the-sea', 'EzI59y5268cLH3Fe'].includes(grantedBy)) {
+                expect(boxes[1].value).toBe('aquatic');
+                expect(boxes[1].select(c, 'land')).toBe(c);
+            }
+            const chosen = boxes[3].select(boxes[2].select(c, 'scent'), 'climber');
+            expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)?.slice(-2)).toEqual(['Fiuto', 'Scalatore']);
+        });
+
+    it('il Pet del background Eagle Hunter può essere solo un’aquila', () => {
+        const c = recalculateCharacter({ ...createEmptyCharacter(), backgroundId: 'dy0D2mkooBgt06VW' });
+        const type = getFeatPlanChoices(c, itLabels).find(b => b.id.endsWith('-petType'))!;
+        expect(type).toMatchObject({ value: 'eagle', options: [{ value: 'eagle', label: 'Aquila' }] });
+        expect(type.text).toBeFalsy();
+        expect(type.select(c, 'cat')).toBe(c);
+        expect([...getFeatChoiceDisplayLabels(c, itLabels).values()].flat()).toContain('Aquila');
+    });
+
+    const human = (extra: Partial<Character> = {}): Character => ({ ...createEmptyCharacter(), level: 5,
+        ancestryId: ancestries.find(a => a.name === 'Human')!.id, classId: getClassIdByName('Fighter')!,
+        feats: [{ featId: 'quah-bond', level: 5, source: 'ancestry' }], ...extra });
+    const bondBoxes = (c: Character) => getFeatPlanChoices(c, labels, 0);
+    const choose = (c: Character, skill: string) => bondBoxes(c)[0].select(c, skill);
+    const assuredSkills = (c: Character) => c.skills.filter(s => s.assuranceRanks).map(s => s.name);
+    const overlap = () => choose(human({ skillIncreases: { 3: 'Religion' } }), 'religion');
+
+    it('Quah Bond dopo il cambio da Umano a Elfo sospende anche Assurance', () => {
+        const c = choose(human(), 'medicine');
+        const elf = recalculateCharacter({ ...c, ancestryId: ancestries.find(a => a.name === 'Elf')!.id });
+        expect(getSkillRank(elf.skills, 'Medicine')).toBe('untrained');
+        expect.soft(assuredSkills(elf)).toEqual([]);
+        expect.soft(elf.feats.find(f => f.grantedBy === 'quah-bond')?.choices).toBeUndefined();
+        expect.soft(bondBoxes(elf)[0].value).toBe('');
+        expect(assuredSkills(recalculateCharacter({ ...elf, ancestryId: c.ancestryId }))).toEqual(['Medicine']);
+    });
+
+    it('Quah Bond senza quahSkill ignora la vecchia Assurance compilata a mano', () => {
+        const c = human();
+        c.feats.push({ featId: 'assurance', source: 'bonus', level: 5, grantedBy: 'quah-bond', choices: ['medicine'] });
+        const reopened = recalculateCharacter(migrateCharacter(c));
+        expect.soft(assuredSkills(reopened)).toEqual([]);
+        expect(reopened.feats[1].choices).toBeUndefined();
+        expect(isPlanChoiceRequired(bondBoxes(reopened)[0], 5)).toBe(true);
+    });
+
+    it('Quah Bond riapre la sostitutiva quando Furtività è diventata già addestrata', () => {
+        const c = overlap();
+        const chosen = bondBoxes(c)[1].select(c, 'Stealth');
+        const changed = recalculateCharacter({ ...chosen, manualSkillTraining: ['Stealth'] });
+        const box = bondBoxes(changed)[1];
+        expect(assuredSkills(changed)).toEqual([]);
+        expect.soft(box.options.map(o => o.value)).not.toContain('Stealth');
+        expect(isPlanChoiceRequired(box, 5)).toBe(true);
+        expect(assuredSkills(recalculateCharacter({ ...changed, manualSkillTraining: [] }))).toEqual(['Stealth']);
+    });
+
+    it.each([false, true])('Quah Bond addestra Conoscenza (Guerra) con Assurance, tutte le abilità note %s', all => {
+        const c = all ? choose(human({ manualSkillTraining: skills.filter(s => s.id !== 'lore').map(s => s.name) }), 'religion') : overlap();
+        const box = bondBoxes(c)[1];
+        expect(box?.options.map(o => o.value)).toContain('Lore');
+        const lore = box.select(c, 'Lore');
+        const subject = getFeatPlanChoices(lore, itLabels, 0).find(b => b.text)!;
+        expect(isPlanChoiceRequired(subject, 5)).toBe(true);
+        const chosen = recalculateCharacter(subject.select(lore, 'Conoscenza (Guerra)'));
+        expect(getSkillRank(chosen.skills, 'Warfare Lore')).toBe('trained');
+        expect(assuredSkills(chosen)).toEqual(['Warfare Lore']);
+        expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toContain('Conoscenza (Guerra)');
+    });
+
+    it.each(['Investigator', 'Thaumaturge'])('Quah Bond ignora la preparazione temporanea di %s', cls => {
+        const investigator = cls === 'Investigator';
+        const skill = investigator ? 'nature' : 'medicine';
+        const c = human({ classId: getClassIdByName(cls)! });
+        if (investigator) c.feats.push({ featId: 'flexible-studies', source: 'class', level: 1, choiceMap: { flexibleStudies: skill } });
+        else c.thaumaturgeImplements = { implements: ['tome'], tomeSkills: ['Medicine'], esotericaPool: 0 };
+        expect(getSkillRank(recalculateCharacter(c).skills, investigator ? 'Nature' : 'Medicine')).toBe(investigator ? 'trained' : 'expert');
+        const chosen = choose(c, skill);
+        expect.soft(bondBoxes(chosen)).toHaveLength(1);
+        expect.soft(assuredSkills(chosen)).toEqual([investigator ? 'Nature' : 'Medicine']);
+        const changed = recalculateCharacter({ ...chosen, thaumaturgeImplements: undefined,
+            feats: chosen.feats.map(f => f.featId === 'flexible-studies' ? { ...f, choiceMap: { flexibleStudies: 'survival' } } : f) });
+        expect(assuredSkills(changed)).toEqual(assuredSkills(chosen));
+    });
+
+    it('Quah Bond ricollega una sola Assurance importata con grantedBy Foundry', () => {
+        const c = human();
+        c.feats.push({ featId: 'W6Gl9ePmItfDHji0', source: 'bonus', level: 5, grantedBy: 'liqDAd5xk2b3xzeE' });
+        const chosen = choose(c, 'medicine');
+        expect.soft(chosen.skills.find(s => s.name === 'Medicine')?.assuranceRanks).toBe(1);
+        const children = chosen.feats.filter(f => f.grantedBy === 'liqDAd5xk2b3xzeE' || f.grantedBy === 'quah-bond');
+        expect(children).toHaveLength(1);
+        expect(children[0].choiceParentId).toBe(chosen.feats[0].planChoiceId);
+    });
+
+    it('Quah Bond ritrova una sola Assurance anche riaprendo una scheda con entrambe le concessioni', () => {
+        const c = choose(human(), 'medicine');
+        const child = c.feats.find(f => f.grantedBy === 'quah-bond')!;
+        const duplicate = { ...child, grantedBy: 'liqDAd5xk2b3xzeE', choiceParentId: undefined };
+        const reopened = recalculateCharacter({ ...c, feats: [...c.feats, duplicate] });
+        expect(reopened.skills.find(s => s.name === 'Medicine')?.assuranceRanks).toBe(1);
+        expect(reopened.feats.filter(f => f.choices?.[0] === 'medicine')).toHaveLength(1);
+    });
+
+    it('Quah Bond assegna Assurance alla nuova Conoscenza anche con la figlia salvata prima del genitore', () => {
+        const c = overlap();
+        const chosen = bondBoxes(c)[1].select(c, 'Warfare Lore');
+        const reopened = recalculateCharacter({ ...chosen, feats: [...chosen.feats].reverse() });
+        expect(assuredSkills(reopened)).toEqual(['Warfare Lore']);
+    });
+
+    it('Quah Bond non crea Invented Skill né conserva una sostitutiva estranea', () => {
+        const c = overlap();
+        const imported = recalculateCharacter({ ...c, feats: [{ ...c.feats[0], choices: ['Invented Skill'] }, ...c.feats.slice(1)] });
+        expect.soft(imported.skills.map(s => s.name)).not.toContain('Invented Skill');
+        expect.soft(assuredSkills(imported)).toEqual([]);
+        expect.soft(isPlanChoiceRequired(bondBoxes(imported)[1], 5)).toBe(true);
+        expect(bondBoxes(c)[1].select(c, 'Invented Skill') === c).toBe(true);
+    });
+
+    it('Quah Bond mostra Furtività non attiva quando Religione perde il precedente addestramento', () => {
+        const c = overlap();
+        const changed = recalculateCharacter({ ...bondBoxes(c)[1].select(c, 'Stealth'), skillIncreases: {} });
+        const inactive = new Set<string>();
+        expect(getFeatChoiceDisplayLabels(changed, itLabels, undefined, inactive).get(0))
+            .toEqual(['Lyrune-Quah — Religione', 'Furtività, non attiva']);
+        expect(inactive.has('Furtività, non attiva')).toBe(true);
     });
 
     it('svuotare il quah toglie la sola Assurance concessa e lascia intatte le altre copie', () => {
@@ -222,6 +430,7 @@ describe('Scelte dal testo dei talenti', () => {
                 { featId: 'assurance', source: 'skill', level: 4, choices: ['stealth'] }] });
         const pick = getFeatPlanChoices(c, labels, 0)[0];
         const chosen = pick.select(c, 'medicine');
+        expect(chosen.skills.filter(s => s.assuranceRanks).map(s => s.name).sort()).toEqual(['Medicine', 'Stealth']);
         const cleared = pick.select(chosen, '');
         expect(cleared.skills.filter(s => s.assuranceRanks).map(s => s.name)).toEqual(['Stealth']);
         expect(getSkillRank(cleared.skills, 'Medicine')).toBe('untrained');
@@ -235,7 +444,11 @@ describe('Scelte dal testo dei talenti', () => {
         const assured = (pg: Character) => pg.skills.filter(s => s.assuranceRanks).map(s => s.name);
         expect(boxes(c)).toHaveLength(1);
         expect(boxes(c)[0].options).toHaveLength(7);
-        expect(boxes(c)[0].options.map(o => o.label)).toContain('Skoan-Quah — Medicina');
+        expect(Object.fromEntries(boxes(c)[0].options.map(o => [o.value, o.label]))).toEqual({
+            religion: 'Lyrune-Quah — Religione', athletics: 'Shadde-Quah — Atletica', nature: 'Shriikirri-Quah — Natura',
+            diplomacy: 'Shundar-Quah — Diplomazia', intimidation: 'Sklar-Quah — Intimidire', medicine: 'Skoan-Quah — Medicina',
+            acrobatics: 'Tamiir-Quah — Acrobazia',
+        });
         const direct = boxes(c)[0].select(c, 'medicine');
         expect(getSkillRank(direct.skills, 'Medicine')).toBe('trained');
         expect(assured(direct)).toEqual(['Medicine']);

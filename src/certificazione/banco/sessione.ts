@@ -56,7 +56,7 @@ import { getKnownLoreNames } from '../../utils/knownLore';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from '../../utils/levelingSchedule';
 import type { PlanChoice, PlanChoiceLabels } from '../../utils/planChoiceTypes';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
-import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
+import { characterWithoutEntry, getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
 import { ELDRITCH_TRICKSTER_GRANT, getEldritchDedicationSlug } from '../../utils/rogueEldritchTrickster';
@@ -309,8 +309,10 @@ function flagDi(f: CharacterFeat, box: PlanChoice) {
 function risposta(c: Character, i: number, box: PlanChoice, valore: string): Passo {
     const voce = c.feats[i];
     const feat = getFeatById(voce.featId)!;
-    const flag = flagDi(voce, box);
-    const pos = box.choiceIndex;
+    // La specialità completa il nome dell'abilità nello stesso posto della sostitutiva.
+    const specialitaQuah = feat.id === 'quah-bond' && nomeCasella(box) === 'quahLore';
+    const flag = specialitaQuah ? 'grantPick_0' : flagDi(voce, box);
+    const pos = specialitaQuah ? 0 : box.choiceIndex;
     const choices = [...voce.choices ?? []];
     const choiceMap = { ...voce.choiceMap };
     const domande = parseFeatChoices(feat);
@@ -359,7 +361,7 @@ function risposta(c: Character, i: number, box: PlanChoice, valore: string): Pas
             const key = f.planChoiceId ?? [feat.id, f.source, f.level, j].join(':');
             atteso.feats[j] = { ...f, planChoiceId: key };
             for (const figlio of figli(c, f)) {
-                const k = c.feats.findIndex((g, k) => !assegnati.has(k) && g.grantedBy === feat.id && g.level === f.level
+                const k = c.feats.findIndex((g, k) => !assegnati.has(k) && g.grantedBy && slug(g.grantedBy) === feat.id && g.level === f.level
                     && slug(g.featId) === figlio.featId && (!g.choiceParentId || g.choiceParentId === key));
                 if (k < 0) continue;
                 assegnati.add(k);
@@ -538,7 +540,8 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
     if (fonte === 'Assurance' && s.stessaDi === 'Quah Bond|testo:abilita') {
         const skill = richiedi(c, posto, s.stessaDi, risposte.get(s.stessaDi));
         const concessa = c.feats[indice];
-        richiedi(c, posto, skill, concessa.grantedBy === 'quah-bond' && concessa.choices?.[0] === skill
+        if (valore !== null && valore.toLowerCase() !== skill) throw new NonOfferta(c, posto, valore);
+        richiedi(c, posto, skill, concessa.grantedBy && slug(concessa.grantedBy) === 'quah-bond' && concessa.choices?.[0] === skill
             && c.skills.some(x => x.name.toLowerCase() === skill && x.proficiency !== 'untrained' && x.assuranceRanks === 1));
         return invariato(c);
     }
@@ -549,24 +552,28 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
         const passi: Passo[] = [];
         const scegli = (chiave: string, abilitaGiaNote?: Set<string>) => {
             const box = getFeatPlanChoices(c, etichette, indice).find(b => b.level <= c.level && b.id === b.parentId + '-' + chiave);
-            const passo = opzione(c, richiedi(c, posto, chiave, box), s, risposte, riservati, copia);
+            const richiesta = quah && chiave !== 'quahSkill' ? { ...s, valore: null } : s;
+            const passo = opzione(c, richiedi(c, posto, chiave, box), richiesta, risposte, riservati, copia);
             if (abilitaGiaNote) {
                 const abilita = risposte.get(postoChiave)!.toLowerCase();
                 const sostituire = abilitaGiaNote.has(abilita);
-                if (chiave === 'grantPick_0' && sostituire) throw new NonOfferta(c, posto, abilita);
+                if (chiave !== 'quahSkill' && sostituire) throw new NonOfferta(c, posto, abilita);
+                const sospesa = sostituire || abilita === 'lore';
                 risposte.set(postoChiave, abilita);
-                passo.atteso.feats = passo.atteso.feats.map(f => f.grantedBy === 'quah-bond' && slug(f.featId) === 'assurance'
-                    ? { ...f, choices: sostituire ? undefined : [abilita], choiceMap: sostituire ? undefined : { assurance: abilita } } : f);
+                passo.atteso.feats = passo.atteso.feats.map(f => f.grantedBy && slug(f.grantedBy) === 'quah-bond' && slug(f.featId) === 'assurance'
+                    ? { ...f, choices: sospesa ? undefined : [abilita], choiceMap: sospesa ? undefined : { assurance: abilita } } : f);
             }
             passi.push(passo);
             c = passo.atteso;
         };
         const postoChiave = fonte + '|' + flag;
         if (quah) {
-            const note = new Set(getSkillProficienciesBeforeIncrease(c, c.level)
+            const prima = characterWithoutEntry(c, c.feats[indice]);
+            const note = new Set(getSkillProficienciesBeforeIncrease(prima, prima.level)
                 .filter(x => x.proficiency !== 'untrained').map(x => x.name.toLowerCase()));
             scegli('quahSkill', note);
             if (note.has(risposte.get(postoChiave)!)) scegli('grantPick_0', note);
+            if (risposte.get(postoChiave) === 'lore') scegli('quahLore', note);
             return sequenza(c, passi);
         }
         for (const chiave of kreighton ? CROSSOVER_FLAGS : pet ? ['petAbility1', 'petAbility2'] : ['cantrip1', 'cantrip2']) scegli(chiave);
@@ -884,6 +891,10 @@ function verificaPiano(c: Character) {
             const flag = flagDi(f, box);
             const dato = getFeatChoiceValue(f, feat, flag, box.choiceIndex);
             let letto = dato;
+            if (feat.id === 'quah-bond' && f.choices?.[0]?.endsWith(' Lore')) {
+                if (flag === 'grantPick_0') letto = 'Lore';
+                if (flag === 'quahLore') letto = f.choices[0];
+            }
             if (feat.id === 'animist-dedication') {
                 if (flag === 'apparition') letto = getDedicationApparition(c)?.id;
                 if (flag === 'apparitionAttunement') letto = getDedicationApparition(c, true)?.id ?? 'none';

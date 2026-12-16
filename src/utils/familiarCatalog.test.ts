@@ -60,7 +60,7 @@ describe('catalogo delle abilità del famiglio', () => {
 
     it('usa i nomi italiani approvati', () => {
         const name = (id: string) => getFamiliarAbilities().find(a => a.id === id)?.nameIt;
-        expect(name('fam-flier')).toBe('Volatore');
+        expect(name('fam-flier')).toBe('Volare');
         expect(name('fam-tough')).toBe('Robusto');
         expect(name('fam-scent')).toBe('Fiuto');
         expect(name('fam-lifelink')).toBe('Vincolo Vitale');

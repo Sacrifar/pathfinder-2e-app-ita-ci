@@ -43,7 +43,7 @@ Generate da `src/utils/__fixtures__/qaFixturesScudi.ts` (`no` 920-926), ricette 
 ## Fixture D (compagni)
 Costruite dall'interfaccia (desktop, Umano/Accolito, caratteristiche di default, aumenti non spesi) ed esportate con Menu → "Esporta come JSON".
 - `D-evocatore-eidolon-L5.json`: Evocatore L5, eidolon "Zephyr" (Bestia, attributo chiave FOR), PF condivisi 58/58, tab Compagni popolata (attacchi Artiglio/Fauci, capacità Carica della Bestia, scelte dell'eidolon).
-- `D-strega-famiglio-L5.json`: Strega L5 con patrono "Tessitore di Fili" e famiglio "Mimì" (capacità Volatore e Fiuto, PF 25, CA 15), tab Compagni popolata.
+- `D-strega-famiglio-L5.json`: Strega L5 con patrono "Tessitore di Fili" e famiglio "Mimì" (capacità Volare e Fiuto, PF 25, CA 15), tab Compagni popolata.
 Righe per `docs/QA-PLAYBOOK.md` (tabella "Personaggi pronti"), da aggiungere dal coordinatore: le due sopra.
 
 ## Fixture F (archetipi multiclasse)

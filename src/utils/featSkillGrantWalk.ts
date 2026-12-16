@@ -132,6 +132,12 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
     };
 
     for (const step of grant.steps) {
+        if (step.skill === '@quahSkill') {
+            const { skill, options } = quahTraining(ctx);
+            if (options) slots.push({ index: slotIndex++, kind: 'skill', options, another: true });
+            if (skill) apply(skill, 1);
+            continue;
+        }
         if (step.whenAll && step.extra) {
             // "Already trained in all of these": judged before the feat's own upgrades
             if (step.whenAll.skills.every(s => before(canonicalSkillName(s)) >= step.whenAll!.atLeast)) takeExtra(step.extra);
@@ -246,11 +252,29 @@ export const QUAH_SKILLS = [
     ['Shundar-Quah', 'diplomacy'], ['Sklar-Quah', 'intimidation'], ['Skoan-Quah', 'medicine'], ['Tamiir-Quah', 'acrobatics'],
 ] as const;
 
+/** Only the skill actually trained carries Assurance. A bare Lore still needs a subject. */
+export function quahTraining(ctx: WalkContext): { skill?: string; options?: string[] } {
+    const quah = ctx.resolveDynamic?.('@quahSkill');
+    if (!quah) return {};
+    if (!ctx.rankOf(quah)) return { skill: quah };
+    const options = skills.filter(s => s.id !== 'lore' && !ctx.rankOf(s.name)).map(s => s.name);
+    const raw = ctx.picks?.[0];
+    const picked = typeof raw === 'string' ? canonicalSkillName(raw) : '';
+    const lore = /\sLore$/.test(picked) && !ctx.rankOf(picked);
+    return { skill: lore || options.includes(picked) ? picked : undefined, options: [...options, 'Lore'] };
+}
+
+export function quahSkill(entry: CharacterFeat): string {
+    const skill = entry.choiceMap?.quahSkill;
+    return typeof skill === 'string' && QUAH_SKILLS.some(([, id]) => id === skill) ? skill : '';
+}
+
 /** The skill behind a '@…' step: it comes from a pick made on the feat itself, so it needs the character that holds the feat. */
 function dynamicSkill(name: string, owner: Character, deitySkills: string[]): string | undefined {
     if (name === '@quahSkill') {
-        const skill = getEffectiveFeats(owner).find(f => getFeatById(f.featId)?.id === 'quah-bond')?.choiceMap?.quahSkill;
-        return skill && QUAH_SKILLS.some(([, id]) => id === skill) ? canonicalSkillName(skill) : undefined;
+        const bond = getEffectiveFeats(owner).find(f => getFeatById(f.featId)?.id === 'quah-bond');
+        const skill = bond && quahSkill(bond);
+        return skill ? canonicalSkillName(skill) : undefined;
     }
     if (name === '@gunslingerWay') return getArchetypeWaySkill(owner);
     if (name === '@witchPatronSkill') return getWitchDedicationPatronSkill(owner);

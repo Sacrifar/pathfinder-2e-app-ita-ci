@@ -2856,7 +2856,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
         {
             id: 'fam_flier',
             name: 'Flier',
-            nameIt: 'Volatore',
+            nameIt: 'Volare',
             description: 'Your familiar gains a fly Speed of 20 feet.',
             descriptionIt: 'Il tuo famiglio guadagna una Velocità di volo di 6 m.',
             type: 'passive',
