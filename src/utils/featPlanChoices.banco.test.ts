@@ -24,6 +24,8 @@ import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions }
 import { getEffectiveFeats } from './featSlotUsage';
 import { getRecoveryCheckDC } from './generalFeatEffects';
 import { processDedicationSpellcasting } from './recalcSpells';
+import { getInnateSpellProficiency } from './innateSpellStats';
+import { getAncestryById } from '../data';
 import { makePrintTranslator } from './printSheet';
 
 it('i modificatori rispettano livello e casella anche a parità di livello', () => {
@@ -340,6 +342,19 @@ it('la sostituzione di Arcano con Acrobazia riserva la risposta nel menu inizial
     expect(isSkillAlreadyTrained(getSkillTrainingOffer(picked), 'Acrobatics', false)).toBe(true);
 });
 
+it('la Strega del racket riserva Acrobazia finché resta la sovrapposizione con Società', () => {
+    const c = rogue({ ...trick, level: 1, eldritchTricksterArchetype: 'witch', manualSkillTraining: ['Society'] });
+    const patron = plan(c).find(b => b.id.endsWith('-patron'))!.select(c, 'choir-politic');
+    const pick = plan(patron).find(b => b.id.endsWith('-grantPick_0'))!;
+    const picked = pick.select(patron, 'Acrobatics');
+    const reserved = (pg: Character) => isSkillAlreadyTrained(getSkillTrainingOffer(pg), 'Acrobatics', false);
+    expect(picked.skills.find(s => s.name === 'Acrobatics')?.proficiency).toBe('trained');
+    expect(reserved(picked)).toBe(true);
+    const without = recalculateCharacter({ ...picked, manualSkillTraining: [] });
+    expect(reserved(without)).toBe(false);
+    expect(reserved(recalculateCharacter({ ...without, manualSkillTraining: ['Society'] }))).toBe(true);
+});
+
 it('riserva la sostituzione di Arcano anche con la sola posizione legacy', () => {
     const c = rogue({ ...trick, eldritchTricksterArchetype: 'wizard', manualSkillTraining: ['Arcana'] });
     const saved = prepareStoredCharacter({ ...c, feats: c.feats.map(f => ({ ...f, choices: ['unified-magical-theory', 'Acrobatics'], choiceMap: undefined })) });
@@ -353,6 +368,24 @@ it('la base della magia del racket sopravvive alla riattivazione', () => {
     const without = processDedicationSpellcasting({ ...start, feats: [] });
     const again = processDedicationSpellcasting({ ...start, spellcasting: { ...without.spellcasting!, tradition: 'divine', proficiency: 'expert' } });
     expect(again.spellcasting?.archetypeBaseline).toEqual(before);
+});
+
+it('riprendere una Dedizione dopo il 12° non incorpora il grado degli innati nella base', () => {
+    const tattoo: Character['feats'][number] = { featId: 'arcane-tattoos', level: 9, source: 'ancestry', choices: ['void-warp'] };
+    for (const id of ['animist-dedication', 'druid-dedication']) {
+        const ded = getFeatById(id)!;
+        const first = rogue({ ancestryId: getAncestryById('Human')!.id, level: 11, feats: [
+            tattoo, { featId: ded.rawId!, level: 9, source: 'class' },
+        ] });
+        const high = recalculateCharacter({ ...first, level: 20 });
+        const removed = recalculateCharacter({ ...high, feats: [tattoo] });
+        expect(removed.spellcasting?.proficiency).toBe('expert');
+        expect(removed.spellcasting?.dormantArchetypeEntries).toBeUndefined();
+        const restored = recalculateCharacter({ ...removed, feats: [tattoo, { featId: id, level: 9, source: 'class' }] });
+        expect(getInnateSpellProficiency(restored)).toBe('expert');
+        expect.soft(restored.spellcasting?.archetypeBaseline).toEqual(high.spellcasting?.archetypeBaseline);
+        expect(recalculateCharacter({ ...removed, level: 11 }).spellcasting?.proficiency).toBe('trained');
+    }
 });
 
 it('le quattro formule della presa precedente si riconfermano senza duplicare il libro', () => {

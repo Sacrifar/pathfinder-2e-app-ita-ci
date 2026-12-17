@@ -228,9 +228,10 @@ function buildDedicationEntries(character: Character): Character {
     const activeSlugs = new Set(list.map(e => e.archetypeSlug));
     // Keep an otherwise empty snapshot only while its source is still planned. The
     // Trickster's grant can be temporarily absent in a view without that feat.
+    const dedicationId = (slug: string) => DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
     const hasPlannedSource = (slug: string) => {
         if (character.eldritchTricksterArchetype === slug) return true;
-        const dedication = DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
+        const dedication = dedicationId(slug);
         // feats-grezzo: anche le voci future o inattive conservano la base, senza concedere incantesimi.
         return character.feats?.some(f => (getFeatById(f.featId)?.id ?? f.featId) === dedication);
     };
@@ -327,6 +328,22 @@ function buildDedicationEntries(character: Character): Character {
     }
 
     const parked = (!existing?.archetypeCasting && !existing?.knownSpells?.length) || switched ? findPrev(ded.archetypeSlug)?.knownSpells : undefined;
+    // A fresh snapshot of an innate-only block belongs to the dedication's
+    // level. Re-picking it later must not bake the level-12 increase into it.
+    const baseline = () => {
+        if (!existing) return undefined;
+        if (existing.archetypeCasting && existing.archetypeBaseline) return existing.archetypeBaseline;
+        const saved = findPrev(ded.archetypeSlug)?.baseline;
+        if (saved) return saved;
+        const { tradition, spellcastingType, keyAbility, proficiency } = existing;
+        if (!existing.archetypeCasting && existing.innateSpells?.length && !existing.focusSpells?.length
+            && proficiency === getInnateBaseProficiency(character.level)) {
+            const id = dedicationId(ded.archetypeSlug);
+            const source = getEffectiveFeats(character).find(f => (getFeatById(f.featId)?.id ?? f.featId) === id);
+            if (source) return { tradition, spellcastingType, keyAbility, proficiency: getInnateBaseProficiency(source.level) };
+        }
+        return { tradition, spellcastingType, keyAbility, proficiency };
+    };
     // The main block is the dedication's entry (non-caster class): its spent slots follow the same parking rule
     const parkedBlock = parkEntrySlotUses(switched ? returning : existingForSlots, withExtras({
             knownSpells: [],
@@ -337,9 +354,7 @@ function buildDedicationEntries(character: Character): Character {
             // The marks of the spells a feat added go with their own dedication
             ...(parked?.length || switched ? { grantedSpells: findPrev(ded.archetypeSlug)?.grantedSpells } : {}),
             // Remember what the entry was before the dedication took it over (kept while the dedication stays)
-            ...(existing ? { archetypeBaseline: existing.archetypeCasting && existing.archetypeBaseline ? existing.archetypeBaseline
-                : findPrev(ded.archetypeSlug)?.baseline ??
-                  { tradition: existing.tradition, spellcastingType: existing.spellcastingType, keyAbility: existing.keyAbility, proficiency: existing.proficiency } } : {}),
+            ...(existing ? { archetypeBaseline: baseline() } : {}),
             tradition: ded.tradition,
             spellcastingType: ded.type,
             keyAbility: ded.keyAbility,

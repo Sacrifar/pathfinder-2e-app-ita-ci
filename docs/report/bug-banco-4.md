@@ -793,3 +793,90 @@ ESITO: rilievi chiusi 5 su 5, tsc verde sì, guardie verdi sì
 ## Correttivo 12
 
 - In `numeri.cert.test.ts` ho sostituito le due tabelle con sette `it` espliciti, mantenendo titoli e asserzioni. Altri lettori controllati: `eccezioni.test.ts` è passato da 2 errori a 165/165 test verdi. Superati i 7 casi `rogue-17` (3 N1 e 4 R34) e `tsc -p tsconfig.json --noEmit`. ESLint senza errori sul TypeScript, Markdown escluso dalla configurazione. In `LEZIONI-AGENTI.md` ho documentato il divieto di `it.each` che sfugge a `test:guardie`.
+
+## Correttivo 13
+
+Branch `claude/bug-banco-4`, punta iniziale `715f1d311`. Nessuna modifica al registro delle eccezioni.
+
+### Esito per causa
+
+- **rogue-07, rogue-08 e rogue-33 — aveva ragione il banco.** Riprendere la Dedizione al 20° salvava il grado esperto degli innati nella base originaria addestrata. In `recalcSpells.ts` una nuova base da soli innati usa il grado al livello della Dedizione. Rimangono prioritari la base esistente e il recupero da una voce dormiente. Nessun libro del Necromante coinvolto.
+- **rogue-29 — aveva ragione il banco.** Con Società già scelta, la Strega del Truffatore Mistico dava Acrobazia. La finestra iniziale la offriva di nuovo, consumando un posto manuale. `skillActions.ts` considera le abilità concesse sia senza le scelte manuali sia con la sovrapposizione che attiva la sostituzione. Resta possibile togliere la scelta manuale. Il problema nasceva al 1°, prima dell’aumento del 20°.
+- **rogue-36 — aveva ragione l’app.** La scheda completa ha Assicurazione su Occultismo al 2° e su Società tramite Legame Quah al 17°. Il banco prova la concessione appena nasce, prima della scelta di Società, e aggiunge una copia manuale vuota al 20°. Ecco le tre voci. La regola 9e scarta doppioni di talenti non ripetibili. In `proprieta.ts` per i ripetibili si contano le copie efficaci preesistenti più la concessione e la copia di prova, nei due ordini.
+- **bard-10 e bard-11 — aveva ragione l’app.** R7 permette la concessione di Muse Multiple prima della copia futura. Il banco pretendeva il blocco del menu. Ora prova l’offerta sul genitore giusto e verifica che solo la figlia resti efficace al suo livello, al 20° e tolta la manuale, in entrambi gli ordini. Vale per Zoophonic Communication, Lingering Composition, Versatile Performance, Bardic Lore, Bamboozling Performance e Martial Performance.
+
+### Regole e lettori
+
+- *Player Core* p. 299, gli innati portano il grado a esperto al 12°. Arcane Tattoos, «as an innate arcane spell at will». Minor Magic, «gain two cantrips from the common cantrips that are available in that tradition». Eldritch Trickster, «You gain that archetype's dedication feat as a bonus feat». Multitalented, «You gain a 2nd-level multiclass dedication feat» (*Player Core* p. 65). Animist Dedication (*War of Immortals* p. 56) e Druid Dedication (*Player Core* p. 218), «You're trained in the spell attack modifier and spell DC statistics». Il grado effettivo degli innati resta esperto al 20°.
+- Witch Dedication, *Player Core* p. 222, «if you were already trained in it, you instead become trained in a skill of your choice». Provati sovrapposizione, rimozione e ripristino con Choir Politic.
+- Quah Bond, *Lost Omens Character Guide* p. 12, «You gain the @UUID[Compendium.pf2e.feats-srd.Item.Assurance] skill feat in that skill». Assurance, *Player Core* p. 252, «You can select this feat multiple times. Each time, choose a different skill and gain the benefits for that skill.» La prova unitaria distingue Occultismo e Medicina.
+- Multifarious Muse, *Player Core* p. 101, «You gain a 1st-level feat that requires that muse». La copia futura rimane nel piano e 9e le impedisce di duplicare l’effetto.
+
+Altri lettori controllati: `processInnateSpells`, `getInnateSpellProficiency`, `getSpellBaseProficiency`, `getFeatPlanChoices`, `recalculateSkills`, `walkSkillGrant`, `SkillTrainingModal`, `sessione.addestramento`, `rispondi`, `getEffectiveFeats`, `redundantFeatCopies` e confronto dei derivati di scheda e stampa.
+
+### Test visti rossi prima del fix
+
+- `featPlanChoices.banco.test.ts` › «riprendere una Dedizione dopo il 12° non incorpora il grado degli innati nella base» e «la Strega del racket riserva Acrobazia finché resta la sovrapposizione con Società». Ricevuti `expert` al posto di `trained` e `false` al posto di `true`.
+- `proprieta.cert.test.ts` › «Quah Bond aggiunge Assicurazione a quella già scelta prima della copia di prova» e «Muse Multiple concede Sapienza Bardica al 2° anche con la copia manuale al 20°». Riprodotti «attive 3» in entrambi gli ordini e «scelta doppia o assente».
+
+### Comandi eseguiti
+
+Vitest 2.1.9, un solo fork e un comando alla volta. Con `vitest.cert.config.ts`, 12/12 verdi in `proprieta.cert.test.ts`. Dopo il giro sui sette PG, 286/286 in sette file della configurazione principale, inclusi i 165 di `src/certificazione/eccezioni.test.ts` e i 38 di `featPlanChoices.banco.test.ts`. Verdi `npx.cmd tsc -p tsconfig.json --noEmit` e `npx.cmd eslint` sui cinque file TypeScript modificati.
+
+Altri 216/216 in `bardMuse`, `featPlanChoices`, `generalActiveFeats` e `prereqValidator`. In certificazione 15 prove di `sessione.cert.test.ts` e le due nuove di `proprieta.cert.test.ts` ripetute con filtro, 17/17 verdi. `npm.cmd run check:delegato` verde con `--base 715f1d311 --no-tsc`, elenco degli otto file in `--allow` e `VITEST_MIN_FORKS=1 VITEST_MAX_FORKS=1`. Controllati anche le fixture QA e i tre file di test vicini. Tipi verificati separatamente. `git diff --check` pulito.
+
+Comando del giro mirato, da PowerShell nel worktree con `CERT_PROGRESSO` nella cartella nuova `c13-rimozione` dello scratchpad.
+
+```powershell
+$esito=0
+foreach ($parte in 28,6,7,32,35) {
+    $env:CERT_PARTI=if ($parte -in 6,7) { '40' } else { '57' }
+    $env:CERT_PARTE="$parte"
+    Write-Output "Parte $parte di $env:CERT_PARTI"
+    node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 --config vitest.cert.config.ts src/certificazione/strati/scelte.cert.test.ts -t 'verifica la rimozione di ogni voce'
+    if ($LASTEXITCODE -ne 0) { $esito=1 }
+}
+exit $esito
+```
+
+Le parti 6 e 7 su 40 abbinano ciascuna un Ladro e un Bardo. Le altre tre su 57 contengono un PG ciascuna. Cinque file di avanzamento al 100%, zero scarti e nessuna causa registrata.
+
+| PG | Voci rimosse | Concessioni provate | Errori |
+|---|---:|---:|---:|
+| rogue-07 | 45 | 4 | 0 |
+| rogue-08 | 45 | 4 | 0 |
+| rogue-29 | 46 | 5 | 0 |
+| rogue-33 | 45 | 4 | 0 |
+| rogue-36 | 45 | 4 | 0 |
+| bard-10 | 38 | 8 | 0 |
+| bard-11 | 37 | 7 | 0 |
+| **Totale** | **301** | **36** | **0** |
+
+### Checklist del correttivo 13
+
+1. Sì, quattro prove rosse prima dei fix, poi verdi.
+2. N.a., nessuna stringa nuova.
+3. N.a., nessun nuovo testo visibile.
+4. Sì, Dedizioni e Assicurazione con ID Foundry e slug.
+5. Sì, discesa, risalita e salti di livello sui sette PG.
+6. N.a., pannello situazionale invariato.
+7. N.a., nessun dato d’inventario.
+8. Logica condivisa, nessuna modifica al layout. Nessuna prova visiva.
+9. Sì, verifiche sulle copie in entrambi gli ordini e sulla riserva di Acrobazia.
+10. Sì, conteggi ricavati dai log e dai file di avanzamento.
+11. Sì, manuali e descrizioni sopra, inclusi casi di sovrapposizione e soglia.
+12. Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna nuova regola specifica per altri talenti.
+14. Test mirati dell’area e dei sette PG. Esclusi gli altri cinquanta PG.
+15. Sì, lettori indicati sopra e confronto finale dei derivati.
+16. Sì, controllo della copia della musa tramite genitore e del numero di voci ripetibili già presenti.
+
+### Non verificato
+
+**test:guardie non eseguito.** Il limite di un fork è impostabile. Restava attivo l’altro Vitest dello strato comandi, che `docs/DELEGA.md` vieta di sovrapporre alle guardie. La lettura CIM è stata negata e la richiesta di elevazione non è andata a buon fine. Il log e il file di avanzamento confermano il passaggio da 8 a 9 PG su 29 durante le verifiche, con fine stimata alle 22:16 locali.
+
+Nessun browser, suite completa, build, `tsc -b` o CI. Nella costruzione di rogue-29 rimane la voce già segnalata `witch-dedication/tradizione repertorio` fra i dati mancanti, fuori dal confronto di rimozione. Il correttivo previene la doppia scelta manuale in costruzione. Nessuna migrazione delle scelte già salvate.
+
+Lezione nuova in `docs/lezioni/test-tipi-lint.md` sul limite di un fork con `VITEST_MAX_FORKS`. Candidato strumento per il banco, mostrare in caso di errore le copie preesistenti con livello e genitore accanto al totale.
+
+ESITO: PG rossi da 7 a 0, tsc verde sì, guardie verdi no

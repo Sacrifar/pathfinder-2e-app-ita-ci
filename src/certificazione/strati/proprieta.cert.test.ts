@@ -1,8 +1,14 @@
 import { expect, it } from 'vitest';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../../types/character';
-import { createAnimalCompanion } from '../../data';
+import { createAnimalCompanion, getAncestryById, getFeatById } from '../../data';
+import { getClassIdByName } from '../../data/classMetadata';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { parseGrantedItems } from '../../utils/featChoiceParsing';
+import { getFeatPlanChoices } from '../../utils/featPlanChoices';
+import { applyFeatSelection } from '../../utils/featSelection';
+import { enLabels } from './scelte';
 import type { PlanChoice } from '../../utils/planChoiceTypes';
-import { chiave, confrontoCopie, confrontoIncantesimi, confrontoOrdine, derivati, differenze, rimettili, rispondi, verificaOrdineMagia } from './proprieta';
+import { chiave, confrontoCopie, confrontoIncantesimi, confrontoOrdine, copie, derivati, differenze, rimettili, rispondi, verificaOrdineMagia } from './proprieta';
 
 it('segnala una scelta scomparsa anche a numeri invariati', () => {
     const prima = { hp: 100, feats: [{ choices: ['a', 'b'] }] };
@@ -46,6 +52,30 @@ it('09 conta le copie in eccesso e boccia un effetto doppio anche con ordini con
     expect(confrontoCopie({ ...doppia, attive: ['a'] }, doppia, true, { bonus: 1 })).not.toEqual([]);
     const doppio = { attive: ['shield-block'], derivati: { bonus: 2 } };
     expect(confrontoCopie(doppio, doppio, false, { bonus: 1 })).not.toEqual([]);
+});
+
+it('Quah Bond aggiunge Assicurazione a quella già scelta prima della copia di prova', () => {
+    const prima = recalculateCharacter({ ...createEmptyCharacter(), level: 17, classId: getClassIdByName('Rogue')!,
+        ancestryId: getAncestryById('Human')!.id, manualSkillTraining: ['Occultism'],
+        feats: [{ featId: getFeatById('assurance')!.rawId!, level: 2, source: 'skill', slotType: 'skill', choices: ['Occultism'] }] });
+    const feat = getFeatById('quah-bond')!;
+    const dopo = applyFeatSelection(prima, { feat, level: 17, source: 'ancestry', slotType: 'ancestry',
+        grantedItems: parseGrantedItems(feat) }, prima.feats.length)!;
+    const figlia = dopo.feats.find(f => f.grantedBy === feat.id)!;
+    const scelta = getFeatPlanChoices(dopo, enLabels).find(b => b.id.endsWith('-quahSkill'))!.select(dopo, 'medicine');
+    expect(scelta.skills.filter(s => s.assuranceRanks).map(s => s.name).sort()).toEqual(['Medicine', 'Occultism']);
+    expect(copie({ prima, dopo, azione: { a: 'talento', nome: feat.name, posto: 'ancestry', livello: 17 } }, figlia, [])).toEqual([]);
+});
+
+it('Muse Multiple concede Sapienza Bardica al 2° anche con la copia manuale al 20°', () => {
+    const prima = recalculateCharacter({ ...createEmptyCharacter(), level: 2, classId: getClassIdByName('Bard')!,
+        classSpecializationId: 'muse_maestro', feats: [{ ...talento('multifarious-muse'), level: 2, choices: ['enigma'] }] });
+    const box = getFeatPlanChoices(prima, enLabels).find(b => b.id.endsWith('-feat'))!;
+    const dopo = box.select(prima, box.options[0].value);
+    const figlia = dopo.feats.find(f => f.grantedBy === 'multifarious-muse')!;
+    expect(getFeatById(figlia.featId)?.id).toBe('bardic-lore');
+    const scelta = { fonte: 'Multifarious Muse', flag: 'feat', valore: 'Bardic Lore', variante: 0 };
+    expect(copie({ prima, dopo, azione: { a: 'scelta', scelta, livello: 2, copia: 0, riservati: [] } }, figlia, [])).toEqual([]);
 });
 
 it('11 misura maturità e abilità del compagno salvato in pets', () => {

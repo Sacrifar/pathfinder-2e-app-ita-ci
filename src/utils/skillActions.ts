@@ -10,7 +10,6 @@ import { getClassTrainedSkills } from './classTrainedSkills';
 import { savedSkillName } from './ancestryBackgroundEffects';
 import { recalculateSkills } from './recalcAbilitiesSkills';
 import { getEffectiveFeats } from './featSlotUsage';
-import { getFeatChoiceTrainings } from './featSkillEffects';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
 import { getSkillTrainingSlotPicks, getSkillTrainingSlots, storedSkillTrainingSlots } from './skillTrainingSlots';
 import { getSpecializationTrainedSkills } from './specializationSkills';
@@ -54,10 +53,17 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
         }
     }
 
-    // Removing manual training can hide the very overlap that enabled a dedication's replacement.
-    const replacements = getFeatChoiceTrainings({ ...character, feats: getEffectiveFeats(character) })
-        .map(({ skill }) => skill.toLowerCase())
-        .filter(name => character.skills.some(s => s.name.toLowerCase() === name && s.proficiency !== 'untrained'));
+    // Keep independent grants reserved even if the player clears a manual pick.
+    // Manual training can also unlock a replacement (conditionalSkill or grantPick)
+    // that disappears on the sheet without the original picks.
+    const active = { ...character, feats: getEffectiveFeats(character) };
+    const manual = new Set(character.manualSkillTraining?.map(s => s.toLowerCase()));
+    const trained = (pg: Character) => recalculateSkills(pg).skills
+        .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase());
+    const otherTrainedSkills = new Set(trained({ ...active, manualSkillTraining: [] }));
+    if (manual.size) {
+        for (const name of trained(active)) if (!manual.has(name)) otherTrainedSkills.add(name);
+    }
     // Every list is a copy: whoever changes the offer does not change the game data or the next offer
     return {
         classSkillSlots, intMod, overlapSlots, totalSlots,
@@ -68,8 +74,7 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
         specializationSkills: getSpecializationTrainedSkills(character)
             .concat(getBloodlineTrainedSkills(character, { classOnly: true }), getSecondClassTrainedSkills(character))
             .map(s => s.toLowerCase()),
-        otherTrainedSkills: new Set(recalculateSkills({ ...character, manualSkillTraining: [] }).skills
-            .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase()).concat(replacements)),
+        otherTrainedSkills,
         bonusSkill: character.skillIncreases?.[0]?.toLowerCase() || '',
         initialPicks: storedSkillTrainingSlots(getSkillTrainingSlotPicks(character)),
     };

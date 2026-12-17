@@ -345,7 +345,7 @@ export function rimettili(pg: Character, f: CharacterFeat, via: Character, segna
 // Si prova la via della scheda in entrambi i sensi. Se il secondo comando è disabilitato
 // per un non ripetibile, si verifica il blocco e la riapertura del comando tolta la prima copia.
 // Le concessioni automatiche invece devono funzionare anche con una copia manuale futura.
-function copie(passo: Passo, f: CharacterFeat, info: string[]) {
+export function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const feat = getFeatById(f.featId)!;
     const ripetibile = isRepeatableFeat(feat);
     const stesso = (x: CharacterFeat) => slug(x.featId) === feat.id;
@@ -369,7 +369,15 @@ function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const manualePrima = aggiungi(passo.prima);
     const fontePrima = passo.dopo;
     if (disponibile(fontePrima) !== ripetibile) throw new Error('selettore non coerente con la ripetibilità');
-    if (!ripetibile && (passo.azione.a === 'talento retaggio' || (passo.azione.a === 'scelta' && getFeatById(f.grantedBy)))) {
+    // Muse Multiple valuta la scelta al livello del genitore. La copia futura
+    // rimane nel piano e va provata in entrambi gli ordini come i GrantItem.
+    const musaPrima = slug(f.grantedBy ?? '') === 'multifarious-muse' && f.level < target;
+    if (musaPrima) {
+        const genitore = f.choiceParentId && passo.dopo.feats.find(p => p.planChoiceId === f.choiceParentId);
+        const offerta = (pg: Character) => genitore && getFeatPlanChoices(pg, enLabels, indice(pg, genitore))
+            .some(b => b.grantsFeat && b.options.some(o => slug(o.value) === feat.id));
+        if (!offerta(passo.prima) || !offerta(manualePrima)) throw new Error('scelta della musa assente');
+    } else if (!ripetibile && (passo.azione.a === 'talento retaggio' || (passo.azione.a === 'scelta' && getFeatById(f.grantedBy)))) {
         if (passo.azione.a === 'talento retaggio') {
             if (disponibile(manualePrima)) throw new Error('retaggio accetta doppione');
         } else {
@@ -395,9 +403,14 @@ function copie(passo: Passo, f: CharacterFeat, info: string[]) {
         const anticipata = getEffectiveFeats(livello(pg, f.level)).filter(stesso);
         const c = livello(pg, 20);
         const senza = assorbita ? c : eliminaManuale(c);
+        const attive = getEffectiveFeats(c).filter(stesso);
+        if (musaPrima && [anticipata, attive, getEffectiveFeats(senza).filter(stesso)]
+            .some(voci => voci.length !== 1 || indice({ feats: voci }, f) < 0)) {
+            throw new Error(ordine + ' concessione della musa persa o duplicata');
+        }
         return {
             presente: anticipata.length > 0,
-            attive: getEffectiveFeats(c).filter(stesso).map(x => [slug(x.featId), x.level, x.choices]).sort(),
+            attive: attive.map(x => [slug(x.featId), x.level, x.choices]).sort(),
             derivati: derivati(apri(c)), senza: derivati(apri(senza)),
             ripristinata: getEffectiveFeats(senza).some(stesso),
         };
@@ -405,7 +418,8 @@ function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const x = controlla(prima, 'manuale prima');
     const y = controlla(dopo, 'fonte prima');
     const base = derivati(apri(livello(fontePrima, 20)));
-    const diff = confrontoCopie(x, y, ripetibile, base, info);
+    const precedenti = ripetibile ? getEffectiveFeats(livello(passo.prima, 20)).filter(stesso).length : 0;
+    const diff = confrontoCopie(x, y, ripetibile, base, info, precedenti);
     if (ripetibile) diff.push(...differenze(x, y));
     // Anche a parità di effetto al 20° la fonte deve valere prima della copia
     // futura e sopravvivere alla sua rimozione. Il secondo ordine fa da controllo.
@@ -423,12 +437,12 @@ export function leggiArchivio(id: string) {
 }
 
 type EsitoCopia = { attive: unknown[]; derivati: unknown };
-export function confrontoCopie(x: EsitoCopia, y: EsitoCopia, ripetibile: boolean, base: unknown, info: string[] = []) {
+export function confrontoCopie(x: EsitoCopia, y: EsitoCopia, ripetibile: boolean, base: unknown, info: string[] = [], precedenti = 0) {
     const diff: string[] = [];
     for (const [i, esito] of [x,y].entries()) {
         const ordine = i ? 'fonte prima' : 'manuale prima';
         if (!ripetibile && esito.attive.length > 1) info.push(ordine + ' attive ' + esito.attive.length);
-        else if (esito.attive.length !== (ripetibile ? 2 : 1)) diff.push(ordine + ' attive ' + esito.attive.length);
+        else if (esito.attive.length !== (ripetibile ? precedenti + 2 : 1)) diff.push(ordine + ' attive ' + esito.attive.length);
         if (!ripetibile) diff.push(...differenze(base, esito.derivati, ordine + ' effetto'));
     }
     return diff;
