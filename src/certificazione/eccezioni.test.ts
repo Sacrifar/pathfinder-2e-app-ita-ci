@@ -18,10 +18,10 @@ import { describe, expect, it } from 'vitest';
 import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type Eccezione } from './atteso.schema';
 
 /**
- * Regola del cricchetto: si alza solo nella stessa modifica che aggiunge la voce (lotti L5, L6 e L9), ogni voce nuova con il suo
- * test positivo; si abbassa quando una voce si chiude.
+ * Il cricchetto si alza solo nella stessa modifica che aggiunge la voce e il suo test positivo.
+ * Si abbassa quando una voce si chiude.
  */
-const NUMERO_VOCI = 6;
+const NUMERO_VOCI = 53;
 const CERTIFICATE: Classe[] = [];
 
 const radice = fileURLToPath(new URL('../..', import.meta.url));

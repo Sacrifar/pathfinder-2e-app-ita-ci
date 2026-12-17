@@ -11,9 +11,11 @@ import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { createEmptyCharacter } from '../../types/character';
 import { _resetCharacterStorageForTests } from '../../utils/characterStorage';
 import { loadSummonTexts } from '../../utils/summonTexts';
-import { createAnimalCompanion, getFeatById } from '../../data';
+import { createAnimalCompanion, getActions, getFeatById } from '../../data';
 import { buildPrintPage1 } from '../../utils/printSheet';
-import { azzeraLessico, costruisci, esiti, parte, pianoIntero, verificaScheda, Verifica, type Caso } from './scheda';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
+import registro from '../eccezioni.json';
+import { azzeraLessico, costruisci, esiti, firmaVista, parte, pianoIntero, verificaScheda, Verifica, type Caso } from './scheda';
 
 const archivio = Object.entries(localStorage);
 afterAll(() => {
@@ -56,6 +58,33 @@ it('R3 riconosce entrambe le scelte Viking su un altro Ladro e rifiuta un riferi
     }
 });
 
+it('D1 Viking richiede una voce della classe e del controllo corretti per entrambe le lingue', () => {
+    const originali = registro.eccezioni;
+    try {
+        for (const classe of ['rogue', 'bard'] as const) {
+            const pg = recalculateCharacter({
+                ...createEmptyCharacter(), classId: getClassIdByName(classe === 'bard' ? 'Bard' : 'Rogue')!,
+                feats: [{ level: 1, source: 'ancestry', featId: getFeatById('viking-shieldbearer')!.rawId!, choices: ['longsword'] }],
+            });
+            const caso = { id: classe + '-02', classe, livelli: [{ pg, azioni: [] }], costruzione: 0 };
+            const viste = (['it', 'en'] as const).map(lingua => {
+                const v = new Verifica(lingua);
+                const categorie = buildPrintPage1(pg, lingua).weaponProficiencies.map(p => p.category);
+                expect(categorie).toContain('weapon-base-{item|flags.system.rulesSelections.weapon}');
+                for (const categoria of categorie) v.testo('stampa 1', categoria);
+                return { livello: 1, v };
+            });
+            const esamina = () => esiti('scheda', caso, viste, performance.now());
+            registro.eccezioni = originali;
+            expect(esamina()).toEqual([]);
+            registro.eccezioni = originali.filter(e => e.classe !== classe);
+            expect.soft(esamina(), classe).toHaveLength(2);
+            registro.eccezioni = originali.map(e => ({ ...e, controllo: 'comandi' }));
+            expect.soft(esamina(), classe).toHaveLength(2);
+        }
+    } finally { registro.eccezioni = originali; }
+});
+
 it('R3 il piano conserva entrambe le alternative di Viking Shieldbearer', () => {
     const tutti = pianoIntero();
     const armi = tutti.flatMap(({ p }) => p.scelte.filter(s => s.fonte === 'Viking Shieldbearer').map(s => s.valore));
@@ -76,8 +105,63 @@ it('Ultimate Polymath lascia senza firma la magia della musa aggiunta al reperto
     expect(getSignatureSpellState({ ...bardo, level: 19 }).all).toBe(false);
 });
 
+it('D1 la voce di stampa della musa da sola non giustifica il difetto nei pannelli', () => {
+    const pg = initializeSpellcastingForClass({
+        ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, classSpecializationId: 'muse_polymath', level: 20,
+        feats: [{ source: 'class', featId: 'ultimate-polymath', level: 20 }],
+    });
+    pg.spellcasting!.knownSpells = [];
+    const caso = { id: 'bard-06', classe: 'bard' as const, livelli: [{ pg, azioni: [] }], costruzione: 0 };
+    const v = new Verifica('en');
+    firmaVista(v, pg, 'Phantasmal Minion', 1, false);
+    expect(v.errori.size).toBe(1);
+    const esamina = () => esiti('pannelli', caso, [{ livello: 1, v }], performance.now());
+    const originali = registro.eccezioni;
+    try {
+        expect(esamina()).toEqual([]);
+        registro.eccezioni = originali.filter(e => e.controllo === 'scheda');
+        expect(esamina()).toHaveLength(1);
+    } finally { registro.eccezioni = originali; }
+});
+
 let campione: Caso[];
 const personaggi = () => campione ??= [...costruisci()];
+
+it('le azioni di Stamina stampano sia la voce del catalogo sia quella del talento', () => {
+    for (const slug of ['steel-your-resolve', 'encouraging-words']) {
+        const talento = getFeatById(slug)!;
+        const azione = getActions().find(a => a.name === talento.name)!;
+        expect(azione.id).not.toBe(talento.rawId);
+        for (const featId of [slug, talento.rawId!]) {
+            const pg = createEmptyCharacter();
+            pg.level = 3;
+            pg.feats = [{ level: 3, source: 'general', featId }];
+            for (const lingua of ['it', 'en'] as const) {
+                const righe = pagine.buildPrintPage3(pg, lingua).actions.filter(a => a.id === azione.id || a.id === 'feat-' + slug);
+                expect(righe.map(a => a.id)).toEqual([azione.id, 'feat-' + slug]);
+                expect(righe.map(r => r.name)).toEqual(lingua === 'it'
+                    ? [azione.nameIt, talento.nameIt] : [azione.name, talento.name]);
+                if (lingua === 'it' && slug === 'steel-your-resolve')
+                    expect(righe[1].descriptionPlain).toMatch(/\. Steel Your Resolve$/);
+            }
+        }
+    }
+});
+
+it('la Dedizione dell’Alchimista stampa la chiave delle bombe in entrambe le lingue', () => {
+    for (const featId of ['alchemist-dedication', getFeatById('alchemist-dedication')!.rawId!]) {
+        const pg = recalculateCharacter({
+            ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 2,
+            feats: [{ level: 2, source: 'class', featId }],
+        });
+        for (const lingua of ['it', 'en'] as const) {
+            const categorie = buildPrintPage1(pg, lingua).weaponProficiencies.map(p => p.category);
+            expect(categorie).toContain('weapon-base-alchemical-bomb');
+            expect(buildPrintPage1(recalculateCharacter({ ...pg, level: 1 }), lingua).weaponProficiencies
+                .map(p => p.category)).not.toContain('weapon-base-alchemical-bomb');
+        }
+    }
+});
 
 it('R14–21 rifiuta singole omissioni e scambi nelle cinque pagine', async () => {
     await loadSummonTexts();

@@ -1,5 +1,95 @@
 # L9 — Scheda, nomi e comandi
 
+## ritocco dopo il giro intero
+
+PR #808, base `ced8a9600`. I 531 scarti del seme 1 si distribuiscono su 21 personaggi e nove famiglie. Quattro famiglie riguardano il banco e sei l’app. Tactics compare in entrambi i conteggi. Nessuna famiglia aperta. Le 12 voci aggiunte in coda portano `NUMERO_VOCI` da 41 a 53. Lo schema distingue classe e controllo, con 3 voci di stampa e 3 di comandi per classe. Le cause dell’app restano per bug-banco-4.
+
+| Famiglia | Scarti | Esito e prova nel codice |
+|---|---:|---|
+| Steel Your Resolve | 149 | App. La macro senza etichetta in `feats.it.json:5948` resta inglese nei dettagli e in `printActions.ts:54–69`. In più, `characterActions.ts:359–384` confronta il nome con un insieme di ID e crea due azioni. `D2PNfIw7U6Ks0VY4` identifica l’azione, `jFmdevE4nKevovzo` il talento. Le due righe hanno nomi italiani diversi. |
+| Encouraging Words | 50 | App. Stesso doppione in `characterActions.ts`. I JSON `actions/stamina/encouraging-words.json:2` e `feats/skill/level-2/encouraging-words.json:2` distinguono l’azione `e2ePMDa7ixbLRryj` dal talento `dUnT3HWMFD3d2eBJ`. La prova in `scheda.cert.test.ts` legge entrambe le righe con slug e ID del talento. |
+| Oracular Curse | 6 | App. `oracle-dedication.json:59` concede un privilegio di classe. `FeatBrowser.tsx:867–885` cerca talenti e azioni e ripiega sul nome inglese del riferimento. |
+| Tactics | 74 | Banco per 72 scarti. `levelSections.ts:595–609` e `LevelSidebar.tsx:265–310` mostrano 0/2 nel testo. `comandi.ts` verifica il rapporto e apre l’archetipo del Bardo. App per due nomi inglesi, stesso percorso di Oracular Curse da `commander-dedication.json:51`. |
+| Schede Ladro, racket e furtivo | 144 | Banco. Con la dedizione, `ClassModalHost.tsx:69–129` apre il selettore. `classe` in `comandi.ts` entra in entrambe le finestre e verifica le quattro linguette, il racket e i dadi solo in quella del Ladro. |
+| Individuazione del Magico innato | 44 | Banco. `innateSpellStats.ts:70–83` lascia implicito il rango del trucchetto. `buildSpellRollData.ts:120–121,189` aggiunge il suffisso con rango esplicito. `tiri` accetta il nome solo o il rango esatto nella lingua della scheda. |
+| Bomba alchemica | 32 | App. `alchemist-dedication.json:42` concede la competenza. `featProficiencies.ts:119–147` estrae la categoria e `printSheet.ts:335` stampa `weapon-base-alchemical-bomb` in IT ed EN. |
+| Aumento di Artigianato | 12 | App. Legendary Tattoo Artist concede «You become legendary in Crafting» al livello dell’aumento. `recalcAbilitiesSkills.ts:590–606` include già il talento nell’anteprima. `skillActions.ts:188–190` esclude il grado massimo e `SkillIncreaseModal.tsx:92–104` non mostra la selezione salvata. |
+| Pugno | 20 | Banco. `GlobalDiceDisplay.tsx:928,960–992` antepone i tiri separati alla griglia. `verificaColpo` legge il danno normale nella griglia. Il NaN proveniva dal rango di magia cercato sulla carta dell’arma e usato nella chiave del banco. |
+
+Altri lettori controllati: `ActionsPanel.tsx`, `FeatsPanel.tsx`, `CommanderModal.tsx`, `RogueModal.tsx`, `InnateSpellsTab.tsx` e `PersistentStrikeButtons.tsx`. Nessuna modifica all’app.
+
+### Verifiche del ritocco
+
+Il giro di partenza aveva tre test rossi. I 531 scarti comprendono 280 letture errate del banco e 251 manifestazioni di difetti dell’app. L9 confronta ogni scarto con il registro della propria classe e del proprio controllo. Una differenza nuova o la scomparsa di una differenza attesa resta rossa.
+
+- `eccezioni.test.ts` 165/165, `banco/piano.test.ts` 171/171 e `importCycles.test.ts` 8/8 in 67,95 s. Il test del piano segnala in console l’assenza di localStorage durante la prova del pacchetto personalizzato.
+- `npx tsc -b --noEmit` ed ESLint sui cinque file TypeScript modificati verdi. Nessuna suite completa, build, CI o modifica Git.
+- Con `vitest.cert.config.ts`, una parte su 55 per volta, la parte 34 ha verificato i pannelli di rogue-35 in 80 viste (51,36 s oltre alla costruzione). La parte 25 ha verificato la stampa di rogue-26 in 40 viste (6,44 s). Il primo giro dei comandi di rogue-26 ha segnalato il dettaglio mobile del Comandante, che non elenca le concessioni. Ora il controllo della concessione distingue il selettore completo dal dettaglio mobile.
+- Sovrapposizione nel worktree durante il ritocco. Un’altra sessione ha contribuito ai controlli del Comandante in `comandi.ts` e `comandi.cert.test.ts` e alla tabella di questo report. Le sue modifiche sono state mantenute.
+- Ripetizione finale della parte 25/55 senza filtri sui due file L9, **38/38 verdi in 406,87 s**. Per rogue-26, 40 viste di stampa, 80 dei comandi e 80 dei pannelli, con 8.168 e 1.792 comandi rispettivamente. Solo scarti registrati. Totale dei test permanenti distinti **382/382** (344 + 38). Le 21 riprove diagnostiche sono conteggiate a parte.
+
+**Riprova dei 531 scarti, 21/21 verde in 589,80 s.** Con una prova diagnostica locale poi rimossa, `CERT_PARTI=55` e `CERT_PARTE` pari a 2, 6, 7, 8, 15, 16, 17, 22, 23, 24, 25, 31, 33, 34, 37, 38, 43, 44, 45, 48, 52. Per ogni parte, ricostruzione dal copione con `costruisci` e confronto con `esiti`. Per i 12 personaggi con rilievi in stampa, `verificaScheda` su tutti i livelli IT/EN (480 viste). Per i 10 con rilievi nei comandi, riapertura dei comandi interessati del piano, delle classi, dei talenti e delle azioni ai livelli coinvolti (120 viste, entrambi gli ordini). Per i 6 con rilievi sui tiri, `visitaPannelli` ai livelli coinvolti (64 viste). A schermo sempre 1440 e 375, IT/EN. Confermate tutte le 206 occorrenze note in stampa e 45 nei comandi. Nei pannelli restano solo i tratti già registrati. Nessun giro sui 55.
+
+Tempi della riprova mirata in secondi, inclusi piano e costruzione. Ladri 03 17,7 · 07 16,8 · 08 26,7 · 09 23,2 · 16 13,4 · 17 35,9 · 18 29,3 · 23 23,1 · 24 16,1 · 25 26,8 · 26 67,6 · 32 17,1 · 34 37,4 · 35 30,2. Bardi 03 15,6 · 04 45,4 · 09 17,9 · 10 29,8 · 11 15,2 · 14 42,9 · 18 17,7. Le durate riguardano selezioni diverse per ogni personaggio e non si possono proiettare sul giro intero.
+
+**Controllo indipendente della sessione sui comandi del Comandante.** Confermati 344/344 test di registro, piano e importazioni in 72,81 s. Parte 16/18, 37/37 selezionati in 253,66 s. Stampa e pannelli di rogue-17, rogue-35 e bard-18 dal 1° al 20° e regressioni dei comandi, compresi il contatore 0/2 e l’apertura delle due finestre. Parte 17/55, 2/2 in 284,40 s. Per rogue-18, 40 viste di stampa e 80 dei comandi, 7.308 comandi e solo gli scarti attesi (28 in stampa, 8 nei dettagli). Totale senza contare due volte la prova di stampa, 382/382 test distinti. La prima prova sintetica del Ladro mancava del racket, poi impostato su Truffatore Mistico.
+
+**Riprova isolata di rogue-33 prima del fix.** Sul commit `4881820e1`, parte 32/55, il test dei due ordini ha completato 20 livelli, 80 viste e 6.972 comandi senza scarti in 327,88 s oltre alla costruzione. Il crash del giro intero non si è ripetuto e non è stato identificato alcun elemento anomalo dell’app. Un’altra sessione nello stesso worktree ha aggiunto la prova con `Attr.value` non stringa e la conversione locale in `ambiente()`.
+
+**Correzione del banco.** Riprodotto `attributeValue.trim is not a function` con un `Attr.value` non stringa. `ambiente()` converte in testo solo i valori anomali di `class` e ripristina `getAttribute` alla fine. La regressione ora rileva `Rogue ≠ Bard`. Verdi `rogue-33` (32/55, 27/27 in 355,78 s, 6.972 comandi) e `bard-01` (35/55, 27/27 in 410,88 s, 7.660 comandi), eccezioni, piano e importazioni (344/344), `tsc -b --noEmit` ed ESLint. Nessun giro completo.
+
+## Correttivo 2 della PR #808 su 338bfe215
+
+Quattro rilievi corretti nel banco. App e valori attesi invariati.
+
+- **D1.** `esiti` filtra prima per classe e controllo. Il percorso `pannelli` appartiene a `comandi`. Lo schema richiede una classe singola e il registro consente solo aggiunte in coda. Restano le due voci storiche del Ladro. Una sola nuova voce `scheda` copre Viking Shieldbearer su tutti i Bardi, in entrambe le lingue, con la stessa causa del Ladro. Una nuova voce `comandi` copre la firma di Ultimate Polymath nella scheda React. Il cricchetto passa da 6 a 8, **+1 scheda e +1 comandi**, nessun nuovo difetto dell'app.
+- **D2.** Il secondo percorso apre anche Rituali. Le righe di questa sottoscheda mostrano rango e tempo di lancio e non richiedono un pulsante di tiro. Il controllo resta attivo nelle altre sottoschede.
+- **R4.** La chiave di visita usa gli identificatori restituiti dal loader, incluso `enigma's-knowledge`. Con Versatile Performance comprende i modificatori di Intrattenere e dell'abilità sostituita. Aprendo Intrattenere include tutti e tre i confronti.
+- **R5.** Entrambi i percorsi ricevono il copione fino al salvataggio corrente. La scheda Compagni è obbligatoria anche per le concessioni delle Dedizioni della Strega e dell'Evocatore, prima di inserire carte. Per le scelte aperte il banco legge le fonti salvate, compresi gli incantesimi di evocazione ai ranghi disponibili. Non richiama `sheetTabs.ts`.
+
+### Test visti rossi prima del fix
+
+Sei prove rosse nella parte 0. In `scheda.cert.test.ts` i due casi D1 accettavano il registro di un'altra classe o controllo e la sola voce di stampa per i pannelli. In `comandi.cert.test.ts` D2 pretendeva il tiro di Consecrate, R4 contava una sola apertura per entrambi gli identificatori di Enigma e quattro anziché sei per i due aumenti di Versatile Performance, R5 ignorava Witch, Summoner, Beastmaster e Pet nel copione. Prima ripetizione mirata dopo le modifiche, 10/10 verdi in 24,84 s.
+
+### Misure e verifiche del secondo correttivo
+
+Seme 1, `CERT_PARTI=14`, prima parte 0 e poi parte 12. Eseguiti i due file L9 con `npx vitest run --config vitest.cert.config.ts` e da uno a due fork. Parte 0 verde 31/31 in 1.432,15 s. Parte 12 verde 31/31 in 2.145,91 s. Tempi della prima esecuzione completa di ogni parte in millisecondi, conteggi con lo stesso metodo del correttivo 1.
+
+| PG | Costruzione | Stampa | Comandi | Pannelli | Totale | Testi | Rossi | Comandi provati |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| rogue-01 | 24.641 | 4.967 | 291.002 | 59.868 | 380.478 | 1.638.360 | 172 | 8.408 |
+| rogue-15 | 18.419 | 4.617 | 268.457 | 57.149 | 348.642 | 1.611.963 | 148 | 8.916 |
+| rogue-29 | 20.582 | 4.972 | 265.926 | 58.188 | 349.668 | 1.618.984 | 220 | 9.000 |
+| bard-08 | 14.907 | 4.071 | 270.439 | 87.530 | 376.947 | 1.502.524 | 140 | 9.012 |
+| rogue-13 | 25.857 | 6.699 | 332.648 | 80.770 | 445.974 | 1.345.836 | 220 | 8.140 |
+| rogue-27 | 31.401 | 8.053 | 316.486 | 88.742 | 444.682 | 1.609.412 | 107 | 9.124 |
+| bard-06 | 20.872 | 4.686 | 466.248 | 220.908 | 712.714 | 1.557.252 | 2.626 | 13.152 |
+| bard-20 | 17.969 | 4.402 | 440.494 | 113.166 | 576.031 | 1.265.644 | 156 | 8.328 |
+| Totale | 174.648 | 42.467 | 2.651.700 | 766.321 | 3.635.136 | 12.149.975 | 3.789 | 74.080 |
+
+160 livelli, 320 viste di stampa, 640 montaggi per percorso React. Nessuno scarto residuo. Rispetto al primo correttivo, su bard-06 si contano 2.728 comandi in più e 2.220 segnalazioni in più delle chiavi di traduzione dei tratti. Le nuove visite di Versatile Performance richiedono il confronto delle coppie azione/tratto a ogni variazione del modificatore. Media 454,4 s per personaggio, proiezione sui 55 di 417 minuti in locale e 666 sul runner al fattore 1,6 del §2.8, prima dei costi fissi. Resta consigliata una parte per personaggio. Tempi sensibili al carico del PC.
+
+Altri lettori controllati in questo giro sono `atteso.schema.ts`, `featProficiencies.ts`, `printSheet.ts`, `RitualsTab.tsx`, `SkillActionsModal.tsx`, `DesktopCharacterLayout.tsx`, `sheetTabs.ts`, `azioni.ts` e il catalogo delle evocazioni. Player Core pp. 101 e 106 e le description di Versatile Performance e di Enigma's Knowledge confermano le tre sostituzioni e il beneficio di Automatic Knowledge per Ricordare Conoscenze. Nessuna modifica alle regole di gioco.
+
+### Verifiche finali e checklist
+
+- Rafforzata la prova D1 dopo il giro completo delle due parti. Ora ricalcola Ladro e Bardo con Viking Shieldbearer e legge il riferimento dalla pagina 1 in IT ed EN. Per Ultimate Polymath usa `firmaVista`. Ripetuto `scheda.cert.test.ts` nelle due parti, 10/10 in 96,53 s e 10/10 in 106,87 s. Il banco e il percorso React sono rimasti invariati dopo il giro.
+- Verdi 368/368 test ordinari in 74,84 s. Comprendono `eccezioni.test.ts` (165), `storageWritesScan.test.ts` (24), `piano.test.ts` (171) e `importCycles.test.ts` (8). Totale 430/430 contando le due parti una volta ciascuna, senza ripetizioni, guardie o controllo del delegato.
+- Verdi `npx tsc -b --noEmit`, `npx eslint` sui cinque file TypeScript e `git diff --check`. Il sandbox ha negato la lettura delle righe di comando con `Get-CimInstance`. Prima delle guardie ho atteso con `Get-Process` che restasse solo il runtime Node di Codex.
+- `npm run test:guardie` verde in 635 s, 652 s compresa la rigenerazione dei dati. Corsa principale 6.047 verdi e 32 saltati, audit 195 verdi e 3 saltati, isolati 14 verdi. Nessuna opzione di esclusione.
+- `npm run check:delegato -- --no-tsc --allow …` verde sui sette file del diff locale, incluse le fixture QA. Tipi già verificati separatamente.
+- Confermata la checklist L9 per le due lingue, entrambe le larghezze e i due ordini di visita. Provati slug e ID Foundry, livello sotto soglia e alla soglia per Enigma, modifica di un solo grado alla volta per i confronti sociali. Registro ripristinato dopo ogni simulazione. Nessun CSS, testo dell'app, salvataggio o valore di gioco modificato. Advisor non disponibile.
+
+### Limiti e seguiti
+
+- **R6.** Il censimento dei comandi condizionali richiede un elenco indipendente per vista e stato. Per esempio il pulsante di modifica del nome disabilitato può ancora sfuggire a `pulsanti`.
+- **R12.** Le finestre degli incantesimi richiedono una verifica numerica delle formule per fonte e rango effettivo, anche per focus e trucchetti a potenziamento automatico. Il confronto del titolo non la copre.
+
+Eseguiti solo otto copioni. Esclusi gli altri 47, varianti di classe, altri semi, suite completa, build, browser e CI. Nessun commit o push.
+
+<details>
+<summary>Correttivo 1 e consegna iniziale (risultati storici)</summary>
+
 ## Correttivo 1 della PR #808 su d28d8759b
 
 La guardia delle scritture è passata da 23/24 a 24/24 (22,06 s). Il test usa due Storage temporanei di happy-dom e ripristina gli originali con Vitest. Nessuna deroga in storageWritesScan.
@@ -211,3 +301,7 @@ ESITO: personaggi 4, livelli montati 80, testi controllati 5.772.919 (rossi 344:
 </details>
 
 ESITO: 24 corretti, 0 falsi, 0 fuori ambito, atteso mancante 0, eccezioni +2, test 418/418 verdi, guardie verdi.
+
+</details>
+
+ESITO: chiusi 4/6, nei limiti R6 e R12, eccezioni +2, test 430/430 verdi, guardie verdi.

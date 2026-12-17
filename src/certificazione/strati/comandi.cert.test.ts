@@ -3,9 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createEmptyCharacter } from '../../types/character';
 import { getClassIdByName } from '../../data/classMetadata';
 import { makePrintTranslator } from '../../utils/printSheet';
+import { initializeSpellcastingForClass } from '../../utils/spellcastingInitializer';
+import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
 import * as host from '../../components/desktop/ClassModalHost';
 import { loadSummonTexts } from '../../utils/summonTexts';
-import { getActions, getFeatById } from '../../data';
+import { getActions, getFeatById, getFeats } from '../../data';
 import { actionNameTranslations } from '../../data/translations';
 import { localizeTrait } from '../../utils/traitLabel';
 import { haTalento, costruisci, esiti, Verifica, type Caso } from './scheda';
@@ -145,10 +147,77 @@ describe('L9 regressioni dei comandi', () => {
         expect([...v.errori].join()).toContain('18');
     });
 
+    it("R4 riapre Arcano quando diventa attiva Enigma's Knowledge con entrambi gli identificatori", async () => {
+        const talento = getFeats().find(f => f.name === "Enigma's Knowledge")!;
+        const el = dom('<div class="skill-item clickable"><span class="skill-name">Arcana</span></div>');
+        apre(el.firstElementChild!, '<h2>Arcana</h2>');
+        for (const featId of [talento.id, talento.rawId!]) {
+            const v = new Verifica('en');
+            const visite = new Set<string>();
+            const bardo = createEmptyCharacter();
+            bardo.feats = [{ level: 12, source: 'class', featId }];
+            for (const level of [11, 12, 12]) await azioniAbilita(creaGiro(v, 1440, visite, false, { ...bardo, level }));
+            expect.soft(v.comandi, featId).toBe(2);
+        }
+    });
+
+    it('R4 riapre le due abilità di Versatile Performance quando cambia un solo modificatore', async () => {
+        const bardo = createEmptyCharacter();
+        bardo.feats = [{ level: 1, source: 'class', featId: 'versatile-performance' }];
+        bardo.skills = [
+            { name: 'Diplomacy', ability: 'cha', proficiency: 'trained' },
+            { name: 'Performance', ability: 'cha', proficiency: 'trained' },
+        ];
+        for (const nome of ['Performance', 'Diplomacy']) {
+            const el = dom('<div class="skill-item clickable"><span class="skill-name">' + nome + '</span></div>');
+            apre(el.firstElementChild!, '<h2>' + nome + '</h2>');
+        }
+        const v = new Verifica('en');
+        const visite = new Set<string>();
+        const visitaAbilita = () => azioniAbilita(creaGiro(v, 1440, visite, false, bardo));
+        await visitaAbilita();
+        await visitaAbilita();
+        expect(v.comandi).toBe(2);
+        bardo.skills[1].proficiency = 'expert';
+        await visitaAbilita();
+        expect.soft(v.comandi).toBe(4);
+        bardo.skills[0].proficiency = 'expert';
+        await visitaAbilita();
+        expect.soft(v.comandi).toBe(6);
+    });
+
+    it('R5 richiede Compagni per le concessioni del copione anche senza animali salvati', async () => {
+        dom('<nav class="mobile-sheet-tabs"><button id="s-build" aria-selected="true"></button></nav>');
+        for (const nome of ['Witch Dedication', 'Summoner Dedication', 'Beastmaster Dedication', 'Pet']) {
+            for (const livello of [1, 2]) {
+                const v = new Verifica('en');
+                await visitaPannelli(pg, v, 375, new Set(), [{ a: 'concessione', livello, nome, copia: 0 }]);
+                expect.soft([...v.errori].some(e => e.includes('scheda pets')), nome).toBe(livello === 1);
+            }
+        }
+        const bardo = initializeSpellcastingForClass({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')! });
+        for (const [nome, attesa] of [['summon-fey', true], ['summon-dragon', false], ['fear', false]] as const) {
+            const v = new Verifica('en');
+            const spellcasting = { ...bardo.spellcasting!, knownSpells: [nome] };
+            await visitaPannelli({ ...bardo, spellcasting }, v, 375, new Set(), [{ a: 'repertorio', livello: 1 }]);
+            expect.soft([...v.errori].some(e => e.includes('scheda pets')), nome).toBe(attesa);
+        }
+    });
+
+    it('D2 il rituale salvato non ha un comando di tiro', async () => {
+        dom('<nav class="mobile-sheet-tabs"><button id="s-spells" aria-selected="true"></button></nav>'
+            + '<div class="mobile-sheet-content"><button class="subtab-btn">' + t('tabs.rituals') + '</button>'
+            + '<div class="spell-row"><span class="spell-row-name">Consecrate</span><span class="spell-row-actions">2</span>'
+            + '<span class="spell-row-duration">1 day</span><button class="spell-remove-btn"></button></div></div>');
+        const v = new Verifica('en');
+        await visitaPannelli(pg, v, 375, new Set(), []);
+        expect([...v.errori].filter(e => e.includes('Consecrate'))).toEqual([]);
+    });
+
     it('R5 la sola scheda di costruzione non basta', async () => {
         dom('<nav class="mobile-sheet-tabs"><button id="s-build" aria-selected="true"></button></nav>');
         const v = new Verifica('en');
-        await visitaPannelli(pg, v, 375, new Set());
+        await visitaPannelli(pg, v, 375, new Set(), []);
         expect([...v.errori].join()).toContain('feats');
     });
 
@@ -158,6 +227,28 @@ describe('L9 regressioni dei comandi', () => {
         await tiri(dom('<div class="spell-row"><span class="spell-row-name clickable">Fear</span></div>'), 'spells', g);
         expect([...g.v.errori].join()).toContain('Fist');
         expect([...g.v.errori].join()).toContain('Fear');
+    });
+
+    it('il trucchetto innato accetta il nome semplice o il rango esatto', async () => {
+        for (const suffisso of ['', ' (Rank 4)', ' (Rank 3)', ' (Rango 4)']) {
+            const g = giro();
+            const root = dom('<div class="spell-row"><span class="spell-name-text">Detect Magic<span> (4)</span></span></div>');
+            apre(root.firstElementChild!, '<div class="weapon-actions-title">Detect Magic' + suffisso + '</div>');
+            await tiri(root, 'spells', g);
+            expect.soft(g.v.errori.size, suffisso).toBe(suffisso === '' || suffisso === ' (Rank 4)' ? 0 : 1);
+        }
+    });
+
+    it('il danno del Pugno si legge nella griglia anche con un tiro aggiuntivo', async () => {
+        const g = giro();
+        const root = dom('<div class="weapon-card"><span class="weapon-name">Fist</span><button class="main-attack"></button></div>');
+        apre(root.querySelector('button')!, '<div class="weapon-actions-title">Fist</div>'
+            + '<button class="weapon-action-btn damage-btn" title="1d6"></button>'
+            + '<div class="weapon-actions-grid"><button class="weapon-action-btn damage-btn" title="Damage: 9d12"></button></div>');
+        await tiri(root, 'offense', g);
+        const errori = [...g.v.errori];
+        expect.soft(errori.join()).not.toContain('NaN 0');
+        expect(errori.find(e => e.includes('danni'))).toContain('9d12');
     });
 
     it('R7 condizione apre per errore i benefici', async () => {
@@ -174,6 +265,14 @@ describe('L9 regressioni dei comandi', () => {
         apre(root.querySelector('button')!, '<h2>Test</h2>');
         await pianoVisibile(pg, [{ level: 1, choices: [{ ...riga, featEntryIndex: 0 }] }], g);
         expect([...g.v.errori].join()).toContain('Modifica');
+    });
+
+    it('confronta il dettaglio anche se happy-dom conserva una classe non stringa', async () => {
+        const m = dom('<div class=""><h3>Rogue</h3></div>');
+        Reflect.set(m.firstElementChild!.getAttributeNode('class')!, 'value', ['detail-header']);
+        const v = new Verifica('en');
+        await verificaRiga(v, { ...riga, id: 'class', value: 'Bard' }, 'Class', m, false, 1, pg);
+        expect([...v.errori]).toEqual(['class selezione: Rogue ≠ Bard']);
     });
 
     it('R9 scelta testuale errata o scomparsa', async () => {
@@ -212,6 +311,31 @@ describe('L9 regressioni dei comandi', () => {
         expect([...g.v.errori].join()).toContain('Fear');
     });
 
+    it('distingue il dettaglio mobile dalle concessioni del selettore del Comandante', async () => {
+        const nome = getFeatById('commander-dedication')!.nameIt!;
+        for (const browser of [false, true]) {
+            const v = new Verifica('it');
+            const root = dom('<div class="feat-list"><button class="feat-item"><span class="feat-name">' + nome + '</span></button></div>');
+            apre(root.querySelector('button')!, browser
+                ? '<div class="feat-browser-modal"><div class="detail-header"><h3>' + nome + '</h3></div><span class="granted-item-name">Tactics</span></div>'
+                : '<h2 class="modal-title">' + nome + '</h2>');
+            await pulsanti(root, 'Talenti', creaGiro(v, browser ? 1440 : 375, new Set(), false, pg));
+            expect(v.dettagliInglesi).toHaveLength(browser ? 1 : 0);
+            expect([...v.errori]).toEqual(browser ? ['Talenti .feat-list .feat-item0 ' + nome + ' inglese Tactics'] : []);
+        }
+    });
+
+    it('il contatore delle tattiche è il rapporto nella riga anche su desktop', async () => {
+        const root = dom('<div data-level-section><div class="choice-card" data-pending="true"><div class="choice-label">Tactics</div><div class="choice-value">0/2</div></div></div><div class="level-pending-badge">' + t('builder.choicesToMakeOne') + '</div>');
+        const scelta = { ...riga, id: 'tactics2', type: 'tactics', label: 'Tactics', value: '0/2', currentCount: 0, maxValue: 2 };
+        for (const maxValue of [2, 3]) {
+            const v = new Verifica('en');
+            const g = creaGiro(v, 1440, new Set(), false, pg);
+            await pianoVisibile(pg, [{ level: 1, choices: [{ ...scelta, maxValue }] }], { ...g, nuovo: () => false });
+            expect([...v.errori], root.textContent ?? '').toHaveLength(maxValue === 2 ? 0 : 1);
+        }
+    });
+
     it('R13 apre il riepilogo prima di premere la sottoscheda', async () => {
         const root = dom('<details class="mobile-crafting-section"><summary>Crafting</summary><button class="crafting-tab">Projects</button></details>');
         let aperto = false;
@@ -239,8 +363,8 @@ describe('L9 sulla scheda vera', () => {
     beforeEach(() => {
         vi.stubGlobal('localStorage', new Storage());
         vi.stubGlobal('sessionStorage', new Storage());
-        expect(localStorage).not.toBe(prima[7]);
-        expect(sessionStorage).not.toBe(prima[8]);
+        expect(localStorage).not.toBe(prima[8]);
+        expect(sessionStorage).not.toBe(prima[9]);
     });
     afterAll(() => {
         ripristina();
@@ -254,6 +378,26 @@ describe('L9 sulla scheda vera', () => {
         expect(String((await import('@3d-dice/dice-box')).default)).toContain('L9 senza 3D');
     });
 
+    it('apre il Comandante da solo o dal selettore insieme al Ladro', async () => {
+        const { recalculateCharacter } = await import('../../utils/characterRecalculator');
+        const { getSpecializationsForClass } = await import('../../data/classSpecializations');
+        for (const nome of ['Bard', 'Rogue']) {
+            const featId = nome === 'Bard' ? 'commander-dedication' : getFeatById('commander-dedication')!.rawId!;
+            const classId = getClassIdByName(nome)!;
+            const racket = getSpecializationsForClass(classId).flatMap(s => s.options).find(s => s.name === 'Eldritch Trickster');
+            const pg = recalculateCharacter({
+                ...createEmptyCharacter(), classId, classSpecializationId: racket?.id, level: 2,
+                feats: [{ level: 2, source: 'class', featId }],
+            });
+            for (const [lingua, larghezza] of [['it', 1440], ['en', 375]] as const) {
+                const v = new Verifica(lingua);
+                await monta(pg, lingua, larghezza, () => classe(pg, creaGiro(v, larghezza, new Set(), false, pg)));
+                expect([...v.errori]).toEqual([]);
+                expect(v.comandi).toBeGreaterThanOrEqual(nome === 'Bard' ? 5 : 12);
+            }
+        }
+    });
+
     let campione: Caso[];
     async function esegui(esamina: typeof visita) {
         vi.stubGlobal('fetch', () => Promise.reject(new Error('rete assente')));
@@ -263,14 +407,29 @@ describe('L9 sulla scheda vera', () => {
             const inizio = performance.now();
             const voci = [];
             const visitati = new Set<string>();
-            for (const { pg } of caso.livelli) {
+            for (const { pg, azioni } of caso.livelli) {
+                const nuovi = pg.feats.filter(f => f.level === pg.level).map(f => getFeatById(f.featId)?.id);
+                if (esamina === visita && nuovi.includes('legendary-tattoo-artist') && pg.skillIncreases[pg.level] === 'Crafting') {
+                    const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
+                    expect(prima.find(s => s.name === 'Crafting')?.proficiency).toBe('legendary');
+                }
                 for (const lingua of ['it', 'en'] as const) {
                     for (const larghezza of [1440, 375]) {
                         const v = new Verifica(lingua);
-                        await monta(pg, lingua, larghezza, () => esamina(pg, v, larghezza, visitati));
+                        await monta(pg, lingua, larghezza, () => esamina(pg, v, larghezza, visitati, azioni));
                         if (esamina === visitaPannelli) verificaTratti(v, pg);
                         if (esamina === visita && lingua === 'it' && pg.feats.some(f => f.level === pg.level && getFeatById(f.featId)?.id === 'witch-dedication'))
                             expect(v.dettagliStrega.size).toBeGreaterThan(0);
+                        if (esamina === visita && lingua === 'it') {
+                            for (const slug of ['oracle-dedication', 'commander-dedication', 'steel-your-resolve']) {
+                                if (!nuovi.includes(slug)) continue;
+                                // Il dettaglio mobile delle dedizioni non elenca le concessioni.
+                                // Una dedizione gratuita si apre anche dal piano, nel selettore completo.
+                                const concessione = azioni.some(a => a.a === 'concessione' && a.nome === getFeatById(slug)?.name);
+                                if (larghezza === 1440 || concessione || slug === 'steel-your-resolve')
+                                    expect(v.dettagliInglesi.some(([fonte]) => fonte === slug), slug).toBe(true);
+                            }
+                        }
                         voci.push({ livello: pg.level, v, larghezza });
                     }
                 }

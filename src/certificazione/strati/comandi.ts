@@ -18,12 +18,16 @@ import type { Character } from '../../types';
 import { getClassIdByName } from '../../data/classMetadata';
 import { getStrikeRows } from '../../utils/printStrikes';
 import { getFocusSpellList, getInnateSpellList } from '../../utils/spellListData';
+import { SUMMON_SPELL_RULES } from '../../utils/summonSpellTable';
+import { getExtraSummonSources, getSummonSpellSources } from '../../utils/summonSources';
+import type { Copione } from '../banco/azioni';
 import { countPendingChoices, isChoicePending } from '../../components/desktop/levelSections';
 import { abilitaScheda, firmaVista, haTalento, repertorioAtteso, Verifica, lancioDiClasse, sezioni } from './scheda';
 
 const globali: [object, string][] = [
     [window, 'innerWidth'], [window, 'matchMedia'], [Element.prototype, 'scrollIntoView'],
     [Element.prototype, 'scrollTo'], [globalThis, 'IS_REACT_ACT_ENVIRONMENT'], [globalThis, 'fetch'],
+    [Element.prototype, 'getAttribute'],
 ];
 export const valori = () => [...globali.map(([obj, key]) => Reflect.get(obj, key)), document.body.innerHTML,
     localStorage, sessionStorage, JSON.stringify(localStorage), JSON.stringify(sessionStorage), document.documentElement.getAttribute('lang')];
@@ -36,6 +40,12 @@ export function ambiente() {
     Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
     Element.prototype.scrollIntoView = () => undefined;
     Element.prototype.scrollTo = () => undefined;
+    // In happy-dom Attr.value può restare non stringa e classList chiama trim() sul valore.
+    const getAttribute = Element.prototype.getAttribute;
+    Element.prototype.getAttribute = function (name) {
+        const value = getAttribute.call(this, name);
+        return name === 'class' && value !== null && typeof value !== 'string' ? String(value) : value;
+    };
     return () => {
         backToCloseCore.reset();
         _resetCharacterStorageForTests();
@@ -101,6 +111,20 @@ export async function monta(pg: Character, lingua: PrintLanguage, larghezza: num
 
 let pubblicazioni: Set<string> | undefined;
 function leggi(v: Verifica, root: Element, dove: string) {
+    if (v.lingua === 'it' && root instanceof HTMLElement && root.matches('.modal-overlay,[role="dialog"]')) {
+        const nome = testo(root.querySelector('.detail-header h3')) || titolo(root);
+        for (const [slug, inglese] of [
+            ['oracle-dedication', 'Oracular Curse'], ['commander-dedication', 'Tactics'],
+            ['steel-your-resolve', 'Steel Your Resolve'],
+        ]) {
+            if (nome !== getFeatById(slug)?.nameIt) continue;
+            // Il dettaglio mobile mostra solo la descrizione. Le concessioni sono nel selettore.
+            if (slug.endsWith('-dedication') && !root.querySelector('.feat-browser-modal .detail-header h3')) continue;
+            v.dettagliInglesi.push([slug, inglese, dove]);
+            if (slug.endsWith('-dedication'))
+                v.uguale(dove + ' privilegio ' + slug, tutti('.granted-item-name', root).filter(e => testo(e) === inglese).length, 1);
+        }
+    }
     if (v.lingua === 'it' && root.matches('.modal-overlay,[role="dialog"]')
         && testo(root.querySelector('.feat-browser-modal .detail-header h3')) === getFeatById('witch-dedication')?.nameIt) {
         v.dettagliStrega.add(dove);
@@ -163,6 +187,7 @@ export async function classe(pg: Character, giro: Giro) {
         ['dragon-disciple-dedication', 'Dragon Disciple', 'Discepolo del Drago'],
         ['beast-lord-dedication', 'Beast Lord', 'Signore delle Bestie'],
         ['ghost-dedication', 'Ghost', 'Fantasma'],
+        ['commander-dedication', 'Commander Archetype', 'Archetipo Comandante'],
     ]) if (haTalento(pg, slug)) disponibili.push({ key: slug, label, labelIt });
     const talenti = pg.feats.filter(f => f.level <= pg.level && f.source === 'class' && getFeatById(f.featId)?.traits.includes('rogue'))
         .map(f => localizedName(getFeatById(f.featId), v.lingua));
@@ -183,6 +208,8 @@ export async function classe(pg: Character, giro: Giro) {
                 leggi(v, m, voce.key);
                 v.comandi++;
             }
+            if (voce.key === 'commander-dedication')
+                v.uguale('archetipo Comandante', titolo(m), v.lingua === 'it' ? voce.labelIt : voce.label);
             if (voce.key === 'rogue') {
                 v.uguale('schede Ladro', tutti('.rogue-tab', m).length, 4);
                 const spec = getSpecializationById(String(pg.classSpecializationId));
@@ -230,7 +257,9 @@ export async function pianoVisibile(pg: Character, piano: ReturnType<typeof sezi
             if (r.value && (mobile || !['boost', 'skill'].includes(r.type))) v.uguale(r.id, valore, r.value);
             if (r.maxValue !== undefined && r.currentCount !== undefined) {
                 if (mobile && !r.value) v.uguale(r.id, valore, r.currentCount + ' / ' + r.maxValue);
-                if (!mobile) v.uguale(r.id, Number(testo(el.querySelector('.icon-overlay'))), Math.max(0, r.maxValue - r.currentCount));
+                // Le tattiche mostrano il rapporto nel testo su entrambe le schede.
+                if (r.type === 'tactics') v.uguale(r.id + ' tattiche', valore, r.currentCount + '/' + r.maxValue);
+                else if (!mobile) v.uguale(r.id, Number(testo(el.querySelector('.icon-overlay'))), Math.max(0, r.maxValue - r.currentCount));
             }
             if (r.readOnly && !r.description || !mobile && (select || r.lockedNote)) continue;
             const id = 'piano ' + r.id;
@@ -392,7 +421,37 @@ export function creaGiro(v: Verifica, larghezza: number, visitati: Set<string>, 
     } };
 }
 
-function schede(pg: Character, v: Verifica, mobile: boolean) {
+// Il copione comprende anche le concessioni del Truffatore Mistico. La linguetta
+// deve esistere già prima che il giocatore inserisca una carta in pets.
+const fonteCompagno = /companion|familiar|eidolon|beast lord|pet\b|wild order|animal order|mount|patron|mammoth lord|animal trainer|(?:unicorn rider|beastmaster|cavalier|apocalypse rider|clockwork reanimator|drake rider|undead master|witch|summoner) dedication/i;
+function compagniAttesi(pg: Character, azioni: Copione) {
+    if (pg.pets?.length || pg.rangerCompanion || pg.druidCompanion || pg.commanderCompanion || pg.championCompanion) return true;
+    if (azioni.some(a => a.livello <= pg.level && (
+        (a.a === 'classe' && ['Witch', 'Summoner'].includes(a.nome))
+        || ((a.a === 'talento' || a.a === 'talento retaggio' || a.a === 'concessione') && fonteCompagno.test(a.nome))
+    ))) return true;
+    // Le scelte aperte (repertorio e oggetti) hanno un'identità solo dopo l'esecuzione.
+    if (pg.equipment.length && (getExtraSummonSources(pg).length || getSummonSpellSources(pg).some(s => s.origin === 'item'))) return true;
+    const sc = pg.spellcasting;
+    if (!sc) return false;
+    const evoca = (id: string | null | undefined, massimo = Infinity, rango?: number) => {
+        const magia = getSpellByStoredId(id);
+        if (!magia || (rango ?? magia.rank) > massimo) return false;
+        const slug = magia.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        return !!SUMMON_SPELL_RULES[slug] && (magia.traits.includes('summon') || ['summon-anarch', 'summon-axiom'].includes(slug));
+    };
+    if (sc.innateSpells?.some(s => evoca(s.spellId)) || sc.focusSpells?.some(id => evoca(id))) return true;
+    let massimo = 0;
+    for (const [rango, slot] of Object.entries(sc.spellSlots ?? {})) {
+        if (!slot?.max) continue;
+        massimo = Math.max(massimo, Number(rango));
+        if (sc.preparedSlots?.[Number(rango)]?.slice(0, slot.max).some(s => evoca(s.spellId) || evoca(s.altSpellId))) return true;
+    }
+    return sc.spellcastingType === 'spontaneous' && (sc.knownSpells.some(id => evoca(id, massimo))
+        || !!sc.heightenedSpells?.some(s => evoca(s.spellId, massimo, s.heightenedLevel)));
+}
+
+function schede(pg: Character, v: Verifica, mobile: boolean, azioni: Copione) {
     const t = makePrintTranslator(v.lingua);
     const tabs = tutti(mobile ? '.mobile-sheet-tabs button' : '.character-tab');
     const richieste = mobile
@@ -405,7 +464,7 @@ function schede(pg: Character, v: Verifica, mobile: boolean) {
     if (!mobile && fabbricazione) richieste.push('crafting');
     if (lancioDiClasse(pg) || pg.spellcasting?.innateSpells?.length || pg.spellcasting?.focusSpells?.length || mobile && riti)
         richieste.push('spells');
-    if (pg.pets?.length || haTalento(pg, 'beastmaster-dedication')) richieste.push('pets');
+    if (compagniAttesi(pg, azioni)) richieste.push('pets');
     const corrisponde = (el: HTMLElement, pagina: string) => mobile ? el.id.endsWith('-' + pagina) : testo(el) === t('tabs.' + pagina);
     for (const pagina of richieste) {
         const trovate = tabs.filter(el => corrisponde(el, pagina) && !el.matches(':disabled'));
@@ -428,7 +487,7 @@ async function conFabbricazione(root: HTMLElement, giro: Giro, visita: () => Pro
     }
 }
 
-export async function visita(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>) {
+export async function visita(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>, azioni: Copione) {
     const mobile = larghezza === 375;
     const t = makePrintTranslator(v.lingua);
     const piano = sezioni(pg, v.lingua);
@@ -448,7 +507,7 @@ export async function visita(pg: Character, v: Verifica, larghezza: number, visi
         await classe(pg, giro);
         if (!inverso) await pianoVisibile(pg, piano, giro);
         await pulsanti(document, 'scheda', giro);
-        const { tabs, corrisponde, fabbricazione } = schede(pg, v, mobile);
+        const { tabs, corrisponde, fabbricazione } = schede(pg, v, mobile, azioni);
         const partenza = tabs.find(el => el.classList.contains('active') || el.getAttribute('aria-selected') === 'true')!;
         for (const tab of ordine(tabs, inverso)) {
             await premi(tab);
@@ -512,7 +571,8 @@ function verificaColpo(v: Verifica, id: string, m: HTMLElement, colpo: ReturnTyp
         v.uguale(id + ' MAP ' + i, Number(attacchi[i]?.title.match(/MAP (-\d+)/)?.[1]), penalita);
         v.uguale(id + ' pulsante ' + i, Number(testo(attacchi[i]).match(/-\d+$/)?.[0]), penalita);
     }
-    const danno = m.querySelector<HTMLElement>('.weapon-action-btn.damage-btn:not(.crit-btn)')?.title.split(': ').slice(1).join(': ') ?? '';
+    // I tiri separati (persistente, supporto, ecc.) precedono la griglia del Colpo.
+    const danno = m.querySelector<HTMLElement>('.weapon-actions-grid > .weapon-action-btn.damage-btn:not(.crit-btn)')?.title.split(': ').slice(1).join(': ') ?? '';
     const normalizza = (s: string) => s.replace(/\s/g, '').replace(/\+0(?!\d)/g, '').toLowerCase();
     v.uguale(id + ' danni', normalizza(danno), normalizza(colpo.damage));
 }
@@ -530,13 +590,13 @@ export async function tiri(root: HTMLElement, pagina: string, giro: Giro) {
         const pulsante = r.querySelector<HTMLElement>('.main-attack,.spell-row-actions.clickable') ?? (innato ? r : null);
         const nome = testo(r.querySelector('.weapon-name')) || (innato ?? r.querySelector('.spell-row-name'))?.firstChild?.textContent?.trim() || '';
         const colpo = colpi[carte.indexOf(r)];
-        const rango = innato ? Number(testo(innato).match(/\((\d+)\)/)?.[1]) : rangoRiga(r);
-        const chiave = pagina + ' tiro ' + nome + ' ' + rango;
+        const rango = colpo ? 0 : innato ? Number(testo(innato).match(/\((\d+)\)/)?.[1] ?? 0) : rangoRiga(r);
+        const chiave = pagina + ' tiro ' + nome + (colpo ? '' : ' ' + rango);
         const i = copie.get(chiave) ?? 0;
         copie.set(chiave, i + 1);
-        return { pulsante, nome, colpo, rango, id: chiave + ' ' + i };
+        return { pulsante, nome, colpo, rango, innato, id: chiave + ' ' + i };
     });
-    for (const { pulsante, nome, id, colpo, rango } of ordine(righe, inverso)) {
+    for (const { pulsante, nome, id, colpo, rango, innato } of ordine(righe, inverso)) {
         if (!pulsante || pulsante.matches(':disabled,[disabled],[aria-disabled="true"]')) {
             v.errori.add(id + ' comando assente o disabilitato');
             continue;
@@ -546,7 +606,9 @@ export async function tiri(root: HTMLElement, pagina: string, giro: Giro) {
             const visto = testo(m.querySelector('.weapon-actions-title'));
             const base = !colpo && rango > 0 ? getSpells().find(s => localizedName(s, v.lingua) === nome) : undefined;
             const suffisso = base && rango > base.rank ? ' (' + makePrintTranslator(v.lingua)('spell.rank') + ' ' + rango + ')' : '';
-            v.uguale(id, visto, nome + suffisso);
+            // Il trucchetto innato segue il livello e può aprirsi senza rango esplicito.
+            const nomeSolo = innato && base && (base.rank === 0 || base.traits.includes('cantrip')) && visto === nome;
+            v.uguale(id, visto, nomeSolo ? nome : nome + suffisso);
             if (colpo) verificaColpo(v, id, m, colpo);
         });
     }
@@ -596,6 +658,13 @@ export async function azioniAbilita(giro: Giro) {
     const { pg } = giro;
     const t = makePrintTranslator(v.lingua);
     const abilita = tutti(mobile ? '.mobile-skill-row > button:not(.mobile-skill-roll)' : '.skill-item.clickable');
+    const varianti = pg.feats.flatMap(f => {
+        const talento = f.level <= pg.level && getFeatById(f.featId);
+        return talento && ["Enigma's Knowledge", 'Versatile Performance', 'Eclectic Skill', 'Deceptive Tactics'].includes(talento.name)
+            ? [talento.id] : [];
+    });
+    const modificatori = varianti.includes('versatile-performance')
+        ? abilitaScheda(pg, v.lingua).filter(s => ['performance', 'diplomacy', 'intimidation', 'deception'].includes(s.id)) : [];
     for (const el of ordine(abilita, inverso)) {
         const nome = mobile ? el.firstChild?.textContent?.trim() : testo(el.querySelector('.skill-name'));
         const def = skills.find(s => localizedName(s, v.lingua) === nome);
@@ -604,8 +673,11 @@ export async function azioniAbilita(giro: Giro) {
         const grado = ['untrained', 'trained', 'expert', 'master', 'legendary'].indexOf(skill?.proficiency ?? 'untrained');
         const assicurata = ricorda && skill && haTalento(pg, 'assured-knowledge')
             ? t('skillAct.rk.assuredKnowledge').replace('{result}', String(10 + (grado > 0 ? pg.level + grado * 2 : 0))) : '';
-        const varianti = ['versatile-performance', 'eclectic-skill', 'enigmas-knowledge', 'deceptive-tactics'].filter(id => haTalento(pg, id));
-        if (!nome || !nuovo(['azioni', nome, grado, assicurata, ...varianti].join('|'))) continue;
+        // Intrattenere mostra tutti i confronti, ogni abilità sociale solo il proprio.
+        const confronto = modificatori.some(s => s.id === def?.id)
+            ? modificatori.filter(s => def?.id === 'performance' || s.id === 'performance' || s.id === def?.id)
+                .map(s => s.id + '=' + s.totale) : [];
+        if (!nome || !nuovo(['azioni', nome, grado, assicurata, ...varianti, ...confronto].join('|'))) continue;
         v.abilitaVisitate.add(nome);
         await finestra(v, el, nome, async m => {
             v.uguale('azioni', titolo(m), nome);
@@ -629,11 +701,11 @@ export async function azioniAbilita(giro: Giro) {
     }
 }
 
-export async function visitaPannelli(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>) {
+export async function visitaPannelli(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>, azioni: Copione) {
     const t = makePrintTranslator(v.lingua);
     const mobile = larghezza === 375;
     const pagine = mobile ? ['offense', 'gear', 'spells', 'pets', 'skills'] : ['weapons', 'crafting', 'spells', 'pets'];
-    const { tabs, corrisponde, fabbricazione } = schede(pg, v, mobile);
+    const { tabs, corrisponde, fabbricazione } = schede(pg, v, mobile, azioni);
     const iniziale = tabs.find(el => el.classList.contains('active') || el.getAttribute('aria-selected') === 'true')!;
     const spontaneo = lancioDiClasse(pg) && pg.spellcasting?.spellcastingType === 'spontaneous';
     for (const inverso of [false, true]) {
@@ -701,7 +773,7 @@ export async function visitaPannelli(pg: Character, v: Verifica, larghezza: numb
                         v.elenco('innati', tutti('.spell-name-text:not([title])', root).map(e => e.firstChild?.textContent?.trim() ?? ''),
                             innati.filter(s => !s.itemGrantKey).map(s => localizedName(s.spell, v.lingua)));
                     }
-                    await tiri(root, pagina + ' ' + testo(sub), giro);
+                    if (testo(sub) !== t('tabs.rituals')) await tiri(root, pagina + ' ' + testo(sub), giro);
                 }
             }
         }

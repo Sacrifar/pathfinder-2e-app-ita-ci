@@ -2,6 +2,369 @@
   "schemaVersion": 1,
   "eccezioni": [
     {
+      "id": "l7-piano-necromancer-dedication",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/necromancer-dedication",
+      "motivo": "D15. La Dedizione del Necromante è prevista dal Truffatore Mistico ma il tag Foundry e il selettore dell’app la escludono.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-takedown",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-takedown",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-parry",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-parry",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-riposte",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-riposte",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-second-sting",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/second-sting",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-improved-twin-riposte-fighter",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/improved-twin-riposte-fighter",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-vendicatore",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "causa/vendicatore",
+      "motivo": "src/utils/activeRules.ts:842-849 include Surprise Attack dal primo livello anche per Avenger. Il filtro in src/utils/fighterWarriorOfLegend.ts:47-48 non gestisce la sostituzione con Hunt Prey.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "il Vendicatore non usa Attacco a Sorpresa per iniziativa anche se compare tra i privilegi"
+      }
+    },
+    {
+      "id": "l7-chiave-psichico",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "causa/chiave-psichico",
+      "motivo": "src/utils/dedicationSpellcasting.ts:255-258 ricalcola la chiave dello Psichico sugli attributi correnti. Con Des di classe e qualificazione tramite Carisma passa a Int al pareggio del 10° e altera attacco e CD dal 15°.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "5b Psichico con chiave di classe Des e solo Int sufficiente per qualificarsi"
+      }
+    },
+    {
+      "id": "l7-deep-lore",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "causa/deep-lore",
+      "motivo": "src/utils/spellListData.ts:79-111 omette il posto aggiuntivo di Deep Lore per ogni rango. Ne risentono i limiti, il completamento del repertorio, la stampa e la rimozione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "1 Deep Lore perde il nono e il decimo rango"
+      }
+    },
+    {
+      "id": "l7-ultimate-polymath",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "causa/ultimate-polymath",
+      "motivo": "src/utils/spellHeightening.ts:266-267 cerca solo in knownSpells. Phantasmal Minion della musa Polymath entra nel repertorio tramite src/utils/spellListData.ts:39-44 e resta privo del contrassegno distintivo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "9 Ultimate Polymath non riconosciuto con dieci scelte normali"
+      }
+    },
+    {
+      "id": "l7-pietrificato",
+      "classe": "rogue",
+      "controllo": "situazioni",
+      "voce": "comune/pietrificato",
+      "motivo": "Causa comune a Ladro e Bardo. src/utils/sheetStats.ts:178-243 conserva la CA del personaggio invece della CA 9 della statua. src/utils/conditionModifiers.ts:489-545 non applica la sostituzione.",
+      "prova": {
+        "file": "src/certificazione/strati/situazioni.cert.test.ts",
+        "test": "Pietrificato richiede CA nove anche con basi diverse"
+      }
+    },
+    {
+      "id": "l8-rogue-29-wizard-dedication",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "rogue-29 ripresa wizard-dedication/1/archetype/bonus/eldritch-trickster Error: wizard-dedication/1/archetype/bonus/eldritch-trickster-conditionalSkill_0 non offerta Acrobatics",
+      "motivo": "La sostituzione di Arcano ha assegnato Acrobazia, selezionata poi anche nell’addestramento iniziale. Riprendendo la Dedizione la casella non offre più Acrobazia.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-bard-08-song-of-marching",
+      "classe": "bard",
+      "controllo": "proprieta",
+      "voce": "bard-08 ripresa song-of-marching/6/class/class/ spellcasting.focusSpells.2,spellcasting.focusSpells.3,spellcasting.focusSpells.4,spellcasting.archetypeFocusSpells.0,spellcasting.archetypeFocusSpells.1,spellcasting.archetypeFocusSpells.2",
+      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di incantesimi di focalizzazione. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-bard-08-symphony-of-the-unfettered-heart",
+      "classe": "bard",
+      "controllo": "proprieta",
+      "voce": "bard-08 ripresa symphony-of-the-unfettered-heart/10/class/class/ spellcasting.focusSpells.3,spellcasting.focusSpells.4,spellcasting.archetypeFocusSpells.1,spellcasting.archetypeFocusSpells.2",
+      "motivo": "La ripresa accoda il talento e cambia l’ordine dei due elenchi di incantesimi di focalizzazione. Si controllano anche molteplicità, identità degli incantesimi e derivati.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-rogue-15-magus",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "rogue-15 in sospeso feat-0-conditionalSkill_0 Magus Dedication — Skill",
+      "motivo": "La ricostruzione senza Dedizione del Magus rigenera la Dedizione del racket e fa risultare già addestrato Arcano. La prova verifica che la casella aggiuntiva sia compilabile.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-nimble-strike",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "nimble-strike",
+      "motivo": "Il selettore ammette Colpo Agile senza Rotolata Agile. Il requisito dell’atteso manca nel JSON e il selettore non mostra alcun avviso.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-necromancer",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "necromancer",
+      "motivo": "La lista statica del Truffatore Mistico omette la Dedizione del Necromante anche quando il personaggio ne soddisfa i requisiti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-privilegio-avenger",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "privilegio-avenger",
+      "motivo": "Il piano mostra Attacco a Sorpresa anche quando il racket Avenger lo sostituisce. Restano sotto confronto tutti gli altri privilegi e la molteplicità.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-armatura",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "armatura",
+      "motivo": "Il menu rilegge la competenza media già ottenuta dalla scelta e offre anche quella pesante nella stessa casella.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-fourberie",
+      "classe": "rogue",
+      "controllo": "scelte",
+      "voce": "fourberie",
+      "motivo": "Manca la scelta fra pugnali e dardi entrando nella posizione. Il banco cerca entrambe le alternative anche tra gli effetti suggeriti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-filtro-musa",
+      "classe": "bard",
+      "controllo": "scelte",
+      "voce": "filtro-musa",
+      "motivo": "Il menu di Muse Multiple propone anche talenti di primo livello che non richiedono la musa scelta. La prova verifica separatamente la concessione e la musa di ogni copia.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "controlla righe e offerte, verifica ogni concessione e la risposta delle caselle pendenti"
+      }
+    },
+    {
+      "id": "l8-concessione-futura",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "concessione-futura",
+      "motivo": "La copia manuale futura sopprime la concessione precedente anche dopo la rimozione della copia. Si verificano la presenza nell’ordine inverso e i derivati con la sola fonte.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-dedizione-futura",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "dedizione-futura",
+      "motivo": "Una copia manuale futura della Dedizione di classe impedisce la concessione al secondo livello. Il controllo verifica la voce bloccata e la riattivazione alla rimozione della copia.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-base-archetipo",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "base-archetipo",
+      "motivo": "La riattivazione di una Dedizione ricrea la fotografia della competenza o della tradizione dal blocco di magia corrente. Si confrontano ancora i valori risolti e ogni altro campo.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-fonti",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-fonti",
+      "motivo": "La Dedizione ripresa si accoda fra le fonti della competenza magica. Rimangono obbligatori identità, molteplicità e ordine delle fonti superstiti.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-innati",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-innati",
+      "motivo": "Il ricalcolo accoda gli incantesimi innati della fonte ripresa. Su una scheda con soli innati la tradizione segue il primo. Si verifica la sequenza completa degli incantesimi.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ordine-bonus",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ordine-bonus",
+      "motivo": "La ripresa del talento sposta in coda i suoi modificatori. Si confrontano tutte le proprietà di ogni modificatore e i valori calcolati.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
+      "id": "l8-ripresa-formule",
+      "classe": "rogue",
+      "controllo": "proprieta",
+      "voce": "ripresa-formule",
+      "motivo": "Le quattro formule restano note ma dopo la ripresa di Fabbricare Oggetti Alchemici non si possono riconfermare nelle caselle del talento. Si verifica anche il contenuto del formulario.",
+      "prova": {
+        "file": "src/certificazione/strati/scelte.cert.test.ts",
+        "test": "verifica la rimozione di ogni voce, le copie e il ripristino dei derivati"
+      }
+    },
+    {
       "id": "l9-viking-shieldbearer-it",
       "classe": "rogue",
       "controllo": "scheda",
@@ -62,6 +425,160 @@
       "controllo": "comandi",
       "voce": "Witch Dedication | nome inglese di Familiar (Witch) tra le concessioni",
       "motivo": "Il dettaglio della dedizione risolve le concessioni come talenti o azioni. Per il privilegio della Strega usa il nome inglese del riferimento anche nella scheda italiana.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-viking-shieldbearer-bard",
+      "classe": "bard",
+      "controllo": "scheda",
+      "voce": "stampa 1 grezzo weapon-base-{item|flags.system.rulesSelections.weapon}",
+      "motivo": "Anche per il Bardo con Viking Shieldbearer la categoria stampata contiene il riferimento Foundry alla scelta. Il difetto compare in entrambe le lingue per entrambe le alternative.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "D1 Viking richiede una voce della classe e del controllo corretti per entrambe le lingue"
+      }
+    },
+    {
+      "id": "l9-ultimate-polymath-musa-pannelli",
+      "classe": "bard",
+      "controllo": "comandi",
+      "voce": "Ultimate Polymath | firma mancante sulla magia della musa aggiunta al repertorio",
+      "motivo": "Nel pannello del repertorio Ultimate Polymath omette il distintivo sulla magia della musa aggiunta fuori da knownSpells. La voce di stampa copre solo il controllo scheda.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "controlla tiri, progetti, compagni, repertorio e i tratti visibili delle otto azioni di abilità"
+      }
+    },
+    {
+      "id": "l9-azioni-stamina-rogue",
+      "classe": "rogue",
+      "controllo": "scheda",
+      "voce": "Stamina | azione di catalogo e azione virtuale dello stesso talento",
+      "motivo": "Per Steel Your Resolve ed Encouraging Words getCharacterActions cerca il nome fra gli ID già aggiunti. Stampa sia l’azione di Stamina sia la copia virtuale del talento. I nomi coincidono in inglese e, per Encouraging Words, anche in italiano.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "le azioni di Stamina stampano sia la voce del catalogo sia quella del talento"
+      }
+    },
+    {
+      "id": "l9-macro-stamina-stampa-rogue",
+      "classe": "rogue",
+      "controllo": "scheda",
+      "voce": "stampa 3 inglese Costo 1 Punto Risolutezza Recuperi Punti Stamina pari alla metà del tuo massimo. Steel Your Resolve",
+      "motivo": "La descrizione italiana del talento in pagina 3 termina con il nome inglese della macro Foundry senza etichetta.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "le azioni di Stamina stampano sia la voce del catalogo sia quella del talento"
+      }
+    },
+    {
+      "id": "l9-bombe-rogue",
+      "classe": "rogue",
+      "controllo": "scheda",
+      "voce": "stampa 1 grezzo weapon-base-alchemical-bomb",
+      "motivo": "La competenza in bombe concessa dalla Dedizione dell’Alchimista resta una chiave grezza nella stampa in entrambe le lingue.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "la Dedizione dell’Alchimista stampa la chiave delle bombe in entrambe le lingue"
+      }
+    },
+    {
+      "id": "l9-macro-stamina-dettagli-rogue",
+      "classe": "rogue",
+      "controllo": "comandi",
+      "voce": "Steel Your Resolve | macro inglese nei dettagli",
+      "motivo": "I dettagli italiani di Temprare la Volontà nel piano, nei Talenti e nelle Azioni mostrano il nome inglese della macro senza etichetta.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-privilegi-concessi-rogue",
+      "classe": "rogue",
+      "controllo": "comandi",
+      "voce": "GrantItem | Oracular Curse e Tactics",
+      "motivo": "Il dettaglio italiano della Dedizione risolve solo talenti e azioni. Per i privilegi di classe mostra il nome inglese ricavato dal riferimento Foundry.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-tatuaggi-rogue",
+      "classe": "rogue",
+      "controllo": "comandi",
+      "voce": "Legendary Tattoo Artist | Artigianato assente alla riapertura dell’aumento",
+      "motivo": "Il calcolo prima dell’aumento include già Legendary Tattoo Artist preso nello stesso livello. Artigianato risulta leggendario e scompare dalle opzioni anche se è la scelta salvata.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-azioni-stamina-bard",
+      "classe": "bard",
+      "controllo": "scheda",
+      "voce": "Stamina | azione di catalogo e azione virtuale dello stesso talento",
+      "motivo": "Per Steel Your Resolve ed Encouraging Words getCharacterActions cerca il nome fra gli ID già aggiunti. Stampa sia l’azione di Stamina sia la copia virtuale del talento. I nomi coincidono in inglese e, per Encouraging Words, anche in italiano.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "le azioni di Stamina stampano sia la voce del catalogo sia quella del talento"
+      }
+    },
+    {
+      "id": "l9-macro-stamina-stampa-bard",
+      "classe": "bard",
+      "controllo": "scheda",
+      "voce": "stampa 3 inglese Costo 1 Punto Risolutezza Recuperi Punti Stamina pari alla metà del tuo massimo. Steel Your Resolve",
+      "motivo": "La descrizione italiana del talento in pagina 3 termina con il nome inglese della macro Foundry senza etichetta.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "le azioni di Stamina stampano sia la voce del catalogo sia quella del talento"
+      }
+    },
+    {
+      "id": "l9-bombe-bard",
+      "classe": "bard",
+      "controllo": "scheda",
+      "voce": "stampa 1 grezzo weapon-base-alchemical-bomb",
+      "motivo": "La competenza in bombe concessa dalla Dedizione dell’Alchimista resta una chiave grezza nella stampa in entrambe le lingue.",
+      "prova": {
+        "file": "src/certificazione/strati/scheda.cert.test.ts",
+        "test": "la Dedizione dell’Alchimista stampa la chiave delle bombe in entrambe le lingue"
+      }
+    },
+    {
+      "id": "l9-macro-stamina-dettagli-bard",
+      "classe": "bard",
+      "controllo": "comandi",
+      "voce": "Steel Your Resolve | macro inglese nei dettagli",
+      "motivo": "I dettagli italiani di Temprare la Volontà nel piano, nei Talenti e nelle Azioni mostrano il nome inglese della macro senza etichetta.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-privilegi-concessi-bard",
+      "classe": "bard",
+      "controllo": "comandi",
+      "voce": "GrantItem | Tactics",
+      "motivo": "Il dettaglio italiano della Dedizione risolve solo talenti e azioni. Per i privilegi di classe mostra il nome inglese ricavato dal riferimento Foundry.",
+      "prova": {
+        "file": "src/certificazione/strati/comandi.cert.test.ts",
+        "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"
+      }
+    },
+    {
+      "id": "l9-tatuaggi-bard",
+      "classe": "bard",
+      "controllo": "comandi",
+      "voce": "Legendary Tattoo Artist | Artigianato assente alla riapertura dell’aumento",
+      "motivo": "Il calcolo prima dell’aumento include già Legendary Tattoo Artist preso nello stesso livello. Artigianato risulta leggendario e scompare dalle opzioni anche se è la scelta salvata.",
       "prova": {
         "file": "src/certificazione/strati/comandi.cert.test.ts",
         "test": "apre e richiude i comandi in due ordini e verifica la vista contro il piano"

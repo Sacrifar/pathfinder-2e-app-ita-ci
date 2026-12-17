@@ -1,4 +1,4 @@
-import { ancestries, backgrounds, classes, getFeatById, getFeats, getSpells, heritages, skills } from '../../data';
+import { ancestries, backgrounds, classes, getActions, getFeatById, getFeats, getSpells, heritages, skills } from '../../data';
 import { getSpecializationById } from '../../data/classSpecializations';
 import { en } from '../../i18n/en';
 import { it } from '../../i18n/it';
@@ -75,6 +75,10 @@ export function* costruisci(): Generator<Caso> {
 // Le quattro voci storiche sono append-only. Le loro coordinate sono esempi:
 // si verifica la causa in ogni vista, anche quando il piano la sposta su un altro PG.
 const categoriaViking = 'stampa 1 grezzo weapon-base-{item|flags.system.rulesSelections.weapon}';
+const categoriaBombe = 'stampa 1 grezzo weapon-base-alchemical-bomb';
+const macroStamina = 'stampa 3 inglese Costo 1 Punto Risolutezza Recuperi Punti Stamina pari alla metà del tuo massimo. Steel Your Resolve';
+const doppioniStamina = 'Stamina | azione di catalogo e azione virtuale dello stesso talento';
+const aumentoTatuaggi = 'Legendary Tattoo Artist | Artigianato assente alla riapertura dell’aumento';
 const firmaMusa = 'Ultimate Polymath | firma mancante sulla magia della musa aggiunta al repertorio';
 function musaSenzaFirma(pg: Character) {
     if (!haTalento(pg, 'ultimate-polymath')) return;
@@ -83,20 +87,49 @@ function musaSenzaFirma(pg: Character) {
 }
 
 export function esiti(controllo: 'scheda' | 'comandi' | 'pannelli', caso: Caso, voci: Esame[], inizio: number) {
-    const registro = registroL9.eccezioni as Eccezione[];
+    const tipo = controllo === 'pannelli' ? 'comandi' : controllo;
+    const registro = (registroL9.eccezioni as Eccezione[]).filter(e => e.classe === caso.classe && e.controllo === tipo);
     const scarti: string[] = [];
     for (const { livello, v, larghezza } of voci) {
         const attesi = new Set<string>();
         const pg = caso.livelli[livello - 1].pg;
-        if (controllo !== 'comandi' && musaSenzaFirma(pg) && registro.some(e => e.classe === caso.classe && e.voce === firmaMusa))
+        const registrata = (voce: string) => registro.some(e => e.voce === voce);
+        if (controllo === 'scheda') {
+            if (registrata(categoriaBombe) && haTalento(pg, 'alchemist-dedication')) attesi.add(categoriaBombe);
+            if (registrata(macroStamina) && v.lingua === 'it' && haTalento(pg, 'steel-your-resolve')) attesi.add(macroStamina);
+            // L'id dell'azione di Stamina non è il rawId del talento. In stampa ci sono entrambe le righe.
+            if (registrata(doppioniStamina)) for (const slug of ['steel-your-resolve', 'encouraging-words']) {
+                if (!haTalento(pg, slug)) continue;
+                const talento = getFeatById(slug)!;
+                const azione = getActions().find(a => a.name === talento.name)!;
+                // In italiano le due versioni di Steel Your Resolve hanno traduzioni diverse.
+                if (v.lingua === 'en' || slug === 'encouraging-words') {
+                    const nome = localizedName(azione, v.lingua);
+                    attesi.add('azione/' + nome.toLowerCase() + ': feat-' + slug + ' ≠ ' + azione.id);
+                }
+            }
+        }
+        if (controllo === 'comandi') {
+            if (registrata(aumentoTatuaggi) && pg.skillIncreases[livello] === 'Crafting'
+                && pg.feats.some(f => f.level === livello && getFeatById(f.featId)?.id === 'legendary-tattoo-artist'))
+                attesi.add('skillIncrease' + livello + ' selezione:  ≠ ' + (v.lingua === 'it' ? 'Artigianato' : 'Crafting'));
+            if (v.lingua === 'it') for (const [slug, nome, dove] of v.dettagliInglesi) {
+                const voce = slug === 'steel-your-resolve' ? 'Steel Your Resolve | macro inglese nei dettagli'
+                    : 'GrantItem | ' + (caso.classe === 'rogue' ? 'Oracular Curse e Tactics' : 'Tactics');
+                if (haTalento(pg, slug) && registrata(voce) && (slug !== 'oracle-dedication' || caso.classe === 'rogue'))
+                    attesi.add(dove + ' inglese ' + nome);
+            }
+        }
+        if (controllo !== 'comandi' && musaSenzaFirma(pg) && registro.some(e => e.voce === firmaMusa))
             attesi.add(firmaMusa);
         if (controllo === 'scheda' && haTalento(pg, 'viking-shieldbearer')
-            && registro.some(e => e.id === 'l9-viking-shieldbearer-' + v.lingua && e.voce.includes('|' + categoriaViking + '|')))
+            && registro.some(e => e.voce === categoriaViking || (e.id === 'l9-viking-shieldbearer-' + v.lingua
+                && e.voce.split('|').slice(1, -1).join('|') === v.lingua + '|' + categoriaViking)))
             attesi.add(categoriaViking);
         if (controllo === 'pannelli' && registro.some(e => e.id === 'l9-tratti-azioni-' + caso.classe && e.voce.startsWith(trattiAzioni)))
             for (const tratto of v.trattiAttesi) attesi.add(tratto);
         if (controllo === 'comandi' && v.lingua === 'it' && haTalento(pg, 'witch-dedication')
-            && registro.some(e => e.id === 'l9-privilegio-concesso-strega' && e.classe === caso.classe))
+            && registro.some(e => e.id === 'l9-privilegio-concesso-strega'))
             for (const dove of v.dettagliStrega) attesi.add(dove + ' inglese Familiar (Witch)');
         const dove = [caso.id, controllo, livello, v.lingua, larghezza].filter(Boolean).join('|') + '|';
         for (const errore of v.errori) if (!attesi.has(errore)) scarti.push(dove + errore);
@@ -141,6 +174,7 @@ export class Verifica {
     errori = new Set<string>();
     trattiAttesi = new Set<string>();
     dettagliStrega = new Set<string>();
+    dettagliInglesi: [slug: string, nome: string, dove: string][] = [];
     abilitaVisitate = new Set<string>();
     testi = 0;
     comandi = 0;
@@ -317,7 +351,10 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
     const attese = getCharacterActions(pg, l).filter(a => a.source !== 'basic' && a.source !== 'skill')
         .map(a => [a.id, l === 'it' ? actionNameTranslations[a.name] || a.nameIt || a.name : a.name, a.cost].join('|'));
     v.elenco('azioni stampate', tre.actions.map(a => [a.id, a.name, a.cost].join('|')), attese);
-    for (const a of tre.actions) v.nome('azione', a.id, a.name);
+    for (const a of tre.actions) {
+        const talento = getFeatById(a.id.replace(/^feat-/, ''));
+        v.nome('azione', talento ? 'feat-' + talento.id : a.id, a.name);
+    }
     const carte = cinque?.columns.flat().map(b => b.companion) ?? [];
     if (haTalento(pg, 'beastmaster-dedication') && !carte.some(c => c.kind === 'animal-companion'))
         v.errori.add('compagno animale assente');
