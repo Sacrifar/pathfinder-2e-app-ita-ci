@@ -5,7 +5,7 @@ import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, SkillProficiency } from '../../types';
 import { skillSlotsOverText } from '../../utils/skillTrainingSlots';
-import { buildSkillTraining, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
+import { buildSkillTraining, getInitialSkillTrainingPicks, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { skills as allSkills } from '../../data';
 
 interface SkillTrainingModalProps {
@@ -22,12 +22,11 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
 
-    // What the window offers: slots, skills already trained by any route, stored picks
-    const offer = useMemo(() => getSkillTrainingOffer(character), [character]);
+    const [boxes, setBoxes] = useState(() => getInitialSkillTrainingPicks(character));
+    const offer = useMemo(() => getSkillTrainingOffer(character, boxes), [character, boxes]);
     const { classSkillSlots, intMod, overlapSlots, totalSlots, autoTrainedSkills } = offer;
     const skillByName = (name: string) => allSkills.find(s => s.name.toLowerCase() === name.toLowerCase());
 
-    const [boxes, setBoxes] = useState(() => offer.initialPicks);
     const selectedSkills = boxes.filter(Boolean);
 
     // Toggle skill selection

@@ -880,3 +880,66 @@ Nessun browser, suite completa, build, `tsc -b` o CI. Nella costruzione di rogue
 Lezione nuova in `docs/lezioni/test-tipi-lint.md` sul limite di un fork con `VITEST_MAX_FORKS`. Candidato strumento per il banco, mostrare in caso di errore le copie preesistenti con livello e genitore accanto al totale.
 
 ESITO: PG rossi da 7 a 0, tsc verde sì, guardie verdi no
+
+## Correttivo 14
+
+### Esito e comportamento
+
+R37 riprodotto e corretto su `claude/bug-banco-4`, punta iniziale `81dd9ec79`. Nessun commit. Il registro delle eccezioni è invariato.
+
+In `SkillTrainingModal.tsx` le caselle si inizializzano una volta dalle scelte salvate. A ogni modifica la finestra passa le caselle correnti a `getSkillTrainingOffer` in `skillActions.ts`. Il ricalcolo senza scelte manuali conserva le concessioni indipendenti. Quello con le caselle correnti riserva le sostituzioni attive. Con Società selezionata, Acrobazia è già concessa e il giocatore spende un solo posto. Tolta Società, Acrobazia è subito selezionabile. Dopo «Applica» la scelta manuale è Acrobazia e la Dedizione dà Società.
+
+*Player Core*, p. 222, Witch Dedication. Se il personaggio è già addestrato nell’abilità del patrono, ne sceglie un’altra. La descrizione Foundry dice «if you were already trained in it, you instead become trained in a skill of your choice».
+
+Altri lettori controllati: `sessione.addestramento` parte dalle scelte salvate e aggiunge solo abilità libere. Il comando non deseleziona Società. In `strati/proprieta.ts`, `rispondi` rilegge le opzioni del talento con `getFeatPlanChoices` sulla scheda corrente a ogni risposta. La replica di «Applica» passa a `buildSkillTraining` le scelte del passo registrato. Nessuna modifica al banco. Percorsi documentati in `docs/MAPPA-APP.md` §2.9.
+
+### Test visti rossi prima del fix
+
+`src/components/desktop/SkillTrainingModal.positions.dom.test.tsx` › «tolta Società, si può scegliere Acrobazia e applicare nella stessa finestra». Sul Ladro Truffatore Mistico di 1° con Coro Politico il pulsante Acrobazia aveva ancora `disabled = true` dopo la deselezione di Società. La prova in italiano controlla anche il numero di caselle selezionate all’apertura, la singola applicazione, la scelta salvata ed entrambi i gradi ricalcolati.
+
+### Comandi eseguiti
+
+Vitest con massimo due fork, 334/334 verdi in nove file. Inclusi tre file DOM della finestra, `CharacterSheetPage.statActions.dom`, `skillActions`, `skillTrainingSlots`, `planChoices`, `featPlanChoices.banco` e i 165 test di `src/certificazione/eccezioni.test.ts`. Il primo controllo dei tipi ha rilevato un parametro implicito `any` nella nuova prova. La prova ora passa gli argomenti tipizzati della chiamata a `applySkillTraining`.
+
+Verdi `npx.cmd tsc -p tsconfig.json --noEmit` e `npx.cmd eslint` sui tre file TypeScript modificati. Dopo la correzione dei tipi, 363/363 verdi in sette file, ripetendo il DOM di R37 e le eccezioni insieme a `dedizioniGiaAddestrate`, `featSkillGrantWalk`, `rogueEldritchTrickster`, `featPlanChoices` e `skillIncreaseOrder`.
+
+Con `vitest.cert.config.ts` e massimo due fork, 90/90 verdi in 642,33 s. Sono 78 prove di `sessione.cert.test.ts`, comprese le costruzioni dei 57 PG del seme 1, e 12 di `proprieta.cert.test.ts`, compresa la ripresa delle risposte dopo la sostituzione di Acrobazia.
+
+Comando del correttivo 13 per la sola rimozione di rogue-29, con `CERT_PROGRESSO` nella nuova cartella `c14-rimozione` dello scratchpad.
+
+```powershell
+$env:CERT_PARTI='57'
+$env:CERT_PARTE='28'
+node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 --config vitest.cert.config.ts src/certificazione/strati/scelte.cert.test.ts -t 'verifica la rimozione di ogni voce'
+```
+
+Verde in 72,85 s. `CERT_L8_PROPRIETA` riporta il solo `rogue-29` e nessuna causa. Rimosse 46 voci, provate 5 concessioni, zero copie in eccesso ed elenco degli errori vuoto. Avanzamento 1/1 e zero scarti. Nella costruzione delle 131 caselle resta la voce nota `witch-dedication/tradizione repertorio` fra i dati mancanti, fuori dal confronto di rimozione.
+
+**test:guardie: verde** in 633 s con `npm.cmd run test:guardie`. Principale 96 file, 6.048 prove superate e 32 saltate. Audit 14 file, 195 superate e 3 saltate. Isolati 3 file e 14 superate. Dati rigenerati senza variazioni. La sandbox ha negato la lettura CIM e la richiesta di elevazione non è andata a buon fine. Prima dell’avvio, `Get-Process` mostrava un solo processo Node residuo, avviato quattro giorni prima e fermo a 0,25 s di CPU per tutta la verifica.
+
+Verdi `git diff --check` e `npm.cmd run check:delegato -- --base 81dd9ec79 --no-tsc` con i cinque file in `--allow` e `VITEST_MIN_FORKS=1 VITEST_MAX_FORKS=2`. Verificate le fixture QA e i due file di test vicini. Tipi controllati separatamente.
+
+### Checklist del correttivo 14
+
+1. Sì, prova DOM rossa prima della modifica e verde dopo.
+2. N.a., nessuna stringa nuova.
+3. Sì, clic sui pulsanti italiani Società e Acrobazia.
+4. N.a., nessun nuovo rilevatore di talenti.
+5. N.a., il difetto riguarda le scelte nella finestra al 1° livello e non cambia le soglie.
+6. N.a., nessuna modifica al pannello situazionale.
+7. N.a., nessun dato di inventario.
+8. Finestra condivisa tra desktop e mobile, verificata nel DOM. Nessun CSS o layout modificato.
+9. Sì, Acrobazia concessa resta disabilitata e la sola scelta iniziale è Società.
+10. Sì, risultati e file controllati sul diff e sugli esiti dei comandi.
+11. Sì, testo e manuale riportati sopra. Provata la fine della sovrapposizione prima di applicare.
+12. Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna regola specifica estesa ad altri talenti.
+14. Sì, test della finestra, dei posti, delle Dedizioni e del piano indicati sopra.
+15. Sì, controllati i percorsi della finestra e del banco.
+16. Sì, dopo «Applica» resta un solo posto manuale occupato ed entrambe le abilità risultano addestrate.
+
+### Non verificato
+
+Nessun browser, suite completa, build, `tsc -b` o CI. Nessuna migrazione delle scelte salvate. La prova di rimozione è limitata a rogue-29 come richiesto. Nessuna decisione richiesta.
+
+ESITO: R37 chiuso sì, tsc verde sì, guardie verdi sì

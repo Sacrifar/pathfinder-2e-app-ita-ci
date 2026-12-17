@@ -39,7 +39,11 @@ export interface SkillTrainingOffer {
     initialPicks: string[];
 }
 
-export function getSkillTrainingOffer(character: Character): SkillTrainingOffer {
+export function getInitialSkillTrainingPicks(character: Character): string[] {
+    return storedSkillTrainingSlots(getSkillTrainingSlotPicks(character));
+}
+
+export function getSkillTrainingOffer(character: Character, currentPicks?: string[]): SkillTrainingOffer {
     const selectedClass = classes.find(c => c.id === character.classId);
     const { classSkillSlots, intMod, overlapSlots, totalSlots } = getSkillTrainingSlots(character);
     const autoTrainedSkills = getClassTrainedSkills(selectedClass, character);
@@ -54,10 +58,11 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
     }
 
     // Keep independent grants reserved even if the player clears a manual pick.
-    // Manual training can also unlock a replacement (conditionalSkill or grantPick)
-    // that disappears on the sheet without the original picks.
-    const active = { ...character, feats: getEffectiveFeats(character) };
-    const manual = new Set(character.manualSkillTraining?.map(s => s.toLowerCase()));
+    // A replacement (conditionalSkill or grantPick) follows the open window's picks.
+    const initialPicks = getInitialSkillTrainingPicks(character);
+    const picks = currentPicks ?? initialPicks;
+    const active = { ...character, feats: getEffectiveFeats(character), manualSkillTraining: picks };
+    const manual = new Set(picks.filter(Boolean).map(s => s.toLowerCase()));
     const trained = (pg: Character) => recalculateSkills(pg).skills
         .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase());
     const otherTrainedSkills = new Set(trained({ ...active, manualSkillTraining: [] }));
@@ -76,7 +81,7 @@ export function getSkillTrainingOffer(character: Character): SkillTrainingOffer 
             .map(s => s.toLowerCase()),
         otherTrainedSkills,
         bonusSkill: character.skillIncreases?.[0]?.toLowerCase() || '',
-        initialPicks: storedSkillTrainingSlots(getSkillTrainingSlotPicks(character)),
+        initialPicks,
     };
 }
 
