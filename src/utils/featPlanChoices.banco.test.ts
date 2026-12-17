@@ -22,6 +22,7 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getSkillTrainingOffer, isSkillAlreadyTrained } from './skillActions';
 import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions } from './alchemicalCraftingFormulas';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getRecoveryCheckDC } from './generalFeatEffects';
 import { processDedicationSpellcasting } from './recalcSpells';
 import { makePrintTranslator } from './printSheet';
 
@@ -126,6 +127,45 @@ it('R8 anticipare Battle Harbinger conserva la chiave e i PF di Robustezza alla 
         expect(c.feats.find(f => f.featId === grant)).toMatchObject({ level: 2, planChoiceId });
         expect(c.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, choiceParentId: planChoiceId }]);
     }
+});
+
+it.each(['occupato', 'libero', 'già migrato'])('R8 Archetipo Gratuito, posto al 2° %s: Robustezza segue la Dedizione efficace', posto => {
+    const grant = 'battle-harbinger-dedication';
+    const key = grant + ':class:4:1';
+    const base = createEmptyCharacter();
+    const feats: Character['feats'] = [
+        { featId: posto === 'libero' ? getFeatById(grant)!.rawId! : grant, level: 4, source: 'class', slotType: 'archetype',
+            planChoiceId: key, choices: ['acrobatics'], choiceMap: { skill: 'acrobatics' } },
+        { featId: 'toughness', level: 4, source: 'bonus', slotType: 'archetype', grantedBy: grant, choiceParentId: key },
+    ];
+    if (posto === 'occupato') feats.unshift({ featId: 'healing-hands', level: 2, source: 'class' });
+    if (posto === 'già migrato') feats.push({ featId: grant, level: 2, source: 'class', slotType: 'class',
+        grantedBy: 'class-archetype:battle-creed:dedication', choices: ['acrobatics'], choiceMap: { skill: 'acrobatics' } });
+    const saved = { ...base, classId: getClassIdByName('Cleric')!, classSpecializationId: 'doctrine_battle_creed',
+        level: 4, variantRules: { ...base.variantRules, freeArchetype: true }, feats };
+    let c = prepareStoredCharacter(saved);
+    const check = (pg: Character, active: boolean) => {
+        const plain = recalculateCharacter({ ...pg, feats: [] });
+        expect.soft(pg.hitPoints.max - plain.hitPoints.max).toBe(active ? pg.level : 0);
+        expect.soft(getRecoveryCheckDC(pg, 2)).toBe(active ? 11 : 12);
+    };
+    for (const level of [4, 2, 1, 3, 4]) {
+        c = prepareStoredCharacter({ ...c, level });
+        check(c, level >= 2);
+    }
+    const parent = c.feats.find(f => f.featId === grant && f.grantedBy)!;
+    expect(parent.planChoiceId).toBeTruthy();
+    expect(parent.planChoiceId).not.toBe(key);
+    expect(c.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, slotType: 'class', choiceParentId: parent.planChoiceId }]);
+    const entryIndex = c.feats.findIndex(f => f.planChoiceId === key);
+    expect(c.feats[entryIndex]).toMatchObject({ level: 4, slotType: 'archetype', choices: ['acrobatics'] });
+    const removed = removeFeat(c, { entryIndex, selectionType: 'classFeat', selectionLevel: 4, selectionSlotIndex: 0 }, grant)!;
+    expect(removed.feats.filter(f => f.featId === grant)).toHaveLength(1);
+    check(prepareStoredCharacter({ ...removed, level: 2 }), true);
+    check(recalculateCharacter({ ...removed, classSpecializationId: 'doctrine_warpriest' }), false);
+    const manualOnly = recalculateCharacter({ ...c, classSpecializationId: 'doctrine_warpriest' });
+    check(manualOnly, true);
+    check(recalculateCharacter({ ...manualOnly, level: 3 }), false);
 });
 
 it('Competenza nelle Armature avanza di un solo passo per copia', () => {

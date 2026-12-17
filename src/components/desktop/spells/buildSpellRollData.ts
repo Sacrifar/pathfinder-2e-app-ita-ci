@@ -125,6 +125,8 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
     // Same function as the rows and the detail views (resolveSpellDamage): damage buffs (one per type) + Unleash Psyche.
     // A "damage + healing" spell (Heal, Harm...) keeps its healing formula apart, without the damage bonuses.
     const classSpell = castSource === 'slot' && !innateEntry;
+    const usesSpellSlot = (classSpell || castSource === 'archetype') && spell.rank > 0
+        && !spell.traits.includes('focus') && !spell.traits.includes('cantrip');
     const origin: SpellshapeOrigin = castSource === 'archetype' ? 'archetype'
         : classSpell ? 'class' : innateEntry && !variantSourceKey ? 'innate' : 'item';
     const resolvedDamage = resolveSpellDamage(character, spell, damageFormula, getSpellDamageRank(character, spell, heightenedLevel), variantExtraHealing, origin);
@@ -231,7 +233,7 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
             // Sorcerous Potency: solo incantesimi con danni lanciati da slot (non trucchetti/focus)
             // (anche la guarigione: Heal & co. passano dallo stesso tiro 'spell-damage'); non per innati/oggetti
             // The reduction by an always-on status bonus only counts when that bonus really entered the formula (resolveSpellDamage)
-            ...((damageFormula && castSource === 'slot' && !(spell.rank === 0 || spell.traits.includes('focus') || spell.traits.includes('cantrip')))
+            ...(damageFormula && usesSpellSlot
                 ? getSpellPotencyModifiers(character, effectiveHeightenedLevel || baseRank, textHealing !== undefined ? { ...resolvedDamage, healing: textHealing } : resolvedDamage)
                 : []),
             // Blood Magic (Elemental Fury): vale anche per trucchetti/focus, al rango dell'incantesimo

@@ -108,6 +108,7 @@ type Compagno = { chiave: string; precedente?: string; tipo: string; nome: strin
 interface Passo {
     atteso: Character;
     applica: (pg: Character) => Character;
+    libroNecromante?: readonly string[];
     compagno?: Compagno;
 }
 
@@ -533,13 +534,16 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
     if (flag === 'testo:incantesimo' && fonte.endsWith(' Dedication') && fonte !== 'Psychic Dedication') {
         richiedi(c, posto, nome, c.spellcasting?.archetypeCasting === fonte.replace(/ Dedication$/, ' Archetype'), c.spellcasting?.archetypeCasting);
         const n = ['Magus Dedication', 'Necromancer Dedication', 'Wizard Dedication'].includes(fonte) ? 4 : 2;
-        const passi: Passo[] = [];
+        const passi: ReturnType<typeof impara>[] = [];
         for (let i = 0; i < n; i++) {
             const passo = impara(c, 0, posto, s.variante);
             passi.push(passo);
             c = passo.atteso;
         }
-        return sequenza(c, passi);
+        const risultato = sequenza(c, passi);
+        // Registra i nomi scelti prima che il selettore scriva sulla scheda.
+        if (fonte === 'Necromancer Dedication') risultato.libroNecromante = passi.map(p => p.nomeScelto);
+        return risultato;
     }
     // Assurance è una conseguenza della scelta su Quah Bond, non una seconda scelta libera.
     if (fonte === 'Assurance' && s.stessaDi === 'Quah Bond|testo:abilita') {
@@ -611,7 +615,7 @@ function noti(c: Character) {
     return groupSpellsByRank(getValidKnownSpellIds(c, getSpells()), getSpellByStoredId);
 }
 
-function impara(c: Character, rango: number, posto: string, variante: number, nome?: string): Passo {
+function impara(c: Character, rango: number, posto: string, variante: number, nome?: string): Passo & { nomeScelto: string } {
     richiedi(c, posto, nome ?? 'incantesimi', c.spellcasting);
     const presenti = new Set((noti(c)[rango] ?? []).map(s => s.id));
     const query = { character: c, activeSubTab: 'spells', browserTarget: 'class' as const, browserArchetypeSlug: null,
@@ -621,6 +625,7 @@ function impara(c: Character, rango: number, posto: string, variante: number, no
     const preso = nome ? perNome(c, posto, nome, offerti) : richiedi(c, posto, 'incantesimo', offerti[variante % offerti.length]);
     const sc = c.spellcasting!;
     return {
+        nomeScelto: preso.name,
         atteso: { ...c, spellcasting: { ...sc, knownSpells: [...sc.knownSpells, preso.id] } },
         applica: pg => {
             const nuovo = addBrowserSpellTo(pg, preso, { ...query, slotMode: false, altMode: null });
@@ -1186,6 +1191,9 @@ function legaCompagno(prima: Character, dopo: Character, scelta: Compagno, attes
 export class Sessione {
     private risposte: Risposte = new Map();
     private corrente?: Character;
+    private libro: readonly string[] = [];
+
+    get libroNecromante() { return this.libro; }
 
     get personaggio() {
         if (!this.corrente) throw new Error('Il copione deve iniziare con un personaggio nuovo');
@@ -1208,6 +1216,7 @@ export class Sessione {
             verificaSalvataggio(c);
         } else this.corrente = conferma(aggiornato, attesi);
         this.risposte = risposte;
+        if (nuovo || passo.libroNecromante) this.libro = passo.libroNecromante ?? [];
         return this.personaggio;
     }
 }

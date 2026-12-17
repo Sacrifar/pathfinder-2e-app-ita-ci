@@ -1033,6 +1033,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
             />
             {archetypeEntries.map(entry => (
                 <ArchetypeSpellEntry key={entry.archetypeSlug} character={character} onCharacterUpdate={onCharacterUpdate}
+                    variantActions={variantActions} onVariantActionsChange={setVariantActions}
                     archetypeEntry={entry} onAddSpell={handleAddArchetypeSpell} isRankOpen={isRankOpen} renderRankToggle={renderRankToggle}
                     onOpenDiceBox={(spell, event, rank, stats) => {
                         const display = rank && rank > spell.rank ? getHeightenedDisplay(spell, rank) : spell;

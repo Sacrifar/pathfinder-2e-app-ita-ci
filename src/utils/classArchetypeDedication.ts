@@ -21,7 +21,7 @@ import { getFeats, getFeatById } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
 import { resolveGrantedFeat } from './originGrants';
-import { grantsLeavingWith } from './grantOwnership';
+import { featAliases, grantsLeavingWith, withGrantParent } from './grantOwnership';
 import { getSpecializationsForClass } from '../data/classSpecializations';
 import { isAvenger, AVENGER_DEDICATION_GRANT } from './rogueAvenger';
 import { isVindicator } from './rangerHuntersEdge';
@@ -137,7 +137,10 @@ export function ensureClassArchetypeDedication(character: Character): Character 
     const wanted = getClassArchetypeDedications().filter(e => e.selectable && views.some(view => e.hasClassArchetype(view)));
     const slotOf = (e: ClassArchetypeDedication): 'class' | 'secondClass' => e.hasClassArchetype(character) ? 'class' : 'secondClass';
     const wantedGrants = new Set(wanted.map(e => e.grantId));
-    let next = feats.filter(f => !isClassArchetypeDedicationGrant(f.grantedBy) || wantedGrants.has(f.grantedBy as string));
+    let next = feats;
+    for (const grant of feats.filter(f => isClassArchetypeDedicationGrant(f.grantedBy) && !wantedGrants.has(f.grantedBy!))) {
+        next = alignDedicationGrants(next, grant, false).filter(f => f !== grant);
+    }
     for (const e of wanted) {
         if ((character.level || 1) < e.grantedAtLevel) continue;
         const loaded = getFeatById(e.dedicationId);
@@ -190,6 +193,10 @@ export function ensureClassArchetypeDedication(character: Character): Character 
             next = taken >= 0 ? next.map((f, i) => i === taken ? entry : f) : [...next, entry];
         }
     }
+    // Both picks can remain in the plan, including on saves already migrated by an older version.
+    for (const grant of next.filter(f => isClassArchetypeDedicationGrant(f.grantedBy))) {
+        next = alignDedicationGrants(next, grant, true);
+    }
     next = dropOrphanDedicationGrants(addUnconditionalDedicationGrants(next, wanted, character.level || 1));
     // Also repair saves already holding both entries. Release the pick and its own
     // grants automatically when the archetype goes away or the slot changes.
@@ -208,6 +215,26 @@ export function ensureClassArchetypeDedication(character: Character): Character 
     }
     const same = next.length === feats.length && next.every((f, i) => f === feats[i]);
     return same ? character : { ...character, feats: next };
+}
+
+/** Keep the manual pick intact. Its grants follow the earlier locked copy until the doctrine changes. */
+function alignDedicationGrants(feats: CharacterFeat[], grant: CharacterFeat, keepGrant: boolean): CharacterFeat[] {
+    const ids = featAliases(grant.featId);
+    const manual = feats.filter(f => !f.grantedBy && ids.includes(f.featId) && f.level > grant.level)
+        .sort((a, b) => a.level - b.level)[0];
+    if (!manual) return feats;
+    const [from, to] = keepGrant ? [manual, grant] : [grant, manual];
+    const direct = (f: CharacterFeat) => !!f.grantedBy && ids.includes(f.grantedBy);
+    if (!feats.some(f => direct(f) && f.level === from.level)) return feats;
+    const children = grantsLeavingWith(feats, [from]).filter(f => f.level === from.level);
+    if (!children.length) return feats;
+    const key = to.planChoiceId ?? to.grantedBy ?? `${to.featId}:${to.source}:${to.level}:${feats.indexOf(to)}`;
+    return feats.map(f => {
+        if (f === to && !to.planChoiceId) return { ...to, planChoiceId: key };
+        if (!children.includes(f)) return f;
+        if (!direct(f)) return { ...f, level: to.level, slotType: to.slotType };
+        return withGrantParent(f, { grantedBy: grant.featId, level: to.level, slotType: to.slotType, choiceParentId: key });
+    });
 }
 
 /**

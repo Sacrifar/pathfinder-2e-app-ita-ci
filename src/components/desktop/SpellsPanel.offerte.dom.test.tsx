@@ -24,7 +24,9 @@ import * as languageModule from '../../hooks/useLanguage';
 import { DiceRollerProvider, useDiceRoller } from '../../hooks/useDiceRoller';
 import { getSpellcastingStats } from '../../utils/spellStats';
 import { en } from '../../i18n/en';
+import { it as italiano } from '../../i18n/it';
 import { SpellsPanel } from './SpellsPanel';
+import { buildSpellRollData, type SpellRollContext } from './spells/buildSpellRollData';
 import { getAllArcaneSchools } from '../../utils/wizardArcaneSchool';
 import { applyClassSpecializationSelection } from '../../utils/characterSelections';
 import { prepareSpellInSlot } from '../../utils/preparedSlots';
@@ -203,8 +205,73 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
             await clicca(row!.querySelector('.spell-row-actions.clickable'));
             return container.querySelector('output')?.textContent;
         };
-        if (key === 'R29') expect(await roll('#spell-rank-rows-1')).toBe('3d4+3 force');
+        const bard = '#spell-rank-rows-1';
+        const wizard = '.archetype-spellcasting-section';
+        if (key === 'R29') expect(await roll(bard)).toBe('3d4+3 force');
         expect(await roll('.archetype-spellcasting-section')).toBe(expected);
+        if (key === 'R29') {
+            const choose = async (section: string, actions: number) => {
+                const selector = container.querySelector<HTMLSelectElement>(section + ' select[title="' + t('spell.actionsSpent') + '"]');
+                expect(selector, section).toBeTruthy();
+                await act(async () => {
+                    selector!.value = String(actions);
+                    selector!.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            };
+            await choose(bard, 1);
+            await choose(wizard, 2);
+            await choose(bard, 3);
+            expect(await roll(wizard)).toBe('2d4+2 force');
+            expect(await roll(bard)).toBe('3d4+3 force');
+        }
+    });
+
+    it.each([1, 3])('R36 Potenza Stregonesca sullo slot del Mago di rango %i e assente sul trucchetto', async rank => {
+        const spell = getSpells().find(s => s.name === 'Thunderstrike')!;
+        const cantrip = getSpells().find(s => s.name === 'Electric Arc')!;
+        const pg = prepareStoredCharacter({ ...createEmptyCharacter(), level: rank === 1 ? 4 : 8,
+            classId: getClassIdByName('Sorcerer')!, feats: [
+                { featId: 'wizard-dedication', source: 'class', level: 2 },
+                { featId: 'basic-wizard-spellcasting', source: 'class', level: 4 },
+            ] });
+        const entry = { ...pg.spellcasting!.archetypeEntry!, knownSpells: [spell.id, cantrip.id], spellRanks: { [spell.id]: rank } };
+        expect(entry.spellSlots[rank]?.max).toBe(1);
+        const character = { ...pg, spellcasting: { ...pg.spellcasting!, archetypeEntry: entry } };
+        const Dadi = () => {
+            const data = useDiceRoller().pendingSpellData;
+            const bonuses = data?.optionalModifiers?.filter(m => m.id === 'class:sorcerous-potency').map(m => m.bonus);
+            return <output>{data && JSON.stringify(bonuses ?? [])}</output>;
+        };
+        await act(async () => { root.render(<DiceRollerProvider>
+            <SpellsPanel character={character} onCharacterUpdate={vi.fn()} /><Dadi />
+        </DiceRollerProvider>); });
+        const roll = async (name: string) => {
+            const rows = [...container.querySelectorAll('.archetype-spellcasting-section .spell-row')];
+            await clicca(rows.find(r => r.textContent?.includes(name))?.querySelector('.spell-row-actions.clickable'));
+            return container.querySelector('output')?.textContent;
+        };
+        expect.soft(await roll(spell.name)).toBe(JSON.stringify([rank]));
+        expect(await roll(cantrip.name)).toBe('[]');
+    });
+
+    it('R36 solo gli slot offrono Potenza Stregonesca, anche con lo stesso incantesimo da altre fonti', () => {
+        const character = prepareStoredCharacter({ ...createEmptyCharacter(), level: 4, classId: getClassIdByName('Sorcerer')! });
+        const spell = getSpells().find(s => s.name === 'Thunderstrike')!;
+        const focus = getSpells().find(s => s.name === 'Force Bolt')!;
+        const bonus = (source: Pick<SpellRollContext, 'castSource' | 'innateEntry' | 'variantSourceKey'>, sp = spell) => {
+            const { spellData } = buildSpellRollData({
+                character, spell: sp, ...source, variantActions: {}, focusSpellIdSet: new Set([focus.id]),
+                mainStats: { keyAbility: 'cha', keyMod: 4, spellAttack: 10, spellDC: 20 },
+                language: 'en', t, getName: s => s.name, spellRequiresAttackRoll: () => false, bloodragerCastDrained: () => undefined,
+            });
+            expect(spellData.damage).toBeTruthy();
+            return spellData.optionalModifiers?.filter(m => m.id === 'class:sorcerous-potency').map(m => m.bonus) ?? [];
+        };
+        expect(bonus({ castSource: 'slot' })).toEqual([1]);
+        expect(bonus({ castSource: 'archetype', variantSourceKey: 'wizard' })).toEqual([1]);
+        expect(bonus({ castSource: 'slot' }, focus)).toEqual([]);
+        expect(bonus({ castSource: 'other', innateEntry: { tradition: 'arcane' } })).toEqual([]);
+        expect(bonus({ castSource: 'other', variantSourceKey: 'item:wand' })).toEqual([]);
     });
 
     it.each(['class', 'archetype'] as const)('R32 il libro %s risolve slug e ID prima di contare e aggiungere', target => {
@@ -227,6 +294,38 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         const ids = [detect.id, others[0].id, others[1].id];
         expect.soft(printed(imported)).toEqual(ids);
         expect(printed(add(imported, others[2]))).toEqual([...ids, others[2].id]);
+    });
+
+    it.each(['en', 'it'] as const)('N3 Deep Lore spiega il blocco della sola base in %s', async language => {
+        const dict = language === 'it' ? italiano : en;
+        const translate = (key: string) => dict[key] || key;
+        const bard = prepareStoredCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 18,
+            classSpecializationId: 'muse_enigma', feats: [{ featId: 'deep-lore', source: 'class', level: 18 }] });
+        const soothe = getSpells().find(s => s.name === 'Soothe')!;
+        const choice = getFeaturePlanChoices(bard, { t, language: 'en', getName: e => e.name }).find(b => b.id === 'deep-lore-1')!;
+        const pg = addHeightenedVersionOf(choice.select(bard, soothe.id), soothe.id, 2)!;
+        const hook = vi.mocked(languageModule.useLanguage);
+        const original = hook.getMockImplementation()!;
+        try {
+            hook.mockImplementation((() => ({ language, t: translate })) as never);
+            await monta(pg);
+            for (const rank of [1, 2]) {
+                const id = '#spell-rank-rows-' + rank;
+                if (!container.querySelector(id)) await clicca(bottone('.spell-rank-toggle', translate('stats.spellRank') + ' ' + rank));
+                const row = [...container.querySelectorAll(id + ' .spell-row')].find(r => r.textContent?.includes(soothe.name))!;
+                const name = row.querySelector('.spell-row-name')!;
+                const label = language === 'it' ? 'Concesso da Tradizione profonda' : 'Granted by Deep Lore';
+                if (rank === 1) {
+                    expect(name.getAttribute('title')).toContain(label);
+                    expect(name.getAttribute('aria-label')).toContain(label);
+                } else {
+                    expect(name.getAttribute('title')).not.toContain(label);
+                    expect(row.querySelector('.spell-remove-btn')).toBeTruthy();
+                }
+            }
+        } finally {
+            hook.mockImplementation(original);
+        }
     });
 
     it.each(['piano', 'selettore'])('Deep Lore via %s: identità e precedenza dopo ricalcolo, cambio livello e apertura (R5/R22/R25/R27)', async via => {

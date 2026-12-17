@@ -7,6 +7,9 @@ import { getSpellcastingStats, type SpellcastingStats } from '../../../utils/spe
 import { getArchetypeEntryView, setDirgeCantrip, type ArchetypeEntryView } from '../../../utils/spellListData';
 import { isReanimatorArchetypeSignature } from '../../../utils/reanimatorFeats';
 import { getSpellDamageRank } from '../../../utils/spellRollModifiers';
+import { getVariantMaxActions, hasActionVariants } from '../../../utils/spellVariants';
+import { spellVariantKey } from '../../../utils/spellVariantKey';
+import { SpellVariantSelect } from '../SpellVariantSelect';
 import { toggleArchetypeSlotOf, removeArchetypeSpellOf, setArchetypeSpellRankOf } from '../../../utils/spellsPanelState';
 import { getSpellById } from '../../../data/pf2e-loader';
 import type { LoadedSpell } from '../../../data/pf2e-loader';
@@ -55,6 +58,8 @@ interface ArchetypeSpellEntryProps {
     character: Character;
     onCharacterUpdate: (character: Character) => void;
     archetypeEntry: ArchetypeSpellcastingEntry;
+    variantActions: Record<string, number>;
+    onVariantActionsChange: (update: (prev: Record<string, number>) => Record<string, number>) => void;
     /** Apre il browser degli incantesimi sulla voce d'archetipo `slug` (lo stato del browser sta nel pannello) */
     onAddSpell: (archetypeSlug: string) => void;
     onOpenDiceBox: (spell: LoadedSpell, event: React.MouseEvent, rank: number | undefined, stats: SpellcastingStats) => void;
@@ -64,7 +69,10 @@ interface ArchetypeSpellEntryProps {
 }
 
 /** Incantesimi di una voce d'archetipo (es. Mago con Dedizione del Chierico): statistiche, cantrip e ranghi con slot */
-export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ character, onCharacterUpdate, archetypeEntry, onAddSpell, onOpenDiceBox, isRankOpen, renderRankToggle }) => {
+export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
+    character, onCharacterUpdate, archetypeEntry, onAddSpell, onOpenDiceBox, isRankOpen, renderRankToggle,
+    variantActions, onVariantActionsChange,
+}) => {
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
 
@@ -98,6 +106,12 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
     };
 
     const entryStats = getSpellcastingStats(character, { kind: 'archetype', entry: archetypeEntry });
+    const actionSelect = (spell: LoadedSpell) => {
+        if (!hasActionVariants(spell)) return null;
+        const key = spellVariantKey(spell.id, 'archetype', archetypeEntry.archetypeSlug);
+        return <SpellVariantSelect value={variantActions[key] || 1} max={getVariantMaxActions(spell)}
+            onChange={n => onVariantActionsChange(prev => ({ ...prev, [key]: n }))} />;
+    };
     const diceButton = (spell: LoadedSpell, rank?: number) => (
         <button type="button" className="spell-row-actions clickable" title={t('actions.openDiceBox')}
             aria-label={t('actions.openDiceBox') + ' ' + getName(spell)}
@@ -174,6 +188,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
                                         {isReanimatorGrant(sp.id) && <span className="signature-icon" title={t('reanimator.signature')}> <Icon name="star" label={t('reanimator.signature')} /></span>}
                                     </span>
                                     {diceButton(sp, rank)}
+                                    {actionSelect(sp)}
                                     {!archetypeEntry.readOnly && !isReanimatorGrant(sp.id) && ranks.some(r => r > sp.rank) && (
                                         <select
                                             className="spell-rank-select"

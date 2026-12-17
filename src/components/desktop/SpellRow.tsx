@@ -232,8 +232,10 @@ export const SpellRow = React.memo(function SpellRow({
         }
     }
     // Name of the spell cell for the title and the accessible name (same string: one announcement), with the labels of the icons it carries
+    const protectedByDeepLore = deepLoreBase && (!heightenedLevel || isSignature);
     const nameLabel = [`${getName(spell)} — ${t('actions.viewSpellDetails') || 'View spell details'}`,
         isLockedSpell ? lockLabel : '',
+        protectedByDeepLore ? t('grantedItem.grantedBy').replace('{source}', t('deepLore.title')) : '',
         traditionMismatch ? t('spells.traditionMismatch') : '',
         isSignature ? t('ui.signatureSpell') : '',
         hasBloodragerRageTrait(character, spell.id) ? t('bloodrager.rageTraitBadge') : ''].filter(Boolean).join('. ');
@@ -362,7 +364,7 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Remove button */}
-                {!isLockedSpell && !restricted && (!deepLoreBase || (heightenedLevel && !isSignature)) && (
+                {!isLockedSpell && !restricted && !protectedByDeepLore && (
                     <button
                         className="spell-remove-btn"
                         onClick={(e) => {

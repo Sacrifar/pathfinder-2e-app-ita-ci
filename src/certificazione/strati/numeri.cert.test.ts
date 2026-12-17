@@ -2,7 +2,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { builtinEnvironments, type EnvironmentReturn } from 'vitest/environments';
 import type { Character, CharacterFeat } from '../../types';
-import { getFeatById } from '../../data';
+import { getFeatById, getSpells } from '../../data';
 import { getClassIdByName } from '../../data/classMetadata';
 import { getDeities } from '../../data/deities';
 import { createEmptyCharacter } from '../../types/character';
@@ -329,7 +329,40 @@ it('23b verifica il rapporto dei trucchetti di Dedizione e il grado delle statis
     expect(r.rossi).toContain('L7/pagina4/grado/0 (expert → errato)');
 });
 
-it.each(['integro', 'assente', 'limite', 'nome'])('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro %s', guasto => {
+// Questo file è una prova positiva di eccezioni.json. Con it.each il controllo §2.4 di eccezioni.test.ts scarta l'intero file.
+function libroRispettoAlCopione(caso: 'perdita' | 'sostituzione' | 'espansione') {
+    const inv = inventario('Rogue');
+    const p = pianifica(inv, 1).personaggi.find(x => x.id === 'rogue-17')!;
+    const espansione = caso === 'espansione';
+    const azioni = copione('Rogue', p).filter(a => a.livello <= (espansione ? 2 : 1));
+    const s = new Sessione();
+    for (const a of azioni) s.esegui(a);
+    const atteso = caricaAtteso();
+    const r = new Risultato();
+    const c = s.personaggio;
+    const sc = c.spellcasting!;
+    const knownSpells = sc.knownSpells.slice(1);
+    if (caso === 'sostituzione') knownSpells.push(getSpells().find(x => x.rank === 0 && !x.isRitual
+        && x.traditions.includes('occult') && x.rarity === 'common' && !sc.knownSpells.includes(x.id))!.id);
+    const pg: Character = espansione
+        ? { ...c, feats: [...c.feats, { featId: 'cantrip-expansion', level: 2, source: 'class' }] }
+        : { ...c, spellcasting: { ...sc, knownSpells } };
+    const dati = stampaMagia.getSpellPrintData(pg).entries.find(e => e.cantrips.book)!.cantrips;
+    expect(dati.book!.spells).toHaveLength(caso === 'perdita' ? 3 : 4);
+    confrontaLivello(pg, azioni, atteso.classi.rogue, atteso, r, inv, s.libroNecromante);
+    if (espansione) {
+        expect(dati.limit).toBe(4);
+        expect(r.scarti().filter(x => x.includes('trucchetti/class'))).toEqual([]);
+    } else {
+        expect(r.rossi).toContainEqual(expect.stringContaining('L1/pagina4/libro/nomi'));
+    }
+}
+
+it('N1 rogue-17 verifica il libro salvato rispetto al copione, perdita', () => libroRispettoAlCopione('perdita'));
+it('N1 rogue-17 verifica il libro salvato rispetto al copione, sostituzione', () => libroRispettoAlCopione('sostituzione'));
+it('N1 rogue-17 verifica il libro salvato rispetto al copione, espansione', () => libroRispettoAlCopione('espansione'));
+
+function libroInPagina4(guasto: 'integro' | 'assente' | 'limite' | 'nome') {
     const inv = inventario('Rogue');
     const p = pianifica(inv, 1).personaggi.find(x => x.id === 'rogue-17')!;
     const azioni = copione('Rogue', p).filter(a => a.livello === 1);
@@ -349,7 +382,7 @@ it.each(['integro', 'assente', 'limite', 'nome'])('R34 rogue-17 confronta libro 
     const dati = vi.spyOn(stampaMagia, 'getSpellPrintData').mockReturnValue(modello);
     const pagina = vi.spyOn(stampaMagia, 'getSpellPrintDataOrNull').mockReturnValue(modello);
     try {
-        confrontaLivello(s.personaggio, azioni, atteso.classi.rogue, atteso, r, inv);
+        confrontaLivello(s.personaggio, azioni, atteso.classi.rogue, atteso, r, inv, s.libroNecromante);
         if (guasto === 'integro') expect(r.scarti()).toEqual([]);
         else {
             const voce = guasto === 'nome' ? 'nomi' : guasto === 'limite' ? 'conosciuti' : 'intestazioni';
@@ -359,7 +392,12 @@ it.each(['integro', 'assente', 'limite', 'nome'])('R34 rogue-17 confronta libro 
         dati.mockRestore();
         pagina.mockRestore();
     }
-});
+}
+
+it('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro integro', () => libroInPagina4('integro'));
+it('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro assente', () => libroInPagina4('assente'));
+it('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro limite', () => libroInPagina4('limite'));
+it('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro nome', () => libroInPagina4('nome'));
 
 it('22 Lingering Composition manca malgrado i punti', () => guasto(2, r => {
     verificaConcesso(r, 'L1/', 'lingering-composition', ['counter-performance'], []);
@@ -507,7 +545,7 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
             if (a.a === 'salva') {
                 livelli.push(c.level);
                 salvati.push(c);
-                confrontaLivello(c, azioni, t, atteso, numeri, inv);
+                confrontaLivello(c, azioni, t, atteso, numeri, inv, sessione.libroNecromante);
             }
         }
         expect(livelli).toEqual(t.levels.map(l => l.level));
@@ -515,7 +553,7 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
         const primo = salvati[0];
         const alterato = { ...primo, hitPoints: { ...primo.hitPoints, max: primo.hitPoints.max + 1 } };
         const prova = new Risultato();
-        confrontaLivello(alterato, azioni, t, atteso, prova, inv);
+        confrontaLivello(alterato, azioni, t, atteso, prova, inv, sessione.libroNecromante);
         expect(prova.rossi.some(x => x.startsWith('L1/PF ('))).toBe(true);
         const fineLivelli = performance.now();
         for (const pg of salvati) confrontaTalenti(pg, azioni, t, atteso, numeri, inv);

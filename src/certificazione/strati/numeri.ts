@@ -26,7 +26,6 @@ import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { buildPrintPage1, getSheetContext } from '../../utils/printSheet';
 import { buildPrintPage4 } from '../../utils/printSpellPage';
 import { getSpellPrintData } from '../../utils/printSpells';
-import { getSpellByStoredId } from '../../utils/spellSlug';
 import { getStrikeRows } from '../../utils/printStrikes';
 import { getBulkStatus } from '../../utils/encumbrance';
 import { calculateSkills, getInitiativeMod } from '../../utils/sheetStats';
@@ -383,7 +382,8 @@ function totale(base: number, delta: Delta[], stat: string, rango?: number) {
         Math.min(d.cap ?? Infinity, n + Number(d.value)), base);
 }
 
-export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse, atteso: Atteso, r: Risultato, inv: Inventario) {
+export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse, atteso: Atteso, r: Risultato, inv: Inventario,
+    libroNecromante: readonly string[] = []) {
     const lv = c.level;
     const sub = t.subclasses.find(s => azioni.some(a => a.a === 'specializzazione' && a.nome === s.name));
     if (!sub) throw new Error(c.name + ' senza sottoclasse attesa');
@@ -574,11 +574,8 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const principale = magia.entries.find(e => e.id === 'class');
     const dediche = dedicheMagiche(t, voci);
     // Impossible Magic p. 89. Il copione sceglie quattro trucchetti, senza prepararli.
-    // L'obbligo e le scelte vengono dalla scheda anche se la stampa perde tutta la voce.
+    // L'obbligo resta anche se la stampa perde tutta la voce. I nomi vengono dal copione.
     const necromante = haTalento(attivi, 'necromancer-dedication');
-    const lancio = c.spellcasting;
-    const fonteLibro = lancio?.archetypeCasting === 'Necromancer Archetype' ? lancio
-        : [lancio?.archetypeEntry, ...(lancio?.archetypeEntries ?? [])].find(x => x?.archetypeSlug === 'necromancer');
     if (necromante) r.richiedi(prefisso + 'pagina4/libro/conosciuti');
     const haMagia = !!t.base.spellcasting || dediche.length > 0;
     prova('magia/principale', haMagia, !!principale);
@@ -600,22 +597,26 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         const sezione = indice < 0 ? [] : righe.slice(indice + 1, fine < 0 ? undefined : fine);
         const intestazioni = sezione.flatMap(x => x.kind === 'heading' && x.id === 'cantrips' ? [x.count] : []);
         const { spells, limit } = e.cantrips;
+        const v = dediche.find(x => x.slug === nomeDedica(e));
+        const espansione = e === principale && v?.slug === 'necromancer-dedication'
+            ? voci.find(x => x.slug === 'cantrip-expansion') : undefined;
+        const limiteDedica = totale(0, [...(v?.delta ?? []), ...(espansione?.delta ?? [])], 'cantrips');
         const conto = limit ? spells.length + '/' + limit : spells.length ? String(spells.length) : undefined;
         if (necromante && nomeDedica(e) === 'necromancer-dedication') {
-            const scelti = new Map((fonteLibro?.knownSpells ?? []).flatMap(id => {
-                const s = getSpellByStoredId(id);
-                return s?.rank === 0 ? [[s.id, s.name] as const] : [];
-            }));
+            const scelti = new Set(libroNecromante);
+            const postiLibro = v?.choices.find(x => x.what === 'dirge cantrips')?.count;
             const nomi: string[] = [];
             for (const riga of sezione) {
                 if (riga.kind === 'heading' && riga.id === 'cantrips' && riga.count === intestazioni[1]) break;
                 if (riga.kind === 'spell') nomi.push(riga.name);
             }
             prova('pagina4/libro/intestazioni', 2, intestazioni.length);
-            prova('pagina4/libro/scelte', 4, scelti.size);
-            prova('pagina4/libro/conosciuti', en['stats.knownSpells'] + ' ' + scelti.size + '/4', intestazioni[0]);
-            prova('pagina4/libro/nomi', [...scelti.values()].sort().join('|'), nomi.sort().join('|'));
-            prova('pagina4/trucchetti/' + e.id, en['spells.preparedCantrips'] + ' 0/2', intestazioni[1]);
+            prova('pagina4/libro/scelte', postiLibro, scelti.size);
+            prova('pagina4/libro/conosciuti', en['stats.knownSpells'] + ' ' + scelti.size + '/' + postiLibro, intestazioni[0]);
+            prova('pagina4/libro/nomi', [...scelti].sort().join('|'), nomi.sort().join('|'));
+            // Il copione riempie solo il libro. Controlla anche che non sia stato preparato nulla in automatico.
+            prova('pagina4/libro/preparati', 0, spells.length);
+            prova('pagina4/trucchetti/' + e.id, en['spells.preparedCantrips'] + ' ' + spells.length + '/' + limiteDedica, intestazioni[1]);
         } else prova('pagina4/trucchetti/' + e.id, conto, intestazioni[0]);
         for (const b of e.ranks) {
             const linea = sezione.find(x => x.kind === 'rank' && x.rank === b.rank);
@@ -624,12 +625,11 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
             prova(k, b.knownLimit ? (b.knownCount ?? b.spells.length) + '/' + b.knownLimit : undefined,
                 linea?.kind === 'rank' ? linea.known : undefined);
         }
-        const v = dediche.find(x => x.slug === nomeDedica(e));
         if (v || (e === principale && t.base.spellcasting)) {
             const quando = v ? attivi.find(f => voceDi(f, atteso) === v)!.level : 1;
             const iniziali = modificatori(azioni, quando, atteso.comune, r);
             const a = chiaveMagica(t, v ? [v] : [], chiave, e.keyAbility, r, prefisso + 'magia/chiave/' + e.id, iniziali.mod);
-            if (v) prova('magia/trucchetti/' + e.id, totale(0, v.delta, 'cantrips'), limit);
+            if (v) prova('magia/trucchetti/' + e.id, limiteDedica, limit);
             for (const k of ['magia/chiave/', 'magia/attacco/', 'magia/CD/']) r.richiedi(prefisso + k + e.id);
             if (a) {
                 derivato('spellAttack', a, completi.spellAttack, e.stats.spellAttack, 'magia/attacco/' + e.id);

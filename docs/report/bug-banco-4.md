@@ -722,3 +722,74 @@ Banco con `vitest.cert.config.ts` e `CERT_PROGRESSO` distinto per giro. Parte 16
 Nessun browser reale, build, suite completa, audit completo, CI o banco integrale. `check:delegato` imposta tre fork in `scripts/check-delegato.mjs`, oltre il limite del brief. Eseguiti i controlli richiesti separatamente. Nessuna decisione in sospeso. Nessuna operazione Git di scrittura.
 
 ESITO: rilievi chiusi 11 su 11, tsc verde sì, guardie verdi sì
+
+## Correttivo 11
+
+Branch `claude/bug-banco-4`, base `2f572c0ab`. Nessuna operazione Git di scrittura.
+
+### File e comportamento
+
+- R8. In `classArchetypeDedication.ts` le concessioni della copia manuale rimasta nel piano seguono il livello, lo slot e la chiave della Dedizione automatica. Se cambia la dottrina tornano alla copia manuale ancora presente. *Divine Mysteries* p. 274, «You gain the @UUID[Compendium.pf2e.feats-srd.Item.Toughness] general feat.» *Player Core* p. 263, «Increase your maximum Hit Points by your level. You reduce the DC of recovery checks by 1.» A morente 2 la CD passa da 12 a 11 dal 2° livello, una sola volta.
+
+### Test visti rossi prima del fix
+
+- `featPlanChoices.banco.test.ts` › R8 Archetipo Gratuito, posto occupato, libero o già migrato. Mancavano i PF e lo sconto di 1 alla CD al 2° e 3° livello. Dopo la correzione 134/134 con `classArchetypeDedication.test.ts` (32,74 s), inclusi discesa al 1°, risalita, rimozione manuale e cambio di dottrina.
+- `SpellsPanel.offerte.dom.test.tsx` › R29 Force Barrage. Selettore assente. Ora `SpellsPanel` passa lo stato ad `ArchetypeSpellEntry`, che usa `SpellVariantSelect` con la chiave della Dedizione. Il test seleziona 1 azione per il Bardo, 2 per il Mago e poi 3 per il Bardo. I dadi ricevono rispettivamente 2d4+2 dal Mago e 3d4+3 dal Bardo. *Player Core* p. 332, «For each additional action you use when Casting the Spell, increase the number of shards you shoot by one».
+- Stesso file › R36 Potenza Stregonesca. Entrambi i tiri di Thunderstrike davano zero spunte al posto di +1 e +3. In `buildSpellRollData` l’uso di uno slot ammette il bonus anche da Mago. La provenienza resta separata per Scatenare la Psiche. *Player Core 2* p. 147, «When you Cast a Spell from your spell slots that either deals damage or restores Hit Points, you gain a status bonus to that spell's damage or healing equal to the spell's rank.» Bonus di stato sul primo effetto per creatura, legato al lancio. Nessun bonus su Electric Arc. La prova supplementare delle altre fonti è stata aggiunta dopo la correzione.
+- Stesso file › N3 Deep Lore, EN e IT. Il titolo mostrava solo il comando di dettaglio. `SpellRow` riusa `grantedItem.grantedBy` e `deepLore.title` nel titolo e nel nome accessibile, senza bloccare la firma o la rimozione della versione appresa. *Player Core* p. 107, «Add one spell to your repertoire of each spell rank you can cast.»
+- `numeri.cert.test.ts` › N1 rogue-17, perdita, sostituzione ed espansione. Prima risultava soltanto 4 → 3 per la perdita e nessuno scarto per la sostituzione. L’espansione valida dava due errori, 0/2 → 0/4 e 2 → 4. Ora `banco/sessione.ts` conserva i nomi scelti prima della scrittura. `strati/numeri.ts` confronta quei nomi con pagina 4 e ricava i limiti dalle tabelle. Le prove negative esigono lo scarto `L1/pagina4/libro/nomi` anche con quattro voci. *Impossible Magic* p. 89, «a dirge with four common occult cantrips of your choice» e «You can prepare two cantrips each day from your dirge.» *Player Core* p. 114, «You can prepare two additional cantrips each day.» L’espansione incide sulla preparazione della fonte principale. Il copione non prepara trucchetti.
+
+Altri lettori controllati: `grantsLeavingWith`, `withGrantParent`, `setFeatPlanChoice`, `removeSingleDedicationEntry`, `getRecoveryCheckDC`, `spellVariantKey`, `getRowSpellVariant`, `getSpellPotencyModifiers`, `resolveSpellDamage`, `getDeepLoreSpellsForRepertoire`, `dirgeCantrips`, `getSpellPrintData` e `buildPrintPage4`. Aggiornati i percorsi in `docs/MAPPA-APP.md`.
+
+### Da ricontrollare nel browser
+
+Nessun CSS modificato. Letta la lista in `CSS-MAPPA.md`. Il selettore esistente entra nella riga condivisa dal desktop e dal mobile. Verifiche visive a 1440 e 375 px in italiano, senza modificare i salvataggi a mano.
+
+- `Q19b-investigatore-L9.json`. Aprire Incantesimi, sezione di archetipo dell’Arciere Arcano con tradizione arcana e slot di rango 1. Premere «+ Aggiungi incantesimo», cercare «Sbarramento di Forza», selezionarlo e premere «+ Impara incantesimo». Aprire il rango 1, scegliere 2 in «Azioni spese», premere «Apri il lancio dadi» accanto al nome. Atteso 2d4+2 da forza. Chiudere, scegliere 3 e riaprire, atteso 3d4+3. I comandi per azioni, rango e rimozione devono restare distinti.
+- `QFA-27-bardo-deep-lore-spento-L18.json`. Attivare Archetipo gratuito nelle regole varianti. Dal piano del 18° livello scegliere «Lenire» nella casella di rango 1 di Tradizione profonda. In Incantesimi aprire il rango 1. Sul nome della base verificare il titolo al passaggio del mouse o il nome accessibile su mobile, «Concesso da Tradizione profonda». Il comando di rimozione è assente. In inglese la stessa dicitura è «Granted by Deep Lore».
+
+### Comandi eseguiti
+
+Un comando alla volta, Vitest con minimo un fork e massimo due. Oltre ai due file di R8, primo giro del pannello con `spellRollModifiers` e `spellRollExisting` 109/109 in 74,81 s. Giro esteso su 36 file 742/742 in 95,73 s, compresi i 50 del pannello. I conteggi si sovrappongono. `numeri.cert.test.ts` 43/43 in 73,44 s prima del controllo separato sulla preparazione vuota, escluso il percorso di venti livelli. `npx.cmd tsc -p tsconfig.json --noEmit` verde.
+
+La sandbox ha negato la lettura CIM dei processi e la richiesta di elevazione non è andata a buon fine. Prima delle guardie due letture di `Get-Process` hanno mostrato solo il processo Node 22712 del 13 dicembre con CPU invariata a 0,25 s.
+
+**test:guardie: verde** in 782 s. Principale 6.048 superati e 32 saltati, audit inclusi 195 superati e 3 saltati, isolati 14 superati. Totale 6.257 superati e 35 saltati. `npx.cmd eslint` verde sui dieci file TS e TSX modificati.
+
+Banco con `vitest.cert.config.ts`, cartelle `CERT_PROGRESSO` distinte, 57 parti e indici a base zero. Parte 16 per il solo rogue-17, 13 prove superate in 497,65 s. Sei percorsi e sette prove N1 e R34, con filtro sui nomi dei test. Parte 18 per il solo rogue-19, sei percorsi superati in 475,09 s. Per entrambi, livelli da 1 a 20 e zero scarti in tutti e sette i file di avanzamento. Le voci senza atteso restano fuori dai confronti. `git diff --check` pulito.
+
+| PG | Numeri | Senza atteso | Situazioni | Senza atteso | Viste scheda | Comandi | Azioni nei pannelli |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rogue-17 | 5.162 | 13 | 865 | 46 | 40 | 7.280 | 1.840 |
+| rogue-19 | 5.254 | 6 | 734 | 46 | 40 | 7.344 | 1.672 |
+
+### Checklist del correttivo 11
+
+1. Sì, rosso iniziale per i cinque punti. La prova supplementare delle esclusioni di R36 è successiva.
+2. Sì, titolo e nome accessibile provati in italiano e inglese con le chiavi esistenti.
+3. Sì, nessuno slug o atomo nuovo visibile.
+4. Sì, Dedizione provata con slug e ID Foundry, riconoscimento tramite alias.
+5. Sì, livelli 4 → 2 → 1 → 3 → 4, aperture ripetute e rimozione. Potenza verificata ai ranghi 1 e 3.
+6. Non applicabile al pannello situazionale. Il modificatore è opzionale sul tiro.
+7. Non applicabile, nessuna modifica all’inventario.
+8. Parziale, verificato il DOM del pannello condiviso. Prove visive a 1440 e 375 px elencate sopra.
+9. Sì, Robustezza una sola volta e una sola spunta di Potenza. R30 resta verde, nessun bonus della Psiche sul trucchetto del Mago.
+10. Sì, conteggi dai comandi e dai file di avanzamento.
+11. Sì, manuali e description riportati sopra. Verificati soglie, cumulo dei bonus di stato e tipi di lancio.
+12. Advisor non disponibile, nessuna consultazione.
+13. Non applicabile, nessuna estensione oltre il brief. N2 escluso.
+14. Sì per i test mirati e i percorsi assegnati. Escluse le semplici citazioni dei nomi in aree estranee.
+15. Sì, lettori elencati sopra, inclusi ricalcolo, tiro, piano e stampa.
+16. Sì, chiavi distinte per i genitori e per le varianti. Provata la sostituzione di un trucchetto senza cambiare il conteggio.
+
+### Non verificato
+
+Nessun browser reale, build, suite completa, audit completo, CI o banco integrale. `check:delegato` imposta tre fork in `scripts/check-delegato.mjs`, oltre il limite di due. Controlli del brief eseguiti separatamente. Nessuna decisione richiesta.
+
+Candidato strumento: nei confronti della stampa, una prova di sostituzione a conteggio invariato individua gli attesi riletti dal salvataggio.
+
+ESITO: rilievi chiusi 5 su 5, tsc verde sì, guardie verdi sì
+
+## Correttivo 12
+
+- In `numeri.cert.test.ts` ho sostituito le due tabelle con sette `it` espliciti, mantenendo titoli e asserzioni. Altri lettori controllati: `eccezioni.test.ts` è passato da 2 errori a 165/165 test verdi. Superati i 7 casi `rogue-17` (3 N1 e 4 R34) e `tsc -p tsconfig.json --noEmit`. ESLint senza errori sul TypeScript, Markdown escluso dalla configurazione. In `LEZIONI-AGENTI.md` ho documentato il divieto di `it.each` che sfugge a `test:guardie`.
