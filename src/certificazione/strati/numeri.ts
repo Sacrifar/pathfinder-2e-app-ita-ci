@@ -2,6 +2,7 @@
  * I lettori della scheda e della stampa sono il lato osservato del confronto. */
 import type { AbilityName, Character, CharacterFeat } from '../../types';
 import { getAncestryById, getFeatById, getSpells, skills } from '../../data';
+import { en } from '../../i18n/en';
 import { getReachedClassFeatures } from '../../utils/activeRules';
 import { readSheet, type SheetReading } from '../../utils/__reference__/readSheet';
 import { prepareCharacterUpdate } from '../../utils/characterUpdate';
@@ -589,10 +590,15 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         const stampata = righe[indice];
         const fine = righe.findIndex((x, i) => i > indice && x.kind === 'entry');
         const sezione = indice < 0 ? [] : righe.slice(indice + 1, fine < 0 ? undefined : fine);
-        const trucchetti = sezione.find(x => x.kind === 'heading' && x.id === 'cantrips');
-        const { spells, limit } = e.cantrips;
+        const intestazioni = sezione.flatMap(x => x.kind === 'heading' && x.id === 'cantrips' ? [x.count] : []);
+        const { spells, limit, book } = e.cantrips;
         const conto = limit ? spells.length + '/' + limit : spells.length ? String(spells.length) : undefined;
-        prova('pagina4/trucchetti/' + e.id, conto, trucchetti?.kind === 'heading' ? trucchetti.count : undefined);
+        if (book) {
+            const k = 'pagina4/libro/' + e.id;
+            r.richiedi(prefisso + k);
+            prova(k, en['stats.knownSpells'] + ' ' + book.spells.length + '/' + book.limit, intestazioni[0]);
+        }
+        prova('pagina4/trucchetti/' + e.id, book ? en['spells.preparedCantrips'] + ' ' + conto : conto, intestazioni[book ? 1 : 0]);
         for (const b of e.ranks) {
             const linea = sezione.find(x => x.kind === 'rank' && x.rank === b.rank);
             const k = 'pagina4/conteggio/' + e.id + '/' + b.rank;

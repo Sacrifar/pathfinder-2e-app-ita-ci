@@ -32,35 +32,41 @@ describe('Lotto C punto 1: trained in X, or another skill if already trained', (
         ['Round Ears', 'Deception'],
         ['Childlike Plant', 'Deception'],
     ];
-    // "Already trained in X" is produced by a first copy of the same feat (it trains X), then the second copy carries the pick
+    // The rank must come from another source: these feats cannot be taken twice.
+    const alreadyTrained = (name: string, skill: string, choices?: string[]) => ({
+        ...make(5, 'Fighter', [entry(name, choices)]), manualSkillTraining: [skill],
+    });
+    const alreadyExpert = (choices?: string[]) => ({
+        ...make(8, 'Ranger', [entry('Hellknight Preferment', choices, 8, 'archetype')]),
+        skillIncreases: { 3: 'Intimidation', 5: 'Intimidation' },
+    });
+
     it.each(cases)('%s: not trained in %s -> trained, no pick; already trained -> a free pick that gets trained', (name, skill) => {
         const fresh = make(5, 'Fighter', [entry(name)]);
         expect(rank(recalculateCharacter({ ...fresh, feats: [] }), skill)).toBe('untrained');
         expect(rank(recalculateCharacter(fresh), skill)).toBe('trained');
         expect(slotsOf(fresh, 0)).toHaveLength(0);
 
-        const twice = make(5, 'Fighter', [entry(name), entry(name, ['Survival'])]);
-        const slots = slotsOf(twice, 1);
+        const trained = alreadyTrained(name, skill, ['Survival']);
+        const slots = slotsOf(trained, 0);
         expect(slots).toHaveLength(1);
-        // (the free pick lists every skill, including the already trained one: picking it again is harmless, same as the other grantPick feats)
         expect(slots[0].options.map(o => o.value)).toContain('Survival');
-        expect(rank(recalculateCharacter(twice), 'Survival')).toBe('trained');
+        expect(rank(recalculateCharacter(trained), 'Survival')).toBe('trained');
         expect(rank(recalculateCharacter(make(5, 'Fighter', [entry(name, ['Survival'])])), 'Survival')).toBe('untrained'); // no pick when not already trained
     });
 
     it('the "another skill" list never offers a skill the pick would not raise', () => {
-        const twice = make(5, 'Fighter', [entry('Bouncy Goblin'), entry('Bouncy Goblin')]);
-        const trainedNow = recalculateCharacter(twice).skills.filter(s => s.proficiency !== 'untrained').map(s => s.name);
+        const trained = alreadyTrained('Bouncy Goblin', 'Acrobatics');
+        const trainedNow = recalculateCharacter(trained).skills.filter(s => s.proficiency !== 'untrained').map(s => s.name);
         expect(trainedNow).toContain('Acrobatics');
-        const options = slotsOf(twice, 1)[0].options.map(o => o.value);
+        const options = slotsOf(trained, 0)[0].options.map(o => o.value);
         expect(options).not.toContain('Acrobatics');
         for (const t of trainedNow.filter(n => !/lore/i.test(n))) expect(options).not.toContain(t);
         expect(options).toContain('Survival');
 
         // Hellknight Preferment (already expert in Intimidation): only trained, not yet expert skills
-        const feats = [entry('Hellknight Preferment', undefined, 8, 'archetype'), entry('Hellknight Preferment', undefined, 8, 'archetype')];
-        const hk = recalculateCharacter(make(8, 'Ranger', feats));
-        const hkOptions = slotsOf(hk, 1)[0].options.map(o => o.value);
+        const hk = recalculateCharacter(alreadyExpert());
+        const hkOptions = slotsOf(hk, 0)[0].options.map(o => o.value);
         const expertOrBetter = hk.skills.filter(s => s.proficiency !== 'untrained' && s.proficiency !== 'trained').map(s => s.name);
         expect(hkOptions).toContain('Survival');
         expect(hkOptions).not.toContain('Intimidation');
@@ -69,16 +75,19 @@ describe('Lotto C punto 1: trained in X, or another skill if already trained', (
     });
 
     it('Hellknight Preferment: expert in Intimidation; already expert -> expert in another trained skill; builder invariant on level', () => {
-        // Ranger is trained in Survival; the first copy makes Intimidation expert, the second copy's pick (Survival) becomes expert
-        const feats = [entry('Hellknight Preferment', undefined, 8, 'archetype'), entry('Hellknight Preferment', ['Survival'], 8, 'archetype')];
-        const high = recalculateCharacter(make(8, 'Ranger', feats));
+        const fresh = make(8, 'Ranger', [entry('Hellknight Preferment', undefined, 8, 'archetype')]);
+        expect(rank(recalculateCharacter(fresh), 'Intimidation')).toBe('expert');
+        expect(rank(recalculateCharacter({ ...fresh, level: 7 }), 'Intimidation')).toBe('untrained');
+
+        const high = recalculateCharacter(alreadyExpert(['Survival']));
         expect(rank(high, 'Intimidation')).toBe('expert');
         expect(rank(high, 'Survival')).toBe('expert');
-        const low = recalculateCharacter(make(7, 'Ranger', feats));
+        const low = recalculateCharacter({ ...high, level: 7 });
         expect(rank(low, 'Survival')).toBe('trained');
-        expect(rank(low, 'Intimidation')).toBe('untrained');
-        expect(low.feats).toHaveLength(2);
-        expect(low.feats[1].choices).toEqual(['Survival']);
+        expect(rank(low, 'Intimidation')).toBe('expert');
+        expect(low.feats).toHaveLength(high.feats.length);
+        expect(low.feats[0].choices).toEqual(['Survival']);
+        expect(rank(recalculateCharacter({ ...low, level: 8 }), 'Survival')).toBe('expert');
     });
 });
 

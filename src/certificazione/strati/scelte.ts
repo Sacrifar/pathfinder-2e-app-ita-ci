@@ -269,6 +269,15 @@ export function verificaRiempimento(inv: Inventario, nome: string, caselle: Plan
     return errori;
 }
 
+export function nuoviIncantesimi(prima: Character, dopo: Character) {
+    // Il ricalcolo include in knownSpells anche le scelte fatte sul piano.
+    const piano = Object.entries(dopo.spellbook?.deepLore?.extraSpells ?? {})
+        .filter(([rango, id]) => id !== prima.spellbook?.deepLore?.extraSpells?.[Number(rango)]);
+    const selettore = dopo.spellcasting?.knownSpells.filter(id =>
+        !prima.spellcasting?.knownSpells.includes(id) && !piano.some(([, scelto]) => scelto === id)) ?? [];
+    return { selettore, piano };
+}
+
 export function verificaInnati(caselle: PlanChoice[], tradizione: string, numero: number) {
     const errori: string[] = [];
     if (caselle.length !== numero) errori.push('numero trucchetti ' + caselle.length);
@@ -680,8 +689,19 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             }
         }
         if (azione.a === 'repertorio' || (azione.a === 'scelta' && azione.scelta.flag === 'testo:incantesimo')) {
-            const nuovi = dopo.spellcasting?.knownSpells.filter(id => !prima.spellcasting?.knownSpells.includes(id)) ?? [];
-            risultato.caselle += nuovi.length;
+            const { selettore: nuovi, piano } = nuoviIncantesimi(prima, dopo);
+            risultato.caselle += nuovi.length + piano.length;
+            if (piano.length) {
+                const caselle = getFeaturePlanChoices(prima, enLabels);
+                for (const [rango, id] of piano) {
+                    const box = caselle.find(b => b.id === 'deep-lore-' + rango && b.level <= l);
+                    if (!box?.options.some(o => o.value === id) || !dopo.spellcasting?.knownSpells.includes(id)
+                        || box.options.some(o => {
+                            const inc = getSpellByStoredId(o.value);
+                            return !inc || inc.rank !== Number(rango) || inc.isRitual || !inc.traditions.includes('occult');
+                        })) errore('L' + l + ' Deep Lore rango ' + rango);
+                }
+            }
             const fonte = azione.a === 'scelta' ? foundrySlug(azione.scelta.fonte) : undefined;
             const previsti = t.levels[l - 1].gains.repertoire;
             const ranghi = new Set(nuovi.map(id => getSpellByStoredId(id)!.rank));

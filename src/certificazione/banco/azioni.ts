@@ -59,10 +59,16 @@ export function copione(classe: string, p: Personaggio): Copione {
         aggiungi({ a: 'scelta', scelta, copia, riservati: talentoLibero ? riservati : addestramenti });
         rimaste.delete(scelta);
     };
-    const addestra = (completa: boolean) => aggiungi({
-        a: 'addestramento', nomi: p.abilitaIniziali, completa, riservate: p.aumenti.map(a => a.abilita),
-    });
     const base = iniziali(p, classe);
+    // Il piano garantisce i prerequisiti senza contare Int. Se le abilità ordinarie
+    // non bastano, anticipa solo gli addestramenti necessari e libera i loro aumenti.
+    const int = [base.chiave, ...base.stirpe, ...base.background, ...base.liberi].filter(a => a === 'int').length;
+    const anticipate = p.aumenti.filter(a => a.grado === 'trained').slice(0, Math.max(0, int - p.spazioInt));
+    const aumenti = p.aumenti.filter(a => !anticipate.includes(a));
+    const addestra = (completa: boolean) => aggiungi({
+        a: 'addestramento', completa, riservate: aumenti.map(a => a.abilita),
+        nomi: completa ? [...p.abilitaIniziali, ...anticipate.map(a => a.abilita)] : p.abilitaIniziali,
+    });
     const truffatore = p.sottoclasse === 'Eldritch Trickster';
     if (truffatore) aggiungi({ ...base, chiave: 'dex' });
     // Le abilità del caso «già addestrato» precedono la concessione.
@@ -104,7 +110,7 @@ export function copione(classe: string, p: Personaggio): Copione {
         // Ordine, stirpe di sangue ecc. possono addestrare prima del talento di abilità.
         for (const c of concessi) if (c.talento.endsWith(' Dedication')) scelteDi(c.talento, true);
         if (livello === 1) addestra(true);
-        const aumento = p.aumenti.find(x => x.livello === livello);
+        const aumento = aumenti.find(x => x.livello === livello);
         if (aumento || (livello > 1 && (classe === 'Rogue' || livello % 2 === 1))) {
             aggiungi({ a: 'abilità', nome: aumento?.abilita, grado: aumento?.grado, riservate: p.aumenti.filter(x => x.livello > livello).map(x => x.abilita) });
         }

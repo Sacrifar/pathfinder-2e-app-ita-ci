@@ -328,6 +328,18 @@ it('23b verifica il rapporto dei trucchetti di Dedizione e il grado delle statis
     expect(r.rossi).toContain('L7/pagina4/grado/0 (expert → errato)');
 });
 
+it('rogue-17 confronta separatamente libro e preparazione del Necromante in pagina 4', () => {
+    const inv = inventario('Rogue');
+    const p = pianifica(inv, 1).personaggi.find(x => x.id === 'rogue-17')!;
+    const azioni = copione('Rogue', p).filter(a => a.livello === 1);
+    const s = new Sessione();
+    for (const a of azioni) s.esegui(a);
+    const atteso = caricaAtteso();
+    const r = new Risultato();
+    confrontaLivello(s.personaggio, azioni, atteso.classi.rogue, atteso, r, inv);
+    expect(r.rossi).toEqual([]);
+});
+
 it('22 Lingering Composition manca malgrado i punti', () => guasto(2, r => {
     verificaConcesso(r, 'L1/', 'lingering-composition', ['counter-performance'], []);
 }));

@@ -11,12 +11,12 @@ import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { createEmptyCharacter } from '../../types/character';
 import { _resetCharacterStorageForTests } from '../../utils/characterStorage';
 import { loadSummonTexts } from '../../utils/summonTexts';
-import { createAnimalCompanion, getActions, getFeatById } from '../../data';
+import { createAnimalCompanion, getActions, getFeatById, getSpells } from '../../data';
 import { buildPrintPage1 } from '../../utils/printSheet';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import registro from '../eccezioni.json';
 import { progresso } from '../progresso';
-import { azzeraLessico, campionePer, esiti, firmaVista, parte, pianoIntero, verificaScheda, Verifica, type Caso } from './scheda';
+import { azzeraLessico, campionePer, esiti, firmaVista, parte, pianoIntero, repertorioAtteso, verificaScheda, Verifica, type Caso } from './scheda';
 
 const archivio = Object.entries(localStorage);
 afterAll(() => {
@@ -95,6 +95,21 @@ it('R3 il piano conserva entrambe le alternative di Viking Shieldbearer', () => 
     const tutti = pianoIntero();
     const armi = tutti.flatMap(({ p }) => p.scelte.filter(s => s.fonte === 'Viking Shieldbearer').map(s => s.valore));
     expect(new Set(armi)).toEqual(new Set(['longsword', 'battle-axe']));
+});
+
+it('Deep Lore non conta un potenziamento salvato nel posto riservato del piano', () => {
+    const pg = initializeSpellcastingForClass({
+        ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 18,
+        feats: [{ source: 'class', featId: 'deep-lore', level: 18 }],
+    });
+    const base = getSpells().find(s => s.name === 'Soothe')!.id;
+    const normali = getSpells().filter(s => s.rank === 2 && s.traditions.includes('occult') && !s.isRitual).slice(0, 3);
+    pg.spellcasting!.knownSpells = [base, ...normali.map(s => s.id)];
+    pg.spellcasting!.heightenedSpells = [{ spellId: base, heightenedLevel: 2 }];
+    const secondo = () => repertorioAtteso(pg, 'en').filter(s => s.rango === 2).map(s => s.id);
+    expect(secondo()).toEqual(normali.map(s => s.id));
+    pg.spellcasting!.knownSpells.pop();
+    expect(secondo()).toContain(base);
 });
 
 it('Ultimate Polymath firma anche la magia della musa aggiunta al repertorio', () => {

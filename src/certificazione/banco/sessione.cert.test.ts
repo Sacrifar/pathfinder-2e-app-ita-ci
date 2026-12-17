@@ -25,6 +25,8 @@ import { ANIMIST_APPARITIONS, getDedicationApparition, isAnimist } from '../../u
 import * as libro from '../../utils/craftingFormulaBook';
 import { crossoverPicks } from '../../utils/kreightonCrossover';
 import { getBoostSources } from '../../utils/boostActions';
+import { getSkillTrainingOffer } from '../../utils/skillActions';
+import { getSpellPrintData } from '../../utils/printSpells';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import * as pianoTalenti from '../../utils/featPlanChoices';
 import * as pianoPrivilegi from '../../utils/featurePlanChoices';
@@ -870,6 +872,60 @@ it('risolve i due addestramenti sostitutivi di Bard Dedication prima di completa
     for (const nome of sostituzioni) {
         expect(c.skills.find(s => s.name.toLowerCase() === nome)?.proficiency).toBe('trained');
     }
+});
+
+it('rogue-18 anticipa Società e lascia disponibile il passaggio a esperto al 3°', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.id === 'rogue-18')!;
+    const s = new Sessione();
+    for (const a of copione('Rogue', p)) {
+        if (a.livello > 3) break;
+        const c = s.esegui(a);
+        if (a.a === 'addestramento' && a.completa) {
+            expect(getSkillTrainingOffer(c).totalSlots).toBe(10);
+            expect(c.manualSkillTraining).toHaveLength(10);
+            expect(c.manualSkillTraining).toContain('Society');
+            expect(c.manualSkillTraining).not.toContain('Arcana');
+            expect(c.skills.find(x => x.name === 'Arcana')?.proficiency).toBe('trained');
+            expect(c.skills.find(x => x.name === 'Medicine')?.proficiency).toBe('untrained');
+        }
+    }
+    expect(s.personaggio.skillIncreases[2]).not.toBe('Society');
+    expect(s.personaggio.skills.find(x => x.name === 'Society')?.proficiency).toBe('expert');
+});
+
+it('rogue-19 ritrova i trucchetti della prima Dedizione dopo Multitalented', () => {
+    const p = pianoPilota('Rogue').personaggi.find(x => x.id === 'rogue-19')!;
+    const s = new Sessione();
+    for (const a of copione('Rogue', p)) {
+        if (a.livello > 9) break;
+        s.esegui(a);
+    }
+    const c = verificaRiapertura(s.personaggio);
+    const oracolo = getSpellPrintData(c).entries.find(e => e.id === 'oracle')!;
+    expect(oracolo.cantrips.spells).toHaveLength(2);
+    expect(oracolo.cantrips.spells.map(x => x.spell.name)).toContain('Approximate');
+    const sc = c.spellcasting!;
+    const perso = { ...sc, archetypeEntries: sc.archetypeEntries!.map(e => ({ ...e, knownSpells: [] })) };
+    expect(campiSalvati({ ...c, spellcasting: perso })).not.toEqual(campiSalvati(c));
+});
+
+it('bard-01 riempie il posto di Deep Lore a ogni rango lanciabile', () => {
+    const p = pianoPilota('Bard').personaggi.find(x => x.id === 'bard-01')!;
+    const s = new Sessione();
+    for (const a of copione('Bard', p)) {
+        if (a.livello > 18) break;
+        s.esegui(a);
+    }
+    const c = verificaRiapertura(s.personaggio);
+    const ranghi = getSpellPrintData(c).entries.find(e => e.id === 'class')!.ranks;
+    expect(ranghi.map(r => r.knownCount)).toEqual([5, 4, 4, 4, 4, 4, 4, 4, 4]);
+    const extra = c.spellbook!.deepLore!.extraSpells;
+    expect(Object.keys(extra)).toHaveLength(9);
+    const sotto = s.esegui({ a: 'livello', livello: 17 });
+    expect(sotto.spellbook?.deepLore?.extraSpells).toEqual(extra);
+    expect(sotto.spellcasting!.knownSpells.filter(id => Object.values(extra).includes(id))).toEqual([]);
+    const ritorno = s.esegui({ a: 'livello', livello: 18 });
+    expect(ritorno.spellcasting?.knownSpells).toEqual(c.spellcasting?.knownSpells);
 });
 
 it('non assegna sostituzioni senza sovrapposizione a Bard Dedication', () => {

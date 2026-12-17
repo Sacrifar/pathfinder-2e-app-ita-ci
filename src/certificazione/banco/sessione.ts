@@ -647,6 +647,27 @@ function repertorio(c: Character, richiesto?: { nome: string; rango: number }) {
             c = passo.atteso;
         }
     }
+    // Il selettore ordinario lascia libero il posto di Deep Lore. Lo si
+    // riempie dalla casella del piano, anche al primo accesso a un nuovo rango.
+    if (!richiesto && c.feats.some(f => f.level <= c.level && slug(f.featId) === 'deep-lore')) {
+        const caselle = getFeaturePlanChoices(c, etichette);
+        const presenti = new Set(getValidKnownSpellIds(c, getSpells()));
+        for (const [rango, slot] of Object.entries(c.spellcasting!.spellSlots)) {
+            if (!slot.max || Number(rango) <= 0 || c.spellbook?.deepLore?.extraSpells?.[Number(rango)]) continue;
+            const id = 'deep-lore-' + rango;
+            const box = richiedi(c, 'Deep Lore', id, caselle.find(b => b.id === id && b.level <= c.level));
+            const sc = c.spellcasting!;
+            const scelta = richiedi(c, 'Deep Lore', id, box.options.find(o => {
+                const inc = getSpellByStoredId(o.value);
+                return inc?.rank === Number(rango) && inc.traditions.includes('occult') && inc.rarity === 'common'
+                    && !inc.isRitual && !presenti.has(inc.id);
+            })).value;
+            const extraSpells = { ...c.spellbook?.deepLore?.extraSpells, [rango]: scelta };
+            c = { ...c, spellbook: { ...c.spellbook, deepLore: { ...c.spellbook?.deepLore, extraSpells } },
+                spellcasting: { ...sc, knownSpells: [...sc.knownSpells, scelta] } };
+            passi.push({ atteso: c, applica: pg => box.select(pg, scelta) });
+        }
+    }
     return sequenza(c, passi);
 }
 
@@ -745,7 +766,18 @@ export function campiSalvati(pg: Character): Campi {
     registra(dati, 'swashbucklerArchetype.selectedStyle', c.swashbucklerArchetype?.selectedStyle);
     registra(dati, 'thaumaturgeArchetype.selectedImplement', c.thaumaturgeArchetype?.selectedImplement);
     registra(dati, 'werecreatureArchetype.selectedType', c.werecreatureArchetype?.selectedType);
-    registra(dati, 'knownSpells', c.spellcasting?.knownSpells);
+    // Con Multitalented la Dedizione principale può diventare secondaria.
+    // La scelta resta vincolata alla fonte e alla posizione nel suo libro.
+    const sc = c.spellcasting;
+    const fonte = sc?.archetypeCasting?.replace(/ Archetype$/, '');
+    // Le scelte di Deep Lore restano per rango. Le copie in knownSpells
+    // sono derivate dal livello e vengono verificate dopo il ricalcolo.
+    const extra = c.spellbook?.deepLore?.extraSpells;
+    const dedicati = new Set(Object.values(extra ?? {}));
+    registra(dati, 'deepLore', extra);
+    registra(dati, fonte ? 'knownSpells.' + fonte : 'knownSpells', sc?.knownSpells.filter(id => !dedicati.has(id)));
+    if (sc?.archetypeEntry) registra(dati, 'knownSpells.' + sc.archetypeEntry.archetype, sc.archetypeEntry.knownSpells);
+    for (const e of sc?.archetypeEntries ?? []) registra(dati, 'knownSpells.' + e.archetype, e.knownSpells);
     registra(dati, 'signatureSpells', c.spellcasting?.signatureSpells);
     const ids = new Set<string>();
     for (const pet of c.pets ?? []) {
@@ -879,6 +911,15 @@ function leggiPrivilegio(c: Character, box: PlanChoice, addestramenti: string[])
 
 // R6 è indipendente dalla conservazione. Il piano non decide mai quali chiavi confrontare.
 function verificaPiano(c: Character) {
+    const extra = c.spellbook?.deepLore?.extraSpells;
+    if (extra) {
+        const attivo = c.feats.some(f => f.level <= c.level && slug(f.featId) === 'deep-lore');
+        for (const [rango, id] of Object.entries(extra)) {
+            const copie = c.spellcasting?.knownSpells.filter(x => x === id).length ?? 0;
+            const previsto = attivo && !!c.spellcasting?.spellSlots[Number(rango)]?.max;
+            richiedi(c, 'Deep Lore', id, copie === Number(previsto));
+        }
+    }
     const addestramenti = getSkillTrainingSlotPicks(c);
     for (const box of getFeaturePlanChoices(c, etichette)) {
         if (box.level > c.level) continue;

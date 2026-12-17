@@ -337,6 +337,9 @@ export async function pulsanti(root: ParentNode, dove: string, giro: Giro) {
     ];
     for (const sel of ordine(selettori, inverso)) {
         const elementi = tutti(sel, root).filter(e => !e.matches(':disabled')
+            // Nel libro del Necromante questi pulsanti rimuovono subito il
+            // trucchetto. Solo Aggiungi apre il selettore degli incantesimi.
+            && !(e.matches('.spell-action-btn') && e.title === t('actions.removeSpell'))
             && (root !== document || !e.closest('.tab-content,.mobile-sheet-content')));
         const copie = new Map<string, number>();
         const comandi = elementi.map(el => {
@@ -577,7 +580,7 @@ function verificaColpo(v: Verifica, id: string, m: HTMLElement, colpo: ReturnTyp
     v.uguale(id + ' danni', normalizza(danno), normalizza(colpo.damage));
 }
 
-const rangoRiga = (r: HTMLElement) => Number(r.closest('.spell-rows')?.id.match(/^spell-rank-rows-(\d+)$/)?.[1]);
+const rangoRiga = (r: HTMLElement) => Number(r.closest('.spell-rows')?.id.match(/^spell-rank-rows-(?:a:[^:]+:)?(\d+)$/)?.[1]);
 
 export async function tiri(root: HTMLElement, pagina: string, giro: Giro) {
     const { pg, v, inverso, nuovo } = giro;

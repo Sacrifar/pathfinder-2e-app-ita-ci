@@ -88,7 +88,7 @@ import { dropTakeCoverWhenLowered } from './itemToggleStats';
 import { dropAllyOffersWithoutShield } from './allyOffers';
 import { activeEquipment, applyGrantedArmorAlterations, syncGrantedItems } from './grantedItems';
 import './grantedConditions'; // registers the conditions granted by GrantItem rules in getEffectiveConditions (lotto F3)
-import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat } from './featSlotUsage';
+import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, separateFeatEntries } from './featSlotUsage';
 import { reconcileRageTempHp } from './rageTempHp';
 import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { hasActiveRageState, isKnockedOut, stopRaging } from './barbarianRage';
@@ -111,7 +111,11 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
     if (isProjection(rawCharacter)) return rawCharacter;
     // Take Cover with a tower shield only lasts while the shield is raised
     // A feat entry whose `choices` is not an array (imported or old sheet: `{}`) is read as an array everywhere below
-    const inputCharacter = dropAllyOffersWithoutShield(dropTakeCoverWhenLowered(normalizeFeatEntries(rawCharacter)));
+    const normalized = normalizeFeatEntries(rawCharacter);
+    const entries = separateFeatEntries(normalized.feats ?? []);
+    const inputCharacter = dropAllyOffersWithoutShield(dropTakeCoverWhenLowered(
+        entries === normalized.feats ? normalized : { ...normalized, feats: entries },
+    ));
     // Skill-dependent background feat (Martial Disciple: Cat Fall / Quick Jump)
     // Feats granted by the heritage / background rules and their choices (Ambitious Human: Fleet)
     // The background's own feats come AFTER the origin grants are rebuilt: a copy of a heritage just changed must not count as owned

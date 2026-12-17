@@ -22,7 +22,7 @@ const fixture = (file: string, extra: Partial<Character> = {}): Character => rec
 });
 
 const ABILITA_MENTE = ['arcana', 'nature', 'occultism', 'religion'];
-const ARCHETIPI = ['magus', 'psychic', 'witch', 'wizard'];
+const ARCHETIPI = ['magus', 'necromancer', 'psychic', 'witch', 'wizard'];
 
 type Caso = [string, () => Character, 'mastermindSkill' | 'eldritchTricksterArchetype' | null, string[]];
 const CASI: Caso[] = [

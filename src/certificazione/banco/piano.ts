@@ -32,6 +32,8 @@ export interface Personaggio {
     caratteristicheMinime: Record<string, number>;
     /** Le abilità da addestrare al 1° con le scelte libere */
     abilitaIniziali: string[];
+    /** Quanti posti da Int si possono riempire senza anticipare un addestramento futuro. */
+    spazioInt: number;
     aumenti: Aumento[];
     /** Talenti dati dalla sottoclasse o da un altro talento, senza posto */
     concessi: Array<{ livello: number; talento: string }>;
@@ -442,7 +444,7 @@ export function pianifica(inv: Inventario, seme: number): Piano {
     function costruisci(v: Variante, numero: number, percorso: Talento[] = []): Personaggio | null {
         const p: Personaggio = {
             id: `${inv.classe.toLowerCase()}-${String(numero).padStart(2, '0')}`, sottoclasse: v.sottoclasse.nome, chiave: v.chiave,
-            caratteristicheMinime: {}, abilitaIniziali: [], aumenti: [], concessi: [], posti: [], scelte: [],
+            caratteristicheMinime: {}, abilitaIniziali: [], spazioInt: 0, aumenti: [], concessi: [], posti: [], scelte: [],
             giaAddestrato: v.gia,
         };
         const vuoto = (tipo: TipoPosto) => (livello: number): Vuoto => ({ tipo, livello, massimo: livello });
@@ -673,6 +675,9 @@ export function pianifica(inv: Inventario, seme: number): Piano {
         if (!abilita) throw new Error(`${p.id}: abilità non programmabili`);
         p.abilitaIniziali = abilita.iniziali;
         p.aumenti = abilita.aumenti;
+        const sostitutive = v.gia ? Math.max(1, obbligate(v).length) : 0;
+        p.spazioInt = ABILITA.length - baseDi(v).size - libereDi(v) - sostitutive
+            - p.aumenti.filter(a => a.grado === 'trained').length;
         for (const testo of inv.testiConScelta) {
             if (!usati.has(testo.fonte) || liberi.has(testo.fonte) || DECISE_ALTROVE.has(testo.oggetto)) continue;
             if (testo.maestroIn && !p.aumenti.some(a => a.abilita === testo.maestroIn && a.grado === 'master')) continue;

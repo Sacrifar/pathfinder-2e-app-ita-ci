@@ -23,7 +23,7 @@ import { canCastAsSignatureFromEsotericPolymath } from '../../utils/esotericPoly
 import { isSpellcasterClass } from '../../data/spellSlotProgression';
 import { buildPrintPage5 } from '../../utils/printCompanions';
 import { getSpellByStoredId } from '../../utils/spellSlug';
-import { getFocusSpellList, getInnateSpellList, isFocusCantrip, getValidKnownSpellIds } from '../../utils/spellListData';
+import { getFocusSpellList, getInnateSpellList, isFocusCantrip, getValidKnownSpellIds, getSpellsKnownLimits, repertoireView } from '../../utils/spellListData';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { localizeTrait } from '../../utils/traitLabel';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
@@ -387,11 +387,13 @@ export function haTalento(pg: Character, slug: string) {
 
 export function repertorioAtteso(pg: Character, lingua: PrintLanguage) {
     const firme = getSignatureSpellState(pg);
-    const noti = getValidKnownSpellIds(pg, getSpells()).map(id => getSpellByStoredId(id)!);
+    const ids = getValidKnownSpellIds(pg, getSpells());
+    const noti = ids.map(id => getSpellByStoredId(id)!);
+    const visibili = repertoireView(pg, ids, getSpellsKnownLimits(pg, getSpells()));
     const ranghi = Object.keys(pg.spellcasting?.spellSlots ?? {}).map(Number).filter(n => n > 0);
     return [0, ...ranghi].flatMap(rango => [
         ...noti.filter(s => s.rank === rango),
-        ...getSpontaneousHeightenedSpells(pg, noti, rango),
+        ...getSpontaneousHeightenedSpells(visibili, noti, rango),
     ].map(s => ({
         id: s.id, nome: localizedName(s, lingua), rango,
         firma: firme.all || firme.active.some(id => getSpellByStoredId(id)?.id === s.id)

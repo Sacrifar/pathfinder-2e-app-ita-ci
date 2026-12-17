@@ -7,7 +7,7 @@ import { getShareEidolonMagicSpells } from './summonerSpells';
 import { Character } from '../types';
 import type { ArchetypeSpellcastingEntry, FocusPool, InnateSpell } from '../types/character';
 import { processInnateSpellsFromFeats } from './featChoices';
-import { getSpells } from '../data/pf2e-loader';
+import { getFeatById, getSpells } from '../data/pf2e-loader';
 import { migratePreparedSlots } from './preparedSlots';
 import { getSpellGrantingItem, getSpellForItemChoice, getAllSpellGrantingItemIds } from '../data/spellGrantingItems';
 import { getAllInnateSpellsForCharacter, isInnateSpellSource } from '../data/innateSpellSources';
@@ -226,11 +226,21 @@ function buildDedicationEntries(character: Character): Character {
         ...(existing?.dormantArchetypeEntries ?? []),
     ];
     const activeSlugs = new Set(list.map(e => e.archetypeSlug));
-    // An entry is worth parking if it holds spells or spent slots (B360: a dedication with no known spells still keeps its spent slots)
+    // Keep an otherwise empty snapshot only while its source is still planned. The
+    // Trickster's grant can be temporarily absent in a view without that feat.
+    const hasPlannedSource = (slug: string) => {
+        if (character.eldritchTricksterArchetype === slug) return true;
+        const dedication = DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
+        // feats-grezzo: anche le voci future o inattive conservano la base, senza concedere incantesimi.
+        return character.feats?.some(f => (getFeatById(f.featId)?.id ?? f.featId) === dedication);
+    };
+    // B360: a dedication with no known spells still keeps its spent slots.
     const hasSpentSlots = (e: ArchetypeSpellcastingEntry) =>
         Object.keys(e.dormantSlotsUsed ?? {}).length > 0 || Object.values(e.spellSlots ?? {}).some(s => s.used > 0);
     const dormant = known.filter((e, i) =>
-        !activeSlugs.has(e.archetypeSlug) && (e.baseline || e.knownSpells.length > 0 || hasSpentSlots(e)) && known.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
+        !activeSlugs.has(e.archetypeSlug)
+        && (e.knownSpells.length > 0 || hasSpentSlots(e) || (e.baseline && hasPlannedSource(e.archetypeSlug)))
+        && known.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
     const withDormant = (sc: NonNullable<Character['spellcasting']>): NonNullable<Character['spellcasting']> => {
         const { dormantArchetypeEntries: _drop, ...rest } = sc;
         return dormant.length > 0 ? { ...rest, dormantArchetypeEntries: dormant } : rest;

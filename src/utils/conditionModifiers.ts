@@ -78,7 +78,7 @@ const EMPTY_PENALTIES: ConditionPenalties = {
     fortitudeRelief: 0,
 };
 
-type PenaltyKey = Exclude<keyof ConditionPenalties, 'all' | 'dexBased' | 'strBased' | 'conBased' | 'intBased' | 'wisBased' | 'chaBased' | 'speed'>;
+type PenaltyKey = Exclude<keyof ConditionPenalties, 'fixedAC' | 'all' | 'dexBased' | 'strBased' | 'conBased' | 'intBased' | 'wisBased' | 'chaBased' | 'speed'>;
 
 /**
  * Files a penalty read from the condition data under the field of its rule type: status (worst only), circumstance

@@ -42,6 +42,26 @@ const labels = { language: 'en' as const, t: makePrintTranslator('en'), getName:
 const plan = (c: Character) => getFeatPlanChoices(c, labels);
 const trick = { classSpecializationId: 'racket_eldritch_trickster', abilityBaseScores: { int: 14 } };
 
+it('due riferimenti alla stessa voce conservano un solo effetto e i due posti salvati', () => {
+    const pick: Character['feats'][number] = { featId: 'bouncy-goblin', level: 1, source: 'ancestry' };
+    const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, feats: [pick, pick] });
+    expect(c.skills.find(s => s.name === 'Acrobatics')?.proficiency).toBe('trained');
+    expect(c.feats.filter(f => f.featId === pick.featId)).toHaveLength(2);
+    expect(getEffectiveFeats(c).filter(f => f.featId === pick.featId)).toHaveLength(1);
+});
+
+it('Major Lesson mantiene le tre scelte distinte ai livelli consentiti', () => {
+    const feat = getFeatById('major-lesson')!;
+    const feats: Character['feats'] = [
+        { featId: feat.id, level: 10, source: 'class', choices: ['lesson-of-death'] },
+        { featId: feat.rawId!, level: 14, source: 'class', choices: ['lesson-of-snow'] },
+        { featId: feat.id, level: 18, source: 'class', choices: ['lesson-of-life'] },
+    ];
+    for (const [level, count] of [[18, 3], [14, 2], [10, 1], [18, 3]]) {
+        expect(getEffectiveFeats({ level, feats })).toEqual(feats.slice(0, count));
+    }
+});
+
 it('Necromante nel Truffatore con Int +2', () => {
     const options = (int: number) => getEldritchArchetypeOptions(rogue({ ...trick, level: 1, abilityBaseScores: { int } })).map(o => o.id);
     expect(options(12)).not.toContain('necromancer');
@@ -90,6 +110,20 @@ it('la risposta pesante resta salvata ma perde il bonus alla CA senza le medie',
     expect(removed.feats[0].choices).toEqual(['heavy']);
     expect(ac(c) - ac(removed)).toBe(9);
     expect(ac(recalculateCharacter({ ...removed, feats: [feats[0], ...removed.feats] }))).toBe(ac(c));
+});
+
+it('Colpo Agile verifica il livello della voce di Nimble Roll con entrambi gli identificativi', () => {
+    const strike = getFeatById('nimble-strike')!;
+    const roll = getFeatById('nimble-roll')!;
+    for (const featId of [roll.id, roll.rawId!]) {
+        const c = rogue({ level: 10, feats: [{ featId, source: 'class', level: 12 }] });
+        for (const id of [strike.id, strike.rawId!]) {
+            expect(checkPrerequisites({ ...strike, id }, c)).toMatchObject({
+                met: true, warnings: ['Nimble Roll'], checkedWarnings: ['Nimble Roll'],
+            });
+            expect(checkPrerequisites({ ...strike, id }, { ...c, level: 12 }).warnings ?? []).toEqual([]);
+        }
+    }
 });
 
 it('Colpo Agile avvisa se manca Rotolata Agile senza bloccare', () => {

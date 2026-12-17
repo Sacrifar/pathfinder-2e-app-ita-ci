@@ -112,6 +112,23 @@ describe('L9 regressioni dei comandi', () => {
         expect(clic).toBe(2);
     }, 20_000);
 
+    it.each(['it', 'en'] as const)('Necromante apre Aggiungi senza rimuovere i trucchetti in %s', async lingua => {
+        const traduci = makePrintTranslator(lingua);
+        const root = dom('<div class="spell-actions-row"><button class="spell-action-btn"></button>'
+            + '<button class="spell-action-btn">Detect Magic</button></div>');
+        const [aggiungi, rimuovi] = root.querySelectorAll('button');
+        aggiungi.textContent = traduci('actions.addSpell');
+        rimuovi.title = traduci('actions.removeSpell');
+        const clic = vi.fn();
+        rimuovi.addEventListener('click', clic);
+        apre(aggiungi, '<h2>Browser</h2>');
+        apre(rimuovi, '<h2>Rimozione inattesa</h2>');
+        const v = new Verifica(lingua);
+        await pulsanti(root, 'spells', creaGiro(v, 375, new Set(), false, pg));
+        expect(clic).not.toHaveBeenCalled();
+        expect(v.comandi).toBe(1);
+    });
+
     it('R2 Polymath con Inganno non addestrato ha 33 coppie', () => {
         const bardo = createEmptyCharacter();
         bardo.feats = [{ level: 1, source: 'class', featId: getFeatById('versatile-performance')!.rawId! }];
@@ -235,6 +252,15 @@ describe('L9 regressioni dei comandi', () => {
         await tiri(dom('<div class="spell-row"><span class="spell-row-name clickable">Fear</span></div>'), 'spells', g);
         expect([...g.v.errori].join()).toContain('Fist');
         expect([...g.v.errori].join()).toContain('Fear');
+    });
+
+    it('il tiro di archetipo controlla il rango della voce secondaria', async () => {
+        const root = dom('<div class="spell-rows" id="spell-rank-rows-a:oracle:3"><div class="spell-row">'
+            + '<span class="spell-row-name">Fear</span><button class="spell-row-actions clickable"></button></div></div>');
+        apre(root.querySelector('button')!, '<div class="weapon-actions-title">Fear (Rank 3)</div>');
+        const g = giro();
+        await tiri(root, 'spells', g);
+        expect([...g.v.errori]).toEqual([]);
     });
 
     it('il trucchetto innato accetta il nome semplice o il rango esatto', async () => {

@@ -131,6 +131,13 @@ export function getFeatsInPlay(character: Partial<Pick<Character, 'variantRules'
     return getActiveFeats(character).filter(f => (f.level ?? 1) <= (character.level || 1));
 }
 
+// Redundant copies are marked by object identity. If two slots share an object,
+// give the later slot its own identity so marking it cannot hide the first one.
+export function separateFeatEntries(entries: CharacterFeat[]): CharacterFeat[] {
+    if (new Set(entries).size === entries.length) return entries;
+    return entries.map((entry, i) => entries.indexOf(entry) === i ? entry : { ...entry });
+}
+
 /**
  * The feats that have an EFFECT on the sheet: the ACTIVE ones (`getActiveFeats`) taken at a level up to the character's own
  * (`(f.level ?? 1) <= (character.level || 1)`). Builder invariant: an entry above the current level stays in `feats` but gives
@@ -138,7 +145,7 @@ export function getFeatsInPlay(character: Partial<Pick<Character, 'variantRules'
  * plan future-level feats keep `getActiveFeats` / the raw list.
  */
 export function getEffectiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats']; level?: number }): CharacterFeat[] {
-    const inPlay = getFeatsInPlay(character);
+    const inPlay = separateFeatEntries(getFeatsInPlay(character));
     const redundant = redundantFeatCopies(inPlay, featRefOf);
     return redundant.size ? inPlay.filter(f => !redundant.has(f)) : inPlay;
 }

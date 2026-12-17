@@ -3,7 +3,7 @@ import { useLanguage, useLocalizedName } from '../../../hooks/useLanguage';
 import { archetypeSpellcastingHeading } from '../../../utils/archetypeSpellFlags';
 import { localizeArchetypeName } from '../../../utils/archetypeDedication';
 import { spellRowTraditionMismatch } from '../../../utils/spellPanelStats';
-import { getSpellcastingStats } from '../../../utils/spellStats';
+import { getSpellcastingStats, type SpellcastingStats } from '../../../utils/spellStats';
 import { getArchetypeEntryView, setDirgeCantrip, type ArchetypeEntryView } from '../../../utils/spellListData';
 import { isReanimatorArchetypeSignature } from '../../../utils/reanimatorFeats';
 import { getSpellDamageRank } from '../../../utils/spellRollModifiers';
@@ -16,6 +16,7 @@ import type { ArchetypeSpellcastingEntry } from '../../../types/character';
 import { Icon } from '../../common/Icon';
 import { SpellSlotCount, SpellSlotIcons } from '../SpellSlotIcons';
 import { SpellModificationSelect } from '../SpellModificationSelect';
+import { renderSpellActionIcon } from '../spellActionIcon';
 import { abilityAbbrev, formatModifier } from './spellFormat';
 
 interface DirgeControlsProps {
@@ -56,13 +57,14 @@ interface ArchetypeSpellEntryProps {
     archetypeEntry: ArchetypeSpellcastingEntry;
     /** Apre il browser degli incantesimi sulla voce d'archetipo `slug` (lo stato del browser sta nel pannello) */
     onAddSpell: (archetypeSlug: string) => void;
+    onOpenDiceBox: (spell: LoadedSpell, event: React.MouseEvent, rank: number | undefined, stats: SpellcastingStats) => void;
     /** Rango aperto/chiuso e titolo comprimibile: la scelta e' memorizzata nel pannello, per personaggio */
     isRankOpen: (key: string, rank: number, highest?: number) => boolean;
     renderRankToggle: (key: string, rank: number, title: string, highest?: number) => React.ReactNode;
 }
 
 /** Incantesimi di una voce d'archetipo (es. Mago con Dedizione del Chierico): statistiche, cantrip e ranghi con slot */
-export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ character, onCharacterUpdate, archetypeEntry, onAddSpell, isRankOpen, renderRankToggle }) => {
+export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ character, onCharacterUpdate, archetypeEntry, onAddSpell, onOpenDiceBox, isRankOpen, renderRankToggle }) => {
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
 
@@ -96,6 +98,13 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
     };
 
     const entryStats = getSpellcastingStats(character, { kind: 'archetype', entry: archetypeEntry });
+    const diceButton = (spell: LoadedSpell, rank?: number) => (
+        <button type="button" className="spell-row-actions clickable" title={t('actions.openDiceBox')}
+            aria-label={t('actions.openDiceBox') + ' ' + getName(spell)}
+            onClick={event => onOpenDiceBox(spell, event, rank, entryStats)}>
+            {renderSpellActionIcon(spell.castTime, language)}
+        </button>
+    );
     const isReanimatorGrant = (spellId: string) => isReanimatorArchetypeSignature(character, archetypeEntry, spellId);
     const { ranks, cantrips, spellsAtRank, dirge } = getArchetypeEntryView(archetypeEntry, getSpellById, isReanimatorGrant, character);
     return (
@@ -125,10 +134,11 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
             {cantrips.length > 0 && (
                 <div className="spell-level-group">
                     <div className="spell-level-header"><h5>{t('spells.cantrips') || 'Cantrips'} ({cantrips.length}/{dirge?.limit ?? archetypeEntry.cantrips})</h5></div>
-                    <div className="spell-rows">
+                    <div className="spell-rows" id={`spell-rank-rows-a:${archetypeEntry.archetypeSlug}:0`}>
                         {cantrips.map(sp => (
                             <div key={sp.id} className="spell-row">
                                 <span className="spell-row-name">{getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}</span>
+                                {diceButton(sp)}
                                 {!archetypeEntry.readOnly && !dirge && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
                                 {/* Spell Trickster: a full-width line under the row, at the automatic rank of the cantrip (Sigil at level 4-6 is rank 2-3: Beacon Mark needs 4) */}
                                 <SpellModificationSelect character={character} spell={sp} rank={getSpellDamageRank(character, sp)} onCharacterUpdate={onCharacterUpdate} />
@@ -163,6 +173,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
                                         {getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}
                                         {isReanimatorGrant(sp.id) && <span className="signature-icon" title={t('reanimator.signature')}> <Icon name="star" label={t('reanimator.signature')} /></span>}
                                     </span>
+                                    {diceButton(sp, rank)}
                                     {!archetypeEntry.readOnly && !isReanimatorGrant(sp.id) && ranks.some(r => r > sp.rank) && (
                                         <select
                                             className="spell-rank-select"

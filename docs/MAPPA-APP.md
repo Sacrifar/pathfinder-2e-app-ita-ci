@@ -260,7 +260,13 @@ Le parti del danno (numeri del tiro `getWeaponDamageParts`, dadi di regole e pri
 
 **Al tavolo**: slot e Punti Focalizzazione da spuntare, CD e attacco giusti, danno (anche persistente) e cura con un clic.
 
+`buildDedicationEntries` in `recalcSpells.ts` conserva la base precedente in `archetypeBaseline`. In `dormantArchetypeEntries` restano gli incantesimi e gli usi spesi. Una voce con la sola base rimane se la Dedizione è ancora nel piano o è la scelta salvata del Truffatore Mistico. `spellcastingInitializer` tiene il blocco se ci sono voci dormienti e `dormantSlots` ne ripristina gli usi al riposo.
+
 `getEmptySpellCount` e `fullDeepLoreRanks` in `spellsPanelState` usano `reservedDeepLoreSlot` per le caselle, il selettore e i potenziamenti manuali. Contano solo le versioni apprese ancora visibili. Per il Truffatore con Dedizione del Necromante, `recalcSpells` trasferisce insieme il libro (`knownSpells`) e la preparazione del giorno (`preparedSlots[0]`) quando la fonte cambia posizione. `dirgeCantrips` in `spellListData` li distingue per `DirgeControls`, righe di lancio e stampa anche nella voce secondaria.
+
+Per i dadi delle voci secondarie `ArchetypeSpellEntry` passa a `SpellsPanel` le statistiche della propria intestazione e il rango della riga. I trucchetti seguono il livello del PG. In `buildSpellRollData` contano caratteristica, modificatore, attacco e CD della fonte che lancia.
+
+Nel banco di certificazione `banco/sessione.ts` confronta i trucchetti per Dedizione anche quando cambia la fonte principale. `strati/numeri.ts` verifica separatamente il libro e le preparazioni in pagina 4. Per Deep Lore la sessione e la ripresa in `strati/proprieta.ts` usano le caselle `deep-lore-N` del piano. `repertorioAtteso` in `strati/scheda.ts` legge i potenziamenti da `repertoireView` per il confronto con stampa e pannello.
 
 **Ingressi**: [SpellsPanel.tsx](../src/components/desktop/SpellsPanel.tsx) e `src/components/desktop/spells/` (stesso pannello su desktop e mobile), [spellStats.ts](../src/utils/spellStats.ts), [spellSources.ts](../src/utils/spellSources.ts), [recalcSpells.ts](../src/utils/recalcSpells.ts), [buildSpellRollData.ts](../src/components/desktop/spells/buildSpellRollData.ts).
 
@@ -514,6 +520,7 @@ In apertura `ensureClassArchetypeDedication` copia le risposte dalla prima Dediz
 | Scelta giornaliera | `setFeatDailyPick` in `choiceMap[flag]` | `SituationalEffectsPanel`, `activeRules`, `adjustModifierRules`, `situationalEffects`, `initiativeSubstitution`, `spellDamageMaterial` |
 | Privilegi raggiunti | `getReachedClassFeatures` (scarta `level > PG`), `getChosenClassFeatures` | `buildSheetFacts` (`feature:<slug>`), `armorSpecialization`, `generalFeatEffects`… |
 | Vista a un livello per i prerequisiti | `characterAtLevel` (cache, mai salvata) | `getPrerequisiteCharacter` ([featOffers.ts](../src/utils/featOffers.ts)), che `FeatBrowser` passa a `checkSlotFeatPrerequisites` → `checkPrerequisites` |
+| Prerequisiti verificati e mancanti con avviso non bloccante | `checkPrerequisites` in `prereqValidator.ts` scrive anche `checkedWarnings` per gli avvisi prodotti da una verifica negativa | Il selettore e il banco leggono tutti i `warnings`. `prerequisites.audit.test.ts` distingue le verifiche negative dalle stringhe non riconosciute |
 | Talenti offerti per un posto, e quali si possono prendere | [featOffers.ts](../src/utils/featOffers.ts), **derivato, mai salvato**: `getSlotFeats` (il posto di classe offre anche gli archetipi), `checkSlotFeatPrerequisites`, `isSlotFeatSelectable`, `getPickedFeatSource` (`source` della voce salvata) | `FeatBrowser`; ricerca, filtri, schede e ordine restano nel componente |
 | Le due scelte del racket: abilità della Mente (`mastermindSkill`) e archetipo del Truffatore Mistico (`eldritchTricksterArchetype`) | [rogueChoices.ts](../src/utils/rogueChoices.ts): opzioni e scelta (con ricalcolo) | `RogueModal`; la Mente la legge `specializationSkills`, l'archetipo `rogueEldritchTrickster` |
 | Chiave del Ladro | `boostActions` per la prima classe | `rogueClassKey` usa sempre Destrezza nella vista della seconda classe. Punteggi in `recalcAbilitiesSkills`, CD in `classProficiency`, contatore in `levelOneBoosts`. Solo per il Ladro come prima classe `dedicationSpellcasting` legge la chiave mentale scelta dal Truffatore con Dedizione dello Psichico |

@@ -93,9 +93,11 @@ it.each([
 });
 
 it.each([
+    ['medic-dedication', 'Medicine', 2, false, 'expert', false, 'expert'],
     ['medic-dedication', 'Medicine', 2, true, 'expert', false, 'expert'],
     ['medic-dedication', 'Medicine', 2, false, 'untrained', true, 'expert', 'battle-medicine'],
     ['medic-dedication', 'Medicine', 2, true, 'expert', false, 'expert', 'battle-medicine'],
+    ['medic-dedication', 'Medicine', 2, true, 'expert', false, 'expert', 'battle-medicine', 1],
     ['wizard-dedication', 'Arcana', 2, false, 'trained', true, 'expert'],
     ['barbarian-dedication', 'Athletics', 2, false, 'trained', true, 'expert'],
     ['wrestler-dedication', 'Athletics', 2, false, 'untrained', true, 'expert'],
@@ -103,15 +105,18 @@ it.each([
     ['physical-training', 'Athletics', 8, true, 'trained', true, 'master'],
     ['legendary-tattoo-artist', 'Crafting', 15, true, 'master', true, 'legendary'],
 ] as const)('R23/R20 %# %s %s al %i° con addestramento iniziale %s', (...row) => {
-    const [slug, skill, level, trained, preview, offered, final, prerequisite] = row;
+    const [slug, skill, level, trained, preview, offered, final, prerequisite, prerequisiteLevel = level] = row;
     for (const raw of [false, true]) {
         const id = (name: string) => raw ? getFeatById(name)!.rawId! : name;
         const feats: Character['feats'] = [{ featId: id(slug), level, source: 'class' }];
-        if (prerequisite) feats.push({ featId: id(prerequisite), level, source: 'skill' });
+        if (prerequisite) feats.push({ featId: id(prerequisite), level: prerequisiteLevel, source: 'skill' });
+        const earlier: Character['skillIncreases'] = skill === 'Crafting' ? { 3: skill, 7: skill } : {};
         const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level,
             manualSkillTraining: trained ? [skill] : [],
-            feats,
-            skillIncreases: skill === 'Crafting' ? { 3: skill, 7: skill, [level]: skill } : { [level]: skill } });
+            feats, skillIncreases: { ...earlier, [level]: skill } });
+        const without = recalculateCharacter({ ...c, skillIncreases: earlier });
+        const initial = slug === 'wizard-dedication' || slug === 'barbarian-dedication' ? 'trained' : final;
+        expect(without.skills.find(s => s.name === skill)?.proficiency).toBe(initial);
         const before = getSkillProficienciesBeforeIncrease(c, level);
         expect(before.find(s => s.name === skill)?.proficiency).toBe(preview);
         expect(getIncreasableSkills(before, level).some(s => s.name === skill)).toBe(offered);

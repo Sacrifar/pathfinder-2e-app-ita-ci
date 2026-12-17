@@ -632,12 +632,12 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     // Handle opening the dicebox with spell data (without auto-rolling)
     // `character` here is the character the window is built from: a cast from an item row opens the window right after the cast, in the same handler, so the handler passes the character
     // AFTER the cast (`openDiceBoxForSpellAs`): the one in the component's closure still has the spellshape armed (or the chip just taken away), and the window would read it
-    const openDiceBoxForSpellAs = (character: Character, spell: LoadedSpell, event: React.MouseEvent, heightenedLevel?: number, castSource: 'slot' | 'other' = 'slot', innateEntry?: Pick<InnateSpell, 'tradition' | 'keyAbility' | 'mythicProficiency'>, variantSourceKey?: string, statsOverride?: { keyMod: number; spellAttack: number; spellDC: number }) => {
+    const openDiceBoxForSpellAs = (character: Character, spell: LoadedSpell, event: React.MouseEvent, heightenedLevel?: number, castSource: 'slot' | 'other' = 'slot', innateEntry?: Pick<InnateSpell, 'tradition' | 'keyAbility' | 'mythicProficiency'>, variantSourceKey?: string, statsOverride?: { keyAbility?: typeof mainKeyAbility; keyMod: number; spellAttack: number; spellDC: number }) => {
         event.stopPropagation();
         // I dati della finestra si costruiscono in spells/buildSpellRollData.ts (stesse regole di prima; `spellRequiresAttackRoll` e `bloodragerCastDrained` restano del pannello)
         const { spellData, damageMaterial } = buildSpellRollData({
             character, spell, heightenedLevel, castSource, innateEntry, variantSourceKey, variantActions, focusSpellIdSet, statsOverride,
-            mainStats: { keyAbility: mainKeyAbility, keyMod, spellAttack, spellDC },
+            mainStats: { keyAbility: statsOverride?.keyAbility ?? mainKeyAbility, keyMod, spellAttack, spellDC },
             language, t, getName, spellRequiresAttackRoll, bloodragerCastDrained,
         });
         openDiceBoxWithSpell(spellData);
@@ -1030,7 +1030,12 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                 onRemoveSpell={handleRemoveSpell}
                 getSpellFromSlug={getSpellFromSlug}
             />
-            {archetypeEntries.map(entry => <React.Fragment key={entry.archetypeSlug}><ArchetypeSpellEntry character={character} onCharacterUpdate={onCharacterUpdate} archetypeEntry={entry} onAddSpell={handleAddArchetypeSpell} isRankOpen={isRankOpen} renderRankToggle={renderRankToggle} /></React.Fragment>)}
+            {archetypeEntries.map(entry => (
+                <ArchetypeSpellEntry key={entry.archetypeSlug} character={character} onCharacterUpdate={onCharacterUpdate}
+                    archetypeEntry={entry} onAddSpell={handleAddArchetypeSpell} isRankOpen={isRankOpen} renderRankToggle={renderRankToggle}
+                    onOpenDiceBox={(spell, event, rank, stats) =>
+                        openDiceBoxForSpellAs(character, spell, event, rank, 'slot', undefined, undefined, stats)} />
+            ))}
         </div>
     );
 

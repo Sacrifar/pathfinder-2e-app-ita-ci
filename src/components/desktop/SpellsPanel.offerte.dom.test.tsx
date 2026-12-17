@@ -21,7 +21,8 @@ import { getClassArchetypeDedications } from '../../utils/classArchetypeDedicati
 import { getClassIdByName } from '../../data/classMetadata';
 import { getFeats, getSpells } from '../../data/pf2e-loader';
 import * as languageModule from '../../hooks/useLanguage';
-import { DiceRollerProvider } from '../../hooks/useDiceRoller';
+import { DiceRollerProvider, useDiceRoller } from '../../hooks/useDiceRoller';
+import { getSpellcastingStats } from '../../utils/spellStats';
 import { en } from '../../i18n/en';
 import { SpellsPanel } from './SpellsPanel';
 import { getAllArcaneSchools } from '../../utils/wizardArcaneSchool';
@@ -344,6 +345,37 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         };
         expect(await ranks(2)).toContain('2');
         expect(await ranks(3)).not.toContain('2');
+    });
+
+    it('apre i dadi dei trucchetti dell’Oracolo con Carisma anche quando la voce principale è il Chierico', async () => {
+        const rogue = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 9,
+            ancestryId: getAncestries().find(a => a.name === 'Human')!.id,
+            classSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: 'oracle' } as Character);
+        const knownSpells = ['Approximate', 'Bullhorn'].map(name => getSpells().find(s => s.name === name)!.id);
+        const pg = recalculateCharacter({ ...rogue, spellcasting: { ...rogue.spellcasting!, knownSpells },
+            feats: [...rogue.feats, { featId: 'multitalented', level: 9, source: 'ancestry' },
+                { featId: 'cleric-dedication', level: 9, source: 'bonus', grantedBy: 'multitalented' }] });
+        const character = { ...pg, abilityScores: { ...pg.abilityScores, cha: 18, wis: 14 } };
+        expect(character.spellcasting?.archetypeCasting).toBe('Cleric Archetype');
+        const entry = character.spellcasting!.archetypeEntries!.find(e => e.archetypeSlug === 'oracle')!;
+        const stats = getSpellcastingStats(character, { kind: 'archetype', entry });
+        expect(stats.keyAbility).toBe('cha');
+        expect(stats.spellDC).not.toBe(getSpellcastingStats(character).spellDC);
+        const Dadi = () => {
+            const dati = useDiceRoller().pendingSpellData;
+            return <output>{dati && [dati.spellId, dati.spellAttack, dati.spellDC].join('|')}</output>;
+        };
+        const update = vi.fn();
+        await act(async () => { root.render(<DiceRollerProvider>
+            <SpellsPanel character={character} onCharacterUpdate={update} /><Dadi />
+        </DiceRollerProvider>); });
+        const righe = container.querySelectorAll('.archetype-spellcasting-section .spell-row');
+        expect(righe).toHaveLength(2);
+        for (const [i, id] of knownSpells.entries()) {
+            await clicca(righe[i].querySelector('.spell-row-actions.clickable'));
+            expect(container.querySelector('output')?.textContent).toBe([id, stats.spellAttack, stats.spellDC].join('|'));
+        }
+        expect(update).not.toHaveBeenCalled();
     });
 
     it('R12 il libro e i due preparati seguono il Necromante con Multitalented e al ritorno', async () => {

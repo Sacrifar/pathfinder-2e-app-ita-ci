@@ -51,8 +51,10 @@ export interface PrereqResult {
     unmet?: string[];
     /** The feat's level when the character's level is below it (a blocking reason that is not part of `unmet`, shown on its own). */
     levelRequired?: number;
-    /** Narrative prerequisites the sheet cannot verify (alignment, backstory...): shown to the player, never blocking. */
+    /** Non-blocking requirements shown to the player, including narrative ones. */
     warnings?: string[];
+    /** Subset of warnings the parser checked and found unmet, but the picker allows. */
+    checkedWarnings?: string[];
 }
 
 interface LoadedFeatLike {
@@ -266,6 +268,7 @@ export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character
     const unmetReasons: string[] = [];
     const unmetPrereqs: string[] = [];
     const warnings: string[] = [];
+    const checkedWarnings: string[] = [];
     const nonBlockingPrereqs = isClassArchetypeDedicationLike(feat);
 
     // Check level requirement
@@ -318,8 +321,11 @@ export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character
         }
         if (!result.met) {
             // Anyone may take a class archetype Dedication (Pathbuilder does too): the prerequisite is only displayed
-            const nimbleRoll = (feat.id === 'nimble-strike' || feat.id === 'mrmPbgX3trgnkXQU') && prereq === 'Nimble Roll';
-            if (nonBlockingPrereqs || nimbleRoll) warnings.push(prereq);
+            const nimbleRoll = feat.id && featIdToSlug(feat.id) === 'nimble-strike' && prereq.trim().toLowerCase() === 'nimble roll';
+            if (nonBlockingPrereqs || nimbleRoll) {
+                warnings.push(prereq);
+                checkedWarnings.push(prereq);
+            }
             else { unmetReasons.push(result.reason || prereq); unmetPrereqs.push(prereq); }
         }
         // The parser works on lowercase text: show the feat's own wording when the whole prerequisite is the warning
@@ -332,6 +338,7 @@ export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character
         ...(levelRequired !== undefined ? { levelRequired } : {}),
         ...(unmetPrereqs.length > 0 ? { unmet: unmetPrereqs } : {}),
         ...(warnings.length > 0 ? { warnings } : {}),
+        ...(checkedWarnings.length > 0 ? { checkedWarnings } : {}),
     };
 }
 
@@ -664,6 +671,11 @@ function checkProficiencySentencePrereq(prereq: string, character: Character): S
  * Parse a single prerequisite string and check it against character
  */
 function parseAndCheckPrereq(prereq: string, character: Character): SinglePrereqResult {
+    // Player Core p. 175: a planned Nimble Roll above this level cannot qualify Nimble Strike.
+    if (prereq.trim() === 'nimble roll') {
+        return getEffectiveFeats(character).some(f => featIdToSlug(f.featId) === 'nimble-roll')
+            ? { met: true } : { met: false, reason: 'Requires Nimble Roll' };
+    }
     // Narrative conditions the character data cannot represent ("member of the Ulfen Guard",
     // "..., or you've trained with a champion of ..."): never block the feat on them.
     // "<checkable>, or you've trained with ...": the checkable branch is evaluated; when it is met nothing is shown,

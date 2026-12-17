@@ -94,13 +94,15 @@ describe('wizard detectors respect inactive archetype feats', () => {
         expect(hasSpellbookProdigy(make(feats, true))).toBe(true);
     });
 
-    it('Arcane Breadth count ignores inactive copies', () => {
-        const feats = [
-            { featId: 'arcane-breadth', level: 1, source: 'class', slotType: 'class' } as CharacterFeat,
-            archetypeFeat('arcane-breadth', { level: 2 }),
-        ];
-        expect(getArcaneBreadthCount(make(feats))).toBe(1);
-        expect(getArcaneBreadthCount(make(feats, true))).toBe(2);
+    it('Arcane Breadth ignores inactive copies and counts two active slots only once', () => {
+        // Player Core p. 223, description «Increase the spell slots ... by 1», senza Special per riprenderlo.
+        const free = archetypeFeat('arcane-breadth', { level: 8 });
+        expect(getArcaneBreadthCount(make([free], false))).toBe(0);
+        expect(getArcaneBreadthCount(make([free], true))).toBe(1);
+
+        const regular: CharacterFeat = { featId: 'arcane-breadth', level: 10, source: 'class', slotType: 'class' };
+        expect(getArcaneBreadthCount(make([free, regular], false))).toBe(1);
+        expect(getArcaneBreadthCount(make([free, regular], true))).toBe(1);
         expect(getArcaneBreadthCount(make([]))).toBe(0);
     });
 

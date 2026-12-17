@@ -16,7 +16,7 @@ import { checkSlotFeatPrerequisites } from '../../utils/featOffers';
 import { createEmptyCharacter } from '../../types/character';
 import { getSpells } from '../../data';
 import type { PlanChoice } from '../../utils/planChoiceTypes';
-import { caratteristicheEidolon, sceltaDiChiave, elencoChiuso, talentiDellaMusa, prerequisitiAttesi, verificaAvviso, verificaRiempimento, verificaInnati,
+import { caratteristicheEidolon, sceltaDiChiave, elencoChiuso, talentiDellaMusa, prerequisitiAttesi, verificaAvviso, verificaRiempimento, verificaInnati, nuoviIncantesimi,
     debolezza, righeAggiuntive, occupante, figlie, costruisci, verificaPiano, stessaLista, valoriAperti, enLabels, type Costruito } from './scelte';
 
 let dom: EnvironmentReturn;
@@ -390,6 +390,16 @@ it('07 scarta un trucchetto solo divino da Minor Magic arcana senza choiceIndex'
     expect(verificaInnati([prima, seconda], 'arcane', 2)).toEqual([]);
     seconda.options.push({ label: divino.name, value: divino.id });
     expect(verificaInnati([prima, seconda], 'arcane', 2)).toHaveLength(1);
+});
+
+it('Deep Lore distingue le scelte del piano dal selettore anche allo stesso rango', () => {
+    const prima = createEmptyCharacter();
+    const dopo = createEmptyCharacter();
+    const [ordinario, extra] = getSpells().filter(s => s.rank === 9 && s.traditions.includes('occult') && !s.isRitual);
+    dopo.spellcasting = { ...dopo.spellcasting!, knownSpells: [ordinario.id, extra.id] };
+    dopo.spellbook = { deepLore: { extraSpells: { 9: extra.id } } };
+    expect(nuoviIncantesimi(prima, dopo)).toEqual({ selettore: [ordinario.id], piano: [['9', extra.id]] });
+    expect(nuoviIncantesimi(dopo, dopo)).toEqual({ selettore: [], piano: [] });
 });
 
 it('12 confronta risposte effettive anche se le varianti sono in parti diverse', () => {

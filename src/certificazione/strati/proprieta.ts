@@ -22,6 +22,7 @@ import { confirmFormulaBookChoice } from '../../utils/craftingFormulaBook';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage } from '../../utils/featActions';
 import { parseGrantedItems } from '../../utils/featChoiceParsing';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
+import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 import { applyFeatSelection } from '../../utils/featSelection';
 import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { getPickedFeatSource, isSlotFeatSelectable } from '../../utils/featOffers';
@@ -36,7 +37,7 @@ import { applySkillIncrease, applySkillTraining, buildSkillTraining, getSkillTra
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { addBrowserSpellTo, toggleSignatureSpellOf } from '../../utils/spellsPanelState';
 import { mulberry32 } from '../banco/seme';
-import { enLabels, type Costruito, type Passo } from './scelte';
+import { enLabels, nuoviIncantesimi, type Costruito, type Passo } from './scelte';
 import { senzaVolatili } from './volatili';
 
 const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -150,10 +151,16 @@ export function rispondi(c: Character, f: CharacterFeat, riferimento: Character,
 }
 
 function incantesimi(c: Character, { prima, dopo }: Passo) {
-    for (const id of nuove(prima.spellcasting?.knownSpells, dopo.spellcasting?.knownSpells)) {
+    const { selettore, piano } = nuoviIncantesimi(prima, dopo);
+    for (const id of selettore) {
         c = addBrowserSpellTo(c, getSpellByStoredId(id)!, { activeSubTab: 'spells', browserTarget: 'class',
             browserArchetypeSlug: null, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false,
             browserMiraculous: false, slotMode: false, altMode: null });
+    }
+    for (const [rango, id] of piano) {
+        const box = getFeaturePlanChoices(c, enLabels).find(b => b.id === 'deep-lore-' + rango && b.level <= c.level);
+        if (!box?.options.some(o => o.value === id)) throw new Error('Deep Lore non offerta al rango ' + rango);
+        c = box.select(c, id);
     }
     return c;
 }
