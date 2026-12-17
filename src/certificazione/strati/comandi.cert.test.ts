@@ -11,7 +11,7 @@ import { getActions, getFeatById, getFeats } from '../../data';
 import { actionNameTranslations } from '../../data/translations';
 import { localizeTrait } from '../../utils/traitLabel';
 import { progresso } from '../progresso';
-import { haTalento, costruisci, esiti, Verifica, type Caso } from './scheda';
+import { haTalento, campionePer, esiti, Verifica, type Caso } from './scheda';
 import { ambiente, monta, valori, visita, visitaPannelli, creaGiro, pulsanti, pianoVisibile, verificaRiga,
     tiri, progetti, classe, azioniAbilita } from './comandi';
 
@@ -403,8 +403,8 @@ describe('L9 sulla scheda vera', () => {
     async function esegui(esamina: typeof visita) {
         vi.stubGlobal('fetch', () => Promise.reject(new Error('rete assente')));
         const risultati = [];
-        campione ??= [...costruisci()];
         const controllo = esamina === visita ? 'comandi' : 'pannelli';
+        campione ??= campionePer(controllo);
         const finito = progresso(controllo, campione.length);
         for (const caso of campione) {
             const inizio = performance.now();

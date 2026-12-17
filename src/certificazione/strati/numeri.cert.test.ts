@@ -11,7 +11,7 @@ import { readSheet } from '../../utils/__reference__/readSheet';
 import { hasSurpriseAttack } from '../../utils/initiativeSkill';
 import type { Copione } from '../banco/azioni';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
-import { caricaAtteso, caricaEccezioni, confrontaEccezioni } from '../atteso.schema';
+import { caricaAtteso, caricaEccezioni, confrontaEccezioni, type Classe, type Eccezione } from '../atteso.schema';
 import { copione } from '../banco/azioni';
 import { pianifica } from '../banco/piano';
 import { inventario } from '../banco/inventario';
@@ -115,6 +115,21 @@ function eseguiTutti<T>(scelti: T[], esegui: (x: T) => void, rifiuto: (x: T, e: 
             rifiuto(x, e);
         }
     }
+}
+
+function gestisciRifiuto(
+    eccezioni: Eccezione[],
+    errori: string[],
+    finito: Record<'numeri' | 'situazioni', ReturnType<typeof progresso>>,
+    stampa: (testo: string) => void = testo => process.stdout.write(testo),
+) {
+    return ({ classe, pg }: { classe: Classe; pg: { id: string } }, e: NonOfferta) => {
+        stampa(e.message + '\n');
+        const { nonDichiarati } = confrontaEccezioni(eccezioni, 'sessione', classe, [e.rilievo]);
+        errori.push(...nonDichiarati);
+        finito.numeri(pg.id, nonDichiarati.length);
+        finito.situazioni(pg.id, nonDichiarati.length);
+    };
 }
 
 // Le prove negative iniettano un risultato difettoso nel confronto di produzione.
@@ -322,14 +337,31 @@ it('23 conteggi errati sulla quarta pagina', () => guasto(2, r => {
     conteggioPagina(r, 'repertorio', 3, '3/4');
 }));
 
-it('31 esegue il secondo copione anche dopo NonOfferta', () => {
-    const visite: string[] = [];
-    eseguiTutti(['primo', 'secondo'], id => {
+function provaRifiuto(dichiarata: boolean) {
+    const voce = 'primo L1 [abilità] non offerta: Occultism';
+    const classe = 'rogue' as const;
+    const eccezioni: Eccezione[] = dichiarata ? [{
+        id: 'rifiuto-di-prova', classe, controllo: 'sessione', voce, motivo: 'Rifiuto simulato',
+        prova: { file: 'src/certificazione/strati/numeri.cert.test.ts', test: '31 esegue il secondo copione anche dopo NonOfferta' },
+    }] : [];
+    const errori: string[] = [];
+    const finito = { numeri: vi.fn(), situazioni: vi.fn() };
+    const stampa = vi.fn();
+    const scelti = ['primo', 'secondo'].map(id => ({ classe, pg: { id } }));
+    eseguiTutti(scelti, ({ pg: { id } }) => {
         if (id === 'primo') throw new NonOfferta({ name: id, level: 1 } as Character, 'abilità', 'Occultism');
-        visite.push(id);
-    }, (_, e) => visite.push(e.rilievo));
-    expect(visite).toEqual(['primo L1 [abilità] non offerta: Occultism', 'secondo']);
-});
+        finito.numeri(id, 0);
+        finito.situazioni(id, 0);
+    }, gestisciRifiuto(eccezioni, errori, finito, stampa));
+    expect(stampa.mock.calls).toEqual([[voce + '\n']]);
+    expect(errori).toEqual(dichiarata ? [] : [voce]);
+    for (const contatore of Object.values(finito)) {
+        expect(contatore.mock.calls).toEqual([['primo', dichiarata ? 0 : 1], ['secondo', 0]]);
+    }
+}
+
+it('31 esegue il secondo copione anche dopo NonOfferta', () => provaRifiuto(false));
+it('31b NonOfferta dichiarata conclude il PG senza scarti in entrambi gli strati', () => provaRifiuto(true));
 
 // Fotografia delle sole manifestazioni già verificate sul piano a seme 1.
 // Una causa occupa una voce, ma deve riprodursi per intero in ogni copione
@@ -498,13 +530,7 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
             if (rilievi.length) process.stdout.write('scarti ' + raggruppa(rilievi).join(' | ') + '\n');
             if (r.mancanti.length) process.stdout.write('atteso mancante ' + raggruppa(r.mancanti).join(' | ') + '\n');
         }
-    }, ({ classe, pg }, e) => {
-        process.stdout.write(e.message + '\n');
-        const { nonDichiarati } = confrontaEccezioni(eccezioni, 'sessione', classe, [e.rilievo]);
-        errori.push(...nonDichiarati);
-        finito.numeri(pg.id, nonDichiarati.length);
-        finito.situazioni(pg.id, nonDichiarati.length);
-    });
+    }, gestisciRifiuto(eccezioni, errori, finito));
     for (const e of eccezioni.filter(e => e.controllo === 'numeri' || e.controllo === 'situazioni')) {
         if (e.voce.startsWith('causa/') || e.voce.startsWith('comune/')) {
             if (!tutti.some(x => e.classe === x.classe && Object.hasOwn(manifestazioni(x.pg.id, 0), e.voce))) errori.push('causa senza copione ' + e.id);

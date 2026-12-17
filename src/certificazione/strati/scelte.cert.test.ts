@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { builtinEnvironments, type EnvironmentReturn } from 'vitest/environments';
 import { upsertCharacter, _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
@@ -90,19 +92,21 @@ function cause(controllo: Controllo, errore: string): string[] {
     });
 }
 
-function verifica(controllo: Controllo, id: string, errori: string[], raccolta: Set<string>) {
+function verifica(controllo: Controllo, id: string, errori: string[], raccolta: Set<string>, elenco = registro) {
     const rilevate = [...new Set(errori.flatMap(errore => cause(controllo, errore)))];
-    const voci = registro.filter(e => e.controllo === controllo);
+    const voci = elenco.filter(e => e.controllo === controllo);
     const nuove = rilevate.filter(c => !voci.some(e => chiave(e) === c));
-    expect.soft(nuove, id + ' ' + errori.join('; ')).toEqual([]);
-    let scarti = nuove.length;
-    for (const e of voci.filter(e => storiche.has(e.id) && e.voce.startsWith(id + ' '))) {
-        const osservate = errori.map(x => id + ' ' + x.replace(/^sostituzione racket /, 'in sospeso '));
-        expect.soft(osservate).toContain(e.voce);
-        if (!osservate.includes(e.voce)) scarti++;
-    }
+    const osservate = errori.map(x => id + ' ' + x.replace(/^sostituzione racket /, 'in sospeso '));
+    const mancanti = voci.filter(e => storiche.has(e.id) && e.voce.startsWith(id + ' ') && !osservate.includes(e.voce));
     rilevate.forEach(k => raccolta.add(k));
-    return scarti;
+    return { nuove, mancanti: mancanti.map(e => e.voce), scarti: nuove.length + mancanti.length };
+}
+
+function verificaRegistro(controllo: Controllo, id: string, errori: string[], raccolta: Set<string>) {
+    const esito = verifica(controllo, id, errori, raccolta);
+    expect.soft(esito.nuove, id + ' ' + errori.join('; ')).toEqual([]);
+    expect.soft(esito.mancanti, id + ' voci storiche assenti').toEqual([]);
+    return esito;
 }
 
 function superate(controllo: Controllo, rilevate: string[]) {
@@ -120,13 +124,37 @@ it('copre gli elenchi aperti e chiusi sul piano intero e verifica le cause del r
 it('riconosce una causa su più livelli e segnala campi estranei e cause superate', () => {
     const scarti = [10, 12].map(l => 'L' + l + ' nimble-strike blocco assente Nimble Roll');
     const rilevate = new Set<string>();
-    expect(verifica('scelte', 'prova', scarti, rilevate)).toBe(0);
+    expect(verificaRegistro('scelte', 'prova', scarti, rilevate).scarti).toBe(0);
     expect([...rilevate]).toEqual(['nimble-strike']);
     expect(superate('scelte', [])).toContain('l8-nimble-strike');
     expect(superate('scelte', ['nimble-strike'])).not.toContain('l8-nimble-strike');
     const altro = 'ripresa fonte spellcasting.focusSpells.0,derivati.scheda.skills.arcana';
     expect(cause('proprieta', altro)).toEqual(['ordine-focus', altro]);
     expect(cause('scelte', 'L10 altro blocco assente Nimble Roll')).not.toContain('nimble-strike');
+});
+
+it('pubblica il cumulativo di cause nuove su più livelli, voci storiche assenti e cause miste', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cert-scelte-'));
+    try {
+        vi.stubEnv('CERT_PROGRESSO', dir);
+        vi.stubEnv('CERT_PARTI', '1');
+        const finito = progresso('scelte', 3);
+        const rilevate = new Set<string>();
+        const livelli = [10, 12].map(l => 'L' + l + ' nimble-strike blocco assente Nimble Roll');
+        const senzaNimble = registro.filter(e => e.id !== 'l8-nimble-strike');
+        function prova(id: string, errori: string[], elenco: typeof registro, attesi: number, totale: number) {
+            const { scarti } = verifica('scelte', id, errori, rilevate, elenco);
+            expect(scarti).toBe(attesi);
+            finito(id, scarti);
+            expect(JSON.parse(readFileSync(join(dir, 'scelte.json'), 'utf8'))).toMatchObject({ ultimo: id, scarti: totale });
+        }
+        prova('rogue-01', livelli, senzaNimble, 1, 1);
+        prova('rogue-15', [], registro, 1, 2);
+        prova('rogue-02', [...livelli, 'nuova A', 'nuova B'], registro, 2, 4);
+    } finally {
+        vi.unstubAllEnvs();
+        rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 function partizione<T>(elenco: T[], parti: number, parte: number) {
@@ -168,7 +196,7 @@ it('controlla righe e offerte, verifica ogni concessione e la risposta delle cas
         const { classe, pg } = d;
         const c = costruzione(d);
         expect(c.livelli).toHaveLength(20);
-        let scarti = verifica('scelte', pg.id, c.errori, scelte);
+        let { scarti } = verificaRegistro('scelte', pg.id, c.errori, scelte);
         const finale = c.livelli[19];
         for (const x of pg.concessi) {
             const presente = finale.feats.some(f => f.grantedBy && f.level === x.livello && getFeatById(f.featId)?.name === x.talento);
@@ -255,7 +283,7 @@ it('verifica la rimozione di ogni voce, le copie e il ripristino dei derivati', 
         const copie = talenti.filter(x => x.grantedBy).length;
         expect.soft(p.tolti, d.pg.id).toBe(talenti.length);
         expect.soft(p.nCopie, d.pg.id).toBe(copie);
-        const scarti = verifica('proprieta', d.pg.id, p.errori, rilevate);
+        const { scarti } = verificaRegistro('proprieta', d.pg.id, p.errori, rilevate);
         finito(d.pg.id, scarti + Number(p.tolti !== talenti.length) + Number(p.nCopie !== copie));
     }
     if (parti === 1) expect.soft(superate('proprieta', [...rilevate])).toEqual([]);

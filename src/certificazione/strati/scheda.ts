@@ -34,6 +34,7 @@ import { copione, type Copione } from '../banco/azioni';
 import { inventario } from '../banco/inventario';
 import { pianifica } from '../banco/piano';
 import { Sessione } from '../banco/sessione';
+import { preparaCampione } from '../progresso';
 
 type Livello = { pg: Character; azioni: Copione };
 export type Caso = { id: string; classe: Classe; livelli: Livello[]; costruzione: number };
@@ -54,8 +55,14 @@ export function pianoIntero() {
     });
 }
 
-export function* costruisci(): Generator<Caso> {
-    for (const { classe, piano, p } of parte(pianoIntero())) {
+export function campionePer(strato: 'scheda' | 'comandi' | 'pannelli') {
+    const scelti = parte(pianoIntero());
+    return preparaCampione(strato, scelti.length, segnala => costruisci(scelti, segnala));
+}
+
+function* costruisci(scelti: ReturnType<typeof pianoIntero>, segnala: (id: string) => void): Generator<Caso> {
+    for (const { classe, piano, p } of scelti) {
+        segnala(p.id);
         const inizio = performance.now();
         const sessione = new Sessione();
         const livelli: Livello[] = [];

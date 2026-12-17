@@ -16,7 +16,7 @@ import { buildPrintPage1 } from '../../utils/printSheet';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import registro from '../eccezioni.json';
 import { progresso } from '../progresso';
-import { azzeraLessico, costruisci, esiti, firmaVista, parte, pianoIntero, verificaScheda, Verifica, type Caso } from './scheda';
+import { azzeraLessico, campionePer, esiti, firmaVista, parte, pianoIntero, verificaScheda, Verifica, type Caso } from './scheda';
 
 const archivio = Object.entries(localStorage);
 afterAll(() => {
@@ -126,7 +126,7 @@ it('D1 la voce di stampa della musa da sola non giustifica il difetto nei pannel
 });
 
 let campione: Caso[];
-const personaggi = () => campione ??= [...costruisci()];
+const personaggi = () => campione ??= campionePer('scheda');
 
 it('le azioni di Stamina stampano sia la voce del catalogo sia quella del talento', () => {
     for (const slug of ['steel-your-resolve', 'encouraging-words']) {
