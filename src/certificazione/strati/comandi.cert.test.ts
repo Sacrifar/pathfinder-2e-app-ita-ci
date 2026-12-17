@@ -13,6 +13,8 @@ import { actionNameTranslations } from '../../data/translations';
 import { localizeTrait } from '../../utils/traitLabel';
 import { progresso } from '../progresso';
 import { haTalento, campionePer, esiti, Verifica, type Caso } from './scheda';
+import type { Copione } from '../banco/azioni';
+import { checkSlotFeatPrerequisites } from '../../utils/featOffers';
 import { ambiente, monta, valori, visita, visitaPannelli, creaGiro, pulsanti, pianoVisibile, verificaRiga,
     tiri, progetti, classe, azioniAbilita } from './comandi';
 
@@ -81,19 +83,46 @@ function preparaLista() {
     return () => list.mockRestore();
 }
 
-function verificaArtigianato(prima: ReturnType<typeof getSkillProficienciesBeforeIncrease>, livello: number) {
-    expect(prima.find(s => s.name === 'Crafting')?.proficiency).toBe('master');
+function verificaArtigianato(prima: ReturnType<typeof getSkillProficienciesBeforeIncrease>, livello: number, azioni: Copione) {
+    const aumento = azioni.find(a => a.livello === livello && a.a === 'abilità');
+    if (aumento?.a !== 'abilità') throw new Error('Aumento di abilità assente al livello ' + livello);
+    // Il copione indica il grado raggiunto. Può soddisfare il prerequisito
+    // prima del talento nello stesso livello (Player Core, p. 29).
+    const atteso = aumento.grado === 'master' ? 'expert' : 'master';
+    expect(prima.find(s => s.name === 'Crafting')?.proficiency).toBe(atteso);
     expect(getIncreasableSkills(prima, livello).some(s => s.name === 'Crafting')).toBe(true);
 }
 
 describe('L9 regressioni dei comandi', () => {
+    it('R35 ammette maestro ottenuto con l’aumento prima del talento nello stesso livello', () => {
+        const talento = getFeatById('legendary-tattoo-artist')!;
+        const base = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 19,
+            manualSkillTraining: ['Crafting'], skillIncreases: { 17: 'Crafting' },
+            feats: [{ featId: 'tattoo-artist', source: 'skill', level: 10 }] });
+        expect(checkSlotFeatPrerequisites(talento, base, base).met).toBe(false);
+        const maestro = recalculateCharacter({ ...base, skillIncreases: { ...base.skillIncreases, 19: 'Crafting' } });
+        expect(maestro.skills.find(s => s.name === 'Crafting')?.proficiency).toBe('master');
+        expect(checkSlotFeatPrerequisites(talento, maestro, maestro).met).toBe(true);
+        const pg = recalculateCharacter({ ...maestro, feats: [...maestro.feats,
+            { featId: talento.rawId!, source: 'general', level: 19 }] });
+        expect(pg.skills.find(s => s.name === 'Crafting')?.proficiency).toBe('legendary');
+        const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
+        const azioni: Copione = [
+            { a: 'abilità', livello: 17, nome: 'crafting', grado: 'expert', riservate: [] },
+            { a: 'abilità', livello: 19, nome: 'crafting', grado: 'master', riservate: [] },
+        ];
+        verificaArtigianato(prima, pg.level, azioni);
+        expect(() => verificaArtigianato(maestro.skills, pg.level, azioni)).toThrow(/expert/);
+    });
     it('R35 respinge il menu senza la riga Artigianato del Tatuatore Leggendario', () => {
         const pg = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 15,
             manualSkillTraining: ['Crafting'], skillIncreases: { 3: 'Crafting', 7: 'Crafting', 15: 'Crafting' },
-            feats: [{ featId: 'legendary-tattoo-artist', source: 'skill', level: 15 }] });
+            feats: [{ featId: 'tattoo-artist', source: 'skill', level: 2 },
+                { featId: 'legendary-tattoo-artist', source: 'skill', level: 15 }] });
         const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
-        verificaArtigianato(prima, pg.level);
-        expect(() => verificaArtigianato(prima.filter(s => s.name !== 'Crafting'), pg.level)).toThrow(/master/);
+        const azioni: Copione = [{ a: 'abilità', livello: 15, riservate: [] }];
+        verificaArtigianato(prima, pg.level, azioni);
+        expect(() => verificaArtigianato(prima.filter(s => s.name !== 'Crafting'), pg.level, azioni)).toThrow(/master/);
     });
     beforeEach(() => preparaLista());
     const t = makePrintTranslator('en');
@@ -489,7 +518,8 @@ describe('L9 sulla scheda vera', () => {
                 const nuovi = pg.feats.filter(f => f.level === pg.level).map(f => getFeatById(f.featId)?.id);
                 if (esamina === visita && nuovi.includes('legendary-tattoo-artist') && pg.skillIncreases[pg.level] === 'Crafting') {
                     const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
-                    verificaArtigianato(prima, pg.level);
+                    verificaArtigianato(prima, pg.level, azioni);
+                    expect(pg.skills.find(s => s.name === 'Crafting')?.proficiency).toBe('legendary');
                 }
                 for (const lingua of ['it', 'en'] as const) {
                     for (const larghezza of [1440, 375]) {

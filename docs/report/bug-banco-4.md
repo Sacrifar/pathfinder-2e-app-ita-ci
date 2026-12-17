@@ -943,3 +943,77 @@ Verdi `git diff --check` e `npm.cmd run check:delegato -- --base 81dd9ec79 --no-
 Nessun browser, suite completa, build, `tsc -b` o CI. Nessuna migrazione delle scelte salvate. La prova di rimozione è limitata a rogue-29 come richiesto. Nessuna decisione richiesta.
 
 ESITO: R37 chiuso sì, tsc verde sì, guardie verdi sì
+
+## Correttivo 15
+
+**R35, bard-09 al 19° livello.** Il difetto era nel banco. L'app e il piano rispettano la regola. Sul branch `claude/bug-banco-4`, base `b52257c12`, ho modificato `src/certificazione/strati/comandi.cert.test.ts`, questo report e le lezioni sui test. Nessuna modifica al registro delle eccezioni.
+
+Nel log della parte 1/2, dopo 22 PG completati nei **comandi**, l'ultimo è bard-07. Seguono le righe di bard-09 fino al 18°. Bard-19 chiude invece i **pannelli**. Ho verificato il successore di bard-07 con `parte(pianoIntero(), '1', '2')`. L'indice globale di bard-09 è 45 su 57 PG, contando da zero. Con la divisione 45/57 `campionePer('comandi')` ha restituito solo bard-09.
+
+### Regola e prova
+
+*Treasure Vault Remastered*, p. 118, e JSON Foundry `VRCBTEyrcBf7auGz` concordano. Legendary Tattoo Artist è un talento di livello 15, richiede Tattoo Artist e maestro in Artigianato. «You become legendary in Crafting.» La regola `ActiveEffectLike` porta il grado a 4. La soglia di tre livelli riguarda i bonus dei tatuaggi magici. *Player Core*, p. 29, permette di ordinare i passi del passaggio di livello e di soddisfare un prerequisito prima di scegliere il talento nello stesso livello.
+
+Ho rieseguito il copione con `Sessione.esegui` e verificato `checkSlotFeatPrerequisites` prima e dopo l'aumento. Artigianato è fra gli addestramenti iniziali, Tattoo Artist arriva al 10° e l'aumento del 17° dà esperto.
+
+| Passo al 19° | Artigianato | Riscontro |
+|---|---|---|
+| Ingresso nel livello | esperto | Manca `master in Crafting` |
+| Aumento di abilità | maestro | `met: true`, nessun motivo di esclusione |
+| Legendary Tattoo Artist e salvataggio | leggendario | Il talento applica il grado fisso |
+| Riapertura dell'aumento | esperto | L'anteprima esclude l'aumento corrente e rinvia il grado del talento |
+
+R35 imponeva maestro già all'ingresso del livello. Ora ricava il grado precedente dal comando di abilità di quel livello. Se il piano richiede di raggiungere maestro, il menu deve partire da esperto. Se il prerequisito era già coperto, il banco continua a esigere maestro. Controlla inoltre che la riga sia offerta e il grado finale sia leggendario.
+
+Altri lettori controllati: `azioni.copione`, `sessione.talento` e il comando di abilità, `getSkillProficienciesBeforeIncrease`, `deferSkillUpgrade`, `SkillIncreaseModal`, `getIncreasableSkills` e la verifica della selezione in `comandi.ts`. Il diff dei correttivi 13 e 14 riguarda l'offerta degli addestramenti e le scelte correnti in `SkillTrainingModal`. Il PG ha già Artigianato fra le scelte manuali e la sequenza dei due aumenti coincide con il piano. I due correttivi non causano il rosso.
+
+### Test visti rossi prima del fix
+
+`comandi.cert.test.ts` › L9 sulla scheda vera › apre e richiude i comandi in due ordini e verifica la vista contro il piano nel log del giro. Riprodotto lo stesso errore con il campione isolato e con la nuova regressione «R35 ammette maestro ottenuto con l’aumento prima del talento nello stesso livello» (esperto ricevuto, maestro atteso). Rimossa la diagnostica temporanea.
+
+### Verifiche del correttivo 15
+
+Comando della prova isolata in PowerShell
+
+```powershell
+$env:CERT_PARTI='57'
+$env:CERT_PARTE='45'
+node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 --config vitest.cert.config.ts src/certificazione/strati/comandi.cert.test.ts -t 'apre e richiude i comandi in due ordini e verifica la vista contro il piano'
+```
+
+Verde in 404,13 s. Un solo test eseguito, solo bard-09, livelli 1–20, 80 viste, 7.512 comandi, 1.483.064 testi e zero scarti. Il primo filtro con il separatore ` > ` del log aveva saltato tutti i test. Il comando sopra usa il solo titolo della prova.
+
+- `node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 --config vitest.cert.config.ts src/certificazione/strati/comandi.cert.test.ts -t 'L9 regressioni dei comandi'` verde, 27 prove superate.
+- `node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 src/utils/printSheet.banco.test.ts src/utils/skillActions.test.ts src/utils/skillIncreaseOrder.test.ts src/certificazione/eccezioni.test.ts` verde, 249 prove superate di cui 165 sulle eccezioni.
+- `npx.cmd tsc -p tsconfig.json --noEmit` e `npx.cmd eslint src/certificazione/strati/comandi.cert.test.ts` verdi.
+- **test:guardie: non eseguito** come da brief. Il log della parte 0 si ferma a rogue-21, livello 15, senza conferma della fine del processo.
+- `npm.cmd run check:delegato -- --base b52257c12 --no-tsc --allow "src/certificazione/strati/comandi.cert.test.ts,docs/report/bug-banco-4.md,docs/lezioni/test-tipi-lint.md"` con `VITEST_MIN_FORKS=1` e `VITEST_MAX_FORKS=1` è rosso solo per «No test files found». La configurazione principale esclude `*.cert.test.ts`. Verdi area, residui, parità i18n, dati, lint e fixture QA. Tipi e prove di certificazione eseguiti separatamente come sopra. `git diff --check` pulito.
+
+### Checklist del correttivo 15
+
+1. Sì, errore riprodotto sul campione e nella regressione prima del fix.
+2. N.a., nessun testo dell'interfaccia modificato.
+3. N.a., nessun nuovo nome visibile.
+4. Sì, talento con ID Foundry nel Bardo e slug nel Ladro.
+5. Sì, controllato il passaggio dal 18° al 19° e poi al 20° sul Bardo, oltre al caso del Ladro al 15°.
+6. N.a., nessuna voce situazionale.
+7. N.a., inventario invariato.
+8. Sì, viste a 1440 e 375 in italiano e inglese nel DOM.
+9. Sì, verificati separatamente aumento a maestro e talento a leggendario.
+10. Sì, valori ricavati dal log e dalla riproduzione.
+11. Sì, manuali e description riportati sopra.
+12. Advisor non disponibile, nessuna consultazione.
+13. N.a., nessuna estensione ad altri talenti.
+14. Sì, test pertinenti elencati sopra. Il giro L9 è limitato al PG richiesto.
+15. Sì, verificati copione, prerequisiti, ricalcolo, anteprima e menu.
+16. Sì, con due aumenti di Artigianato il controllo sceglie quello del livello corrente.
+
+### Non verificato
+
+Nessun browser reale, giro integrale, suite completa, build, `tsc -b` o CI. Nessun cambiamento visivo da ricontrollare nel browser e nessuna decisione richiesta.
+
+Lezione nuova: `docs/lezioni/test-tipi-lint.md` — il separatore fra gruppo e test nel log può far saltare tutte le prove con uscita 0. Controllare il conteggio e l'id del PG.
+
+Lezione nuova e candidato strumento: `docs/lezioni/test-tipi-lint.md` — distinguere in `check:delegato` i test di certificazione da quelli della configurazione principale e segnalare la necessità del filtro mirato.
+
+ESITO: rosso chiuso sì, app cambiata no, tsc verde sì
