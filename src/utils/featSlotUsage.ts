@@ -18,6 +18,14 @@ export function registerFeatSlugResolver(resolver: (featId: string) => FeatRef |
 }
 const canonId = (featId: string): string => featRefOf(featId)?.id ?? featId;
 
+// At one level apply the other grants first, then Armor Proficiency one tier at a time.
+// An unanswered copy sees every tier already earned, regardless of the order in the save.
+export function armorStepOrder(entry: CharacterFeat): number {
+    if (canonId(entry.featId) !== 'armor-proficiency') return 0;
+    const tier = entry.choiceMap?.armorProficiency || entry.choices?.[0];
+    return tier === 'light' ? 1 : tier === 'medium' ? 2 : tier === 'heavy' ? 3 : 4;
+}
+
 // Order derived lists only. The saved array indexes still identify the builder's slots.
 const SLOT_ORDER = ['heritage', 'ancestry', 'class', 'secondClass', 'archetype', 'impulse', 'skill', 'general', 'bonus'];
 export function compareFeatSlots(a: CharacterFeat, b: CharacterFeat): number {

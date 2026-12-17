@@ -22,7 +22,7 @@ import { filterOptionalModifiers } from '../../../utils/optionalRollStore';
 import { getSpellTextRolls } from '../../../utils/spellTextRolls';
 import { getSpellTextRollFormulas } from './spellTextRollFormulas';
 import { hasHealMount } from '../../../utils/championSimpleFeats';
-import { getRowSpellVariant, spellVariantKey } from '../../../utils/spellVariantKey';
+import { getRowSpellVariant, spellVariantKey, type SpellCastSource } from '../../../utils/spellVariantKey';
 import { getVariantCastRank, hasActionVariants } from '../../../utils/spellVariants';
 import { getQiSpellDamageTypes, getChosenQiDamageType, applyQiDamageType } from '../../../utils/qiSpellDamageTypes';
 import { getAutoHeightenRank } from '../../../utils/spellHeightening';
@@ -51,7 +51,7 @@ export interface SpellRollContext {
     character: Character;
     spell: LoadedSpell;
     heightenedLevel?: number;
-    castSource: 'slot' | 'other';
+    castSource: SpellCastSource;
     innateEntry?: InnateEntry;
     variantSourceKey?: string;
     variantActions: Record<string, number>;
@@ -124,16 +124,18 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
     // status damage buffs (Courageous Anthem...): they share one pool, the highest wins (no sum).
     // Same function as the rows and the detail views (resolveSpellDamage): damage buffs (one per type) + Unleash Psyche.
     // A "damage + healing" spell (Heal, Harm...) keeps its healing formula apart, without the damage bonuses.
-    const resolvedDamage = resolveSpellDamage(character, spell, damageFormula, getSpellDamageRank(character, spell, heightenedLevel), variantExtraHealing);
+    const classSpell = castSource === 'slot' && !innateEntry;
+    const origin: SpellshapeOrigin = castSource === 'archetype' ? 'archetype'
+        : classSpell ? 'class' : innateEntry && !variantSourceKey ? 'innate' : 'item';
+    const resolvedDamage = resolveSpellDamage(character, spell, damageFormula, getSpellDamageRank(character, spell, heightenedLevel), variantExtraHealing, origin);
     // Burn It!: +1 status to the persistent fire written in the formula itself (Heat Metal, Sticky Fire, Searing Rain: «… + 2d6 persistent fire»)
     if (damageFormula) damageFormula = withPersistentBonuses(character, resolvedDamage.damage ?? damageFormula);
     // Spellshape of the bar (lot 4), armed (about to be cast) or the one this spell was just cast with: Spiritual Secret makes a Witch's class spell deal spirit damage, and every
     // spellshape adds its traits to the title and to the colour of the dice. The old damage trait no longer colours the dice when the type changed.
     // (an armed spellshape of any bar, even one outside the table, replaces the chip of the last cast: getActiveSpellshape; the chip is bound to name + origin)
-    const classSpell = castSource === 'slot' && !innateEntry;
     // (the actions of the row and the rank the spell is cast at: the data condition some spellshapes put on their traits, spellshapeEffects.ts)
     const shapeOpts = {
-        armed: true, classSpell, origin: (classSpell ? 'class' : innateEntry && !variantSourceKey ? 'innate' : 'item') as SpellshapeOrigin,
+        armed: true, classSpell, origin,
         actions: hasActionVariants(spell) ? variantActions[spellVariantKey(spell.id, castSource, variantSourceKey)] || 1 : undefined,
         castRank: getSpellDamageRank(character, spell, heightenedLevel),
     };

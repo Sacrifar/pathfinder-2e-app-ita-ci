@@ -324,13 +324,14 @@ export function MobileCharacterSheet({ character, onCharacterUpdate, onLevelChan
         if (choice.readOnly && !choice.description) return <div className="mobile-build-choice" key={`${choice.id}-${index}`}>{body}</div>;
         if (choice.readOnly) return <button type="button" className="mobile-build-choice" key={`${choice.id}-${index}`} aria-haspopup="dialog" onClick={() => setDetail({ title: label, html: choice.description || '', action: choice.featAction })}>{body}</button>;
         if (choice.lockedNote) return <button type="button" className="mobile-build-choice" title={choice.lockedNote} aria-haspopup="dialog" key={`${choice.id}-${index}`} onClick={() => setDetail({ title: label, html: `<p>${choice.lockedNote}</p>`, action: choice.featAction })}>{body}</button>;
+        const pending = level !== undefined && level <= character.level && isChoicePending(choice);
+        const pendingAttr = pending ? { [PENDING_CHOICE_ATTR]: 'true' } : {};
         // S10: a chosen feat (a main slot, not a sub-choice or a granted free feat) opens read-only; the picker, with «Remove», is behind «Edit».
         const pickedFeat = !choice.parentId && choice.value && choice.featEntryIndex !== undefined && choice.featEntryIndex >= 0 && /^[a-zA-Z]+Feat(\d+-\d+)?$/.test(choice.id)
             ? getFeatById(character.feats?.[choice.featEntryIndex]?.featId) : undefined;
-        if (pickedFeat) return <button type="button" className="mobile-build-choice" key={`${choice.id}-${index}`} aria-haspopup="dialog"
+        if (pickedFeat) return <button type="button" className="mobile-build-choice" {...pendingAttr} key={`${choice.id}-${index}`} aria-haspopup="dialog"
             onClick={() => setDetail({ title: getName(pickedFeat), html: getRawDescription(pickedFeat), action: choice.featAction, edit: choice.onClick, note: choice.valueFlags?.includes('warning') ? rowWarningNotes(choice.value ?? '') : undefined })}>{body}</button>;
-        const pending = level !== undefined && level <= character.level && isChoicePending(choice);
-        return <button type="button" className={`mobile-build-choice${choice.choiceRequired && !choice.value ? ' choice-required' : ''}`} {...(pending ? { [PENDING_CHOICE_ATTR]: 'true' } : {})} style={choice.parentId ? { marginLeft: 16, width: 'calc(100% - 16px)' } : undefined} key={`${choice.id}-${index}`} onClick={choice.onClick}>{body}</button>;
+        return <button type="button" className={`mobile-build-choice${choice.choiceRequired && !choice.value ? ' choice-required' : ''}`} {...pendingAttr} style={choice.parentId ? { marginLeft: 16, width: 'calc(100% - 16px)' } : undefined} key={`${choice.id}-${index}`} onClick={choice.onClick}>{body}</button>;
     });
     const dist = (feet: number) => formatDistance(feet, language);
     const tr = (key: string, fallback: string) => { const value = t(key); return value === key ? fallback : value; };

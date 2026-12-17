@@ -230,11 +230,17 @@ export function isStrikeStanceActive(character: Character): boolean {
 
 export { FOURBERIE_STANCE };
 
-/** Switch a stance on (turning any other Strike stance off) or off. */
-export function setStrikeStance(character: Character, toggle: string, on: boolean): Character {
+/** Both the Monk modal and the weapon bars leave the previous stance on entry. */
+export function clearStrikeStances(character: Character): Character {
     const all = new Set([FOURBERIE_STANCE, ...STANCE_STRIKES.map(s => s.toggle)]);
     const rest = (character.activeToggles || []).filter(t => !all.has(t));
-    return { ...character, activeToggles: on ? [...rest, toggle] : rest };
+    return { ...character, activeMonkStance: undefined, activeToggles: rest };
+}
+
+/** Switch a stance on (turning any other Strike stance off) or off. */
+export function setStrikeStance(character: Character, toggle: string, on: boolean): Character {
+    const cleared = clearStrikeStances(character);
+    return on ? { ...cleared, activeToggles: [...(cleared.activeToggles ?? []), toggle] } : cleared;
 }
 
 /**

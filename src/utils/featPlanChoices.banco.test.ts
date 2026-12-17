@@ -3,7 +3,8 @@ import { createEmptyCharacter, type Character } from '../types';
 import { getClassIdByName } from '../data/classMetadata';
 import { getArmor, getFeatById, getWeapons, getSpells } from '../data/pf2e-loader';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
-import { setStrikeStance } from './grantedUnarmedStrikes';
+import { FOURBERIE_STANCE, setStrikeStance } from './grantedUnarmedStrikes';
+import { activateStance } from './monkStances';
 import { getCantripsKnownLimit, setDirgeCantrip } from './spellListData';
 import { getSpellPrintData } from './printSpells';
 import { addBrowserSpellTo } from './spellsPanelState';
@@ -92,6 +93,41 @@ it('il dirge del Truffatore ha quattro trucchetti e ne prepara due intercambiabi
     expect(changed.spellcasting!.knownSpells).toEqual(book.spellcasting!.knownSpells);
 });
 
+it('R4 le armature al 3° seguono la progressione nel piano e nella CA in entrambi gli ordini', () => {
+    const feats: Character['feats'] = [
+        { featId: 'armor-proficiency', source: 'general', level: 3, choices: ['medium'] },
+        { featId: 'BStw1cANwx5baL6d', source: 'general', level: 3, choices: ['heavy'] },
+    ];
+    const equippedArmor = getArmor().find(a => a.name === 'Full Plate')!.id;
+    const ac = (ch: Character) => getAC(ch, calculateConditionPenalties([]));
+    const untrained = ac(rogue({ level: 3, equippedArmor }));
+    for (const saved of [feats, [...feats].reverse()]) {
+        const c = rogue({ level: 3, feats: saved, equippedArmor });
+        expect(plan(c).filter(b => b.id.endsWith('-armorProficiency')).map(b => b.options.map(o => o.value)))
+            .toEqual(saved.map(f => f.choices));
+        expect(ac(c) - untrained).toBe(5);
+    }
+});
+
+it('R8 anticipare Battle Harbinger conserva la chiave e i PF di Robustezza alla riapertura', () => {
+    const grant = 'battle-harbinger-dedication';
+    const planChoiceId = grant + ':class:4:1';
+    const old = { ...createEmptyCharacter(), classId: getClassIdByName('Cleric')!, classSpecializationId: 'doctrine_battle_creed',
+        level: 2, feats: [
+            { featId: 'healing-hands', level: 2, source: 'class' },
+            { featId: grant, level: 4, source: 'class', planChoiceId, choices: ['acrobatics'], choiceMap: { skill: 'acrobatics' } },
+            { featId: 'toughness', level: 4, source: 'bonus', grantedBy: grant, choiceParentId: planChoiceId },
+        ] } as Character;
+    let c = prepareStoredCharacter(old);
+    for (const level of [2, 3, 4, 2]) {
+        c = prepareStoredCharacter({ ...c, level });
+        const base = recalculateCharacter({ ...old, level, feats: [] });
+        expect(c.hitPoints.max - base.hitPoints.max).toBe(level);
+        expect(c.feats.find(f => f.featId === grant)).toMatchObject({ level: 2, planChoiceId });
+        expect(c.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, choiceParentId: planChoiceId }]);
+    }
+});
+
 it('Competenza nelle Armature avanza di un solo passo per copia', () => {
     const c = rogue({ feats: [{ featId: 'armor-proficiency', source: 'general', level: 3, choices: ['medium'] },
         { featId: 'BStw1cANwx5baL6d', source: 'general', level: 7 }] });
@@ -139,6 +175,23 @@ it('Fourberie offre pugnali o dardi e permette di cambiare scelta', () => {
     const picked = slot.select(c, 'dagger');
     expect(plan(picked)[0].value).toBe('dagger');
     expect(plan(slot.select(picked, 'dart'))[0].value).toBe('dart');
+});
+
+it('R11 la Gru della finestra e le carte della barra si escludono in entrambi i versi', () => {
+    const deck = { id: 'EsqFTJXcmzfngRgL', name: 'Playing Cards', bulk: 0 };
+    const c = rogue({ equipment: [deck], feats: [
+        { featId: "fane's-fourberie", source: 'class', level: 2, choiceMap: { cardWeapon: 'dart' }, choices: ['dart'] },
+        { featId: 'crane-stance', source: 'class', level: 1 },
+    ] });
+    const strikes = (pg: Character) => getEquippedStrikeItems(pg, getWeapons()).map(s => s.id);
+    const crane = activateStance(c, 'crane-stance');
+    expect(strikes(crane)).toEqual(['stance-crane-wing']);
+    const cards = setStrikeStance(crane, FOURBERIE_STANCE, true);
+    expect.soft(strikes(cards)).toContain(deck.id);
+    expect.soft(cards.activeMonkStance).toBeUndefined();
+    const back = activateStance(cards, 'crane-stance');
+    expect(back.activeToggles).not.toContain(FOURBERIE_STANCE);
+    expect(strikes(back)).toEqual(strikes(crane));
 });
 
 it('Fourberie trasforma il mazzo solo nella posizione, con le stesse rune', () => {

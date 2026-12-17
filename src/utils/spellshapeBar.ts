@@ -153,7 +153,7 @@ export function armBarSpellshape(character: Character, id: string | undefined): 
  * di lancio aggiornano il personaggio solo se è cambiato qualcosa). Un plasmaggio armato di cui il talento non c'è più si scarta senza chip.
  */
 /** Da quale riga è stato lanciato l'incantesimo: classe (slot, repertorio, trucchetto), innato, oggetto. Il chip si lega a nome + origine (lotto 4): le altre righe non cambiano. */
-export type SpellshapeOrigin = 'class' | 'innate' | 'item';
+export type SpellshapeOrigin = 'class' | 'innate' | 'item' | 'archetype';
 
 /** La chiave del chip: slug del nome dell'incantesimo @ origine ("fireball@class") */
 export const spellshapeBindingKey = (spellName: string, origin: SpellshapeOrigin): string => `${spellNameSlug(spellName)}@${origin}`;

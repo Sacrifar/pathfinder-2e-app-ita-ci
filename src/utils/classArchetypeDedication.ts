@@ -179,9 +179,11 @@ export function ensureClassArchetypeDedication(character: Character): Character 
                 continue;
             }
             const children = grantsLeavingWith(next, [old]);
+            const dedicationChildren = grantsLeavingWith(next, [later]);
             next = next.map(f => {
-                if (f === old) return entry;
+                if (f === old) return later.planChoiceId ? { ...entry, planChoiceId: later.planChoiceId } : entry;
                 if (f === later) return { ...old, level: later.level, slotType, customSlot: later.customSlot };
+                if (dedicationChildren.includes(f) && f.level === later.level) return { ...f, level: entry.level };
                 return children.includes(f) && f.level === old.level ? { ...f, level: later.level } : f;
             });
         } else {

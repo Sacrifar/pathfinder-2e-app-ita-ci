@@ -4,7 +4,8 @@ import { createEmptyCharacter } from '../../types/character';
 import { getClassIdByName } from '../../data/classMetadata';
 import { makePrintTranslator } from '../../utils/printSheet';
 import { initializeSpellcastingForClass } from '../../utils/spellcastingInitializer';
-import { getSkillProficienciesBeforeIncrease } from '../../utils/characterRecalculator';
+import { getSkillProficienciesBeforeIncrease, recalculateCharacter } from '../../utils/characterRecalculator';
+import { getIncreasableSkills } from '../../utils/skillActions';
 import * as host from '../../components/desktop/ClassModalHost';
 import { loadSummonTexts } from '../../utils/summonTexts';
 import { getActions, getFeatById, getFeats } from '../../data';
@@ -80,7 +81,20 @@ function preparaLista() {
     return () => list.mockRestore();
 }
 
+function verificaArtigianato(prima: ReturnType<typeof getSkillProficienciesBeforeIncrease>, livello: number) {
+    expect(prima.find(s => s.name === 'Crafting')?.proficiency).toBe('master');
+    expect(getIncreasableSkills(prima, livello).some(s => s.name === 'Crafting')).toBe(true);
+}
+
 describe('L9 regressioni dei comandi', () => {
+    it('R35 respinge il menu senza la riga Artigianato del Tatuatore Leggendario', () => {
+        const pg = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 15,
+            manualSkillTraining: ['Crafting'], skillIncreases: { 3: 'Crafting', 7: 'Crafting', 15: 'Crafting' },
+            feats: [{ featId: 'legendary-tattoo-artist', source: 'skill', level: 15 }] });
+        const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
+        verificaArtigianato(prima, pg.level);
+        expect(() => verificaArtigianato(prima.filter(s => s.name !== 'Crafting'), pg.level)).toThrow(/master/);
+    });
     beforeEach(() => preparaLista());
     const t = makePrintTranslator('en');
     const pg = createEmptyCharacter();
@@ -414,7 +428,6 @@ describe('L9 sulla scheda vera', () => {
     });
 
     it('apre il Comandante da solo o dal selettore insieme al Ladro', async () => {
-        const { recalculateCharacter } = await import('../../utils/characterRecalculator');
         const { getSpecializationsForClass } = await import('../../data/classSpecializations');
         for (const nome of ['Bard', 'Rogue']) {
             const featId = nome === 'Bard' ? 'commander-dedication' : getFeatById('commander-dedication')!.rawId!;
@@ -434,7 +447,6 @@ describe('L9 sulla scheda vera', () => {
     });
 
     it.each(['en', 'it'] as const)('verifica nel DOM i tratti di Esibizione Versatile in %s', async lingua => {
-        const { recalculateCharacter } = await import('../../utils/characterRecalculator');
         const pg = recalculateCharacter({ ...createEmptyCharacter(), level: 1, classId: getClassIdByName('Bard')!,
             classSpecializationId: 'muse_polymath', feats: [{ level: 1, source: 'class', featId: 'versatile-performance' }] });
         const leggi = async () => {
@@ -477,7 +489,7 @@ describe('L9 sulla scheda vera', () => {
                 const nuovi = pg.feats.filter(f => f.level === pg.level).map(f => getFeatById(f.featId)?.id);
                 if (esamina === visita && nuovi.includes('legendary-tattoo-artist') && pg.skillIncreases[pg.level] === 'Crafting') {
                     const prima = getSkillProficienciesBeforeIncrease(pg, pg.level);
-                    expect(prima.find(s => s.name === 'Crafting')?.proficiency).not.toBe('legendary');
+                    verificaArtigianato(prima, pg.level);
                 }
                 for (const lingua of ['it', 'en'] as const) {
                     for (const larghezza of [1440, 375]) {

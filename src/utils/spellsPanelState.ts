@@ -231,10 +231,11 @@ export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx
         return { ...character, spellcasting: { ...character.spellcasting!, rituals: updatedRituals } };
     }
     const loaded = getSpellByStoredId(spell.id);
+    const target = ctx.browserTarget === 'archetype' ? findArchetypeEntry(character, ctx.browserArchetypeSlug) : undefined;
+    if (!ctx.slotMode && loaded?.rank === 0 && dirgeCantrips(character, target)?.known.some(s => s.id === loaded.id)) return character;
     if (!repertoireFilter(character, ctx.browserTarget, ctx.browserArchetypeSlug)(loaded ?? spell)) return character;
-    if (ctx.browserTarget === 'archetype' && findArchetypeEntry(character, ctx.browserArchetypeSlug)) {
-        const entry = findArchetypeEntry(character, ctx.browserArchetypeSlug)!;
-        return updateArchetypeEntryOf(character, entry.archetypeSlug, e => ({
+    if (target) {
+        return updateArchetypeEntryOf(character, target.archetypeSlug, e => ({
             ...e,
             knownSpells: e.knownSpells.includes(spell.id) ? e.knownSpells : [...e.knownSpells, spell.id],
         }));

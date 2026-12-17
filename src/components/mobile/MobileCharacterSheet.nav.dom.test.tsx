@@ -241,6 +241,13 @@ describe('barra delle schede: indicazione di scorrimento (UX telefono-al-tavolo 
 });
 
 describe('S10: tocco su un talento in mobile', () => {
+    it('R33 il contatore porta al doppione anche se la casella ha già il talento', async () => {
+        await mount(hero('duplicate'), [{ ...featChoice(vi.fn()), invalidDuplicate: true }]);
+        const counter = container.querySelector<HTMLButtonElement>('.mobile-pending-choices')!;
+        expect(counter.textContent).toContain(m.en['builder.choicesToMakeOne']);
+        await act(async () => { counter.click(); });
+        expect(document.activeElement).toBe(featRow());
+    });
     const modalText = () => document.querySelector('.detail-modal')?.textContent ?? '';
     const featRow = () => [...container.querySelectorAll<HTMLButtonElement>('button.mobile-build-choice')].find(b => b.textContent?.includes(m.featName))!;
 

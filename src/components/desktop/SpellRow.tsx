@@ -29,6 +29,7 @@ import { isFacelessTricksterSpell } from '../../utils/facelessTrickster';
 import { getSignatureRefusal, type SignatureRefusal } from '../../utils/signatureSpellRules';
 import { hasUltimatePolymath } from '../../utils/ultimatePolymath';
 import { isSacredPick, isSacredSignature } from '../../utils/sacredSpells';
+import { getDeepLoreSpellsForRepertoire } from '../../utils/deepLore';
 import { isReanimatorSignature } from '../../utils/reanimatorFeats';
 import { clearPreparedSlot, castPreparedSlot, restorePreparedSlot } from '../../utils/preparedSlots';
 import { applySpellshapesOnCast } from '../../utils/spellshapeBar';
@@ -149,6 +150,8 @@ export const SpellRow = React.memo(function SpellRow({
     // Sacred Spells: come sopra, il sacro scelto nel talento si cambia dal planner e non da qui
     const isSacredGrant = isSacredPick(character, spell.id) && !spellcasting.knownSpells.includes(spell.id);
     const isLockedSpell = isMuseSpell || isFacelessGrant || isSacredGrant;
+    // Deep Lore owns the base, not its signature choice or separately learned heightened versions.
+    const deepLoreBase = !!character.spellbook?.deepLore && getDeepLoreSpellsForRepertoire(character).includes(spell.id);
     // Un sacro di firma imparato anche a mano non ha la casella (la firma viene dal talento), salvo che il giocatore l'avesse già spuntata
     const isFixedSignature = isSacredSignature(character, spell.id) && !spellcasting.signatureSpells?.includes(spell.id);
     const lockLabel = isMuseSpell ? t('ui.grantedByMuse') : isSacredGrant ? t('ui.grantedBySacredSpells') : t('ui.grantedByFacelessTrickster');
@@ -359,7 +362,7 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Remove button */}
-                {!isLockedSpell && !restricted && (
+                {!isLockedSpell && !restricted && (!deepLoreBase || (heightenedLevel && !isSignature)) && (
                     <button
                         className="spell-remove-btn"
                         onClick={(e) => {

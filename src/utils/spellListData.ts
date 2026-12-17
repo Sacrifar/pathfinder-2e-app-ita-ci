@@ -131,7 +131,8 @@ const DIRGE_BOOK_LIMIT = 4;
 export function dirgeCantrips(character: Character | undefined, entry?: ArchetypeSpellcastingEntry) {
     const sc = entry ?? character?.spellcasting;
     if (!sc || (entry ? entry.archetypeSlug !== 'necromancer' : character?.spellcasting?.archetypeCasting !== 'Necromancer Archetype')) return undefined;
-    const known = sc.knownSpells.map(getSpellByStoredId).filter((s): s is LoadedSpell => s?.rank === 0);
+    const cantrips = sc.knownSpells.map(getSpellByStoredId).filter((s): s is LoadedSpell => s?.rank === 0);
+    const known = [...new Map(cantrips.map(s => [s.id, s])).values()];
     const limit = 2 + (!entry && character && hasCantripExpansion(character) ? 2 : 0);
     const slots = Array.from({ length: limit }, (_, index) =>
         known.find(s => s.id === sc.preparedSlots?.[0]?.[index]?.spellId));

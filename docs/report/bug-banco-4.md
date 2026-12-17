@@ -654,3 +654,71 @@ Altri lettori controllati: `getFeatsInPlay`, `getEffectiveFeats`, `getArcaneBrea
 Nessuna build, suite completa, audit completo, `tsc -b`, CI o prova nel browser. `check:delegato` impone tre fork in `scripts/check-delegato.mjs`, oltre il limite di due del brief. Eseguiti i controlli separatamente. Nessuna decisione in sospeso e nessuna operazione Git di scrittura.
 
 ESITO: test rossi da 3 a 0, tsc verde sì, guardie verdi sì
+
+## Correttivo 10
+
+Branch `claude/bug-banco-4`, partenza `12c7b48a2`. R23 escluso dal brief.
+
+### Test visti rossi prima del fix
+
+- R4 · `featPlanChoices.banco.test.ts` › le armature al 3°. Piano e CA seguono la stessa progressione anche con le pesanti salvate prima delle medie. «Each time, you become trained in the next type of armor» (*Player Core*, p. 252).
+- R8 · `featPlanChoices.banco.test.ts` › anticipare Battle Harbinger. Scambio dei posti con entrambe le discendenze e la chiave della scelta. «You gain the @UUID[Compendium.pf2e.feats-srd.Item.Toughness] general feat» e «Increase your maximum Hit Points by your level». PF provati al 2°, 3°, 4° e di nuovo al 2°.
+- R11 · `featPlanChoices.banco.test.ts` › la Gru della finestra e le carte della barra. I due comandi si escludono. «The only Strikes you can make are crane wing attacks» e «you can wield a playing card in all ways as the chosen weapon until the stance ends» (*Pathfinder Society Guide*, p. 118).
+- R33 · `MobileCharacterSheet.nav.dom.test.tsx` › il contatore porta al doppione. Con una sola scelta pendente già compilata il pulsante riceve il focus.
+- R28 · `SpellsPanel.offerte.dom.test.tsx` › Thunderstrike. La copia di `getHeightenedDisplay` al 3° tira 3d12 elettrici e 3d4 sonori. Prima tirava 1d12 e 1d4. «The damage increases by 1d12 electricity and 1d4 sonic» (*Player Core*, p. 363).
+- R29 · Stesso file › Force Barrage. Chiave distinta per `archetypeSlug`. Senza nuovo selettore la voce usa le azioni predefinite, qui una, 1d4+1. Il Bardo conserva tre azioni e 3d4+3. «For each additional action you use when Casting the Spell, increase the number of shards you shoot by one» (*Player Core*, p. 332).
+- R30 · Stesso file › Electric Arc. Dal pulsante ai modificatori e al plasmaggio l’origine è archetipo. Al 4° la voce del Mago tira 3d4 senza il +4 della Psiche. «When you cast a damaging spell using your psychic spellcasting» (*Dark Archive Remastered*, p. 12). Invariati innati e oggetti.
+- R31 · Stesso file › Deep Lore via piano e selettore. «Add one spell to your repertoire of each spell rank you can cast» (*Player Core*, p. 107). La base attiva non offre la rimozione diretta. Si possono cambiare la scelta dal piano e la firma, e togliere la singola versione appresa. La prova identifica la base protetta dal nome nella riga e dalla scelta del piano. Le altre righe restano identificate dal comando Rimuovi.
+- R32 · Stesso file › il libro class e archetype. «A dirge with four common occult cantrips of your choice» (*Impossible Magic*, p. 89). Detect Magic come slug e ID vale un posto in lettura e alla riselezione. Il quarto incantesimo distinto entra in entrambe le voci.
+
+- R34 · `numeri.cert.test.ts` › rogue-17. La Dedizione attiva richiede la prova. I nomi vengono dai quattro ID distinti del libro salvato. Due intestazioni, 4/4 e 0/2, secondo il copione e «You can prepare two cantrips each day from your dirge» (*Impossible Magic*, p. 89).
+- R35 · `comandi.cert.test.ts` › respinge il menu senza la riga Artigianato. «You become legendary in Crafting» (*Treasure Vault Remastered*, p. 118). Prima dell’aumento il banco esige maestro e l’offerta di Artigianato.
+
+Per R8, *Divine Mysteries* p. 274 e *Player Core* p. 263. Per la Gru di R11, *Player Core 2* p. 118.
+
+### Prove di guasto
+
+Prima delle correzioni le tre alterazioni del modello comune a stampa e confronto passavano senza scarti e la riga assente non generava errore. Dopo le correzioni ho temporaneamente applicato le attese del caso sano anche ai quattro casi guasti. Quattro rossi e un controllo integro verde. Senza libro il banco ha trovato una sola intestazione, 0/2 al posto di 4/4 e nessuno dei quattro nomi (Approximate, Artistic Recollection, Bullhorn, Daze). Con il limite alterato ha trovato 4/5. Anche la sostituzione del primo nome è risultata rossa. Togliendo Crafting l’asserzione ha trovato `undefined` anziché `master`. Ripristinate le prove negative che richiedono lo scarto specifico.
+
+### Lettori e verifiche
+
+Altri lettori controllati: `characterWithoutEntry`, `getFeatPlanChoices`, `grantsLeavingWith`, `getEquippedStrikeItems`, `WeaponsPanel`, `MonkModal`, `focusFirstPendingChoice`, `getArchetypeEntryView`, `getRowSpellVariant`, `getSpellTextRollFormulas`, `getActiveSpellshape`, `applyDeepLoreEffects`, `RepertoireSection` (soli preparati da libro), `getSpellPrintData`, `buildPrintPage4` e `getIncreasableSkills`.
+
+Vitest con uno o due fork, sempre un comando per volta. Primo gruppo 197/197 in 59,57 s. Dopo il controllo aggiuntivo della riga del Bardo ho inizializzato la scheda del test con `prepareStoredCharacter`. Nove file mirati, 326/326 in 82,45 s inclusi i 45 test di `SpellsPanel.offerte.dom`. I gruppi hanno file in comune.
+
+Banco con `vitest.cert.config.ts` e `CERT_PROGRESSO` distinto per giro. Parte 16/21, 146 prove verdi in 1.143,95 s. Parte 18/57, 6 prove di percorso verdi in 481,27 s, le altre 140 già eseguite nel primo giro escluse dal filtro. Livelli da 1 a 20 per i soli tre PG richiesti. Zero scarti in numeri, situazioni, scelte, proprietà, scheda, comandi e pannelli. Le voci senza atteso restano fuori dai confronti.
+
+| PG | Numeri | Senza atteso | Situazioni | Senza atteso | Comandi | Azioni nei pannelli |
+|---|---:|---:|---:|---:|---:|---:|
+| rogue-17 | 5.142 | 13 | 865 | 46 | 7.280 | 1.840 |
+| bard-01 | 6.651 | 19 | 1.220 | 49 | 7.748 | 4.176 |
+| rogue-19 | 5.254 | 6 | 734 | 46 | 7.344 | 1.672 |
+
+`npx.cmd tsc -p tsconfig.json --noEmit` verde dopo la correzione di un nome locale duplicato in `numeri.ts`. `npx.cmd eslint` verde sui 22 file TS/TSX. `git diff --check` pulito. La sandbox ha negato la lettura CIM e la richiesta di elevazione non è andata a buon fine. Prima delle guardie due letture di `Get-Process` hanno mostrato solo Node 22712 del 13 dicembre, CPU invariata a 0,25 s.
+
+**test:guardie: verde** in 821 s con `npm.cmd run test:guardie`, massimo due fork. Gruppo principale 6.048 superati e 32 saltati, audit 195 superati e 3 saltati, isolati 14 superati. Totale 6.257 superati e 35 saltati.
+
+### Checklist del correttivo 10
+
+1. Rossi iniziali verificati per gli undici rilievi, comprese le prove di guasto.
+2. EN e IT senza nuove stringhe. Banco nelle due lingue.
+3. Nessun nome o valore di gioco nuovo a schermo.
+4. Slug e ID verificati per armature, carte e libro. La migrazione di Battle Harbinger è provata con lo slug.
+5. Livello verificato su Robustezza, potenziamenti, Deep Lore e i tre copioni.
+6. Nessun comando situazionale nuovo.
+7. Inventario invariato, comprese le rune delle carte.
+8. Desktop e mobile verificati nel DOM a 1440 e 375. Nessun CSS modificato.
+9. Esclusione reciproca di Gru e carte e nessun +4 dello Psichico sul tiro del Mago.
+10. Conteggi verificati nei risultati dei comandi e nei file di avanzamento.
+11. Manuali e description riportati con i relativi casi.
+12. Advisor non disponibile, nessuna consultazione.
+13. Nessuna estensione oltre gli undici punti.
+14. File toccati e test pertinenti eseguiti. Banco circoscritto come da brief.
+15. Lettori elencati sopra. Aggiornata `MAPPA-APP.md` per posizioni e incantesimi.
+16. Collisioni provate fra slug e ID, copie allo stesso livello e due fonti dello stesso incantesimo.
+
+### Non verificato
+
+Nessun browser reale, build, suite completa, audit completo, CI o banco integrale. `check:delegato` imposta tre fork in `scripts/check-delegato.mjs`, oltre il limite del brief. Eseguiti i controlli richiesti separatamente. Nessuna decisione in sospeso. Nessuna operazione Git di scrittura.
+
+ESITO: rilievi chiusi 11 su 11, tsc verde sì, guardie verdi sì

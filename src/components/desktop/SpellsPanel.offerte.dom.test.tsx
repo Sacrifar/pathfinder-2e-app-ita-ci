@@ -30,7 +30,7 @@ import { applyClassSpecializationSelection } from '../../utils/characterSelectio
 import { prepareSpellInSlot } from '../../utils/preparedSlots';
 import * as offers from '../../utils/spellOffers';
 import { getSpellPrintData } from '../../utils/printSpells';
-import { addBrowserSpellTo, addHeightenedVersionOf, repertoireFilter } from '../../utils/spellsPanelState';
+import { addBrowserSpellTo, addHeightenedVersionOf, repertoireFilter, writeVariantActions } from '../../utils/spellsPanelState';
 import { getFeaturePlanChoices } from '../../utils/featurePlanChoices';
 
 const prima = Reflect.get(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
@@ -177,6 +177,58 @@ function bardWithDirge(slug: boolean, prepared: boolean, expansion?: string) {
 }
 
 describe('browser degli incantesimi: offerte per destinazione', () => {
+    it.each([
+        ['R28', 'Thunderstrike', 3, '3d12 electricity + 3d4 sonic'],
+        ['R29', 'Force Barrage', 1, '1d4+1 force'],
+        ['R30', 'Electric Arc', 0, '3d4 electricity'],
+    ] as const)('%s il tiro di %s usa rango, azioni e fonte della voce del Mago', async (key, name, rank, expected) => {
+        const spell = getSpells().find(s => s.name === name && !s.isRitual)!;
+        const psychic = key === 'R30';
+        const pg = prepareStoredCharacter({ ...createEmptyCharacter(), id: key, level: psychic ? 4 : 8,
+            classId: getClassIdByName(psychic ? 'Psychic' : 'Bard')!,
+            feats: [{ featId: 'wizard-dedication', source: 'class', level: 2 }] });
+        const entry = { ...pg.spellcasting!.archetypeEntry!, knownSpells: [spell.id],
+            spellSlots: rank ? { [rank]: { max: 1, used: 0 } } : {}, spellRanks: { [spell.id]: rank } };
+        const character = { ...pg, psychicUnleashPsyche: { isActive: psychic, roundsRemaining: 2, roundsUntilRecover: 0 },
+            spellcasting: { ...pg.spellcasting!, archetypeEntry: entry, knownSpells: [spell.id] } };
+        writeVariantActions(character.id, { [spell.id]: 3 });
+        const Dadi = () => <output>{useDiceRoller().pendingSpellData?.damage}</output>;
+        await act(async () => { root.render(<DiceRollerProvider>
+            <SpellsPanel character={character} onCharacterUpdate={vi.fn()} /><Dadi />
+        </DiceRollerProvider>); });
+        const roll = async (section: string) => {
+            const rows = [...container.querySelectorAll(section + ' .spell-row')];
+            const row = rows.find(r => r.querySelector('.spell-row-name')?.textContent?.includes(name));
+            expect(row, section + ' ' + container.querySelector('.spell-levels-container')?.textContent).toBeDefined();
+            await clicca(row!.querySelector('.spell-row-actions.clickable'));
+            return container.querySelector('output')?.textContent;
+        };
+        if (key === 'R29') expect(await roll('#spell-rank-rows-1')).toBe('3d4+3 force');
+        expect(await roll('.archetype-spellcasting-section')).toBe(expected);
+    });
+
+    it.each(['class', 'archetype'] as const)('R32 il libro %s risolve slug e ID prima di contare e aggiungere', target => {
+        const { character, others } = bardWithDirge(true, false);
+        const detect = getSpells().find(s => s.name === 'Detect Magic' && !s.isRitual)!;
+        const main = target === 'class';
+        const pg = main ? recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 2,
+            classSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: 'necromancer' } as Character) : character;
+        const saved = ['detect-magic', others[0].id, others[1].id];
+        const book = (knownSpells: string[]) => ({ ...pg, spellcasting: { ...pg.spellcasting!, ...(main ? { knownSpells }
+            : { archetypeEntry: { ...pg.spellcasting!.archetypeEntry!, knownSpells } }) } });
+        const add = (c: Character, spell: typeof detect) => addBrowserSpellTo(c, spell, {
+            activeSubTab: 'class', browserTarget: target, browserArchetypeSlug: main ? null : 'necromancer', slotMode: false,
+            browserMiraculous: false, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false, altMode: null,
+        });
+        const printed = (c: Character) => getSpellPrintData(c).entries.find(e => e.cantrips.book)!.cantrips.book!.spells.map(s => s.spell.id);
+        const again = add(book(saved), detect).spellcasting!;
+        expect.soft((main ? again : again.archetypeEntry!).knownSpells).toEqual(saved);
+        const imported = book([...saved, detect.id]);
+        const ids = [detect.id, others[0].id, others[1].id];
+        expect.soft(printed(imported)).toEqual(ids);
+        expect(printed(add(imported, others[2]))).toEqual([...ids, others[2].id]);
+    });
+
     it.each(['piano', 'selettore'])('Deep Lore via %s: identità e precedenza dopo ricalcolo, cambio livello e apertura (R5/R22/R25/R27)', async via => {
         const bard = prepareStoredCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 18,
             classSpecializationId: 'muse_enigma', feats: [{ featId: 'deep-lore', source: 'class', level: 18 }] });
@@ -207,8 +259,8 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
             return [...container.querySelectorAll('#spell-rank-rows-' + rank + ' > .spell-row')];
         };
         const check = async (label: string, c: Character, rank: number, expected: Spell[]) => {
-            // Le righe non espongono l'id nel DOM. Il comando Rimuovi di ogni riga
-            // lo identifica nella modifica proposta, che qui non viene applicata.
+            // Per le basi di Deep Lore l'identità viene dalla casella del piano.
+            // Per le altre righe leggiamo l'ID nella modifica proposta da Rimuovi.
             let removed: string | undefined;
             const sc = c.spellcasting!;
             await monta(c, next => {
@@ -218,9 +270,15 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
             });
             const rows = await openRank(rank);
             const panel = rows.map(row => {
+                const name = row.querySelector('.spell-row-name')?.firstChild?.textContent;
+                const managed = c.spellbook?.deepLore?.extraSpells?.[rank];
+                if (managed && expected.some(s => s.id === managed && s.name === name)) {
+                    expect(row.querySelector('.spell-remove-btn'), 'R31 ' + name).toBeNull();
+                    return [name, managed];
+                }
                 removed = undefined;
                 act(() => row.querySelector<HTMLButtonElement>('.spell-remove-btn')?.click());
-                return [row.querySelector('.spell-row-name')?.firstChild?.textContent, removed];
+                return [name, removed];
             });
             const printed = printedRank(c, rank);
             const pairs = expected.map(s => [s.name, s.id]).sort();
@@ -268,6 +326,9 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
 
         // R25: cambio esplicito nel piano e vecchio file con versione orfana.
         const learned = addHeightenedVersionOf(pick(start, soothe), soothe.id, 2)!;
+        await monta(learned, vi.fn());
+        const base = (await openRank(1)).find(r => r.querySelector('.spell-row-name')?.firstChild?.textContent === soothe.name)!;
+        expect(base.querySelector('.spell-remove-btn'), 'R31 Soothe').toBeNull();
         await invariant('R25 prima del cambio', learned, 2, [...second.slice(0, 3), soothe]);
         const changed = pick(learned, fear);
         expect(changed.spellcasting?.heightenedSpells).toEqual([]);

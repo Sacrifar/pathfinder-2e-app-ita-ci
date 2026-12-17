@@ -8,6 +8,7 @@ import { getDeities } from '../../data/deities';
 import { createEmptyCharacter } from '../../types/character';
 import { prepareCharacterUpdate } from '../../utils/characterUpdate';
 import { readSheet } from '../../utils/__reference__/readSheet';
+import * as stampaMagia from '../../utils/printSpells';
 import { hasSurpriseAttack } from '../../utils/initiativeSkill';
 import type { Copione } from '../banco/azioni';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
@@ -328,7 +329,7 @@ it('23b verifica il rapporto dei trucchetti di Dedizione e il grado delle statis
     expect(r.rossi).toContain('L7/pagina4/grado/0 (expert → errato)');
 });
 
-it('rogue-17 confronta separatamente libro e preparazione del Necromante in pagina 4', () => {
+it.each(['integro', 'assente', 'limite', 'nome'])('R34 rogue-17 confronta libro e preparazione del Necromante in pagina 4, libro %s', guasto => {
     const inv = inventario('Rogue');
     const p = pianifica(inv, 1).personaggi.find(x => x.id === 'rogue-17')!;
     const azioni = copione('Rogue', p).filter(a => a.livello === 1);
@@ -336,8 +337,28 @@ it('rogue-17 confronta separatamente libro e preparazione del Necromante in pagi
     for (const a of azioni) s.esegui(a);
     const atteso = caricaAtteso();
     const r = new Risultato();
-    confrontaLivello(s.personaggio, azioni, atteso.classi.rogue, atteso, r, inv);
-    expect(r.rossi).toEqual([]);
+    const modello = stampaMagia.getSpellPrintData(s.personaggio);
+    const trucchetti = modello.entries.find(e => e.cantrips.book)!.cantrips;
+    if (guasto === 'assente') delete trucchetti.book;
+    if (guasto === 'limite') trucchetti.book!.limit = 5;
+    if (guasto === 'nome') {
+        const primo = trucchetti.book!.spells[0];
+        trucchetti.book!.spells[0] = { ...primo, spell: { ...primo.spell, name: 'Wrong Spell' } };
+    }
+    // Anche la pagina riceve lo stesso modello guasto. Il confronto deve restare indipendente.
+    const dati = vi.spyOn(stampaMagia, 'getSpellPrintData').mockReturnValue(modello);
+    const pagina = vi.spyOn(stampaMagia, 'getSpellPrintDataOrNull').mockReturnValue(modello);
+    try {
+        confrontaLivello(s.personaggio, azioni, atteso.classi.rogue, atteso, r, inv);
+        if (guasto === 'integro') expect(r.scarti()).toEqual([]);
+        else {
+            const voce = guasto === 'nome' ? 'nomi' : guasto === 'limite' ? 'conosciuti' : 'intestazioni';
+            expect(r.rossi).toContainEqual(expect.stringContaining('L1/pagina4/libro/' + voce));
+        }
+    } finally {
+        dati.mockRestore();
+        pagina.mockRestore();
+    }
 });
 
 it('22 Lingering Composition manca malgrado i punti', () => guasto(2, r => {

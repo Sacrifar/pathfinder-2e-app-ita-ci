@@ -201,7 +201,7 @@ Per ogni area: cosa fa al tavolo, ingressi, dati con produttore e lettori, trapp
 
 **Al tavolo**: la carta di ogni arma con attacco, danno, tratti, portata o gittata, spunte e un clic per tirare.
 
-Per Fane's Fourberie, `WeaponsPanel` registra `cardWeapon` all'ingresso nella posizione. `wieldedWeapons` associa al mazzo il profilo di pugnale o dardo e una mano occupata, conservando le rune senza cambiare l'inventario. Lo leggono `strikeData`, `handsFree`, `featAdjustModifiers` e `situationalEffects`. La competenza `weapon:alchemical-bomb` si risolve in `weaponFamiliarity` anche per le singole bombe.
+Per Fane's Fourberie, `WeaponsPanel` registra `cardWeapon` all'ingresso nella posizione. La barra e `activateStance` della finestra del Monaco passano per `clearStrikeStances` per uscire dalla posizione precedente, sia in `activeToggles` sia in `activeMonkStance`. `wieldedWeapons` associa al mazzo il profilo di pugnale o dardo e una mano occupata, conservando le rune senza cambiare l'inventario. Lo leggono `strikeData`, `handsFree`, `featAdjustModifiers` e `situationalEffects`. La competenza `weapon:alchemical-bomb` si risolve in `weaponFamiliarity` anche per le singole bombe.
 
 **Ingressi**: [strikeData.ts](../src/utils/strikeData.ts) (`getEquippedStrikeItems`, `getStrikeLine`, `getStrikeAttackBonus`, `getStrikeExistingBonuses`), [weaponStrikeView.ts](../src/utils/weaponStrikeView.ts) (`buildWeaponStrikeView(s)`), [damageBreakdown.ts](../src/utils/damageBreakdown.ts) (`calculateDamageBreakdown`), [weaponOptionalModifiers.ts](../src/utils/weaponOptionalModifiers.ts). Unico componente: [WeaponsPanel.tsx](../src/components/desktop/WeaponsPanel.tsx), su desktop (tab Armi) e su mobile (tab Offesa, `touchControls`).
 
@@ -264,7 +264,9 @@ Le parti del danno (numeri del tiro `getWeaponDamageParts`, dadi di regole e pri
 
 `getEmptySpellCount` e `fullDeepLoreRanks` in `spellsPanelState` usano `reservedDeepLoreSlot` per le caselle, il selettore e i potenziamenti manuali. Contano solo le versioni apprese ancora visibili. Per il Truffatore con Dedizione del Necromante, `recalcSpells` trasferisce insieme il libro (`knownSpells`) e la preparazione del giorno (`preparedSlots[0]`) quando la fonte cambia posizione. `dirgeCantrips` in `spellListData` li distingue per `DirgeControls`, righe di lancio e stampa anche nella voce secondaria.
 
-Per i dadi delle voci secondarie `ArchetypeSpellEntry` passa a `SpellsPanel` le statistiche della propria intestazione e il rango della riga. I trucchetti seguono il livello del PG. In `buildSpellRollData` contano caratteristica, modificatore, attacco e CD della fonte che lancia.
+Per i dadi delle voci secondarie `ArchetypeSpellEntry` passa a `SpellsPanel` le statistiche della propria intestazione e il rango della riga. I trucchetti seguono il livello del PG. Il pannello usa `getHeightenedDisplay` sopra il rango base e distingue le azioni per `archetypeSlug`. In `buildSpellRollData` contano caratteristica, modificatore, attacco e CD della fonte che lancia. L'origine `archetype` arriva al plasmaggio e a `resolveSpellDamage` anche per le formule alternative di `getSpellTextRollFormulas`.
+
+Per Deep Lore, `SpellRow` legge `getDeepLoreSpellsForRepertoire` per proteggere le basi attive dalla rimozione diretta. La scelta resta nel piano. Per il Necromante, `dirgeCantrips` risolve slug e ID prima di contare le scelte distinte anche per `addBrowserSpellTo`.
 
 Nel banco di certificazione `banco/sessione.ts` confronta i trucchetti per Dedizione anche quando cambia la fonte principale. `strati/numeri.ts` verifica separatamente il libro e le preparazioni in pagina 4. Per Deep Lore la sessione e la ripresa in `strati/proprieta.ts` usano le caselle `deep-lore-N` del piano. `repertorioAtteso` in `strati/scheda.ts` legge i potenziamenti da `repertoireView` per il confronto con stampa e pannello.
 

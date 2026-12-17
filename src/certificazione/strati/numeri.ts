@@ -26,6 +26,7 @@ import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { buildPrintPage1, getSheetContext } from '../../utils/printSheet';
 import { buildPrintPage4 } from '../../utils/printSpellPage';
 import { getSpellPrintData } from '../../utils/printSpells';
+import { getSpellByStoredId } from '../../utils/spellSlug';
 import { getStrikeRows } from '../../utils/printStrikes';
 import { getBulkStatus } from '../../utils/encumbrance';
 import { calculateSkills, getInitiativeMod } from '../../utils/sheetStats';
@@ -572,6 +573,13 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const righe = pagina?.columns.columns.flat() ?? [];
     const principale = magia.entries.find(e => e.id === 'class');
     const dediche = dedicheMagiche(t, voci);
+    // Impossible Magic p. 89. Il copione sceglie quattro trucchetti, senza prepararli.
+    // L'obbligo e le scelte vengono dalla scheda anche se la stampa perde tutta la voce.
+    const necromante = haTalento(attivi, 'necromancer-dedication');
+    const lancio = c.spellcasting;
+    const fonteLibro = lancio?.archetypeCasting === 'Necromancer Archetype' ? lancio
+        : [lancio?.archetypeEntry, ...(lancio?.archetypeEntries ?? [])].find(x => x?.archetypeSlug === 'necromancer');
+    if (necromante) r.richiedi(prefisso + 'pagina4/libro/conosciuti');
     const haMagia = !!t.base.spellcasting || dediche.length > 0;
     prova('magia/principale', haMagia, !!principale);
     const nomeDedica = (e: typeof magia.entries[number]) => e.archetype
@@ -591,14 +599,24 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         const fine = righe.findIndex((x, i) => i > indice && x.kind === 'entry');
         const sezione = indice < 0 ? [] : righe.slice(indice + 1, fine < 0 ? undefined : fine);
         const intestazioni = sezione.flatMap(x => x.kind === 'heading' && x.id === 'cantrips' ? [x.count] : []);
-        const { spells, limit, book } = e.cantrips;
+        const { spells, limit } = e.cantrips;
         const conto = limit ? spells.length + '/' + limit : spells.length ? String(spells.length) : undefined;
-        if (book) {
-            const k = 'pagina4/libro/' + e.id;
-            r.richiedi(prefisso + k);
-            prova(k, en['stats.knownSpells'] + ' ' + book.spells.length + '/' + book.limit, intestazioni[0]);
-        }
-        prova('pagina4/trucchetti/' + e.id, book ? en['spells.preparedCantrips'] + ' ' + conto : conto, intestazioni[book ? 1 : 0]);
+        if (necromante && nomeDedica(e) === 'necromancer-dedication') {
+            const scelti = new Map((fonteLibro?.knownSpells ?? []).flatMap(id => {
+                const s = getSpellByStoredId(id);
+                return s?.rank === 0 ? [[s.id, s.name] as const] : [];
+            }));
+            const nomi: string[] = [];
+            for (const riga of sezione) {
+                if (riga.kind === 'heading' && riga.id === 'cantrips' && riga.count === intestazioni[1]) break;
+                if (riga.kind === 'spell') nomi.push(riga.name);
+            }
+            prova('pagina4/libro/intestazioni', 2, intestazioni.length);
+            prova('pagina4/libro/scelte', 4, scelti.size);
+            prova('pagina4/libro/conosciuti', en['stats.knownSpells'] + ' ' + scelti.size + '/4', intestazioni[0]);
+            prova('pagina4/libro/nomi', [...scelti.values()].sort().join('|'), nomi.sort().join('|'));
+            prova('pagina4/trucchetti/' + e.id, en['spells.preparedCantrips'] + ' 0/2', intestazioni[1]);
+        } else prova('pagina4/trucchetti/' + e.id, conto, intestazioni[0]);
         for (const b of e.ranks) {
             const linea = sezione.find(x => x.kind === 'rank' && x.rank === b.rank);
             const k = 'pagina4/conteggio/' + e.id + '/' + b.rank;

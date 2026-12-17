@@ -24,6 +24,7 @@ import {
 import type { ConditionPenaltyParts } from './conditionModifiers';
 import type { ExistingBonuses } from './optionalRollStore';
 import { getUnleashPsycheSpellDamageBonus } from './psychicAmps';
+import type { SpellshapeOrigin } from './spellshapeBar';
 import { getAutoHeightenRank } from './spellHeightening';
 import { getSorcerousPotencyModifier } from './sorcererPotency';
 import { applyFontHandsDice } from './clericDivineFont';
@@ -198,6 +199,7 @@ export function resolveSpellDamage<T extends string | null | undefined>(
     castRank: number,
     /** Punti ferita in più della sola cura (Guarigione a 2 azioni: +8 per rango): vanno al ramo cura, mai al danno. */
     extraHealing = 0,
+    origin?: SpellshapeOrigin | 'any',
 ): ResolvedSpellDamage<T> {
     // Spell Trickster (lotto 3a): the modification the character casts this spell with changes the dice (Choking Smoke, Lingering Flames) before any bonus is added;
     // «Normal» (or under the minimum rank of the modification) leaves the damage as it is. The same function for the row, the dice window and the detail
@@ -206,7 +208,7 @@ export function resolveSpellDamage<T extends string | null | undefined>(
     damage = (damage ? withHands : damage) as T;
     const modified = applyActiveSpellModificationToDamage(character, spell, damage, castRank);
     const entered = !spell.healingOnly && hasDirectSpellDamage(modified);
-    const unleash = entered ? getUnleashPsycheSpellDamageBonus(character, castRank) : 0;
+    const unleash = entered && origin !== 'archetype' ? getUnleashPsycheSpellDamageBonus(character, castRank) : 0;
     return {
         // Divine Castigation (e le altre modifiche con un tipo di danno): il tipo cambia solo al ramo DANNO, la cura sotto parte dalla formula originale
         // (the +1 of Burn It! to the persistent fire written in the formula itself is added by `withPersistentBonuses` where the row and the roll are built: it reads the

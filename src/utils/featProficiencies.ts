@@ -4,7 +4,7 @@
  */
 
 import { getFeatById } from '../data/pf2e-loader';
-import { compareFeatSlots, getActiveFeats } from './featSlotUsage';
+import { armorStepOrder, compareFeatSlots, getActiveFeats } from './featSlotUsage';
 import type { Character, AbilityName } from '../types';
 import { parseFeatChoices } from './featChoiceParsing';
 import { getChoiceOptions } from './featChoiceOptions';
@@ -34,7 +34,9 @@ export function applySubfeaturesProficiencies(character: Character): Character {
     }
 
     // Collect all proficiencies from feats
-    for (const charFeat of getActiveFeats(character).sort(compareFeatSlots)) {
+    const ordered = getActiveFeats(character).sort((a, b) => (a.level ?? 1) - (b.level ?? 1)
+        || armorStepOrder(a) - armorStepOrder(b) || compareFeatSlots(a, b));
+    for (const charFeat of ordered) {
         // Only process feats at or below current level
         if (charFeat.level > character.level) {
             continue;

@@ -14,7 +14,7 @@ import { backgrounds, classes, skills } from '../data';
 import { applyChampionDivineSkill } from './championFeatEffects';
 import { recalculateSkillsFromFeats, type SheetWithout, type SkillTraining } from './featChoices';
 import { getHeritageById, getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { armorStepOrder, getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { resolveHeritageSkillRanks, resolveLoreSkills, normalizeLoreName, savedSkillName, classLoreRank, rankToProficiency, maxProficiency, type FoundryRule } from './ancestryBackgroundEffects';
 import { getAllKineticistJunctionSkills } from '../data/classFeatures';
 import { resolveBackgroundSkillChoice } from './characterChoices';
@@ -123,8 +123,10 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
     const before = <T,>(byLevel?: Record<number, T>) => byLevel && Object.fromEntries(Object.entries(byLevel).filter(([l]) => Number(l) < increasesBelow)) as Record<number, T>;
     const feats = character.feats ?? []; // feats-grezzo: build ipotetica, la filtra il ricalcolo
     const group = judgingGroup(entry);
+    const armorStep = armorStepOrder(entry);
     const index = feats.indexOf(entry);
     const judgedLater = (f: CharacterFeat, i: number) => {
+        if (armorStep && f.level === level) return armorStepOrder(f) > armorStep;
         const other = Math.max(1, f.level ?? 1) === level ? judgingGroup(f) : undefined;
         return group !== undefined && other !== undefined && (other > group || (other === group && i > index));
     };
