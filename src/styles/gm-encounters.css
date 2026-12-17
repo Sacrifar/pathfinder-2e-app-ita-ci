@@ -1,0 +1,48 @@
+/* Scheda «Incontri» del pannello GM (F6 L11). Campi, avvisi e titoli riusano le classi .gm-encounter-* di gm-session.css. */
+.gm-enclib-heading, .gm-enclib-actions, .gm-enclib-form, .gm-enclib-rename, .gm-enclib-main {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.gm-enclib-heading { justify-content: space-between; }
+.gm-enclib-heading h2 { margin: 0; }
+.gm-enclib-form { align-items: flex-end; margin: 8px 0; }
+.gm-enclib-actions { margin-top: 8px; }
+/* la variabile serve dentro .gm-enclib-form, dove la regola del campo (più specifica) legge `--gm-enclib-field-flex` (revisione #450) */
+.gm-enclib-grow { flex: 1 1 12rem; --gm-enclib-field-flex: 1 1 12rem; }
+.gm-enclib-grow input { width: 100%; }
+.gm-enclib-wide { display: grid; margin: 8px 0; }
+.gm-enclib-wide input, .gm-enclib-wide textarea { width: 100%; max-width: 32rem; margin: 0; }
+.gm-enclib-details { font-size: 0.85rem; color: var(--text-secondary, #9ca3af); margin: 4px 0; }
+.gm-enclib-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.gm-enclib-list > li { padding: 12px 0; border-top: 1px solid var(--border-primary, rgba(255, 255, 255, 0.1)); }
+.gm-enclib-name { font-size: 1.05rem; }
+.gm-enclib-lines { list-style: none; margin: 4px 0; padding: 0; }
+.gm-enclib-lines li { padding: 2px 0; overflow-wrap: anywhere; }
+.gm-enclib-editor .gm-enclib-lines li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.gm-enclib-notes { margin: 4px 0; font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gm-enclib-missing { color: #fcd34d; font-size: 0.8rem; }
+.gm-enclib-confirm { flex: 1 1 14rem; color: #fca5a5; font-size: 0.9rem; overflow-wrap: anywhere; }
+.gm-enclib-editor, .gm-enclib-preview, .gm-enclib-report {
+    margin: 12px 0; padding: 12px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;
+}
+.gm-enclib-editor h3, .gm-enclib-backup h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.gm-enclib-backup { margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.gm-enclib-editor select, .gm-enclib-editor input[type="text"] { max-width: 100%; }
+/* L03: il campo e' una griglia dentro una riga flex e prendeva la larghezza della voce piu' lunga della tendina delle creature (540 px su 375):
+   il campo puo' stringersi fino alla riga e la sua colonna non segue il contenuto.
+   Il `flex` viene dalla variabile: fuori dal telefono vale il valore iniziale (0 1 auto), o 1 1 12rem per `.gm-enclib-grow`; sotto i 640 px la imposta `.gm-enclib-form`
+   (DIF-A2). Una sola regola per questo selettore: layoutAlte2r.css.test.ts la cerca per selettore esatto. */
+.gm-enclib-form > .gm-encounter-field { flex: var(--gm-enclib-field-flex, 0 1 auto); min-width: 0; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 640px) {
+    .gm-enclib-actions .btn, .gm-enclib-rename .btn { flex: 1 1 auto; }
+    /* QA ondata 3 giro 2 (DIF-A2): il menu «Creatura del bestiario» prendeva la larghezza dell'opzione più lunga e usciva dai 375 px:
+       il campo occupa la riga (variabile letta dalla regola del campo qui sopra) e il menu ne segue la larghezza, il testo lungo si taglia dentro il menu. */
+    .gm-enclib-form { align-items: stretch; }
+    /* il campo che cresce dichiara la sua variabile (1 1 12rem): va riscritta anche su di lui, la dichiarazione propria batte quella ereditata */
+    .gm-enclib-form, .gm-enclib-form > .gm-enclib-grow { --gm-enclib-field-flex: 1 1 100%; }
+    .gm-enclib-form > .btn { flex: 1 1 100%; }
+    .gm-enclib-form > .gm-encounter-field select { width: 100%; min-width: 0; }
+    .gm-enclib-editor, .gm-enclib-preview, .gm-enclib-report { padding: 10px; }
+    /* QF3: i campi dell'editor (25 px in gm-session.css) arrivano a un'altezza comoda al tocco. */
+    .gm-enclib-editor .gm-encounter-field input, .gm-enclib-editor .gm-encounter-field select { min-height: 44px; padding: 8px 10px; }
+}

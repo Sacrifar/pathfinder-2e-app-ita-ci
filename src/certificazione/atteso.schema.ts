@@ -1,0 +1,795 @@
+/**
+ * Contratto dell'atteso del banco (fase 9, lotto L4): tipi, forma, invarianti e riferimenti delle tabelle di `atteso/`, forma e
+ * cricchetto di `eccezioni.json`. Il banco carica le tabelle solo da `caricaAtteso()`: una chiave sconosciuta o mancante è un
+ * errore, mai un valore saltato in silenzio. Il contenuto contro i dati Foundry lo controllano atteso.test.ts e talenti.test.ts.
+ * Non importa codice dell'app né src/audit.
+ */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// --- Combinatori: un controllo solo per tipo TypeScript e validazione -------------------------------------------------------
+
+export interface Schema<T> {
+    (valore: unknown, percorso: string, errori: string[]): void;
+    /** Solo per i tipi: non esiste a runtime. */
+    tipo?: T;
+}
+interface Opzionale<T> { opzionale: Schema<T> }
+type Forma = Record<string, Schema<unknown> | Opzionale<unknown>>;
+export type Infer<S> = S extends Schema<infer T> ? T : never;
+type Facoltative<F> = { [K in keyof F]: F[K] extends Opzionale<unknown> ? K : never }[keyof F];
+type Oggetto<F extends Forma> =
+    { [K in Exclude<keyof F, Facoltative<F>>]: F[K] extends Schema<infer T> ? T : never }
+    & { [K in Facoltative<F>]?: F[K] extends Opzionale<infer T> ? T : never };
+
+const di = (percorso: string, chiave: string): string => (percorso ? `${percorso}.${chiave}` : chiave);
+const segnala = (errori: string[], percorso: string, problema: string) => errori.push(`${percorso || '(radice)'}: ${problema}`);
+const eOggetto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const testo = (forma: RegExp = /\S/): Schema<string> => (v, p, e) => {
+    if (typeof v !== 'string' || !forma.test(v)) segnala(e, p, `atteso un testo ${forma}, trovato ${JSON.stringify(v)}`);
+};
+const intero = (min: number, max: number): Schema<number> => (v, p, e) => {
+    if (!Number.isInteger(v) || (v as number) < min || (v as number) > max) {
+        segnala(e, p, `atteso un intero fra ${min} e ${max}, trovato ${JSON.stringify(v)}`);
+    }
+};
+const booleano: Schema<boolean> = (v, p, e) => {
+    if (typeof v !== 'boolean') segnala(e, p, 'atteso vero o falso');
+};
+function uno<const V extends readonly (string | number)[]>(...valori: V): Schema<V[number]> {
+    return (v, p, e) => {
+        if (!valori.includes(v as V[number])) segnala(e, p, `valore non ammesso ${JSON.stringify(v)}`);
+    };
+}
+function elenco<T>(voce: Schema<T>, limiti: { min?: number; esatte?: number } = {}): Schema<T[]> {
+    return (v, p, e) => {
+        if (!Array.isArray(v)) return void segnala(e, p, 'atteso un elenco');
+        if (limiti.esatte !== undefined && v.length !== limiti.esatte) segnala(e, p, `attese ${limiti.esatte} voci, sono ${v.length}`);
+        if (limiti.min !== undefined && v.length < limiti.min) segnala(e, p, `attese almeno ${limiti.min} voci`);
+        v.forEach((x, i) => voce(x, `${p}[${i}]`, e));
+    };
+}
+const forse = <T>(schema: Schema<T>): Opzionale<T> => ({ opzionale: schema });
+const oNullo = <T>(schema: Schema<T>): Schema<T | null> => (v, p, e) => {
+    if (v !== null) schema(v, p, e);
+};
+/** Oggetto chiuso: ogni chiave non dichiarata è un errore. */
+function oggetto<F extends Forma>(forma: F): Schema<Oggetto<F>> {
+    return (v, p, e) => {
+        if (!eOggetto(v)) return void segnala(e, p, 'atteso un oggetto');
+        for (const chiave of Object.keys(v)) {
+            if (!Object.hasOwn(forma, chiave)) segnala(e, di(p, chiave), 'chiave sconosciuta');
+        }
+        for (const [chiave, campo] of Object.entries(forma)) {
+            const schema = typeof campo === 'function' ? campo : campo.opzionale;
+            if (Object.hasOwn(v, chiave)) schema(v[chiave], di(p, chiave), e);
+            else if (typeof campo === 'function') segnala(e, di(p, chiave), 'manca');
+        }
+    };
+}
+/** Oggetto con chiavi libere di una forma data (i livelli di `rankOverlay` e `countByLevel`). */
+function mappa<T>(chiavi: RegExp, voce: Schema<T>, nonVuota = false): Schema<Record<string, T>> {
+    return (v, p, e) => {
+        if (!eOggetto(v)) return void segnala(e, p, 'atteso un oggetto');
+        if (nonVuota && !Object.keys(v).length) segnala(e, p, 'almeno una voce');
+        for (const [chiave, valore] of Object.entries(v)) {
+            if (!chiavi.test(chiave)) segnala(e, di(p, chiave), 'chiave non ammessa');
+            else voce(valore, di(p, chiave), e);
+        }
+    };
+}
+
+// --- Vocabolari ----------------------------------------------------------------------------------------------------------
+
+export const ABILITA = ['acrobatics', 'arcana', 'athletics', 'crafting', 'deception', 'diplomacy', 'intimidation', 'medicine',
+    'nature', 'occultism', 'performance', 'religion', 'society', 'stealth', 'survival', 'thievery'] as const;
+export const CARATTERISTICHE = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
+export const COMPETENZE = ['perception', 'fortitude', 'reflex', 'will', 'classDC', 'spellAttack', 'spellDC', 'unarmed', 'simple',
+    'martial', 'advanced', 'unarmored', 'light', 'medium', 'heavy'] as const;
+/** Statistiche semplici di un `delta`; le altre forme sono `skill:<abilità>` e `proficiency:<competenza>`. */
+export const STATISTICHE = ['maxHP', 'ac', 'speed', 'perception', 'fortitude', 'reflex', 'will', 'initiative', 'classDC',
+    'spellSlots', 'cantrips', 'repertoire', 'focusPoints', 'attack', 'damage', 'bulk', 'resistance', 'sense', 'language',
+    'skillFeatPrerequisite', 'maxBoundItems', 'other'] as const;
+export const TIPI_RIGA = ['action', 'activity', 'companion', 'compositionCantrip', 'familiar', 'feat', 'focusSpell', 'freeAction',
+    'item', 'note', 'reaction', 'spell'] as const;
+/** Abilità che dipendono da un'altra scelta del personaggio (divinità, ordine, mistero…). */
+const DIPENDE_DA = ['choice', 'deity', 'order', 'mystery', 'bloodline', 'patron', 'apparition', 'eidolon'] as const;
+const contiene = (lista: readonly string[], v: unknown): boolean => lista.includes(v as string);
+
+/** Un solo vocabolario per lo schema e per talenti.test.ts. */
+export function statisticaNota(stat: unknown): boolean {
+    const gruppo = typeof stat === 'string' ? /^(skill|proficiency):(.*)$/.exec(stat) : null;
+    if (gruppo) return contiene(gruppo[1] === 'skill' ? ABILITA : COMPETENZE, gruppo[2]);
+    return contiene(STATISTICHE, stat);
+}
+/** Nome di una Conoscenza: parole minuscole separate da un trattino (`bardic`, `sea-and-sky`), mai un trattino solo. */
+const NOME_CONOSCENZA = '[a-z]+(?:-[a-z]+)*';
+const CONOSCENZA_DI_VOCE = new RegExp(`^lore:${NOME_CONOSCENZA}$`);
+const CONOSCENZA_DI_TABELLA = new RegExp(`^(${NOME_CONOSCENZA})-lore$`);
+export const abilitaDiVoceNota = (abilita: unknown): boolean =>
+    contiene(ABILITA, abilita) || contiene(DIPENDE_DA, abilita) || (typeof abilita === 'string' && CONOSCENZA_DI_VOCE.test(abilita));
+/** La Conoscenza si scrive `lore:<nome>`; le tabelle di classe usano lo slug Foundry `<nome>-lore`. */
+export const abilitaCanonica = (abilita: string): string => abilita.replace(CONOSCENZA_DI_TABELLA, 'lore:$1');
+const COSA_SI_SCEGLIE = ['10th-rank spells', '1st-rank spells', 'cantrips', 'debilitation (in play)', 'keyAbility', 'muse',
+    'racket', 'signature spells', 'swap one spell or cantrip of the repertoire for another of the same rank',
+    'trainedSkills'] as const;
+const DA_DOVE = ['any skill or Lore', 'common occult 10th-rank spells', 'common occult cantrips, or other occult cantrips you have access to',
+    'common occult spells, or other occult spells you have access to', 'debilitations', 'dex or racket option', 'muses',
+    'new rank', 'one per accessible rank', 'rackets'] as const;
+
+// --- Tabelle di classe -----------------------------------------------------------------------------------------------------
+
+const slug = testo(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const foundryId = testo(/^[A-Za-z0-9]{16}$/);
+const nome = testo();
+const livello = intero(1, 20);
+const grado = intero(0, 4);
+const abilita = uno(...ABILITA);
+const caratteristica = uno(...CARATTERISTICHE);
+const LIVELLI = /^([1-9]|1\d|20)$/;
+const perLivello = <T>(voce: Schema<T>) => mappa(LIVELLI, voce);
+const soglie = oggetto({ expert: intero(0, 20), master: intero(0, 20), legendary: intero(0, 20) });
+const documento = oggetto({ name: nome, slug, id: foundryId });
+const talentoRef = oggetto({ slug, id: foundryId, level: livello });
+const talentoObbligato = oggetto({ level: livello, slot: uno('class'), name: nome, slug, id: foundryId });
+const insegna = oggetto({ feat: slug, featId: foundryId, level: livello, spell: slug });
+
+const riga = oggetto({
+    level: livello,
+    gains: oggetto({
+        features: elenco(documento),
+        feats: oggetto({ class: intero(0, 1), skill: intero(0, 1), general: intero(0, 1), ancestry: intero(0, 1) }),
+        skillIncreases: intero(0, 1),
+        attributeBoosts: intero(0, 4),
+        classFeatOptions: forse(oggetto({ all: intero(1, 500), remaster: intero(1, 500) })),
+        choices: elenco(oggetto({
+            what: uno(...COSA_SI_SCEGLIE),
+            count: ((v, p, e) => {
+                if (typeof v === 'string') testo(/^\d+\+Int( \(.+\))?$/)(v, p, e);
+                else intero(1, 20)(v, p, e);
+            }) as Schema<number | string>,
+            from: forse(uno(...DA_DOVE)),
+            optional: forse(booleano),
+        })),
+        repertoire: forse(oggetto({ cantrips: forse(intero(1, 10)), rank: intero(1, 10), count: intero(1, 10) })),
+    }),
+    state: oggetto({
+        classHP: intero(1, 300),
+        ranks: oggetto(Object.fromEntries(COMPETENZE.map((c) => [c, grado])) as Record<(typeof COMPETENZE)[number], Schema<number>>),
+        sneakAttack: forse(testo(/^\d+d6$/)),
+        weaponSpecialization: oNullo(soglie),
+        maxSkillRank: intero(2, 4),
+        saveUpgrades: elenco(testo(/^(fortitude|reflex|will):(successToCritical|criticalFailureToFailure|halfDamageOnFailure)$/)),
+        cantrips: forse(intero(0, 10)),
+        cantripRank: forse(intero(1, 10)),
+        slots: forse(elenco(intero(0, 5), { esatte: 10 })),
+        repertoireBeforeMuse: forse(elenco(intero(0, 10), { esatte: 10 })),
+        signatureSpells: forse(intero(0, 10)),
+        focusPoints: forse(intero(0, 3)),
+    }),
+});
+
+const sottoclasse = oggetto({
+    name: nome,
+    slug,
+    id: foundryId,
+    source: nome,
+    remaster: booleano,
+    keyAbilityOptions: forse(elenco(caratteristica)),
+    trainedSkills: forse(oggetto({
+        // Le tabelle di classe scrivono la Conoscenza come `bardic-lore`, le voci dei talenti come `lore:bardic`.
+        fixed: elenco(((v, p, e) => {
+            if (!(typeof v === 'string' && CONOSCENZA_DI_TABELLA.test(v))) abilita(v, p, e);
+        }) as Schema<string>),
+        chooseOne: forse(elenco(abilita, { min: 2 })),
+        replaceBase: forse(booleano),
+        deityDivineSkill: forse(nome),
+        additionalBeforeInt: forse(intero(0, 10)),
+        note: forse(nome),
+    })),
+    rankOverlay: forse(oggetto({ medium: forse(perLivello(grado)), deityFavoredWeapon: forse(perLivello(grado)) })),
+    grants: elenco(oggetto({
+        level: livello,
+        type: uno('action', 'feat', 'focusSpell', 'repertoireSpell'),
+        name: nome,
+        slug: forse(slug),
+        id: forse(foundryId),
+        rank: forse(intero(0, 10)),
+        choiceList: forse(uno('eldritchDedications')),
+    })),
+    effects: forse(elenco(nome)),
+    classFeats: elenco(talentoRef),
+    keyAbilityRule: forse(nome),
+    classArchetype: forse(booleano),
+    suppresses: forse(elenco(slug)),
+    forcedFeats: forse(elenco(talentoObbligato)),
+    choices: forse(elenco(oggetto({ level: livello, what: uno('deity'), count: intero(1, 1), from: uno('deities') }))),
+    additionalClassFeats: forse(elenco(oggetto({ slug, id: foundryId, takenAt: livello }))),
+    archetypeFeats: forse(elenco(talentoRef)),
+    focusPointsAtFirstLevel: forse(intero(0, 3)),
+});
+
+const requisito = oggetto({
+    name: forse(nome),
+    slug: forse(slug),
+    id: forse(foundryId),
+    level: livello,
+    racket: forse(testo()),
+    anyOf: forse(elenco(slug, { min: 2 })),
+    skill: forse(nome),
+    trigger: forse(nome),
+});
+
+const tabellaClasse = oggetto({
+    schemaVersion: uno(1),
+    class: oggetto({ name: nome, slug, id: foundryId, source: nome }),
+    rankValues: oggetto({ 0: uno('untrained'), 1: uno('trained'), 2: uno('expert'), 3: uno('master'), 4: uno('legendary') }),
+    base: oggetto({
+        hpPerLevel: intero(6, 12),
+        keyAbility: elenco(caratteristica, { min: 1 }),
+        trainedSkills: oggetto({ fixed: elenco(abilita), additionalBeforeInt: intero(0, 10), plus: forse(nome) }),
+        classDCKey: slug,
+        firstLevelBoosts: oggetto({ free: uno(4), also: elenco(nome) }),
+        spellcasting: forse(oggetto({ tradition: uno('arcane', 'divine', 'occult', 'primal'), ability: caratteristica, type: nome })),
+        focus: forse(oggetto({
+            poolRule: nome,
+            rank: nome,
+            classSpells: elenco(oggetto({ level: livello, name: nome, slug, id: foundryId, kind: uno('focus spell', 'composition cantrip') })),
+        })),
+    }),
+    levels: elenco(riga, { esatte: 20 }),
+    subclassTag: slug,
+    subclasses: elenco(sottoclasse, { min: 1 }),
+    situations: elenco(oggetto({ source: slug, from: livello, when: nome, changes: nome })),
+    classArchetypes: elenco(oggetto({
+        name: nome,
+        slug,
+        id: foundryId,
+        source: nome,
+        remaster: booleano,
+        forcedFeats: elenco(talentoObbligato),
+        slotModifier: oggetto({ perRank: intero(-3, 3), cantrips: intero(-3, 3) }),
+        effects: elenco(nome),
+    })),
+    excludedClassArchetypes: elenco(oggetto({ slug, reason: nome })),
+    interpretations: elenco(oggetto({
+        path: nome,
+        value: ((v, p, e) => { if (typeof v !== 'number') nome(v, p, e); }) as Schema<number | string>,
+        alternative: ((v, p, e) => { if (typeof v !== 'number') nome(v, p, e); }) as Schema<number | string>,
+        reason: nome,
+        commonOnlyAtLevel20: forse(intero(0, 500)),
+    })),
+    choiceLists: oggetto({
+        rackets: forse(elenco(slug)),
+        muses: forse(elenco(slug)),
+        eldritchDedications: forse(elenco(oggetto({ slug, id: foundryId, ability: elenco(caratteristica, { min: 1 }) }))),
+        debilitations: forse(elenco(oggetto({ key: slug, effect: nome, requires: oNullo(requisito) }))),
+        focusSpellFeats: forse(elenco(insegna)),
+        compositionCantripFeats: forse(elenco(insegna)),
+    }),
+    slotArrayOrder: forse(nome),
+});
+export type TabellaClasse = Infer<typeof tabellaClasse>;
+
+// --- Valori comuni e talenti -----------------------------------------------------------------------------------------------
+
+const formula = oggetto({ formula: nome, note: forse(nome), source: nome });
+export const FORMULE = ['maxHP', 'armorClass', 'perception', 'fortitude', 'reflex', 'will', 'skill', 'statisticDC', 'classDC',
+    'spellDC', 'spellAttack', 'meleeAttack', 'rangedAttack', 'meleeDamage', 'rangedDamage', 'halfLevelRank',
+    'attributeBoost'] as const;
+const conteggio = oggetto({ all: intero(0, 500), remaster: intero(0, 500) });
+const RANGHI = ['cantrip', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] as const;
+
+const tabellaComune = oggetto({
+    schemaVersion: uno(1),
+    proficiencyBonus: formula,
+    formulas: oggetto(Object.fromEntries(FORMULE.map((f) => [f, formula])) as Record<(typeof FORMULE)[number], typeof formula>),
+    alreadyTrained: oggetto({ class: nome, sources: nome, dedications: nome }),
+    skills: elenco(abilita, { esatte: ABILITA.length }),
+    loreNote: nome,
+    attributes: elenco(caratteristica, { esatte: CARATTERISTICHE.length }),
+    occultSpellLists: oggetto({
+        filter: nome,
+        countByRank: oggetto(Object.fromEntries(RANGHI.map((r) => [r, conteggio])) as Record<(typeof RANGHI)[number], typeof conteggio>),
+        note: nome,
+    }),
+});
+export type TabellaComune = Infer<typeof tabellaComune>;
+
+const voceTalento = oggetto({
+    slug,
+    id: foundryId,
+    level: livello,
+    remaster: booleano,
+    prerequisites: elenco(nome),
+    delta: elenco(oggetto({
+        stat: ((v, p, e) => {
+            if (!statisticaNota(v)) segnala(e, p, `valore non ammesso ${JSON.stringify(v)}`);
+        }) as Schema<string>,
+        value: nome,
+        cap: forse(intero(1, 10)),
+        note: forse(nome),
+        rank: forse(intero(1, 10)),
+    })),
+    trainedSkills: elenco(oggetto({
+        skill: ((v, p, e) => {
+            if (!abilitaDiVoceNota(v)) segnala(e, p, `valore non ammesso ${JSON.stringify(v)}`);
+        }) as Schema<string>,
+        // Un talento dà «addestrato»: nessuna voce del perimetro concede di più.
+        rank: uno(1),
+        alreadyTrained: uno('another skill of your choice', 'not stated'),
+    })),
+    added: elenco(oggetto({ type: uno(...TIPI_RIGA), name: nome, slug: forse(slug) })),
+    choices: elenco(oggetto({
+        what: nome,
+        count: forse(intero(1, 40)),
+        countByLevel: forse(mappa(LIVELLI, intero(1, 40), true)),
+        filter: forse(nome),
+        options: forse(elenco(nome, { min: 1 })),
+    })),
+    situational: elenco(oggetto({ when: nome, changes: nome })),
+    divergence: forse(nome),
+    expectedPrerequisites: forse(elenco(nome)),
+});
+export type VoceTalento = Infer<typeof voceTalento>;
+const fileTalenti = oggetto({ schemaVersion: uno(1), feats: elenco(voceTalento) });
+
+// --- Invarianti che la forma non dice ----------------------------------------------------------------------------------------
+
+/** Campi di `state` che o ci sono a tutti i livelli (per chi ne ha diritto) o non ci sono mai. */
+const SOLO_INCANTATORI = ['cantrips', 'cantripRank', 'slots', 'repertoireBeforeMuse', 'signatureSpells'] as const;
+
+function ripetuti(valori: string[], percorso: (i: number) => string, errori: string[]): void {
+    valori.forEach((v, i) => {
+        if (valori.indexOf(v) !== i) segnala(errori, percorso(i), `ripetuto: ${v}`);
+    });
+}
+
+/** `talenti/<slug>.<campo>`: il campo è un percorso come gli altri, da risolvere sulla voce. */
+const PERCORSO_DI_TALENTO = /^talenti\/([a-z0-9-]+)\.(.+)$/;
+const SELETTORE = String.raw`\[(?:\d+(?:\.\.\d+)?|[a-z0-9-]*)\]`;
+/** Un segmento comincia con una lettera o una cifra (le chiavi di `rankOverlay` e `countByLevel` sono livelli: `medium.13`). */
+const SEGMENTO = String.raw`[A-Za-z0-9][\w-]*(?:${SELETTORE})?`;
+const PERCORSO = new RegExp(`^${SEGMENTO}(?:\\.${SEGMENTO})*$`);
+
+/**
+ * Il percorso di un'interpretazione (`levels[18..19].state.x`, `subclasses[slug].grants.tipo`) deve essere scritto per intero
+ * secondo la grammatica e portare a qualcosa: `[]` basta che un elemento arrivi in fondo, `[n..m]` vuole tutti i livelli del
+ * tratto, `[slug]` l'elemento con quello slug.
+ */
+function raggiunge(radice: unknown, percorso: string): boolean {
+    if (!PERCORSO.test(percorso)) return false;
+    const scendi = (nodo: unknown, segmenti: string[]): boolean => {
+        if (!segmenti.length) return true;
+        const [segmento, ...resto] = segmenti;
+        const [, chiave, selettore] = /^([^[]+)(?:\[([^\]]*)\])?$/.exec(segmento)!;
+        const figli: unknown[] = Array.isArray(nodo)
+            ? nodo.filter((x) => eOggetto(x) && (x.type === chiave || x.slug === chiave))
+            : eOggetto(nodo) && Object.hasOwn(nodo, chiave) ? [nodo[chiave]] : [];
+        if (selettore === undefined) return figli.some((f) => scendi(f, resto));
+        return figli.some((lista) => {
+            if (!Array.isArray(lista)) return false;
+            if (selettore === '') return lista.some((x) => scendi(x, resto));
+            const indici = /^(\d+)(?:\.\.(\d+))?$/.exec(selettore);
+            if (indici) {
+                const primo = Number(indici[1]);
+                const ultimo = Number(indici[2] ?? indici[1]);
+                return primo <= ultimo && ultimo < lista.length && lista.slice(primo, ultimo + 1).every((x) => scendi(x, resto));
+            }
+            return lista.some((x) => eOggetto(x) && x.slug === selettore && scendi(x, resto));
+        });
+    };
+    return scendi(radice, percorso.match(new RegExp(SEGMENTO, 'g'))!);
+}
+
+const SCAMBIO = 'swap one spell or cantrip of the repertoire for another of the same rank';
+/** Da dove si sceglie ciò che si sceglie: la scelta e la sua fonte vanno insieme (`undefined`: nessuna fonte). */
+const FONTE_DELLA_SCELTA: Record<(typeof COSA_SI_SCEGLIE)[number], readonly (string | undefined)[]> = {
+    '10th-rank spells': ['common occult 10th-rank spells'],
+    '1st-rank spells': ['common occult spells, or other occult spells you have access to'],
+    cantrips: ['common occult cantrips, or other occult cantrips you have access to'],
+    'debilitation (in play)': ['debilitations'],
+    keyAbility: ['dex or racket option'],
+    muse: ['muses'],
+    racket: ['rackets'],
+    'signature spells': ['one per accessible rank', 'new rank'],
+    [SCAMBIO]: [undefined],
+    trainedSkills: ['any skill or Lore'],
+};
+/** Le scelte che si fanno da un elenco di `choiceLists`. */
+const ELENCO_DELLA_SCELTA = { muse: 'muses', racket: 'rackets', 'debilitation (in play)': 'debilitations' } as const;
+const DA_INCANTATORE: readonly string[] = ['10th-rank spells', '1st-rank spells', 'cantrips', 'signature spells', SCAMBIO];
+
+/** I numeri delle scelte ripetono repertorio, trucchetti, distintivi, abilità e debilitazioni: devono combaciare. */
+function invariantiScelte(t: TabellaClasse, errori: string[]): void {
+    const incantatore = t.base.spellcasting !== undefined;
+    // Le scelte che devono esserci: la sottoclasse e, se qualcuna la varia, la caratteristica al 1°; le debilitazioni dove
+    // arrivano Debilitating Strike (una) e Double Debilitation (due).
+    const sottoclasseDaScegliere = t.subclassTag.split('-')[1];
+    const variaLaCaratteristica = t.subclasses.some((s) => s.keyAbilityOptions !== undefined);
+    const abilitaAl1 = `${t.base.trainedSkills.additionalBeforeInt}+Int` + t.subclasses
+        .filter((s) => s.trainedSkills?.additionalBeforeInt !== undefined)
+        .map((s) => ` (${s.name} ${s.trainedSkills!.additionalBeforeInt}+Int)`)
+        .join('');
+    let trucchetti = 0;
+    let distintivi = 0;
+
+    t.levels.forEach((riga, i) => {
+        const p = `levels[${i}]`;
+        // Facoltativo può essere solo lo scambio (controllato sotto): ogni altra scelta conta sempre.
+        const scelte = riga.gains.choices;
+        const numero = (cosa: string) => scelte.filter((c) => c.what === cosa).reduce((somma, c) => somma + Number(c.count), 0);
+        const confronta = (cosa: string, ora: number | string, giusto: number | string) => {
+            if (ora !== giusto) segnala(errori, `${p}.gains.choices`, `${cosa}: atteso ${giusto}, trovato ${ora}`);
+        };
+
+        for (const [rango, cosa] of [[1, '1st-rank spells'], [10, '10th-rank spells']] as const) {
+            const primo = t.levels.findIndex((l) => l.gains.repertoire?.rank === rango);
+            confronta(cosa, numero(cosa), i === primo ? riga.gains.repertoire!.count : 0);
+        }
+        confronta('cantrips', numero('cantrips'), riga.gains.repertoire?.cantrips ?? 0);
+        const abilita = scelte.filter((c) => c.what === 'trainedSkills').map((c) => c.count).join(' e ');
+        confronta('trainedSkills', abilita, riga.level === 1 ? abilitaAl1 : '');
+        const al1 = riga.level === 1 ? 1 : 0;
+        for (const cosa of ['muse', 'racket']) confronta(cosa, numero(cosa), cosa === sottoclasseDaScegliere ? al1 : 0);
+        confronta('keyAbility', numero('keyAbility'), variaLaCaratteristica ? al1 : 0);
+        const arriva = (slugPrivilegio: string) => riga.gains.features.some((f) => f.slug === slugPrivilegio);
+        confronta('debilitation (in play)', numero('debilitation (in play)'),
+            arriva('double-debilitation') ? 2 : arriva('debilitating-strike') ? 1 : 0);
+
+        // Uno scambio a ogni livello dopo il primo in cui il repertorio cresce: non ripetibile e mai obbligatorio.
+        confronta(SCAMBIO, numero(SCAMBIO), riga.gains.repertoire && riga.level >= 2 ? 1 : 0);
+        riga.gains.choices.forEach((c, j) => {
+            const cp = `${p}.gains.choices[${j}]`;
+            const fonti = FONTE_DELLA_SCELTA[c.what];
+            if (!fonti.includes(c.from)) {
+                segnala(errori, `${cp}.from`, `atteso ${fonti.filter(Boolean).join(' oppure ') || 'nessuna fonte'}, trovato ${c.from}`);
+            }
+            if ((c.optional === true) !== (c.what === SCAMBIO)) {
+                segnala(errori, `${cp}.optional`, c.what === SCAMBIO ? 'lo scambio è facoltativo' : 'solo lo scambio è facoltativo');
+            }
+            if (!incantatore && DA_INCANTATORE.includes(c.what)) segnala(errori, `${cp}.what`, `${c.what}: solo per chi lancia incantesimi`);
+        });
+        if (!incantatore && riga.gains.repertoire) segnala(errori, `${p}.gains.repertoire`, 'di troppo');
+
+        trucchetti += riga.gains.repertoire?.cantrips ?? 0;
+        // Gli incantesimi distintivi: al primo livello uno per ogni rango accessibile, poi uno per ogni rango nuovo.
+        if (numero('signature spells') > 0) {
+            const primo = distintivi === 0;
+            const fonteGiusta = primo ? 'one per accessible rank' : 'new rank';
+            // Tutte le righe di questo livello vengono dalla fonte giusta (una riga «uno per rango» e una «nuovo rango» non si sommano).
+            const tutteGiuste = scelte.filter((c) => c.what === 'signature spells').every((c) => c.from === fonteGiusta);
+            if (!tutteGiuste || numero('signature spells') !== (primo ? riga.gains.repertoire?.rank : 1)) {
+                segnala(errori, `${p}.gains.choices`, 'signature spells: il primo livello ne dà uno per ogni rango accessibile («one per accessible rank»), i successivi uno per rango nuovo («new rank»)');
+            }
+        }
+        distintivi += numero('signature spells');
+        if (!incantatore) return;
+        if (riga.state.cantrips !== trucchetti) segnala(errori, `${p}.state.cantrips`, `atteso ${trucchetti}`);
+        if (riga.state.signatureSpells !== distintivi) segnala(errori, `${p}.state.signatureSpells`, `atteso ${distintivi}`);
+    });
+
+    // Una scelta obbligatoria vuole il suo elenco da cui scegliere.
+    for (const [cosa, elencoDelleScelte] of Object.entries(ELENCO_DELLA_SCELTA)) {
+        const usata = t.levels.some((l) => l.gains.choices.some((c) => c.what === cosa));
+        const voci = (t.choiceLists as Record<string, unknown[] | undefined>)[elencoDelleScelte];
+        if (usata && !voci?.length) segnala(errori, `choiceLists.${elencoDelleScelte}`, `serve alla scelta ${cosa}`);
+    }
+
+    const sottoclasseAl = t.levels.find((l) => l.gains.choices.some((c) => c.what === 'racket' || c.what === 'muse'))?.level;
+    t.subclasses.forEach((s, i) => {
+        s.choices?.forEach((c, j) => {
+            if (c.level !== sottoclasseAl) segnala(errori, `subclasses[${i}].choices[${j}].level`, `atteso ${sottoclasseAl}`);
+        });
+        // La divinità si sceglie una volta, e solo se da lei viene un'abilità.
+        const divinita = (s.choices ?? []).filter((c) => c.what === 'deity').length;
+        if (divinita !== (s.trainedSkills?.deityDivineSkill !== undefined ? 1 : 0)) {
+            segnala(errori, `subclasses[${i}].choices`, 'serve una sola scelta della divinità, e solo con l\'abilità della divinità');
+        }
+        const abilita = [...(s.trainedSkills?.fixed ?? []), ...(s.trainedSkills?.chooseOne ?? [])];
+        ripetuti(abilita, () => `subclasses[${i}].trainedSkills`, errori);
+        if (!s.trainedSkills?.replaceBase) {
+            for (const x of s.trainedSkills?.chooseOne ?? []) {
+                if (t.base.trainedSkills.fixed.includes(x)) segnala(errori, `subclasses[${i}].trainedSkills.chooseOne`, `già concessa dalla classe: ${x}`);
+            }
+        }
+        // Le concessioni arrivano quando si sceglie la sottoclasse; una concessione da elenco vuole l'elenco.
+        s.grants.forEach((g, j) => {
+            if (g.level !== sottoclasseAl) segnala(errori, `subclasses[${i}].grants[${j}].level`, `atteso ${sottoclasseAl}`);
+            if (g.choiceList && !t.choiceLists[g.choiceList]?.length) {
+                segnala(errori, `subclasses[${i}].grants[${j}].choiceList`, `${g.choiceList} senza elenco`);
+            }
+        });
+    });
+    if (t.choiceLists.eldritchDedications?.length && !t.subclasses.some((s) => s.grants.some((g) => g.choiceList === 'eldritchDedications'))) {
+        segnala(errori, 'choiceLists.eldritchDedications', 'nessuna concessione la usa');
+    }
+}
+
+function invariantiClasse(t: TabellaClasse, errori: string[]): void {
+    invariantiScelte(t, errori);
+    const incantatore = t.base.spellcasting !== undefined;
+    // L'Attacco Furtivo c'è in `state` a ogni livello se, e solo se, la classe prende il privilegio.
+    const furtivo = t.levels.some((l) => l.gains.features.some((f) => f.slug === 'sneak-attack'));
+    t.levels.forEach((riga, i) => {
+        const p = `levels[${i}]`;
+        if (riga.level !== i + 1) segnala(errori, `${p}.level`, `atteso ${i + 1}`);
+        const stato = riga.state;
+        if (stato.classHP !== t.base.hpPerLevel * riga.level) {
+            segnala(errori, `${p}.state.classHP`, `atteso ${t.base.hpPerLevel * riga.level}`);
+        }
+        const presente = (chiave: keyof typeof stato, serve: boolean) => {
+            if (serve && stato[chiave] === undefined) segnala(errori, `${p}.state.${chiave}`, 'manca');
+            if (!serve && stato[chiave] !== undefined) segnala(errori, `${p}.state.${chiave}`, 'di troppo');
+        };
+        for (const chiave of SOLO_INCANTATORI) presente(chiave, incantatore);
+        presente('focusPoints', t.base.focus !== undefined);
+        presente('sneakAttack', furtivo);
+        if (riga.gains.feats.class && !riga.gains.classFeatOptions) segnala(errori, `${p}.gains.classFeatOptions`, 'manca');
+        if (!riga.gains.feats.class && riga.gains.classFeatOptions) segnala(errori, `${p}.gains.classFeatOptions`, 'di troppo');
+
+        const prima = t.levels[i - 1]?.state;
+        if (!prima) return;
+        const nonScende = (dove: string, ora: number | undefined, precedente: number | undefined) => {
+            if (ora !== undefined && precedente !== undefined && ora < precedente) segnala(errori, `${p}.state.${dove}`, 'scende');
+        };
+        for (const c of COMPETENZE) nonScende(`ranks.${c}`, stato.ranks[c], prima.ranks[c]);
+        nonScende('maxSkillRank', stato.maxSkillRank, prima.maxSkillRank);
+        nonScende('sneakAttack', stato.sneakAttack ? parseInt(stato.sneakAttack, 10) : undefined,
+            prima.sneakAttack ? parseInt(prima.sneakAttack, 10) : undefined);
+        nonScende('cantrips', stato.cantrips, prima.cantrips);
+        nonScende('focusPoints', stato.focusPoints, prima.focusPoints);
+        stato.slots?.forEach((n, rango) => nonScende(`slots[${rango}]`, n, prima.slots?.[rango]));
+    });
+
+    ripetuti(t.subclasses.map((s) => s.slug), (i) => `subclasses[${i}].slug`, errori);
+    const privilegi = new Set(t.levels.flatMap((l) => l.gains.features.map((f) => f.slug)));
+    t.subclasses.forEach((s, i) => {
+        s.grants.forEach((g, j) => {
+            if ((g.slug === undefined) !== (g.id === undefined)) segnala(errori, `subclasses[${i}].grants[${j}]`, 'slug e id vanno insieme');
+            // Solo la concessione da elenco non ha un documento suo: ogni altra deve dire quale (e quindi poterlo confrontare).
+            else if (g.slug === undefined && g.choiceList === undefined) segnala(errori, `subclasses[${i}].grants[${j}]`, 'serve slug e id');
+        });
+        s.suppresses?.forEach((x, j) => {
+            if (!privilegi.has(x)) segnala(errori, `subclasses[${i}].suppresses[${j}]`, `privilegio sconosciuto: ${x}`);
+        });
+    });
+    const sottoclassi = new Set(t.subclasses.map((s) => s.slug));
+    t.choiceLists.debilitations?.forEach((d, i) => {
+        const r = d.requires;
+        if (!r) return;
+        const p = `choiceLists.debilitations[${i}].requires`;
+        if ((r.slug === undefined) === (r.anyOf === undefined)) segnala(errori, p, 'serve slug oppure anyOf');
+        if ((r.slug === undefined) !== (r.id === undefined)) segnala(errori, p, 'slug e id vanno insieme');
+        for (const racket of r.racket?.split(' or ') ?? []) {
+            if (!sottoclassi.has(racket)) segnala(errori, `${p}.racket`, `sottoclasse sconosciuta: ${racket}`);
+        }
+    });
+    t.interpretations.forEach((x, i) => {
+        // I percorsi `talenti/<slug>.<campo>` si risolvono sulle voci, non sulla tabella (validaRiferimenti).
+        if (x.path.startsWith('talenti/')) {
+            if (!PERCORSO_DI_TALENTO.test(x.path)) segnala(errori, `interpretations[${i}].path`, `percorso di talento incompleto: ${x.path}`);
+        } else if (!raggiunge(t, x.path)) {
+            segnala(errori, `interpretations[${i}].path`, `non porta a nulla: ${x.path}`);
+        }
+    });
+}
+
+/**
+ * Quanto può dare al massimo un talento: 3 Punti Focalizzazione (Player Core), 10 trucchetti e uno slot (l'unico talento del
+ * perimetro che ne dà è Perfect Encore, un solo slot di 10° rango: chi ne aggiungerà di più alza il limite con il testo davanti).
+ */
+const LIMITE_DEL_DELTA: Record<string, number | undefined> = { cantrips: 10, focusPoints: 3, spellSlots: 1 };
+
+function invariantiTalenti(file: Infer<typeof fileTalenti>, errori: string[]): void {
+    file.feats.forEach((voce, i) => {
+        voce.delta.forEach((d, j) => {
+            const p = `feats[${i}].delta[${j}].value`;
+            const massimo = LIMITE_DEL_DELTA[d.stat];
+            if (massimo !== undefined) {
+                const piu = /^\+(\d+)$/.exec(d.value);
+                const tetto = Math.min(d.cap ?? massimo, massimo);
+                if (!piu) segnala(errori, p, 'atteso «+N»');
+                else if (Number(piu[1]) < 1 || Number(piu[1]) > tetto) segnala(errori, p, `atteso fra +1 e +${tetto}`);
+            }
+            if (d.stat.startsWith('proficiency:') && !/^[1-4]$/.test(d.value)) segnala(errori, p, 'atteso un grado da 1 a 4');
+        });
+        voce.choices.forEach((c, j) => {
+            if ((c.count === undefined) === (c.countByLevel === undefined)) {
+                segnala(errori, `feats[${i}].choices[${j}]`, 'serve count oppure countByLevel, uno solo');
+            }
+            // Un conteggio per livello deve dire quanto si sceglie già al livello del talento.
+            if (c.countByLevel && !Object.keys(c.countByLevel).some((livello) => Number(livello) <= voce.level)) {
+                segnala(errori, `feats[${i}].choices[${j}].countByLevel`, 'manca il conteggio al livello del talento');
+            }
+        });
+    });
+}
+
+/** Forma e, solo se la forma è giusta, invarianti: un controllo sugli invarianti di dati malformati andrebbe in eccezione. */
+function valida<T>(schema: Schema<T>, invarianti: (dati: T, errori: string[]) => void) {
+    return (dati: unknown): string[] => {
+        const errori: string[] = [];
+        schema(dati, '', errori);
+        if (!errori.length) invarianti(dati as T, errori);
+        return errori;
+    };
+}
+export const validaTabellaClasse = valida(tabellaClasse, invariantiClasse);
+export const validaTabellaComune = valida(tabellaComune, (t, errori) => {
+    ripetuti(t.skills, (i) => `skills[${i}]`, errori);
+    ripetuti(t.attributes, (i) => `attributes[${i}]`, errori);
+});
+export const validaFileTalenti = valida(fileTalenti, invariantiTalenti);
+
+// --- Riferimenti fra le tabelle -------------------------------------------------------------------------------------------
+
+export type Classe = 'rogue' | 'bard';
+
+/** `slot`: talento imposto in uno slot di classe («as your 2nd-level class feat»), a quel livello lo slot deve esserci. */
+interface Rimando { dove: string; slug: string; id?: string; level?: number; takenAt?: number; slot?: 'class' }
+
+function rimandi(classe: Classe, t: TabellaClasse): Rimando[] {
+    const out: Rimando[] = [];
+    const aggiungi = (dove: string, lista: readonly Omit<Rimando, 'dove'>[] | undefined) =>
+        lista?.forEach((r, i) => out.push({ ...r, dove: `${classe}.${dove}[${i}]` }));
+    t.subclasses.forEach((s, i) => {
+        aggiungi(`subclasses[${i}].classFeats`, s.classFeats);
+        aggiungi(`subclasses[${i}].archetypeFeats`, s.archetypeFeats);
+        aggiungi(`subclasses[${i}].forcedFeats`, s.forcedFeats);
+        aggiungi(`subclasses[${i}].additionalClassFeats`, s.additionalClassFeats);
+    });
+    t.classArchetypes.forEach((a, i) => aggiungi(`classArchetypes[${i}].forcedFeats`, a.forcedFeats));
+    aggiungi('choiceLists.eldritchDedications', t.choiceLists.eldritchDedications?.map(({ slug, id }) => ({ slug, id })));
+    for (const lista of ['focusSpellFeats', 'compositionCantripFeats'] as const) {
+        aggiungi(`choiceLists.${lista}`, t.choiceLists[lista]?.map((x) => ({ slug: x.feat, id: x.featId, level: x.level })));
+    }
+    t.choiceLists.debilitations?.forEach((d, i) => {
+        const r = d.requires;
+        for (const slug of r?.anyOf ?? (r?.slug ? [r.slug] : [])) {
+            out.push({ dove: `${classe}.choiceLists.debilitations[${i}]`, slug, id: r!.slug ? r!.id : undefined, level: r!.level });
+        }
+    });
+    return out;
+}
+
+export function validaRiferimenti(classi: Record<Classe, TabellaClasse>, voci: VoceTalento[]): string[] {
+    const errori: string[] = [];
+    const perSlug = new Map(voci.map((v) => [v.slug, v]));
+    voci.forEach((v, i) => {
+        if (voci.findIndex((x) => x.slug === v.slug || x.id === v.id) !== i) segnala(errori, `talenti.${v.slug}`, 'voce ripetuta');
+    });
+    for (const classe of ['rogue', 'bard'] as const) {
+        const t = classi[classe];
+        if (t.class.slug !== classe) segnala(errori, `${classe}.class.slug`, `atteso ${classe}`);
+        for (const r of rimandi(classe, t)) {
+            const voce = perSlug.get(r.slug);
+            if (!voce) {
+                segnala(errori, r.dove, `${r.slug} senza voce in talenti`);
+                continue;
+            }
+            if (r.id !== undefined && r.id !== voce.id) segnala(errori, r.dove, `${r.slug}: _id diverso dalla voce`);
+            if (r.level !== undefined && r.level !== voce.level) segnala(errori, r.dove, `${r.slug}: livello diverso dalla voce`);
+            if (r.takenAt !== undefined && r.takenAt < voce.level) segnala(errori, r.dove, `${r.slug}: takenAt sotto il livello del talento`);
+            if (r.slot === 'class' && !t.levels[r.level! - 1]?.gains.feats.class) {
+                segnala(errori, r.dove, `${r.slug}: a quel livello non c'è un talento di classe`);
+            }
+        }
+        t.subclasses.forEach((s, i) => {
+            for (const lore of s.trainedSkills?.fixed.filter((x) => x.endsWith('-lore')) ?? []) {
+                const concessa = s.grants.some((g) => g.type === 'feat' && g.slug !== undefined
+                    && perSlug.get(g.slug)?.trainedSkills.some((x) => x.skill === abilitaCanonica(lore)));
+                if (!concessa) {
+                    segnala(errori, `${classe}.subclasses[${i}].trainedSkills.fixed`,
+                        `${lore} senza un talento concesso che dia ${abilitaCanonica(lore)}`);
+                }
+            }
+        });
+        t.interpretations.forEach((x, i) => {
+            const m = PERCORSO_DI_TALENTO.exec(x.path);
+            if (m && !raggiunge(perSlug.get(m[1]), m[2])) segnala(errori, `${classe}.interpretations[${i}].path`, `non porta a nulla: ${x.path}`);
+        });
+    }
+    return errori;
+}
+
+// --- Caricamento ----------------------------------------------------------------------------------------------------------
+
+export interface Grezzo { rogue: unknown; bard: unknown; comune: unknown; talenti: unknown[] }
+export interface Atteso {
+    classi: Record<Classe, TabellaClasse>;
+    comune: TabellaComune;
+    /** Tutte le voci di `talenti/`, per slug: il nome del file non è la classe. */
+    talenti: Map<string, VoceTalento>;
+}
+
+export const leggiJson = (percorso: string): unknown => JSON.parse(readFileSync(percorso, 'utf8'));
+const cartella = fileURLToPath(new URL('.', import.meta.url));
+
+export function leggiGrezzo(): Grezzo {
+    const dir = join(cartella, 'atteso');
+    return {
+        rogue: leggiJson(join(dir, 'rogue.json')),
+        bard: leggiJson(join(dir, 'bard.json')),
+        comune: leggiJson(join(dir, 'comune.json')),
+        talenti: readdirSync(join(dir, 'talenti'))
+            .filter((f) => f.endsWith('.json'))
+            .sort()
+            .map((f) => leggiJson(join(dir, 'talenti', f))),
+    };
+}
+
+/** Valida tutto e lancia con l'elenco completo degli errori. */
+export function componiAtteso(grezzo: Grezzo): Atteso {
+    const sotto = (dove: string, errori: string[]) => errori.map((e) => `${dove}.${e}`);
+    let errori = [
+        ...sotto('rogue', validaTabellaClasse(grezzo.rogue)),
+        ...sotto('bard', validaTabellaClasse(grezzo.bard)),
+        ...sotto('comune', validaTabellaComune(grezzo.comune)),
+        ...grezzo.talenti.flatMap((f, i) => sotto(`talenti[${i}]`, validaFileTalenti(f))),
+    ];
+    const classi = { rogue: grezzo.rogue, bard: grezzo.bard } as Record<Classe, TabellaClasse>;
+    let voci: VoceTalento[] = [];
+    if (!errori.length) {
+        voci = (grezzo.talenti as Infer<typeof fileTalenti>[]).flatMap((f) => f.feats);
+        errori = validaRiferimenti(classi, voci);
+    }
+    if (errori.length) throw new Error(`atteso non valido:\n${errori.join('\n')}`);
+    return { classi, comune: grezzo.comune as TabellaComune, talenti: new Map(voci.map((v) => [v.slug, v])) };
+}
+
+export const caricaAtteso = (): Atteso => componiAtteso(leggiGrezzo());
+
+// --- Eccezioni -------------------------------------------------------------------------------------------------------------
+
+/** Le parti del banco che possono dichiarare un'eccezione (progetto §2.1). */
+export const CONTROLLI = ['inventario', 'piano', 'sessione', 'numeri', 'situazioni', 'scelte', 'proprieta', 'scheda', 'comandi',
+    'salvataggio'] as const;
+export type Controllo = (typeof CONTROLLI)[number];
+
+const eccezione = oggetto({
+    id: slug,
+    classe: uno('rogue', 'bard'),
+    controllo: uno(...CONTROLLI),
+    /** Chiave del rilievo come la produce il controllo: il confronto è esatto. */
+    voce: nome,
+    motivo: testo(/\S\s+\S/),
+    /** Test positivo: dimostra come la cosa esclusa è comunque provata, o perché non può esserlo. */
+    prova: oggetto({
+        // Sotto src/, senza segmenti «.» o «..» (aggirerebbero il divieto di provare con eccezioni.test.ts).
+        file: testo(/^src(\/(?!\.{1,2}(\/|$))[\w\-.]+)+\.test\.tsx?$/),
+        // Un titolo di soli segnaposto e punteggiatura («[%s] %s: %s») non dice quale test: servono due parole oltre a quelli.
+        test: ((v, p, e) => {
+            const parole = typeof v === 'string' ? v.replace(/%[a-z#%]|\$[\w.#]+/gi, ' ').match(/[\p{L}\p{N}]+/gu) ?? [] : [];
+            if (parole.length < 2) segnala(e, p, `atteso il titolo di un test, trovato ${JSON.stringify(v)}`);
+        }) as Schema<string>,
+    }),
+});
+export type Eccezione = Infer<typeof eccezione>;
+
+export const validaEccezioni = valida(oggetto({ schemaVersion: uno(1), eccezioni: elenco(eccezione) }), (t, errori) => {
+    ripetuti(t.eccezioni.map((e) => e.id), (i) => `eccezioni[${i}].id`, errori);
+    ripetuti(t.eccezioni.map((e) => `${e.controllo}/${e.classe}/${e.voce}`), (i) => `eccezioni[${i}].voce`, errori);
+});
+
+export function caricaEccezioni(): Eccezione[] {
+    const dati = leggiJson(join(cartella, 'eccezioni.json'));
+    const errori = validaEccezioni(dati);
+    if (errori.length) throw new Error(`eccezioni.json non valido:\n${errori.join('\n')}`);
+    return (dati as { eccezioni: Eccezione[] }).eccezioni;
+}
+
+/**
+ * Cricchetto, da chiamare con TUTTI i rilievi di un controllo per una classe (non con quelli di una sola parte del banco: le voci
+ * delle altre parti risulterebbero superate). Chi chiama pretende vuoti entrambi gli elenchi: `nonDichiarati` è un rosso nuovo,
+ * `superate` sono voci non più vere, da togliere.
+ */
+export function confrontaEccezioni(eccezioni: Eccezione[], controllo: Controllo, classe: Classe, rilievi: string[]) {
+    const pertinenti = eccezioni.filter((e) => e.controllo === controllo && e.classe === classe);
+    return {
+        nonDichiarati: rilievi.filter((r) => !pertinenti.some((e) => e.voce === r)),
+        superate: pertinenti.filter((e) => !rilievi.includes(e.voce)),
+    };
+}

@@ -1,0 +1,430 @@
+# Banco 4
+## Esito
+Branch `claude/bug-banco-4`, base del correttivo `1c6764d60`. Il primo intervento ha trattato 21 cause, 13 nella prima parte e 8 nella seconda. Il registro scende da 53 a 10 voci. `src/certificazione/eccezioni.test.ts` fissa il nuovo totale. Le dieci `l7-piano-*` del Vendicatore e di Wellspring Mage restano fuori ambito, così come R6, R12 e i residui destinati a L11.
+
+**Correttivo completato. I dieci test rossi ora passano, così come le dieci prove nuove e tutte le guardie.** Nessuna modifica alla logica dell’app. Prima del correttivo erano passate 7.991 prove su 8.001. Ho riprodotto i dieci rossi su `1c6764d60` filtrando le nove istanze della Dedizione al 4° e QFA-06 › numeri chiave.
+
+## Correttivo 1
+
+- `src/utils/classArchetypeDedication.test.ts` passa 89/89. Per ciascuno dei nove archetipi selezionabili il test riscritto segue la concessione bloccata dal 2° al 4°, conserva la scelta manuale del 4° e verifica il blocco del punto 9e soltanto al 4°. Rimuovendo la scelta con `removeFeat` sparisce il doppione e resta efficace la concessione. Nove prove nuove distinguono la scelta manuale corretta al 2°, unica e senza avviso, dalla sostituzione di un talento diverso nello stesso posto. Il test di sostituzione ora ricalcola proprio il personaggio con il talento sostituito.
+- Decima prova nuova, salvataggio del Vendicatore con il solo `_id` Foundry al 4°. Dopo `migrateCharacter` e `recalculateCharacter` vale solo la concessione del 2°. Nel piano rimane una sola riga segnalata per doppione, al 4°, da completare. In italiano si legge «Dedizione del Vendicatore» con «Talento già acquisito. Scegli un altro talento.». In inglese si legge «Avenger Dedication» con «Feat already taken. Choose another feat.». Verificati i valori prodotti da `buildLevelSections` e il blocco con `isChoicePending`.
+
+- QFA-06. Aggiornati la nota e i controlli in `src/utils/__fixtures__/qaFixturesF.ts` e la scheda `scripts/qa/fixtures/QFA-06-ladro-eldritch-trickster-L10.json`. Il Truffatore Mistico ha già la Dedizione del Mago al 1°. Il nuovo talento al 4° è Lancio di Incantesimi Base del Mago, che richiede solo quella Dedizione. La `description` rinvia ai «Basic Spellcasting Feat benefits» (*Player Core* pp. 215 e 223). Verificati talento inattivo e nessuno slot a variante spenta, talento efficace e uno slot per ciascun rango 1, 2 e 3 a variante accesa. In entrambi i casi vale solo la Dedizione concessa. Con la variante accesa il piano segnala come doppione da sostituire la sola copia manuale al 10°.
+- Non c’è una ricetta specifica in `docs/QA-PLAYBOOK.md` né testo di ricetta nel JSON. Fuori dal perimetro del correttivo, il resoconto storico `docs/report/sf2-qa-fixture-2.md:32` descrive ancora la vecchia aspettativa sulla copia manuale.
+- Verifiche mirate del correttivo con Vitest, un comando alla volta e da uno a due fork. In tutto 4.351 prove verdi e 32 saltate. `classArchetypeDedication.test.ts` 89, `qaFixtures.test.ts` 3.479 verdi e 32 saltate, `src/types/character.test.ts` 580, `featPlanChoices.banco.test.ts` 16, `printSheet.banco.test.ts` 17, `archetypeDedication.singleRemoval.test.ts` 5 e `src/certificazione/eccezioni.test.ts` 165. Le dieci nuove istanze verificano il comportamento già presente nel commit di partenza e sono passate alla prima esecuzione.
+
+- `npm run test:guardie` verde in 634 s, senza esclusione degli audit. Principale 6.048 verdi e 32 saltate in 375 s, audit 195 verdi e 3 saltate in 191 s, isolati 14 verdi in 68 s. Totale 6.257 verdi, 35 saltate. Le guardie comprendono le fixture QA e il loro totale si sovrappone alle verifiche mirate. Dati di gioco e indice delle creature invariati. Prima del lancio, `Get-CimInstance` negato dalla sandbox e richiesta di elevazione fallita. `Get-Process` mostrava un solo Node del 13 dicembre con CPU cumulativa di 0,25 s.
+- ESLint sui due TypeScript modificati e `git diff --check` puliti. Nessun nuovo rilievo applicativo.
+
+## Test visti rossi prima del fix
+
+### Calcoli, scheda e stampa
+
+`src/utils/sheetStats.banco.test.ts` ha dato otto rossi, poi otto verdi.
+
+1. Vendicatore senza Attacco a Sorpresa. War of Immortals, Avenger, «You do not gain the … Surprise Attack … class feature». Il filtro di fighterWarriorOfLegend alimenta anche activeRules, piano e stampa. Hunt Prey resta un'azione. l7-vendicatore, l8-privilegio-avenger.
+2. Psichico qualificato con Carisma. Dark Archive Remastered, «the attribute you used to qualify for the archetype». dedicationSpellcasting ricostruisce gli aumenti al livello della scelta con abilityScoresBeforeGear, estratto da recalcAbilitiesSkills. La chiave mentale esplicita ha priorità. l7-chiave-psichico.
+3. Deep Lore, Player Core p. 107, «Add one spell to your repertoire of each spell rank you can cast». spellListData aumenta i limiti positivi, inclusi 9 e 10, solo con talento efficace. l7-deep-lore.
+4. Ultimate Polymath, Player Core p. 107, «All of the spells in your repertoire are signature spells for you». spellHeightening include la magia della musa senza modificare le firme salvate. l7-ultimate-polymath, l9-ultimate-polymath-musa e -pannelli.
+5. Pietrificato, Player Core p. 445, «AC 9, Hardness 8». conditionModifiers e sheetStats sostituiscono la CA fino alla rimozione, anche con valore zero, bonus e paura.
+
+In `src/utils/printSheet.banco.test.ts` 17 prove rosse prima della correzione, poi verdi. I suffissi fra parentesi indicano voci distinte tolte a entrambe le classi.
+
+6. Portascudo Vichingo, Lost Omens Character Guide, «trained in your choice of the battle axe or longsword». `featProficiencies.ts` risolve il flag con la scelta della copia e usa la categoria specifica già letta per l'arma. `en.ts` e `it.ts` danno il nome. Stampa della spada e dell'ascia, `l9-viking-shieldbearer-{it,en,bard}`.
+7. Tratti delle otto azioni. `src/i18n/{en,it}.ts` traduce auditory, emotion, fear, linguistic e mental. Prova di ogni chiave e verifica dei tratti visibili. `l9-tratti-azioni-{rogue,bard}`.
+8. Strega, Player Core, «you gain a familiar». `grantedFlagLabel.ts` risolve il privilegio per nome o ID e ne legge il nome italiano. `FeatBrowser.tsx` inoltra solo la lingua. Verificato Famiglio (Strega). `l9-privilegio-concesso-strega`.
+
+9a. Gamemastery Guide, Steel Your Resolve «Regain Stamina Points equal to half your maximum», Encouraging Words «You give an ally within 30 feet a quick pep talk». `characterActions.ts` confronta il nome originale e mantiene l'azione di catalogo, rispettivamente D2PNfIw7U6Ks0VY4 ed e2ePMDa7ixbLRryj. Etichetta italiana della macro in `src/data/i18n/feats.it.json`. Verificate unicità e traduzione. Rimosse `l9-azioni-stamina-{rogue,bard}`, `l9-macro-stamina-stampa-{rogue,bard}` e `l9-macro-stamina-dettagli-{rogue,bard}`.
+
+9b. Oracolo, Player Core 2, «You gain the curse associated with your mystery». Comandante, Battlecry!, «You gain the tactics class feature». Stesso lettore del punto 8. Verificate Maledizione Oracolare e Tattiche. `l9-privilegi-concessi-{rogue,bard}`.
+
+9c. Alchimista, Player Core 2, «You become trained in alchemical bombs». Stesso lettore e traduttori del punto 6. Verificata Bomba Alchemica nelle due lingue e assenza sotto il livello della dedizione. `l9-bombe-{rogue,bard}`.
+
+9d. Legendary Tattoo Artist, Treasure Vault Remastered, «You become legendary in Crafting». `recalcAbilitiesSkills.ts` e `featSkillEffects.ts` escludono il grado soltanto dall'anteprima dell'aumento allo stesso livello. Verificati il menu e il grado finale. `l9-tatuaggi-{rogue,bard}`.
+
+9e. Blocco con lo Scudo («You snap your shield in place») e Sapienza Bardica («You are trained in Bardic Lore»), Player Core. `redundantFeatCopies.ts` scarta la copia indebita dagli effetti. `levelSections.ts` mantiene l'entrata, marca la riga obbligatoria e non la considera completata. `LevelSidebar.tsx` aggiunge il tipo del flag. Prove con ID misti, prima e dopo il livello della copia. Nessuna voce autonoma nel registro per questo seguito.
+
+### Scelte e ripresa
+
+Le dodici prove iniziali in `src/utils/featPlanChoices.banco.test.ts` sono fallite prima delle rispettive correzioni. Aggiunte poi verifiche sulla rimozione manuale, sugli innati e sulle concessioni di devozione. Quest'ultima ha riprodotto anche il rosso di bard-10.
+
+10. Dedizione del Necromante, «four common occult cantrips of your choice» e «attribute for necromancer archetype spells is Intelligence». `rogueEldritchTrickster.ts`, `src/data/featSupplementRules.ts`, lettore del tag in `banco/inventario.ts`, censimento in `scelteTesto.ts`, quattro scelte in `sessione.ts`. Offerta con Int +2, assente con +1. `l7-piano-necromancer-dedication`, `l8-necromancer`.
+11. Armor Proficiency, Player Core, «If you already were trained in light armor, you gain training in medium armor». `featPlanChoices.ts` interroga la scheda prima della copia. Controllate le caselle media e pesante in sequenza. `l8-armatura`.
+12. Colpo Agile, Player Core p. 175 e [Archives of Nethys](https://2e.aonprd.com/Feats.aspx?ID=4962) indicano Nimble Roll. Il JSON omette il requisito. `featSupplementRules.ts` lo integra, `prereqValidator.ts` dà l'avviso non bloccante richiesto dal brief. Verificati entrambi gli esiti con e senza Rotolata Agile. `l8-nimble-strike`.
+13. Furfanteria di Fane, Lost Omens Pathfinder Society Guide, «When you enter this stance, choose whether to treat playing cards in your possession as daggers or darts». `featChoiceParsing.ts`, `featPlanChoices.ts` e i due dizionari. Scelta facoltativa modificabile all'ingresso in posizione, verificato il passaggio da pugnale a dardo. `l8-fourberie`.
+14. Muse Multiple, Player Core, «You gain a 1st-level feat that requires that muse». `featPlanChoices.ts` filtra sul requisito della singola copia, azzera la risposta dipendente al cambio e non scrive campi vuoti alla prima scelta. Provate Enigma e Guerriero. `l8-filtro-musa`.
+15. Il Vichingo «You gain the Shield Block reaction» e Clever Improviser «You gain the Untrained Improvisation general feat». `grantOwnership.ts` e `classArchetypeDedication.ts` non fanno coprire una concessione da una scelta posteriore. Per le schede precedenti `prepareStoredCharacter.ts` abilita in `featSelection.ts` il recupero delle concessioni saltate. La prova di riapertura ha riprodotto il rosso prima di questa aggiunta e verifica anche la seconda apertura. Verificata anche la dedizione obbligatoria del Vendicatore al 2° prima e dopo la rimozione della copia. `l8-concessione-futura`, `l8-dedizione-futura`.
+16. Mago e Magus, Player Core e Secrets of Magic, «if you were already trained in Arcana, you instead become trained in a skill of your choice». `skillActions.ts` riserva la sostituzione. `recalcAbilitiesSkills.ts` non rigenera il racket nella proiezione senza la sua dedizione. `recalcSpells.ts` conserva la fotografia nel blocco inattivo di quella fonte. Alchemical Crafting, Player Core, «formulas for four common 1st-level alchemical items». `featActions.ts`, `featSelection.ts`, `alchemicalCraftingFormulas.ts` ricordano alla rimozione le sole risposte confermate e le riassociano se lecite e ancora note. Due campi opzionali in `src/types/character.ts`. Provate Acrobazia, assenza della casella indebita del Magus, base e quattro formule senza doppioni. `l8-rogue-29-wizard-dedication`, `l8-rogue-15-magus`, `l8-base-archetipo`, `l8-ripresa-formule`.
+17. `featSlotUsage.ts` confronta livello, casella e slug. Ordinamento locale nei lettori `featProficiencies.ts`, `activeRules.ts`, `featSkillEffects.ts`, `recalcSpells.ts`, `archetypeSpellFeats.ts`, `src/data/devotionSpellSources.ts`. Nessun riordino di `character.feats`, nessun intervento su `recalculateCharacter`. Prove invertendo le fonti e i focus del Bardo, incluso «You learn the … Lingering Composition … focus spell», e due trucchetti innati di tradizioni diverse. Tolte `l8-ordine-fonti`, `l8-ordine-innati`, `l8-ordine-bonus`, `l8-bard-08-song-of-marching` e `l8-bard-08-symphony-of-the-unfettered-heart`.
+
+Altri lettori controllati: `getEffectiveFeats`, `getFeatsInPlay`, `getRedundantFeats`, `buildLevelSections`, `isChoicePending`, `removeFeat`, printLevels, prereqValidator, featGrantedActions, featurePlanChoices, deepLore, SpellsPanel, printSpells, printSheet, printActions, spellListData, weaponFamiliarity, CraftingPanel e recalcModifiers.
+
+## Verifiche e rilievi
+
+- Registro e banca dati. La rimozione delle 43 voci ha lasciato dieci eccezioni di piano. N25, la copertura di `piano.test.ts` e le prove del registro sono verdi. Il tag del Necromante aggiunge due copioni. Il seme 1 produce ora 37 Ladri e 20 Bardi. In `banco/piano.test.ts` è censita Intelligenza, in `banco/sessione.cert.test.ts` sono aggiornati la numerosità e l'ID del personaggio con Secret Speech. `strati/scelte.cert.test.ts` prova la partizione vuota a partire dalla nuova lunghezza.
+- Dieci test del banco dipendevano dalla presenza degli errori. In `strati/scheda.cert.test.ts` e `strati/scelte.cert.test.ts` le prove del registro usano esempi locali. Sono rimasti i controlli negativi per classe, lingua, livello, causa superata, controllo e aggregazione. In `strati/scelte.ts` l'eccezione al blocco vale solo per il requisito Nimble Roll di Nimble Strike e l'avviso deve esserci. In `strati/comandi.ts` e `strati/comandi.cert.test.ts` si chiedono il nome tradotto, la disponibilità di Artigianato e i tratti leggibili. La prova negativa delle 33 coppie grezze usa una simulazione locale. Nessuna deroga aggiunta a eccezioni.json.
+- **Decisione del coordinatore**. Su `lavoro/migliorie-6` la copia manuale al 4° lasciava Avenger, Battle Creed e Bloodrager senza Dedizione efficace al 2° e al 3°. Prevale la concessione dal 2°, con una sola copia efficace.
+- Il caso QFA-25 è diverso. War of Immortals, «You gain … Diehard … as a bonus feat». Il Guerriero della Leggenda ricrea Diehard solo se nessuna copia è attiva. In `grantTags.ts`, `featSlotUsage.ts` e `fighterWarriorOfLegend.ts` la regola può ancora vedere entrambe le voci transitorie al momento di ritirare la concessione. Il risultato contiene una sola voce efficace. Provato con variante spenta e accesa e al cambio di livello, inclusi QLV-12, QFA-25, fighterWarriorOfLegend.recalc e gunslingerFighter.activeFeats.
+- Rifiuto nuovo, risolto. Su bard-10 al 2° la prima selezione della musa creava `choices[1] = ''` prima di avere una risposta. La pulizia ora avviene soltanto se esisteva una scelta dipendente. Alla ripresa della seconda musa cambiava anche l'ordine dei focus di devozione. Dopo l'ordinamento locale, bard-10 supera entrambe le prove senza scarti.
+- Test mirati in serie, massimo due fork. 58 file con 1.780 prove nella prima passata larga mirata, di cui 1.770 verdi, i nove rossi indicati e il rosso di devozione poi corretto. Dopo il verde su sette file (291/291), ripetizione finale su undici file, 3.598 verdi e il solo QFA-06 rosso, con 32 prove saltate. I 41 test nuovi sono verdi. Le tre suite DOM di CharacterSheetPage hanno dato 60/60. ESLint sui TypeScript e TSX del diff, inclusi i nuovi file, e `git diff --check` puliti.
+- `vitest.cert.config.ts` a parti. L7, prima dell'ampliamento, rogue-05, rogue-19, rogue-33 e bard-12. Dopo l'ampliamento, rogue-04, rogue-06, rogue-21, bard-01, bard-04, bard-06 e bard-18 senza scarti numerici o situazionali. L8, scelte e ripresa controllate su rogue-15, rogue-30, bard-08 e poi rogue-17, bard-10. Anche rogue-02, rogue-32 e rogue-31 hanno dato zero scarti individuali nelle parti diagnostiche. Le prove di riapertura di Secret Speech, Pet, Quah Bond e delle formule sono verdi. L9, 240 viste di scheda e stampa per rogue-01, rogue-04, rogue-21, bard-01, bard-06 e bard-18, tutte verdi. Per bard-06 anche 80 viste dei pannelli, 97.504 testi e 5.328 comandi controllati nel DOM, zero rossi. I filtri hanno escluso gli altri copioni.
+- Q23a, Guerriero con Formichiere. In *Lost Omens Impossible Lands* pp. 126–127 e nelle `description` complete, Fey Influence concede «an innate primal spell» (Grim Tendrils) e Fey Ascension specifica per Anteater che Slow si lancia «as an innate primal spell once per day». Reclaimant Plea (*Lost Omens Knights of Lastwall* p. 77) specifica «a 4th-rank divine innate spell». Air Walk e Planar Tether restano divini. Il valore generale `spellcasting.tradition` è correttamente `primal` per la prima fonte, Fey Influence al 5°. È una convenzione di `processInnateSpells` per il blocco della scheda, ciascun innato mantiene la propria tradizione.
+- Confronto di `1c6764d60` con il genitore sui cinque JSON cambiati. Tutti gli array `character.feats` sono identici anche nell’ordine. Cambiano `buffs` in Q08, Q19b e QFA-02 e `spellcasting` in I3b e Q23a. Tutti e sette gli usi di `sort(compareFeatSlots)` ordinano array nuovi prodotti da `getActiveFeats` o `getEffectiveFeats`. In Q23a le due copie di Reclaimant Plea precedono ancora i due talenti fatati nel salvataggio, mentre gli innati sono ordinati per livello della fonte.
+- Prima del correttivo, `test:guardie` aveva ancora un rosso per QFA-06. Nel secondo giro completo, 630 s, principale 6.047 verdi, 1 rosso e 32 saltati, audit 195 verdi e 3 saltati, isolati 14 verdi. Tutti i 43 percorsi del campione sono stati raggiunti senza modificare il campione o la lista dei difetti noti.
+
+### Conteggi storici prima del correttivo
+
+| Gruppo | Verdi | Eseguite |
+| --- | ---: | ---: |
+| 63 file mirati esterni alle guardie, incluse le tre suite DOM | 1.704 | 1.713 |
+| Guardie principali, compresi piano, importCycles, qaFixtures e i due censimenti dei lettori di talenti | 6.047 | 6.048 |
+| Guardie audit e isolate | 209 | 209 |
+| Certificazione mirata, parti 5/35, 14/15, 0/57, 16/30, 42/57 e 3/17, rispettivamente 1, 7, 9, 7, 5 e 2 prove | 31 | 31 |
+| Totale | 7.991 | 8.001 |
+
+## Non verificato
+
+Nessuna causa applicativa del brief lasciata aperta. Resta da validare l'intero piano di 57 personaggi, compresi i nuovi abbinamenti tra ID e scelte. Non ho eseguito il giro completo, suite generale, build, audit autonomi, test isolati completi o `tsc -b`, riservati alla CI o al coordinatore. Ho omesso `check:delegato` perché imposta tre fork per i test vicini anche con `--no-tsc`. Eseguiti i controlli richiesti nel brief separatamente con il limite di due. Nessun browser, commit, push o PR nel correttivo.
+
+## Da ricontrollare nel browser
+
+A 1440 e 375 px in italiano e inglese, aprire la scheda del Ladro QFA-06 al 10°. In Talenti controllare la Dedizione del Mago concessa al 1° e le voci inattive al 4° e al 10°. In Menu → Regole varianti attivare Archetipo Gratuito. In Incantesimi verificare uno slot per ciascuno dei ranghi 1, 2 e 3. Nel piano controllare che il talento di archetipo al 4° sia attivo e che la Dedizione del Mago al 10° sia l’unico doppione da sostituire. Spegnere la variante e verificare che gli slot spariscano e la concessione del 1° resti attiva.
+
+Per il primo intervento restano i controlli sulla riapertura dell'aumento di Artigianato e del menu della competenza nelle armature. Inserire una copia futura, scendere di livello e risalire. La riga in eccesso deve tornare in sospeso. Nel Bardo Q12 cambiare musa, verificare la scelta del talento e le firme nel repertorio. Nei dettagli delle dedizioni e in stampa controllare nomi, macro di Stamina, bombe e armi del Vichingo.
+
+## Advisor
+
+Nessuna consultazione. Strumento non disponibile.
+
+## Checklist
+
+1. **Test rosso prima del fix**. Sì per ciascuna causa. Le verifiche aggiuntive sugli innati e sui modificatori sono state aggiunte dopo il rosso comune dell'ordine.
+2. **Stringhe in entrambe le lingue**. Sì, dizionari paralleli e prove IT ed EN.
+3. **Nomi inglesi nell'interfaccia italiana**. Sì nei percorsi verificati, con controlli sulle chiavi e sui privilegi.
+4. **Slug e ID**. Parziale. Provati insieme per talenti, dedizioni e condizioni, senza incrociare ciascuna variante di ogni copia.
+5. **Livello**. Sì, soglie, ripresa, ritorno al livello basso e conservazione delle copie.
+6. **Righe inerti nel pannello situazionale**. Non applicabile. Fourberie usa la scelta del piano.
+7. **Dati calcolati non salvati nell'inventario**. Sì. Le formule già possedute non vengono aggiunte alla ripresa.
+8. **Desktop e mobile**. Parziale. Prove DOM alle due larghezze sui pannelli del Bardo, nessun controllo visivo manuale.
+9. **Doppia applicazione**. Sì, singola azione di Stamina, una sola copia efficace e un solo posto in più per rango.
+10. **Corrispondenza fra report e codice**. Sì, elenco per causa, conteggi e limiti dichiarati.
+11. **Regola dal manuale**. Parziale. Letti i JSON e verificati i dubbi nei manuali. Per Colpo Agile il requisito mancante nel JSON è confermato da AoN. Non tutte le pagine delle fonti editoriali sono disponibili.
+12. **Advisor**. Non applicabile, strumento assente.
+13. **Estensione ad altri oggetti**. Nessuna nuova regola specifica oltre ai casi del brief. I lettori comuni coprono le fonti della stessa categoria.
+14. **Test di tutta l'area**. Parziale. Ricerca per slug e nomi, 58 file mirati e prove di banco selezionate. Il giro intero resta al coordinatore.
+15. **Percorsi del dato**. Sì nei moduli elencati sopra, inclusi piano, pannello, ricalcolo e stampa.
+16. **Collisioni e doppioni**. Provate azioni, traduzioni e selezioni ripetute. Verificate l’unicità della Dedizione efficace e la segnalazione della copia manuale in eccesso per gli archetipi di classe e il Truffatore Mistico.
+
+## Correttivo 2
+
+Su `claude/bug-banco-4`, punta iniziale b29e8f39d. Le righe abbinate descrivono una sola correzione per due rilievi.
+
+### Test visti rossi prima del fix
+
+- **C1 / R1** Corretto. `classArchetypeDedication.test.ts` › preserves the occupied class slot, tre casi. Avenger, Bloodrager e Warrior of Legend spostano la scelta con le risposte nel posto della Dedizione manuale. Provati ricalcolo diretto, migrazione, apertura, seconda apertura e 4→2→4. Se manca un posto compatibile restano le due scelte e la concessione, con la copia manuale da sostituire. Senza copia successiva resta la sostituzione esplicita.
+- **C2** Corretto. Stesso file › Bloodrager inherits the earliest later training. «You become trained in Arcana if you chose arcane cantrips». Al 2° si leggono le risposte del 4° prima di quelle del 6°.
+- **R8** Corretto. Stesso file › grants Witch’s Charge before a later manual copy. «You gain the Witch's Charge feat». Il test precedente imponeva solo la copia manuale al 6°. R8 richiede invece l'effetto già dal 2° al 5° e la segnalazione al 6°. Una sola fonte efficace anche dopo la riapertura. 93 test verdi.
+- **C3 / R11** Corretto. `featPlanChoices.banco.test.ts` › Fourberie trasforma il mazzo. «When you enter this stance, choose whether to treat playing cards in your possession as daggers or darts». Verificati entrambi i Colpi, le rune e l'uscita dalla posizione. In Armi si sceglie a ogni ingresso. Fra più mazzi disponibili si preferisce il primo con rune, altrimenti il primo.
+- **C4** Corretto. `battleFormView.test.ts` e `printSheet.banco.test.ts` › Pietrificato. «AC 9, Hardness 8». Anche in forma la CA vale 9. In stampa base 10, condizione −1 e gli altri contributi azzerati.
+- **C5 / R10** Corretto. `sheetStats.banco.test.ts` › Psichico ignora la chiave del vecchio racket. «The attribute you used to qualify for the archetype». Provati entrambi i versi Int/Car. La ricostruzione al livello della scelta usa la chiave ammessa dal racket.
+- **C6** Corretto. `printSheet.banco.test.ts` › Physical Training. «Increase your proficiency rank in Acrobatics and Athletics from expert to master». Il grado fisso allo stesso livello non anticipa l'aumento, come per Legendary Tattoo Artist. Confrontati 8° e 9°.
+- **C7 / R2** Corretto. `printSheet.banco.test.ts` › Shake it Off. Costo, descrizione e fonte del Barbaro in entrambe le lingue, distinti dalla reazione del Worm Caller. Solo Steel Your Resolve ed Encouraging Words sono sostituiti dall'azione di catalogo con ID esplicito. Confronto delle fixture sotto.
+- **C8 / R3** Corretto. `printSheet.banco.test.ts` › bombe. «You become trained in alchemical bombs». Provato `getWeaponAttackBonus` sul Fuoco dell'Alchimista e sulla Fiala d'Acido inferiori, Mago al 2° con e senza Dedizione, differenza +4.
+- **R4** Corretto. `featPlanChoices.banco.test.ts` › risposta pesante. «If you were trained in both, you become trained in heavy armor». Rimossa la prima copia, la risposta resta ma non dà il grado. Verificata anche la variazione di 9 alla CA in armatura completa al 7° e il ripristino.
+- **R5** Corretto. `sheetStats.banco.test.ts` › Deep Lore riserva la scelta dedicata. «Add one spell to your repertoire of each spell rank you can cast». Provati entrambi gli ordini di inserimento, il limite nel selettore generale e la rimozione del talento.
+- **R6** Corretto. `featPlanChoices.banco.test.ts` › una concessione di musa incompatibile. «You gain a 1st-level feat that requires that muse». Dopo la riapertura la scelta si può correggere ma Hymn of Healing non è tra i talenti efficaci né tra gli incantesimi focalizzati.
+- **R7** Corretto. Stesso file › Bardic Lore al 4°. La copia futura non impedisce la concessione al 2°. Provati discesa e ritorno al 4°, con avviso di doppione sulla copia manuale.
+- **R9** Corretto. Stesso file › recupera le formule. «Formulas for four common 1st-level alchemical items». Sostituzione diretta e rimozione/riacquisto tramite Dedizione recuperano le scelte. Il cambio di livello da solo non inserisce formule.
+- **R12** Corretto. `featPlanChoices.banco.test.ts` › il dirge del Truffatore. «Four common occult cantrips of your choice» e «You can prepare two cantrips each day from your dirge». Provati quattro noti, quinto rifiutato, due preparati, terzo rifiutato, cambio, riapertura e stampa distinta.
+- **R13** Corretto. `LevelSidebar.pending.dom.test.tsx` mostra insieme nome e avviso in IT ed EN, con la riga ancora da completare.
+- **R14** Corretto. `classArchetypeDedication.test.ts` › QFA-06. Verificate tutte le pendenze delle due Dedizioni, restano solo la scuola del Mago al 1° e la copia da sostituire al 10°.
+- **R15** Corretto. `featPlanChoices.banco.test.ts` › riserva la sostituzione di Arcano. «If you were already trained in Arcana, you instead become trained in a skill of your choice». Provata con `prepareStoredCharacter` la vecchia risposta Acrobazia solo posizionale.
+- **R16** Corretto. Stesso file › cambiare musa elimina anche la risposta dipendente. Chiavi semplici, prefissate e indicizzate, con seconda apertura.
+- **R17** Corretto. `printSheet.banco.test.ts` › azarketi-weapon-familiarity. «You are trained with … tridents». La stampa risolve il nome dal catalogo in entrambe le lingue, Tridente e Trident.
+- **R18** Corretto. `comandi.cert.test.ts` › verifica nel DOM i tratti di Esibizione Versatile. L9 confronta i tratti letti nelle schede aperte per le otto azioni e le varianti. La prova negativa toglie Paura da Demoralizzare. Tolto temporaneamente anche l'intero blocco dei tratti da `SkillActionsModal.tsx`, due errori reali su Create a Diversion (Mental) e Creare un Diversivo (Mentale). Ripristinato il blocco, 27 prove verdi, comprese entrambe le lingue.
+
+### Commenti e confronto delle azioni
+
+- **C9** Corretto il commento di `FEAT_SUPPLEMENT_PREREQUISITES` per Nimble Strike. Verifica diretta sulla tabella, nessuna modifica eseguibile.
+- **C10** Corretta la descrizione di `invalidDuplicate` per la copia in eccesso. Riscontro sul comportamento delle prove di duplicazione. Come per C9, nessun test rosso per il solo testo di un commento.
+
+Confrontati conteggio e ID ordinati di `getCharacterActions` in inglese su 359 fixture QA, con gli stessi personaggi preparati dal motore corrente. La funzione precedente alla PR (`ef7f7e60a`) dava 22.013 righe. Alla punta iniziale (`b29e8f39d`) 22.012, mancava solo `feat-reactive-strike` in `Q60-guerriero-spadaccino-estro-L12.json`. Con la correzione 22.013, stessi ID per 359/359. Le prove mirate coprono inoltre Stamina e l'omonimia con Worm Caller. I due moduli temporanei per il confronto sono stati rimossi.
+
+### File e comportamento
+
+- `classArchetypeDedication`, `featSelection`, `featActions` e `alchemicalCraftingFormulas` gestiscono concessioni, spostamento delle scelte e recupero delle formule. `featPlanChoices`, `featSlotUsage`, `pf2e-loader` e `characterRecalculator` collegano le scelte agli effetti. `levelSections` e `LevelSidebar` distinguono risposta salvata e completamento.
+- `featProficiencies`, `featSkillEffects`, `skillActions`, `weaponFamiliarity`, `battleFormView` e `printSheet` leggono competenze e CA. `characterActions` risolve le due azioni di Stamina per ID. `WeaponsPanel`, `grantedUnarmedStrikes` e `strikeData` collegano posizione e Colpo.
+- `dedicationSpellcasting` e `classKeyAbility` usano la stessa chiave. Spostate le tabelle statiche in `dedicationSpellcastingConfig` e `rogueRacketData`, mantenendo le esportazioni da `dedicationSpellcasting`, `rogueRacket` e `rogueEldritchTrickster` per evitare un ciclo di importazione.
+- `deepLore`, `spellOffers`, `spellsPanelState`, `spellListData`, `SpellsPanel`, `printSpells`, `printSpellPage` e i dizionari EN/IT coprono i percorsi degli incantesimi. `comandi` e `scheda` raccolgono i tratti per L9. Aggiornata `docs/MAPPA-APP.md`.
+- Anche `repeatableGrantedFeats.test.ts` aveva un'attesa incompatibile con la precedenza temporale. «You gain the … Alchemical Crafting … feat». L'originale verificava una sola voce salvata con Alchemical Scholar al 1° e la scelta manuale al 2°. Ora si verifica separatamente il caso di copia già acquisita (2° prima del 5°) e quello di copia futura (1° prima del 2°), con due voci salvate e una sola efficace nel secondo caso.
+
+### Fonti
+
+Le citazioni brevi sopra provengono dalle description Foundry. Riscontri nei manuali per Avenger, Bloodrager, Seneschal e Warrior of Legend in *War of Immortals*, pp. 58, 60, 62 e 66. Per Fourberie e Physical Training in *Pathfinder Society Guide*, pp. 118 e 52. Per Pietrificato, Muse Multiple, Deep Lore, Dedizione del Mago, Competenza nelle Armature e Artigianato Alchemico in *Player Core*, pp. 445, 101, 107, 223 e 252. Per Shake it Off e Dedizione dell'Alchimista in *Player Core 2*, pp. 78 e 175. Per la Dedizione dello Psichico in *Dark Archive Remastered*, p. 48. Per la Dedizione del Necromante in *Impossible Magic*, p. 89.
+
+### Checklist del correttivo 2
+
+1. **Test rosso prima del fix**. Sì per i difetti funzionali. C9 e C10 sono commenti. I controlli integrativi su pannello, selettore e destinazione incompatibile sono stati aggiunti dopo le regressioni iniziali.
+2. **EN e IT**. Sì, chiavi parallele per la preparazione e prove nelle due lingue per i doppioni, i tratti e la stampa delle armi.
+3. **Nomi italiani**. Sì per le righe verificate. Nome dell'arma risolto dal catalogo.
+4. **Slug e ID**. Sì per i percorsi a identificatori misti delle Dedizioni e di Fourberie, compreso l'apostrofo. Nessuna matrice esaustiva delle due forme per tutte le voci.
+5. **Livello**. Sì, discesa, risalita e seconda apertura nelle prove delle concessioni.
+6. **Situazionali**. Non applicabile. La posizione di Fourberie si comanda da Armi.
+7. **Inventario**. Sì, controllo delle rune nel profilo derivato e del mazzo originale.
+8. **Desktop e mobile**. Parziale, verificati i pannelli condivisi nel codice e il DOM in ambiente di test. Da verificare le dimensioni in browser.
+9. **Doppia applicazione**. Sì, controllati `getEffectiveFeats`, concessioni delle Dedizioni, righe del repertorio, azioni Stamina e incantesimi focalizzati.
+10. **Riscontro del report**. Sì, riscontri per ID dei rilievi, percorsi e risultati delle esecuzioni.
+11. **Regole**. Sì, fonti ed estratti sopra. Per l'ordine di precedenza vale la decisione esplicita del brief.
+12. **Advisor**. Non applicabile, non disponibile in questa sessione.
+13. **Estensioni**. Physical Training e Legendary Tattoo Artist per la stessa regola di grado fisso. Per le bombe, competenza della Dedizione sul gruppo alchemico provata con Fuoco dell'Alchimista e Fiala d'Acido.
+14. **Test dell'area**. Ricerca degli identificatori e dei lettori nei test. Esplicitate le due aspettative superate su Witch's Charge e Alchemical Scholar.
+15. **Lettori**. Seguiti piano, apertura, ricalcolo, pannello, Colpo, elenco azioni, conteggio del repertorio, stampa e guardia DOM. Dettagli per file sopra.
+16. **Collisioni**. Sì, omonimia delle azioni, doppioni della Dedizione, chiavi delle sottoscelte e ordine delle concessioni.
+
+### Da ricontrollare nel browser e non verificato
+
+A 1440 e 375 px controllare posizione e mazzo in Armi, libro e preparazione del Necromante, avviso e nome del doppione nel piano, tratti delle azioni e anteprima di stampa. Nessun CSS toccato. Nessuna prova manuale nel browser, nessun banco completo L9. Le due prove globali L9 sono escluse dal filtro mirato. Suite completa, build e `tsc -b` restano alla CI. `check:delegato` non eseguito perché impone tre fork anche senza audit, contro i due massimi prescritti. Nessun commit, push o cambio di branch.
+
+### Comandi eseguiti
+
+Esecuzioni in serie con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` per Vitest. I conteggi delle corse si sovrappongono.
+
+- `node node_modules/vitest/vitest.mjs run` sui test del correttivo e adiacenti, 26 file con 4.326 verdi e 32 saltati nelle fixture, inclusi i 165 di `src/certificazione/eccezioni.test.ts`. Individuati e risolti i cicli di importazione introdotti durante lo sviluppo.
+- Altri 47 file collegati, 1.337 verdi e una vecchia attesa su Alchemical Scholar. Dopo la separazione dei due ordini, tutte e 14 le prove di `repeatableGrantedFeats.test.ts` sono verdi. Il controllo collegato `ruleFields.audit.test.ts` rientra in `test:guardie`.
+- Dopo le ultime modifiche, 374 verdi in 12 file. Inclusi 95 test delle Dedizioni di classe, 30 del pannello Incantesimi, 10 della barra desktop, le regressioni del banco e i 9 controlli di `featLevelReaders.audit.test.ts`. Nel caso senza un posto di classe libero restano entrambe le scelte, con la copia manuale segnalata al 4° quando Archetipo Gratuito è attivo. Nel DOM, selezionati due trucchetti e sostituito il primo, rimangono quattro nel libro e due righe di lancio.
+- ESLint sui 47 file TypeScript e TSX, zero errori e tre avvisi `no-explicit-any` preesistenti in `pf2e-loader.ts` alle righe 504, 681 e 777. Diagnostica sintattica e semantica mirata tramite API TypeScript sui 47 file, con dichiarazioni del progetto e tipi di `Array.at`, senza errori. `git diff --check` verde.
+- `npm run test:guardie`, prima esecuzione con un solo errore nel registro dei lettori di livello. Sostituite le due letture con `getFeatsInPlay` al livello pertinente, senza cambiare la guardia. Per il controllo preliminare dei processi, la sandbox ha negato `Get-CimInstance` e la richiesta di elevazione non è andata a buon fine. Prima di entrambe le corse `Get-Process` mostrava solo un Node del 13 dicembre con CPU cumulativa di 0,25 s.
+- `npm run test:guardie`, esecuzione finale verde in 632 s. Principale 96 file con 6.048 verdi e 32 saltati, audit 14 file con 195 verdi e 3 saltati, isolati 3 file con 14 verdi. Totale 6.257 verdi e 35 saltati. Rigenerazione dei dati e indice creature invariati.
+- `vitest run --config vitest.cert.config.ts src/certificazione/strati/comandi.cert.test.ts` con filtro `L9 regressioni|verifica nel DOM|usa i dadi finti|apre il Comandante|ripristina i valori effettivi`, ripetuto a fine lavoro. 27 verdi su 27 selezionati, due scenari globali esclusi.
+
+### Esito del correttivo 2
+
+Fatto su `claude/bug-banco-4`, HEAD invariato a `b29e8f39d`. Nessuna decisione richiesta. Dieci rilievi Claude e diciotto Codex, cinque coppie coincidenti, ventitré interventi distinti. Nessun rilievo rinviato.
+
+ESITO: rilievi chiusi 28 su 28, limiti dichiarati 0, guardie verdi sì
+
+## Correttivo 3
+
+- **R19**. La ricerca del conflitto esclude le scelte personalizzate. Il trasferimento usa il contrassegno della destinazione. In `classArchetypeDedication.test.ts` i due casi R19 erano rossi, ora la rimozione di ogni slot elimina solo la sua scelta.
+- **R1**. «You must select … Avenger Dedication … as your 2nd-level class feat» (*War of Immortals*, p. 58). Il ricalcolo sospende la scelta senza posto e le sue concessioni tramite `grantsLeavingWith`, con motivo in Talenti e ripristino al cambio di racket. Rosso poi verde il caso R1 nello stesso file, riapertura 4→2→4. Con `customSlotRemoval.test.ts` sono passati 107 test.
+- **R9**. «You immediately add the formulas for four common 1st-level alchemical items» (*Player Core*, p. 252). Svuota e rimozione dello slot personalizzato usano la riconciliazione di Rimuovi. Il modale passa anche le risposte precedenti alla scheda. Entrambi i riacquisti in `alchemicalCraftingFormulas.test.ts` sono passati da quattro risposte vuote alle quattro originali, senza doppioni.
+- **R5**. «Add one spell to your repertoire of each spell rank you can cast» (*Player Core*, p. 107). Menu di Soothe, aggiunta manuale e selettore condividono il conteggio dei posti di Deep Lore. Rossi poi verdi il DOM in `SpellsPanel.offerte.dom.test.tsx` e i due ordini in `sheetStats.banco.test.ts`, con controllo del totale in stampa.
+- **R22**. Per la stessa regola contano solo i potenziamenti appresi ancora visibili. Rimuovere esplicitamente la base elimina le versioni dipendenti. Anche con un vecchio salvataggio orfano il selettore riempie la riga libera. In `sheetStats.banco.test.ts` il totale stampato dopo la sostituzione è passato da 3 a 4.
+- **R20**. In `printSheet.banco.test.ts` le quattro Dedizioni erano tutte non addestrate in anteprima. Ora il Ladro al 2° vede Medicina esperta e Arcano, Atletica o Occultismo addestrati. Resta selezionabile il grado precedente per Physical Training e Legendary Tattoo Artist.
+- **R21**. «You can wield a playing card in all ways as the chosen weapon until the stance ends» (*Pathfinder Society Guide*, p. 118) e «hold nothing else in your hands» (*Player Core*, p. 141). Stessa impugnatura temporanea per Colpi, mani libere, fonti di Parata e arma preferita. In `parryEffect.test.ts` con stocco e pugnale o dardo, CA 22→22→22 prima, 22→20→22 dopo. Mazzo invariato.
+- **R12**. «You can prepare two cantrips each day from your dirge» (*Impossible Magic*, p. 89). Multitalented concede «a 2nd-level multiclass dedication feat» (*Player Core*, p. 65). Libro e preparazione seguono la fonte in `recalcSpells`. In `SpellsPanel.offerte.dom.test.tsx` i selettori sparivano, ora restano due. Verificati cambio della prima scelta nella voce secondaria, stampa dei due preparati e del libro di quattro, rimozione del Mago e ritorno alla voce principale.
+
+### Criterio di R20
+
+Per l'ordine consentito da *Player Core*, p. 29, la scheda applica di norma prima il talento. «You become an expert in Medicine» (*Player Core 2*, p. 208) dà già il massimo acquistabile al 2°, quindi il menu esclude un aumento inutile. «You become trained in Arcana» (*Player Core*, p. 223), «You become trained in Athletics» (*Player Core 2*, p. 176) e «You become trained in Occultism» (*Impossible Magic*, p. 89) permettono di passare a esperto.
+
+L'anteprima rinvia soltanto un grado fisso di talento pari a maestro o leggendario con il grado immediatamente precedente richiesto nella stessa abilità. Così l'aumento può soddisfare il prerequisito al livello del talento. Physical Training richiede esperto nelle due abilità e le porta «from expert to master» (*Pathfinder Society Guide*, p. 52). Legendary Tattoo Artist richiede maestro in Artigianato e dice «You become legendary in Crafting» (*Treasure Vault Remastered*, p. 118). Restano invariati le progressioni e il ricalcolo finale.
+
+Altri lettori controllati: piano e stampa dei livelli, Talenti, ricalcolo, `getEffectiveFeats`, rimozione degli slot, i due chiamanti di `CustomSlotsModal`, browser degli incantesimi, righe e stampa del repertorio, menu degli aumenti, predicati delle mani, fonti di Parata, elenco dei Colpi e arma preferita.
+
+### Test visti rossi prima del fix
+
+I nomi dei nuovi test iniziano con l'ID del rilievo. In `classArchetypeDedication.test.ts` sono falliti entrambi gli spostamenti di R19 e la sospensione di R1. Per verificare la propagazione ai figli, R1 usa una concessione sintetica di Robustezza collegata a Mobilità. Una prova aggiuntiva con slot personalizzato al 2° ha mostrato che il piano poteva assegnarlo alla voce sospesa. Ora `occupiesFeatSlot` la lascia in una riga inattiva, con avviso in italiano e rimozione separata del talento personalizzato.
+
+In `alchemicalCraftingFormulas.test.ts` sono fallite le due rimozioni R9. In `sheetStats.banco.test.ts` sono falliti R5 in entrambi gli ordini e R22 con la base rimossa. In `SpellsPanel.offerte.dom.test.tsx` sono falliti il selettore R5 e le preparazioni R12. Per R5 e R22 ho prima corretto la scheda di prova che mancava degli slot di lancio, poi verificato il rosso sul difetto effettivo. In `printSheet.banco.test.ts` sono fallite le quattro Dedizioni R20. In `parryEffect.test.ts` sono fallite le due CA R21. Nessuna aspettativa preesistente cambiata.
+
+### Checklist del correttivo 3
+
+1. **Rosso iniziale**. Sì per ciascuno degli otto rilievi, dettagli sopra.
+2. **EN e IT**. Sì, motivo dell'inattività nei due dizionari e controllo della riga italiana nel piano.
+3. **Nomi italiani**. Sì, i selettori condivisi usano le traduzioni esistenti.
+4. **Slug e ID**. Sì, entrambe le forme per le quattro Dedizioni dell'anteprima e per Fourberie, compreso l'apostrofo nello slug.
+5. **Livello**. Sì, riapertura 4→2→4, uscita dal racket e ripristino della scelta.
+6. **Situazionali**. Nessuna nuova spunta. La posizione in Armi determina l'impugnatura.
+7. **Inventario**. Sì, il profilo temporaneo di `wieldedWeapons.ts` lascia intatto il mazzo.
+8. **Desktop e mobile**. Parziale. Pannello condiviso provato nel DOM, nessuna misura in browser.
+9. **Doppia applicazione**. Sì, una sola Dedizione efficace, contabilità comune di Deep Lore, una mano per la carta.
+10. **Riscontro del report**. Sì, verifica delle modifiche, dei test e dei relativi conteggi.
+11. **Regole**. Sì, fonti e criteri sopra. Il conflitto di slot segue la decisione D2 della scheda.
+12. **Advisor**. Nessuna consultazione, strumento non disponibile.
+13. **Estensioni**. Nessuna oltre i casi dei rilievi. Per R20 vedi i sei talenti motivati sopra.
+14. **Test dell'area**. Sì, prove sui percorsi interessati e sui lettori condivisi. Nessuna suite completa locale.
+15. **Lettori**. Elenco sopra. Aggiornati i percorsi in `docs/MAPPA-APP.md`.
+16. **Collisioni**. Sì, provati slot ordinario e personalizzato, preparazioni delle due fonti di magia e posti condivisi da incantesimi e potenziamenti.
+
+### Verifiche e limiti del correttivo 3
+
+- Esecuzioni in serie con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Primo giro integrato, 38 file con 4.573 verdi e 32 saltati. Dopo l'adeguamento di `occupiesFeatSlot`, 13 file con 3.993 verdi e 32 saltati nelle fixture QA, compresi tutti i test modificati, i 98 delle Dedizioni di classe e i 165 di `eccezioni.test.ts`. I conteggi si sovrappongono.
+- ESLint e diagnostica sintattica e semantica mirata tramite API TypeScript sui 29 file TS e TSX, zero errori dopo aver corretto l'accesso a `wielded` nel test di Parata. Nessun CSS modificato.
+- La sandbox ha negato `Get-CimInstance` e la richiesta di autorizzazione è fallita. Prima delle guardie `Get-Process` mostrava solo il processo Node del 13 dicembre con CPU cumulativa di 0,25 s.
+- Nessun browser, suite completa, build o `tsc -b` locale. Omesso `check:delegato` perché lo script imposta tre fork, oltre il limite di due del brief. Nessun commit, push, stash, reset o cambio di branch.
+- Candidato strumento: confrontare automaticamente il numero di righe libere nel pannello, i ranghi offerti dai due selettori e il conteggio in stampa dopo ogni aggiunta e rimozione.
+- `npm run test:guardie` verde in 638 s. Fase principale con 96 file, 6.048 verdi e 32 saltati. Audit con 14 file, 195 verdi e 3 saltati. Isolati con 3 file e 14 verdi. Totale di 6.257 verdi e 35 saltati. `git diff --check` pulito.
+
+### Esito del correttivo 3
+
+Otto rilievi corretti nel worktree `claude/bug-banco-4`, punta invariata a `32eb71594`. Il nuovo modulo `src/utils/wieldedWeapons.ts` è nel worktree e va incluso nel commit del coordinatore.
+
+ESITO: rilievi chiusi 8 su 8, guardie verdi sì
+
+## Correttivo 4
+
+- **R12** chiuso. In `spellcastingInitializer.ts` la presenza di voci di archetipo conserva il blocco anche col Mago vuoto. «You can prepare two cantrips each day from your dirge» (*Impossible Magic*, p. 89) e «You gain a 2nd-level multiclass dedication feat» (*Player Core*, p. 65). Verificati quattro trucchetti e due preparazioni dopo due riaperture con `prepareStoredCharacter` (migrazione e ricalcolo), cambio di preparazione, stampa e ritorno alla voce principale.
+- **R23 con R20** chiuso. L’anteprima di `featSkillEffects.ts` lascia selezionabile il grado che serve per qualificarsi. I sette casi nella stessa tabella di `printSheet.banco.test.ts` controllano grado iniziale, offerta del menu e risultato sulla scheda con slug e ID Foundry.
+- **R24** chiuso. «Add two additional cantrips from your spell list to your repertoire» (*Player Core*, p. 101) amplia il repertorio del Bardo da cinque a sette. «You can prepare two additional cantrips each day» riguarda le preparazioni della fonte preparata. In `spellListData.ts` il limite del libro è indipendente dalle preparazioni. Il Necromante secondario resta a quattro noti e due preparati in pannello, selettore e stampa.
+- **R26** chiuso. «Gaining a dirge with four common occult cantrips of your choice» (*Impossible Magic*, p. 89). In `spellsPanelState.ts` la rimozione risolve sempre gli identificatori. Il pulsante di Detect Magic libera un posto con ID o `detect-magic`, prima e dopo la prima preparazione, mantenendo l’altra scelta.
+- **R25** chiuso. «Add one spell to your repertoire of each spell rank you can cast» (*Player Core*, p. 107). La sostituzione esplicita nel piano elimina i potenziamenti della vecchia base in `featurePlanChoices.ts`. Per i vecchi salvataggi `repertoireView` limita le versioni attive ai posti disponibili, senza scrivere sul personaggio. Dopo Soothe → Fear → riempimento del rango 2 → Soothe, pannello e stampa mostrano quattro su quattro.
+
+### Criterio di R23 con R20
+
+*Player Core*, p. 29 consente di ordinare i passaggi del livello per soddisfare i prerequisiti. Nel menu il talento viene prima dell’aumento, salvo quando occorre lasciare disponibile il grado precedente richiesto nella stessa abilità. La verifica avviene al livello della scelta, prima di spendere l’aumento. Il ricalcolo finale resta invariato.
+
+| Talento e fonte | Frase della description | Anteprima del Ladro |
+| --- | --- | --- |
+| Medic Dedication, *Player Core 2*, p. 208 | «You become an expert in Medicine» | Esperto. Battle Medicine richiede a sua volta «trained in Medicine» (*Player Core*, p. 253). Il menu considera quell’addestramento già richiesto anche nella prova R20 con la sola Dedizione. |
+| Wizard Dedication, *Player Core*, p. 223 | «You become trained in Arcana» | Addestrato, può passare a esperto. |
+| Barbarian Dedication, *Player Core 2*, p. 176 | «You become trained in Athletics» | Addestrato, può passare a esperto. |
+| Wrestler Dedication, *Player Core 2*, p. 222 | «You become an expert in Athletics» | Con il solo prerequisito «trained in Athletics», il Ladro senza addestramento vede Atletica disponibile. Se era già addestrato vede esperto. La scheda arriva a esperto in entrambi i casi. |
+| Physical Training, *Pathfinder Society Guide*, p. 52 | «from expert to master» | Resta selezionabile l’aumento da addestrato a esperto all’8°. |
+| Legendary Tattoo Artist, *Treasure Vault Remastered*, p. 118 | «You become legendary in Crafting» | Rimane visibile il grado maestro al 15°, come nella verifica precedente. |
+
+### Test visti rossi prima del fix
+
+- `SpellsPanel.offerte.dom.test.tsx` › R12, alla prima riapertura il libro era vuoto e mancava l’array di preparazioni.
+- `printSheet.banco.test.ts` › R23/R20, con Wrestler e Atletica inizialmente non addestrata il menu mostrava esperto. Gli altri sei casi erano già verdi.
+- `SpellsPanel.offerte.dom.test.tsx` › R24, il libro arrivava a sei e le preparazioni a quattro.
+- `SpellsPanel.offerte.dom.test.tsx` › R25, cinque righe su quattro in DOM e stampa, sia col cambio del piano sia con un vecchio salvataggio. La versione di rango 2 restava nella scelta sostituita.
+- `SpellsPanel.offerte.dom.test.tsx` › R26, lo slug restava nel libro senza preparazioni. Le altre tre combinazioni erano già verdi.
+
+Altri lettori controllati: `prepareStoredCharacter`, `migrateCharacter`, `recalcSpells`, `getSkillProficienciesBeforeIncrease`, `getIncreasableSkills`, `DirgeControls`, `getArchetypeEntryView`, `spellOffers`, `fullDeepLoreRanks`, `applyDeepLoreEffects`, `SpellsPanel`, `SpellRow`, `getSpontaneousHeightenedSpells` e `printSpells`. Per i vecchi dati, hanno precedenza le basi già note al rango di destinazione e poi i potenziamenti in ordine di repertorio. La vista filtrata serve a righe, badge e conteggi. Le scelte salvate restano disponibili al ritorno del posto.
+
+### Checklist del correttivo 4
+
+1. **Rosso iniziale**. Sì per ciascuno dei cinque rilievi. Le prove preesistenti mantengono le stesse aspettative.
+2. **EN e IT**. Nessun testo nuovo.
+3. **Nomi italiani**. Nessun cambio a etichette o traduzioni. Il DOM dei test usa la lingua inglese.
+4. **Slug e ID**. Sì per Dedizioni e altri talenti nella tabella R23, Cantrip Expansion e rimozione di Detect Magic.
+5. **Livello**. Sì, 18 → 17 → 18 conserva il potenziamento e le scelte di Deep Lore.
+6. **Situazionali**. Non applicabile.
+7. **Inventario**. Non applicabile.
+8. **Desktop e mobile**. Pannello comune provato nel DOM. Nessun intervento di layout, nessuna misura in browser.
+9. **Doppia applicazione**. Sì, Cantrip Expansion vale una volta. R25 verifica separatamente il posto aggiunto da Deep Lore e quello usato da Soothe.
+10. **Riscontro del report**. Sì, controllati il diff e gli esiti di Vitest.
+11. **Regole**. Fonti e frasi sopra. Nessun effetto dipendente da durata, tiri o gradi di successo.
+12. **Advisor**. Nessuna consultazione, strumento non disponibile.
+13. **Estensioni**. Nessun altro talento aggiunto. I casi a confronto sono nella tabella.
+14. **Test dell’area**. Sì, compresi i lettori di `spellListData.ts`, che non ha un file di test omonimo.
+15. **Lettori**. Elencati sopra. Provati piano, selettore, pannello e stampa.
+16. **Collisioni**. Sì, due fonti con repertori separati e uno stesso rango condiviso tra basi, scelta dedicata e potenziamenti.
+
+### Verifiche e limiti del correttivo 4
+
+- Branch `claude/bug-banco-4`, punta `fdfdc134a`. Nessun commit, push, stash, reset o cambio di branch.
+- Vitest in serie con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Giro integrato di 56 file in 88,41 s, 5.105 verdi e 32 saltati nelle fixture QA. Inclusi i 165 di `eccezioni.test.ts`, i 98 di `classArchetypeDedication.test.ts` e i 39 del pannello.
+- ESLint sui nove file TS/TSX senza segnalazioni. Diagnostica sintattica e semantica mirata tramite API TypeScript senza errori dopo la correzione del tipo di `skillIncreases` nella tabella di prova.
+- La sandbox ha negato `Get-CimInstance` e la richiesta di autorizzazione non è andata a buon fine. Prima delle guardie `Get-Process` mostrava il solo Node del 13 dicembre, con 0,25 s di CPU cumulativa.
+- Nessun browser, suite completa, build o `tsc -b` in locale. Non eseguito `check:delegato` perché imposta tre fork, oltre il limite di due del brief.
+- Nessuna decisione richiesta. Candidato strumento: estendere il confronto tra pannello e stampa con cicli di salvataggio, sostituzione di una base e ripristino a rango pieno.
+- Limite di R25 per chi legge i dati grezzi. `src/certificazione/strati/scheda.ts` usa direttamente `getSpontaneousHeightenedSpells` con il personaggio salvato. La vista che limita i potenziamenti dei vecchi salvataggi si applica al pannello, ai selettori e alla stampa. Non ho modificato il banco né provato questo caso sugli strati completi.
+- `npm run test:guardie` verde in 627 s con due fork. Principale in 373 s con 96 file, 6.048 verdi e 32 saltati. Audit in 184 s con 14 file, 195 verdi e 3 saltati. Isolati in 70 s con 3 file e 14 verdi. Totale di 6.257 verdi e 35 saltati. `git diff --check` pulito.
+
+ESITO: rilievi chiusi 5 su 5, guardie verdi sì
+
+## Correttivo 5
+
+### R23 · Ordine degli aumenti
+
+*Player Core*, p. 29 consente di ordinare i passaggi dello stesso livello per soddisfare i prerequisiti. Se un’abilità arriva all’aumento senza addestramento, l’aumento può soddisfare «trained in X» per tutti i talenti presi a quel livello, compresi quelli richiesti da altri talenti. Se era già addestrata, l’aumento non serve per quel requisito e il menu considera prima il grado concesso. Un talento richiesto che non risulta preso in quel livello non può usare quell’aumento. Resta così invariata anche la prova con la sola Dedizione.
+
+In `src/utils/featSkillEffects.ts` l’anteprima usa i gradi raggiunti nella progressione e il livello di acquisizione delle voci attive. Il Ladro può quindi addestrarsi in Medicina al 2°, prendere Battle Medicine («trained in Medicine», prerequisito, *Player Core*, p. 253) e poi Medic Dedication («You become an expert in Medicine», *Player Core 2*, p. 208). Se era già addestrato, il menu mostra esperto e non offre l’aumento. In entrambi i casi la scheda arriva a esperto.
+
+### Test visti rossi prima del fix
+
+- R23, `src/utils/printSheet.banco.test.ts` › R23/R20, Medic Dedication e Battle Medicine al 2° senza addestramento iniziale. Ricevuto `expert` al posto di `untrained`. Gli altri otto casi erano verdi, incluso il nuovo controllo con addestramento iniziale. Dopo la correzione sono verdi i 91 test di `printSheet.banco`, `featSkillEffects` e `skillIncreaseOrder`.
+- R27, `src/components/desktop/SpellsPanel.offerte.dom.test.tsx` › ritorno di Soothe. Il pannello sostituiva Noise Blast con Soothe e anche la stampa riportava l’ID sbagliato, pur contando quattro incantesimi su quattro. Il caso inverso era già verde. Ho poi riprodotto lo stesso errore in entrambi i versi passando dal selettore ordinario dopo il salvataggio della nuova versione. La prima correzione considerava solo il ripristino dal piano.
+
+### R27 · Precedenza dei potenziamenti
+
+Deep Lore concede un posto per rango lanciabile («Add one spell to your repertoire of each spell rank you can cast», *Player Core*, p. 107). Soothe e Noise Blast ammettono entrambi «Heightened (+1)». La precedenza fra versioni salvate è una scelta di gestione dei vecchi salvataggi richiesta dal brief.
+
+In `src/utils/deepLore.ts` il ricalcolo conserva l’ordine relativo dei potenziamenti in tre gruppi. Vengono prima le versioni con base già presente, poi quelle con base in arrivo dal piano e infine quelle ancora senza base. La priorità resta nell’ordine di `heightenedSpells`, senza cancellazioni o nuovi campi. Vale anche quando si impara una versione mentre un’altra è orfana. In `src/utils/spellListData.ts` la vista assegna i posti residui in quest’ordine, indipendentemente dal rango delle basi. Le basi concesse e quelle temporanee partecipano allo stesso controllo tramite `getRepertoireBaseIds`.
+
+La prova confronta i quattro nomi nel pannello e i quattro ID in stampa al rango 3. Scambia i ruoli di Soothe e Noise Blast, verifica il ripristino dal piano e dal selettore, la riapertura con passaggio 18 → 17 → 18 e la riattivazione della versione in attesa quando si libera un posto.
+
+Altri lettori controllati: `recalculateSkills`, `getSkillProficienciesBeforeIncrease`, `getIncreasableSkills`, `SkillIncreaseModal`, `featurePlanChoices`, `prepareCharacterUpdate`, `prepareStoredCharacter`, `fullDeepLoreRanks`, `getEmptySpellCount`, `getSpontaneousHeightenedSpells`, `SpellsPanel`, `SpellRow` e `printSpells`.
+
+### Checklist del correttivo 5
+
+1. **Rosso iniziale**. Sì per ciascun rilievo. I casi di controllo già verdi sono indicati sopra.
+2. **EN e IT**. Non applicabile, nessuna nuova stringa.
+3. **Nomi italiani**. Nessuna modifica delle etichette. Nomi nel DOM in inglese e ID in stampa.
+4. **Slug e ID**. Sì, tutte le nove righe della tabella con entrambi i formati. Per Deep Lore resta la prova di `sheetStats.banco` con entrambi.
+5. **Livello**. Sì, grado iniziale distinto dal risultato al 2° e passaggio 18 → 17 → 18 per Deep Lore.
+6. **Situazionali**. Non applicabile.
+7. **Inventario**. Non applicabile.
+8. **Desktop e mobile**. Provata la logica del menu e il DOM del pannello condiviso. Nessun CSS o layout toccato.
+9. **Doppia applicazione**. Sì, il grado finale resta esperto e ciascuna versione occupa un solo posto nella prova di pannello e stampa.
+10. **Riscontro del report**. Sì, controllati il diff e i risultati di Vitest.
+11. **Regole**. Fonti e frasi sopra. Nessun effetto su tiri, durata o gradi di successo.
+12. **Advisor**. Nessuna consultazione, strumento non disponibile.
+13. **Estensioni**. Nessun nuovo talento o incantesimo implementato.
+14. **Test dell’area**. Sì, inclusi i lettori di `spellListData` e `deepLore`, privi di test omonimi.
+15. **Lettori**. Elencati sopra. Il selettore ordinario è provato con il ricalcolo usato dalla scheda.
+16. **Collisioni**. Sì, due versioni per un solo posto al rango 3 e ripristino quando si libera il secondo.
+
+### Verifiche e limiti del correttivo 5
+
+- Branch `claude/bug-banco-4`, punta `a569643f0`. Nessun commit, push, stash, reset o cambio di branch.
+- Vitest con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`, un comando alla volta. Giro integrato di 109 file in 171,87 s, 7.340 test superati e 32 saltati nelle fixture QA. Verdi i 165 di `src/certificazione/eccezioni.test.ts`, i 41 del pannello e i 15 di `sheetStats.banco`, inclusi R5, R22 e R25.
+- ESLint e diagnostica sintattica e semantica tramite API TypeScript puliti sui cinque file TS/TSX. Corretto il tipo della riga della tabella R23 con l’ottava colonna facoltativa.
+- Prima delle guardie la sandbox ha negato `Get-CimInstance` e la richiesta di autorizzazione è fallita. `Get-Process` mostrava un solo Node del 13 dicembre con 0,25 s di CPU cumulativa.
+- Nessun browser, suite completa, build o `tsc -b` in locale. `check:delegato` imposta tre fork in `scripts/check-delegato.mjs`, oltre il limite di due del brief, quindi non l’ho eseguito. Resta il limite dei lettori grezzi del banco indicato nel correttivo 4.
+- Nessuna decisione richiesta. Candidato strumento: nei confronti pannello/stampa a rango pieno verificare sempre le identità dopo ogni modifica, anche quando il conteggio resta invariato.
+- Se un vecchio file contiene già entrambe le basi e più versioni dei posti disponibili, senza alcuna traccia di quale base sia tornata, a parità di priorità vale l’ordine delle versioni salvate.
+- `npm run test:guardie` verde in 624 s con due fork. Principale in 368 s (96 file, 6.048 superati e 32 saltati), audit in 186 s (14 file, 195 superati e 3 saltati), isolati in 70 s (3 file, 14 superati). Totale di 6.257 superati e 35 saltati. `git diff --check` pulito.
+
+ESITO: rilievi chiusi 2 su 2, guardie verdi sì
+
+## Correttivo 6
+
+### R27 · Precedenza salvata dei potenziamenti
+
+*Player Core*, p. 107 e description Foundry di Deep Lore, «Add one spell to your repertoire of each spell rank you can cast». Il Bardo ottiene un posto per rango lanciabile. Il criterio per risolvere la contesa nei vecchi salvataggi è una scelta dell’app. Sostituisce i tre gruppi di priorità del correttivo 5.
+
+- Dopo le basi e la riserva per il piano, `repertoireView` assegna i posti ai potenziamenti con base disponibile nell’ordine salvato in `heightenedSpells`. Se il file contiene già entrambe le basi, vince la prima versione idonea. Nessun campo nuovo.
+- Quando il giocatore riacquista una base mancante, `versionsAfterLearningBase` in `deepLore.ts` mette in coda le sue vecchie versioni senza cambiare l’ordine delle altre. La usano sia `featurePlanChoices.ts` sia `addBrowserSpellTo` in `spellsPanelState.ts`. Così la versione già attiva mantiene il posto e l’altra torna visibile quando se ne libera uno.
+- `applyDeepLoreEffects` ricostruisce solo le basi attive in `knownSpells`. Al 17° la scelta resta in `spellbook.deepLore.extraSpells` e l’ordine dei potenziamenti rimane intatto. Al 18° la base torna senza simulare una nuova scelta. In `spellListData.ts` cambia solo il commento sulla provenienza dell’ordine.
+
+Altri lettori controllati: `prepareCharacterUpdate`, `prepareStoredCharacter`, `migrateCharacter`, `initializeSpellcastingForClass`, `getRepertoireBaseIds`, `fullDeepLoreRanks`, `getEmptySpellCount`, `getSpontaneousHeightenedSpells`, `SpellsPanel`, `SpellRow`, `DeepLoreModal` e `getSpellPrintData`.
+
+### Test visti rossi prima del fix
+
+`src/components/desktop/SpellsPanel.offerte.dom.test.tsx` › «Deep Lore via piano» e «Deep Lore via selettore». Su `ca178e2be` entrambe le righe della matrice fallivano per R27. Con la ricostruzione parziale delle basi cambiava il vincitore. Dopo il selettore anche il ciclo 18 → 17 → 18 scambiava Soothe e Noise Blast in entrambi i versi, con quattro righe su quattro.
+
+La matrice confronta coppie nome e ID nel DOM e in stampa dopo due ricalcoli, il ciclo di livello, l’apertura JSON con ricalcolo e il ciclo dopo l’apertura. L’ID nel pannello viene dalla modifica proposta dal pulsante di rimozione di ogni riga. I controlli di regressione riguardano il posto dedicato in entrambi gli ordini (R5), la rimozione dal pannello e il riempimento (R22), il cambio nel piano e il vecchio salvataggio con versione orfana (R25). Questi casi già chiusi non mostravano scambi sulla base. Ho uniformato nel confronto la lista assente e quella vuota, che `migrateCharacter` inizializza all’apertura.
+
+### Checklist del correttivo 6
+
+1. **Rosso iniziale**. Sì, entrambi i percorsi rossi per R27. R5, R22 e R25 sono controlli di regressione.
+2. **EN e IT**. Non applicabile, nessuna stringa nuova.
+3. **Nomi italiani**. Nessuna modifica alle traduzioni. La matrice usa i nomi inglesi e gli ID.
+4. **Slug e ID**. Sì, rilevatore invariato e test di `sheetStats.banco` con entrambi i formati.
+5. **Livello**. Sì, 18 → 17 → 18 anche dopo la riapertura.
+6. **Situazionali**. Non applicabile.
+7. **Inventario**. Non applicabile.
+8. **Desktop e mobile**. Sì, provato il DOM di `SpellsPanel` condiviso. Nessun CSS o layout modificato.
+9. **Doppia applicazione**. Sì, il quarto posto viene assegnato una volta e il selettore rifiuta la quinta base.
+10. **Riscontro del report**. Sì, confrontati diff ed esiti.
+11. **Regola**. Sì, fonte e motivazione sopra. Non cambiano tiri, durate o gradi di successo.
+12. **Advisor**. Non applicabile, strumento non disponibile. Nessuna consultazione.
+13. **Estensioni**. Nessuna.
+14. **Test dell’area**. Sì, inclusi i lettori di `deepLore` e `spellListData`, che non hanno file di test omonimi.
+15. **Lettori**. Sì, elencati sopra.
+16. **Collisioni**. Sì, verificati i due contendenti a ruoli invertiti e il ritorno di entrambi liberando un posto.
+
+### Verifiche e limiti del correttivo 6
+
+- Branch `claude/bug-banco-4`, punta `ca178e2be`. Nessun commit, push, stash, reset o cambio di branch.
+- Vitest con `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`, un comando alla volta. Dopo la normalizzazione della lista vuota, 95 file verdi in 119,03 s, 6.411 test superati e 32 saltati nelle fixture QA. Inclusi 39 test di `SpellsPanel.offerte.dom`, 17 di `spellsPanelState`, 15 di `sheetStats.banco` e 165 di `src/certificazione/eccezioni.test.ts`.
+- ESLint e diagnostica sintattica e semantica tramite API TypeScript sui cinque file TS/TSX senza errori.
+- La sandbox ha negato `Get-CimInstance` e la richiesta di autorizzazione è fallita. Prima delle guardie, due letture di `Get-Process` hanno mostrato solo il processo Node del 13 dicembre, fermo a 0,25 s di CPU.
+- Nessun browser, suite completa, build o `tsc -b` in locale. `check:delegato` imposta tre fork in `scripts/check-delegato.mjs`, oltre il limite di due del brief. Resta il limite dei lettori grezzi del banco indicato nel correttivo 4.
+- Nessun altro rilievo o decisione richiesta.
+- `npm.cmd run test:guardie` verde in 632 s con due fork. Principale in 375 s (96 file, 6.048 superati e 32 saltati), audit in 189 s (14 file, 195 superati e 3 saltati), isolati in 69 s (3 file, 14 superati). Totale di 6.257 test superati e 35 saltati. `git diff --check` pulito.
+
+ESITO: R27 chiuso sì, guardie verdi sì
