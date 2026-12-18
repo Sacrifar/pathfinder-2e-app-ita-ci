@@ -1,0 +1,17 @@
+{
+ "Guardian Ghosts": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Their Master's Call": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Undead Master Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: compagno non morto senza codice"
+ }
+}
