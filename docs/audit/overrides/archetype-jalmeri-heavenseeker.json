@@ -1,0 +1,37 @@
+{
+ "Cross the Final Horizon": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier attacco con predicato (opzionale)"
+ },
+ "Heaven's Thunder": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Jalmeri Heavenseeker Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Acrobatica/Occultismo (featSkillGrants); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Sky and Heaven Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Skyseeker": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Speaking Sky": {
+  "status": "A",
+  "priority": "M",
+  "note": "Speaking Sky focus (archetypeSpellFeats)"
+ },
+ "Steal the Sky": {
+  "status": "A",
+  "priority": "M",
+  "note": "Steal the Sky focus (archetypeSpellFeats)"
+ }
+}
