@@ -3,7 +3,6 @@
 #
 #   bash scripts/ci-pubblica.sh <ref> [nome]
 #   ATTENDI=1 bash scripts/ci-pubblica.sh <ref>   (aspetta la fine del run: lanciarlo in background)
-#   GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh <ref> [nome]   (solo il banco su ci-banco/**)
 #   es.  bash scripts/ci-pubblica.sh origin/claude/fix-innati-7
 #        bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 lavoro
 #
@@ -17,11 +16,6 @@ NAME="${2:-${REF#origin/}}"
 NAME="${NAME#claude/}"
 REMOTE="https://github.com/Sacrifar/pathfinder-2e-app-ita-ci.git"
 BRANCH="ci/${NAME}"
-MINUTI=100
-if [ "${GIRO:-}" = banco ]; then
-    BRANCH="ci-banco/${NAME}"
-    MINUTI=180
-fi
 
 SHA="$(git rev-parse --verify "${REF}^{commit}")"
 
@@ -36,17 +30,6 @@ GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch .github/workfl
 # MSYS2_ARG_CONV_EXCL: su Git Bash «ref:percorso» verrebbe convertito in un percorso di Windows
 WORKFLOWS="$(MSYS2_ARG_CONV_EXCL='*' git rev-parse --verify "${CI_BASE}:.github/workflows")"
 GIT_INDEX_FILE="$INDEX" MSYS2_ARG_CONV_EXCL='*' git read-tree --prefix=.github/workflows/ "$WORKFLOWS"
-MESSAGGIO="CI di ${NAME} (${SHA:0:9})"
-if [ "${GIRO:-}" = banco ]; then
-    # Anche la #810, precedente alla matrice, deve poter usare il nuovo formato di avanzamento.
-    # Solo l'indice temporaneo riceve gli strumenti. Copioni, piano e confronti restano quelli di REF.
-    MSYS2_ARG_CONV_EXCL='*' git cat-file -e "${CI_BASE}:.github/workflows/giro-banco.yml"
-    GIT_INDEX_FILE="$INDEX" git restore --source="$CI_BASE" --staged -- scripts/giro-banco
-    if ! MSYS2_ARG_CONV_EXCL='*' git cat-file -e "${SHA}:scripts/giro-banco" 2>/dev/null; then
-        GIT_INDEX_FILE="$INDEX" git restore --source="$CI_BASE" --staged -- src/certificazione/progresso.ts
-    fi
-    MESSAGGIO+=$'\n\n'"Banco-Punta: $SHA"
-fi
 TREE="$(GIT_INDEX_FILE="$INDEX" git write-tree)"
 
 export GIT_AUTHOR_NAME="pf2e-ci" GIT_AUTHOR_EMAIL="pf2e-ci@users.noreply.github.com"
@@ -59,7 +42,7 @@ if git ls-remote --exit-code -q "$REMOTE" "refs/heads/${BRANCH}" >/dev/null 2>&1
     PARENT_ARGS=(-p "$(git rev-parse FETCH_HEAD)")
 fi
 
-COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "$MESSAGGIO")"
+COMMIT="$(git commit-tree "$TREE" "${PARENT_ARGS[@]}" -m "CI di ${NAME} (${SHA:0:9})")"
 # --force: i rami ci/** sono usa e getta; un invio precedente arrivato dopo il fetch non deve bloccare questo
 git push -q --force "$REMOTE" "${COMMIT}:refs/heads/${BRANCH}"
 echo "Pubblicato ${REF} (${SHA:0:9}) su ${BRANCH}: la CI parte da sola."
@@ -75,25 +58,15 @@ if [ "${ATTENDI:-0}" = "1" ]; then
         sleep 5
     done
     [ -n "$RUN" ] || { echo "Nessun run comparso per ${BRANCH} dopo 5 minuti"; exit 2; }
-    # Controllo ogni minuto, fino a 100 minuti per la CI e 180 per il banco. Un run fermo in coda, annullato o
+    # Controllo ogni minuto, con un tetto di 100 minuti (il job ne ha 75): un run fermo in coda, annullato o
     # fallito all'avvio senza passi rossi chiude comunque il comando, con un esito diverso da «success».
     STATE=""
-    for _ in $(seq 1 "$MINUTI"); do
+    for _ in $(seq 1 100); do
         STATE="$(gh run view "$RUN" -R "$REPO" --json status,conclusion --jq '"\(.status) \(.conclusion)"' 2>/dev/null || echo "errore-gh")"
         case "$STATE" in completed*) break ;; esac
         sleep 60
     done
     URL="$(gh run view "$RUN" -R "$REPO" --json url --jq .url 2>/dev/null || echo "run ${RUN}")"
-    if [ "${GIRO:-}" = banco ] && [[ "$STATE" = completed* ]]; then
-        ESITO="$(mktemp -d)"
-        trap 'rm -f "$INDEX" "$ESITO/esito.json" "$ESITO/riepilogo.txt"; rmdir "$ESITO"' EXIT
-        if gh run download "$RUN" -R "$REPO" -n esito-banco -D "$ESITO" && [ -s "$ESITO/riepilogo.txt" ]; then
-            cat "$ESITO/riepilogo.txt"
-        else
-            echo "Esito del lavoro finale non disponibile: ${URL}"
-            if [ "$STATE" = "completed success" ]; then exit 2; fi
-        fi
-    fi
     case "$STATE" in
         "completed success") echo "Esito: VERDE ${URL}"; exit 0 ;;
         completed*)
@@ -101,7 +74,7 @@ if [ "${ATTENDI:-0}" = "1" ]; then
             gh run view "$RUN" -R "$REPO" --json jobs --jq '.jobs[] | "Job \(.name): \(.conclusion)", (.steps[] | select(.conclusion == "failure") | "Passo rosso: \(.name)")' 2>/dev/null || true
             gh run view "$RUN" -R "$REPO" --log-failed 2>/dev/null | tail -40 || true
             exit 1 ;;
-        *) echo "Esito: NESSUNO dopo ${MINUTI} minuti (stato: ${STATE}) ${URL}"; exit 3 ;;
+        *) echo "Esito: NESSUNO dopo 100 minuti (stato: ${STATE}) ${URL}"; exit 3 ;;
     esac
 fi
 echo "Esito: gh run list -R Sacrifar/pathfinder-2e-app-ita-ci -b ${BRANCH}"

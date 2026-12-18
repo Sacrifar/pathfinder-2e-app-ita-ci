@@ -1,0 +1,130 @@
+name: Giro banco
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci-banco/**']
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+# Gli script della punta possono precedere il controllo dei tentativi.
+# Ogni lavoro può essere rilanciato da solo, quindi verifica il tentativo prima del checkout.
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.piano.outputs.matrice }}
+      punta: ${{ steps.piano.outputs.punta }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Prova la raccolta su artefatti sintetici
+        run: node --test scripts/giro-banco/finale.test.mjs
+      - id: piano
+        run: |
+          matrice=$(node scripts/giro-banco/matrice.mjs)
+          punta=$(git log -1 --format='%(trailers:key=Banco-Punta,valueonly)')
+          punta=${punta:-$GITHUB_SHA}
+          [[ "$punta" =~ ^[0-9a-f]{40}$ ]]
+          echo "punta=$punta" >> "$GITHUB_OUTPUT"
+          echo "matrice=$matrice" >> "$GITHUB_OUTPUT"
+
+  pacchetto:
+    needs: piano
+    name: ${{ matrix.strato }} ${{ matrix.parte }}/${{ matrix.parti }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.matrice) }}
+    env:
+      CERT_PUNTA: ${{ needs.piano.outputs.punta }}
+      CERT_STRATO: ${{ matrix.strato }}
+      CERT_PARTE: ${{ matrix.parte }}
+      CERT_PARTI: ${{ matrix.parti }}
+      CERT_PROGRESSO: avanzamento
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Esegui lo strato e registra il codice di Vitest
+        run: node scripts/giro-banco/pacchetto.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.run_attempt == '1'
+        with:
+          name: parte-${{ matrix.strato }}-${{ matrix.parte }}
+          path: avanzamento/
+          if-no-files-found: error
+          overwrite: true
+
+  finale:
+    needs: [piano, pacchetto]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CERT_PUNTA: ${{ needs.piano.outputs.punta }}
+      CERT_PIANO: piano.json
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte-*
+          path: pacchetti
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Ricava il piano intero dalla punta in esame
+        run: node node_modules/vite-node/vite-node.mjs --config vitest.cert.config.ts scripts/giro-banco/piano.ts
+      - name: Verifica le varianti e le eccezioni tra parti diverse
+        env:
+          CERT_L8_RISPOSTE: risposte.log
+        run: |
+          cat pacchetti/parte-scelte-*/scelte.log > "$CERT_L8_RISPOSTE"
+          node node_modules/vitest/vitest.mjs run --config vitest.cert.config.ts \
+            --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 \
+            src/certificazione/strati/scelte.cert.test.ts -t 'aggrega i valori effettivi di tutte le parti del piano' \
+            --reporter=default --reporter=json --outputFile.json=l8.json
+      - name: Controlla gli esiti e la copertura
+        if: always() && github.run_attempt == '1'
+        env:
+          CERT_MATRICE: ${{ needs.pacchetto.result }}
+          CERT_PREPARAZIONE: ${{ job.status }}
+        run: node scripts/giro-banco/finale.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.run_attempt == '1'
+        with:
+          name: esito-banco
+          path: |
+            esito.json
+            riepilogo.txt
+          if-no-files-found: error
+          overwrite: true

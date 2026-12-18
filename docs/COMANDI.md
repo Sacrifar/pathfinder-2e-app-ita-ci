@@ -33,22 +33,6 @@ Excluded from the main suite (`vitest.config.ts`, `exclude`) and run by `npm run
 
 - **Controlli pesanti in CI, non sul PC** (decisione utente 2026-11-21, dopo un blocco del PC): suite completa, `test:isolated`, audit degli effetti, build e `tsc -b` completo girano nella CI di GitHub sulla PR in bozza. In locale solo i singoli file di test pertinenti (`--poolOptions.forks.maxForks=2`) e `check:delegato` **senza** `--audit`; la chiusura del delegato è «PR in bozza aperta» (link nel report). Dal 2026-11-22 la CI parte solo a mano (`workflow_dispatch`, minuti di Actions esauriti): la lancia il coordinatore una volta per PR prima del merge, e finché è bloccata fa lui i controlli completi sul PC, uno alla volta. Dal 2026-12-12 c'è anche un repo pubblico solo per la CI, `Sacrifar/pathfinder-2e-app-ita-ci` (minuti gratuiti): `bash scripts/ci-pubblica.sh <ref>` vi manda l'albero del ramo senza storia e senza `reference/`, e il push su `ci/<nome>` avvia la CI completa (suite, isolati, audit, build). Con `ATTENDI=1`, lanciato in background, il comando finisce con l'esito del run (verde o rosso): è il segnale da aspettare, perché un run verde non manda altre notifiche. Mai due comandi pesanti contemporanei sul PC. **Eccezione (approvata dall'utente il 2026-11-23):** `npm run test:guardie` (circa 3,5-5 minuti, `maxForks=2`, rigenera i dati) è leggero e i delegati lo lanciano in locale prima di aprire la PR, mai insieme ad altri comandi pesanti ([DELEGA.md](DELEGA.md), «Prima di aprire la PR»).
 
-### Giro intero del banco nella CI pubblica
-
-Da Git Bash, con una revisione già registrata in Git. Il comando pubblica l'albero su `Sacrifar/pathfinder-2e-app-ita-ci`, senza storia privata e senza `reference/`. Per attendere la fine, lanciarlo in background.
-
-```bash
-GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 banco
-# Prima dell'integrazione, CI_BASE deve indicare un commit che include il nuovo workflow e gli script.
-CI_BASE=claude/ci-matrice GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh 85e0ba015 confronto-810
-```
-
-Il secondo argomento sceglie il nome dopo `ci-banco/`. Senza `ATTENDI=1` il comando termina dopo il push. Senza `GIRO=banco` resta la CI ordinaria su `ci/**`. Il workflow **Giro banco** accetta anche `workflow_dispatch`. Per confrontare due giri usare la stessa punta e lo stesso `CI_BASE` (predefinito `origin/lavoro/migliorie-6`). Quest'ultimo fornisce i workflow e `scripts/giro-banco/`. Per revisioni precedenti alla matrice fornisce anche `progresso.ts` per registrare i PG completati.
-
-Il lavoro `finale` stampa l'esito e una riga per ciascuno dei sette strati. L'artefatto `esito-banco` contiene `riepilogo.txt` e `esito.json` con punta, piano, risultati per PG e motivi di errore. Con `ATTENDI=1` lo script stampa il riepilogo anche in caso di rosso e restituisce 0 per il verde, 1 per il rosso, 2 se manca il run o il riepilogo di un run verde, 3 dopo 180 minuti di attesa. Se manca un PG o c'è uno scarto, aprire il log del lavoro indicato e l'artefatto `parte-<strato>-<indice>`. Gli indici partono da zero.
-
-Per il verde servono tutti i pacchetti, ogni PG del piano una volta per strato nella parte giusta, zero scarti residui e il confronto globale delle scelte. Anche con sette righe da 57/57 un errore Vitest o un confronto globale saltato rende rosso il giro. **Il PC resta il riferimento** fino alle prove di equivalenza e ripetibilità in [ci-matrice.md](report/ci-matrice.md). Per provare solo la raccolta con dati finti usare `node --test scripts/giro-banco/finale.test.mjs`.
-
 ## Deployment & Hosting ([firebase.json](../firebase.json))
 
 - **Platform**: Firebase Hosting on project `pathfinder2e-ita`.

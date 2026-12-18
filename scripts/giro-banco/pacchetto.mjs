@@ -1,24 +1,35 @@
 import { spawnSync } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { gruppi } from './matrice.mjs';
+import { closeSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileDelPacchetto, gruppi } from './matrice.mjs';
+import { revisione } from './revisione.mjs';
 
-const { CERT_PROGRESSO: dir, CERT_STRATO: strato, CERT_PUNTA: punta } = process.env;
+const { CERT_PROGRESSO: dir, CERT_STRATO: strato } = process.env;
 const parte = Number(process.env.CERT_PARTE);
 const parti = Number(process.env.CERT_PARTI);
 const gruppo = gruppi[strato];
-if (!gruppo || !punta || !dir || !Number.isInteger(parte) || !Number.isInteger(parti) || parte < 0 || parte >= parti)
+if (!gruppo || !dir || !Number.isInteger(parte) || !Number.isInteger(parti) || parte < 0 || parte >= parti)
     throw new Error('Parametri del pacchetto non validi');
 
 // Una cartella nuova evita di includere avanzamenti di un tentativo precedente.
 mkdirSync(dir);
-const file = [strato];
-// Questi tre file coprono prove di supporto, senza un proprio campione.
-if (parte === 0 && strato === 'numeri') file.push('situazioni', 'volatili');
-if (parte === 0 && strato === 'scelte') file.push('proprieta');
+const errori = [];
+const origine = revisione(errori);
+const file = fileDelPacchetto({ strato, parte });
+const esito = { ...origine, strato, parte, parti, codice: null, strati: [], fileSuperati: [] };
+for (const f of file) {
+    if (!statSync(f, { throwIfNoEntry: false })?.isFile()) errori.push('File richiesto assente ' + f);
+}
+if (errori.length) {
+    for (const errore of errori) console.error(errore);
+    writeFileSync(join(dir, 'esito.json'), JSON.stringify({ ...esito, errori }, null, 2));
+    process.exit(1);
+}
+
+const report = join(dir, 'vitest.json');
 const args = ['node_modules/vitest/vitest.mjs', 'run', '--config', 'vitest.cert.config.ts',
     '--poolOptions.forks.minForks=1', '--poolOptions.forks.maxForks=2', '--disableConsoleIntercept',
-    ...file.map(s => 'src/certificazione/strati/' + s + '.cert.test.ts')];
+    '--reporter=default', '--reporter=json', '--outputFile.json=' + report, ...file];
 
 // L8 scrive su stderr i frammenti da confrontare tra parti nel lavoro finale.
 const log = join(dir, 'scelte.log');
@@ -26,8 +37,20 @@ const fd = strato === 'scelte' ? openSync(log, 'w') : undefined;
 const run = spawnSync(process.execPath, args, { stdio: ['ignore', 'inherit', fd ?? 'inherit'] });
 if (fd !== undefined) closeSync(fd);
 if (run.error) console.error(run.error);
-const codice = run.status ?? 1;
-const strati = [];
+esito.codice = run.status ?? 1;
+const { fileSuperati, strati } = esito;
+try {
+    const { testResults } = JSON.parse(readFileSync(report, 'utf8'));
+    for (const f of file) {
+        const suite = testResults.find(s => resolve(s.name) === resolve(f));
+        if (suite?.assertionResults.some(t => t.status === 'passed')) fileSuperati.push(f);
+    }
+} catch (e) {
+    console.error(e.message);
+}
+for (const f of file) {
+    if (!fileSuperati.includes(f)) console.error('Nessuna prova superata in ' + f);
+}
 for (const s of gruppo.strati) {
     const suffisso = parti > 1 ? '-' + parte + '-di-' + parti : '';
     try {
@@ -40,8 +63,7 @@ for (const s of gruppo.strati) {
         console.error(e.message);
     }
 }
-const esito = { punta, strato, parte, parti, codice, strati };
 writeFileSync(join(dir, 'esito.json'), JSON.stringify(esito, null, 2));
 console.log(JSON.stringify(esito));
 if (fd !== undefined) process.stderr.write(readFileSync(log));
-process.exitCode = codice || Number(strati.length !== gruppo.strati.length);
+process.exitCode = esito.codice || Number(strati.length !== gruppo.strati.length || fileSuperati.length !== file.length);

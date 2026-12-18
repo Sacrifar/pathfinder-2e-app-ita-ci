@@ -51,7 +51,6 @@ it('pubblica in modo atomico il cumulativo, la percentuale arrotondata e la fine
     finito('rogue-01', 2);
     expect(leggi('scheda.json')).toEqual({
         strato: 'scheda', fatti: 1, totali: 3, percentuale: 33, ultimo: 'rogue-01', scarti: 2,
-        eseguiti: [{ id: 'rogue-01', scarti: 2 }],
         inizio: '2026-12-17T10:00:00.000Z', aggiornamento: '2026-12-17T10:01:00.000Z',
         fineStimata: '2026-12-17T10:03:00.000Z',
     });
@@ -81,18 +80,6 @@ it('senza CERT_PROGRESSO non crea cartelle né scrive file', () => {
     progresso('scelte', 1)('bard-01', 1);
     expect(crea).not.toHaveBeenCalled();
     expect(scrivi).not.toHaveBeenCalled();
-});
-
-it('registra ogni PG concluso con gli scarti propri, anche se ripetuto', () => {
-    const finito = progresso('comandi', 3);
-    finito('rogue-01', 2);
-    finito('bard-08', 0);
-    finito('rogue-01', 1);
-    expect(leggi('comandi.json').eseguiti).toEqual([
-        { id: 'rogue-01', scarti: 2 },
-        { id: 'bard-08', scarti: 0 },
-        { id: 'rogue-01', scarti: 1 },
-    ]);
 });
 
 it('separa strati e parti e stampa una riga per file anche durante il giro', () => {

@@ -696,7 +696,6 @@ In apertura `ensureClassArchetypeDedication` copia le risposte dalla prima Dediz
 | Scritture in localStorage | sempre `safeSetItem` | [storageWritesScan.test.ts](../src/utils/storageWritesScan.test.ts) |
 | Andata e ritorno dello stato | lo stato speso sopravvive a salvataggio e cambio di livello | [stateRoundTrip.test.ts](../src/utils/stateRoundTrip.test.ts) |
 | Fixture QA | i personaggi di `scripts/qa/fixtures/` coincidono con le specifiche, sono già ricalcolati e hanno i numeri del manuale | [qaFixtures.test.ts](../src/utils/qaFixtures.test.ts), `src/utils/__fixtures__/` |
-| Giro del banco in CI | `progresso.ts` registra ogni PG concluso con i suoi scarti. `pacchetto.mjs` conserva le parti dei sette strati, `finale.mjs` le confronta con gli ID di `pianoIntero()` ricavati da `piano.ts`. Il test di aggregazione in `scelte.cert.test.ts` controlla risposte e cause tra parti tramite `CERT_L8_RISPOSTE`. | [giro-banco.yml](../.github/workflows/giro-banco.yml), [scripts/giro-banco](../scripts/giro-banco), [progresso.ts](../src/certificazione/progresso.ts), [progresso-banco.mjs](../scripts/progresso-banco.mjs) |
 | `check:delegato` | area, residui, CSS, parità i18n, `pf2e/` intoccato, tipi, lint, fixture, test vicini; con `--audit` gli audit contro la base | `scripts/check-delegato.mjs` |
 
 **Trappole**

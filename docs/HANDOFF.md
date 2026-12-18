@@ -28,16 +28,15 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | L9 scheda | Codex C | #808 | ok (eccezioni 53; R6, R12 nei seguiti); 23 PG mancanti verdi. **Buco:** «apre e richiude» mai verde sui PG 0-31 (crash l9b prima dell'expect, ritocco2 dopo): lo copre il giro intero di bug-banco-4 | verde | sì |
 | Avanzamento del giro intero (% leggibile, richiesta utente) | Codex C | #809 | ok (2 correttivi; verifica2 APPROVED, impronta valida) | verde | sì |
 | Idee da Council negli script delle code (ok utente 2026-12-16) | coordinatore | — | fatte: codex-revisione.sh + esito.cjs (JSON validato, impronta, registro con ID stabili, revisioni senza app/plugin/hook/MCP, esiti fuori dallo SP), catena 3 su coda-c; prima prova reale ok sulla #809 | — | sì |
-| Bug del banco 4 (21 cause di app da L7-L9) | Codex C | #810 | ok (15 correttivi; verifica10 Codex e 11 Claude a 0; impronta valida); giro intero 57 PG verde su 85e0ba015 (copre il buco di L9); rifiuti nei seguiti | verde | sì |
+| Bug del banco 4 (17 cause di app da L7-L9) | Codex | — | brief pronto, parte dopo l'unione della #808 | — | no |
 
 ## Coda
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
 Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
-1. Dopo la #810 (ok utente 2026-12-18): giro intero del banco in CI a matrice, poi lo stesso metodo su ogni controllo lungo: [ci-matrice.md](report/ci-matrice.md).
-2. L7-L9, poi L10, L11, L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
-3. Giro completo, QA, deploy.
-4. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
-5. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
+1. L7-L9, poi L10, L11, L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
+2. Giro completo, QA, deploy.
+3. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
+4. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
 
 ## Decisioni da riportare all'utente
 - Termini approvati dall'utente il 2026-11-23: Esalare Veleno, Interdizione del Protettore, Tiro Accidentale, Tossina della Coda, Retribuzione Divina, Strumento in uso.
@@ -50,12 +49,10 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 - Approvati dall'utente il 2026-11-28 (piano #359): i 15 termini nuovi (8 Colpi delle forme, 7 nomi), rune col nome del catalogo, compagno di classe anche nella scheda Compagni.
 - Armi Aristocratiche: la familiarità vale per il tipo d'arma scelto (manuale), non per la sola copia (D8 del coordinatore, superata il 2026-11-28); difetto K9E-07, fix in ondata.
 - Famiglio con più fonti di incantesimi: conta la prima fonte non innata (#360); spirit-blessed messa in fondo alle specializzazioni, non per prima (decisioni coordinatore).
-- Dedizione di classe presa a mano dopo il 2° (2026-12-17, coordinatore + advisor): vale la concessione al 2°, efficace dal 2°; la copia manuale resta, segnalata come doppione illegale. Prova: sulla base la dedizione mancava ai livelli 2-3. Il test vecchio va riscritto per intento (bug-banco-4).
 - «Ripristina» su una bacchetta distrutta lascia segnato il sovraccarico del giorno: una bacchetta nuova si mette togliendo quella vecchia (decisione coordinatore).
 
 ## Diario
 <!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
-- 2026-12-18 05:40 — #810 unita: 21 cause di app da L7-L9, eccezioni 53→10, 15 correttivi (R35 sbagliava il banco: PC p. 29, ordine libero). Giro intero 57 PG verde, CI verde. Rifiuti R27, R23, N1 e note nei seguiti. Il clear delle 00:33 aveva ucciso catene e giro: ora lanciati staccati.
 - 2026-12-17 08:10 — #809 unita: avanzamento del giro intero con `CERT_PROGRESSO` e `node scripts/progresso-banco.mjs`, 7 strati. È la prima PR con le revisioni nuove (JSON, impronta, registro). Trovate e tolte due catene doppie su coda-c: tutte le code ora sono sulla catena 3, con il lucchetto.
 - 2026-12-17 06:20 — #808 (L9 scheda) unita: il giro mirato sui 23 PG mancanti (CERT_PARTI=55, parti 32-54) è verde, la CI pubblica è verde, i test mirati sono 417/417. Eccezioni 53. Nuova regola dell'utente: ogni giro lungo parte con una guardia (LEZIONI-AGENTI).
 - 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 7/8 (1 KO basso arrivato dopo il deploy, lotto css-1). Gemini senza quota: seconda revisione Codex.
