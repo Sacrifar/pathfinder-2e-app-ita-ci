@@ -1,0 +1,34 @@
+import { migrateCharacter, type Character } from '../types/character';
+import { CHARACTERS_STORAGE_KEY, getCharacter, loadCharacters, upsertCharacter } from '../utils/characterStorage';
+import { recalculateCharacter } from '../utils/characterRecalculator';
+import { generateInstanceId } from '../utils/equipmentInstance';
+import { applyGiftToCharacter, sessionGiftKind, type SessionGift } from '../utils/sessionGift';
+
+export const SESSION_GIFT_APPLIED = 'pf2e-session-gift-applied';
+
+/** Synchronous persistence must succeed before the caller acknowledges the gift. */
+export function receiveSessionGift(characterId: string, gift: SessionGift): Character | null {
+    // A shape or an effect id this client does not know is acknowledged (the caller deletes it) without touching any sheet
+    if (sessionGiftKind(gift) === 'ignored') {
+        console.warn('Session gift ignored (unknown shape or effect id)', gift.id);
+        return null;
+    }
+    const storedBefore = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
+    const alreadyPersisted = storedBefore.some(c => c.receivedSessionGiftIds?.includes(gift.id));
+    // Also cover a member switching characters while a previous acknowledgement retries.
+    const previous = loadCharacters().find(c => c.receivedSessionGiftIds?.includes(gift.id));
+    const current = previous || getCharacter(characterId);
+    if (!current) throw new Error('Gift recipient character unavailable');
+    const updated = previous ? current : recalculateCharacter(applyGiftToCharacter(
+        migrateCharacter(current), gift, generateInstanceId(), new Date().toISOString(),
+    ));
+    const saved = upsertCharacter(updated, { immediate: true });
+    // characterStorage retains its cache on quota errors; do not delete the remote
+    // gift until the receipt AND item have reached durable local storage.
+    const stored = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
+    if (!stored.some(c => c.id === saved.id && c.receivedSessionGiftIds?.includes(gift.id))) {
+        throw new Error('Gift could not be persisted');
+    }
+    window.dispatchEvent(new CustomEvent<Character>(SESSION_GIFT_APPLIED, { detail: saved }));
+    return alreadyPersisted ? null : saved;
+}
