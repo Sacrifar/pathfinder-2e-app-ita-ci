@@ -43,11 +43,17 @@ GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 banco
 CI_BASE=claude/ci-matrice GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh 85e0ba015 confronto-810
 ```
 
-Il secondo argomento sceglie il nome dopo `ci-banco/`. Senza `ATTENDI=1` il comando termina dopo il push. Senza `GIRO=banco` resta la CI ordinaria su `ci/**`. Il workflow **Giro banco** accetta anche `workflow_dispatch`. Per confrontare due giri usare la stessa punta e lo stesso `CI_BASE` (predefinito `origin/lavoro/migliorie-6`). Quest'ultimo fornisce i workflow e `scripts/giro-banco/`. Per revisioni precedenti alla matrice fornisce anche `progresso.ts` per registrare i PG completati.
+Il secondo argomento sceglie il nome dopo `ci-banco/`. Senza `ATTENDI=1` il comando termina dopo il push. Senza `GIRO=banco` resta la CI ordinaria su `ci/**`. Il workflow **Giro banco** accetta anche `workflow_dispatch`. Per confrontare due giri usare la stessa punta e lo stesso `CI_BASE` (predefinito `origin/lavoro/migliorie-6`). Quest'ultimo fornisce i workflow. Gli script in `scripts/giro-banco/` restano quelli della punta. Solo se la cartella manca, la pubblicazione innesta da `CI_BASE` sia gli script sia `progresso.ts`.
+
+Per ripetere una prova avviare un **nuovo run**. Il secondo tentativo dello stesso run dà rosso anche se si rilanciano solo i lavori falliti. Il riepilogo e gli esiti registrano tentativo, punta, SHA pubblico (`GITHUB_SHA`), SHA di `CI_BASE` e innesto di `progresso.ts`. Due pubblicazioni possono avere SHA pubblici diversi. Confrontare piano, risultati per PG, righe, errori e colore a parità di punta, base e innesto.
 
 Il lavoro `finale` stampa l'esito e una riga per ciascuno dei sette strati. L'artefatto `esito-banco` contiene `riepilogo.txt` e `esito.json` con punta, piano, risultati per PG e motivi di errore. Con `ATTENDI=1` lo script stampa il riepilogo anche in caso di rosso e restituisce 0 per il verde, 1 per il rosso, 2 se manca il run o il riepilogo di un run verde, 3 dopo 180 minuti di attesa. Se manca un PG o c'è uno scarto, aprire il log del lavoro indicato e l'artefatto `parte-<strato>-<indice>`. Gli indici partono da zero.
 
 Per il verde servono tutti i pacchetti, ogni PG del piano una volta per strato nella parte giusta, zero scarti residui e il confronto globale delle scelte. Anche con sette righe da 57/57 un errore Vitest o un confronto globale saltato rende rosso il giro. **Il PC resta il riferimento** fino alle prove di equivalenza e ripetibilità in [ci-matrice.md](report/ci-matrice.md). Per provare solo la raccolta con dati finti usare `node --test scripts/giro-banco/finale.test.mjs`.
+
+La matrice controlla che tutti i file di prova di `strati/` abbiano un pacchetto. Ogni file richiesto deve esistere e superare almeno una prova nel report Vitest. Se il piano manca o è invalido, il finale conserva i risultati ricevuti e indica «copertura non verificabile».
+
+**Limite di equivalenza.** Con `isolate: false` cambia il raggruppamento di file e PG nei processi. Lo stato accumulato in cache, moduli o `localStorage` può rendere rosso il giro sul PC e verde la matrice, o viceversa. L'equivalenza vale per difetti indipendenti dall'ordine e dallo stato condiviso. La prova proposta nel report confronta anche un giro senza partizioni.
 
 ## Deployment & Hosting ([firebase.json](../firebase.json))
 

@@ -40,9 +40,9 @@ Workflow scritto su `claude/ci-matrice` alla base `92d9af1bd`, senza commit né 
 Con 13 parti ciascun lavoro dei comandi tratta 4 o 5 PG. In [bug-banco-4.md](bug-banco-4.md) bard-09 ha richiesto 404,13 s per i soli comandi, rogue-29 72,85 s per la prova di proprietà. Sono riferimenti locali. Durate e distribuzione dei carichi sui runner restano da misurare.
 
 - `pacchetto.mjs` avvia Vitest e scrive `esito.json` anche in caso di uscita rossa. Legge i completamenti effettivi da `src/certificazione/progresso.ts`. Un'interruzione del runner prima della scrittura lascia un pacchetto assente o senza esito, rilevato dal finale. Gli artefatti conservano anche i JSON di avanzamento e, per le scelte, il log L8.
-- `piano.ts` usa lo stesso piano del banco, senza ricostruire i livelli. `campionePer` serve scheda, comandi e pannelli. Numeri e scelte pianificano le stesse classi nello stesso ordine con seme 1. `finale.mjs` controlla per ogni strato identità, parte, punta, codice, completezza, unicità e scarti. L'esito unico omette gli orari, così due giri sulla stessa punta si possono confrontare direttamente.
+- `piano.ts` usa lo stesso piano del banco, senza ricostruire i livelli. `campionePer` serve scheda, comandi e pannelli. Numeri e scelte pianificano le stesse classi nello stesso ordine con seme 1. `finale.mjs` controlla per ogni strato identità, parte, punta, codice, completezza, unicità e scarti. L'esito unico omette gli orari. Nel confronto tra pubblicazioni va escluso lo SHA del commit pubblico.
 - La divisione delle scelte rinvia due verifiche al confronto globale. Il finale ricompone le righe `CERT_L8` e `CERT_L8_PROPRIETA`, passa il log a `CERT_L8_RISPOSTE` e pretende che Vitest abbia superato l'unico test di aggregazione delle varianti e delle cause superate. Anche il fallimento di un lavoro della matrice o di preparazione rende rosso il riepilogo.
-- `scripts/ci-pubblica.sh` separa i rami `ci-banco/**` e registra la punta sorgente nel trailer `Banco-Punta` del commit pubblico. Senza trailer vale lo SHA del checkout. Nell'indice temporaneo prende workflow e strumenti da `CI_BASE` e, per revisioni senza `scripts/giro-banco/` come la #810, anche il registratore `progresso.ts`. Nessun cambio ai confronti della revisione sotto esame. `ATTENDI=1` scarica e stampa il riepilogo. Istruzioni in [COMANDI.md](../COMANDI.md), percorso in [MAPPA-APP.md §2.13](../MAPPA-APP.md).
+- `scripts/ci-pubblica.sh` separa i rami `ci-banco/**` e registra la punta sorgente nel trailer `Banco-Punta` del commit pubblico. Senza trailer vale lo SHA del checkout. Nell'indice temporaneo prende i workflow da `CI_BASE`. Solo per revisioni senza `scripts/giro-banco/` come la #810 innesta gli strumenti e il registratore `progresso.ts`. Nessun cambio ai confronti della revisione sotto esame. `ATTENDI=1` scarica e stampa il riepilogo. Istruzioni in [COMANDI.md](../COMANDI.md), percorso in [MAPPA-APP.md §2.13](../MAPPA-APP.md).
 
 Altri lettori controllati: `scripts/progresso-banco.mjs`, `progresso.test.ts`, `scheda.ts`, i quattro file con percorso per PG, l'aggregatore di `scelte.cert.test.ts` e il filtro dei rami di `ci.yml`.
 
@@ -94,10 +94,81 @@ Nessuna schermata dell'app interessata.
 
 Nessuna pubblicazione né esecuzione reale su Actions. Nessun giro intero locale, suite completa, build, audit separato o `tsc -b` completo sul PC. Il coordinatore esegue le prove di accettazione con lo stesso `CI_BASE` che contiene questa implementazione.
 
-1. Pubblicare `85e0ba015` due volte con nomi distinti. Attesi 57/57 in tutti e sette gli strati, zero scarti e due `esito.json` finali identici. Registrare durata e tempi per pacchetto.
+1. Pubblicare `85e0ba015` due volte con nomi distinti e lo stesso SHA di `CI_BASE`. Attesi 57/57 in tutti e sette gli strati, zero scarti e due `esito.json` finali identici escluso `githubSha`. Registrare durata e tempi per pacchetto.
 2. Reintrodurre un difetto noto su una punta di prova e confrontare il rosso sullo stesso PG in locale e in CI. Un possibile caso è R35 su bard-09, indice 45 del piano, parte 6 di 13 per i comandi.
 3. Mantenere il PC come riferimento finché entrambe le prove non sono superate. Uno scarto intermittente resta un rosso.
 
 ### Decisioni richieste
 
 Nessuna.
+
+## Correttivo 1
+
+Intervento sulla punta `8f0a27f7a` di `claude/ci-matrice`, senza commit né pubblicazione. Le prove automatiche sono in `scripts/giro-banco/finale.test.mjs` salvo diversa indicazione.
+
+| ID | Correzione | Prova |
+|---|---|---|
+| R1 | Controllo di esistenza prima di Vitest, poi almeno una prova superata per percorso esatto nel JSON. Anche il finale controlla `fileSuperati`. | `volatili` assente o omesso dal JSON, `situazioni` interamente saltato e artefatto senza conferma di un file. |
+| R2 | Il finale richiede l'unica prova L8 superata in `scelte.cert.test.ts`, con percorso e titolo esatti. | Tre falsi verdi riprodotti con titolo diverso, stesso nome in un'altra cartella o stato saltato. Rimane il caso zero prove. |
+| R3 | Senza un piano valido resta il rosso per «copertura non verificabile». Restano visibili risultati e scarti, con denominatore ignoto. | Piano assente, vuoto, duplicato o invalido e piano assente con due scarti. Tutti e cinque i casi erano rossi prima del fix. |
+| R4 | Il test esegue il produttore con un processo Vitest di prova e controlla sia il codice restituito sia quello salvato. | 29/29 PG in numeri e situazioni, zero scarti e codice 7. La prova fallisce perdendo il codice nell'artefatto o all'uscita. Controprova con codice 0. |
+| R5 | Separati i controlli su scarti, avanzamento, strati e stato dei lavori. | Un solo dato alterato per volta per scarto individuale o cumulativo, fatti, totali, eseguiti, strato extra, matrice e preparazione. Anche contatori coerenti fra loro ma incompatibili con la parte. |
+| C1 | Confronto tra i file scoperti in `strati/` e quelli assegnati ai 20 pacchetti. La pubblicazione conserva gli script della punta se presenti. | File nuovo e `proprieta` rimosso. Prova separata nello scratchpad del blocco di preparazione con Git simulato, con e senza strumenti della punta. |
+| C2 | Pacchetti e finale registrano `GITHUB_RUN_ATTEMPT` come `tentativo`. Solo il primo è valido. | Rilancio del produttore, artefatto al tentativo 2 e finale al tentativo 2 con 20 artefatti del primo tentativo. |
+| C3 | Ogni lavoro ricava dal checkout lo SHA e i trailer `Banco-Punta`, `Banco-Base`, `Banco-Progresso`. Gli esiti e il riepilogo indicano provenienza e innesto. | Punta del piano errata, checkout diverso da `GITHUB_SHA`, trailer incompleti e variazioni indipendenti di punta, SHA pubblico, base e innesto negli artefatti. |
+| C4 | Fissati i motivi del rosso nei casi già gestiti dal finale. | Matrice fallita, preparazione annullata, dimensione della parte, piano vuoto o doppio e punta assente. |
+| C5 | Documentato qui e in `COMANDI.md` il limite dovuto ai processi condivisi. | Controllo testuale sui due documenti e proposta di prova di contaminazione qui sotto. |
+
+### Limite di equivalenza e prova proposta
+
+Con `isolate: false` il PC esegue tutti i PG di uno strato nello stesso processo e può riusarlo tra file. In CI le parti cambiano i gruppi di PG e di file. Un difetto dovuto allo stato accumulato in moduli, cache o `localStorage` può dare rosso sul PC e verde in CI o viceversa. L'equivalenza riguarda i difetti indipendenti da ordine e stato condiviso.
+
+Su una punta di prova introdurre in `numeri` una sentinella di modulo impostata alla fine di `rogue-01` e verificata all'inizio di `rogue-02`. Far fallire la prova se il secondo PG trova la sentinella. Senza partizioni ci si aspetta rosso sul secondo PG. In due parti i PG sono separati e la matrice da sola resta verde. Affiancare periodicamente alla matrice il giro della stessa punta senza partizioni con il raggruppamento del PC. Il controllo aggiuntivo deve riprodurre quel rosso e tornare verde rimossa la sentinella. Prova proposta, non eseguita.
+
+### Test visti rossi prima del fix
+
+- In `finale.test.mjs` sono falliti i tre casi sui file di supporto, i due sulla scoperta dei file, i tre sul confronto L8, i cinque sul piano e sugli scarti senza piano e gli otto su provenienza e tentativi. I casi positivi, le conferme sui trailer e sul riepilogo e l'artefatto senza conferma del file sono stati controllati sul codice corretto.
+- Per R4, R5 e C4 il comportamento era in gran parte già presente. Nello scratchpad ho tolto una difesa per volta da copie degli script. Tutte le 13 mutazioni hanno fatto fallire la prova corrispondente. Coperti salvataggio e restituzione del codice, scarti individuali e cumulativi, numero di strati, tre confronti di avanzamento, matrice, preparazione, piano vuoto, duplicati e punta assente.
+- Il controllo del blocco di preparazione di `ci-pubblica.sh` con Git simulato ha rilevato il ripristino indebito degli strumenti prima della modifica. Dopo la modifica sono passati entrambi i percorsi e `git interpret-trailers --parse` ha letto i tre trailer. Per C5 il controllo testuale su limite e prova proposta è passato da rosso a verde.
+
+### Comandi eseguiti
+
+- `node --test scripts/giro-banco/finale.test.mjs` verde, 51/51. `node scripts/giro-banco/matrice.mjs` ha prodotto 20 pacchetti. `bash -n scripts/ci-pubblica.sh` verde.
+- `npm test -- --run src/certificazione/eccezioni.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2` verde, 165/165 in 12,42 s.
+- Un solo pacchetto reale con `CERT_STRATO=numeri CERT_PARTI=57 CERT_PARTE=0`, punta di HEAD e cartella nuova nello scratchpad. Vitest ha superato 66 prove in 79,21 s, 44 in numeri, 18 in situazioni e 4 in volatili. Tutti e tre i percorsi compaiono in `fileSuperati`. Per `rogue-01` entrambi gli avanzamenti riportano 1/1 e zero scarti.
+- test:guardie: verde in 669 s, 6.257 prove superate e 35 saltate. Principale 6.048 superate e 32 saltate, audit 195 e 3, isolati 14 e 0. La sandbox ha negato CIM e la richiesta di elevazione non è andata a buon fine. Prima dell'avvio `Get-Process` ha mostrato più volte solo il processo Node 22712 del 13 dicembre con CPU invariata a 0,25 s.
+- ESLint con `--no-ignore` sui cinque file MJS, `git diff --check` e `npm run check:delegato` verdi. Chiusura sui nove file del correttivo con `--base 8f0a27f7a --no-tsc --allow`, minimo un fork e massimo due, incluse le fixture QA.
+
+Altri lettori controllati: lavoro `piano` e passi di raccolta in `giro-banco.yml`, JSON di Vitest, lettore del riepilogo in `ci-pubblica.sh` e aggregatore in `scelte.cert.test.ts`. Percorso aggiornato in [MAPPA-APP.md §2.13](../MAPPA-APP.md).
+
+### Non verificato
+
+Nessun giro intero, pubblicazione su Actions, rilancio reale di un run, suite completa, build, audit separato o `tsc -b` completo. Il PC resta il riferimento per le prove di accettazione. Nessuna modifica visiva. Checklist della PR invariata salvo le verifiche di questo correttivo. Advisor non disponibile.
+
+ESITO: rilievi chiusi 10 su 10, guardie verdi sì
+
+## Correttivo 2
+
+**R6.** Su `claude/ci-matrice` alla punta `c022edddd`, il primo passo di `piano`, `pacchetto` e `finale` in `.github/workflows/giro-banco.yml` controlla `github.run_attempt` prima del checkout. Se il tentativo è diverso da 1, il passo segnala «avviare un nuovo giro» ed esce con codice 1. Anche i passi con `always()` che eseguono il finale o caricano artefatti sono limitati al primo tentativo. Il lavoro `finale` conserva il proprio `if: always()`, così può segnalare il rilancio anche se fallisce un lavoro precedente.
+
+Resta valido C1. Il workflow proviene da `CI_BASE` e gli strumenti già presenti sulla punta rimangono i suoi. Anche con una punta come `8f0a27f7a`, «Re-run failed jobs» si ferma prima che il vecchio `finale.mjs` possa riutilizzare i pacchetti del primo tentativo.
+
+**N2.** Una PR che modifica `scripts/giro-banco` non si certifica con il proprio giro. Per giudicarla occorre esaminare il diff e le prove di `scripts/giro-banco/finale.test.mjs`.
+
+### Test visti rossi prima del fix
+
+In `finale.test.mjs` sono falliti tutti e tre i casi «blocca i rilanci prima di usare gli script della punta». Per ciascun lavoro il primo passo era il checkout. Le prove leggono lo YAML senza dipendenze perché `piano` le esegue prima di `npm ci`. Verificano condizione, messaggio, uscita con codice 1 e vincolo sui passi con `always()`.
+
+### Comandi eseguiti
+
+- `node --test scripts/giro-banco/finale.test.mjs` verde, 54/54 in 6,77 s.
+- `actionlint` non disponibile. Lettura con `js-yaml` riuscita e condizioni verificate sui tre lavori. ESLint con `--no-ignore` verde sul file MJS. YAML e Markdown esclusi per assenza di configurazione.
+- `npm run check:delegato` verde sui tre file con `--base c022edddd --no-tsc --allow`, incluse le fixture QA.
+
+Altri lettori controllati: `revisione.mjs`, `pacchetto.mjs`, `finale.mjs` e selezione degli strumenti in `scripts/ci-pubblica.sh`.
+
+### Non verificato
+
+Nessuna pubblicazione o prova di rilancio reale su Actions. Per questa correzione al workflow della PR già aperta non ho ripetuto `test:guardie`. Nessun giro intero, suite completa, build, audit o `tsc -b`. Checklist della PR invariata salvo le verifiche sopra. Nessun cambio all'app. Advisor non disponibile.
+
+ESITO: R6 chiuso sì, prove verdi sì

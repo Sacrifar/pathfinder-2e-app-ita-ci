@@ -32,6 +32,9 @@ GIT_INDEX_FILE="$INDEX" git read-tree "$SHA"
 GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch reference
 # Il workflow viene sempre dal ramo di lavoro (CI_BASE), così un ramo vecchio gira con la CI aggiornata
 CI_BASE="${CI_BASE:-origin/lavoro/migliorie-6}"
+if [ "${GIRO:-}" = banco ]; then
+    CI_BASE="$(git rev-parse --verify "${CI_BASE}^{commit}")"
+fi
 GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch .github/workflows
 # MSYS2_ARG_CONV_EXCL: su Git Bash «ref:percorso» verrebbe convertito in un percorso di Windows
 WORKFLOWS="$(MSYS2_ARG_CONV_EXCL='*' git rev-parse --verify "${CI_BASE}:.github/workflows")"
@@ -41,11 +44,14 @@ if [ "${GIRO:-}" = banco ]; then
     # Anche la #810, precedente alla matrice, deve poter usare il nuovo formato di avanzamento.
     # Solo l'indice temporaneo riceve gli strumenti. Copioni, piano e confronti restano quelli di REF.
     MSYS2_ARG_CONV_EXCL='*' git cat-file -e "${CI_BASE}:.github/workflows/giro-banco.yml"
-    GIT_INDEX_FILE="$INDEX" git restore --source="$CI_BASE" --staged -- scripts/giro-banco
+    PROGRESSO=originale
     if ! MSYS2_ARG_CONV_EXCL='*' git cat-file -e "${SHA}:scripts/giro-banco" 2>/dev/null; then
-        GIT_INDEX_FILE="$INDEX" git restore --source="$CI_BASE" --staged -- src/certificazione/progresso.ts
+        GIT_INDEX_FILE="$INDEX" git restore --source="$CI_BASE" --staged -- scripts/giro-banco src/certificazione/progresso.ts
+        PROGRESSO=innestato
     fi
     MESSAGGIO+=$'\n\n'"Banco-Punta: $SHA"
+    MESSAGGIO+=$'\n'"Banco-Base: $CI_BASE"
+    MESSAGGIO+=$'\n'"Banco-Progresso: $PROGRESSO"
 fi
 TREE="$(GIT_INDEX_FILE="$INDEX" git write-tree)"
 
