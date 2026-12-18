@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -165,8 +165,20 @@ test('il pacchetto salva il codice anche se Vitest non arriva al primo PG', () =
     }
 });
 
+// Esegue il codice del workflow fra lo scaricamento e la raccolta dei log, prima di finale.mjs.
+function preparaRaccolta(cwd) {
+    const finale = lavori.find(blocco => blocco.startsWith('finale:\n'));
+    const scarica = finale.indexOf('actions/download-artifact@');
+    const raccolta = finale.match(/cat (\S+) > "\$CERT_L8_RISPOSTE"/);
+    assert.ok(scarica >= 0 && raccolta?.index > scarica);
+    const passo = finale.slice(scarica, raccolta.index).match(/node <<'NODE'\n([\s\S]*?)\n          NODE\n/);
+    assert.ok(passo, 'Normalizzazione assente prima della raccolta L8');
+    execFileSync(process.execPath, ['-'], { cwd, input: passo[1] });
+    return globSync(raccolta[1], { cwd }).map(file => readFileSync(join(cwd, file), 'utf8')).sort();
+}
+
 const titoloL8 = 'aggrega i valori effettivi di tutte le parti del piano';
-function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {} } = {}) {
+function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, unico } = {}) {
     const artefatti = {};
     for (const job of matrice) {
         const { strato, parte, parti } = job;
@@ -189,10 +201,13 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {} }
             }],
         }));
         for (const [id, dati] of Object.entries(artefatti)) {
-            const dir = join(cwd, 'pacchetti', id);
+            if (unico && id !== unico) continue;
+            const dir = join(cwd, 'pacchetti', unico ? '' : id);
             mkdirSync(dir, { recursive: true });
             if (dati) writeFileSync(join(dir, 'esito.json'), JSON.stringify(dati));
+            if (dati?.strato === 'scelte') writeFileSync(join(dir, 'scelte.log'), 'log ' + id);
         }
+        const log = preparaRaccolta(cwd);
         const run = spawnSync(process.execPath, [fileURLToPath(new URL('./finale.mjs', import.meta.url))], {
             cwd, encoding: 'utf8',
             env: { ...ambiente, CERT_PIANO: 'piano.json',
@@ -204,7 +219,7 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {} }
         assert.equal(esito.colore, atteso);
         const testo = readFileSync(join(cwd, 'riepilogo.txt'), 'utf8');
         assert.ok(testo.includes(atteso));
-        return { ...esito, testo };
+        return { ...esito, testo, log };
     } finally {
         rmSync(cwd, { recursive: true, force: true });
     }
@@ -213,11 +228,28 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {} }
 test('verde solo con tutti i PG su ciascuno dei sette strati', () => {
     const esito = prova();
     assert.deepEqual(esito.errori, []);
+    assert.deepEqual(esito.log, ['log parte-scelte-0', 'log parte-scelte-1', 'log parte-scelte-2']);
     for (const [k, v] of Object.entries(revisione)) assert.equal(esito[k], v);
     assert.ok(esito.testo.includes('GITHUB_SHA ' + githubSha + ' CI_BASE ' + revisione.ciBase));
     assert.ok(esito.testo.includes('progresso.ts ' + (revisione.progressoInnestato ? 'innestato' : 'originale')));
     assert.equal(esito.righe.length, 7);
     for (const r of esito.righe) assert.match(r, /57\/57/);
+});
+
+test('un solo artefatto estratto in pacchetti/ conserva PG, scarti e log L8 nel giro rosso', () => {
+    const unico = 'parte-scelte-0';
+    const esito = prova(a => {
+        const s = a[unico].strati.find(v => v.strato === 'proprieta');
+        s.scarti = 1;
+        s.eseguiti[0].scarti = 1;
+    }, { unico, env: { CERT_MATRICE: 'failure' }, l8: { numero: 0 } });
+    assert.equal(esito.colore, 'ROSSO');
+    assert.match(esito.testo, /proprieta 19\/57 PG distinti, scarti 1/);
+    assert.match(esito.testo, /scelte 19\/57 PG distinti, scarti 0/);
+    assert.match(esito.testo, /parte-scelte-0 proprieta pg-0 scarti 1/);
+    assert.doesNotMatch(esito.testo, /parte-scelte-0 pacchetto mancante|pacchetto inatteso/);
+    assert.equal(esito.errori.filter(e => e.endsWith('pacchetto mancante')).length, matrice.length - 1);
+    assert.deepEqual(esito.log, ['log parte-scelte-0']);
 });
 
 test('un finale rilanciato resta rosso anche con tutti i pacchetti del primo tentativo', () => {

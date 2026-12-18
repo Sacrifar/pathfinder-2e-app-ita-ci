@@ -30,6 +30,10 @@ INDEX="$(mktemp)"
 trap 'rm -f "$INDEX"' EXIT
 GIT_INDEX_FILE="$INDEX" git read-tree "$SHA"
 GIT_INDEX_FILE="$INDEX" git rm -r -q --cached -f --ignore-unmatch reference
+# Anche le punte storiche (es. #810) contengono il gitlink senza .gitmodules.
+if [[ "$(git ls-tree "$SHA" -- lib/dice-so-nice)" == "160000 commit 7e7abbea5167745604ae562fad3ac547b9627efc"* ]]; then
+    GIT_INDEX_FILE="$INDEX" git rm -q -f --cached -- lib/dice-so-nice
+fi
 # Il workflow viene sempre dal ramo di lavoro (CI_BASE), così un ramo vecchio gira con la CI aggiornata
 CI_BASE="${CI_BASE:-origin/lavoro/migliorie-6}"
 if [ "${GIRO:-}" = banco ]; then

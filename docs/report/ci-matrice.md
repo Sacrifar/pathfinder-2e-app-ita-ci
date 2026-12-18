@@ -95,7 +95,7 @@ Nessuna schermata dell'app interessata.
 Nessuna pubblicazione né esecuzione reale su Actions. Nessun giro intero locale, suite completa, build, audit separato o `tsc -b` completo sul PC. Il coordinatore esegue le prove di accettazione con lo stesso `CI_BASE` che contiene questa implementazione.
 
 1. Pubblicare `85e0ba015` due volte con nomi distinti e lo stesso SHA di `CI_BASE`. Attesi 57/57 in tutti e sette gli strati, zero scarti e due `esito.json` finali identici escluso `githubSha`. Registrare durata e tempi per pacchetto.
-2. Reintrodurre un difetto noto su una punta di prova e confrontare il rosso sullo stesso PG in locale e in CI. Un possibile caso è R35 su bard-09, indice 45 del piano, parte 6 di 13 per i comandi.
+2. Reintrodurre un difetto dell'app su una punta di prova e confrontare il rosso sugli stessi PG in locale e in CI. Per la prova sugli innati vedere il ritocco della #811 in fondo. R35 riguardava il banco.
 3. Mantenere il PC come riferimento finché entrambe le prove non sono superate. Uno scarto intermittente resta un rosso.
 
 ### Decisioni richieste
@@ -172,3 +172,86 @@ Altri lettori controllati: `revisione.mjs`, `pacchetto.mjs`, `finale.mjs` e sele
 Nessuna pubblicazione o prova di rilancio reale su Actions. Per questa correzione al workflow della PR già aperta non ho ripetuto `test:guardie`. Nessun giro intero, suite completa, build, audit o `tsc -b`. Checklist della PR invariata salvo le verifiche sopra. Nessun cambio all'app. Advisor non disponibile.
 
 ESITO: R6 chiuso sì, prove verdi sì
+
+## Ritocco della #811
+
+### Avvisi della CI
+
+Su `claude/ci-matrice` alla punta `dd0116564`, `git submodule foreach --recursive` fallisce per l'unico gitlink, `lib/dice-so-nice` (modo 160000, oggetto `7e7abbea5`, nessun `.gitmodules`). La cartella è vuota. La build e i tiri usano `@3d-dice/dice-box`. I richiami a Dice So Nice riguardano il codice Foundry escluso da `tsconfig.json` e un riferimento storico in `sf-l7.md`.
+
+Anche `85e0ba015` contiene il gitlink. In `scripts/ci-pubblica.sh` l'indice temporaneo esclude solo quel percorso con quel modo e oggetto, anche per le revisioni storiche. Per l'indice del worktree rimane da eseguire `git rm --cached -- lib/dice-so-nice`. La sandbox ha negato la creazione di `index.lock` esterno al worktree e la richiesta di autorizzazione è fallita. Nessun file di lavoro eliminato.
+
+In `giro-banco.yml` i due caricamenti usano [upload-artifact v6](https://github.com/actions/upload-artifact/blob/v6/action.yml) e lo scaricamento usa [download-artifact v7](https://github.com/actions/download-artifact/blob/v7/action.yml). I manifesti dichiarano Node 24 e confermano gli input `name`, `path`, `if-no-files-found`, `overwrite` per i caricamenti e `pattern`, `path` per lo scaricamento. Con più artefatti le directory rimangono separate. Per un solo artefatto si veda il correttivo 3. Né `ci.yml` né `nightly.yml` usano queste azioni.
+
+### Prova di equivalenza con difetto reintrodotto
+
+[ci-matrice-difetto.patch](ci-matrice-difetto.patch) riproduce il difetto degli innati del [correttivo 13 della #810](bug-banco-4.md#correttivo-13), risolto in `81dd9ec79`. Cambia una riga di `buildDedicationEntries` in `src/utils/recalcSpells.ts`. Riprendendo la Dedizione al 20° il PG salva nella base degli innati il grado attuale (esperto) invece del grado al livello della Dedizione (addestrato). I confronti del banco e le eccezioni restano identici. La prova richiede solo tre PG e un test per ciascuno.
+
+### Test visti rossi prima del fix
+
+`src/certificazione/strati/scelte.cert.test.ts` › «verifica la rimozione di ogni voce, le copie e il ripristino dei derivati». **Strato `proprieta`**, campo `spellcasting.archetypeBaseline.proficiency`. Indici a base zero. La parte CI è il resto dell'indice diviso per 3.
+
+| PG | Parte PC su 57 | Pacchetto CI atteso | Ripresa | Scarti PC con difetto | Durata |
+|---|---:|---|---|---:|---:|
+| rogue-07 | 6 | `parte-scelte-0` | `animist-dedication` al 1° | 1 | 49,87 s |
+| rogue-08 | 7 | `parte-scelte-1` | `animist-dedication` al 1° | 1 | 51,90 s |
+| rogue-33 | 32 | `parte-scelte-2` | `multitalented` al 9° | 1 | 53,87 s |
+
+In `CERT_L8_PROPRIETA` i primi due riportano `base-archetipo`, il terzo `ripresa multitalented/9/ancestry/ancestry/ spellcasting.archetypeBaseline.proficiency`. Per l'equivalenza controllare gli ID e gli scarti nei pacchetti e nel finale. Il solo codice di uscita rosso non basta.
+
+### Comando breve sul PC
+
+Da PowerShell nella radice di una copia di prova con i dati già generati e la modifica della patch presente. Usare una sessione dedicata per non lasciare i filtri attivi nei giri successivi. La cartella è nuova a ogni avvio. Il ciclo continua dopo ogni rosso. Tempo misurato con il difetto circa 2 minuti e 36 secondi.
+
+```powershell
+$env:CERT_PARTI='57'
+$env:CERT_PROGRESSO=Join-Path $env:TEMP ("811-innati-" + [guid]::NewGuid())
+$esito=0
+foreach ($i in 6,7,32) {
+    $env:CERT_PARTE="$i"
+    node node_modules/vitest/vitest.mjs run --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=1 --config vitest.cert.config.ts src/certificazione/strati/scelte.cert.test.ts -t 'verifica la rimozione di ogni voce'
+    if ($LASTEXITCODE -ne 0) { $esito=1 }
+}
+exit $esito
+```
+
+Per ripetere il confronto togliere la modifica e rilanciare lo stesso comando. La patch è conservata soltanto come file di prova.
+
+### Verifiche del ritocco
+
+- La modifica temporanea coincide con l'unica riga della patch. `git apply --check` passa prima e dopo la prova, il controllo inverso passa con il difetto presente. Dopo il ripristino `git diff --exit-code -- src/utils/recalcSpells.ts` è pulito. Su `85e0ba015` il file è identico.
+- Senza il difetto i tre test filtrati sono verdi in 48,87 s, 52,06 s e 52,40 s. Per ciascun PG, 45 rimozioni, 4 copie e zero scarti. Con e senza difetto i JSON di avanzamento riportano il solo PG previsto, 1/1. Ogni avvio esegue un test e ne esclude 26.
+- `node --test scripts/giro-banco/finale.test.mjs` verde, 54/54 in 6,06 s. `bash -n scripts/ci-pubblica.sh` e lettura del workflow con `js-yaml` riusciti.
+- Provato il blocco di preparazione dell'indice di `ci-pubblica.sh` su `85e0ba015` e `dd0116564` in due indici dello scratchpad. Dopo il filtro, `git submodule foreach --recursive 'git status --short'` esce con 0 su entrambi. Nessuna differenza oltre a `reference/` e al gitlink. Nessun invio al repository pubblico.
+
+Altri lettori controllati: configurazione Vite, dipendenze npm, hook Foundry, `matrice.mjs`, `pacchetto.mjs`, `progresso.ts` e `verificaRegistro` di `scelte.cert.test.ts`.
+
+- **test:guardie: verde in 525 s** con `npm.cmd run test:guardie`, massimo due fork. Dati di gioco e indice delle creature invariati. CIM negato e richiesta di autorizzazione fallita. Prima delle guardie `Get-Process` mostrava solo il processo Node del 13 dicembre, fermo a 0,25 s di CPU.
+- `npm.cmd run check:delegato` verde sui quattro file con `--base dd0116564 --no-tsc --allow` e da uno a due fork, fixture QA incluse. `git diff --check` pulito. ESLint con `--no-ignore` senza errori su `recalcSpells.ts` ripristinato. Quattro avvisi per i file consegnati, privi di configurazione ESLint (YAML, Bash, Markdown, patch).
+
+### Non verificato
+
+Nessun nuovo giro su Actions, giro intero locale, suite completa, build, audit separato o `tsc -b`. Il confronto del rosso in matrice e la ripetibilità restano da verificare. Per la CI pubblica occorre usare lo script aggiornato e un `CI_BASE` con il workflow aggiornato. Un checkout diretto del repository di origine vede ancora il gitlink finché la rimozione dall'indice non viene registrata. Nessun commit o push. Checklist della PR invariata salvo le verifiche di questo ritocco. Nessuna schermata interessata. Advisor non disponibile.
+
+## Correttivo 3
+
+**R7.** Su `claude/ci-matrice` alla punta `96dd1a1dc`, il lavoro `finale` in `.github/workflows/giro-banco.yml` controlla se lo scaricamento ha lasciato `pacchetti/esito.json`. In quel caso legge e valida `strato` e `parte`, crea `pacchetti/parte-<strato>-<parte>/` e vi sposta i file, compreso `scelte.log`. Le sottocartelle già presenti restano intatte. Il passo precede `npm ci` e la raccolta L8, così anche il riepilogo eseguito dopo un errore di preparazione trova il pacchetto. La correzione risiede nel workflow di `CI_BASE` e funziona anche con gli script delle punte precedenti.
+
+### Test visti rossi prima del fix
+
+`scripts/giro-banco/finale.test.mjs` › «un solo artefatto estratto in pacchetti/ conserva PG, scarti e log L8 nel giro rosso». Prima della correzione il solo `parte-scelte-0` dava 0/57 PG e zero scarti sia in `scelte` sia in `proprieta`. Ora il test esegue il codice Node del workflow sui file sintetici, legge i log con lo stesso filtro di L8 e lancia `finale.mjs`. Il riepilogo resta rosso con 19/57 PG in entrambi gli strati, uno scarto in `proprieta` per `pg-0` e 19 pacchetti mancanti. Il filtro trova il log della parte 0. Con tutti i pacchetti trova i tre log e il riepilogo resta verde.
+
+### Comandi eseguiti
+
+- `node --test scripts/giro-banco/finale.test.mjs` verde, 55/55 in 8,01 s.
+- Lettura con `js-yaml` riuscita. Verificati ordine dei passi, filtro dei log e condizione sul primo tentativo. `actionlint` non disponibile.
+- ESLint con `--no-ignore` sui tre file, zero errori. Due avvisi per YAML e Markdown, privi di configurazione ESLint.
+- `npm.cmd run check:delegato` verde sui tre file con `--base 96dd1a1dc --no-tsc --allow`, incluse le fixture QA.
+
+Altri lettori controllati: `finale.mjs`, raccolta di `scelte.log` in `giro-banco.yml`, aggregazione di `CERT_L8_RISPOSTE` in `scelte.cert.test.ts` e lettura del riepilogo in `ci-pubblica.sh`.
+
+### Non verificato
+
+Prova locale con artefatti sintetici. Nessuna pubblicazione o esecuzione su Actions. Nessun giro intero, suite completa, build, audit o `tsc -b`. Per questa correzione alla PR già aperta non ho ripetuto `test:guardie`. Checklist della PR invariata salvo le verifiche sopra. Nessuna schermata interessata. Advisor non disponibile.
+
+ESITO: R7 chiuso sì, prove verdi sì
