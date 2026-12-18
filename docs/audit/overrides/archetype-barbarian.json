@@ -1,0 +1,32 @@
+{
+ "Juggernaut's Fortitude": {
+  "status": "A",
+  "priority": "M",
+  "note": "subfeatures: Tempra maestra (featProficiencies)"
+ },
+ "Barbarian Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "calcolati: Atletica (ActiveEffectLike), CD di classe barbaro (subfeatures.proficiencies), scelta istinto (ChoiceSet), contatore flag; Furia: il toggle e la UI (RageToggle) compaiono solo per la classe Barbaro, -1 CA e' FlatModifier con predicato; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Barbarian Resiliency": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp +3 per talento archetipo barbaro, flag archetypeFeatCount letto da recalculateHP"
+ },
+ "Basic Fury": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento barbaro 1-2; filtro livello non verificato"
+ },
+ "Advanced Fury": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento barbaro (meta' livello) non offerta, solo il contatore flag"
+ },
+ "Instinct Ability": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem condizionati all'istinto: concessione non verificata"
+ }
+}
