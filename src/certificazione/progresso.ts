@@ -1,7 +1,14 @@
 import fs from 'node:fs';
 import { join } from 'node:path';
 
-type Strato = 'numeri' | 'situazioni' | 'scelte' | 'proprieta' | 'scheda' | 'comandi' | 'pannelli';
+type Strato = 'numeri' | 'situazioni' | 'scelte' | 'proprieta' | 'scheda' | 'comandi' | 'pannelli' | 'salvataggio' | 'browser';
+
+export function nomeAvanzamento(strato: Strato, parte: number, parti: number) {
+    // browser-N-di-M.json è riservato al copione, anche se le cartelle coincidono.
+    const nome = strato === 'browser' ? 'progresso-browser' : strato;
+    const suffisso = parti > 1 ? `-${parte}-di-${parti}` : '';
+    return nome + suffisso + '.json';
+}
 
 function avvia(strato: Strato, totali: number) {
     const dir = process.env.CERT_PROGRESSO;
@@ -9,16 +16,15 @@ function avvia(strato: Strato, totali: number) {
 
     const parti = Number(process.env.CERT_PARTI ?? 1);
     const parte = Number(process.env.CERT_PARTE ?? 0);
-    const suffisso = parti > 1 ? `-${parte}-di-${parti}` : '';
-    const file = join(dir, strato + suffisso + '.json');
+    const file = join(dir, nomeAvanzamento(strato, parte, parti));
     const temporaneo = file + '.' + process.pid + '.tmp';
     const inizio = Date.now();
-    const eseguiti: { id: string; scarti: number }[] = [];
+    const eseguiti: { id: string; scarti: number; gesti?: string[] }[] = [];
     let scarti = 0;
 
-    function pubblica(ultimo: string | null, nuovi = 0, inCostruzione?: string) {
+    function pubblica(ultimo: string | null, nuovi = 0, inCostruzione?: string, gesti?: string[]) {
         const ora = Date.now();
-        if (ultimo !== null) eseguiti.push({ id: ultimo, scarti: nuovi });
+        if (ultimo !== null) eseguiti.push({ id: ultimo, scarti: nuovi, gesti });
         scarti += nuovi;
         const fatti = eseguiti.length;
         const stato = {
@@ -47,6 +53,7 @@ export function preparaCampione<T>(strato: Strato, totali: number, genera: (segn
 }
 
 /** Un contatore per giro. Passare solo gli scarti del personaggio appena concluso. */
-export function progresso(strato: Strato, totali: number): (id: string, scarti: number) => void {
-    return avvia(strato, totali);
+export function progresso(strato: Strato, totali: number) {
+    const pubblica = avvia(strato, totali);
+    return (id: string, scarti: number, gesti?: string[]) => pubblica(id, scarti, undefined, gesti);
 }

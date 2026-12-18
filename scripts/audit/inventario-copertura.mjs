@@ -137,14 +137,25 @@ function loadGuards() {
     return new Set([...list('GUARDIE_MAIN'), ...list('GUARDIE_AUDIT'), ...list('GUARDIE_ISOLATED')]);
 }
 
-/** Come gira un controllo: guardia (prima di ogni PR), audit:effects, suite (solo suite completa), a mano */
-const runTag = (file, guards) => (guards.has(file) ? 'guardia' : file.startsWith('src/audit/') ? 'audit:effects' : file.startsWith('scripts/') ? 'a mano' : 'suite');
+const isBankTest = file => /\.cert\.test\.tsx?$/.test(file);
+
+/** Il banco gira separatamente. Le guardie ordinarie includono anche il controllo del piano. */
+export function runTag(file, guards = loadGuards()) {
+    if (isBankTest(file)) return 'banco';
+    if (guards.has(file)) return 'guardia';
+    if (file.startsWith('src/audit/')) return 'audit:effects';
+    return file.startsWith('scripts/') ? 'a mano' : 'suite';
+}
 
 /** Audit divisi in più file: i controlli stanno in un modulo comune, che si legge come parte del test che ne porta il nome */
 const SPLIT_SUITES = { 'src/audit/k16Occorrenze.audit.test.ts': 'src/audit/k16OccorrenzeSuite.ts' };
 
+export function isInventoryTest(file) {
+    return /\.test\.tsx?$/.test(file) && !isBankTest(file);
+}
+
 function loadTests() {
-    return walk('src', f => /\.test\.tsx?$/.test(f)).sort(cmp).map(file => ({ file, text: read(file) + (SPLIT_SUITES[file] ? read(SPLIT_SUITES[file]) : '') }));
+    return walk('src', isInventoryTest).sort(cmp).map(file => ({ file, text: read(file) + (SPLIT_SUITES[file] ? read(SPLIT_SUITES[file]) : '') }));
 }
 
 /** Il test percorre tutta la categoria: getter seguito da filter/map/forEach..., in un for-of, nello spread, o la cartella letta per intero */
@@ -438,7 +449,7 @@ const K_STATUS = [
     ['K9', 'parità: lo stesso numero calcolato in due posti', 'non esiste come controllo generale', ['src/utils/printSpellsPanelParity.test.ts', 'src/utils/statBlock.test.ts', 'src/utils/specificWeaponCardName.test.ts', 'src/utils/armedTickSync.test.ts'], 'ci sono casi singoli (per esempio stampa e pannello degli incantesimi, blocco statistiche e scheda), non una tabella dichiarata di coppie «valore mostrato» e «valore usato» per CD, attacco, impulsi, scudo, titolo dei dadi'],
     ['K10', 'matrice modificatori × tipi di tiro', 'non esiste', [], 'nessun file di test per righe = tipi di tiro e colonne = fonti di modificatore'],
     ['K12', 'livello su opzioni e scelte', 'parziale', ['src/audit/featLevelGate.audit.test.ts', 'src/utils/grantedFeatLevels.audit.test.ts'], 'copre i rilevatori has* e i talenti concessi; non «l\'opzione o la scelta compare solo dal livello che la concede». `sweep.audit` è solo un rapporto: non diventa mai rosso per un rilievo'],
-    ['K14', 'percorsi E2E con Playwright', 'non esiste come controllo automatico', ['scripts/qa/layout.mjs', 'scripts/qa/lingua.mjs', 'scripts/smoke-build.mjs'], 'gli script aprono schermate, non percorrono flussi (selettore, riposo, sync, conferme); lingua e smoke stanno nel flusso notturno, che oggi non parte; il layout è a mano'],
+    ['K14', 'percorsi E2E con Playwright', 'parziale', ['scripts/qa/certificazione.mjs', 'scripts/qa/flussi.mjs'], 'Il giro del banco si avvia a mano. Chromium verifica la costruzione desktop in inglese, i 20 salvataggi e la riapertura di Ladro e Bardo. La costruzione mobile e la sincronizzazione cloud restano fuori dal giro. `qa:flussi` prova separatamente altri percorsi, tra cui riposo e tracker GM con sessione simulata.'],
 ];
 
 // ---------------------------------------------------------------------------
@@ -494,6 +505,10 @@ const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 const some = (list, n = 3) => (list.length === 0 ? '—' : list.length <= n ? list.join(', ') : `${list.slice(0, n).join(', ')} +${list.length - n}`);
 const countBy = (list, key) => list.reduce((o, x) => ({ ...o, [key(x)]: (o[key(x)] ?? 0) + 1 }), {});
 
+export function controlTable() {
+    return table(['K', 'Definizione', 'Esiste oggi?', 'File', 'Nota'], K_STATUS.map(k => [k[0], k[1], k[2], k[3].map(short).join(', ') || '—', k[4]]));
+}
+
 export async function build() {
     const problems = [];
     const guards = loadGuards();
@@ -512,9 +527,31 @@ export async function build() {
 
     const md = [];
     md.push('# Inventario della copertura', '',
-        'File **generato** da `node scripts/audit/inventario-copertura.mjs` (non modificarlo a mano). Fonti: generatore dei dati e blob generato, `ruleCoverage.json`, elenco di `test-guardie.mjs`, tutti i `*.test.ts(x)` di `src`, script di `scripts/qa`, `docs/BUG-REGISTRO.md`.', '',
+        'File **generato** da `node scripts/audit/inventario-copertura.mjs` (non modificarlo a mano). Fonti: generatore dei dati e blob generato, `ruleCoverage.json`, elenco di `test-guardie.mjs`, i `*.test.ts(x)` di `src` esclusi i `*.cert.test.ts(x)` del banco, script di `scripts/qa`, `docs/BUG-REGISTRO.md`.', '',
         '**Come gira un controllo:** `guardia` = in `test:guardie` (prima di ogni PR) · `audit:effects` = solo lanciando tutti gli audit · `suite` = solo con la suite completa · `a mano` = script da lanciare. La CI parte solo a mano. Il flusso notturno è programmato, ma al momento dell\'analisi GitHub Actions non ne avviava i job: da controllare prima di contarci.', '',
         '**Limiti dell\'euristica** (valgono per tutte le tabelle): «controllato» vuol dire che esiste un controllo di quel genere, non che sia corretto o completo.', '');
+
+    // Il banco ha un proprio workflow e un piano per classe. Non entra nei conteggi per zona.
+    md.push(
+        "## Banco di certificazione",
+        "",
+        "Il [giro del banco](../COMANDI.md#giro-intero-del-banco-nella-ci-pubblica) usa il piano di Ladro e Bardo con seme 1, oggi 57 PG dal 1° al 20° livello. La guardia `banco/piano.test.ts` verifica inventario e piano. Il workflow [Giro banco](../../.github/workflows/giro-banco.yml) verifica le otto righe di [strati](../../src/certificazione/strati) e la ripetizione in Chromium. Il perimetro è quello dei copioni e delle [eccezioni dichiarate](../../src/certificazione/eccezioni.json). Il verde richiede ogni PG una volta per riga e nessuno scarto residuo.",
+        "",
+        "| Riga | Che cosa verifica |",
+        "|---|---|",
+        "| `numeri` | Valori ricalcolati e stampati rispetto alle tabelle e alle formule attese, anche dopo aumenti e concessioni. |",
+        "| `situazioni` | Condizioni, spunte e modificatori offerti sui tiri, con i relativi effetti sui valori. |",
+        "| `scelte` | Posti, prerequisiti, opzioni offerte, concessioni, risposte effettive e varianti tra parti diverse. |",
+        "| `proprieta` | Discesa e risalita di livello, salti, ordine, rimozione e ripresa, copie, esportazione e importazione. |",
+        "| `scheda` | Nomi e numeri della scheda e della stampa in italiano e inglese. |",
+        "| `comandi` | Scheda montata, piano, classe, selettori e dettagli in entrambe le lingue a 1440 e 375 px. |",
+        "| `pannelli` | Linguette e comandi di armi, fabbricazione, magia, compagni e azioni di abilità nelle stesse quattro viste. |",
+        "| `salvataggio` | Formato, migrazione, ricalcolo e riapertura di ogni archivio, copioni e copertura dei tipi di gesto. |",
+        "| `browser` | [Chromium](../../scripts/qa/certificazione.mjs) ripete i gesti sulla build di produzione in inglese a 1440 × 900. Confronta i 20 salvataggi reali e la riapertura con il test. |",
+        "",
+        "Il browser copre il percorso desktop di costruzione. Per il layout mobile, gli altri flussi e la sessione GM restano i controlli QA dedicati. Il banco è descritto a parte e non entra nel calcolo del rischio delle tabelle seguenti.",
+        "",
+    );
 
     // Zone per rischio
     md.push('## Zone per rischio', '',
@@ -538,7 +575,7 @@ export async function build() {
             PROPOSALS.map(p => [p.id, p.zones, `**${p.name}:** ${p.what}`, p.data, p.bugs.map(id => `${id} (${known.get(id)?.area ?? '?'})`).join(', '), p.cost, p.note])), '',
         ...(unproposed.length ? [`**Zone fra le prime 8 per rischio senza una proposta:** ${unproposed.join(', ')}.`, ''] : []));
 
-    md.push('## Controlli K9, K10, K12, K14 (`ANALISI-BUCHI-AUDIT-2.md`)', '', table(['K', 'Definizione', 'Esiste oggi?', 'File', 'Nota'], K_STATUS.map(k => [k[0], k[1], k[2], k[3].map(short).join(', ') || '—', k[4]])), '');
+    md.push('## Controlli K9, K10, K12, K14 (`ANALISI-BUCHI-AUDIT-2.md`)', '', controlTable(), '');
 
     // (a)
     md.push('## (a) Categorie di dati', '',

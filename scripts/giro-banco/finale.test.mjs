@@ -15,16 +15,16 @@ const trailer = key => git('log', '-1', '--format=%(trailers:key=Banco-' + key +
 const githubSha = git('rev-parse', 'HEAD');
 const punta = trailer('Punta') || githubSha;
 const revisione = { punta, githubSha, ciBase: trailer('Base') || githubSha,
-    progressoInnestato: trailer('Progresso') === 'innestato', tentativo: 1 };
+    progressoInnestato: trailer('Progresso') === 'innestato', tentativo: 1, giro: '456' };
 const ambiente = { ...process.env, GIT_DIR: git('rev-parse', '--absolute-git-dir'),
-    GITHUB_SHA: githubSha, GITHUB_RUN_ATTEMPT: '1', CERT_PUNTA: punta };
+    GITHUB_SHA: githubSha, GITHUB_RUN_ATTEMPT: '1', GITHUB_RUN_ID: revisione.giro, CERT_PUNTA: punta };
 const cartella = 'src/certificazione/strati';
 const fileReali = readdirSync(cartella).filter(f => f.endsWith('.cert.test.ts'));
 
 // Il lavoro piano esegue queste prove prima di npm ci, senza un parser YAML installato.
 const workflow = readFileSync('.github/workflows/giro-banco.yml', 'utf8').replaceAll('\r\n', '\n');
 const lavori = workflow.split('\njobs:\n')[1].split(/^  (?=\S)/m);
-for (const nomeLavoro of ['piano', 'pacchetto', 'finale']) {
+for (const nomeLavoro of ['piano', 'pacchetto', 'salvataggio', 'browser', 'finale']) {
     test(nomeLavoro + ' blocca i rilanci prima di usare gli script della punta', () => {
         const lavoro = lavori.find(blocco => blocco.startsWith(nomeLavoro + ':\n'));
         assert.ok(lavoro, 'Lavoro mancante: ' + nomeLavoro);
@@ -45,7 +45,7 @@ test('il commit pubblico identifica separatamente punta, CI_BASE e innesto', () 
     const env = { ...ambiente, CERT_PUNTA: sorgente };
     const errori = [];
     assert.deepEqual(leggiRevisione(log.join('\n'), env, errori),
-        { githubSha, punta: sorgente, ciBase: base, progressoInnestato: true, tentativo: 1 });
+        { githubSha, punta: sorgente, ciBase: base, progressoInnestato: true, tentativo: 1, giro: revisione.giro });
     assert.deepEqual(errori, []);
     leggiRevisione(log.slice(0, -1).join('\n'), env, errori);
     assert.deepEqual(errori, ['Revisione del banco non valida']);
@@ -134,6 +134,63 @@ for (const opzioni of [
     });
 }
 
+test('il piano distribuisce tutti i pacchetti e abbina ciascun browser a un salvataggio', () => {
+    const righe = execFileSync(process.execPath, ['scripts/giro-banco/matrice.mjs', '--github'], { encoding: 'utf8' });
+    const lavori = Object.fromEntries(righe.trim().split(/\r?\n/).map(r => {
+        const [id, dati] = r.split('=');
+        return [id, JSON.parse(dati).include];
+    }));
+    assert.deepEqual(Object.values(lavori).flat().map(nome).sort(), matrice.map(nome).sort());
+    assert.ok(lavori.browser.length > 1);
+    assert.deepEqual(lavori.browser, lavori.salvataggio.map(j => ({ ...j, strato: 'browser' })));
+});
+
+for (const [caso, alterazione] of Object.entries({
+    conforme: {}, punta: { punta: '0'.repeat(40) }, altroGiro: { giro: '123' }, indice: { parte: 1 },
+    rilancio: { tentativo: 2 }, rosso: { codice: 1 },
+})) {
+    test('pacchetto browser con salvataggio ' + caso, t => {
+        const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+        t.after(() => rmSync(cwd, { recursive: true, force: true }));
+        const parti = gruppi.salvataggio.parti;
+        const dati = { ...revisione, strato: 'salvataggio', parte: 0, parti, codice: 0, ...alterazione };
+        mkdirSync(join(cwd, 'copioni'));
+        writeFileSync(join(cwd, 'copioni/esito.json'), JSON.stringify(dati));
+        mkdirSync(join(cwd, 'scripts/qa'), { recursive: true });
+        writeFileSync(join(cwd, 'scripts/qa/certificazione.mjs'), `
+            import assert from 'node:assert/strict';
+            import { avviaProgressoBrowser, ripetiParte } from '${new URL('../qa/certificazione.mjs', import.meta.url)}';
+            const casi = ['a', 'b'].map(id => ({ id, comandi: [] }));
+            const browser = { newContext: () => ({ newPage: () => ({ on() {} }), close() {} }) };
+            const codice = await ripetiParte(browser, 'base', casi, avviaProgressoBrowser(2), async (page, base, caso) => {
+                if (caso.id === 'b') throw new Error('gesto fallito');
+            });
+            assert.equal(codice, 1);
+            // Un codice distinto da 1 verifica la propagazione esatta dal processo figlio.
+            process.exitCode = 7;
+        `);
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL('./pacchetto.mjs', import.meta.url))], {
+            cwd, encoding: 'utf8', env: { ...ambiente, CERT_STRATO: 'browser', CERT_PARTE: '0',
+                CERT_PARTI: String(parti), CERT_PROGRESSO: 'avanzamento', CERT_BROWSER: 'copioni' },
+        });
+        assert.equal(run.status, caso === 'conforme' ? 7 : 1, run.stderr);
+        const esito = JSON.parse(readFileSync(join(cwd, 'avanzamento/esito.json'), 'utf8'));
+        if (caso === 'conforme') {
+            const file = join(cwd, 'avanzamento', 'progresso-browser-0-di-' + parti + '.json');
+            const avanzamento = JSON.parse(readFileSync(file, 'utf8'));
+            assert.equal(esito.codice, 7);
+            assert.deepEqual(esito.strati[0].eseguiti, [{ id: 'a', scarti: 0 }, { id: 'b', scarti: 1 }]);
+            assert.deepEqual(esito.strati[0].eseguiti, avanzamento.eseguiti);
+            const finale = prova(a => { a['parte-browser-0'] = esito; }, { pianoRicevuto: null });
+            assert.deepEqual(finale.risultati.browser.slice(0, 2), avanzamento.eseguiti);
+            assert.ok(finale.errori.includes('parte-browser-0 browser b scarti 1'));
+        } else {
+            assert.match(run.stderr, /Salvataggio/);
+            assert.equal(esito.codice, null);
+        }
+    });
+}
+
 test('il pacchetto ricava la punta dal checkout anche se il piano ne indica un’altra', () => {
     const { run, esito } = pacchetto({ env: { CERT_PUNTA: '0'.repeat(40) } });
     assert.equal(esito.punta, punta);
@@ -178,11 +235,17 @@ function preparaRaccolta(cwd) {
 }
 
 const titoloL8 = 'aggrega i valori effettivi di tutte le parti del piano';
+const gesti = [
+    ['nuovo', 'stirpe', 'background', 'classe', 'retaggio', 'talento retaggio', 'specializzazione',
+        'aumenti iniziali', 'aumenti', 'addestramento', 'abilità', 'talento', 'concessione', 'sostituzioni', 'racket'],
+    ['scelta', 'intelligenza', 'lingue', 'repertorio', 'livello', 'salva', 'firma', 'incantesimo', 'divinità', 'compagno', 'formula'],
+];
 function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, unico } = {}) {
     const artefatti = {};
     for (const job of matrice) {
         const { strato, parte, parti } = job;
         const eseguiti = piano.filter((_, i) => i % parti === parte).map(id => ({ id, scarti: 0 }));
+        if (strato === 'salvataggio') for (const pg of eseguiti) pg.gesti = gesti[parte % gesti.length];
         const strati = gruppi[strato].strati.map(s => ({
             strato: s, eseguiti: structuredClone(eseguiti), scarti: 0, fatti: eseguiti.length, totali: eseguiti.length,
         }));
@@ -211,7 +274,8 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, 
         const run = spawnSync(process.execPath, [fileURLToPath(new URL('./finale.mjs', import.meta.url))], {
             cwd, encoding: 'utf8',
             env: { ...ambiente, CERT_PIANO: 'piano.json',
-                CERT_MATRICE: 'success', CERT_PREPARAZIONE: 'success', ...env },
+                CERT_MATRICE: 'success', CERT_SALVATAGGIO: 'success', CERT_CHROMIUM: 'success',
+                CERT_PREPARAZIONE: 'success', ...env },
         });
         const esito = JSON.parse(readFileSync(join(cwd, 'esito.json'), 'utf8'));
         const atteso = esito.errori.length ? 'ROSSO' : 'VERDE';
@@ -225,16 +289,49 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, 
     }
 }
 
-test('verde solo con tutti i PG su ciascuno dei sette strati', () => {
-    const esito = prova();
+for (const gesto of ['firma', 'racket', 'divinità', 'compagno', 'formula', 'sostituzioni']) {
+    test('rosso se manca il comando ' + gesto + ' nell’unione delle parti', () => {
+        const esito = prova(a => {
+            for (const { strato, strati } of Object.values(a)) {
+                if (strato !== 'salvataggio') continue;
+                for (const pg of strati[0].eseguiti) pg.gesti = pg.gesti.filter(g => g !== gesto);
+            }
+        });
+        assert.ok(esito.errori.includes('salvataggio comando mancante ' + gesto));
+    });
+}
+
+test('verde solo con tutti i PG su ciascuno degli otto strati e nel browser', () => {
+    const esito = prova(a => { a['parte-browser-0'].durataMs = 12345; });
+    assert.match(esito.testo, /parte-browser-0 esecuzione 12\.345 s/);
     assert.deepEqual(esito.errori, []);
     assert.deepEqual(esito.log, ['log parte-scelte-0', 'log parte-scelte-1', 'log parte-scelte-2']);
     for (const [k, v] of Object.entries(revisione)) assert.equal(esito[k], v);
     assert.ok(esito.testo.includes('GITHUB_SHA ' + githubSha + ' CI_BASE ' + revisione.ciBase));
     assert.ok(esito.testo.includes('progresso.ts ' + (revisione.progressoInnestato ? 'innestato' : 'originale')));
-    assert.equal(esito.righe.length, 7);
+    assert.equal(esito.righe.length, 9);
+    assert.match(esito.testo, /browser 57\/57 PG distinti, scarti 0/);
     for (const r of esito.righe) assert.match(r, /57\/57/);
 });
+
+for (const [motivo, cambia] of [
+    ['browser PG mancante pg-0', (a, pg) => pg.shift()],
+    ['browser pg-0 scarti 1', (a, pg) => { pg[0].scarti = 1; }],
+    ['browser PG doppio pg-0', (a, pg) => { pg[1].id = pg[0].id; }],
+    ['browser PG nella parte sbagliata pg-1', (a, pg) => { pg[0].id = 'pg-1'; }],
+    ['parte-browser-0 punta diversa', a => { a.punta = '0'.repeat(40); }],
+    ['parte-browser-0 giro diverso', a => { a.giro = '123'; }],
+    ['parte-browser-0 codice 1', a => { a.codice = 1; }],
+]) {
+    test('rosso nel browser — ' + motivo, () => {
+        const esito = prova(artefatti => {
+            const a = artefatti['parte-browser-0'];
+            if (a) cambia(a, a.strati[0].eseguiti);
+        });
+        assert.equal(esito.colore, 'ROSSO');
+        assert.ok(esito.errori.some(e => e.includes(motivo)), esito.testo);
+    });
+}
 
 test('un solo artefatto estratto in pacchetti/ conserva PG, scarti e log L8 nel giro rosso', () => {
     const unico = 'parte-scelte-0';
@@ -272,6 +369,8 @@ for (const l8 of [
 
 for (const [motivo, env] of [
     ['Matrice non riuscita', { CERT_MATRICE: 'failure' }],
+    ['Salvataggio non riuscito', { CERT_SALVATAGGIO: 'failure' }],
+    ['Browser non riuscito', { CERT_CHROMIUM: 'skipped' }],
     ['Preparazione o verifica finale fallita', { CERT_PREPARAZIONE: 'cancelled' }],
     ['Punta assente', { CERT_PUNTA: '' }],
     ['Checkout diverso da GITHUB_SHA', { GITHUB_SHA: '0'.repeat(40) }],

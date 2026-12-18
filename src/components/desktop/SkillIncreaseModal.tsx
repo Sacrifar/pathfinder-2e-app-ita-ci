@@ -1,4 +1,5 @@
 import { Icon } from '../common/Icon';
+import { choiceTestId } from '../../utils/choiceTestId';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -99,6 +100,7 @@ export const SkillIncreaseModal: React.FC<SkillIncreaseModalProps> = ({
                                 <button
                                     key={skill.id}
                                     className={`skill-increase-option ${isSelected ? 'selected' : ''}`}
+                                    data-testid={`skill-${choiceTestId(skill.id)}`}
                                     onClick={() => setSelectedSkill(skill.name)}
                                 >
                                     <span className="skill-increase-name">{getSkillName(skill)}</span>

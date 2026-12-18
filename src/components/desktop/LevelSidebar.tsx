@@ -140,7 +140,7 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
     }, [currentLevel, onLevelChange]);
 
     return (
-        <div className="level-sidebar-new" ref={rootRef}>
+        <div data-testid={planStale ? "plan-pending" : `plan-ready-${currentLevel}`} className="level-sidebar-new" ref={rootRef}>
             {/* Level Selector Header */}
             <div className="level-selector-header-new">
                 <div className="level-controls">
@@ -157,6 +157,7 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
                     </div>
                     <button
                         className="level-btn"
+                        data-testid="level-up"
                         onClick={handleLevelUp}
                         disabled={currentLevel >= 20}
                     >
@@ -252,6 +253,7 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
                                             className={`choice-card ${choice.readOnly || completed ? 'completed' : 'incomplete'} ${choice.choiceRequired && !completed ? 'choice-required' : ''}`}
                                             style={{ ...(choice.parentId ? { marginLeft: 16 } : {}), ...(choice.readOnly ? { cursor: hasDescription ? 'pointer' : 'default', pointerEvents: hasDescription ? 'auto' : undefined } : {}) }}
                                             title={choice.lockedNote}
+                                            data-testid={`plan-${choice.id}`}
                                             data-choice-id={choice.id}
                                             {...(!isFutureLevel && isPendingNow(choice) ?{ [PENDING_CHOICE_ATTR]: 'true' } : {})}
                                             role={focusable ? 'button' : undefined}

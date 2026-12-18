@@ -23,5 +23,7 @@ export function leggiRevisione(log, env, errori) {
     if (!env.CERT_PUNTA) errori.push('Punta assente');
     else if (punta !== env.CERT_PUNTA) errori.push('Punta diversa dal piano');
     if (tentativo !== 1) errori.push('Tentativo ' + tentativo + ' non ammesso, avviare un nuovo giro');
-    return { githubSha, punta, ciBase, progressoInnestato: progresso === 'innestato', tentativo };
+    const giro = env.GITHUB_RUN_ID ?? null;
+    if (env.GITHUB_ACTIONS === 'true' && !/^[1-9]\d*$/.test(giro)) errori.push('Identificativo del giro assente');
+    return { githubSha, punta, ciBase, progressoInnestato: progresso === 'innestato', tentativo, giro };
 }

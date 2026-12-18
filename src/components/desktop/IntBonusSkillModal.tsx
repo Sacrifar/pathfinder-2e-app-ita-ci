@@ -1,4 +1,5 @@
 import { Icon } from '../common/Icon';
+import { choiceTestId } from '../../utils/choiceTestId';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -154,6 +155,7 @@ export const IntBonusSkillModal: React.FC<IntBonusSkillModalProps> = ({
                                 aria-selected={tab === tabId}
                                 className={`modal-btn ${tab === tabId ? 'modal-btn-primary' : 'modal-btn-secondary'}`}
                                 style={{ flex: 1 }}
+                                data-testid={`int-${tabId}`}
                                 onClick={() => setTab(tabId)}
                             >
                                 {tabId === 'skills' ? t('intBonusModal.tabSkills') : t('intBonusModal.tabLore')}
@@ -209,6 +211,7 @@ export const IntBonusSkillModal: React.FC<IntBonusSkillModalProps> = ({
                             <div
                                 key={name}
                                 className="selection-list-item"
+                                data-testid={`lore-${choiceTestId(name)}`}
                                 onClick={() => !isOwned && toggleSkillName(name)}
                                 aria-disabled={isOwned}
                                 style={{

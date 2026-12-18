@@ -387,6 +387,7 @@ export const SpellRow = React.memo(function SpellRow({
                             type="checkbox"
                             aria-label={`${t('spell.signatureSpell')}: ${getName(spell)}`}
                             checked={isSignature}
+                            data-testid={`signature-${spell.id}`}
                             onChange={(e) => handleToggleSignatureSpell(spell.id, e)}
                             disabled={isReanimatorGrant || (!isSignature && !canMakeSignature(spell.id))}
                             title={isReanimatorGrant

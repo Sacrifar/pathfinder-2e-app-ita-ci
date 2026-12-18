@@ -204,6 +204,7 @@ export function CharacterListPage() {
                     {t('characters.empty.description')}
                 </p>
                 <button
+                    data-testid="new-character"
                     onClick={() => navigate('/sheet')}
                     className="btn btn-primary"
                     style={{ padding: '10px 20px', cursor: 'pointer', marginBottom: 12 }}
@@ -547,7 +548,7 @@ function CharacterCard({ character, language, gameNames, t, onDelete, onDuplicat
                     </button>
                 </div>
             )}
-            <Link to={targetLink} style={{ textDecoration: 'none', color: 'inherit', display: 'block', position: 'relative', zIndex: 1 }}>
+            <Link data-testid="open-character" to={targetLink} style={{ textDecoration: 'none', color: 'inherit', display: 'block', position: 'relative', zIndex: 1 }}>
                 <div className="card-header">
                     <h3 className="card-title">{character.name?.trim() || t('character.unnamed')}</h3>
                     <span className="tag tag-level">{t('ui.levelAbbr')} {character.level}</span>

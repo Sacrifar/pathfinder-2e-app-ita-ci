@@ -100,6 +100,7 @@ export function LanguagePickerModal({ title, fixed, takenElsewhere, totalSlots, 
                     const isSelected = !disabled && languageSlug(row.value) === selectedSlug;
                     return <button type="button" key={row.value} disabled={disabled} aria-pressed={isSelected}
                         className={`browser-item language-picker-item${isSelected ? ' selected' : ''}${disabled ? ' already-owned' : ''}`}
+                        data-testid={`language-${languageSlug(row.value)}`}
                         onClick={() => setSelected(row.value)} onDoubleClick={() => { if (!disabled) onApply(row.value); }}>
                         <span className="item-header">
                             <span className="item-name">{row.label}</span>

@@ -95,6 +95,22 @@ it('registra ogni PG concluso con gli scarti propri, anche se ripetuto', () => {
     ]);
 });
 
+it('stampa solo gli avanzamenti browser, anche con un copione illeggibile nella stessa cartella', () => {
+    progresso('browser', 1)('rogue-01', 0);
+    vi.stubEnv('CERT_PARTI', '2');
+    vi.stubEnv('CERT_PARTE', '1');
+    progresso('browser', 1)('bard-08', 1);
+    fs.writeFileSync(join(dir, 'browser-1-di-2.json'), '{');
+    const righe = execFileSync(process.execPath, ['scripts/progresso-banco.mjs'], { encoding: 'utf8' }).trim().split(/\r?\n/);
+    expect(righe).toHaveLength(2);
+    expect(righe).toEqual(expect.arrayContaining([
+        expect.stringContaining('browser 1/1 (100%), ultimo rogue-01, scarti 0'),
+        expect.stringContaining('browser [parte 1/2] 1/1 (100%), ultimo bard-08, scarti 1'),
+    ]));
+    expect(leggi('progresso-browser.json').fatti).toBe(1);
+    expect(leggi('progresso-browser-1-di-2.json').fatti).toBe(1);
+});
+
 it('separa strati e parti e stampa una riga per file anche durante il giro', () => {
     vi.stubEnv('CERT_PARTI', '28');
     vi.stubEnv('CERT_PARTE', '0');

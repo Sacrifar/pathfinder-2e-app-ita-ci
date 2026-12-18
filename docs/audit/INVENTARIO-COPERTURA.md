@@ -1,10 +1,28 @@
 # Inventario della copertura
 
-File **generato** da `node scripts/audit/inventario-copertura.mjs` (non modificarlo a mano). Fonti: generatore dei dati e blob generato, `ruleCoverage.json`, elenco di `test-guardie.mjs`, tutti i `*.test.ts(x)` di `src`, script di `scripts/qa`, `docs/BUG-REGISTRO.md`.
+File **generato** da `node scripts/audit/inventario-copertura.mjs` (non modificarlo a mano). Fonti: generatore dei dati e blob generato, `ruleCoverage.json`, elenco di `test-guardie.mjs`, i `*.test.ts(x)` di `src` esclusi i `*.cert.test.ts(x)` del banco, script di `scripts/qa`, `docs/BUG-REGISTRO.md`.
 
 **Come gira un controllo:** `guardia` = in `test:guardie` (prima di ogni PR) · `audit:effects` = solo lanciando tutti gli audit · `suite` = solo con la suite completa · `a mano` = script da lanciare. La CI parte solo a mano. Il flusso notturno è programmato, ma al momento dell'analisi GitHub Actions non ne avviava i job: da controllare prima di contarci.
 
 **Limiti dell'euristica** (valgono per tutte le tabelle): «controllato» vuol dire che esiste un controllo di quel genere, non che sia corretto o completo.
+
+## Banco di certificazione
+
+Il [giro del banco](../COMANDI.md#giro-intero-del-banco-nella-ci-pubblica) usa il piano di Ladro e Bardo con seme 1, oggi 57 PG dal 1° al 20° livello. La guardia `banco/piano.test.ts` verifica inventario e piano. Il workflow [Giro banco](../../.github/workflows/giro-banco.yml) verifica le otto righe di [strati](../../src/certificazione/strati) e la ripetizione in Chromium. Il perimetro è quello dei copioni e delle [eccezioni dichiarate](../../src/certificazione/eccezioni.json). Il verde richiede ogni PG una volta per riga e nessuno scarto residuo.
+
+| Riga | Che cosa verifica |
+|---|---|
+| `numeri` | Valori ricalcolati e stampati rispetto alle tabelle e alle formule attese, anche dopo aumenti e concessioni. |
+| `situazioni` | Condizioni, spunte e modificatori offerti sui tiri, con i relativi effetti sui valori. |
+| `scelte` | Posti, prerequisiti, opzioni offerte, concessioni, risposte effettive e varianti tra parti diverse. |
+| `proprieta` | Discesa e risalita di livello, salti, ordine, rimozione e ripresa, copie, esportazione e importazione. |
+| `scheda` | Nomi e numeri della scheda e della stampa in italiano e inglese. |
+| `comandi` | Scheda montata, piano, classe, selettori e dettagli in entrambe le lingue a 1440 e 375 px. |
+| `pannelli` | Linguette e comandi di armi, fabbricazione, magia, compagni e azioni di abilità nelle stesse quattro viste. |
+| `salvataggio` | Formato, migrazione, ricalcolo e riapertura di ogni archivio, copioni e copertura dei tipi di gesto. |
+| `browser` | [Chromium](../../scripts/qa/certificazione.mjs) ripete i gesti sulla build di produzione in inglese a 1440 × 900. Confronta i 20 salvataggi reali e la riapertura con il test. |
+
+Il browser copre il percorso desktop di costruzione. Per il layout mobile, gli altri flussi e la sessione GM restano i controlli QA dedicati. Il banco è descritto a parte e non entra nel calcolo del rischio delle tabelle seguenti.
 
 ## Zone per rischio
 
@@ -85,7 +103,7 @@ Giudizio scritto nello script (`PROPOSALS`). «Bug dello stesso difetto» è una
 | K9 | parità: lo stesso numero calcolato in due posti | non esiste come controllo generale | utils/printSpellsPanelParity, utils/statBlock, utils/specificWeaponCardName, utils/armedTickSync | ci sono casi singoli (per esempio stampa e pannello degli incantesimi, blocco statistiche e scheda), non una tabella dichiarata di coppie «valore mostrato» e «valore usato» per CD, attacco, impulsi, scudo, titolo dei dadi |
 | K10 | matrice modificatori × tipi di tiro | non esiste | — | nessun file di test per righe = tipi di tiro e colonne = fonti di modificatore |
 | K12 | livello su opzioni e scelte | parziale | audit/featLevelGate.audit, utils/grantedFeatLevels.audit | copre i rilevatori has* e i talenti concessi; non «l'opzione o la scelta compare solo dal livello che la concede». `sweep.audit` è solo un rapporto: non diventa mai rosso per un rilievo |
-| K14 | percorsi E2E con Playwright | non esiste come controllo automatico | scripts/qa/layout.mjs, scripts/qa/lingua.mjs, scripts/smoke-build.mjs | gli script aprono schermate, non percorrono flussi (selettore, riposo, sync, conferme); lingua e smoke stanno nel flusso notturno, che oggi non parte; il layout è a mano |
+| K14 | percorsi E2E con Playwright | parziale | scripts/qa/certificazione.mjs, scripts/qa/flussi.mjs | Il giro del banco si avvia a mano. Chromium verifica la costruzione desktop in inglese, i 20 salvataggi e la riapertura di Ladro e Bardo. La costruzione mobile e la sincronizzazione cloud restano fuori dal giro. `qa:flussi` prova separatamente altri percorsi, tra cui riposo e tracker GM con sessione simulata. |
 
 ## (a) Categorie di dati
 

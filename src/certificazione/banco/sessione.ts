@@ -105,7 +105,9 @@ function perNome<T extends { name: string }>(c: Character, posto: string, nome: 
 
 type Risposte = Map<string, string>;
 type Compagno = { chiave: string; precedente?: string; tipo: string; nome: string };
+export type RispostaPiano = { id: string; valore: string };
 interface Passo {
+    caselle?: RispostaPiano[];
     atteso: Character;
     applica: (pg: Character) => Character;
     libroNecromante?: readonly string[];
@@ -118,6 +120,7 @@ const invariato = (atteso: Character): Passo => ({ atteso, applica: pg => pg });
 // della scheda partono dopo aver determinato l'intera sequenza.
 function sequenza(prima: Character, passi: Passo[]): Passo {
     return {
+        caselle: passi.flatMap(p => p.caselle ?? []),
         atteso: passi[passi.length - 1]?.atteso ?? prima,
         applica: pg => passi.reduce((c, passo, i) => {
             const nuovo = passo.applica(c);
@@ -386,7 +389,7 @@ function risposta(c: Character, i: number, box: PlanChoice, selezione: string): 
         atteso.feats = senzaCopie(atteso.feats, f => vecchi.includes(f));
         atteso.feats.push(...nuovi.filter(f => !atteso.feats.includes(f)));
     }
-    return { atteso, applica: pg => box.select(pg, selezione) };
+    return { atteso, caselle: [{ id: box.id, valore: selezione }], applica: pg => box.select(pg, selezione) };
 }
 
 function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Risposte, riservati: string[], copia: number): Passo {
@@ -475,7 +478,7 @@ function sostituzioni(c: Character, a: Extract<Azione, { a: 'sostituzioni' }>) {
             && c.skills.some(s => s.name.toLowerCase() === o.label.toLowerCase() && s.proficiency === 'untrained')));
         occupate.add(nuova.label.toLowerCase());
         if (!salvata) c = risposta(c, i, box, nuova.value).atteso;
-        passi.push({ atteso: c, applica: pg => {
+        passi.push({ atteso: c, caselle: box.value ? [] : [{ id: box.id, valore: nuova.value }], applica: pg => {
             if (box.value) return pg;
             const attuale = richiedi(pg, posto, box.id, getFeatPlanChoices(pg, etichette, i).find(b => b.id === box.id));
             richiedi(pg, posto, nuova.label, attuale.options.some(o => o.value === nuova.value));
@@ -1200,7 +1203,8 @@ export class Sessione {
         return this.corrente;
     }
 
-    esegui(azione: Azione): Character {
+    // Il copione del browser registra le risposte nell'ordine effettivo, anche se una ne apre un'altra.
+    esegui(azione: Azione, caselle?: RispostaPiano[]): Character {
         const nuovo = azione.a === 'nuovo';
         const c = nuovo ? createEmptyCharacter() : this.personaggio;
         if (azione.a !== 'livello' && c.level !== azione.livello) throw new NonOfferta(c, azione.a, 'livello ' + azione.livello);
@@ -1215,6 +1219,7 @@ export class Sessione {
             verificaPiano(c);
             verificaSalvataggio(c);
         } else this.corrente = conferma(aggiornato, attesi);
+        if (passo.caselle) caselle?.push(...passo.caselle);
         this.risposte = risposte;
         if (nuovo || passo.libroNecromante) this.libro = passo.libroNecromante ?? [];
         return this.personaggio;

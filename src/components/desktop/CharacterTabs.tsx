@@ -51,6 +51,7 @@ export const CharacterTabs: React.FC<CharacterTabsProps> = ({
                     <button
                         key={tab.id}
                         className={`character-tab ${activeTab === tab.id ? 'active' : ''}`}
+                        data-testid={`tab-${tab.id}`}
                         onClick={() => onTabChange(tab.id)}
                     >
                         {tab.label}

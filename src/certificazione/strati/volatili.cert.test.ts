@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { createEmptyCharacter, type Character } from '../../types/character';
+import { getPsychicArchetype } from '../../utils/psychicArchetype';
 import { senzaVolatili, VOLATILI } from './volatili';
 
 function esempio(n: number) {
@@ -19,11 +20,41 @@ function esempio(n: number) {
 it('riconosce istanze diverse senza mutare i dati o perdere i riferimenti', () => {
     const a = esempio(0), b = esempio(3);
     const prima = JSON.stringify(a);
-    expect(Object.keys(VOLATILI)).toHaveLength(13);
+    expect(Object.keys(VOLATILI)).toHaveLength(14);
     expect(senzaVolatili(a)).toEqual(senzaVolatili(b));
     expect(JSON.stringify(a)).toBe(prima);
     b.feats[2].choiceParentId = b.feats[1].planChoiceId;
     expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+});
+
+it('due costruzioni dello Psichico differiscono solo per l’orario ISO della dedizione', () => {
+    function costruisci(ora: string) {
+        vi.setSystemTime(new Date(ora));
+        const pg = esempio(0);
+        pg.psychicArchetype = getPsychicArchetype(pg);
+        expect(pg.psychicArchetype.lastUpdated).toBe(ora);
+        return pg;
+    }
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+        const a = costruisci('2026-12-18T16:11:42.494Z');
+        const b = costruisci('2026-12-18T16:13:37.375Z');
+        const atteso = senzaVolatili(a);
+        expect(senzaVolatili(b)).toEqual(atteso);
+        expect(b.psychicArchetype!.lastUpdated).toBe('2026-12-18T16:13:37.375Z');
+        b.psychicArchetype!.selectedPsiCantrips.push('altro');
+        expect(senzaVolatili(b)).not.toEqual(atteso);
+        b.psychicArchetype!.selectedPsiCantrips.pop();
+        const altroA = { ...a, altro: { lastUpdated: a.psychicArchetype!.lastUpdated } };
+        const altroB = { ...b, altro: { lastUpdated: b.psychicArchetype!.lastUpdated } };
+        expect(senzaVolatili(altroB)).not.toEqual(senzaVolatili(altroA));
+        delete b.psychicArchetype!.lastUpdated;
+        expect(() => senzaVolatili(b)).toThrow('psychicArchetype.lastUpdated');
+        for (const data of ['ieri', '2026-02-30T00:00:00.000Z', '2026-12-18']) {
+            b.psychicArchetype!.lastUpdated = data;
+            expect(() => senzaVolatili(b)).toThrow('psychicArchetype.lastUpdated');
+        }
+    } finally { vi.useRealTimers(); }
 });
 
 it('conserva identificativi di gioco, ordine delle risposte, copie equipaggiate e campi nuovi', () => {

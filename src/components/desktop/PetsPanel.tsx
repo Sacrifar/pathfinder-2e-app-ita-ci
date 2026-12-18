@@ -794,7 +794,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
         <div className="pets-panel">
             <div className="panel-header">
                 <h3>{t('pets.title') || 'Pets & Companions'}</h3>
-                <button className="btn btn-primary btn-sm" onClick={handleAddPet}>
+                <button data-testid="add-pet" className="btn btn-primary btn-sm" onClick={handleAddPet}>
                     + {t('pets.add') || 'Add Pet'}
                 </button>
                 {canSummon && (

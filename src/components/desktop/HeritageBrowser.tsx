@@ -93,6 +93,7 @@ export const HeritageBrowser: React.FC<HeritageBrowserProps> = ({
                                         <div
                                             key={heritage.id}
                                             className={`selection-list-item ${selectedHeritage?.id === heritage.id ? 'selected' : ''}`}
+                                            data-testid={`heritage-${heritage.id}`}
                                             onClick={() => setSelectedHeritage(prev => (prev?.id === heritage.id ? null : heritage))}
                                         >
                                             <div className="item-name">{heritageName(heritage)}</div>

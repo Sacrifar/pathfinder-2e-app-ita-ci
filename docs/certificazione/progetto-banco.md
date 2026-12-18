@@ -272,6 +272,10 @@ L10 aggiunge `data-testid` a componenti toccati da L1-L3 e usa l'elenco dei camp
 5. **Confronto col browser:** job CI a mano, **obbligatorio prima di ogni deploy e prima di dichiarare certificata una classe**.
 6. **Dedizioni concesse dal racket:** dentro il pilota, compreso il caso «abilità già addestrata»: per ogni concessione «se già addestrato, scegli un'altra» l'inventario richiede entrambi i casi (circa 11 Ladri in più).
 
+7. **D1, salvataggio (2026-12-18).** Nel §2.6 il formato attuale ammette i campi dichiarati da `Character`, esclusi i nomi riservati alle viste. Per ogni livello, ogni campo salvato che `recalculateCharacter` produce deve coincidere con il ricalcolo dopo la riapertura. Un derivato errato rende rosso il banco anche quando la scheda lo corregge al caricamento. Nel confronto attraverso l’apertura valgono i volatili del §2.7, la conversione degli ID dei talenti in slug e l’equivalenza fra assenza e lista vuota per `focusSpells`, `rituals`, `signatureSpells` e `heightenedSpells` inizializzate dalla migrazione.
+
+   Solo per la scheda appena creata in Chromium, prima di riaprirla, `completaNuovo` aggiunge i valori iniziali di `migrateCharacter` ai campi assenti. `Sessione` migra già alla creazione, mentre `CharacterSheetPage` crea direttamente il PG. I soli campi ammessi sono `archetypeDedications`, `championData`, `dailyFeatUses`, `restCooldowns`, `spellbook` (oggetti vuoti), `tactics` (liste vuote) e `guardianTaunt` (stato iniziale inattivo). Ogni valore presente deve coincidere.
+
 ## 6. Non verificato
 
 - Il progetto è stato scritto senza eseguire test; i tempi del §2.8 sono quelli di L0, in locale. In CI il banco non è ancora girato.

@@ -168,6 +168,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
                                         <button
                                             key={ability.key}
                                             className={`boost-option level-up-boost ${isSelected ? 'selected' : ''} ${isUsedInBlock ? 'recently-used' : ''}`}
+                                            data-testid={`increase-${ability.key}`}
                                             onClick={() => toggleBoost(ability.key)}
                                             disabled={!canSelect && !isSelected}
                                             title={isUsedInBlock

@@ -8,7 +8,10 @@ if (!dir) {
 }
 
 const ordine = new Intl.Collator('it', { numeric: true });
-const file = existsSync(dir) ? readdirSync(dir).filter(nome => nome.endsWith('.json')).sort(ordine.compare) : [];
+// Il pacchetto di salvataggio contiene anche i copioni, che possono essere molto grandi.
+const file = existsSync(dir) ? readdirSync(dir)
+    .filter(nome => nome.endsWith('.json') && !/^browser-\d+-di-\d+\.json$/.test(nome))
+    .sort(ordine.compare) : [];
 const ora = iso => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 let letti = 0;
 for (const nome of file) {

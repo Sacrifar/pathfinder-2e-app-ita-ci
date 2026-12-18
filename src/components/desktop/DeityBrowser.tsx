@@ -163,6 +163,7 @@ export const DeityBrowser: React.FC<DeityBrowserProps> = ({
                             <div
                                 key={deity.id}
                                 className={`deity-list-item ${selectedDeity?.id === deity.id ? 'selected' : ''}`}
+                                data-testid={`deity-${deity.id}`}
                                 onClick={() => setSelectedDeity(prev => (prev?.id === deity.id ? null : deity))}
                             >
                                 <span className="deity-name">{getDeityName(deity)}</span>

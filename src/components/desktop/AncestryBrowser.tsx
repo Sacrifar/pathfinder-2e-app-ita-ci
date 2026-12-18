@@ -73,6 +73,7 @@ export const AncestryBrowser: React.FC<AncestryBrowserProps> = ({
                                 <div
                                     key={ancestry.id}
                                     className={`selection-list-item ${selectedAncestry?.id === ancestry.id ? 'selected' : ''}`}
+                                    data-testid={`ancestry-${ancestry.id}`}
                                     onClick={() => setSelectedAncestry(prev => (prev?.id === ancestry.id ? null : ancestry))}
                                 >
                                     <div className="item-name">{getName(ancestry)}</div>

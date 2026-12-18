@@ -23,7 +23,7 @@ npm run obsidian:esporta # generated Obsidian view of the repo in E:\Cervello\Pa
 
 ## Test
 
-Per il banco imposta `CERT_PROGRESSO` su una cartella nuova per ogni giro prima di `npm run test:cert -- src/certificazione/strati --poolOptions.forks.maxForks=2`. Con la stessa variabile, `node scripts/progresso-banco.mjs` mostra una riga per strato e parte con orari locali e scarti residui dopo le eccezioni note. Senza variabile il banco non scrive avanzamenti.
+Per il banco vedi [Giro intero del banco nella CI pubblica](#giro-intero-del-banco-nella-ci-pubblica). Sul PC si provano solo i PG mirati. Con `CERT_PROGRESSO` su una cartella nuova per ogni giro, `node scripts/progresso-banco.mjs` mostra una riga per strato e parte con orari locali e scarti residui dopo le eccezioni note. Senza variabile il banco non scrive avanzamenti.
 
 Tests live as `*.test.ts` next to the source file. `vitest.config.ts` runs them with `isolate: false` (the game dataset is imported once per worker instead of once per file: far faster than isolating each file), so tests must not depend on fresh module state: reset caches, globals and stubs in `beforeEach`/`afterEach`. Real timings: the main suite takes **~6 min locally with 3 forks**, but it now runs in CI; locally the cap for test files is **2 forks** (`--poolOptions.forks.maxForks=2`, see [AGENTS.md](../AGENTS.md); the config allows up to 6 forks, fewer on small runners). While working, run just the relevant test files (`npm test -- --run src/utils/x.test.ts`); `vitest related` is slower than the full suite here (it walks the whole import graph). Full suite: see Verifiche under Regole di lavoro in [AGENTS.md](../AGENTS.md).
 
@@ -57,25 +57,46 @@ Con `isolate: false` il raggruppamento dei file nei processi cambia. I conteggi 
 
 ### Giro intero del banco nella CI pubblica
 
+**Il giro comprende Chromium ed è obbligatorio prima di ogni deploy e prima di dichiarare certificata una classe.** Il coordinatore lo avvia a mano. La CI ordinaria e la nightly restano separate. Vedi [copertura del banco](audit/INVENTARIO-COPERTURA.md#banco-di-certificazione).
+
 Da Git Bash, con una revisione già registrata in Git. Il comando pubblica l'albero su `Sacrifar/pathfinder-2e-app-ita-ci`, senza storia privata e senza `reference/`. Per attendere la fine, lanciarlo in background.
 
 ```bash
 GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 banco
-# Prima dell'integrazione, CI_BASE deve indicare un commit che include il nuovo workflow e gli script.
-CI_BASE=claude/ci-matrice GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh 85e0ba015 confronto-810
+# Prima dell'integrazione, dopo il commit di L11, usare la stessa revisione per workflow e codice.
+CI_BASE=claude/cert-l11 GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh claude/cert-l11 banco-l11
 ```
 
 Il secondo argomento sceglie il nome dopo `ci-banco/`. Senza `ATTENDI=1` il comando termina dopo il push. Senza `GIRO=banco` resta la CI ordinaria su `ci/**`. Il workflow **Giro banco** accetta anche `workflow_dispatch`. Per confrontare due giri usare la stessa punta e lo stesso `CI_BASE` (predefinito `origin/lavoro/migliorie-6`). Quest'ultimo fornisce i workflow. Gli script in `scripts/giro-banco/` restano quelli della punta. Solo se la cartella manca, la pubblicazione innesta da `CI_BASE` sia gli script sia `progresso.ts`.
 
 Per ripetere una prova avviare un **nuovo run**. Il secondo tentativo dello stesso run dà rosso anche se si rilanciano solo i lavori falliti. Il riepilogo e gli esiti registrano tentativo, punta, SHA pubblico (`GITHUB_SHA`), SHA di `CI_BASE` e innesto di `progresso.ts`. Due pubblicazioni possono avere SHA pubblici diversi. Confrontare piano, risultati per PG, righe, errori e colore a parità di punta, base e innesto.
 
-Il lavoro `finale` stampa l'esito e una riga per ciascuno dei sette strati. L'artefatto `esito-banco` contiene `riepilogo.txt` e `esito.json` con punta, piano, risultati per PG e motivi di errore. Con `ATTENDI=1` lo script stampa il riepilogo anche in caso di rosso e restituisce 0 per il verde, 1 per il rosso, 2 se manca il run o il riepilogo di un run verde, 3 dopo 180 minuti di attesa. Se manca un PG o c'è uno scarto, aprire il log del lavoro indicato e l'artefatto `parte-<strato>-<indice>`. Gli indici partono da zero.
+Usare una punta con gli script L11 e i copioni L10. Per riprodurre un giro storico serve il workflow compatibile con quella punta. Il solo innesto di `progresso.ts` e degli strumenti del giro non fornisce i copioni.
 
-Per il verde servono tutti i pacchetti, ogni PG del piano una volta per strato nella parte giusta, zero scarti residui e il confronto globale delle scelte. Anche con sette righe da 57/57 un errore Vitest o un confronto globale saltato rende rosso il giro. Prove di equivalenza e ripetibilità superate il 2026-12-18 ([ci-matrice.md](report/ci-matrice.md), «Esito delle prove»): **il giro intero si fa in CI, non più sul PC**. Sul PC solo i PG mirati di un correttivo. Per provare solo la raccolta con dati finti usare `node --test scripts/giro-banco/finale.test.mjs`.
+Il piano distribuisce gli otto strati Vitest. Le **10 parti di salvataggio** girano in parallelo agli altri gruppi. Appena sono verdi partono le **10 parti browser**, con gli stessi indici da 0 a 9. Ogni runner scarica `parte-salvataggio-N` del proprio run, installa Playwright e Chromium, esegue `vite build` e avvia `scripts/qa/certificazione.mjs` tramite `pacchetto.mjs`. Lo script rigenera il copione per verificarlo e avvia `vite preview` sulla build appena creata (`QA_BUILD=dist`). Usa un contesto vuoto per PG. Il file del copione contiene lo SHA del checkout pubblico. Il suo `esito.json` contiene anche la punta originale e l'identificativo del run.
+
+Il lavoro `finale` stampa nove righe, otto strati più `browser`. L'artefatto `esito-banco` contiene `riepilogo.txt` e `esito.json` con punta, piano, risultati per PG, tempi di esecuzione dei processi di salvataggio e browser (esclusi installazione e build) e motivi di errore. Con `ATTENDI=1` lo script stampa il riepilogo anche in caso di rosso e restituisce 0 per il verde, 1 per il rosso, 2 se manca il run o il riepilogo di un run verde, 3 dopo 180 minuti di attesa. Se manca un PG o c'è uno scarto, aprire il log del lavoro indicato e l'artefatto `parte-<gruppo>-<indice>`. Per `parte-browser-N` confrontare anche il copione in `parte-salvataggio-N`.
+
+Per il verde servono tutte le matrici riuscite, tutti i pacchetti dello stesso giro, ogni PG del piano una volta per riga nella parte giusta, zero scarti residui, tutti i tipi di gesto e il confronto globale delle scelte. Anche con nove righe da 57/57 un errore di processo o un confronto globale saltato rende rosso il giro. Le [prove di equivalenza del 18 dicembre](report/ci-matrice.md) riguardano il giro precedente all'aggiunta del browser.
 
 La matrice controlla che tutti i file di prova di `strati/` abbiano un pacchetto. Ogni file richiesto deve esistere e superare almeno una prova nel report Vitest. Se il piano manca o è invalido, il finale conserva i risultati ricevuti e indica «copertura non verificabile».
 
 **Limite di equivalenza.** Con `isolate: false` cambia il raggruppamento di file e PG nei processi. Lo stato accumulato in cache, moduli o `localStorage` può rendere rosso il giro sul PC e verde la matrice, o viceversa. L'equivalenza vale per difetti indipendenti dall'ordine e dallo stato condiviso. La prova proposta nel report confronta anche un giro senza partizioni.
+
+#### Prove mirate sul PC
+
+Con Node 24, per provare raccolta, YAML e controlli dello script senza Chromium usare `node --test --test-concurrency=1 scripts/giro-banco/*.test.mjs scripts/qa/certificazione.test.mjs`. Le guardie locali verificano anche piano e inventario del banco. Il giro intero e la build restano in CI.
+
+Per riprodurre il salvataggio di un solo PG, in una sessione Git Bash dedicata, usare il suo indice nel piano a partire da zero e il numero totale dei PG come divisore. Per esempio, per `rogue-01` sul piano da 57 PG, con una build di produzione già disponibile della stessa punta e Playwright 1.64.1 con Chromium installati come per la QA:
+
+```bash
+export CERT_PARTI=57 CERT_PARTE=0
+export CERT_BROWSER="$(mktemp -d)" CERT_PROGRESSO="$(mktemp -d)"
+npm run test:cert -- src/certificazione/strati/salvataggio.cert.test.ts --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 &&
+  QA_BUILD=dist QA_PORT=5310 node scripts/qa/certificazione.mjs
+```
+
+Indicare in `QA_BUILD` il percorso effettivo della build pronta e usare una porta QA libera. Conservare le stesse variabili e lo stesso checkout tra le due prove. Le cartelle devono essere nuove e distinte. Per riprodurre una parte della CI impostare `CERT_PARTI=10` e `CERT_PARTE=N` prima del test. La parte contiene i PG per cui `indice % CERT_PARTI === CERT_PARTE`.
 
 ## Deployment & Hosting ([firebase.json](../firebase.json))
 

@@ -149,6 +149,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                     </button>
                     <button
                         className={`rogue-tab ${activeTab === 'racket' ? 'active' : ''}`}
+                        data-testid="racket"
                         onClick={() => setActiveTab('racket')}
                     >
                         <Icon name="racket" /> {t('rogue.racket')}
@@ -271,6 +272,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                     <div className="racket-section">
                                         <h4>{t('rogue.mastermindSkill')}</h4>
                                         <select
+                                            data-testid="mastermind"
                                             value={character.mastermindSkill || ''}
                                             onChange={e => onCharacterUpdate(chooseMastermindSkill(character, e.target.value))}
                                         >
@@ -306,6 +308,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                     <div className="racket-section">
                                         <h4>{t('rogue.eldritchArchetype')}</h4>
                                         <select
+                                            data-testid="eldritchTrickster"
                                             value={character.eldritchTricksterArchetype || ''}
                                             onChange={e => onCharacterUpdate(chooseEldritchArchetype(character, e.target.value))}
                                         >

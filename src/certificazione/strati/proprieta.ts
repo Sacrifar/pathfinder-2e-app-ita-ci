@@ -500,6 +500,30 @@ export function verificaOrdineMagia(prima: Magia, dopo: Magia, via: Magia) {
     return diff;
 }
 
+/** Verifica comune a L8 e L10 su una copia già riaperta. */
+export async function verificaRiapertura(pg: Character) {
+    const base = senzaVolatili(pg);
+    const errori: string[] = [];
+    const nota = (nome: string, diff: string[]) => {
+        if (diff.length) errori.push(nome + ' ' + diff.join(','));
+    };
+    const una = apri(pg);
+    nota('ricarica', differenze(base, senzaVolatili(una)));
+    nota('seconda apertura', differenze(senzaVolatili(una), senzaVolatili(apri(una))));
+    const migrato = migrateCharacter(json(pg));
+    nota('migrazione', differenze(senzaVolatili(migrato), senzaVolatili(migrateCharacter(json(migrato)))));
+    const file = new File([JSON.stringify(withUsedCustomDefinitions(pg))], 'pg.json', { type: 'application/json' });
+    const importato = await importCharacterFileAsNew(file);
+    if (!importato.saved.ok || importato.character.id === pg.id || importato.missingCustom.length) errori.push('importazione fallita');
+    const originale = leggiArchivio(pg.id);
+    if (!originale) throw new Error('Originale perso in archivio');
+    nota('originale', differenze(base, senzaVolatili(apri(originale))));
+    const salvato = leggiArchivio(importato.character.id);
+    if (!salvato) throw new Error('Importazione assente in archivio');
+    nota('importazione', differenze(base, senzaVolatili(apri(salvato))));
+    return errori;
+}
+
 export async function proprieta({ livelli, passi }: Costruito) {
     const inizio = performance.now();
     const pg = apri(livelli[19]);
@@ -529,20 +553,7 @@ export async function proprieta({ livelli, passi }: Costruito) {
         nota('salto L' + l, differenze(costruiti[l - 1], derivati(c)));
     }
     nota('salti', differenze(base, senzaVolatili(c)));
-    const una = apri(pg);
-    nota('ricarica', differenze(base, senzaVolatili(una)));
-    nota('seconda apertura', differenze(senzaVolatili(una), senzaVolatili(apri(una))));
-    const migrato = migrateCharacter(json(pg));
-    nota('migrazione', differenze(senzaVolatili(migrato), senzaVolatili(migrateCharacter(json(migrato)))));
-    const file = new File([JSON.stringify(withUsedCustomDefinitions(pg))], 'pg.json', { type: 'application/json' });
-    const importato = await importCharacterFileAsNew(file);
-    if (!importato.saved.ok || importato.character.id === pg.id || importato.missingCustom.length) errori.push('importazione fallita');
-    const originale = leggiArchivio(pg.id);
-    if (!originale) throw new Error('Originale perso in archivio');
-    nota('originale', differenze(base, senzaVolatili(apri(originale))));
-    const salvato = leggiArchivio(importato.character.id);
-    if (!salvato) throw new Error('Importazione assente in archivio');
-    nota('importazione', differenze(base, senzaVolatili(apri(salvato))));
+    errori.push(...await verificaRiapertura(pg));
     prova('permutato', () => differenze(costruiti[19], derivati(rigioca(permuta(passi, 1), false))));
     prova('prima L20', () => differenze(costruiti[19], derivati(rigioca(passi, true))));
 

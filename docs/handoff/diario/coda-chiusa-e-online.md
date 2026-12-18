@@ -60,3 +60,5 @@ Righe spostate da docs/HANDOFF.md, dalla più vecchia alla più recente.
 - 2026-12-06 — Deploy 97fbd55cf e 11b8e3aad (solo hosting): fix-qa-n246 (#529) e n247 (#530). Giri verdi, QA n247 8/8 e n248 7/7.
 - 2026-12-06 — Deploy 6fd051d59 (solo hosting): testi e descrizioni delle creature, QA n249 13/13.
 - 2026-12-06 — Deploy a3e7e1ba3 (solo hosting): fuori lista n249 (#562) e campo PNG del GM, verde nell'iniziativa (#563, #564). QA n250-n251 6/6, giro completo verde.
+- 2026-12-07 — Deploy e4de468d2 (solo hosting): #565-#572 (note incantesimi, residui creature e UI, filtro di livello, unità metriche, PNG unici non ostili). QA n252 11/11 dopo i fix (riga PNG in attesa del login), giro completo verde.
+- 2026-12-07 — Deploy cead6a986 (solo hosting): note di CA/TS senza parentesi esterne e CA/TS inglesi tradotte (#573). Giro completo verde dopo 2 attese aggiornate e K10 rilanciato da solo; ricontrollo QA 6/7 (Skarja nel lotto 4).

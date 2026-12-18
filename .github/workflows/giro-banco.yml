@@ -17,7 +17,9 @@ jobs:
   piano:
     runs-on: ubuntu-latest
     outputs:
-      matrice: ${{ steps.piano.outputs.matrice }}
+      pacchetto: ${{ steps.piano.outputs.pacchetto }}
+      salvataggio: ${{ steps.piano.outputs.salvataggio }}
+      browser: ${{ steps.piano.outputs.browser }}
       punta: ${{ steps.piano.outputs.punta }}
     steps:
       - name: Rifiuta i rilanci dello stesso giro
@@ -33,12 +35,101 @@ jobs:
         run: node --test scripts/giro-banco/finale.test.mjs
       - id: piano
         run: |
-          matrice=$(node scripts/giro-banco/matrice.mjs)
+          node scripts/giro-banco/matrice.mjs --github >> "$GITHUB_OUTPUT"
           punta=$(git log -1 --format='%(trailers:key=Banco-Punta,valueonly)')
           punta=${punta:-$GITHUB_SHA}
           [[ "$punta" =~ ^[0-9a-f]{40}$ ]]
           echo "punta=$punta" >> "$GITHUB_OUTPUT"
-          echo "matrice=$matrice" >> "$GITHUB_OUTPUT"
+
+  # Separato dagli strati lunghi: appena pronti i copioni può partire Chromium.
+  salvataggio:
+    needs: piano
+    name: salvataggio ${{ matrix.parte }}/${{ matrix.parti }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.salvataggio) }}
+    env:
+      CERT_PUNTA: ${{ needs.piano.outputs.punta }}
+      CERT_STRATO: ${{ matrix.strato }}
+      CERT_PARTE: ${{ matrix.parte }}
+      CERT_PARTI: ${{ matrix.parti }}
+      CERT_PROGRESSO: avanzamento
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Certifica i salvataggi e scrivi i copioni
+        run: node scripts/giro-banco/pacchetto.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.run_attempt == '1'
+        with:
+          name: parte-salvataggio-${{ matrix.parte }}
+          path: avanzamento/
+          if-no-files-found: error
+
+  browser:
+    needs: [piano, salvataggio]
+    name: browser ${{ matrix.parte }}/${{ matrix.parti }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.browser) }}
+    env:
+      CERT_PUNTA: ${{ needs.piano.outputs.punta }}
+      CERT_STRATO: ${{ matrix.strato }}
+      CERT_PARTE: ${{ matrix.parte }}
+      CERT_PARTI: ${{ matrix.parti }}
+      CERT_PROGRESSO: avanzamento
+      CERT_BROWSER: copioni
+      QA_BUILD: dist
+      QA_PORT: '5310'
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/download-artifact@v7
+        with:
+          name: parte-salvataggio-${{ matrix.parte }}
+          path: copioni
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Installa Playwright e Chromium fuori dal progetto
+        run: |
+          mkdir "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y
+          npm i playwright@1.64.1
+          npx playwright install --with-deps chromium
+          echo "QA_PLAYWRIGHT_DIR=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+      - name: Build di produzione
+        run: npx vite build
+      - name: Ripeti i copioni con vite preview e Chromium
+        run: node scripts/giro-banco/pacchetto.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.run_attempt == '1'
+        with:
+          name: parte-browser-${{ matrix.parte }}
+          path: avanzamento/
+          if-no-files-found: error
 
   pacchetto:
     needs: piano
@@ -47,7 +138,7 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.piano.outputs.matrice) }}
+      matrix: ${{ fromJSON(needs.piano.outputs.pacchetto) }}
     env:
       CERT_PUNTA: ${{ needs.piano.outputs.punta }}
       CERT_STRATO: ${{ matrix.strato }}
@@ -75,10 +166,9 @@ jobs:
           name: parte-${{ matrix.strato }}-${{ matrix.parte }}
           path: avanzamento/
           if-no-files-found: error
-          overwrite: true
 
   finale:
-    needs: [piano, pacchetto]
+    needs: [piano, pacchetto, salvataggio, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -120,6 +210,8 @@ jobs:
           NODE
       - run: npm ci
       - run: npm run generate:pf2e-data
+      - name: Controlla i collegamenti tra le matrici
+        run: node --test scripts/giro-banco/workflow.test.mjs
       - name: Ricava il piano intero dalla punta in esame
         run: node node_modules/vite-node/vite-node.mjs --config vitest.cert.config.ts scripts/giro-banco/piano.ts
       - name: Verifica le varianti e le eccezioni tra parti diverse
@@ -135,6 +227,8 @@ jobs:
         if: always() && github.run_attempt == '1'
         env:
           CERT_MATRICE: ${{ needs.pacchetto.result }}
+          CERT_SALVATAGGIO: ${{ needs.salvataggio.result }}
+          CERT_CHROMIUM: ${{ needs.browser.result }}
           CERT_PREPARAZIONE: ${{ job.status }}
         run: node scripts/giro-banco/finale.mjs
       - uses: actions/upload-artifact@v6
@@ -145,4 +239,3 @@ jobs:
             esito.json
             riepilogo.txt
           if-no-files-found: error
-          overwrite: true

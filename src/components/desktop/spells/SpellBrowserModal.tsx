@@ -68,6 +68,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                         type="text"
                         placeholder={t('search.placeholder') || 'Search spells...'}
                         value={searchQuery}
+                        data-testid="spell-search"
                         onChange={e => onSearchQueryChange(e.target.value)}
                         className="search-input"
                     />
@@ -91,6 +92,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                                 <button
                                     key={rank}
                                     className={`filter-btn rank-btn ${rankFilter === rank ? 'active' : ''}`}
+                                    data-testid={`filter-rank-${rank}`}
                                     onClick={() => onRankFilterChange(rank)}
                                 >
                                     {rank === 0 ? 'C' : rank}
@@ -122,6 +124,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                             <div
                                 key={`${spell.id}-${idx}`}
                                 className={`spell-list-item ${selectedSpell?.id === spell.id ? 'selected' : ''}`}
+                                data-testid={`spell-${spell.id}`}
                                 onClick={() => onSelectSpell(spell)}
                             >
                                 <span className="spell-item-rank">{spell.rank === 0 ? 'C' : spell.rank}</span>
@@ -212,7 +215,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                                 ))}
                             </div>
                             <RichDescription className="spell-description" html={lrd(selectedSpell)} language={language} characterLevel={character.level} itemRank={selectedSpell.rank} targetRolls={Boolean(selectedSpell.save)} />
-                            <button className="add-spell-btn" onClick={() => {
+                            <button data-testid="add-spell" className="add-spell-btn" onClick={() => {
                                 // Add spell to appropriate list based on active tab (utils/spellsPanelState.addBrowserSpellTo)
                                 onCharacterUpdate(addBrowserSpellTo(character, selectedSpell, addContext));
                                 onClose();

@@ -139,6 +139,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         {onNameChange && (
                             <button
                                 className="name-edit-btn"
+                                data-testid="edit-name"
                                 onClick={handleStartEditingName}
                                 title={t('actions.edit') || 'Edit name'}
                                 aria-label={t('actions.edit') || 'Edit name'}
@@ -149,6 +150,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     </div>
                     <span
                         className="character-class"
+                        data-testid="open-class"
                         onClick={onClassClick}
                         role={onClassClick ? 'button' : undefined}
                         tabIndex={onClassClick ? 0 : undefined}
@@ -301,6 +303,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                         </h3>
                         <input
                             type="text"
+                            data-testid="character-name"
                             value={editingName}
                             onChange={(e) => setEditingName(e.target.value)}
                             onKeyDown={(e) => {

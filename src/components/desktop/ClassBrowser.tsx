@@ -94,6 +94,7 @@ export const ClassBrowser: React.FC<ClassBrowserProps> = ({
                                 <div
                                     key={cls.id}
                                     className={`selection-list-item ${selectedClass?.id === cls.id ? 'selected' : ''}`}
+                                    data-testid={`class-${cls.id}`}
                                     onClick={() => setSelectedClass(prev => (prev?.id === cls.id ? null : cls))}
                                 >
                                     <div className="item-name">{getName(cls)}</div>

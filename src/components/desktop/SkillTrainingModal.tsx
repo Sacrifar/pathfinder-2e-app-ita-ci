@@ -123,6 +123,7 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
                                     <button
                                         key={skill.id}
                                         className={`skill-option ${isSelected ? 'selected' : ''} ${isAlreadyTrained ? 'fixed' : ''} ${!canSelect && !isAlreadyTrained ? 'disabled' : ''}`}
+                                        data-testid={`train-${skill.id}`}
                                         onClick={() => !isAlreadyTrained && toggleSkill(skill.name)}
                                         disabled={isAlreadyTrained || (!canSelect && !isSelected)}
                                     >

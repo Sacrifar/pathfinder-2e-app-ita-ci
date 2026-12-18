@@ -2,11 +2,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileDelPacchetto, gruppi, matrice, nome } from './matrice.mjs';
 import { revisione } from './revisione.mjs';
+import { gestiBrowser } from '../../src/certificazione/banco/gestiBrowser.ts';
 
 function verifica(piano, artefatti) {
     const errori = [];
     const origine = revisione(errori);
     const righe = [];
+    const durateMs = {};
     const valido = Array.isArray(piano) && piano.length > 0 && new Set(piano).size === piano.length
         && piano.every(id => typeof id === 'string' && id.trim());
     const attesi = valido ? new Set(piano) : null;
@@ -25,11 +27,13 @@ function verifica(piano, artefatti) {
             continue;
         }
         if (a.punta !== origine.punta) errore('punta diversa');
+        if (a.giro !== origine.giro) errore('giro diverso');
         if (a.githubSha !== origine.githubSha) errore('GITHUB_SHA diverso');
         if (a.ciBase !== origine.ciBase) errore('CI_BASE diversa');
         if (a.progressoInnestato !== origine.progressoInnestato) errore('innesto diverso di progresso.ts');
         if (a.tentativo !== 1) errore('tentativo ' + a.tentativo + ' non ammesso');
         if (a.strato !== job.strato || a.parte !== job.parte || a.parti !== job.parti) errore('parte errata');
+        if (Number.isSafeInteger(a.durataMs) && a.durataMs >= 0) durateMs[id] = a.durataMs;
         if (!Number.isInteger(a.codice)) errore('senza codice di uscita');
         else if (a.codice !== 0) errore('codice ' + a.codice);
         for (const f of fileDelPacchetto(job)) {
@@ -78,7 +82,14 @@ function verifica(piano, artefatti) {
         for (const id of attesi ?? []) if (!visti.has(id)) errori.push(s + ' PG mancante ' + id);
         righe.push(s + ' ' + visti.size + '/' + (attesi?.size ?? '?') + ' PG distinti, scarti ' + scarti);
     }
-    return { ...origine, piano, risultati, righe, errori };
+    const gesti = new Set();
+    for (const pg of risultati.salvataggio) {
+        if (!Array.isArray(pg.gesti) || !pg.gesti.length || pg.gesti.some(g => !gestiBrowser.includes(g)))
+            errori.push('salvataggio comandi assenti o non validi ' + pg.id);
+        else for (const g of pg.gesti) gesti.add(g);
+    }
+    for (const g of gestiBrowser) if (!gesti.has(g)) errori.push('salvataggio comando mancante ' + g);
+    return { ...origine, piano, risultati, righe, durateMs, errori };
 }
 
 function confrontoL8(report) {
@@ -108,6 +119,8 @@ if (import.meta.main) {
     const esito = verifica(piano, artefatti);
     const { errori, righe } = esito;
     if (process.env.CERT_MATRICE !== 'success') errori.push('Matrice non riuscita');
+    if (process.env.CERT_SALVATAGGIO !== 'success') errori.push('Salvataggio non riuscito');
+    if (process.env.CERT_CHROMIUM !== 'success') errori.push('Browser non riuscito');
     if (process.env.CERT_PREPARAZIONE !== 'success') errori.push('Preparazione o verifica finale fallita');
     // Un filtro -t senza corrispondenze può uscire con 0 anche se salta tutti i test.
     if (!confrontoL8(leggi('l8.json'))) errori.push('Confronto L8 assente o fallito');
@@ -115,7 +128,8 @@ if (import.meta.main) {
     const testo = ['Banco ' + colore + ' ' + esito.punta + ' tentativo ' + esito.tentativo,
         'GITHUB_SHA ' + esito.githubSha + ' CI_BASE ' + esito.ciBase,
         'progresso.ts ' + (esito.progressoInnestato ? 'innestato' : 'originale'),
-        ...righe, ...errori].join('\n') + '\n';
+        ...righe, ...Object.entries(esito.durateMs).map(([id, ms]) => id + ' esecuzione ' + (ms / 1000) + ' s'),
+        ...errori].join('\n') + '\n';
     console.log(testo);
     writeFileSync('riepilogo.txt', testo);
     writeFileSync('esito.json', JSON.stringify({ colore, ...esito }, null, 2));

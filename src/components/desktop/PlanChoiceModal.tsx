@@ -1,4 +1,5 @@
 import { Icon } from '../common/Icon';
+import { choiceTestId } from '../../utils/choiceTestId';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { RichDescription } from '../common/RichDescription';
 import { useId, useState } from 'react';
@@ -42,6 +43,7 @@ export function PlanChoiceModal({ choice, character, onCharacterUpdate, onClose 
                             className={`browser-item${value === option.value ? ' selected' : ''}`}
                             aria-pressed={value === option.value} aria-controls={`${id}-detail`}
                             autoFocus={value === option.value || !value && option === options[0]}
+                            data-testid={`option-${choiceTestId(option.value)}`}
                             onClick={() => setValue(option.value)}>
                             <div className="item-header"><span className="item-name">{option.label}</span></div>
                         </button>)}

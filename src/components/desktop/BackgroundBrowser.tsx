@@ -101,6 +101,7 @@ export const BackgroundBrowser: React.FC<BackgroundBrowserProps> = ({
                                 <div
                                     key={bg.id}
                                     className={`selection-list-item ${selectedBackground?.id === bg.id ? 'selected' : ''}`}
+                                    data-testid={`background-${bg.id}`}
                                     onClick={() => setSelectedBackground(prev => (prev?.id === bg.id ? null : bg))}
                                 >
                                     <div className="item-name">{getName(bg)}</div>

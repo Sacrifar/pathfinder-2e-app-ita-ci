@@ -160,6 +160,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                                     <button
                                                         key={opt}
                                                         className={`boost-option ${source.selected[0] === opt ? 'selected' : ''}`}
+                                                        data-testid={`boost-background-0-${opt}`}
                                                         onClick={() => toggleBoost(source.id, opt, 0)}
                                                     >
                                                         {abilityLabel(t, opt)}
@@ -182,6 +183,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                                         <button
                                                             key={ability.key}
                                                             className={`boost-option ${source.selected[1] === ability.key ? 'selected' : ''}`}
+                                                            data-testid={`boost-background-1-${ability.key}`}
                                                             onClick={() => toggleBoost(source.id, ability.key, 1)}
                                                         >
                                                             {abilityLabel(t, ability.key)}
@@ -216,6 +218,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                                 <button
                                                     key={ability.key}
                                                     className={`boost-option ${isSelected ? 'selected' : ''} ${isFixed ? 'fixed' : ''} ${isFlaw ? 'flaw' : ''}`}
+                                                    data-testid={`boost-${source.id}-${ability.key}`}
                                                     onClick={() => !isFixed && canSelect && toggleBoost(source.id, ability.key)}
                                                     disabled={isFixed || !canSelect}
                                                 >

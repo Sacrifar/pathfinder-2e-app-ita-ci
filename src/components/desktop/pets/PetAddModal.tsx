@@ -121,6 +121,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                             </div>
                         </button>
                         <button
+                            data-testid="animal-companion"
                             onClick={() => onSelectPetType('animal-companion')}
                             style={{
                                 padding: '16px',
@@ -201,6 +202,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                             <input
                                 type="text"
                                 value={newPetName}
+                                data-testid="pet-name"
                                 onChange={(e) => onNameChange(e.target.value)}
                                 placeholder={t('pets.enterName') || 'Enter name...'}
                                 style={{
@@ -309,6 +311,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                                     {getAnimalCompanionTemplates().filter(template => (!template.minLevel || character.level >= template.minLevel) && isCompanionTemplateAvailable(character, template)).map(template => (
                                         <div
                                             key={template.id}
+                                            data-testid={`companion-${template.id}`}
                                             onClick={() => onTemplateChange(template.id)}
                                             style={{
                                                 padding: '12px',
@@ -420,6 +423,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                                 {t('actions.cancel') || 'Cancel'}
                             </button>
                             <button
+                                data-testid="save-pet"
                                 onClick={onConfirm}
                                 disabled={!newPetName.trim() || (selectedPetType !== 'familiar' && !selectedTemplateId) || (selectedPetType === 'familiar' && selectedAbilities.length === 0)}
                                 style={{

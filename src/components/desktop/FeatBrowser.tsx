@@ -505,6 +505,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                         type="text"
                         placeholder={t('search.placeholder') || 'Search feats...'}
                         value={searchQuery}
+                        data-testid="feat-search"
                         onChange={e => setSearchQuery(e.target.value)}
                         className="browser-search"
                     />
@@ -671,6 +672,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                                     <div
                                         key={feat.rawId || feat.id}
                                         className={`browser-item ${selectedFeat?.id === feat.id ? 'selected' : ''} ${!prereqResult.met ? 'prereq-unmet' : ''} ${isOwned && !canSelectAgain ? 'already-owned' : ''} ${isTooHighLevel ? 'level-too-high' : ''}`}
+                                        data-testid={`feat-${feat.id}`}
                                         onClick={() => setSelectedFeat(prev => (prev?.id === feat.id ? null : feat))}
                                         title={rowTooltip(feat, prereqResult, isTooHighLevel) || undefined}
                                     >

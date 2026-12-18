@@ -34,7 +34,7 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
 Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
 1. Nightly verde dal 18/12 (#813): controllare la prima notturna programmata.
-2. L10 (in coda C, worktree cert-l10), poi L11, L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
+2. L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
 3. Giro completo, QA, deploy.
 4. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
 5. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
@@ -55,6 +55,8 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 
 ## Diario
 <!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
+- 2026-12-19 00:10 — #815 unita (L11): job del browser a 10 parti nel giro, regola delle fughe, documenti. 3 correttivi (il 3° sul copione: attesa dei pulsanti degli aumenti alla riapertura), Codex verifica3 e Claude a 0; CI verde, giro banco 9 strati 57/57 verde.
+- 2026-12-18 17:10 — #814 unita (L10): strato salvataggio, copione e confronto col browser. 4 correttivi, Codex verifica3 e Claude a 0; CI verde, giro banco 8 strati 57/57 verde.
 - 2026-12-18 12:15 — #813 unita: nightly verde (2 run, seme del rosso e casuale). Hook B6 su Linux; timeout `fetch` = import dinamici pendenti a fine file (attesa in testSetup e prima di smontare). 3 correttivi, Codex e Claude a 0.
 - 2026-12-18 09:35 — #812 unita: CI normale e nightly a lavori paralleli con lavoro finale di controllo. Stessa punta: 2093 file e 34.707 test superati (43 saltati) in entrambe; CI da ~26 a ~7 minuti. 2 correttivi, Codex verifica2 e Claude a 0.
 - 2026-12-18 08:00 — #811 unita: giro intero del banco a matrice in CI (20 pacchetti, ~35 min). Equivalenza col PC, ripetibilità e difetto reintrodotto (rosso su rogue-07/08/33 come sul PC) superate; 3 correttivi + ritocco, Codex verifica4 e Claude a 0. Il giro intero non va più sul PC.
@@ -62,9 +64,6 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 - 2026-12-17 08:10 — #809 unita: avanzamento del giro intero con `CERT_PROGRESSO` e `node scripts/progresso-banco.mjs`, 7 strati. È la prima PR con le revisioni nuove (JSON, impronta, registro). Trovate e tolte due catene doppie su coda-c: tutte le code ora sono sulla catena 3, con il lucchetto.
 - 2026-12-17 06:20 — #808 (L9 scheda) unita: il giro mirato sui 23 PG mancanti (CERT_PARTI=55, parti 32-54) è verde, la CI pubblica è verde, i test mirati sono 417/417. Eccezioni 53. Nuova regola dell'utente: ogni giro lungo parte con una guardia (LEZIONI-AGENTI).
 - 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 7/8 (1 KO basso arrivato dopo il deploy, lotto css-1). Gemini senza quota: seconda revisione Codex.
-- 2026-12-07 — Deploy cead6a986 (solo hosting): note di CA/TS senza parentesi esterne e CA/TS inglesi tradotte (#573). Giro completo verde dopo 2 attese aggiornate e K10 rilanciato da solo; ricontrollo QA 6/7 (Skarja nel lotto 4).
-- 2026-12-07 — Deploy e4de468d2 (solo hosting): #565-#572 (note incantesimi, residui creature e UI, filtro di livello, unità metriche, PNG unici non ostili). QA n252 11/11 dopo i fix (riga PNG in attesa del login), giro completo verde.
-
 ## Archivio
 Regole per tenere il file snello (anche in [COORDINATORE.md](COORDINATORE.md) §8):
 - Solo le sezioni sopra, in quest'ordine. Righe di testo al massimo 300 caratteri; file al massimo 10 KB.

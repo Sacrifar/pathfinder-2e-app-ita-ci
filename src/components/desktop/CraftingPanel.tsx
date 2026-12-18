@@ -447,6 +447,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                 setFormulaPage(1);
                                 setShowAddFormula(true);
                             }}
+                            data-testid="add-formula"
                             className="crafting-add-btn"
                         >
                             + {t('crafting.addFormula')}
@@ -936,7 +937,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                         <div className="crafting-formula-filters">
                             <label>
                                 {t('crafting.formulaSearch')}
-                                <input type="search" autoFocus value={formulaSearch} placeholder={t('crafting.formulaSearchPlaceholder')}
+                                <input data-testid="formula-search" type="search" autoFocus value={formulaSearch} placeholder={t('crafting.formulaSearchPlaceholder')}
                                     onChange={event => { setFormulaSearch(event.target.value); setFormulaPage(1); }} />
                             </label>
                         </div>

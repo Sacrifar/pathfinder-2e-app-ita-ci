@@ -680,6 +680,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                     aria-expanded={open}
                     aria-controls={open ? `spell-rank-rows-${key}` : undefined}
                     title={open ? t('spells.rankCollapse') : t('spells.rankExpand')}
+                    data-testid={`rank-${key}`}
                     onClick={() => toggleRank(key, rank, highest)}
                 >
                     <Icon name={open ? 'chevron-down' : 'chevron-right'} />
@@ -916,7 +917,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
             {/* Bonus Spells & Print buttons */}
             <div className="spell-actions-row">
-                <button className="spell-action-btn" onClick={() => { setBrowserTarget('class'); setShowBrowser(true); }}>
+                <button data-testid="learn-spell" className="spell-action-btn" onClick={() => { setBrowserTarget('class'); setShowBrowser(true); }}>
                     + {t('actions.addSpell') || 'Add Spell'}
                 </button>
                 {spellcasting.spellcastingType === 'spontaneous' && (signatureState.all ? (

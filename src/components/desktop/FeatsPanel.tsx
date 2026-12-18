@@ -305,6 +305,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                                                 className={`feat-item${inactive ? ' feat-inactive' : ''}`}
                                                 style={inactive ? { opacity: 0.5, textDecoration: 'line-through' } : undefined}
                                                 title={inactive ? inactiveNote(feat) : undefined}
+                                                data-testid={`owned-${featData?.id ?? feat.featId}`}
                                                 onClick={() => (detailFirst && featData ? openFeatDetail(feat) : onFeatClick(feat))}
                                                 // Riga raggiungibile con Tab e attivabile con Invio / Spazio come il clic; il nome accessibile e' il testo della riga
                                                 role="button"
