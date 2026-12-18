@@ -1,0 +1,66 @@
+.kineticist-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.kineticist-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    background: var(--desktop-bg-secondary);
+}
+
+.kineticist-tab {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.kineticist-tab.active {
+    color: var(--desktop-accent-blue);
+    border-bottom-color: var(--desktop-accent-blue);
+}
+
+.kineticist-elements {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.kineticist-element {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    font-weight: 600;
+}
+
+.kineticist-impulse-level {
+    color: var(--desktop-text-secondary);
+}
+
+/* Mobile: lo scroller è quello di .modal-content (flex:1), niente tetto proprio più basso (B213) */
+@media (max-width: 767.98px) {
+    .kineticist-modal-content {
+        max-height: none;
+        /* niente scroller proprio: lo sticky della strip tab si aggancia a .modal-content */
+        overflow: visible;
+    }
+    /* il padding di .modal-content (12px) lascia scoperta una fascia sopra la strip incollata: la si copre col padding della strip */
+    .kineticist-tabs {
+        top: -12px;
+        margin-top: -12px;
+        padding-top: 12px;
+    }
+}
