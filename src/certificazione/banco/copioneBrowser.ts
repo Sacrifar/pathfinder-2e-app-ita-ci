@@ -1,0 +1,130 @@
+import type { Character } from '../../types';
+import { getFeats } from '../../data';
+import { getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
+import { getSpellByStoredId } from '../../utils/spellSlug';
+import { nuoviIncantesimi } from '../strati/scelte';
+import { senzaVolatili } from '../strati/volatili';
+import type { Azione } from './azioni';
+import type { RispostaPiano } from './sessione';
+
+// Il confronto di salva è in sola lettura. Nessun dato viene applicato alla pagina.
+type Gesto =
+    | { a: 'nuovo' | 'stirpe' | 'background' | 'classe' | 'retaggio' | 'abilità'; nome: string }
+    | { a: 'talento retaggio'; nome: string; id: string }
+    | { a: 'talento'; posto: string; nome: string; id: string }
+    | { a: 'concessione'; nome: string; id: string; copia: number }
+    | { a: 'specializzazione' | 'scelta' | 'sostituzioni'; id: string; valore: string }
+    | { a: 'aumenti iniziali'; fonti: Record<string, string[]> }
+    | { a: 'aumenti' | 'addestramento' | 'intelligenza'; nomi: string[] }
+    | { a: 'lingue'; indice: number; nome: string }
+    | { a: 'repertorio' | 'livello' }
+    | { a: 'salva'; atteso: ReturnType<typeof senzaVolatili> }
+    | { a: 'incantesimo' | 'firma'; id: string; nome: string; rango: number }
+    | { a: 'racket'; id: string; valore: string }
+    | { a: 'divinità'; nome: string }
+    | { a: 'compagno'; tipo: string; nome: string }
+    | { a: 'formula'; id: string; nome: string; indice: number; alchemica: boolean };
+
+export type ComandoBrowser = Gesto & { livello: number };
+
+function talento(nome: string) {
+    const feat = getFeats().find(f => f.name === nome);
+    if (!feat) throw new Error('Talento assente ' + nome);
+    return { nome, id: feat.id };
+}
+
+function magia(id: string) {
+    const inc = getSpellByStoredId(id);
+    if (!inc) throw new Error('Incantesimo assente ' + id);
+    return { nome: inc.name, rango: inc.rank, id: inc.id };
+}
+
+export function comandiBrowser(azione: Azione, prima: Character | undefined, pg: Character, caselle: RispostaPiano[]): ComandoBrowser[] {
+    const { livello } = azione;
+    const gesti: ComandoBrowser[] = [];
+    const fai = (gesto: Gesto) => gesti.push({ ...gesto, livello });
+    const lingue = () => pg.chosenLanguages?.forEach((nome, indice) => {
+        if (nome && prima?.chosenLanguages?.[indice] !== nome) fai({ a: 'lingue', indice, nome });
+    });
+    function impara() {
+        const { selettore, piano } = nuoviIncantesimi(prima!, pg);
+        if (selettore.length) fai({ a: 'repertorio' });
+        for (const id of selettore) fai({ a: 'incantesimo', ...magia(id) });
+        for (const [rango, valore] of piano) fai({ a: 'scelta', id: 'deep-lore-' + rango, valore });
+    }
+    switch (azione.a) {
+        case 'nuovo': case 'stirpe': case 'background': case 'classe': case 'retaggio':
+            fai({ a: azione.a, nome: azione.nome });
+            break;
+        case 'salva':
+            fai({ a: 'salva', atteso: senzaVolatili(pg) });
+            break;
+        case 'livello':
+            fai({ a: azione.a });
+            break;
+        case 'aumenti':
+            gesti.push(azione);
+            break;
+        case 'concessione':
+            fai({ a: 'concessione', ...talento(azione.nome), copia: azione.copia });
+            break;
+        case 'talento retaggio':
+            fai({ a: 'talento retaggio', ...talento(azione.nome) });
+            break;
+        case 'talento':
+            // Sessione verifica anche il posto occupato dalla dedizione obbligatoria.
+            if (prima === pg) fai({ a: 'concessione', ...talento(azione.nome), copia: 0 });
+            else fai({ a: 'talento', ...talento(azione.nome), posto: azione.posto });
+            break;
+        case 'specializzazione':
+            if (typeof pg.classSpecializationId !== 'string') throw new Error('Specializzazione singola attesa');
+            fai({ a: 'specializzazione', id: 'classSpecialization', valore: pg.classSpecializationId });
+            break;
+        case 'aumenti iniziali':
+            fai({ a: 'aumenti iniziali', fonti: { ancestry: azione.stirpe, background: azione.background, class: [azione.chiave], free: azione.liberi } });
+            break;
+        case 'addestramento':
+            fai({ a: 'addestramento', nomi: pg.manualSkillTraining ?? [] });
+            break;
+        case 'abilità':
+            fai({ a: 'abilità', nome: pg.skillIncreases[livello] });
+            break;
+        case 'intelligenza':
+            if (pg.intBonusSkills[livello]?.length) fai({ a: 'intelligenza', nomi: pg.intBonusSkills[livello] });
+            break;
+        case 'lingue': lingue(); break;
+        case 'incantesimo': case 'repertorio': impara(); break;
+        case 'firma':
+            for (const id of pg.spellcasting?.signatureSpells ?? []) {
+                if (!prima?.spellcasting?.signatureSpells?.includes(id)) fai({ a: 'firma', ...magia(id) });
+            }
+            break;
+        case 'sostituzioni':
+            for (const c of caselle) fai({ a: 'sostituzioni', ...c });
+            break;
+        case 'scelta': {
+            const { flag, fonte } = azione.scelta;
+            if (caselle.length) for (const c of caselle) fai({ a: 'scelta', ...c });
+            else if (flag === 'mastermind') fai({ a: 'racket', id: flag, valore: pg.mastermindSkill! });
+            else if (flag === 'eldritchTrickster') fai({ a: 'racket', id: flag, valore: pg.eldritchTricksterArchetype! });
+            else if (flag === 'deity') fai({ a: 'divinità', nome: pg.deityId! });
+            else if (flag === 'companionType') {
+                const pet = pg.pets!.find(p => !prima!.pets?.some(x => x.id === p.id));
+                if (!pet || !('companionType' in pet.data)) throw new Error('Compagno mancante');
+                fai({ a: 'compagno', tipo: pet.data.companionType, nome: pet.name });
+            } else if (flag === 'testo:lingua') lingue();
+            else if (flag.startsWith('testo:formula')) {
+                const formule = pg.formulas!.filter(id => !prima!.formulas?.includes(id));
+                const catalogo = getCraftingFormulaItems();
+                formule.forEach((id, indice) => fai({ a: 'formula', id, nome: catalogo.find(f => f.id === id)!.name,
+                    indice, alchemica: fonte === 'Alchemical Crafting' }));
+            } else if (flag === 'testo:incantesimo' && fonte.endsWith(' Dedication')) impara();
+            else if (fonte !== 'Assurance' || azione.scelta.stessaDi !== 'Quah Bond|testo:abilita') {
+                throw new Error('Scelta senza comando ' + fonte + '/' + flag);
+            }
+            break;
+        }
+        default: throw new Error('Azione sconosciuta ' + JSON.stringify(azione satisfies never));
+    }
+    return gesti;
+}

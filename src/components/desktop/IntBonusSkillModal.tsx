@@ -1,0 +1,272 @@
+import { Icon } from '../common/Icon';
+import { useBackToClose } from '../../hooks/useBackToClose';
+import React, { useState, useMemo } from 'react';
+import { useLanguage } from '../../hooks/useLanguage';
+import { Character } from '../../types';
+import { skills as skillsData } from '../../data';
+import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
+import { getKnownLoreNames, getLoreLabel } from '../../utils/knownLore';
+import { countPreviousIntBonusPicks, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
+import { abilityShortLabel } from '../../utils/customPackLabels';
+
+interface IntBonusSkillModalProps {
+    character: Character;
+    level?: number; // The level at which INT bonus skills are being selected
+    onClose: () => void;
+    onApply: (intBonusSkills: { [level: number]: string[] }) => void;
+}
+
+export const IntBonusSkillModal: React.FC<IntBonusSkillModalProps> = ({
+    character,
+    level,
+    onClose,
+    onApply,
+}) => {
+    useBackToClose(true, onClose);
+    const { t, language } = useLanguage();
+    const [selectedSkills, setSelectedSkills] = useState<string[]>(
+        level ? (character.intBonusSkills?.[level] || []).map(normalizeIntBonusPick).filter(Boolean) : []
+    );
+    const [loreInput, setLoreInput] = useState('');
+    const [loreError, setLoreError] = useState(false);
+    const [tab, setTab] = useState<'skills' | 'lore'>('skills');
+    const [loreSearch, setLoreSearch] = useState('');
+
+    // Calculate how many INT bonus skills are available at this specific level
+    const calculateAvailableSlots = () => {
+        if (!level) return 0;
+
+        // Skills paid by the INT modifier gain at this level (a half boost at 18+ gives none)
+        return getIntBonusSkillSlots(character, level);
+    };
+
+    const totalSlots = calculateAvailableSlots();
+
+    // Count how many INT bonus skills have been selected from all previous levels
+    const previouslySelectedCount = countPreviousIntBonusPicks(character.intBonusSkills, level || 0);
+
+    // Skills already trained by any route (class, background, feats, increases, other INT picks...) cannot be picked
+    const unavailable = useMemo(
+        () => (level ? getIntBonusUnavailableSkills(character, level) : new Set<string>()),
+        [character, level]
+    );
+
+    // Selectable base skills: the generic "Lore" label is replaced by the named Lore input below
+    const selectableSkills = useMemo(
+        () => skillsData.filter(skill => skill.id !== 'lore'
+            && (!unavailable.has(skill.name.toLowerCase()) || selectedSkills.includes(skill.name))),
+        [unavailable, selectedSkills]
+    );
+
+    const baseSkillNames = useMemo(() => new Set(skillsData.map(s => s.name.toLowerCase())), []);
+    // Named Lores picked in this session
+    const selectedLores = selectedSkills.filter(s => !baseSkillNames.has(s.toLowerCase()));
+
+    // Lore tab: picked Lores first, then every known Lore (A-Z by shown name); Lores the character already
+    // has by other routes are shown disabled
+    const loreRows = useMemo(() => {
+        const query = loreSearch.trim().toLowerCase();
+        const names = new Set(getKnownLoreNames());
+        selectedLores.forEach(l => names.add(l));
+        return [...names]
+            .map(name => ({
+                name,
+                label: getLoreLabel(name, language),
+                isSelected: selectedSkills.includes(name),
+                isOwned: unavailable.has(name.toLowerCase()) && !selectedSkills.includes(name),
+            }))
+            .filter(r => !query || r.name.toLowerCase().includes(query) || r.label.toLowerCase().includes(query))
+            .sort((a, b) => Number(b.isSelected) - Number(a.isSelected) || a.label.localeCompare(b.label, language));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loreSearch, language, unavailable, selectedSkills]);
+
+    const toggleSkillName =(skillName: string) => {
+        if (selectedSkills.includes(skillName)) {
+            setSelectedSkills(prev => prev.filter(s => s !== skillName));
+        } else if (selectedSkills.length < totalSlots) {
+            setSelectedSkills(prev => [...prev, skillName]);
+        }
+    };
+
+    const toggleSkill = (skillId: string) => {
+        const skillName = skillsData.find(s => s.id === skillId)?.name;
+        if (skillName) toggleSkillName(skillName);
+    };
+
+    const addLore = () => {
+        const name = normalizeIntBonusPick(loreInput);
+        if (!name || baseSkillNames.has(name.toLowerCase())) return;
+        if (unavailable.has(name.toLowerCase())) {
+            setLoreError(true);
+            return;
+        }
+        setLoreError(false);
+        if (selectedSkills.some(s => s.toLowerCase() === name.toLowerCase()) || selectedSkills.length >= totalSlots) return;
+        setSelectedSkills(prev => [...prev, name]);
+        setLoreInput('');
+    };
+
+    const handleApply = () => {
+        if (!level) return;
+
+        // Create the updated intBonusSkills object with skills for this level
+        const updatedIntBonusSkills = {
+            ...(character.intBonusSkills || {}),
+            [level]: selectedSkills
+        };
+
+        // Pass the updated object to the parent
+        onApply(updatedIntBonusSkills);
+    };
+
+    const canApply = selectedSkills.length >= totalSlots;
+
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="selection-modal" onClick={e => e.stopPropagation()}>
+                <div className="modal-header">
+                    <h2>{level ? `${t('builder.intBonusSkills') || 'INT Bonus Skills'} (${t('intBonusModal.titleLevel')} ${level})` : t('builder.intBonusSkills') || 'INT Bonus Skills'}</h2>
+                    <button className="modal-close" onClick={onClose} aria-label={t('ui.close')}><Icon name="close" /></button>
+                </div>
+
+                <div className="browser-content" style={{ flexDirection: 'column' }}>
+                    <div className="selection-info" style={{ padding: '12px', background: 'var(--desktop-bg-secondary)', marginBottom: '12px', flexShrink: 0 }}>
+                        <p>
+                            {level
+                                ? t(totalSlots === 1 ? 'intBonusModal.increasedLevel.one' : 'intBonusModal.increasedLevel').replace('{level}', String(level)).replace('{count}', String(totalSlots))
+                                : t(totalSlots === 1 ? 'intBonusModal.increased.one' : 'intBonusModal.increased').replace('{count}', String(totalSlots))
+                            }
+                        </p>
+                        {previouslySelectedCount > 0 && (
+                            <p style={{ fontSize: '12px', opacity: 0.8 }}>
+                                {t(previouslySelectedCount === 1 ? 'intBonusModal.previous.one' : 'intBonusModal.previous').replace('{count}', String(previouslySelectedCount))
+                                }
+                            </p>
+                        )}
+                        <p><strong>{selectedSkills.length} / {totalSlots} {t('builder.selected') || 'selected'}</strong></p>
+                    </div>
+
+                    <div role="tablist" style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexShrink: 0 }}>
+                        {(['skills', 'lore'] as const).map(tabId => (
+                            <button
+                                key={tabId}
+                                role="tab"
+                                aria-selected={tab === tabId}
+                                className={`modal-btn ${tab === tabId ? 'modal-btn-primary' : 'modal-btn-secondary'}`}
+                                style={{ flex: 1 }}
+                                data-testid={`int-${tabId}`}
+                                onClick={() => setTab(tabId)}
+                            >
+                                {tabId === 'skills' ? t('intBonusModal.tabSkills') : t('intBonusModal.tabLore')}
+                                {tabId === 'lore' && selectedLores.length > 0 ? ` (${selectedLores.length})` : ''}
+                            </button>
+                        ))}
+                    </div>
+
+                    {tab === 'skills' && (
+                    <div className="selection-list">
+                        {selectableSkills.map(skill => {
+                            const isSelected = selectedSkills.includes(skill.name);
+
+                            return (
+                                <div
+                                    key={skill.id}
+                                    className="selection-list-item"
+                                    onClick={() => toggleSkill(skill.id)}
+                                    style={{
+                                        cursor: 'pointer',
+                                        opacity: isSelected ? 1 : 0.7,
+                                        background: isSelected ? 'var(--desktop-bg-secondary)' : 'transparent'
+                                    }}
+                                >
+                                    <div className="item-name">
+                                        <strong>{language === 'it' ? skill.nameIt || skill.name : skill.name}</strong>
+                                    </div>
+                                    <div className="item-badges">
+                                        <span className="badge source">
+                                            {abilityShortLabel(t, skill.ability)}
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    )}
+
+                    {tab === 'lore' && (
+                    <>
+                    <input
+                        type="search"
+                        value={loreSearch}
+                        placeholder={t('intBonusModal.searchLore')}
+                        onChange={e => setLoreSearch(e.target.value)}
+                        style={{ marginBottom: '8px', flexShrink: 0 }}
+                    />
+                    <div className="selection-list">
+                        {loreRows.length === 0 && (
+                            <p style={{ padding: '12px', opacity: 0.7 }}>{t('intBonusModal.noLoreFound')}</p>
+                        )}
+                        {loreRows.map(({ name, label, isSelected, isOwned }) => (
+                            <div
+                                key={name}
+                                className="selection-list-item"
+                                data-testid={`lore-${name}`}
+                                onClick={() => !isOwned && toggleSkillName(name)}
+                                aria-disabled={isOwned}
+                                style={{
+                                    cursor: isOwned ? 'not-allowed' : 'pointer',
+                                    opacity: isOwned ? 0.4 : isSelected ? 1 : 0.7,
+                                    background: isSelected ? 'var(--desktop-bg-secondary)' : 'transparent'
+                                }}
+                            >
+                                <div className="item-name"><strong>{label}</strong></div>
+                                <div className="item-badges">
+                                    <span className="badge source">{isOwned ? t('intBonusModal.alreadyTrained') : 'INT'}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="selection-info" style={{ padding: '12px', marginTop: '12px', flexShrink: 0 }}>
+                        <p style={{ fontSize: '12px', opacity: 0.8 }}>{t('intBonusModal.loreHint')}</p>
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+                            <input
+                                type="text"
+                                value={loreInput}
+                                placeholder={t('intBonusModal.lorePlaceholder')}
+                                onChange={e => { setLoreInput(e.target.value); setLoreError(false); }}
+                                onKeyDown={e => { if (e.key === 'Enter') addLore(); }}
+                                style={{ flex: 1 }}
+                            />
+                            <button
+                                className="modal-btn modal-btn-secondary"
+                                onClick={addLore}
+                                disabled={!normalizeIntBonusPick(loreInput) || selectedSkills.length >= totalSlots}
+                            >
+                                {t('intBonusModal.addLore')}
+                            </button>
+                        </div>
+                        {loreError && <p style={{ fontSize: '12px', color: 'var(--color-error)' }}>{t('intBonusModal.loreTaken')}</p>}
+                    </div>
+                    </>
+                    )}
+                </div>
+
+                <div className="modal-footer">
+                    <button className="modal-btn modal-btn-secondary" onClick={onClose}>
+                        {t('actions.cancel') || 'Cancel'}
+                    </button>
+                    <button
+                        className="modal-btn modal-btn-primary"
+                        onClick={handleApply}
+                        disabled={!canApply}
+                    >
+                        {t('actions.apply') || 'Apply'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default IntBonusSkillModal;
