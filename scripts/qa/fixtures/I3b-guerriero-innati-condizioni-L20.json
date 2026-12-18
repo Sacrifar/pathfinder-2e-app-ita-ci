@@ -1,0 +1,481 @@
+{
+  "id": "qa000915-0000-4000-8000-000000000915",
+  "name": "Innati Condizioni QA L20",
+  "ancestryId": "vxbQ1Yw4qwgjTzqo",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "8zn3cD6GSmoo1LW4",
+  "level": 20,
+  "abilityScores": {
+    "str": 22,
+    "dex": 20,
+    "con": 19,
+    "int": 14,
+    "wis": 18,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 288,
+    "max": 288,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "master",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "master",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "legendary"
+    },
+    {
+      "category": "martial",
+      "proficiency": "legendary"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "legendary"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "master"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "master"
+    },
+    {
+      "category": "medium",
+      "proficiency": "master"
+    },
+    {
+      "category": "heavy",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "master"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "accursed-magic",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "fade-presence",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "desperate-wish",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "phoenix's-flight",
+      "level": 16,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "ancestor's-rage",
+      "level": 17,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class-feature-feat:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "custom-qa-0",
+      "instanceId": "qa-0",
+      "name": "Amuleto dell’ora",
+      "bulk": 0,
+      "worn": true,
+      "invested": true,
+      "quantity": 1,
+      "custom": {
+        "grantedSpells": [
+          {
+            "spellId": "rfZpqmj0AIIdkVIs",
+            "frequency": "once-per-hour",
+            "rank": 3,
+            "tradition": "divine"
+          }
+        ],
+        "investable": true,
+        "description": "",
+        "level": 0,
+        "priceGp": 0,
+        "category": "equipment",
+        "rarity": "common",
+        "traits": []
+      }
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classDCProficiency": "master",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [
+    "low-light-vision"
+  ],
+  "senseDetails": [
+    {
+      "type": "low-light-vision",
+      "source": "Kholo"
+    }
+  ],
+  "languages": [
+    "Common",
+    "Kholo"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "occult",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "expert",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [
+      {
+        "spellId": "XXqE1eY3w3z6xJCB",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fade Presence",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "heightenedRank": 2,
+        "period": "hour",
+        "sourceKey": "RJUOhUSxkNuZabQi",
+        "conditionKey": "spells.innate.condition.selfOnly"
+      },
+      {
+        "spellId": "gIdDLrbswTV3OBJy",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fade Presence",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "heightenedRank": 2,
+        "period": "hour",
+        "sourceKey": "RJUOhUSxkNuZabQi",
+        "conditionKey": "spells.innate.condition.selfOnly"
+      },
+      {
+        "spellId": "5OcZ3HBkrRFhSWCz",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Accursed Magic",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "sourceKey": "fhwO3N3VoZ0ZpfjU",
+        "keyAbility": "wis",
+        "conditionKey": "spells.innate.condition.curseMaelstrom",
+        "stateToggle": "innate-state:curse-maelstrom"
+      },
+      {
+        "spellId": "gfKhtVsXF3HKSdmY",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Accursed Magic",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "sourceKey": "fhwO3N3VoZ0ZpfjU",
+        "keyAbility": "wis",
+        "conditionKey": "spells.innate.condition.curseMaelstrom",
+        "stateToggle": "innate-state:curse-maelstrom"
+      },
+      {
+        "spellId": "8THDHP0UC7SgOYYF",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Accursed Magic",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "sourceKey": "fhwO3N3VoZ0ZpfjU",
+        "keyAbility": "wis",
+        "conditionKey": "spells.innate.condition.curseMaelstrom",
+        "stateToggle": "innate-state:curse-maelstrom"
+      },
+      {
+        "spellId": "Hnc7eGi7vyZenAIm",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Desperate Wish",
+        "sourceType": "feat",
+        "tradition": "arcane",
+        "sourceKey": "lCE4VYWM2HRPHocD",
+        "conditionKey": "spells.innate.condition.sentinelForm",
+        "requiresEffectId": "JmAYeBSVvr5QMNis"
+      },
+      {
+        "spellId": "8AMvNVOUEtxBCDvJ",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Phoenix's Flight",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "formOnly": [
+          "phoenix"
+        ],
+        "sourceKey": "l80R1OduACbaeKtR",
+        "conditionKey": "spells.innate.condition.phoenix"
+      },
+      {
+        "spellId": "wp09USMB3GIW1qbp",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Ancestor's Rage",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "heightenedRank": 5,
+        "formOnly": [
+          "canine"
+        ],
+        "sourceKey": "ytgmam8COVq8B7Do",
+        "conditionKey": "spells.innate.condition.formCanine"
+      },
+      {
+        "spellId": "rfZpqmj0AIIdkVIs",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Amuleto dell’ora",
+        "sourceType": "item",
+        "itemGrantKey": "[\"qa-0\",\"[\\\"rfZpqmj0AIIdkVIs\\\",3,\\\"once-per-hour\\\",\\\"divine\\\",true]\"]",
+        "itemFrequency": "once-per-hour",
+        "tradition": "divine",
+        "heightenedRank": 3
+      }
+    ],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "spellcastingFromFeats": [
+    "Accursed Magic"
+  ]
+}
