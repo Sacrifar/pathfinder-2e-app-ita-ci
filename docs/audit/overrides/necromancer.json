@@ -1,0 +1,512 @@
+{
+ "Blood": {
+  "status": "A",
+  "priority": "-",
+  "note": "Blood Infusion concesso come grave spell; cura ceil(livello/4) per thrall distrutto calcolata in getThrallEnhancement e mostrata nel modale; i thrall sono miniature, non attori: la cura va applicata dal giocatore ai PF"
+ },
+ "Bone": {
+  "status": "A",
+  "priority": "-",
+  "note": "Bone Spear concesso come grave spell; +5 ft Velocita' dei thrall calcolata (getThrallSpeedBonus) e mostrata nel modale; i thrall non sono attori, nessun altro effetto"
+ },
+ "Flesh": {
+  "status": "A",
+  "priority": "-",
+  "note": "Dead Weight concesso come grave spell; terreno difficile del thrall distrutto = effetto di terreno al tavolo (promemoria nel modale)"
+ },
+ "Spirit": {
+  "status": "A",
+  "priority": "-",
+  "note": "Life Tap concesso come grave spell; danno spirituale/del vuoto dei Colpi del thrall calcolato in getThrallStats e mostrato nel modale; i thrall sono miniature"
+ },
+ "Fatal Method": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta Puppeteer/Reaper in pianificazione (featurePlanChoices, mergeNecromancerSelection) salvata in classSpecializationId; effetti nelle voci Puppeteer/Reaper"
+ },
+ "Grim Fascination": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta Blood/Bone/Flesh/Spirit in pianificazione; spell concessa via getGraveSpells; enhancement nelle voci singole"
+ },
+ "Puppeteer": {
+  "status": "A",
+  "priority": "-",
+  "note": "terzo thrall per Create Thrall (getThrallsPerCreateThrall, bottone +3); azione Consume Thrall con rigenerazione del Punto Focus implementata (consumeThrall)"
+ },
+ "Reaper": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenze calcolate (NECROMANCER_REAPER_OVERRIDE); Colpo gratuito 'thrall teamwork' dipende da posizione e alleati al tavolo (promemoria nel modale)"
+ },
+ "Grave Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell + cantrip concessi in spellcasting.focusSpells (classSpellExtras), riserva Focus = n. grave spell max 3 (getNecromancerFocusPoolMax); scheda 'Incantesimi grave' del modale con CD, rango (meta' livello) e numeri di ogni incantesimo (graveSpellEffects), bonus a se stessi (Muscle Barrier, Bind Heroic Spirit, Bony Barrage) applicati con toggle `self:effect:*` via regole di supplemento (classFeatureChoices); Refocus (+1, +2 distruggendo un thrall, Grave Focus = riserva piena) applicato alla riserva Focus dal modale (refocusNecromancer)"
+ },
+ "Mastery of Life and Death": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta vuoto/vitalita' per bersaglio: su ogni incantesimo grave con danni void o vitality la scheda del modale mostra l'alternativa (getMasteryAlternativeDamageType) da applicare a mano a ciascun bersaglio; bersagliare vivi e non morti e' una scelta al tavolo (nessun bersaglio nella scheda); le cure non cambiano"
+ },
+ "Necromancer Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "tabella slot confrontata riga per riga con 'Necromancer Spells per Day' (Impossible Magic): trovato e corretto un errore al 19 (rango 9 aveva 1 slot invece di 2), ora coperta da test su tutti i 20 livelli; occulta, Int, 5 cantrip e libro (BOOK_CLASSES) ok; il 'dirge' e' il libro (knownSpells): si prepara solo da li, e il modale mostra incantesimi/cantrip usati su consentiti (8 cantrip + harm + 4, +2 per livello) con avviso se superati (getDirgeUsage); nessun blocco duro per non impedire il builder libero tra livelli"
+ },
+ "Undead Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "Lore Undead Lore addestrata a 1, esperta 3, maestra 7, leggendaria 15 (Int) concessa in featSkillEffects.applyFeatSkillGrants (come Esoteric Lore); testata in featSkillEffects.test; limite 'solo Ricordare Conoscenze su non morti' non imposto"
+ },
+ "Inevitable Return": {
+  "status": "A",
+  "priority": "-",
+  "note": "reazione livello 3: bottone nel modale (tab Thrall) che crea un thrall Medio e consuma una reazione; reazioni per turno 1 (2 con Endless Return) in getInevitableReturnReactionsFor, contatore azzerato da 'Nuovo turno'; trigger (nemico Piccolo/Medio entro 9 m che muore) e taglia del thrall decisi dal giocatore al tavolo"
+ },
+ "Mental Wards": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' esperto a 3 calcolato (classProgressions); successo->critico vs mentale/possessione da non morti o infestanti e' un grado di successo deciso al tavolo (CD e tiro del GM): la scheda mostra il promemoria nell'etichetta del TS Volonta' (saveDegreeUpgrades, condizione undead-mental) da applicare a mano"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto a 5 (classProgressions)"
+ },
+ "Expert Necromancy": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza di lancio esperta a 7 (FULL_CASTER 7/15/19, coerente col testo)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperta a 7 (classProgressions)"
+ },
+ "Unnatural Fortitude": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestra a 11 calcolata; successo->critico su ogni TS Tempra e' un grado di successo risolto al tavolo: promemoria nell'etichetta del TS Tempra (saveDegreeUpgrades), applicato a mano"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "semplici/senz'armi esperti a 11; marziali esperte a 11 solo con Reaper (classProgressions)"
+ },
+ "Light Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/senza armatura esperte a 13 (classProgressions)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: Necromancer CASTER_LEVELS (13, nessuna Greater), come altri incantatori"
+ },
+ "Master Necromancy": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza di lancio maestra a 15 (FULL_CASTER)"
+ },
+ "Undying Resilience": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra leggendaria a 17 calcolata; critico fallimento->fallimento e danni dimezzati su fallimento sono gradi di successo risolti al tavolo: promemoria nell'etichetta del TS Tempra (saveDegreeUpgrades), applicati a mano"
+ },
+ "Epitaph": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot di 10 rango unico a 19 (NECROMANCER_PROGRESSION aggiunge 1 slot al 19); limiti 'non usabile con abilita' che danno slot' non applicati"
+ },
+ "Legendary Necromancy": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza di lancio leggendaria a 19 (FULL_CASTER)"
+ },
+ "Death Speaker": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 circostanza a Diplomazia vs non morti come modificatore opzionale; ignorare mindless e immunita' a emozione/paura/mentale = regola narrativa"
+ },
+ "Reach of the Dead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector (necromancerSimpleFeats) mostrato nel riepilogo; origine incantesimo da un thrall non implementata"
+ },
+ "The Hallowed Dead": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 (+2 dal 10) danni spirituali dei Colpi del thrall in getThrallStats; tratto holy e anatema = scelta narrativa/GM"
+ },
+ "The Unholy Dead": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 (+2 dal 10) danni spirituali dei Colpi del thrall in getThrallStats; tratto unholy e anatema = scelta narrativa/GM"
+ },
+ "Undead Familiar": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; il famiglio non morto (immunita', 1 abilita') non modellato; ActiveEffectLike familiarAbilities letto solo da codice Foundry legacy (src/data/module, non usato)"
+ },
+ "Widespread Fascination": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta della fascinazione per copia (setWidespreadFascination), grave spell aggiunta e riserva Focus +1 (testato in gapFixes/classSpells.test)"
+ },
+ "Bone Speaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Recall Knowledge su viventi con Lore Non Morti, esame forense)"
+ },
+ "Deathly Scream": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: emanazione 5 ft, 1d4 mentali per rango, Volonta' non base (spaventato 1/2); applicazione al bersaglio manuale"
+ },
+ "Draining Strike": {
+  "status": "A",
+  "priority": "-",
+  "note": "bottoni nel modale che distruggono 1-3 thrall (limite 1/2/3 per livello, applyDrainingStrike) e mostrano i d6 spirituali; il giocatore tira e si cura di pari valore; DamageDice della regola non verificato ma sostituito dal calcolo del modale"
+ },
+ "Enhanced Undead Familiar": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice attivo (ActiveEffectLike su familiarAbilities non letto); famiglio non morto non modellato"
+ },
+ "Invert Harm": {
+  "status": "B",
+  "priority": "M",
+  "note": "solo detector (hasInvertHarm), nessun chiamante: Harm non cura i viventi"
+ },
+ "Muscle Barrier": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: 10 PF temporanei per rango; +1 di stato ad Atletica con toggle 'Muscle Barrier attivo' (pannello situazionale); applicazione al bersaglio manuale"
+ },
+ "Song of the Soul": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: cura 1d8 per rango e guarigione rapida pari al rango; applicazione al bersaglio manuale"
+ },
+ "Undead Creator": {
+  "status": "A",
+  "priority": "-",
+  "note": "rituale Create Undead aggiunto a spellcasting.rituals con processClassSpellExtras e rimosso se il talento sparisce (necromancerData.undeadCreatorRitual); nessun secondario: il giocatore tira il secondo controllo (testo)"
+ },
+ "Body Shield": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle body-shield: +2 AC situazionale e resistenza pari al livello condizionale (pipeline generica FlatModifier/Resistance); verifica thrall adiacente e distruzione manuali; numeri anche nel modale"
+ },
+ "Bony Barrage": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: cono 30 ft, 1d10 perforanti per rango (base Riflessi); +1 di stato alla CA con toggle 'Bony Barrage attivo'; applicazione al bersaglio manuale"
+ },
+ "Ghostly Stride": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, azione di movimento"
+ },
+ "Mobile Thralls": {
+  "status": "A",
+  "priority": "-",
+  "note": "velocita' di scalare/nuoto (volo dall'8) mostrate nelle statistiche del thrall; i thrall sono miniature, nessun attore"
+ },
+ "Osteo Armaments": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: l'arma di osso +1/+2/+3 striking non viene creata"
+ },
+ "Overwhelming Harm": {
+  "status": "A",
+  "priority": "-",
+  "note": "promemoria nel modale: Harm a 3 azioni come emanazione 60 ft; area gestita al tavolo"
+ },
+ "Vampiric Spell": {
+  "status": "A",
+  "priority": "-",
+  "note": "PF temporanei = meta' (arrotondata per difetto) del danno iniziale: calcolatore nel modale (getVampiricSpellTempHp); il danno e' inserito dal giocatore (nessun bersaglio sul tavolo); durata 1 minuto promemoria; bottone 'Applica' concede i PF temporanei (applyVampiricSpell, non si sommano)"
+ },
+ "Void Siphon (Necromancer)": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle void-siphon: resistenza al vuoto pari al livello (pipeline generica) e bottone che concede PF temporanei pari al livello (applyVoidSiphon, non si sommano); durata 1 round manuale"
+ },
+ "Bind Heroic Spirit": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: +1 di stato (+2 dal rango 6) ad attacco e salvezze con toggle 'Bind Heroic Spirit attivo'; applicazione al bersaglio manuale"
+ },
+ "Bloody Tendrils": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: 3 tentacoli (+1 ogni 3 ranghi oltre il 3) con 1d12 per tentacolo (+1d12 ogni 3 ranghi), Riflessi base; applicazione al bersaglio manuale"
+ },
+ "Bone Burst": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, reazione con danno ad area"
+ },
+ "Collateral Reinforcement": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, azione senza numeri"
+ },
+ "Conjurer of Corpses": {
+  "status": "A",
+  "priority": "-",
+  "note": "Summon Undead nelle conosciute e slot extra al rango piu' alto riservato a summon-undead (classSpellExtras, testato in classSpells.test); trattare evocati come thrall solo testo"
+ },
+ "Corrupted Ground": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: danni aura a fine turno non calcolati"
+ },
+ "Hallowed Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: danni aura a fine turno non calcolati"
+ },
+ "Reclaim Power": {
+  "status": "A",
+  "priority": "-",
+  "note": "bottoni che distruggono 1-3 thrall e curano livello x thrall (applyReclaimPower, tetto PF max); riduzione della condizione con 3 thrall e frequenza 1/10 min manuali"
+ },
+ "Zombie Horde (Necromancer)": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: esplosione 10 ft, danni ripetuti 1d4 per rango (Tempra base); applicazione al bersaglio manuale"
+ },
+ "Conglomerate of Limbs": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: thrall Enorme da 40 PF (+10 per rango oltre il 4), Velocita' 25, due Colpi per Thrall Charge; applicazione al bersaglio manuale"
+ },
+ "Final Spite": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: reazione libera con 4d4 veleno persistente e TS base"
+ },
+ "Infuse Void": {
+  "status": "A",
+  "priority": "-",
+  "note": "promemoria con il bonus (+rango danni del vuoto sull'incantesimo grave seguente, spellshape della regola FlatModifier) e bottone +1 Punto Focus (1 ogni 10 min manuale)"
+ },
+ "March of the Dead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, azione 1/giorno"
+ },
+ "Poison Drinker": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Nota (regola Note) senza calcolo della cura"
+ },
+ "Sanguine Transference": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: nessun numero da calcolare (spostamento del corpo); applicazione al bersaglio manuale"
+ },
+ "Wings of Bone and Sinew": {
+  "status": "A",
+  "priority": "-",
+  "note": "BaseSpeed fly 30 sotto il 16 come velocita' condizionale (verificato con test, livello 8), dal 16 con toggle 'wings-of-bone-and-sinew' (test); frequenza 1/ora, durata 1 minuto e distruzione del thrall manuali"
+ },
+ "Blossoming Gore": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: sanguinamento persistente 10 (+2 per rango oltre il 5), esplosione 20 ft, Tempra; applicazione al bersaglio manuale"
+ },
+ "Desperate Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: prove di forza con attacco con incantesimo"
+ },
+ "Expanded Necromancy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessuna lista dirge da estendere"
+ },
+ "Necromantic Lifesense": {
+  "status": "A",
+  "priority": "-",
+  "note": "Sense lifesense imprecisa 30 ft da regola Sense (recalcMovementSenses)"
+ },
+ "Overburdening Spell": {
+  "status": "A",
+  "priority": "-",
+  "note": "spellshape: promemoria con -15 ft (-30 ft per scalare/volare/nuotare) mostrato nel modale; applicato dal GM al bersaglio sul tavolo"
+ },
+ "Skeletal Extension": {
+  "status": "A",
+  "priority": "-",
+  "note": "spellshape: promemoria con portata +10 ft e Passo 15 ft fino a fine turno mostrato nel modale; portata e movimento al tavolo"
+ },
+ "Speak With Days Long Dead": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo (10 minuti di canalizzazione)"
+ },
+ "Become as Spirit": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 Evadere come modificatore opzionale; resistenza pari a meta' livello per 1 round dopo la distruzione di un thrall mostrata nel modale (getBecomeAsSpiritResistance); ignorare terreno difficile naturale e muoversi negli spazi altrui = toggle terrain:natural / testo"
+ },
+ "Bridge of Graves": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: ponte lungo 120 ft (+20 per rango oltre il 6), PF 40 (+20), larghezza +5 ft per rango; applicazione al bersaglio manuale"
+ },
+ "Endless Return": {
+  "status": "A",
+  "priority": "-",
+  "note": "seconda reazione di Inevitable Return calcolata (getInevitableReturnReactionsFor) e visibile nel contatore del modale"
+ },
+ "Grave Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "getRefocusPoints riempie la riserva e il bottone Rifocalizzazione del modale Necromancer (refocusNecromancer) aggiorna davvero focusPool; il pulsante Refocus generico della scheda resta quello standard (+tutta la riserva)"
+ },
+ "Reinforced Skeleton": {
+  "status": "A",
+  "priority": "L",
+  "note": "resistenze = meta' livello ai due tipi scelti (ChoiceSet) e +5 ft stato a tutte le Velocita' (pipeline generica, UI di scelta non verificata); +10 ft per 1 round dopo distruzione thrall non gestito"
+ },
+ "Sanguine Mastery": {
+  "status": "A",
+  "priority": "L",
+  "note": "resistenza al sangue = meta' livello; guarigione rapida condizionale (toggle sanguine-mastery) = meta' livello"
+ },
+ "Thick Skin": {
+  "status": "A",
+  "priority": "-",
+  "note": "PF massimi +livello (FlatModifier hp in recalcDefenses); Malato 1 solo testo; getThickSkinHP e' codice morto"
+ },
+ "Amalgamate": {
+  "status": "A",
+  "priority": "-",
+  "note": "modello thrall 'amalgamation' (Grande, portata 10, Velocita' 25, bonus di stato ai danni = livello) in necromancerThrallModel; la fusione di due thrall e' lo spostamento delle miniature al tavolo (aggiunta manuale dalla tab Thrall)"
+ },
+ "Blood Pool": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, reazione"
+ },
+ "Instinctual Creation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Nota (regola Note iniziativa) e detector: i 2 thrall non vengono aggiunti al tracker"
+ },
+ "Ocular Flesh": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Recurring Nightmare": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: thrall in volo 60 ft, Colpo +2d6 (3d6 dal rango 8), Volonta' spaventato; applicazione al bersaglio manuale"
+ },
+ "Skeletal Lancers": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: 5 thrall Velocita' 30, portata 10, 5 perforanti passivi, Colpo +2d6 (3d6 dal rango 8); applicazione al bersaglio manuale"
+ },
+ "Unholy Resurrection": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot extra al rango piu' alto ristretto a raise-dead (buildRestrictedSlots source unholy-resurrection, richiede feat a livello 14, testato); la restrizione della dirge (Raise Dead aggiunto alla lista) non e' imposta perche' la lista non e' limitata"
+ },
+ "Anatomical Quartering": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: 4 Colpi con danni fisici convertiti in spirituali"
+ },
+ "Beckoning Dirge": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, 1/giorno"
+ },
+ "Desperate Revival": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, reazione 1/giorno"
+ },
+ "Flesh Tsunami": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: cono 60 ft, terreno difficile maggiore, Tempra per Immobilizzato; applicazione al bersaglio manuale"
+ },
+ "Temporary Possession": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: Volonta' non base: 1/2/3 azioni a seconda del grado; applicazione al bersaglio manuale"
+ },
+ "Calcification": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: Tempra non base: rallentato 1/2 e debolezza al contundente 5/10; applicazione al bersaglio manuale"
+ },
+ "Dread Mosquito Storm": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: esplosione 60 ft, stadi di malattia 3d10/4d10/5d10, Tempra; applicazione al bersaglio manuale"
+ },
+ "Ectoplasmic Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: +1 CA agli alleati in aura 30 ft non attivabile"
+ },
+ "Power Hungry": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector (hasPowerHungry), nessun chiamante: riempimento riserva con Reclaim Power x3 assente"
+ },
+ "Reanimate Foe": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: 100 PF, perde 15 PF per turno (50 con fallimento), prova di Conoscenza dei Non Morti; applicazione al bersaglio manuale"
+ },
+ "Final Union": {
+  "status": "A",
+  "priority": "-",
+  "note": "Bind Heroic Spirit 10 rango at-will (innateSpellSources); Additional Lore ora concesso come Lore a scelta addestrata (featSkillGrants 'final union'); immunita' e 200 PF da cadavere come testo"
+ },
+ "Instant Army": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: 20 thrall non aggiunti al tracker"
+ },
+ "Living Graveyard": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: thrall Gargantuesco 400 PF, Velocita' 60, portata 15, Colpo +3d6, emanazione 10 ft Tempra; applicazione al bersaglio manuale"
+ },
+ "Mortem Ultimatum": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot di 10 rango a 20 (classSpellExtras, richiede Epitaph)"
+ },
+ "Perfected Thrall": {
+  "status": "A",
+  "priority": "-",
+  "note": "grave spell concessa (regge _id e slug dopo migrateFeatIds) e effetto calcolato in graveSpellEffects.getGraveSpellEffect con CD occulta/Int: thrall da 200 PF, Velocita' 40, -20 PF invece della distruzione, Colpo +6d6; applicazione al bersaglio manuale"
+ },
+ "Soul Thief": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo, azione 1/giorno"
+ },
+ "Command a Thrall": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessuna azione, thrall tracciati a mano"
+ },
+ "Consume Thrall": {
+  "status": "A",
+  "priority": "-",
+  "note": "azione gratuita 1/giorno: bottone nel modale (canConsumeThrall/consumeThrall) richiede 0 PF e un thrall, lo distrugge e porta la riserva Focus a 1; flag giornaliero azzerato dal bottone 'preparazione giornaliera'; distanza 9 m verificata dal giocatore; PF utilizzabili solo per un incantesimo grave (promemoria nella descrizione)"
+ }
+}
