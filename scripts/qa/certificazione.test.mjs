@@ -5,7 +5,8 @@ import { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { attendiSalvataggio, avviaProgressoBrowser, leggiParte, ripetiParte, verificaParte } from './certificazione.mjs';
+import { Window } from 'happy-dom';
+import { attendiSalvataggio, avviaProgressoBrowser, esegui, leggiParte, ripetiParte, verificaParte } from './certificazione.mjs';
 import { REPO } from './ambiente-qa.mjs';
 import { progresso } from '../../src/certificazione/progresso.ts';
 import { normalizzaArchivio, perApertura } from '../../src/certificazione/strati/volatiliJson.ts';
@@ -26,6 +27,44 @@ function parte(ids = ['a', 'c']) {
 }
 
 const rigenera = () => parte();
+
+test('aumenti iniziali: alla riapertura cambia la chiave senza spegnere la stirpe', async t => {
+    const finestra = new Window();
+    t.after(() => finestra.close());
+    const { document } = finestra;
+    // Come in AbilityBoostModal, i pulsanti arrivano dopo l'apertura. Playwright
+    // aspetta un elemento per click e waitFor, mentre evaluateAll legge subito.
+    const mostraFonti = () => {
+        if (document.querySelector('.boost-sources')) return;
+        document.body.innerHTML = `<div class="boost-sources">
+            <button data-testid="boost-ancestry-int" class="boost-option selected"></button>
+            <button data-testid="boost-ancestry-con" class="boost-option selected"></button>
+            <button data-testid="boost-class-dex" class="boost-option selected"></button>
+            <button data-testid="boost-class-int" class="boost-option"></button>
+        </div>`;
+    };
+    const page = {
+        getByTestId(id) {
+            if (id === 'plan-boosts') return { click() {} };
+            if (id === 'plan-ready-1') return { waitFor() {} };
+            return { click() {
+                mostraFonti();
+                document.querySelector(`[data-testid="${id}"]`).classList.toggle('selected');
+            } };
+        },
+        locator(css) {
+            if (css === '.modal-footer .modal-btn-primary') return { click() {}, waitFor() {} };
+            return {
+                first() { return this; },
+                waitFor() { mostraFonti(); assert.ok(document.querySelector(css)); },
+                evaluateAll(fn) { return fn([...document.querySelectorAll(css)]); },
+            };
+        },
+    };
+    await esegui(page, { a: 'aumenti iniziali', livello: 1, fonti: { ancestry: ['int', 'con'], class: ['int'] } });
+    assert.deepEqual([...document.querySelectorAll('.selected')].map(b => b.getAttribute('data-testid')),
+        ['boost-ancestry-int', 'boost-ancestry-con', 'boost-class-int']);
+});
 
 test('il copione rigenerato tollera solo un altro orario ISO della dedizione', () => {
     function costruisci(lastUpdated) {

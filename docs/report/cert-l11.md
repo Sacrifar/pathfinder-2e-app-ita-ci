@@ -191,3 +191,74 @@ Altri lettori controllati: `progresso-banco.mjs` esclude i copioni prima di apri
 Nessuna decisione pendente. Nessuna modifica all’app. Chromium reale non ripetuto per questo correttivo. Il giro intero, la build, la suite completa, gli audit separati e `tsc -b` restano in CI. Nessun commit, push o cambio di branch.
 
 ESITO: R5 chiuso sì, prove verdi sì
+
+## Correttivo 3
+
+PR #815, branch `claude/cert-l11`, base `2f36cec2c`. Rilievi aggiuntivi assenti. Ho confrontato i sette log del run 50358708532 con i clic e i salvataggi locali.
+
+### Causa e correzione
+
+Un difetto del copione. Il Truffatore apre due volte gli aumenti iniziali, prima con DES e poi con la chiave della dedizione. `AbilityBoostModal` parte con le fonti vuote e le popola in `useEffect`. Alla riapertura `evaluateAll` può restituire subito zero pulsanti selezionati. I clic successivi aspettano i pulsanti, che a quel punto sono già selezionati. `toggleBoostSource` toglie quindi entrambi gli aumenti di stirpe. La finestra applica esattamente le scelte rimaste.
+
+In `scripts/qa/certificazione.mjs` il gesto aspetta il primo pulsante visibile della fonte prima di leggerne le selezioni. La fonte può legittimamente non avere alcuna scelta attiva. Invariati l'ordine dei gesti, i dati attesi, i confronti, le eccezioni e i volatili. Nessuna modifica all'app.
+
+Altri lettori controllati: `azioni.ts`, `copioneBrowser.ts`, `piano-browser.mjs`, `AbilityBoostModal.tsx`, `boostActions.ts`, `CharacterSheetPage.tsx`, `SkillTrainingModal.tsx`, `attendiSalvataggio` e `ripeti`.
+
+### Test visti rossi prima del fix
+
+`scripts/qa/certificazione.test.mjs` — «aumenti iniziali: alla riapertura cambia la chiave senza spegnere la stirpe». Con i pulsanti disponibili soltanto al primo gesto che ne attende la presenza restava selezionata la sola INT di classe. Mancavano INT e COS di stirpe.
+
+### Riproduzione in Chromium
+
+Vite dev sulla porta 5195, Chromium a 1440 × 900 in inglese. Nello scratchpad `c3-browser.mjs` richiama `ripetiParte` e `ripeti` di `scripts/qa/certificazione.mjs` su un PG alla volta, ogni volta in un contesto nuovo. Copione di `rogue-25` da `salvataggio.cert.test.ts` (parte 24/57, 12/12 verdi), gli altri da `piano-browser.mjs` con un indice per volta su 57. Stessi copioni prima e dopo.
+
+Con i tempi normali di Vite dev i nove PG passavano già prima della modifica. Per riprodurre lo scarto in modo deterministico, solo nello scratchpad ho ritardato di 200 ms il primo `MessagePort.postMessage` alla seconda apertura degli aumenti, lasciando invariati i dati e i clic. Ho registrato i pulsanti letti e quelli cliccati, lo stato di selezione prima del clic, l'archivio e il contatore di addestramento. Con lo script originale sono ricomparsi tutti e nove gli errori della CI. In ciascun caso il copione leggeva `[]` e poi cliccava due pulsanti già selezionati.
+
+| PG | Classe | Causa osservata a L1 | Correzione |
+|---|---|---|---|
+| rogue-10 | Copione | Secondo clic su CAR e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare CAR e COS a 16, PF 19 |
+| rogue-12 | Copione | Secondo clic su SAG e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare SAG e COS a 16, PF 19 |
+| rogue-20 | Copione | Secondo clic su CAR e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare CAR e COS a 16, PF 19 |
+| rogue-22 | Copione | INT e COS deselezionate, INT 14 e 9/9 posti, Diplomacy disabilitata | Attendere le opzioni e conservare INT 16, 7 + 3 posti |
+| rogue-23 | Copione | Secondo clic su CAR e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare CAR e COS a 16, PF 19 |
+| rogue-25 | Copione | Secondo clic su CAR e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare CAR e COS a 16, PF 19 |
+| rogue-27 | Copione | Secondo clic su CAR e COS, entrambe a 14 e PF 18 | Attendere le opzioni e conservare CAR e COS a 16, PF 19 |
+| rogue-29 | Copione | INT e COS deselezionate, INT 14 e 9/9 posti, Intimidation disabilitata | Attendere le opzioni e conservare INT 16, 7 + 3 posti |
+| rogue-31 | Copione | INT e COS deselezionate, INT 14 e 9/9 posti, Religion disabilitata | Attendere le opzioni e conservare INT 16, 7 + 3 posti |
+
+### Verifiche del correttivo
+
+- Chromium dopo la modifica, con lo stesso ritardo sul secondo passaggio. 9/9 verdi, 180 salvataggi da L1 a L20 e 9 archivi identici alla riapertura in 914,87 s. Senza ritardo altri due PG verdi anche nel run originale, `rogue-21` e `bard-04`, 40 salvataggi e 2 riaperture in 190,24 s. Tempi di ripetizione esclusa la generazione dei copioni. Browser e server chiusi.
+- `node --test --test-concurrency=1 scripts/giro-banco/*.test.mjs scripts/qa/certificazione.test.mjs` verde, 106/106 in 63,58 s, inclusa la nuova regressione.
+- Vitest mirato con 1–2 fork, 99/99 verdi in 51,46 s su `CharacterSheetPage.statActions.dom.test.tsx`, `SkillTrainingModal.positions.dom.test.tsx`, `boostActions.test.ts` e `skillActions.test.ts`.
+- test:guardie: verde in 570 s con `npm.cmd run test:guardie`. Principale 6.048 superate e 32 saltate, audit delle guardie 195 superate e 3 saltate, isolati 14 superate. Totale 6.257 superate e 35 saltate. Con accesso CIM negato, letture successive di `Get-Process` hanno confermato che l'unico processo Node presente prima dell'avvio era inattivo.
+- `npm.cmd run check:delegato -- --no-tsc --base 2f36cec2c --allow "scripts/qa/certificazione.mjs,scripts/qa/certificazione.test.mjs,docs/report/cert-l11.md"` verde sui tre file, incluse fixture QA. Tipi e lint degli script verificati separatamente. `git diff --check` pulito.
+- ESLint verde sui due script con `--no-ignore` e regole `no-unused-vars`, `no-unreachable` e `no-dupe-keys`.
+- `tsc --noEmit --allowJs --checkJs` mirato ai due script, normalmente esclusi dal progetto, rosso. Corretto nel test nuovo l'accesso a `dataset` su `Element` con `getAttribute`. Ripetuto il confronto con l'API TypeScript, risoluzione Bundler e alias del progetto, leggendo la base con `git show` in memoria. 27 diagnostiche identiche a `2f36cec2c` per file, riga di sorgente, codice e messaggio. Di queste 15 nei due script (tipo dell'ambiente e oggetti parziali dei test preesistenti), 12 nelle dipendenze. Nessuna nuova diagnostica.
+
+### Checklist del correttivo
+
+1. Rosso prima del fix — sì, prova Node e nove riproduzioni in Chromium.
+2. EN e IT — n.a. Nessuna stringa dell'app.
+3. Inglese in italiano — n.a. Percorso QA in inglese.
+4. Slug e ID — n.a. Nessuna modifica.
+5. Livello — sì, L1–L20 e riapertura per 11 PG.
+6. Righe situazionali — n.a. Nessun modificatore.
+7. Inventario — n.a. Dati invariati.
+8. Desktop e mobile — n.a. Nessuna schermata modificata. Provato il copione desktop.
+9. Doppia applicazione — sì, la regressione verifica che il cambio della chiave lasci attivi i due aumenti di stirpe.
+10. Riscontro sul codice — sì, confrontati log CI, clic, dati salvati ed esiti locali.
+11. Manuale — n.a. Nessuna modifica alle regole.
+12. Advisor — n.a. Strumento assente, nessuna consultazione.
+13. Altri oggetti — n.a. Nessun oggetto coinvolto.
+14. Prove dell'area — sì, banco e certificazione QA.
+15. Lettori — sì, elencati sopra.
+16. Collisioni — sì, ogni fonte è distinta per prefisso e ogni PG ha un contesto vuoto.
+
+### Limiti e consegna
+
+Nessuna decisione pendente. Da verificare in CI la build di produzione e il giro intero. Suite completa, audit separati e `tsc -b` non eseguiti in locale. Nessun commit, push o cambio di branch.
+
+Candidato strumento — una prova Chromium che ritardi il rendering delle scelte alla riapertura permetterebbe di individuare altre letture premature di elenchi vuoti.
+
+ESITO: PG verdi 9 su 9, bug app trovati 0 (corretti 0), difetti copione 1, guardie verdi sì

@@ -101,7 +101,7 @@ export async function attendiSalvataggio(page, livello, atteso, slugTalenti) {
     throw new Error('Salvataggio assente L' + livello);
 }
 
-async function esegui(page, c) {
+export async function esegui(page, c) {
     const trova = id => page.getByTestId(id);
     const clic = id => trova(id).click();
     const riga = id => clic('plan-' + id);
@@ -149,7 +149,11 @@ async function esegui(page, c) {
                     continue;
                 }
                 const prefisso = 'boost-' + fonte + '-';
-                const selezionati = await page.locator('[data-testid^="' + prefisso + '"].selected')
+                // AbilityBoostModal popola le fonti in un effetto. evaluateAll non aspetta:
+                // alla riapertura un falso elenco vuoto fa spegnere le scelte già attive.
+                const opzioni = '[data-testid^="' + prefisso + '"]';
+                await page.locator(opzioni).first().waitFor();
+                const selezionati = await page.locator(opzioni + '.selected')
                     .evaluateAll(lista => lista.map(x => x.dataset.testid));
                 const richiesti = scelte.map(s => prefisso + s);
                 for (const id of selezionati) if (!richiesti.includes(id)) await clic(id);
