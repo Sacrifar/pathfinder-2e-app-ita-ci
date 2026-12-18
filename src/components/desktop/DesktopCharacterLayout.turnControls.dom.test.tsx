@@ -3,6 +3,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
@@ -28,7 +29,7 @@ beforeEach(() => {
     root = createRoot(container);
 });
 afterEach(async () => {
-    await act(async () => { root.unmount(); });
+    await unmountSheet(root);
     container.remove();
     localStorage.clear();
     _resetCharacterStorageForTests();
@@ -48,6 +49,9 @@ const labels = () => [...container.querySelectorAll('.turn-controls button')].ma
 describe('comandi di turno sulla scheda', () => {
     it('al computer, una volta sola', async () => {
         await mount(false);
+        // I comandi sono fuori da Suspense: conta anche eventuali duplicati nel pannello Armi.
+        await settleSheetPanels();
+        expect(container.querySelector('.weapons-panel')).not.toBeNull();
         expect(labels()).toEqual(['Inizio turno', 'Fine turno', 'Fine incontro']);
     });
 

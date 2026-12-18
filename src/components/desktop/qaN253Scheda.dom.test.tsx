@@ -11,6 +11,7 @@ import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { getClassDC } from '../../utils/sheetStats';
 import { calculateConditionPenalties } from '../../utils/conditionModifiers';
 import { SheetTabContent } from './SheetTabContent';
+import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
 import { FeatsPanel } from './FeatsPanel';
 import { getFeats } from '../../data/pf2e-loader';
 import { isRepeatableFeat } from '../../utils/repeatableFeat';
@@ -28,8 +29,8 @@ beforeEach(() => {
     document.body.appendChild(container);
     root = createRoot(container);
 });
-afterEach(() => {
-    act(() => root.unmount());
+afterEach(async () => {
+    await unmountSheet(root);
     document.body.innerHTML = '';
     localStorage.clear();
 });
@@ -53,7 +54,7 @@ describe('Sfoglia talenti (scheda desktop)', () => {
                 onAddGear={vi.fn()} onActionClick={vi.fn()} onTogglePreparedTactic={vi.fn()} onDeitySelect={vi.fn()} />,
         );
         await mostra();
-        await act(async () => { await vi.dynamicImportSettled(); });
+        await settleSheetPanels();
         const aggiungi = async (n: number) => {
             await click('.feats-panel .header-btn');
             await act(async () => { document.body.querySelectorAll<HTMLElement>('.feat-browser-list > *')[n].click(); });

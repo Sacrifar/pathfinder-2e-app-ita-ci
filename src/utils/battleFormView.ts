@@ -295,7 +295,10 @@ export function computeBattleFormView(character: Character, selection: BattleFor
     const upgrade = grants.map(g => g.upgrade).find(u => !!u && (character.level ?? 1) >= u.minLevel);
 
     let ac: BattleFormView['ac'];
-    if (resolved.ac) {
+    if (penalties.fixedAC !== undefined) {
+        const fixed = penalties.fixedAC;
+        ac = { formula: String(fixed), base: fixed, bonus: 0, total: fixed, optional: [] };
+    } else if (resolved.ac) {
         const base = Number(evaluateFormulaWithCharacter(resolved.ac.formula, character));
         // Aquatic Combat's Off-Guard (-2 AC, rangeToggles.ts) is for a creature with no swim Speed: a form that swims does not take it, whatever the character's own Speeds
         const formSwims = (resolved.speeds.swim ?? 0) > 0;

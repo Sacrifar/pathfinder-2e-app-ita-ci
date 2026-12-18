@@ -2,7 +2,8 @@
  * Rogue Eldritch Trickster (racket): scegli un archetipo multiclasse da incantatore e ottieni la sua
  * Dedizione come talento bonus (anche senza il prerequisito di livello). Il talento e' una voce 'bonus'
  * marcata grantedBy 'eldritch-trickster', ricostruita a ogni ricalcolo: cambiando racket o scelta sparisce da sola.
- * Magical Trickster e' di livello 2 per questo racket (getEffectiveFeatLevel, usato da FeatBrowser). Non gestito: attributo chiave a scelta (si imposta a mano).
+ * Magical Trickster e' di livello 2 per questo racket (getEffectiveFeatLevel, usato da FeatBrowser).
+ * classKeyAbility propone anche la caratteristica da incantatore della Dedizione scelta.
  */
 
 import type { Character } from '../types/character';
@@ -12,20 +13,8 @@ import { viewForClass } from './classFeatureOf';
 
 export const ELDRITCH_TRICKSTER_GRANT = 'eldritch-trickster';
 
-/** Archetipi con talenti di incantesimo base/esperto/maestro (tag spellcasting-multiclass-archetype). */
-export const ELDRITCH_TRICKSTER_ARCHETYPES: { id: string; en: string; it: string }[] = [
-    { id: 'animist', en: 'Animist', it: 'Animista' },
-    { id: 'bard', en: 'Bard', it: 'Bardo' },
-    { id: 'cleric', en: 'Cleric', it: 'Chierico' },
-    { id: 'druid', en: 'Druid', it: 'Druido' },
-    { id: 'magus', en: 'Magus', it: 'Magus' },
-    { id: 'oracle', en: 'Oracle', it: 'Oracolo' },
-    { id: 'psychic', en: 'Psychic', it: 'Psichico' },
-    { id: 'sorcerer', en: 'Sorcerer', it: 'Stregone' },
-    { id: 'summoner', en: 'Summoner', it: 'Evocatore' },
-    { id: 'witch', en: 'Witch', it: 'Strega' },
-    { id: 'wizard', en: 'Wizard', it: 'Mago' },
-];
+import { ELDRITCH_TRICKSTER_ARCHETYPES } from './rogueRacketData';
+export { ELDRITCH_TRICKSTER_ARCHETYPES };
 
 export function isEldritchTrickster(character: Character): boolean {
     // Dual Class: the Rogue may be the second class (its view carries the racket as classSpecializationId)

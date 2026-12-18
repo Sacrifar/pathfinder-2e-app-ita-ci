@@ -14,25 +14,24 @@ import { localizeTrait } from '../../utils/traitLabel';
 import { archetypeCastingLabel } from '../../utils/archetypeSpellFlags';
 import { localizeArchetypeName } from '../../utils/archetypeDedication';
 import { localizeSpellRange, localizeSpellSave, localizeSpellDamage, applySpellcastingModifier, localizeRankBadge, localizeSpellDuration } from '../../utils/spellText';
-import { getBlessedBloodSpellNames } from '../../utils/sorcererEvolutions';
-import { applyBloodragerCast, getBloodragerCantripStatus, getDrainedValue, isBloodragerRepertoireSpell, spellRequiresAttackRoll as spellHasAttackRoll } from '../../utils/bloodragerSpellFeatures';
+import { applyBloodragerCast, getDrainedValue, isBloodragerRepertoireSpell } from '../../utils/bloodragerSpellFeatures';
 import { BloodragerSpellBox } from './BloodragerSpellBox';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
 import { Character, Proficiency, InnateSpell } from '../../types';
 import { getSpellcastingStats } from '../../utils/spellStats';
 import { getFocusSpellStats } from '../../utils/spellPanelStats';
 import { formatResolvedSpellDamage, getSpellDamageRank, resolveSpellDamage } from '../../utils/spellRollModifiers';
+import type { SpellCastSource } from '../../utils/spellVariantKey';
 import { getSpells, LoadedSpell } from '../../data/pf2e-loader';
 import { isSpellcasterClass } from '../../data/spellSlotProgression';
 import { getClassIdByName, getClassNameById } from '../../data/classSpecializations';
 import { applySecondaryClassViewUpdate, secondaryClassView } from '../../utils/secondaryClassView';
 import { classes } from '../../data';
-import { getDeityClericSpellNames } from '../../utils/classSpellExtras';
-import { getSacredListSpellIds } from '../../utils/sacredSpells';
+import { getEmptySpellCount, getOfferedSpells, getRankSpellLimit, getSpellBrowserState } from '../../utils/spellOffers';
 import {
     buildSpellSlugIndex, resolveSpellSlug, getValidKnownSpellIds, getSpellsKnownLimits, getCantripsKnownLimit, groupSpellsByRank,
     getFocusSpellList, splitFocusSpells, getRitualList, getInnateSpellList, getItemSpellList,
-    getArchetypeEntries,
+    getArchetypeEntries, dirgeCantrips, setDirgeCantrip, repertoireView,
     type InnateSpellRow,
 } from '../../utils/spellListData';
 import { innateRowKey, spendInnateUse } from '../../utils/innateRows';
@@ -47,11 +46,7 @@ import {
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { hasEsotericPolymath, getEsotericPolymathAvailableSpells } from '../../utils/esotericPolymath';
 import { hasDeepLore, getDeepLoreExtraSpells, getMaxSpellRank } from '../../utils/deepLore';
-import {
-    isPreparedCaster, getPreparationSource, canRepeatLastPreparation, isSpellInPreparationBook, miraculousSpellRank,
-} from '../../utils/preparedSlots';
-import { getSecondSpellMode } from '../../utils/wizardBond';
-import { mustPrepareCurriculumSpell, isCurriculumSpell } from '../../utils/wizardCurriculumSlot';
+import { isPreparedCaster, canRepeatLastPreparation } from '../../utils/preparedSlots';
 import { applySpellshapesOnCast, consumeArmedSpellshape, getCastSpellshape } from '../../utils/spellshapeBar';
 import { applySpellshapeDamageType, spellshapeAddedTraits, spellshapeExtraNote } from '../../utils/spellshapeEffects';
 import { renderShapedArea } from './spellshapeAreaCell';
@@ -66,7 +61,6 @@ import { getSpellTextRolls } from '../../utils/spellTextRolls';
 import { getSpellTextCell } from './spells/spellTextRollFormulas';
 import { useStableHandlers } from '../../hooks/useStableHandlers';
 import { DeepLoreModal } from './DeepLoreModal';
-import { matchesRemasterAlias } from '../../data/remasterAliases';
 import { clearSpellDamageMaterial } from '../../utils/spellDamageMaterial';
 import { RestrictedSlots } from './spells/RestrictedSlots';
 import { FocusSpellsTab } from './spells/FocusSpellsTab';
@@ -77,10 +71,10 @@ import { RitualsTab } from './spells/RitualsTab';
 import { SpellBrowserModal } from './spells/SpellBrowserModal';
 import { RepertoireSection } from './spells/RepertoireSection';
 import { WizardSpellshapeBar, DruidSpellshapeBar, GenericSpellshapeBar, TerrainAttunementBar } from './spells/SpellshapeBars';
-import { ArchetypeSpellEntry } from './spells/ArchetypeSpellEntry';
+import { ArchetypeSpellEntry, DirgeControls } from './spells/ArchetypeSpellEntry';
 import { abilityAbbrev, formatModifier } from './spells/spellFormat';
 import {
-    readRankChoices, writeRankChoices, defaultRankOpen, findArchetypeEntry, canMakeSignatureSpell, toggleSignatureSpellOf, addHeightenedVersionOf,
+    readRankChoices, writeRankChoices, defaultRankOpen, canMakeSignatureSpell, toggleSignatureSpellOf, addHeightenedVersionOf, fullDeepLoreRanks,
     removeHeightenedVersionOf, repeatPreparationOf, readVariantActions, writeVariantActions,
     type RankOpenChoices, type VariantActions,
 } from '../../utils/spellsPanelState';
@@ -253,7 +247,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
     // Get known heightened levels for a specific spell
     const getKnownHeightenedLevels = (spellId: string): number[] => {
-        const heightenedSpells = character.spellcasting?.heightenedSpells || [];
+        const heightenedSpells = repertoire.spellcasting?.heightenedSpells || [];
         return heightenedSpells
             .filter(h => h.spellId === spellId)
             .map(h => h.heightenedLevel);
@@ -304,83 +298,17 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         return cls ? getName(cls) : getClassNameById(secondView.classId) || '';
     }, [secondView, getName]);
 
-    // Deity cleric spells join the cleric's own list (class or Cleric archetype casting)
-    const deitySpellNames = useMemo(() => {
-        const casting = browserTarget === 'archetype' ? character.spellcasting?.archetypeCasting : getClassNameById(character.classId);
-        if (casting === 'Sorcerer') return new Set(getBlessedBloodSpellNames(character)); // Blessed Blood: fino a 3 incantesimi della divinita'
-        return new Set(casting === 'Cleric' || casting === 'Cleric Archetype' ? getDeityClericSpellNames(character) : []);
-    }, [character, browserTarget]);
-
-    // Prepared caster filling one slot from the browser
-    const slotMode = browserSlotRank !== null && browserSlotIndex !== null && browserTarget === 'class'
-        && activeSubTab !== 'rituals' && isPreparedCaster(character);
-    // Highest spell rank the browser may offer: a Spell Combination partner must be 2+ ranks below the slot
-    const altMode = browserSlotAlt && browserSlotRank !== null && browserSlotIndex !== null
-        ? getSecondSpellMode(character, browserSlotRank, browserSlotIndex) : null;
-    const browserMaxRank = browserSlotRank === null ? null
-        : altMode === 'combination' ? browserSlotRank - 2
-        : browserMiraculous ? miraculousSpellRank(browserSlotRank) : browserSlotRank;
-
-    // Bloodrager: at least one of the two cantrips must require a spell attack roll, so the last one is filtered to those
-    const bloodragerCantripMustAttack = browserTarget === 'class' && activeSubTab === 'class' && !slotMode
-        && !!getBloodragerCantripStatus(character)?.nextMustAttack;
-
-    // Filter spells
-    const filteredSpells = useMemo(() => {
-        let spells = allSpells;
-
-        // Filter by rank
-        if (rankFilter !== 'all') {
-            spells = spells.filter(s => s.rank === rankFilter);
-        } else if (browserSlotRank !== null && character.spellcasting?.spellcastingType === 'prepared' && activeSubTab !== 'rituals') {
-            // Prepared slot of rank N: any ranked spell of rank <= N (lower ones are prepared heightened)
-            spells = spells.filter(s => s.rank >= 1 && s.rank <= browserMaxRank!);
-        }
-
-        // Prepared slot mode: never above the slot rank; book casters only see their repertoire unless the full list is on
-        if (slotMode) {
-            spells = spells.filter(s => s.rank >= 1 && s.rank <= browserMaxRank!);
-            if (getPreparationSource(character) === 'book' && !showFullList) {
-                spells = spells.filter(s => isSpellInPreparationBook(character, s));
-            }
-        }
-
-        // Wizard: the last free slot of a rank is the curriculum slot (only curriculum spells)
-        if (slotMode && !altMode && browserSlotRank !== null && browserSlotIndex !== null && mustPrepareCurriculumSpell(character, browserSlotRank, browserSlotIndex)) {
-            spells = spells.filter(s => isCurriculumSpell(character, s.id));
-        }
-
-        // Filter for rituals only when on rituals tab (before tradition filter)
-        if (activeSubTab === 'rituals') {
-            // Show all rituals except unique ones (matching AON reference)
-            spells = spells.filter(s => s.isRitual === true && s.rarity !== 'unique');
-        } else {
-            // Filter by tradition (default to character's tradition) - skip for rituals
-            const tradToFilter = traditionFilter === 'all'
-                ? undefined
-                : traditionFilter === 'mine' ? (browserTarget === 'archetype' ? findArchetypeEntry(character, browserArchetypeSlug)?.tradition : character.spellcasting?.tradition) : traditionFilter;
-            if (tradToFilter) {
-                const ownList = traditionFilter === 'mine';
-                const sacred = new Set(getSacredListSpellIds(character)); // Sacred Spells: nella propria lista qualunque sia la tradizione
-                spells = spells.filter(s => s.traditions.includes(tradToFilter) || (ownList && (deitySpellNames.has(s.name) || sacred.has(s.id))));
-            }
-        }
-
-        if (bloodragerCantripMustAttack) spells = spells.filter(s => s.rank !== 0 || spellHasAttackRoll(s));
-
-        // Filter by search
-        if (searchQuery) {
-            const q = searchQuery.toLowerCase();
-            spells = spells.filter(s =>
-                s.name.toLowerCase().includes(q) ||
-                (s.nameIt || '').toLowerCase().includes(q) ||
-                matchesRemasterAlias('spells', s.name, q) ||
-                s.traits.some(t => t.toLowerCase().includes(q))
-            );
-        }
-
-        return spells;
-    }, [allSpells, browserSlotRank, browserSlotIndex, altMode, browserMaxRank, slotMode, showFullList, rankFilter, traditionFilter, searchQuery, browserTarget, activeSubTab, deitySpellNames, character, browserArchetypeSlug, bloodragerCantripMustAttack]);
+    // What the browser is filling and the spells it offers (utils/spellOffers.ts)
+    const browserQuery = useMemo(
+        () => ({ character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous }),
+        [character, activeSubTab, browserTarget, browserArchetypeSlug, browserSlotRank, browserSlotIndex, browserSlotAlt, browserMiraculous],
+    );
+    const browserState = useMemo(() => getSpellBrowserState(browserQuery), [browserQuery]);
+    const { slotMode, altMode, bloodragerCantripMustAttack } = browserState;
+    const filteredSpells = useMemo(
+        () => getOfferedSpells(allSpells, browserQuery, { rankFilter, traditionFilter, searchQuery, showFullList }, browserState),
+        [allSpells, browserQuery, browserState, rankFilter, traditionFilter, searchQuery, showFullList],
+    );
 
     // Browser list is capped for rendering performance only; the full count is shown to the user
     const BROWSER_RENDER_LIMIT = 300;
@@ -430,11 +358,14 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         [spellcasting.knownSpells, allSpells, character], // eslint-disable-line react-hooks/exhaustive-deps
     );
 
+    const fullRanks = useMemo(() => fullDeepLoreRanks(character), [character]);
     // Calculate spells known limits for spontaneous casters
     const spellsKnownLimits = useMemo(
         () => getSpellsKnownLimits(character, allSpells),
         [character, spellcasting.spellcastingType, spellcasting.archetypeCasting, spellcasting.spellSlots, spellcasting.knownSpells, allSpells], // eslint-disable-line react-hooks/exhaustive-deps
     ); // feats: Muse check; specialization: sorcerous gifts
+    const repertoire = useMemo(() => repertoireView(character, validKnownSpells, spellsKnownLimits),
+        [character, validKnownSpells, spellsKnownLimits]);
 
     // Calculate cantrips known limit
     const cantripsKnownLimit = useMemo(
@@ -702,12 +633,12 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     // Handle opening the dicebox with spell data (without auto-rolling)
     // `character` here is the character the window is built from: a cast from an item row opens the window right after the cast, in the same handler, so the handler passes the character
     // AFTER the cast (`openDiceBoxForSpellAs`): the one in the component's closure still has the spellshape armed (or the chip just taken away), and the window would read it
-    const openDiceBoxForSpellAs = (character: Character, spell: LoadedSpell, event: React.MouseEvent, heightenedLevel?: number, castSource: 'slot' | 'other' = 'slot', innateEntry?: Pick<InnateSpell, 'tradition' | 'keyAbility' | 'mythicProficiency'>, variantSourceKey?: string, statsOverride?: { keyMod: number; spellAttack: number; spellDC: number }) => {
+    const openDiceBoxForSpellAs = (character: Character, spell: LoadedSpell, event: React.MouseEvent, heightenedLevel?: number, castSource: SpellCastSource = 'slot', innateEntry?: Pick<InnateSpell, 'tradition' | 'keyAbility' | 'mythicProficiency'>, variantSourceKey?: string, statsOverride?: { keyAbility?: typeof mainKeyAbility; keyMod: number; spellAttack: number; spellDC: number }) => {
         event.stopPropagation();
         // I dati della finestra si costruiscono in spells/buildSpellRollData.ts (stesse regole di prima; `spellRequiresAttackRoll` e `bloodragerCastDrained` restano del pannello)
         const { spellData, damageMaterial } = buildSpellRollData({
             character, spell, heightenedLevel, castSource, innateEntry, variantSourceKey, variantActions, focusSpellIdSet, statsOverride,
-            mainStats: { keyAbility: mainKeyAbility, keyMod, spellAttack, spellDC },
+            mainStats: { keyAbility: statsOverride?.keyAbility ?? mainKeyAbility, keyMod, spellAttack, spellDC },
             language, t, getName, spellRequiresAttackRoll, bloodragerCastDrained,
         });
         openDiceBoxWithSpell(spellData);
@@ -806,16 +737,22 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         );
     }
 
+    const dirge = dirgeCantrips(character);
+
     // Handle removing a learned spell
     const handleRemoveSpell = (spellId: string, event: React.MouseEvent) => {
         event.stopPropagation();
 
-        const updatedKnownSpells = spellcasting.knownSpells.filter(id => id !== spellId);
+        const slot = dirge?.slots.findIndex(s => s?.id === spellId) ?? -1;
+        const next = slot < 0 ? character : setDirgeCantrip(character, slot, null);
+        const updatedKnownSpells = spellcasting.knownSpells.filter(id =>
+            id !== spellId && (!dirge || getSpellFromSlug(id)?.id !== spellId));
         const updatedCharacter = {
-            ...character,
+            ...next,
             spellcasting: {
-                ...spellcasting,
+                ...next.spellcasting!,
                 knownSpells: updatedKnownSpells,
+                ...(spellcasting.heightenedSpells && { heightenedSpells: spellcasting.heightenedSpells.filter(h => h.spellId !== spellId) }),
             },
         };
         onCharacterUpdate(updatedCharacter);
@@ -839,6 +776,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     const renderSpellRow = (spell: LoadedSpell | null, isPlaceholder = false, key?: string, heightenedLevel?: number, slotRank?: number, prep?: { rank: number; index: number; expended: boolean }, restrictedIndex?: number) => (
         <SpellRow
             key={key}
+            fullRanks={fullRanks}
             restrictedIndex={restrictedIndex}
             spell={spell}
             isPlaceholder={isPlaceholder}
@@ -863,9 +801,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         const slotsMax = slotData?.max || 0;
 
         // Calculate empty slots (placeholders) - based only on actual known spells
-        const repertoireExtras = extraSpells.filter(s => spellcasting.spellcastingType === 'prepared'
-            || spellcasting.heightenedSpells?.some(h => h.spellId === s.id && h.heightenedLevel === level)).length;
-        const emptySlots = Math.max(0, limit - spells.length - repertoireExtras);
+        const emptySlots = getEmptySpellCount(repertoire, level, limit, spells.length, extraSpells);
 
         // Combine spells for display
         const displaySpells = [...spells, ...extraSpells];
@@ -1040,7 +976,10 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
             {/* Spell Level Groups */}
             <div className="spell-levels-container">
                 {/* Cantrips */}
-                {renderSpellLevelGroup(0, knownSpellsByLevel[0] || [], cantripsKnownLimit)}
+                {dirge ? <>
+                    <DirgeControls character={character} dirge={dirge} onRemove={handleRemoveSpell} onCharacterUpdate={onCharacterUpdate} />
+                    {renderSpellLevelGroup(0, dirge.prepared, dirge.prepared.length)}
+                </> : renderSpellLevelGroup(0, knownSpellsByLevel[0] || [], cantripsKnownLimit)}
 
                 {/* Ranked Spells */}
                 {slotLevels.filter(l => l > 0).map(level => {
@@ -1061,9 +1000,9 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                             />
                         );
                     }
-                    const limit = spellsKnownLimits[level] || spellcasting.spellSlots[level]?.max || 0;
+                    const limit = getRankSpellLimit(character, level, spellsKnownLimits);
 
-                    const heightenedSpellsForLevel = getSpontaneousHeightenedSpells(character, validKnownSpells
+                    const heightenedSpellsForLevel = getSpontaneousHeightenedSpells(repertoire, validKnownSpells
                         .map(id => getSpellFromSlug(id))
                         .filter((s): s is LoadedSpell => !!s), level);
 
@@ -1092,7 +1031,15 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                 onRemoveSpell={handleRemoveSpell}
                 getSpellFromSlug={getSpellFromSlug}
             />
-            {archetypeEntries.map(entry => <React.Fragment key={entry.archetypeSlug}><ArchetypeSpellEntry character={character} onCharacterUpdate={onCharacterUpdate} archetypeEntry={entry} onAddSpell={handleAddArchetypeSpell} isRankOpen={isRankOpen} renderRankToggle={renderRankToggle} /></React.Fragment>)}
+            {archetypeEntries.map(entry => (
+                <ArchetypeSpellEntry key={entry.archetypeSlug} character={character} onCharacterUpdate={onCharacterUpdate}
+                    variantActions={variantActions} onVariantActionsChange={setVariantActions}
+                    archetypeEntry={entry} onAddSpell={handleAddArchetypeSpell} isRankOpen={isRankOpen} renderRankToggle={renderRankToggle}
+                    onOpenDiceBox={(spell, event, rank, stats) => {
+                        const display = rank && rank > spell.rank ? getHeightenedDisplay(spell, rank) : spell;
+                        openDiceBoxForSpellAs(character, display, event, rank, 'archetype', undefined, entry.archetypeSlug, stats);
+                    }} />
+            ))}
         </div>
     );
 

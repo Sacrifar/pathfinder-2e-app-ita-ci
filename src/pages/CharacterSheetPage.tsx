@@ -26,24 +26,20 @@ import {
 import { SheetInitiativePanel } from '../components/desktop/SheetInitiativePanel';
 import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
 import { pickerTitleLevel } from '../components/desktop/featBrowserLogic';
-import { isBlankCharacter } from '../utils/blankCharacter';
-import { getCharacterFeatSlots } from '../utils/levelingSchedule';
 import { getCharacter, upsertCharacter } from '../utils/characterStorage';
+import { commitCharacterUpdate } from '../utils/characterUpdate';
+import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage } from '../utils/featActions';
 import { shouldAdoptStoredCopy } from '../utils/storedCopyAdoption';
 import { Character, createEmptyCharacter, CharacterFeat, SkillProficiency, AbilityName } from '../types';
-import { LoadedFeat, getClasses, getFeats, getFeatById } from '../data/pf2e-loader';
-import { backgrounds, classes } from '../data';
+import { LoadedFeat, getFeatById } from '../data/pf2e-loader';
+import { classes } from '../data';
+import { applyAbilityBoosts, applyLevelUpBoosts, type BoostRuleOptions } from '../utils/boostActions';
+import { applyExtraSkillIncrease, applySkillIncrease, applySkillTraining } from '../utils/skillActions';
 import { recalculateCharacter } from '../utils/characterRecalculator';
-import { updateSpellSlotsForLevel } from '../utils/spellcastingInitializer';
-import { updateDedicationTrackingOnRemove, reconcileDedicationTracking, removeDedicationAndArchetypeFeats, removeSingleDedicationEntry, isArchetypeDedication, isArchetypeEntryFeat } from '../utils/archetypeDedication';
 import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
 import { applyIntBonusSkills } from '../utils/intBonusSkills';
-import { getIntBonusSkillSlots } from '../utils/recalcAbilitiesSkills';
-import { applyFeatSelection, clearFeatSlotType, findOpenSlotFeatIndex, isLockedFeatEntry, openedFeatTarget, FEAT_PICKER_SLOT } from '../utils/featSelection';
+import { clearFeatSlotType, findOpenSlotFeatIndex, isLockedFeatEntry, openedFeatTarget, FEAT_PICKER_SLOT } from '../utils/featSelection';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection, applySecondaryClassSelection } from '../utils/characterSelections';
-import { getClassTrainedSkills } from '../utils/classTrainedSkills';
-import { getHeritagePickFeat, removeHeritagePickFeats } from '../utils/heritageFeatChoices';
-import { hasOnlyGrantedCopies, isGrantedFeatEntry, withoutRemovedFeat } from '../utils/backgroundItemFeats';
 import { SESSION_GIFT_APPLIED } from '../services/sessionGiftDelivery';
 import { addTacticToFolio, getFolioTacticIds, getTacticsFolioSize, getTacticsPickerLimits, hasTactics } from '../utils/commanderTactics';
 import { scheduleWarmPrereqIndexes } from '../utils/prereqValidator';
@@ -138,22 +134,7 @@ const CharacterSheetPage: React.FC = () => {
 
     // Stable callbacks (useCallback): DesktopCharacterLayout is memoized on its props.
     const handleCharacterUpdate = useCallback((updated: Character) => {
-        // ALWAYS recalculate character on any update to ensure saves, perception, and HP are correct
-        // This handles level ups, feat additions, and any other changes
-        // The dedication tracking is derived from the feats: keep it in line whatever changed them
-        let recalculated = recalculateCharacter(reconcileDedicationTracking(updated));
-        // Update spell slots when level changes for spellcaster classes
-        recalculated = updateSpellSlotsForLevel(recalculated);
-
-        // Persist (debounced; cache is updated immediately). The stored copy carries the bumped updatedAt:
-        // keep the state in line with it, so a later "newer copy in storage" check only fires for outside changes.
-        if (!getCharacter(recalculated.id) && isBlankCharacter(recalculated)) {
-            // Don't persist a still-blank new character (nothing chosen yet)
-            setCharacter(recalculated);
-            return;
-        }
-        const stored = upsertCharacter(recalculated);
-        setCharacter(stored.updatedAt === recalculated.updatedAt ? recalculated : { ...recalculated, updatedAt: stored.updatedAt });
+        setCharacter(commitCharacterUpdate(updated));
     }, []);
 
     // Round-based effects follow this character's turn in the remote session initiative (start and end)
@@ -237,6 +218,7 @@ const CharacterSheetPage: React.FC = () => {
     const openedEntry = preSelectedEntryIndex !== null ? character?.feats[preSelectedEntryIndex] : undefined;
     const openedLocked = preSelectedFeatId !== null && (!character || !openedEntry || isLockedFeatEntry(character, openedEntry));
     const lockedNote = openedLocked ? t('feats.lockedEntry') : undefined;
+    const pickerPlace = { selectionType, selectionLevel, selectionSlotIndex, entryIndex: preSelectedEntryIndex };
 
     const handleSelectAncestry = (ancestryId: string) => {
         if (character) {
@@ -246,47 +228,13 @@ const CharacterSheetPage: React.FC = () => {
     };
 
     const handleSelectHeritage = (heritageId: string) => {
-        if (character) {
-            const same = heritageId === character.heritageId;
-            handleCharacterUpdate(recalculateCharacter({
-                ...character, heritageId,
-                heritageChoice: same ? character.heritageChoice : undefined,
-                heritageSkillChoice: same ? character.heritageSkillChoice : undefined,
-                heritageGrantPicks: same ? character.heritageGrantPicks : undefined,
-                heritageChoices: same ? character.heritageChoices : undefined,
-            }));
-        }
+        if (character) handleCharacterUpdate(selectHeritage(character, heritageId));
         setSelectionType(null);
     };
 
     const handleApplyHeritageFeat = (featId: string, pick?: HeritageFeatPick) => {
-        const heritageId = character?.heritageId;
-        if (character && heritageId && pick) {
-            const current = getHeritagePickFeat(character);
-            if (current && heritageId === character.heritageId && (current.featId === pick.feat.id || current.featId === pick.feat.rawId)) {
-                setSelectionType(null);
-                return;
-            }
-
-            // The pick goes through the regular feat selection (ChoiceSets, granted feats, dedication tracking)
-            // and is tagged grantedBy = heritage so a heritage swap drops it
-            const base: Character = {
-                ...removeHeritagePickFeats(character),
-                heritageId,
-                heritageChoice: featId,
-                heritageChoices: heritageId === character.heritageId ? character.heritageChoices : undefined,
-            };
-            const updated = applyFeatSelection(base, {
-                feat: pick.feat,
-                source: 'heritage',
-                slotType: 'ancestry',
-                level: 1,
-                choices: pick.choices,
-                grantedItems: pick.grantedItems,
-                grantedBy: heritageId,
-            }, 0);
-            if (updated) handleCharacterUpdate(updated);
-        }
+        const updated = character ? pickHeritageFeat(character, featId, pick) : null;
+        if (updated) handleCharacterUpdate(updated);
         // Close the modal and clear pending state
         setSelectionType(null);
     };
@@ -314,77 +262,9 @@ const CharacterSheetPage: React.FC = () => {
     const handleApplyBoosts = (
         scores: Character['abilityScores'],
         boosts: Character['abilityBoosts'],
-        options?: { alternateAncestryBoosts: boolean; voluntaryFlaws: AbilityName[] },
+        options?: BoostRuleOptions,
     ) => {
-        if (character) {
-            // The modal previews the same calculation recalculateCharacter runs, and the optional rules
-            // (alternate ancestry boosts, voluntary flaws) are stored with the boosts
-            const updated: Character = {
-                ...character,
-                abilityScores: scores,
-                abilityBoosts: boosts,
-                ...(options ? {
-                    alternateAncestryBoosts: options.alternateAncestryBoosts || undefined,
-                    voluntaryFlaws: options.voluntaryFlaws.length > 0 ? options.voluntaryFlaws : undefined,
-                } : {}),
-            };
-
-            // Validate INT bonus skills: remove skills for levels that no longer have INT boosts
-            if (character.intBonusSkills && Object.keys(character.intBonusSkills).length > 0) {
-                const validatedIntBonusSkills: { [level: number]: string[] } = {};
-                const removedSkillNames = new Set<string>();
-
-                for (const [lvl, skills] of Object.entries(character.intBonusSkills)) {
-                    const level = parseInt(lvl);
-                    // Skills paid by the INT modifier gain at that level (a half boost at 18+ gives none)
-                    const intBoostsAtLevel = getIntBonusSkillSlots({ ...character, abilityBoosts: boosts }, level);
-
-                    if (intBoostsAtLevel > 0 && skills.length > 0) {
-                        // Keep skills for this level (truncate if needed)
-                        validatedIntBonusSkills[level] = skills.slice(0, intBoostsAtLevel);
-                    } else {
-                        // Mark these skills for removal
-                        skills.forEach(skill => removedSkillNames.add(skill));
-                    }
-                }
-
-                // Update skills array: downgrade removed skills to untrained
-                if (removedSkillNames.size > 0) {
-                    const updatedSkills = [...character.skills];
-                    const classesList = getClasses();
-                    const classData = classesList.find(c => c.id === character.classId);
-                    const autoTrainedSkills = getClassTrainedSkills(classData, character);
-
-                    let backgroundSkills: string[] = [];
-                    if (character.backgroundId) {
-                        const bgData = backgrounds.find(b => b.id === character.backgroundId);
-                        if (bgData?.trainedSkills) {
-                            backgroundSkills = bgData.trainedSkills;
-                        }
-                    }
-
-                    for (const skillName of removedSkillNames) {
-                        const existingSkill = updatedSkills.find(s => s.name.toLowerCase() === skillName.toLowerCase());
-                        if (existingSkill && existingSkill.proficiency === 'trained') {
-                            const isAutoTrained = autoTrainedSkills.some((s: string) => s.toLowerCase() === skillName.toLowerCase()) ||
-                                backgroundSkills.some((s: string) => s.toLowerCase() === skillName.toLowerCase()) ||
-                                skillName.toLowerCase() === 'perception';
-
-                            if (!isAutoTrained) {
-                                existingSkill.proficiency = 'untrained';
-                            }
-                        }
-                    }
-
-                    updated.skills = updatedSkills;
-                }
-
-                updated.intBonusSkills = validatedIntBonusSkills;
-            }
-
-            // Always recalculate: HP, skills, saves and spell DCs all depend on the ability scores
-            handleCharacterUpdate(recalculateCharacter(updated));
-        }
+        if (character) handleCharacterUpdate(applyAbilityBoosts(character, scores, boosts, options));
         setSelectionType(null);
     };
 
@@ -416,24 +296,7 @@ const CharacterSheetPage: React.FC = () => {
             return;
         }
         if (character) {
-            // Use selectionLevel if set, otherwise fall back to character.level
-            const targetLevel = selectionLevel ?? character.level;
-
-            // Opened on an entry: its own slot type. Otherwise the one of the open picker
-            const slotType: CharacterFeat['slotType'] = openedEntry?.slotType ?? (selectionType ? FEAT_PICKER_SLOT[selectionType] : undefined);
-
-            // Custom Feat Choice slot (the Nth slot of the type, after the standard ones): remember it so removing the slot removes the feat
-            const customSlot = openedEntry ? !!openedEntry.customSlot : !!slotType && !!character.extraFeatSlots?.length
-                && selectionSlotIndex >= getCharacterFeatSlots(character, false)
-                    .filter(s => s.type === slotType && s.level === targetLevel).length;
-            const updatedCharacter = applyFeatSelection(
-                character,
-                {
-                    feat, source, slotType, level: targetLevel, choices, grantedItems, ...(customSlot ? { customSlot } : {}),
-                    ...(openedEntry ? { replaceIndex: preSelectedEntryIndex! } : {}),
-                },
-                selectionSlotIndex
-            );
+            const updatedCharacter = pickFeat(character, pickerPlace, { feat, source, choices, grantedItems });
             if (!updatedCharacter) {
                 alert(t('errors.cannotReplaceGrantedFeat') || 'This feat was automatically granted by your class specialization and cannot be changed.');
                 return; // Prevent the feat replacement
@@ -446,119 +309,22 @@ const CharacterSheetPage: React.FC = () => {
     };
 
     const handleApplySkillTraining = (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string) => {
-        if (character) {
-            const updated = recalculateCharacter({
-                ...character,
-                skills: trainedSkills,
-                manualSkillTraining: manualSkillTraining, // Save the original skill names for later recalculation
-                classSkillChoice,
-            });
-            handleCharacterUpdate(updated);
-        }
+        if (character) handleCharacterUpdate(applySkillTraining(character, trainedSkills, manualSkillTraining, classSkillChoice));
         setSelectionType(null);
     };
 
     const handleApplyLevelUpBoosts = (level: LevelUpBoostLevel, boosts: AbilityName[]) => {
-        if (character) {
-            // Build updated abilityBoosts
-            const updatedAbilityBoosts = {
-                ...character.abilityBoosts,
-                levelUp: {
-                    ...character.abilityBoosts.levelUp,
-                    [level]: boosts,
-                },
-            };
-
-            // Check if INT boosts were removed at this level
-            // (counted as skill slots: a half boost at 18+ does not raise the INT modifier)
-            const oldIntBoosts = getIntBonusSkillSlots(character, level);
-            const newIntBoosts = getIntBonusSkillSlots({ ...character, abilityBoosts: updatedAbilityBoosts }, level);
-
-            let updatedSkills = character.skills;
-            let updatedIntBonusSkills = character.intBonusSkills || {};
-
-            // If INT boosts were reduced, remove excess skills
-            if (newIntBoosts < oldIntBoosts && character.intBonusSkills?.[level]) {
-                const skillsAtLevel = character.intBonusSkills[level];
-                const skillsToRemove = skillsAtLevel.slice(newIntBoosts); // Remove excess skills
-
-                // Update intBonusSkills
-                if (newIntBoosts === 0) {
-                    // No INT boosts at this level anymore, remove all skills for this level
-                    delete updatedIntBonusSkills[level];
-                } else {
-                    // Keep only the first newIntBoosts skills
-                    updatedIntBonusSkills = {
-                        ...updatedIntBonusSkills,
-                        [level]: skillsAtLevel.slice(0, newIntBoosts)
-                    };
-                }
-
-                // Downgrade removed skills to untrained
-                const classesList = getClasses();
-                const classData = classesList.find(c => c.id === character.classId);
-                const autoTrainedSkills = getClassTrainedSkills(classData, character);
-
-                let backgroundSkills: string[] = [];
-                if (character.backgroundId) {
-                    const bgData = backgrounds.find(b => b.id === character.backgroundId);
-                    if (bgData?.trainedSkills) {
-                        backgroundSkills = bgData.trainedSkills;
-                    }
-                }
-
-                updatedSkills =character.skills.map(skill => {
-                    if (skillsToRemove.some(s => s.toLowerCase() === skill.name.toLowerCase()) && skill.proficiency === 'trained') {
-                        const isAutoTrained = autoTrainedSkills.some((s: string) => s.toLowerCase() === skill.name.toLowerCase()) ||
-                            backgroundSkills.some((s: string) => s.toLowerCase() === skill.name.toLowerCase()) ||
-                            skill.name.toLowerCase() === 'perception';
-
-                        if (!isAutoTrained) {
-                            return { ...skill, proficiency: 'untrained' as const };
-                        }
-                    }
-                    return skill;
-                });
-            }
-
-            const updated = recalculateCharacter({
-                ...character,
-                abilityBoosts: updatedAbilityBoosts,
-                skills: updatedSkills,
-                intBonusSkills: updatedIntBonusSkills,
-            });
-            handleCharacterUpdate(updated);
-        }
+        if (character) handleCharacterUpdate(applyLevelUpBoosts(character, level, boosts));
         setSelectionType(null);
     };
 
     const handleApplyExtraSkillIncrease = (skillName: string) => {
         if (!character || !selectionLevel) return;
-        const names = [...(character.extraSkillIncreaseChoices?.[selectionLevel] ?? [])];
-        while (names.length <= selectionSlotIndex) names.push('');
-        names[selectionSlotIndex] = skillName;
-        handleCharacterUpdate(recalculateCharacter({
-            ...character,
-            extraSkillIncreaseChoices: { ...character.extraSkillIncreaseChoices, [selectionLevel]: names },
-        }));
+        handleCharacterUpdate(applyExtraSkillIncrease(character, selectionLevel, selectionSlotIndex, skillName));
     };
 
     const handleApplySkillIncrease = (skillName: string) => {
-        console.log('[SkillIncrease] Called with skillName:', skillName, 'selectionLevel:', selectionLevel);
-        if (character && selectionLevel) {
-            console.log('[SkillIncrease] Current skillIncreases:', character.skillIncreases);
-            const newSkillIncreases = {
-                ...character.skillIncreases,
-                [selectionLevel]: skillName,
-            };
-            console.log('[SkillIncrease] New skillIncreases:', newSkillIncreases);
-            const updated = recalculateCharacter({
-                ...character,
-                skillIncreases: newSkillIncreases,
-            });
-            console.log('[SkillIncrease] Updated character skillIncreases:', updated.skillIncreases);
-            handleCharacterUpdate(updated);
-        }
+        if (character && selectionLevel) handleCharacterUpdate(applySkillIncrease(character, selectionLevel, skillName));
         setSelectionType(null);
         setSelectionLevel(null);
     };
@@ -583,57 +349,26 @@ const CharacterSheetPage: React.FC = () => {
         setSelectionType(null);
     };
 
-    const handleRemoveFeat = (featId: string) => {
-        if (!character) return;
-
-        const allFeats = getFeats();
-        const featToRemove = allFeats.find(f => f.id === featId);
-
-        if (!featToRemove) return;
-
-        let updatedCharacter: Character;
-
-        // Index of the feat in the opened slot, when it can be identified
-        const openSlotType = selectionType ? FEAT_PICKER_SLOT[selectionType] : undefined;
-        const slotIdxs = openSlotType
-            ? character.feats.map((f, i) => (f.level === (selectionLevel ?? character.level) && f.slotType === openSlotType ? i : -1)).filter(i => i >= 0)
-            : [];
-        const candidate = slotIdxs[selectionSlotIndex];
-        const isTargetFeat = (storedId: string | undefined) => storedId === featToRemove.id || (!!featToRemove.rawId && storedId === featToRemove.rawId);
-        // The row that opened the picker wins over the slot guess (unless another feat was then picked in the list)
-        const clicked = preSelectedEntryIndex !== null && isTargetFeat(character.feats[preSelectedEntryIndex]?.featId) ? preSelectedEntryIndex : undefined;
-        // A granted copy follows its source: from its row «Remove» takes the player's own copies (-1)
-        const named = clicked !== undefined ? clicked
-            : candidate !== undefined && isTargetFeat(character.feats[candidate]?.featId) ? candidate : undefined;
-        const removeIdx = named !== undefined && !isGrantedFeatEntry(character, character.feats[named]) ? named : -1;
-        if (hasOnlyGrantedCopies(character, featToRemove)) return;
-
-        if (isArchetypeDedication(featToRemove) || isArchetypeEntryFeat(featToRemove)) {
-            // A Dedication stored twice (hand-picked copy + the one granted by Eldritch Trickster): only that copy goes
-            const single = removeSingleDedicationEntry(character, featId, removeIdx >= 0 ? removeIdx : undefined);
-            if (single) {
-                updatedCharacter = recalculateCharacter(single);
-            } else {
-                // Remove dedication (or the entry feat of an item archetype) and ALL archetype feats
-                const result = removeDedicationAndArchetypeFeats(character, featId);
-                updatedCharacter = result.character;
-
-                // Recalculate after removing archetype feats
-                updatedCharacter = recalculateCharacter(updatedCharacter);
+    // The browser calls onClose immediately after onRemove. Decline that close if the player
+    // highlighted a different owned feat in the list. An empty slot has no removal action at all.
+    const pickerSlot = selectionType && FEAT_PICKER_SLOT[selectionType];
+    const removalIndex = preSelectedFeatId !== null ? preSelectedEntryIndex ?? undefined
+        : pickerSlot ? openSlotFeatIndexFor(pickerSlot) : undefined;
+    let removalDeclined = false;
+    const featBrowserActions = {
+        onRemove: removalIndex === undefined || !character ? undefined : (featId: string) => {
+            const updated = removeFeat(character, pickerPlace, featId);
+            if (updated) handleCharacterUpdate(updated);
+            else {
+                removalDeclined = true;
+                const selected = getFeatById(featId);
+                alert(selected ? `${getName(selected)} — ${t('feats.lockedEntry')}` : t('feats.lockedEntry'));
             }
-        } else {
-            // Regular feat removal - remove this feat and any bonus feats it granted
-            updatedCharacter = { ...character, feats: withoutRemovedFeat(character, featId, featToRemove, removeIdx) };
-
-            // Update dedication tracking
-            // (a Dedication granted by the removed feat, Multitalented, goes with it: reconcile)
-            updatedCharacter = reconcileDedicationTracking(updateDedicationTrackingOnRemove(updatedCharacter, featId));
-
-            // Recalculate after removing feat
-            updatedCharacter = recalculateCharacter(updatedCharacter);
-        }
-
-        handleCharacterUpdate(updatedCharacter);
+        },
+        onClose: () => {
+            if (!removalDeclined) handleCloseSelection();
+            removalDeclined = false;
+        },
     };
 
     // Removes every feat stored in slots of the open slot's type (all levels), plus the bonus feats they granted
@@ -735,9 +470,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'ancestryFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="ancestry"
                     characterLevel={selectionLevel ?? character.level}
@@ -753,9 +487,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'classFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -771,9 +504,8 @@ const CharacterSheetPage: React.FC = () => {
             {selectionType === 'secondClassFeat' && (
                 // Dual Class: the second class's slot lists the second class's feats (and archetype feats, as a class slot does)
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -790,9 +522,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'archetypeFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="class"
                     characterLevel={selectionLevel ?? character.level}
@@ -807,9 +538,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'skillFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="skill"
                     characterLevel={selectionLevel ?? character.level}
@@ -823,9 +553,8 @@ const CharacterSheetPage: React.FC = () => {
 
             {selectionType === 'generalFeat' && (
                 <FeatBrowser
-                    onClose={handleCloseSelection}
+                    {...featBrowserActions}
                     onSelect={handleSelectFeat}
-                    onRemove={handleRemoveFeat}
                     onClearSlot={handleClearSlotFeats}
                     filterCategory="general"
                     characterLevel={selectionLevel ?? character.level}

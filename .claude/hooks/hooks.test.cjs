@@ -171,7 +171,46 @@ cases.push([SS, 'Glob', { pattern: '**/*.json', path: path.join(cwd, 'src') }, '
 cases.push([SS, 'Glob', { pattern: 'src/**/*.ts' }, 'allow', 'Glob con prefisso']);
 cases.push([SS, 'Glob', { pattern: '**/*.test.ts', path: path.join(cwd, 'src', 'utils') }, 'allow', 'Glob su sottocartella']);
 
+// Esegui la stessa risoluzione del runner Linux anche sulla macchina Windows.
+const { analyze, findRepoWrites } = require('./shell-pitfalls.cjs');
+const posixRoot = '/home/runner/progetto';
+const posixCases = [
+  ['echo x > "C:/Users/u/Desktop/note.txt"', []],
+  ['cd /c/Users/u && echo x > a.md', []],
+  ['cd /c/Users/u && echo x > /home/runner/progetto/docs/a.md', ['docs/a.md']],
+  ['cd src && echo x > a.ts', ['src/a.ts']],
+];
 let failed = 0;
+for (const [command, expected] of posixCases) {
+  const writes = findRepoWrites(command, posixRoot, posixRoot, path.posix);
+  const ok = JSON.stringify(writes) === JSON.stringify(expected);
+  if (!ok) failed++;
+  console.log(`${ok ? 'OK  ' : 'FAIL'} [shell-pitfalls] B6 POSIX :: ${command} -> ${JSON.stringify(writes)}`);
+}
+// Passa da analyze per includere anche la risoluzione di CLAUDE_PROJECT_DIR.
+const rootCases = [
+  [path.posix, '/a/repo', 'docs/a.md', true],
+  [path.posix, '/a/repo', 'A:/repo/docs/a.md', false],
+  [path.win32, '/c/Pathbuilder2e Ita/repo', 'docs/a.md', true],
+  [path.win32, '/c/Pathbuilder2e Ita/repo', 'C:/Pathbuilder2e Ita/repo/docs/a.md', true],
+];
+const previousRoot = process.env.CLAUDE_PROJECT_DIR;
+try {
+  for (const [paths, root, target, inside] of rootCases) {
+    process.env.CLAUDE_PROJECT_DIR = root;
+    const input = { cwd: root, command: `echo x > "${target}"` };
+    const { block } = analyze({ ...input, tool: 'Bash' }, paths);
+    const { warn } = analyze({ ...input, tool: 'PowerShell' }, paths);
+    const b6 = block.some((msg) => msg.startsWith('B6:') && msg.includes('`docs/a.md`'));
+    const w5 = warn.some((msg) => msg.startsWith('W5:') && msg.includes('`docs/a.md`'));
+    const ok = inside ? b6 && w5 : !block.length && !warn.length;
+    if (!ok) failed++;
+    console.log(`${ok ? 'OK  ' : 'FAIL'} [shell-pitfalls] ${root} -> ${target} B6=${b6} W5=${w5}`);
+  }
+} finally {
+  if (previousRoot === undefined) delete process.env.CLAUDE_PROJECT_DIR;
+  else process.env.CLAUDE_PROJECT_DIR = previousRoot;
+}
 for (const [hook, tool, input, expect, why] of cases) {
   const r = run(hook, tool, input);
   const got = r.code === 2 ? 'block' : r.out.includes('additionalContext') ? 'warn' : 'allow';
@@ -180,5 +219,6 @@ for (const [hook, tool, input, expect, why] of cases) {
   const label = JSON.stringify(input.command ?? input).replace(/\\n/g, '⏎').slice(0, 70);
   console.log(`${ok ? 'OK  ' : 'FAIL'} [${hook.replace('.cjs', '')}] ${expect.padEnd(5)} ${why} :: ${label}${ok ? '' : `  -> ottenuto ${got} (${r.err || r.out})`}`);
 }
-console.log(`\n${cases.length - failed}/${cases.length} casi ok`);
+const total = cases.length + posixCases.length + rootCases.length;
+console.log(`\n${total - failed}/${total} casi ok`);
 process.exit(failed ? 1 : 0);

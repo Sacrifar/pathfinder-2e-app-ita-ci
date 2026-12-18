@@ -341,7 +341,8 @@ describe('migration and feature-specific slots', () => {
         expect(ch.skills.find(s => s.name === 'Nature')?.proficiency).toBe('trained');
         expect(original.manualSkillTraining).toEqual(['nature']);
         // Any empty slot can be filled first, without sparse entries crashing recalculation.
-        expect(training(original)[2].select(original, 'Society').manualSkillTraining).toEqual(['Society']);
+        // The pick stays in the box it was put in; the empty boxes before it are '' (no sparse array)
+        expect(training(original)[2].select(original, 'Society').manualSkillTraining).toEqual(['', '', 'Society']);
     });
 
     it('shows Common automatically and gives ancestry and Intelligence their full separate language choices', () => {

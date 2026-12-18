@@ -10,9 +10,15 @@ import { setItemNoRetry } from './safeStorage';
 import { applySpellshapesOnCast, consumeArmedSpellshape } from './spellshapeBar';
 import { getPreparableSpellIds, getPreparationSource, castMiraculousSlot, prepareAltSpellInSlot, prepareSpellInSlot, isSpellInPreparationBook, repeatLastPreparation } from './preparedSlots';
 import { hasCurriculumSlot, isCurriculumSpell } from './wizardCurriculumSlot';
+import { getSecondSpellMode } from './wizardBond';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import { getAvailableWizardSpellshapes, getWizardSpellshapeResistances, hasIrresistibleMagic } from './wizardSpellshape';
 import { getSignatureRefusal } from './signatureSpellRules';
-import type { LoadedSpell } from '../data/pf2e-loader';
+import { getSpells, type LoadedSpell } from '../data/pf2e-loader';
+import { dirgeCantrips, updateArchetypeEntryOf, getSpellsKnownLimits, getValidKnownSpellIds, repertoireView } from './spellListData';
+import { hasDeepLore, reservedDeepLoreSlot, versionsAfterLearningBase } from './deepLore';
+import { getSpellByStoredId } from './spellSlug';
+import { getMaxCastRank, getMaxSlotRank, getSpontaneousHeightenedSpells } from './spellHeightening';
 
 /**
  * Ranghi comprimibili del repertorio (S11, D6). Si ricorda solo ciò che l'utente ha scelto (aperto/chiuso per rango, per personaggio);
@@ -92,12 +98,7 @@ export function findArchetypeEntry(character: Character, slug: string | null): A
     return all.find(e => e.archetypeSlug === slug) ?? all[0];
 }
 
-export function updateArchetypeEntryOf(character: Character, slug: string, fn: (e: ArchetypeSpellcastingEntry) => ArchetypeSpellcastingEntry): Character {
-    const sc = character.spellcasting!;
-    if (sc.apparitionEntry?.archetypeSlug === slug) return { ...character, spellcasting: { ...sc, apparitionEntry: fn(sc.apparitionEntry) } };
-    if (sc.archetypeEntry?.archetypeSlug === slug) return { ...character, spellcasting: { ...sc, archetypeEntry: fn(sc.archetypeEntry) } };
-    return { ...character, spellcasting: { ...sc, archetypeEntries: (sc.archetypeEntries ?? []).map(e => e.archetypeSlug === slug ? fn(e) : e) } };
-}
+export { updateArchetypeEntryOf };
 
 /** La barra del Mago compare per un plasmaggio disponibile, una resistenza attiva, un promemoria o Magia Irresistibile: UNA condizione, letta anche dal titolo della barra generica */
 export const wizardBarShown = (character: Character): boolean => getAvailableWizardSpellshapes(character).length > 0 || getWizardSpellshapeResistances(character).length > 0
@@ -123,9 +124,48 @@ export function toggleSignatureSpellOf(character: Character, spellId: string): C
     return { ...character, spellcasting: { ...character.spellcasting!, signatureSpells: updated } };
 }
 
-/** Il personaggio con la versione potenziata aggiunta; `undefined` se c'era già */
+/**
+ * Caselle vuote del gruppo di un rango: il limite meno i noti del rango e meno le versioni potenziate che occupano un posto del
+ * repertorio (per un preparato tutte le voci aggiunte; senza blocco incantesimi si conta come un preparato).
+ */
+export function getEmptySpellCount(
+    character: Character,
+    rank: number,
+    limit: number,
+    knownCount: number,
+    extraSpells: ReadonlyArray<{ id: string }> = [],
+): number {
+    const spellcasting = character.spellcasting;
+    const repertoireExtras = extraSpells.filter(s => !spellcasting || spellcasting.spellcastingType === 'prepared'
+        || spellcasting.heightenedSpells?.some(h => h.spellId === s.id && h.heightenedLevel === rank)).length;
+    return Math.max(0, limit - knownCount - repertoireExtras - reservedDeepLoreSlot(character, rank));
+}
+
+/** Both pickers spend the same ordinary places. Count only learned versions
+ * still shown by the panel, never a signature's free ranks or orphaned saves. */
+export function fullDeepLoreRanks(character: Character): Set<number> {
+    const full = new Set<number>();
+    const sc = character.spellcasting;
+    if (sc?.spellcastingType !== 'spontaneous' || sc.archetypeCasting || !hasDeepLore(character)) return full;
+    const spells = getSpells();
+    const ids = getValidKnownSpellIds(character, spells);
+    const known = ids.map(getSpellByStoredId).filter((s): s is LoadedSpell => !!s);
+    const limits = getSpellsKnownLimits(character, spells);
+    const view = repertoireView(character, ids, limits);
+    for (const [key, limit] of Object.entries(limits)) {
+        const rank = Number(key);
+        if (rank <= 0) continue;
+        const versions = sc.heightenedSpells?.some(h => h.heightenedLevel === rank)
+            ? getSpontaneousHeightenedSpells(view, known, rank) : [];
+        if (!getEmptySpellCount(view, rank, limit, known.filter(s => s.rank === rank).length, versions)) full.add(rank);
+    }
+    return full;
+}
+
+/** Il personaggio con la versione potenziata aggiunta; `undefined` se già nota o senza posto. */
 export function addHeightenedVersionOf(character: Character, spellId: string, heightenedLevel: number): Character | undefined {
     const current = character.spellcasting?.heightenedSpells || [];
+    if (fullDeepLoreRanks(character).has(heightenedLevel)) return undefined;
     if (current.some(h => h.spellId === spellId && h.heightenedLevel === heightenedLevel)) return undefined;
     return { ...character, spellcasting: { ...character.spellcasting!, heightenedSpells: [...current, { spellId, heightenedLevel }] } };
 }
@@ -164,40 +204,67 @@ export function getRepertoireKeys(character: Character): Set<string> {
     return new Set(getPreparableSpellIds(character).map(x => x.toLowerCase()));
 }
 
+type BrowserSpell = Pick<LoadedSpell, 'id' | 'name' | 'rank' | 'isRitual'>;
+
+/** Player Core, Learned Spells: un libro può registrare una formula in anticipo.
+ * Un repertorio spontaneo riceve solo incantesimi della progressione della sua voce. */
+export function repertoireFilter(character: Character, target: 'class' | 'archetype', slug: string | null) {
+    const entry = target === 'archetype' ? findArchetypeEntry(character, slug) : undefined;
+    const caster = entry ?? character.spellcasting;
+    const max = entry
+        ? Math.max(0, ...Object.entries(entry.spellSlots).filter(([, s]) => s.max > 0).map(([rank]) => Number(rank)))
+        : getMaxSlotRank(character);
+    const dirge = dirgeCantrips(character, entry);
+    const fullBook = dirge && dirge.known.length >= dirge.bookLimit;
+    // Also protect the general Add button, which can bypass an empty row.
+    const fullRanks = entry ? new Set<number>() : fullDeepLoreRanks(character);
+    return (spell: BrowserSpell | LoadedSpell) => !spell.isRitual && !(fullBook && spell.rank === 0)
+        && !fullRanks.has(spell.rank) && (caster?.spellcastingType !== 'spontaneous'
+        || spell.rank <= max || (!entry && 'traits' in spell && spell.rank <= getMaxCastRank(character, spell)));
+}
+
 /** Il personaggio dopo aver aggiunto `spell` dal browser nel posto giusto (rituali, archetipo, lancio miracoloso, slot preparato o incantesimi noti) */
-export function addBrowserSpellTo(character: Character, spell: Pick<LoadedSpell, 'id' | 'name' | 'rank'>, ctx: BrowserAddContext): Character {
+export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx: BrowserAddContext): Character {
     if (ctx.activeSubTab === 'rituals') {
         const currentRituals = character.spellcasting?.rituals || [];
         const updatedRituals = currentRituals.includes(spell.id) ? currentRituals : [...currentRituals, spell.id];
         return { ...character, spellcasting: { ...character.spellcasting!, rituals: updatedRituals } };
     }
-    if (ctx.browserTarget === 'archetype' && findArchetypeEntry(character, ctx.browserArchetypeSlug)) {
-        const entry = findArchetypeEntry(character, ctx.browserArchetypeSlug)!;
-        return updateArchetypeEntryOf(character, entry.archetypeSlug, e => ({
+    const loaded = getSpellByStoredId(spell.id);
+    const target = ctx.browserTarget === 'archetype' ? findArchetypeEntry(character, ctx.browserArchetypeSlug) : undefined;
+    if (!ctx.slotMode && loaded?.rank === 0 && dirgeCantrips(character, target)?.known.some(s => s.id === loaded.id)) return character;
+    if (!repertoireFilter(character, ctx.browserTarget, ctx.browserArchetypeSlug)(loaded ?? spell)) return character;
+    if (target) {
+        return updateArchetypeEntryOf(character, target.archetypeSlug, e => ({
             ...e,
             knownSpells: e.knownSpells.includes(spell.id) ? e.knownSpells : [...e.knownSpells, spell.id],
         }));
     }
     if (ctx.slotMode && ctx.browserMiraculous) {
         // Miraculous Possibility: cast the chosen spell from the designated slot
-        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        return castMiraculousSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, getDeityClericSpellNames);
     }
     if (ctx.slotMode) {
         // Prepare in the chosen slot; a spell from outside the repertoire (full list) is also learned into it
-        let next = character;
+        const next = ctx.browserSlotAlt
+            ? prepareAltSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination', getSecondSpellMode)
+            : prepareSpellInSlot(character, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        if (next === character) return character;
         const keys = getRepertoireKeys(character);
         const inRepertoire = keys.has(spell.id.toLowerCase()) || keys.has(spellNameSlug(spell.name));
         if (getPreparationSource(character) === 'book' && !inRepertoire) {
-            next = { ...next, spellcasting: { ...next.spellcasting!, knownSpells: [...next.spellcasting!.knownSpells, spell.id] } };
+            return { ...next, spellcasting: { ...next.spellcasting!, knownSpells: [...next.spellcasting!.knownSpells, spell.id] } };
         }
-        return ctx.browserSlotAlt
-            ? prepareAltSpellInSlot(next, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank, ctx.altMode === 'combination')
-            : prepareSpellInSlot(next, ctx.browserSlotRank!, ctx.browserSlotIndex!, spell.id, spell.rank);
+        return next;
     }
     // Add to knownSpells; never learn the same spell twice (cantrips included)
     const currentKnown = character.spellcasting?.knownSpells || [];
     const updatedKnownSpells = currentKnown.includes(spell.id) ? currentKnown : [...currentKnown, spell.id];
-    return { ...character, spellcasting: { ...character.spellcasting!, knownSpells: updatedKnownSpells } };
+    const versions = versionsAfterLearningBase(character, spell.id);
+    return { ...character, spellcasting: {
+        ...character.spellcasting!, knownSpells: updatedKnownSpells,
+        ...(versions && { heightenedSpells: versions }),
+    } };
 }
 
 // ── Preparazione giornaliera ───────────────────────────────────────────────
@@ -275,7 +342,10 @@ export function toggleArchetypeSlotOf(character: Character, entry: ArchetypeSpel
 export function removeArchetypeSpellOf(character: Character, entry: ArchetypeSpellcastingEntry, spellId: string): Character {
     return updateArchetypeEntryOf(character, entry.archetypeSlug, e => {
         const { [spellId]: _gone, ...restRanks } = e.spellRanks ?? {};
-        return { ...e, knownSpells: e.knownSpells.filter(id => id !== spellId), spellRanks: restRanks };
+        const prepared = e.preparedSlots?.[0];
+        const matches = (id: string | null) => id === spellId || getSpellByStoredId(id)?.id === spellId;
+        return { ...e, knownSpells: e.knownSpells.filter(id => !matches(id)), spellRanks: restRanks,
+            ...(prepared && { preparedSlots: { ...e.preparedSlots, 0: prepared.map(s => matches(s.spellId) ? { spellId: null } : s) } }) };
     });
 }
 

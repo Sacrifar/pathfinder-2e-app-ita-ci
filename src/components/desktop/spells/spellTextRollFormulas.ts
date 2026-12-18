@@ -18,7 +18,7 @@ type ShapeOptions = Parameters<typeof applySpellshapeDamageType>[3];
 export function getSpellTextRollFormulas(character: Character, spell: LoadedSpell, castRank: number, shape?: ShapeOptions): SpellTextRoll[] {
     return getSpellTextRolls(character, spell, castRank).map(roll => {
         if (roll.healing) return roll;
-        const damage = withPersistentBonuses(character, resolveSpellDamage(character, spell, roll.damage, castRank).damage ?? roll.damage);
+        const damage = withPersistentBonuses(character, resolveSpellDamage(character, spell, roll.damage, castRank, 0, shape?.origin).damage ?? roll.damage);
         return { damage: shape ? applySpellshapeDamageType(character, spell, damage, shape) : damage };
     });
 }

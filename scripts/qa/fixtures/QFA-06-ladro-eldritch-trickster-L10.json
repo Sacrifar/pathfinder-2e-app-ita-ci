@@ -177,6 +177,12 @@
   ],
   "feats": [
     {
+      "featId": "basic-wizard-spellcasting",
+      "level": 4,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
       "featId": "wizard-dedication",
       "level": 10,
       "source": "class",

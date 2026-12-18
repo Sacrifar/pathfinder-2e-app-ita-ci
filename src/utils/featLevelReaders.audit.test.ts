@@ -69,7 +69,7 @@ const READERS: Record<string, Entry> = {
     'utils/championAuraAllies.ts': 1,
     'utils/ancestryBackgroundEffects.ts': 1,
     'utils/archetypeChoiceOptions.ts': [1, 'piano', 'alimenta i selettori dei domini dell\'Oracolo (opzioni del piano); la focalizzazione dei domini passa da archetypeSpellFeats, che filtra'],
-    'utils/archetypeDedication.ts': [4, 'piano', 'tracciamento e ordine delle Dedizioni su tutti i livelli (regole di scelta del piano)'],
+    'utils/archetypeDedication.ts': [6, 'piano', 'tracciamento e ordine delle Dedizioni su tutti i livelli (regole di scelta del piano)'],
     'utils/archetypeDomainFeats.ts': 1,
     'utils/archetypeSpellFeats.ts': [7,'misto', 'getOwnQiSpellFeats serve anche alla riga del piano (talenti qi pianificati sopra il livello): withQiTraditionInUse, che ne deriva numeri, filtra il livello; le altre filtrano'],
     'utils/aristocraticArms.ts': 1,

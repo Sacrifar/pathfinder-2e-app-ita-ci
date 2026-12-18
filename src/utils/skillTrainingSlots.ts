@@ -107,10 +107,19 @@ export function getSkillPicksOverLimit(character: Character): string[] {
  * Skills granted for free (class, class choice, background, background choice, heritage,
  * overlap bonus) never consume a slot.
  */
-export function getSkillTrainingPicks(
-    character: Pick<Character, 'classId' | 'backgroundId' | 'manualSkillTraining' | 'skills' | 'classSkillChoice' | 'backgroundSkillChoice' | 'heritageSkillChoice' | 'skillIncreases'> & Partial<Pick<Character, 'classSpecializationId' | 'investigatorMethodology' | 'feats' | 'level' | 'sorcererExemplar' | 'backgroundChoices' | 'heritageId' | 'heritageChoices'>>,
-    sources: SkillTrainingSources = {}
-): string[] {
+export function getSkillTrainingPicks(character: PickingCharacter, sources: SkillTrainingSources = {}): string[] {
+    if (character.manualSkillTraining !== undefined) return getStoredPicks(character, sources).filter(Boolean);
+    // Legacy characters without a stored pick list: derive from the calculated skills
+    const free = getFreeSkills(character, sources);
+    return (character.skills || [])
+        .filter(s => s.proficiency !== 'untrained' && !free.has(s.name.toLowerCase()))
+        .map(s => s.name);
+}
+
+type PickingCharacter = Pick<Character, 'classId' | 'backgroundId' | 'manualSkillTraining' | 'skills' | 'classSkillChoice' | 'backgroundSkillChoice' | 'heritageSkillChoice' | 'skillIncreases'> & Partial<Pick<Character, 'classSpecializationId' | 'investigatorMethodology' | 'feats' | 'level' | 'sorcererExemplar' | 'backgroundChoices' | 'heritageId' | 'heritageChoices'>>;
+
+/** Skills trained for free, which never consume a slot (lower case) */
+function getFreeSkills(character: PickingCharacter, sources: SkillTrainingSources): Set<string> {
     const classData = classes.find(c => c.id === character.classId);
     const free = new Set<string>(
         [
@@ -126,17 +135,43 @@ export function getSkillTrainingPicks(
             .filter((s): s is string => !!s)
             .map(s => s.toLowerCase())
     );
-    if (character.manualSkillTraining !== undefined) {
-        const seen = new Set<string>();
-        return character.manualSkillTraining.filter(name => {
-            const key = name?.toLowerCase();
-            if (!key || free.has(key) || seen.has(key)) return false;
-            seen.add(key);
-            return true;
-        }).map(name => character.skills?.find(s => s.name.toLowerCase() === name.toLowerCase())?.name || name);
-    }
-    // Legacy characters without a stored pick list: derive from the calculated skills
-    return (character.skills || [])
-        .filter(s => s.proficiency !== 'untrained' && !free.has(s.name.toLowerCase()))
-        .map(s => s.name);
+    return free;
+}
+
+/** The stored picks, each at its position: '' where the entry is empty, free or a repeat */
+function getStoredPicks(character: PickingCharacter, sources: SkillTrainingSources = {}): string[] {
+    const free = getFreeSkills(character, sources);
+    const seen = new Set<string>();
+    return (character.manualSkillTraining ?? []).map(name => {
+        const key = name?.toLowerCase();
+        if (!key || free.has(key) || seen.has(key)) return '';
+        seen.add(key);
+        return character.skills?.find(s => s.name.toLowerCase() === key)?.name || name;
+    });
+}
+
+/**
+ * The level plan's «Choice N» boxes: each pick stays where the player put it. One stored beyond the last box moves into the
+ * first empty one; the ones with no box left follow (over the limit, see getSkillPicksOverLimit).
+ */
+export function getSkillTrainingSlotPicks(character: Character): string[] {
+    const picks = getStoredPicks(character);
+    const total = getSkillTrainingSlots(character).totalSlots;
+    const beyond = picks.slice(total).filter(Boolean);
+    const boxes = Array.from({ length: total }, (_, i) => picks[i] || beyond.shift() || '');
+    return [...boxes, ...beyond];
+}
+
+/** `manualSkillTraining` after putting `skill` in box `index`: nothing after the last pick, never a sparse array (JSON, Firestore) */
+export function setSkillTrainingSlotPick(character: Character, index: number, skill: string): string[] {
+    const boxes = getSkillTrainingSlotPicks(character);
+    boxes[index] = skill;
+    return storedSkillTrainingSlots(boxes);
+}
+
+/** Both the plan and the training window drop only empty boxes at the end. */
+export function storedSkillTrainingSlots(boxes: string[]): string[] {
+    let end = boxes.length;
+    while (end > 0 && !boxes[end - 1]) end--;
+    return Array.from(boxes.slice(0, end), name => name ?? '');
 }

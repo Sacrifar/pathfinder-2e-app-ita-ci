@@ -503,7 +503,9 @@ describe('GM monster dice and session publishing', () => {
             expect(firebase.updateDoc).not.toHaveBeenCalled();
             expect(firebase.getDoc.mock.calls.some(call => String(call[0]).endsWith('/monsterStats'))).toBe(false);
             // the GM's view of the table (watchSession) shows the sum: 12 - 4 - 3 = 5
-            firebase.onSnapshot.mockImplementation((ref: string, ok: (s: unknown) => void, fail: (e: unknown) => void) => {
+            firebase.onSnapshot.mockImplementation((ref: string, ...args: unknown[]) => {
+                // the listeners of the session document pass their options before the callbacks
+                const [ok, fail] = args.filter(a => typeof a === 'function') as [(s: unknown) => void, (e: unknown) => void];
                 if (ref.endsWith('/gmState/monsterStats')) fail(Object.assign(new Error('denied'), { code: 'permission-denied' }));
                 else if (ref.includes('/gmState/')) ok({ exists: () => false });
                 else ok({ exists: () => true, data: () => firebase.state });
@@ -686,7 +688,8 @@ describe('GM monster dice and session publishing', () => {
             await expect(updateSessionMonsterStats(code, 'a', { kind: 'cooldown-use', action: 'Breath Weapon', rounds: 2, round: 1 })).resolves.toBeUndefined();
             firebase.statsWriteError = null;
             await updateSessionMonsterStats(code, 'a', { kind: 'cooldown-tick', round: 2 });
-            firebase.onSnapshot.mockImplementation((ref: string, ok: (s: unknown) => void, fail: (e: unknown) => void) => {
+            firebase.onSnapshot.mockImplementation((ref: string, ...args: unknown[]) => {
+                const [ok, fail] = args.filter(a => typeof a === 'function') as [(s: unknown) => void, (e: unknown) => void];
                 if (ref.endsWith('/gmState/monsterStats')) fail(Object.assign(new Error('denied'), { code: 'permission-denied' }));
                 else if (ref.includes('/gmState/')) ok({ exists: () => false });
                 else ok({ exists: () => true, data: () => firebase.state });

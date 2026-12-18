@@ -5,6 +5,7 @@ Playbook per le sessioni che fanno QA dell'app guidando un browser reale. Gli sc
 ## Metodo
 - Il browser serve **solo per ciò che un test non vede**: layout e overflow, flussi a più passi, testi a schermo, errori in console. Tutto ciò che si verifica su dati o calcoli va in un test Vitest, non qui.
 - Ogni sessione QA lavora su una **lista chiusa di al massimo 8 percorsi** assegnata dal coordinatore: niente esplorazione libera. Un'anomalia fuori lista si annota in una riga a parte, senza indagarla.
+- **QA fisso** dei percorsi principali (creazione, livello, tiri, combattimento, stampa, sessione GM; 40 righe uguali a ogni giro): [QA-FISSO.md](QA-FISSO.md), con soglia e dimensione dei blocchi sue (decisione utente 2026-12-14).
 - Un solo Chromium per sessione, porta propria (vedi sotto).
 
 ## Regole di ingaggio
@@ -164,6 +165,7 @@ Invece di ricreare ogni volta un PG dall'interfaccia, si semina un export JSON i
 | `G-cineta-scudi-frantumati-L12.json` | Cineticista (Aria) L12, derivata da `E-cineta-senza-weapon-infusion-L5`, con Scudi Frantumati (talento di livello 12) (P7). Offribile da L12, non a L11. |
 | `stampa-molte-righe-L5.json` | PG L5 con molte armi e Sapienze per la stampa (`PRINT_MODE=route` di `print-pdf.mjs`): deve comparire «+N altri» nei riquadri pieni, nessun testo tagliato in silenzio (stampa L3a). |
 | `stampa-biografia-azioni-L5.json` | PG L5 con biografia, divinità, note, alleati/nemici/organizzazioni e molte azioni per le pagine 2-3 della stampa (`PRINT_MODE=route`): tabella 20 livelli, inventario con Ingombro, azioni con simboli e «+N altri», nessuna pagina vuota (stampa L3b). |
+| `qf/QF-guerriero-L5.json` | Guerriero Umano 5 del [QA-FISSO](QA-FISSO.md) (Cotta di Maglia, Scudo d'Acciaio, Spada Lunga), creato dalla UI; in sottocartella perché la radice entra nella foto del danno. |
 | `G-necromante-aura-ectoplasmatica-L18.json` | Necromante L18 con Aura Ectoplasmatica (talento di livello 18) (P7). Offribile a L18, non a L17. |
 | `C-pack-custom-localstorage.json` | NON è un PG: contenuto del Custom Pack da scrivere nella sua chiave di `localStorage` prima di seminare i due PG `C-*`. |
 | `Q01…Q07` | Lista QA «Seguiti finali 2», sessione A (armi e combattimento): Guerriero L12 arsenale, Guerriero L14 con Cavalcatura da Giostra, Guerriero L12 con Dinamo Sterling, Barbaro L18, Monaco L14, Ladro L16, Campione L16. |

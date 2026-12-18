@@ -346,7 +346,7 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
         expect(line(familiar, 'senses')).toBe('visione crepuscolare, fiuto (impreciso, 9 m)');
         expect(line(familiar, 'skills')).toBe(`Furtività ${signed(stats.stealth)}, Acrobazia ${signed(stats.acrobatics)}, Altre abilità ${signed(stats.otherSkills)}`);
         expect(familiar.strikes).toEqual([]);
-        expect(familiar.abilities.map(a => a.name)).toEqual(['Volatore', 'Fiuto']);
+        expect(familiar.abilities.map(a => a.name)).toEqual(['Volante', 'Fiuto']);
         const en = getPrintCompanions(witch, 'en')[0];
         expect(en.subtitle).toBe('Familiar');
         expect(line(en, 'speed')).toBe('25 ft, fly 25 ft');

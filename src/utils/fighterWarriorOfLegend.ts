@@ -10,14 +10,16 @@
 import type { Character, Weakness } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getConditionSlug } from './conditionModifiers';
-import { getEffectiveFeats } from './featSlotUsage';
+import { getFeatsInPlay } from './featSlotUsage';
+import { WARRIOR_OF_LEGEND_GRANT } from './grantTags';
 import { featIdMatches } from './featIdMatch';
 import { viewForClass } from './classFeatureOf';
+import { isAvenger } from './rogueAvenger';
 
 export const WARRIOR_OF_LEGEND_TYPES = ['bludgeoning', 'piercing', 'slashing'] as const;
 export type WarriorOfLegendType = typeof WARRIOR_OF_LEGEND_TYPES[number];
 
-export const WARRIOR_OF_LEGEND_GRANT = 'class-feature:warrior-of-legend:diehard';
+export { WARRIOR_OF_LEGEND_GRANT };
 export const WARRIOR_OF_LEGEND_DEDICATION_GRANT = 'class-feature:warrior-of-legend:dedication';
 export const WARRIOR_OF_LEGEND_WEAKNESS_ID = 'derived:fighter:warrior-of-legend';
 /** Gruppi di armi a cui maestria e leggenda si applicano al posto del gruppo scelto. */
@@ -44,7 +46,9 @@ export function getWarriorOfLegendType(character: Pick<Character, 'classId' | 'f
  * I privilegi della classe che il personaggio ha davvero: «You don't gain Shield Block as a class feature.» Lo leggono il piano
  * dei livelli (computer e telefono), la stampa e i prerequisiti.
  */
-export function getOwnedClassFeatures<T extends { name: string }>(character: Pick<Character, 'classId' | 'fighterWarriorOfLegend'>, features: T[]): T[] {
+export function getOwnedClassFeatures<T extends { name: string }>(character: Pick<Character, 'classId' | 'fighterWarriorOfLegend' | 'classSpecializationId'>, features: T[]): T[] {
+    // Avenger grants the Hunt Prey action, not the Ranger class feature.
+    if (isAvenger(character)) return features.filter(f => f.name !== 'Surprise Attack');
     return getWarriorOfLegendType(character) ? features.filter(f => f.name !== 'Shield Block') : features;
 }
 
@@ -63,11 +67,10 @@ export function applyWarriorOfLegend(character: Character): Character {
     // feats-grezzo: rigenerazione della voce concessa (Diehard bonus): parte dalla lista completa e la restituisce completa
     let feats = character.feats || [];
     const hasGrant = feats.some(f => f.grantedBy === WARRIOR_OF_LEGEND_GRANT);
-    // Le copie ATTIVE di Diehard non concesse da questa feature si ricalcolano a ogni passaggio (come ensureOracleMysteryFeat):
-    // se Archetipo Gratuito si riaccende, un Diehard a mano nello slot archetipo torna attivo e la concessione va tolta.
-    // Effettive: un Diehard a mano preso a un livello sopra quello del PG non ha ancora effetto (il limite di morte lo ignora), quindi
-    // non toglie la concessione; slug e _id Foundry sono la stessa voce (featIdMatches).
-    const ownedActive = getEffectiveFeats(character).some(f => featIdMatches(f.featId, 'diehard') && f.grantedBy !== WARRIOR_OF_LEGEND_GRANT);
+    // La concessione è rigenerata a ogni passaggio. Per decidere se serve ancora,
+    // leggi le copie attive al livello corrente prima di deduplicarle.
+    const ownedActive = getFeatsInPlay(character).some(f =>
+        featIdMatches(f.featId, 'diehard') && f.grantedBy !== WARRIOR_OF_LEGEND_GRANT);
     const wanted = !!type && !ownedActive;
     if (wanted && !hasGrant) {
         feats = [...feats, { featId: 'diehard', level: 1, source: 'bonus', slotType: 'general', grantedBy: WARRIOR_OF_LEGEND_GRANT }];

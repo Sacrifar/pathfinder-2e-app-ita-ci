@@ -7,37 +7,18 @@
  * again when the other copy goes.
  */
 import type { Character, CharacterFeat } from '../types/character';
-import { getBackgrounds, getFeatById, type LoadedFeat } from '../data/pf2e-loader';
+import { getFeatById, type LoadedFeat } from '../data/pf2e-loader';
 import { isRepeatableFeat } from './featAvailability';
 import { entryHasChoices, playerCopiesAtLevelOne } from './originGrants';
 import { isHeritagePickFeat } from './heritageFeatChoices';
+import { grantsLeavingWith } from './grantOwnership';
+import { backgroundItemFeatIds, canonicalFeatId, findBackground, isBackgroundOwnEntry, isOwnEntryOf } from './backgroundOwnEntry';
 import { BACKGROUND_GRANT_PREFIX, BACKGROUND_SKILL_GRANT_PREFIX, HERITAGE_GRANT_PREFIX } from './redundantFeatCopies';
+
+export { backgroundItemFeatIds, isBackgroundOwnEntry };
 
 /** The entries that the rules of an origin or the background's skill pick rebuild at every recalculation */
 const ORIGIN_RULE_PREFIXES = [HERITAGE_GRANT_PREFIX, BACKGROUND_GRANT_PREFIX, BACKGROUND_SKILL_GRANT_PREFIX];
-
-type Background = ReturnType<typeof getBackgrounds>[number];
-
-/** The ids of the feats the background gives (Hermean Heritor and Returned have two) */
-export function backgroundItemFeatIds(background: { featId?: string; featIds?: string[] }): string[] {
-    return background.featIds?.length ? background.featIds : background.featId ? [background.featId] : [];
-}
-
-/** A sheet can store a feat by slug or by Foundry id */
-const canonicalId = (id: string) => getFeatById(id)?.id ?? id;
-
-const findBackground = (id: string | undefined): Background | undefined => (id ? getBackgrounds().find(b => b.id === id) : undefined);
-
-function isOwnEntryOf(background: Background | undefined, entry: CharacterFeat): boolean {
-    if (!background || entry.source !== 'bonus' || entry.grantedBy) return false;
-    const featId = canonicalId(entry.featId);
-    return backgroundItemFeatIds(background).some(id => canonicalId(id) === featId);
-}
-
-/** True for the copy the background `backgroundId` itself gave */
-export function isBackgroundOwnEntry(backgroundId: string | undefined, entry: CharacterFeat): boolean {
-    return isOwnEntryOf(findBackground(backgroundId), entry);
-}
 
 /** Adds the copies the current background is missing. Pure: returns the same object when nothing changes. */
 export function ensureBackgroundItemFeats(character: Character): Character {
@@ -48,8 +29,8 @@ export function ensureBackgroundItemFeats(character: Character): Character {
     const before = feats.length;
     let changed = false;
     for (const featId of backgroundItemFeatIds(background)) {
-        const id = canonicalId(featId);
-        const copies = feats.filter(f => canonicalId(f.featId) === id);
+        const id = canonicalFeatId(featId);
+        const copies = feats.filter(f => canonicalFeatId(f.featId) === id);
         const own = copies.find(f => isOwnEntryOf(background, f));
         const feat = getFeatById(featId);
         if (feat && !isRepeatableFeat(feat)) {
@@ -103,7 +84,7 @@ export function isGrantedFeatEntry(character: Pick<Character, 'backgroundId' | '
     if (!entry.grantedBy || isHeritagePickFeat(entry)) return false;
     const granter = getFeatById(entry.grantedBy);
     // feats-grezzo: il concedente conta anche sopra il livello
-    return !granter || (character.feats || []).some(f => canonicalId(f.featId) === granter.id);
+    return !granter || (character.feats || []).some(f => canonicalFeatId(f.featId) === granter.id);
 }
 
 const isCopyOf = (entry: CharacterFeat, feat: Pick<LoadedFeat, 'id' | 'rawId'>) => entry.featId === feat.id || (!!feat.rawId && entry.featId === feat.rawId);
@@ -116,15 +97,16 @@ export function hasOnlyGrantedCopies(character: Pick<Character, 'backgroundId' |
     return copies.length > 0 && copies.every(f => isGrantedFeatEntry(character, f));
 }
 
-/**
- * The entries left after removing a feat, with the bonus feats it granted. Only the entry at `removeIdx` goes when the opened slot
- * names it; otherwise every copy the player took goes, and the granted ones stay with their choices.
- */
-export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | 'feats'>, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, removeIdx: number): CharacterFeat[] {
-    const granterIds = [featId, feat.id, feat.rawId];
+/** A missing slot match (undefined) leaves the sheet alone. Only an explicit slotless removal
+ * ('no-slot', historically -1) takes every personal copy and its grants. */
+export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | 'feats'>, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, target: number | 'no-slot' | undefined): CharacterFeat[] {
     // feats-grezzo: riscrive la lista completa salvata
-    return (character.feats || []).filter((f, i) => {
-        if (isCopyOf(f, feat)) return removeIdx >= 0 ? i !== removeIdx : isGrantedFeatEntry(character, f);
-        return !(f.source === 'bonus' && !!f.grantedBy && granterIds.includes(f.grantedBy));
-    });
+    const feats = character.feats || [];
+    if (target === undefined) return feats;
+    const noSlot = target === 'no-slot' || target === -1;
+    const removed = feats.filter((f, i) => (noSlot || i === target)
+        && (f.featId === featId || isCopyOf(f, feat)) && !isGrantedFeatEntry(character, f));
+    if (!removed.length) return feats;
+    const leaving = new Set([...removed, ...grantsLeavingWith(feats, removed)]);
+    return feats.filter(f => !leaving.has(f));
 }

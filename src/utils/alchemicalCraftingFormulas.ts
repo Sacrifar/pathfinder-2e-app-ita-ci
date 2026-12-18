@@ -100,6 +100,30 @@ export function getAlchemicalCraftingFormulaChoices(character: Character): strin
     return Array.from({ length: ALCHEMICAL_CRAFTING_FORMULA_SLOTS }, (_, slot) => entry?.choiceMap?.[choiceKey(slot)] || '');
 }
 
+/** A slot edit can remove or recreate the source indirectly via a Dedication. */
+export function reconcileCraftingChoices(before: Character, after: Character): Character {
+    const previous = getAlchemicalCraftingFormulaChoices(before);
+    const saved = previous.some(Boolean) ? { ...after, previousAlchemicalCraftingFormulas: previous } : after;
+    return getAlchemicalCraftingFeatIndex(saved) < 0 ? saved : restoreAlchemicalCraftingChoices(saved);
+}
+
+/** Only reattach previously confirmed slots that are still legal and in the book. */
+export function restoreAlchemicalCraftingChoices(character: Character): Character {
+    if (!character.previousAlchemicalCraftingFormulas) return character;
+    const { previousAlchemicalCraftingFormulas, ...rest } = character;
+    const index = getAlchemicalCraftingFeatIndex(character);
+    const choices = getAlchemicalCraftingFormulaChoices(character);
+    const restored: Record<string, string> = {};
+    previousAlchemicalCraftingFormulas.slice(0, choices.length).forEach((id, slot) => {
+        if (choices[slot] || !id || !character.formulas?.includes(id) || choices.includes(id)) return;
+        if (!getAlchemicalCraftingFormulaOptions(character, slot).some(item => item.id === id)) return;
+        restored[choiceKey(slot)] = choices[slot] = id;
+    });
+    if (!Object.keys(restored).length) return rest;
+    return { ...rest, feats: rest.feats.map((entry, i) => i === index
+        ? { ...entry, choiceMap: { ...entry.choiceMap, ...restored } } : entry) };
+}
+
 /** Called only on explicit confirmation. Never grant formulas during recalculation or level changes. */
 export function confirmAlchemicalCraftingFormula(character: Character, slot: number, formulaId: string): Character {
     const entryIndex = getAlchemicalCraftingFeatIndex(character);

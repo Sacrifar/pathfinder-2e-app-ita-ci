@@ -92,7 +92,7 @@ function orPredicateAtoms(predicate: unknown, out: string[] = []): string[] {
     return out;
 }
 import { deityFavoredIdsOf } from './grantedStrikeAlterations';
-import { activeEquipment } from './grantedItemsActive';
+import { wieldedWeapons } from './wieldedWeapons';
 import { isStrikeStanceActive } from './grantedUnarmedStrikes';
 import { foundrySlug } from './activeRules';
 import { spellAreaToggleAtoms } from './spellAreaRules';
@@ -240,9 +240,7 @@ function isListedStrikeProperty(ar: ActiveRule, character: Character): boolean {
         // while a stance gives its own Strikes (they replace the weapons and the Fist)
         // (their Strikes are unarmed, so they are favored only when the deity's is the fist: the same test as the Strikes' reader, strikeRuleProperties)
         if (isStrikeStanceActive(character)) return favored.includes('fist');
-        const weapons = getWeapons();
-        const wielded = activeEquipment(character.equipment).filter(e => e.wielded).flatMap(e => {
-            const def = weapons.find(w => w.id === e.id);
+        const wielded = wieldedWeapons(character, getWeapons()).flatMap(({ def }) => {
             return def ? [def.ruleSlug ?? foundrySlug(def.name)] : [];
         });
         if (!favored.some(id => id === 'fist' || wielded.includes(id))) return false;

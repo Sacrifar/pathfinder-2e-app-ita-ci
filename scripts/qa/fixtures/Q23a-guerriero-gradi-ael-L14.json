@@ -344,7 +344,7 @@
   "fastHealing": [],
   "regeneration": [],
   "spellcasting": {
-    "tradition": "divine",
+    "tradition": "primal",
     "spellcastingType": "spontaneous",
     "keyAbility": "cha",
     "proficiency": "expert",
@@ -355,6 +355,24 @@
       "max": 0
     },
     "innateSpells": [
+      {
+        "spellId": "k34hDOfIIMAxNL4a",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fey Influence",
+        "sourceType": "feat",
+        "tradition": "primal",
+        "sourceKey": "dIIqejy4JAVuF0I8"
+      },
+      {
+        "spellId": "WsUwpfmhKrKwoIe3",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fey Ascension",
+        "sourceType": "feat",
+        "tradition": "primal",
+        "sourceKey": "IzNyByUBNH94MDOr"
+      },
       {
         "spellId": "b5sGjGlBf58f8jn0",
         "uses": 1,
@@ -374,24 +392,6 @@
         "tradition": "divine",
         "heightenedRank": 5,
         "sourceKey": "qmORiUubF2CVgIva"
-      },
-      {
-        "spellId": "k34hDOfIIMAxNL4a",
-        "uses": 1,
-        "maxUses": 1,
-        "source": "Fey Influence",
-        "sourceType": "feat",
-        "tradition": "primal",
-        "sourceKey": "dIIqejy4JAVuF0I8"
-      },
-      {
-        "spellId": "WsUwpfmhKrKwoIe3",
-        "uses": 1,
-        "maxUses": 1,
-        "source": "Fey Ascension",
-        "sourceType": "feat",
-        "tradition": "primal",
-        "sourceKey": "IzNyByUBNH94MDOr"
       }
     ],
     "itemGrantedSpells": [],

@@ -41,13 +41,13 @@ import { getRageInstinct } from './barbarianRage';
 import { ANIMAL_INSTINCT_IDS, getAnimalChoice } from './barbarianAnimalInstinct';
 import { getAllArcaneTheses } from './wizardArcaneThesis';
 import { getAllArcaneSchools, getCharacterArcaneSchool, getCharacterArcaneSchoolId, ELEMENTAL_SCHOOL_ID, WIZARD_ELEMENTS, ELEMENT_NAME_IT } from './wizardArcaneSchool';
-import { getAvailableSpellsForDeepLore } from './deepLore';
+import { getAvailableSpellsForDeepLore, versionsAfterLearningBase } from './deepLore';
 import { hasExperimentalSpellshaping, getSpellshapeFeatOptions, getDailySpellshapeOptions, setDailySpellshape } from './wizardThesisTools';
 import { hasUnifiedMagicalTheory, getUmtFeatOptions, getUmtSpellOptions, getUmtFeatEntry, setUmtFeat, setUmtSpell, clearUmtExtras, umtFeatKey } from './wizardUnifiedTheory';
 import { COMPANION_FEAT_IDS, getSelectableCompanionTypes, chooseCompanionType, chooseIncredibleAdvancement } from './animalCompanion';
 import { canBeMount } from './companionStage';
 import { setTattooRune } from './runesmithRunes';
-import { getSkillTrainingPicks, getSkillTrainingSlots } from './skillTrainingSlots';
+import { getSkillTrainingSlotPicks, getSkillTrainingSlots, setSkillTrainingSlotPick } from './skillTrainingSlots';
 import { getLoreLabel } from './knownLore';
 import { getLoreSuggestions,getTerrainLoreOptions, backgroundLoreIsTerrain } from './loreSuggestions';
 import { getBackgroundPickedLore, getBackgroundLoreRule, getBackgroundLorePick, backgroundLoreFlag, getBackgroundWeaponChoice, backgroundAsksPersona, PERSONA_FLAG, PERSONA_TRAITS } from './backgroundPickedSkills';
@@ -187,17 +187,14 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     if (classData) {
         const { totalSlots: count } = getSkillTrainingSlots(character);
         // Calculated skills also include feat grants: only stored manual picks belong here.
-        const picked = getSkillTrainingPicks({ ...character, manualSkillTraining: character.manualSkillTraining ?? [] });
+        const picked = getSkillTrainingSlotPicks(character);
         for (let index = 0; index < count; index++) {
-            const value = picked[index];
+            const value = picked[index] || undefined;
             const available = skills.filter(s => s.id !== 'lore' && (s.name.toLowerCase() === value?.toLowerCase()
                 || !character.skills.some(p => p.name.toLowerCase() === s.name.toLowerCase() && p.proficiency !== 'untrained')));
             add(`class-training-${index}`, 'class-skill-training', t('builder.skillTraining'), `${t('builder.choice')} ${index + 1}`, value,
-                available.map(s => ({ value: s.name, label: getName(s) })), (c, value) => {
-                    const manual = getSkillTrainingPicks({ ...c, manualSkillTraining: c.manualSkillTraining ?? [] });
-                    manual[index] = value;
-                    return { ...c, manualSkillTraining: manual.filter(Boolean) };
-                });
+                available.map(s => ({ value: s.name, label: getName(s) })),
+                (c, value) => ({ ...c, manualSkillTraining: setSkillTrainingSlotPick(c, index, value) }));
         }
     }
     if (classData?.skillChoices?.options.length) {
@@ -460,9 +457,14 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
                 add(`deep-lore-${rank}`, `feat-${index}`, getName(feat), `${t('spell.rank')} ${rank}`, saved,
                     options.map(spell => ({ ...entityOption(spell), description: `<p><em>${rankText}</em></p>${describe(spell) || ''}` })), (c, value) => {
                         const previous = c.spellbook?.deepLore?.extraSpells?.[rank];
+                        if (previous === value) return c;
                         return { ...c,
                             spellbook: { ...c.spellbook, deepLore: { ...c.spellbook?.deepLore, extraSpells: { ...c.spellbook?.deepLore?.extraSpells, [rank]: value } } },
-                            spellcasting: c.spellcasting ? { ...c.spellcasting, knownSpells: c.spellcasting.knownSpells.filter(id => id !== previous) } : undefined,
+                            spellcasting: c.spellcasting ? {
+                                ...c.spellcasting,
+                                knownSpells: c.spellcasting.knownSpells.filter(id => id !== previous),
+                                heightenedSpells: versionsAfterLearningBase(c, value)?.filter(h => h.spellId !== previous),
+                            } : undefined,
                         };
                     }, Math.max(entry.level, rank * 2 - 1), false, rankText);
             }

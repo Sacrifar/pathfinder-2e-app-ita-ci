@@ -91,14 +91,38 @@ describe('witchSimpleFeats: Improved Familiar, Spirit Familiar, contatori delle 
         expect(witch.hasSpiritFamiliar(withFeat('spirit-familiar-animist'))).toBe(false);
     });
 
-    it('Lezioni: i contatori contano slug e _id insieme', () => {
-        for (const [slug, count] of [['basic-lesson', witch.getBasicLessonCount], ['greater-lesson', witch.getGreaterLessonCount], ['major-lesson', witch.getMajorLessonCount]] as const) {
-            const c = { ...createEmptyCharacter(), level: 20, feats: [
-                { featId: slug, level: 2, source: 'class', slotType: 'class' },
-                { featId: getFeatById(slug)!.rawId!, level: 4, source: 'class', slotType: 'class' },
-            ] } as Character;
-            expect(count(c), slug).toBe(2);
-            expect(count({ ...createEmptyCharacter(), level: 20 } as Character), slug).toBe(0);
+    // Player Core pp. 186–189, description «Choose a basic lesson» e «Choose a greater or basic lesson».
+    // Nessuna delle due consente di riprendere il talento. Lo Special accanto a Basic Lesson è di Counterspell.
+    it.each([
+        ['basic-lesson', 2, witch.getBasicLessonCount],
+        ['greater-lesson', 6, witch.getGreaterLessonCount],
+    ] as const)('%s: riconosce slug e _id separatamente e scarta il doppione', (slug, level, count) => {
+        const bySlug = withFeat(slug, level);
+        const byId = withFeat(getFeatById(slug)!.rawId!, level + 2);
+        expect(count(bySlug)).toBe(1);
+        expect(count(byId)).toBe(1);
+        expect(count({ ...bySlug, feats: [...bySlug.feats, ...byId.feats] })).toBe(1);
+        expect(count({ ...bySlug, feats: [] })).toBe(0);
+    });
+
+    it('Basic Lesson e Greater Lesson danno due lezioni distinte', () => {
+        const feats: CharacterFeat[] = [
+            { featId: 'basic-lesson', level: 2, source: 'class', choices: ['lesson-of-life'] },
+            { featId: getFeatById('greater-lesson')!.rawId!, level: 6, source: 'class', choices: ['lesson-of-snow'] },
+        ];
+        expect(witch.getTotalLessonsLearned({ ...createEmptyCharacter(), level: 6, feats })).toBe(2);
+    });
+
+    it('Major Lesson conta le scelte diverse al 10°, 14° e 18° con slug e _id', () => {
+        // Special della description: «a second time if you're 14th level or higher, and a third time
+        // if you're 18th level or higher. Choose a different lesson each time.»
+        const feats: CharacterFeat[] = [
+            { featId: 'major-lesson', level: 10, source: 'class', choices: ['lesson-of-death'] },
+            { featId: getFeatById('major-lesson')!.rawId!, level: 14, source: 'class', choices: ['lesson-of-snow'] },
+            { featId: 'major-lesson', level: 18, source: 'class', choices: ['lesson-of-life'] },
+        ];
+        for (const [level, expected] of [[9, 0], [10, 1], [13, 1], [14, 2], [17, 2], [18, 3]]) {
+            expect(witch.getMajorLessonCount({ ...createEmptyCharacter(), level, feats }), `livello ${level}`).toBe(expected);
         }
     });
 

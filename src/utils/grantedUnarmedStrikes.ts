@@ -12,6 +12,7 @@
 import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getFeatById } from '../data/pf2e-loader';
+import { FOURBERIE_STANCE } from './wieldedWeapons';
 import { isHeritageKeyed, luminousSpark } from './featChoiceParsing';
 import { isSpriteCharacter } from './originGrants';
 import { hasThrowingShieldFitted } from './throwingShield';
@@ -227,11 +228,19 @@ export function isStrikeStanceActive(character: Character): boolean {
     return (!!stance && stance.exclusive !== false) || getAnimalInstinctStrikes(character).length > 0;
 }
 
+export { FOURBERIE_STANCE };
+
+/** Both the Monk modal and the weapon bars leave the previous stance on entry. */
+export function clearStrikeStances(character: Character): Character {
+    const all = new Set([FOURBERIE_STANCE, ...STANCE_STRIKES.map(s => s.toggle)]);
+    const rest = (character.activeToggles || []).filter(t => !all.has(t));
+    return { ...character, activeMonkStance: undefined, activeToggles: rest };
+}
+
 /** Switch a stance on (turning any other Strike stance off) or off. */
 export function setStrikeStance(character: Character, toggle: string, on: boolean): Character {
-    const all = new Set(STANCE_STRIKES.map(s => s.toggle));
-    const rest = (character.activeToggles || []).filter(t => !all.has(t));
-    return { ...character, activeToggles: on ? [...rest, toggle] : rest };
+    const cleared = clearStrikeStances(character);
+    return on ? { ...cleared, activeToggles: [...(cleared.activeToggles ?? []), toggle] } : cleared;
 }
 
 /**

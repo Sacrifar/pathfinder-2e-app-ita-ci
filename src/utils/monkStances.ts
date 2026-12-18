@@ -7,7 +7,7 @@ import type { IconName } from '../icons/names';
 import { Character } from '@/types/character';
 import { getFeats } from '../data/pf2e-loader';
 import { getEffectiveFeats } from './featSlotUsage';
-import { STANCE_STRIKES, getStanceAcEffects, hasFeatNamed } from './grantedUnarmedStrikes';
+import { STANCE_STRIKES, getStanceAcEffects, hasFeatNamed, clearStrikeStances } from './grantedUnarmedStrikes';
 import { localizeSpellDamage } from './spellText';
 // `hasFighterStance` = «a feat with this slug/_id is effective» (not limited to Fighter stances)
 import { hasFighterStance } from './fighterStanceSystem';
@@ -512,7 +512,7 @@ export function activateStance(character: Character, stanceId: string): Characte
     if (!stance) return character;
 
     return {
-        ...character,
+        ...clearStrikeStances(character),
         activeMonkStance: {
             stanceId: stance.id,
             stanceName: stance.name,

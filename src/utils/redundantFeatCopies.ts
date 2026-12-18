@@ -1,6 +1,5 @@
 /**
- * Un talento non ripetibile che la scheda ha piu' volte perche' lo da' un'origine (retaggio, background, privilegio di classe)
- * e il giocatore lo ha anche preso: le voci restano tutte in `character.feats` (builder-mode: niente si cancella), ma l'effetto
+ * Se la scheda ha più copie di un talento non ripetibile, le voci restano tutte in `character.feats`, ma l'effetto
  * si applica una volta sola. Modulo senza dipendenze (lo legge featSlotUsage, che non puo' importare il loader).
  */
 import type { CharacterFeat } from '../types/character';
@@ -38,8 +37,8 @@ export function isPlayerCopy(entry: Pick<CharacterFeat, 'source' | 'grantedBy'>)
 const hasChoices = (entry: Entry) => !!entry.choices?.some(Boolean) || Object.values(entry.choiceMap ?? {}).some(Boolean);
 
 /**
- * Tra le voci date (gia' filtrate per livello), quelle in piu' di un talento non ripetibile che almeno un'origine concede.
- * Restano tante voci quante ne da' la singola fonte automatica che ne da' di piu' (il Nano dell'Incudine ne da' due): prima
+ * Copie in eccesso tra le voci già filtrate per livello, da segnalare anche nel piano.
+ * Per i talenti concessi da un'origine restano tante voci quante ne da' la singola fonte automatica che ne da' di piu' (il Nano dell'Incudine ne da' due): prima
  * quelle con una scelta fatta, poi quelle di livello piu' basso, poi quelle dell'origine.
  */
 export function redundantFeatCopies<T extends Entry>(
@@ -62,7 +61,15 @@ export function redundantFeatCopies<T extends Entry>(
             const source = automaticSourceOf(entry);
             if (source) perSource.set(source, (perSource.get(source) ?? 0) + 1);
         }
-        if (perSource.size === 0) continue; // nessuna origine: copie del giocatore, non e' affare di questa regola
+        if (perSource.size === 0) {
+            // A granted copy (including a muse or another feat) takes precedence
+            // over a manual one. Keep all entries in the saved plan.
+            const manual = (entry: Entry) => isPlayerCopy(entry) && !entry.grantedBy;
+            const ordered = [...group].sort((a, b) => Number(manual(a)) - Number(manual(b))
+                || a.level - b.level);
+            for (const extra of ordered.slice(1)) redundant.add(extra);
+            continue;
+        }
         const kept = Math.max(...perSource.values());
         [...group]
             .sort((a, b) => Number(hasChoices(b)) - Number(hasChoices(a)) || (a.level ?? 1) - (b.level ?? 1)

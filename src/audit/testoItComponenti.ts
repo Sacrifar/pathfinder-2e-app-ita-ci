@@ -534,6 +534,9 @@ export async function scenariComponenti(): Promise<Scenario[]> {
             mods: [{ id: 'p', name: 'Flaming', persistentRoll: { base: '1d6', damageType: 'fire', multiplies: true }, conditions: [] }],
         }) },
         { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'rimosso', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-removed')); } },
+        { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'sessione eliminata', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-deleted')); } },
+        { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'scollegato', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-left')); } },
+        { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'eliminazione riuscita', props: () => ({}), dopo: () => { window.dispatchEvent(new CustomEvent('pf2e-session-delete-done', { detail: { code: 'ABCD1234' } })); } },
         { file: di('common/ChunkRecoveryNotice'), nome: 'ChunkRecoveryNotice', props: () => ({}), dopo: () => { chunkRecovery.report({ chunk: false }); } },
         { file: di('common/ShareLinkImport'), nome: 'ShareLinkImport', props: () => ({}), prepara: () => { window.history.replaceState(null, '', `/#share=${collegamento}`); } },
         { file: di('common/ShareLinkImport'), nome: 'ShareLinkImport', variante: 'collegamento rotto', props: () => ({}), prepara: () => { window.history.replaceState(null, '', '/#share=rotto'); } },
@@ -569,6 +572,7 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/GMEffectApplyPopover'), nome: 'GMEffectApplyPopover', props: () => ({ rows: voci, players: [{ uid: 'u1', characterName: 'Amiri' }], onPlayerEffect: si, onMonsterNote: si, initialOpen: true }) },
         { file: di('desktop/GMEncounterDifficulty'), nome: 'GMEncounterDifficulty', props: () => ({ entries: voci, memberLevels: [5, 5, 5, 5], levelOf: () => 5, sessionCode: 'ABC234' }) },
         { file: di('desktop/GMEncounterNotes'), nome: 'GMEncounterNotes', props: () => ({ code: 'ABC234' }) },
+        { file: di('desktop/DeleteSessionControl'), nome: 'DeleteSessionControl', props: () => ({ code: 'ABCD1234' }) },
         // La conferma di «Elimina» nelle librerie del GM compare solo dopo il clic su una voce salvata: da sola, con le etichette dei due chiamanti
         ...([['incontri', testiIt['gm.enclib.delete'], 'gm-enclib-actions'], ['oggetti', testiIt['actions.delete'], 'gm-item-library-actions']] as const).map(([variante, label, className]): Voce => ({
             file: di('desktop/GMDeleteConfirm'), nome: 'GMDeleteConfirm', variante, props: () => ({ name: 'Ratto Gigante', label, className, onConfirm: noop, onCancel: noop }),

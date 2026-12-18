@@ -29,6 +29,7 @@ import { isFacelessTricksterSpell } from '../../utils/facelessTrickster';
 import { getSignatureRefusal, type SignatureRefusal } from '../../utils/signatureSpellRules';
 import { hasUltimatePolymath } from '../../utils/ultimatePolymath';
 import { isSacredPick, isSacredSignature } from '../../utils/sacredSpells';
+import { getDeepLoreSpellsForRepertoire } from '../../utils/deepLore';
 import { isReanimatorSignature } from '../../utils/reanimatorFeats';
 import { clearPreparedSlot, castPreparedSlot, restorePreparedSlot } from '../../utils/preparedSlots';
 import { applySpellshapesOnCast } from '../../utils/spellshapeBar';
@@ -69,6 +70,7 @@ const SIGNATURE_REFUSAL_KEY: Record<SignatureRefusal, string> = {
 };
 
 interface SpellRowProps {
+    fullRanks?: ReadonlySet<number>;
     spell: LoadedSpell | null;
     isPlaceholder?: boolean;
     heightenedLevel?: number;
@@ -89,6 +91,7 @@ interface SpellRowProps {
 
 // Render a spell row in Pathbuilder style
 export const SpellRow = React.memo(function SpellRow({
+    fullRanks,
     spell,
     isPlaceholder = false,
     heightenedLevel,
@@ -147,6 +150,8 @@ export const SpellRow = React.memo(function SpellRow({
     // Sacred Spells: come sopra, il sacro scelto nel talento si cambia dal planner e non da qui
     const isSacredGrant = isSacredPick(character, spell.id) && !spellcasting.knownSpells.includes(spell.id);
     const isLockedSpell = isMuseSpell || isFacelessGrant || isSacredGrant;
+    // Deep Lore owns the base, not its signature choice or separately learned heightened versions.
+    const deepLoreBase = !!character.spellbook?.deepLore && getDeepLoreSpellsForRepertoire(character).includes(spell.id);
     // Un sacro di firma imparato anche a mano non ha la casella (la firma viene dal talento), salvo che il giocatore l'avesse già spuntata
     const isFixedSignature = isSacredSignature(character, spell.id) && !spellcasting.signatureSpells?.includes(spell.id);
     const lockLabel = isMuseSpell ? t('ui.grantedByMuse') : isSacredGrant ? t('ui.grantedBySacredSpells') : t('ui.grantedByFacelessTrickster');
@@ -169,6 +174,7 @@ export const SpellRow = React.memo(function SpellRow({
     const canBeHeightened = canSpellBeHeightened(spell);
     const availableHeightenedLevels = canBeHeightened
         ? getAvailableHeightenedLevels(spell, character.level || 1, knownHeightenedLevels, getMaxCastRank(character, spell))
+            .filter(rank => !fullRanks?.has(rank))
         : [];
 
     // Shield cantrip has no damage: show its Hardness (5, +5 per two ranks)
@@ -226,8 +232,10 @@ export const SpellRow = React.memo(function SpellRow({
         }
     }
     // Name of the spell cell for the title and the accessible name (same string: one announcement), with the labels of the icons it carries
+    const protectedByDeepLore = deepLoreBase && (!heightenedLevel || isSignature);
     const nameLabel = [`${getName(spell)} — ${t('actions.viewSpellDetails') || 'View spell details'}`,
         isLockedSpell ? lockLabel : '',
+        protectedByDeepLore ? t('grantedItem.grantedBy').replace('{source}', t('deepLore.title')) : '',
         traditionMismatch ? t('spells.traditionMismatch') : '',
         isSignature ? t('ui.signatureSpell') : '',
         hasBloodragerRageTrait(character, spell.id) ? t('bloodrager.rageTraitBadge') : ''].filter(Boolean).join('. ');
@@ -356,7 +364,7 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Remove button */}
-                {!isLockedSpell && !restricted && (
+                {!isLockedSpell && !restricted && !protectedByDeepLore && (
                     <button
                         className="spell-remove-btn"
                         onClick={(e) => {

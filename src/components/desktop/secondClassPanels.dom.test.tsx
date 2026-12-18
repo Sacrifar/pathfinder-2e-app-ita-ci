@@ -21,6 +21,7 @@ import { RestModal } from './RestModal';
 import { CraftingPanel } from './CraftingPanel';
 import { WeaponsPanel } from './WeaponsPanel';
 import { SheetTabContent } from './SheetTabContent';
+import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
 import { buildLevelSections } from './levelSections';
 import { getCommanderTactics } from '../../utils/commanderTactics';
 import { classes } from '../../data';
@@ -302,8 +303,8 @@ describe('pannelli veri con la seconda classe', () => {
         document.body.appendChild(container);
         root = createRoot(container);
     });
-    afterEach(() => {
-        act(() => root.unmount());
+    afterEach(async () => {
+        await unmountSheet(root);
         container.remove();
         localStorage.clear();
     });
@@ -410,6 +411,7 @@ describe('pannelli veri con la seconda classe', () => {
             character={c} onCharacterUpdate={() => undefined} ac={20} formTabVisible={false} isBarbarian={false} onAddGear={() => undefined}
             onActionClick={() => undefined} onTogglePreparedTactic={() => undefined} onDeitySelect={() => undefined} />);
         await tab(withFolio(true));
+        await settleSheetPanels();
         await vi.waitFor(() => expect(container.querySelector('.tactics-panel')).toBeTruthy(), { timeout: 15000 });
     });
 

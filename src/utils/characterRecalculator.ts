@@ -88,7 +88,7 @@ import { dropTakeCoverWhenLowered } from './itemToggleStats';
 import { dropAllyOffersWithoutShield } from './allyOffers';
 import { activeEquipment, applyGrantedArmorAlterations, syncGrantedItems } from './grantedItems';
 import './grantedConditions'; // registers the conditions granted by GrantItem rules in getEffectiveConditions (lotto F3)
-import { getRedundantFeats, isInactiveArchetypeFeat } from './featSlotUsage';
+import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, separateFeatEntries } from './featSlotUsage';
 import { reconcileRageTempHp } from './rageTempHp';
 import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { hasActiveRageState, isKnockedOut, stopRaging } from './barbarianRage';
@@ -111,7 +111,11 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
     if (isProjection(rawCharacter)) return rawCharacter;
     // Take Cover with a tower shield only lasts while the shield is raised
     // A feat entry whose `choices` is not an array (imported or old sheet: `{}`) is read as an array everywhere below
-    const inputCharacter = dropAllyOffersWithoutShield(dropTakeCoverWhenLowered(normalizeFeatEntries(rawCharacter)));
+    const normalized = normalizeFeatEntries(rawCharacter);
+    const entries = separateFeatEntries(normalized.feats ?? []);
+    const inputCharacter = dropAllyOffersWithoutShield(dropTakeCoverWhenLowered(
+        entries === normalized.feats ? normalized : { ...normalized, feats: entries },
+    ));
     // Skill-dependent background feat (Martial Disciple: Cat Fall / Quick Jump)
     // Feats granted by the heritage / background rules and their choices (Ambitious Human: Fleet)
     // The background's own feats come AFTER the origin grants are rebuilt: a copy of a heritage just changed must not count as owned
@@ -127,7 +131,7 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
     // Feats of a previous ancestry stay in character.feats (builder invariant) but must not
     // apply any effect: compute on a view without them, then restore the full list.
     // Same for hand-picked archetype-slot feats (and what they grant) while Free Archetype is off: shown as "Inactive", no effect
-    const ignored = new Set([...getInvalidAncestryFeats(prepared), ...getInactiveArchetypeFeats(prepared)]);
+    const ignored = new Set([...getInvalidAncestryFeats(prepared), ...getInactiveArchetypeFeats(prepared), ...invalidMuseGrants(prepared.feats ?? [])]);
     // And for the extra copies of a non-repeatable feat that an origin grants too: both stay listed, the effect applies once
     const inPlay = (prepared.feats || []).filter(f => !ignored.has(f) && (f.level ?? 1) <= (prepared.level || 1));
     const invalidFeats = [...ignored, ...getRedundantFeats(inPlay)];

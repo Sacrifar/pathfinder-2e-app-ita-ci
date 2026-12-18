@@ -10,7 +10,7 @@ interface CustomSlotsModalProps {
     character: Character;
     onClose: () => void;
     /** Receives only the changed extra* fields; the caller recalculates and saves */
-    onChange: (patch: Partial<Pick<Character, 'extraAbilityIncreases' | 'extraFeatSlots' | 'extraSkillIncreases' | 'feats' | 'archetypeDedications'>>) => void;
+    onChange: (patch: Partial<Pick<Character, 'extraAbilityIncreases' | 'extraFeatSlots' | 'extraSkillIncreases' | 'feats' | 'archetypeDedications' | 'previousAlchemicalCraftingFormulas'>>) => void;
 }
 
 type Tab = 'abilities' | 'feats' | 'skills';
@@ -38,7 +38,8 @@ export const CustomSlotsModal: React.FC<CustomSlotsModalProps> = ({ character, o
     // Removing a slot removes the feat inside it too (explicit action only; never because of the level)
     const removeSlot = (index: number) => {
         const next = removeExtraFeatSlot(character, index);
-        onChange({ extraFeatSlots: next.extraFeatSlots ?? [], feats: next.feats, archetypeDedications: next.archetypeDedications });
+        onChange({ extraFeatSlots: next.extraFeatSlots ?? [], feats: next.feats, archetypeDedications: next.archetypeDedications,
+            previousAlchemicalCraftingFormulas: next.previousAlchemicalCraftingFormulas });
     };
     const slotLabel = (type: ExtraFeatSlot['type']) => t(`builder.${type}FeatCustom`);
 

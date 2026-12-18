@@ -3,25 +3,26 @@
  * Moved out of characterRecalculator.ts (see the builder-mode notes there).
  */
 
-import { getAncestryFreePicks, getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from './ancestryBoosts';
-import { getAppliedLevelUpBoosts } from './levelUpBoosts';
+import { abilityScoresBeforeGear } from './abilityScoresBeforeGear';
+import { rogueClassKey } from './classKeyAbility';
 import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { getEpithetTrainedSkills } from './exemplarEpithets';
 import { getSpecializationTrainedSkills } from './specializationSkills';
 import { getClassTrainedSkills, hasBackgroundClassOverlap } from './classTrainedSkills';
-import { Character, CharacterFeat, SkillProficiency, AbilityName } from '../types';
-import { ancestries, backgrounds, classes, skills } from '../data';
+import { Character, CharacterFeat, SkillProficiency } from '../types';
+import { backgrounds, classes, skills } from '../data';
 import { applyChampionDivineSkill } from './championFeatEffects';
 import { recalculateSkillsFromFeats, type SheetWithout, type SkillTraining } from './featChoices';
 import { getHeritageById, getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { armorStepOrder, getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { resolveHeritageSkillRanks, resolveLoreSkills, normalizeLoreName, savedSkillName, classLoreRank, rankToProficiency, maxProficiency, type FoundryRule } from './ancestryBackgroundEffects';
 import { getAllKineticistJunctionSkills } from '../data/classFeatures';
 import { resolveBackgroundSkillChoice } from './characterChoices';
 import { getBackgroundPickedSkills, getHeritageSkillPick } from './backgroundPickedSkills';
 import { getLoreContext, getSecondClassLore } from './loreSources';
 import { getCharacterSkillIncreaseLevels } from './levelingSchedule';
-import { getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { apparitionLoreProficiency, getApparitionLoreProficiencies } from './animistApparitionCasting';
+import { getDedicationApparition } from './animistApparitions';
 import { initializeBardicLore, hasBardicLoreFeat } from './bardicLore';
 import { applyApexItem } from './equipmentRules';
 import { getTomeSkillRanks, getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
@@ -34,6 +35,7 @@ import { getWarriorOfLegendSkills } from './fighterWarriorOfLegend';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { getFeatSkillGrantByName, grantRankReading } from '../data/featSkillGrants';
+import { buildWalkContext, quahTraining } from './featSkillGrantWalk';
 import { applyCustomProficiencies } from './customEffects';
 
 /** Training before this junction: later choices must never consume its replacement grant. */
@@ -62,98 +64,8 @@ export function getKineticistJunctionSkillTraining(character: Character, level: 
  * Recalculate ability scores from ancestry, background, class, and level
  */
 export function recalculateAbilityScores(character: Character): Character {
-    const updated = { ...character };
-
-    // Start with base 10 in all abilities, unless a manual starting score (rolled stats) is set
-    const manual = character.abilityBaseScores ?? {};
-    const baseOf = (a: AbilityName) => (typeof manual[a] === 'number' && Number.isFinite(manual[a]) ? manual[a]! : 10);
-    const baseScores: Record<AbilityName, number> = {
-        str: baseOf('str'),
-        dex: baseOf('dex'),
-        con: baseOf('con'),
-        int: baseOf('int'),
-        wis: baseOf('wis'),
-        cha: baseOf('cha'),
-    };
-
-    // Apply ancestry boosts and flaws (Alternate Ancestry Boosts replaces them with two free boosts)
-    const ancestry = ancestries.find(a => a.id === character.ancestryId);
-    const effectiveAncestry = getEffectiveAncestryBoosts(ancestry, character.alternateAncestryBoosts);
-    if (ancestry) {
-        // Apply flaws
-        for (const flaw of effectiveAncestry.flaws) {
-            baseScores[flaw] -= 2;
-        }
-
-        // Apply fixed boosts (non-free)
-        for (const boost of effectiveAncestry.boosts) {
-            if (boost !== 'free') {
-                baseScores[boost as AbilityName] = applyAbilityBoost(baseScores[boost as AbilityName]);
-            }
-        }
-    }
-
-    // Voluntary flaws (optional rule): -2 on attributes that do not already have an ancestry flaw
-    for (const flaw of sanitizeVoluntaryFlaws(character.voluntaryFlaws, effectiveAncestry.flaws)) {
-        baseScores[flaw] -= 2;
-    }
-
-    // The saved list may also hold the fixed boosts (already applied above from the ancestry data): count free picks only
-    if (character.abilityBoosts?.ancestry) {
-        const freePicks = ancestry
-            ? getAncestryFreePicks(character.abilityBoosts.ancestry, effectiveAncestry.boosts)
-            : character.abilityBoosts.ancestry;
-        for (const boost of freePicks) {
-            if (boost) {
-                baseScores[boost as AbilityName] = applyAbilityBoost(baseScores[boost as AbilityName]);
-            }
-        }
-    }
-
-    // Apply background boosts
-    const background = backgrounds.find((b) => b.id === character.backgroundId);
-    if (background && character.abilityBoosts?.background) {
-        const bgBoosts = [...character.abilityBoosts.background];
-        // A single fixed option is not a choice: it applies even if the slot was never saved
-        const forcedBg = getForcedBackgroundBoost(background);
-        if (forcedBg && !bgBoosts[0]) bgBoosts[0] = forcedBg;
-        for (const boost of bgBoosts) {
-            if (boost) {
-                baseScores[boost] = applyAbilityBoost(baseScores[boost]);
-            }
-        }
-    }
-
-    // Apply class boost (key ability)
-    const classData = classes.find((c) => c.id === character.classId);
-    if (classData && character.abilityBoosts?.class) {
-        const classBoost = character.abilityBoosts.class;
-        if (classBoost) {
-            baseScores[classBoost] = applyAbilityBoost(baseScores[classBoost]);
-        }
-    }
-
-    // Apply free boosts (level 1)
-    if (character.abilityBoosts?.free) {
-        for (const boost of character.abilityBoosts.free) {
-            if (boost) {
-                baseScores[boost] = applyAbilityBoost(baseScores[boost]);
-            }
-        }
-    }
-
-    // Apply level-up boosts (levels reached and valid for the active variant, see getAppliedLevelUpBoosts)
-    for (const [, levelBoosts] of getAppliedLevelUpBoosts(character)) {
-        for (const boost of levelBoosts) {
-            if (boost) {
-                baseScores[boost] = applyAbilityBoost(baseScores[boost]);
-            }
-        }
-    }
-
-    // Invested apex item (Belt of Giant Strength): +1 modifier, or up to +4; only one apex item counts
-    updated.abilityScores = applyApexItem(baseScores, character).scores;
-    return updated;
+    const scores = abilityScoresBeforeGear(character, rogueClassKey(character));
+    return { ...character, abilityScores: applyApexItem(scores, character).scores };
 }
 
 /**
@@ -170,17 +82,6 @@ export function getIntBonusSkillSlots(character: Character, level: number): numb
     const before = recalculateAbilityScores({ ...base, level: level - 1 }).abilityScores.int;
     const after = recalculateAbilityScores({ ...base, level }).abilityScores.int;
     return Math.max(0, Math.floor((after - 10) / 2) - Math.floor((before - 10) / 2));
-}
-
-/**
- * Apply a single ability boost following PF2e rules
- */
-function applyAbilityBoost(currentScore: number): number {
-    if (currentScore >= 18) {
-        return currentScore + 1;
-    } else {
-        return currentScore + 2;
-    }
 }
 
 /**
@@ -222,8 +123,10 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
     const before = <T,>(byLevel?: Record<number, T>) => byLevel && Object.fromEntries(Object.entries(byLevel).filter(([l]) => Number(l) < increasesBelow)) as Record<number, T>;
     const feats = character.feats ?? []; // feats-grezzo: build ipotetica, la filtra il ricalcolo
     const group = judgingGroup(entry);
+    const armorStep = armorStepOrder(entry);
     const index = feats.indexOf(entry);
     const judgedLater = (f: CharacterFeat, i: number) => {
+        if (armorStep && f.level === level) return armorStepOrder(f) > armorStep;
         const other = Math.max(1, f.level ?? 1) === level ? judgingGroup(f) : undefined;
         return group !== undefined && other !== undefined && (other > group || (other === group && i > index));
     };
@@ -233,12 +136,26 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
     // Only what is there at this level: so the build is the same from any build it is asked from
     // feats-grezzo: build ipotetica, la filtra il ricalcolo
     const rest = feats.filter(f => !gone.has(f) && Math.max(1, f.level ?? 1) <= level && !(f.grantedBy && ids.includes(f.grantedBy)));
+    // Both the plan and the skill timeline judge Quah Bond without daily training.
+    const permanent = feat?.id === 'quah-bond';
+    const implementsBefore = getThaumaturgicPicksBefore(character, increasesBelow);
     return {
         ...character, level,
+        // Otherwise the plan's recalculation grants this very dedication again.
+        ...(entry.grantedBy === 'eldritch-trickster' ? { eldritchTricksterArchetype: undefined } : {}),
         skillIncreases: before(character.skillIncreases) ?? {}, extraSkillIncreaseChoices: before(character.extraSkillIncreaseChoices),
-        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow), thaumaturgeImplements: getThaumaturgicPicksBefore(character, increasesBelow),
+        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow),
+        animistApparitions: permanent ? undefined : character.animistApparitions,
+        thaumaturgeImplements: permanent && implementsBefore ? { ...implementsBefore, tomeSkills: [] } : implementsBefore,
         // (a feat without _id must not take away the entries without grantedBy)
-        feats: rest,
+        feats: permanent ? rest.flatMap(f => {
+            const id = getFeatById(f.featId)?.id;
+            if (id === 'flexible-studies') return [];
+            if (id === 'animist-dedication' && f.choiceMap?.apparitionAttunement) {
+                return [{ ...f, choiceMap: { ...f.choiceMap, apparitionAttunement: 'none' } }];
+            }
+            return [f];
+        }) : rest,
     };
 }
 
@@ -430,14 +347,6 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         else skillMap.set(secondLoreName.toLowerCase(), lore);
     }
 
-    // Animist: Lore skills of the attuned apparitions (trained, expert 8, master 16)
-    for (const lore of getApparitionLoreProficiencies(character)) {
-        const key = lore.name.toLowerCase();
-        const existing = skillMap.get(key);
-        if (existing) existing.proficiency = maxProficiency(existing.proficiency, lore.proficiency);
-        else skillMap.set(key, lore);
-    }
-
     // Convert map back to array
     updated.skills = Array.from(skillMap.values());
 
@@ -454,9 +363,8 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     const PROFICIENCY_ORDER = ['untrained', 'trained', 'expert', 'master', 'legendary'] as const;
     const skillIncreaseLevels = getCharacterSkillIncreaseLevels(character);
 
-    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
-        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
-        const skillName = savedSkillName(saved);
+    // Both the preview and the increase start a new named Lore at untrained.
+    const skillForIncrease = (list: SkillProficiency[], skillName: string) => {
         const skillKey = skillName.toLowerCase();
         let skill = list.find(s => s.name.toLowerCase() === skillKey);
         if (!skill) {
@@ -465,6 +373,13 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
             skill = { name: skillName, ability: 'int', proficiency: 'untrained' };
             list.push(skill);
         }
+        return skill;
+    };
+
+    const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
+        // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
+        const skill = skillForIncrease(list, savedSkillName(saved));
+        if (!skill) return;
         const currentIdx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
         // PF2e Remaster: Skill increases can be used to become Trained or to upgrade Trained → Expert → Master → Legendary
         let maxIdx = 2; // expert by default
@@ -505,8 +420,32 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         }
         return sheet;
     };
+    // Quah Bond grants Assurance in the skill actually trained. Revisit the same baseline on every
+    // recalculation: an earlier training can appear or disappear without an edit to the feat itself.
+    const effective = getEffectiveFeats(updated);
+    const granted = effective.filter(f => f.grantedBy && getFeatById(f.grantedBy)?.id === 'quah-bond' && getFeatById(f.featId)?.id === 'assurance');
+    if (granted.length) {
+        const bond = effective.find(f => getFeatById(f.featId)?.id === 'quah-bond');
+        const child = granted.find(f => f.level === bond?.level && f.choiceParentId === bond?.planChoiceId)
+            ?? granted.find(f => f.level === bond?.level);
+        let value: string | undefined;
+        if (bond && child) {
+            const before = sheetWithout(bond, () => characterWithoutEntry(character, bond));
+            const ctx = buildWalkContext(before.build, before.skills, bond.choices, bond.featId, updated);
+            const { skill } = quahTraining(ctx);
+            // Assurance may precede the grant in a save. Reserve the row, leaving the rank to the timeline.
+            if (skill?.endsWith(' Lore')) skillForIncrease(updated.skills, skill);
+            value = skill?.toLowerCase();
+        }
+        // feats-grezzo: aggiorna in posizione solo la copia concessa, lasciando intatte le altre.
+        updated.feats = updated.feats.map(f => {
+            if (!granted.includes(f)) return f;
+            if (!value || f !== child) return { ...f, choices: undefined, choiceMap: undefined };
+            return { ...f, choices: [value], choiceMap: { assurance_assurance_0: value } };
+        });
+    }
     updated.skills = recalculateSkillsFromFeats(updated, {
-        spend: spendIncreases, trainings,
+        spend: spendIncreases, trainings, beforeIncreasesOf,
         without: entry => sheetWithout(entry, () => characterWithoutEntry(character, entry)),
         beforeHeritage: () => sheetWithout('heritage', () => characterBeforeHeritage(character)),
     });
@@ -515,6 +454,18 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     // better of the two (Wisdom when Intelligence is not higher), never worse than the normal Wisdom check
     if (hasOfficersMedicalTraining(updated) && updated.abilityScores.int > updated.abilityScores.wis) {
         updated.skills = updated.skills.map(s => s.name.toLowerCase() === 'medicine' ? { ...s, ability: 'int' as const } : s);
+    }
+
+    // Offer attuned Lores in the preview, but apply their temporary ranks only on the final sheet.
+    const apparitionLores = getApparitionLoreProficiencies(character);
+    const attuned = getDedicationApparition(character, true);
+    if (attuned) {
+        const proficiency = apparitionLoreProficiency(character.level);
+        for (const name of attuned.loreSkills) apparitionLores.push({ name, ability: 'int', proficiency });
+    }
+    for (const lore of apparitionLores) {
+        const skill = skillForIncrease(updated.skills, lore.name);
+        if (skill && beforeIncreasesOf === undefined) skill.proficiency = maxProficiency(skill.proficiency, lore.proficiency);
     }
 
     // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)

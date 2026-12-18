@@ -96,6 +96,10 @@ afterEach(() => {
     } catch { /* storage bloccato dal test: nulla da pulire */ }
 });
 afterAll(() => { vi.unstubAllGlobals(); });
+// Con isolate:false il worker conserva le promesse dei moduli, ma il canale RPC cambia a ogni file.
+// Un import dinamico (es. React.lazy) può chiedere altre dipendenze dopo l'ultimo test: se il canale
+// cambia nel frattempo, il file successivo eredita un fetch senza risposta e va in timeout dopo 60 s.
+afterAll(() => vi.dynamicImportSettled());
 afterAll(async () => {
     try {
         const { backToCloseCore } = await vi.importActual<typeof import('./hooks/useBackToClose')>('./hooks/useBackToClose');

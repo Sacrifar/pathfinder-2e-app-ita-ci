@@ -33,16 +33,16 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Archaeologist | 7 | OK | - |
 | Archer | 6 | OK | - |
 | Artillerist | 7 | OK | - |
-| Assassin | 9 | OK | - |
+| Assassin | 8 | OK | - |
 | Avenger | 5 | OK | - |
 | Barbarian | 6 | OK | - |
 | Bard | 9 | OK | - |
 | Bastion | 5 | OK | - |
-| Battle Harbinger | 14 | OK | - |
+| Battle Harbinger | 12 | OK | - |
 | Beast Gunner | 6 | OK | - |
 | Beastmaster | 24 | OK | - |
 | Bellflower Tiller | 13 | OK | - |
-| Blackjacket | 9 | OK | - |
+| Blackjacket | 8 | OK | - |
 | Blessed One | 4 | OK | - |
 | Bloodrager | 8 | OK | - |
 | Bounty Hunter | 5 | OK | - |
@@ -79,14 +79,14 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Edgewatch Detective | 4 | OK | - |
 | Eldritch Archer | 11 | OK | - |
 | Eldritch Researcher | 11 | OK | - |
-| Elementalist | 14 | OK | - |
+| Elementalist | 11 | OK | - |
 | Exemplar | 6 | OK | - |
-| Exorcist | 4 | OK | - |
-| Familiar Master | 12 | OK | - |
+| Exorcist | 5 | OK | - |
+| Familiar Master | 13 | OK | - |
 | Familiar Sage | 11 | OK | - |
 | Fan Dancer | 14 | OK | - |
 | Field Propagandist | 9 | OK | - |
-| Fighter | 5 | OK | - |
+| Fighter | 6 | OK | - |
 | Firebrand Braggart | 8 | OK | - |
 | Firework Technician | 6 | OK | - |
 | Five-Breath Vanguard | 5 | OK | - |
@@ -100,7 +100,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Ghoul | 18 | OK | - |
 | Gladiator | 11 | OK | - |
 | Golden League Xun | 5 | OK | - |
-| Golden Legionnaire | 12 | OK | - |
+| Golden Legionnaire | 13 | OK | - |
 | Golem Grafter | 5 | OK | - |
 | Guardian | 8 | OK | - |
 | Guerrilla | 12 | OK | - |
@@ -138,7 +138,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Magus | 8 | OK | - |
 | Mammoth Lord | 11 | OK | - |
 | Marine Marauder | 13 | OK | - |
-| Marshal | 20 | OK | - |
+| Marshal | 19 | OK | - |
 | Martial Artist | 9 | OK | - |
 | Mauler | 5 | OK | - |
 | Medic | 6 | OK | - |
@@ -159,7 +159,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Overwatch | 9 | OK | - |
 | Pactbinder | 15 | OK | - |
 | Pactbound | 6 | OK | - |
-| Palatine Detective | 10 | OK | - |
+| Palatine Detective | 9 | OK | - |
 | Pathfinder Agent | 29 | OK | - |
 | Pirate | 11 | OK | - |
 | Pistol Phenom | 7 | OK | - |
@@ -177,7 +177,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Rivethun Emissary | 10 | OK | - |
 | Rivethun Invoker | 7 | OK | - |
 | Rivethun Involutionist | 6 | OK | - |
-| Rogue | 5 | OK | - |
+| Rogue | 6 | OK | - |
 | Rose Warden | 9 | OK | - |
 | Runelord | 9 | OK | - |
 | Runescarred | 4 | OK | - |
@@ -189,8 +189,8 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Scrounger | 4 | OK | - |
 | Seneschal Witch | 9 | OK | - |
 | Sentinel | 5 | OK | - |
-| Shadowcaster | 11 | OK | - |
-| Shadowdancer | 3 | OK | - |
+| Shadowcaster | 7 | OK | - |
+| Shadowdancer | 7 | OK | - |
 | Shieldmarshal | 4 | OK | - |
 | Sister of the Golden Erinys | 8 | OK | - |
 | Sixth Pillar | 5 | OK | - |
@@ -198,12 +198,12 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Snarecrafter | 16 | OK | - |
 | Sniping Duo | 9 | OK | - |
 | Sorcerer | 8 | OK | - |
-| Soul Warden | 6 | OK | - |
+| Soul Warden | 8 | OK | - |
 | Soulforger | 5 | OK | - |
 | Spell Trickster | 26 | OK | - |
 | Spellmaster | 14 | OK | - |
 | Spellshifter | 8 | OK | - |
-| Spellshot | 12 | OK | - |
+| Spellshot | 6 | OK | - |
 | Spirit Warrior | 13 | OK | - |
 | Staff Acrobat | 6 | OK | - |
 | Stalwart Defender | 13 | OK | - |
@@ -244,7 +244,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Viking | 6 | OK | - |
 | Vindicator | 4 | OK | - |
 | Wandering Chef | 8 | OK | - |
-| War Mage | 8 | OK | - |
+| War Mage | 10 | OK | - |
 | Warrior of Legend | 10 | OK | - |
 | Weapon Improviser | 6 | OK | - |
 | Wellspring Mage | 4 | OK | - |
@@ -253,7 +253,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Wild Mimic | 12 | OK | - |
 | Winged Warrior | 15 | OK | - |
 | Witch | 7 | OK | - |
-| Wizard | 2 | OK | - |
+| Wizard | 8 | OK | - |
 | World Rouser | 11 | OK | - |
 | Worm Caller | 13 | OK | - |
 | Wrestler | 11 | OK | - |

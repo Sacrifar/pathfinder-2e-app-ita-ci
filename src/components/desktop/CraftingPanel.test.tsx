@@ -12,6 +12,7 @@ import { hasCraftingTab } from '../../utils/sheetTabs';
 import { CraftingPanel } from './CraftingPanel';
 
 interface ButtonProps {
+    children?: unknown;
     id?: string;
     className?: string;
     'data-formula-id'?: string;
@@ -21,6 +22,7 @@ interface ButtonProps {
 }
 
 interface FilterProps {
+    type?: string;
     id?: string;
     checked?: boolean;
     onChange: (event: { target: { value: string; checked?: boolean } }) => void;
@@ -110,7 +112,7 @@ function render(character: Character, language = 'en') {
         options: () => ui.buttons.filter(props => props['data-formula-id']),
         confirmation: () => button(props => props.className?.includes('modal-btn-primary') ?? false),
         filter: (id: string, value: string) => {
-            const control = ui.filters.find(props => props.id === id);
+            const control = ui.filters.find(props => id === 'book-search' ? props.type === 'search' : props.id === id);
             expect(control).toBeDefined();
             control!.onChange({ target: { value } });
             rerender();
@@ -129,6 +131,63 @@ const character = (): Character => ({
     ...createEmptyCharacter(), feats: [{ featId: 'is3Oz9wt11lNq62K', level: 1, source: 'skill' }],
 });
 const bomb = () => getAlchemicalCraftingFormulaOptions().find(item => item.name === 'Acid Flask (Lesser)')!;
+
+describe('Libro delle formule', () => {
+    const technician = (featId: string): Character => ({
+        ...createEmptyCharacter(), level: 3, feats: [{ featId, level: 3, source: 'skill' }],
+        skills: [{ name: 'Medicine', ability: 'wis', proficiency: 'expert' }],
+    });
+    const openBook = (panel: ReturnType<typeof render>) => panel.click(panel.button(p => p.className === 'crafting-add-btn'));
+
+    it.each(['graft-technician', '9OaF7Lkrtvusg5AA'])('Medicina esperto senza Artigianato: linguetta e quattro innesti (%s)', featId => {
+        const c = technician(featId);
+        expect(hasCraftingTab({ ...c, level: 2 })).toBe(false);
+        expect(hasCraftingTab(c)).toBe(true);
+        const panel = render(c, 'it');
+        const grafts = formulaUtils.getCraftingFormulaItems().slice(50).filter(i =>
+            i.rarity === 'common' && i.level <= 3 && i.traits.includes('graft')).slice(0, 4);
+        expect(grafts).toHaveLength(4);
+        for (const graft of grafts) {
+            openBook(panel);
+            panel.filter('book-search', graft.name);
+            panel.select(graft.id);
+        }
+        expect(panel.current.formulas).toEqual(grafts.map(g => g.id));
+    });
+
+    it('Avanti mostra la seconda pagina e inserisce un ID oltre i primi 50', () => {
+        const panel = render(technician('graft-technician'), 'it');
+        openBook(panel);
+        const ids = () => panel.options().map(p => p['data-formula-id']);
+        const catalog = formulaUtils.getCraftingFormulaItems();
+        expect(ids()).toEqual(catalog.slice(0, 50).map(i => i.id));
+        panel.click(panel.button(p => p.children === italian['crafting.nextPage']));
+        expect(ids()).toEqual(catalog.slice(50, 100).map(i => i.id));
+        panel.select(catalog[50].id);
+        expect(panel.current.formulas).toEqual([catalog[50].id]);
+    });
+
+    it.each(['Buone', 'Superiori'])('distingue le Manette (%s) per rarità e prezzo', grade => {
+        const panel = render(technician('graft-technician'), 'it');
+        openBook(panel);
+        panel.filter('book-search', `Manette (${grade})`);
+        expect(panel.options()).toHaveLength(2);
+        for (const row of panel.options()) {
+            const id = row['data-formula-id'];
+            const item = formulaUtils.getCraftingFormulaItems().find(i => i.id === id)!;
+            const html = panel.markup.split(`data-formula-id="${id}"`)[1].split('</button>')[0];
+            expect(html).toContain(italian['runeUi.rarity.' + item.rarity]);
+            expect(html).toContain(`${item.priceGp.toFixed(2).replace('.', ',')} mo`);
+        }
+    });
+
+    it.each(['it', 'en'])('nessun risultato nel libro, senza riferimenti a uno slot (%s)', language => {
+        const panel = render(technician('graft-technician'), language);
+        openBook(panel);
+        panel.filter('book-search', 'zzz-no-match');
+        expect(panel.markup).toContain(language === 'it' ? 'Nessuna formula trovata.' : 'No formulas found.');
+    });
+});
 
 describe('CraftingPanel Alchemical Crafting modal', () => {
     it('filters permitted formulas by level with options derived from the available list', () => {

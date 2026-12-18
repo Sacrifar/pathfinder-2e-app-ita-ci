@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { getFeatById, getGear, getWeapons } from '../data';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
-import { applyFeatSelection } from './featSelection';
+import { applyFeatSelection, clearFeatSlotType } from './featSelection';
+import { removeExtraFeatSlot } from './customSlotRemoval';
 import { parseGrantedItems } from './featChoices';
 import { recalculateCharacter } from './characterRecalculator';
 import { hasCraftingTab } from './sheetTabs';
@@ -22,6 +23,21 @@ const character = (featId = 'alchemical-crafting'): Character => ({
 const options = getAlchemicalCraftingFormulaOptions();
 
 describe('Alchemical Crafting formula choices', () => {
+    it.each(['clear', 'custom'])('R9 restores all four answers after %s slot removal', mode => {
+        const ids = options.slice(0, 4).map(item => item.id);
+        let c = character();
+        c.feats[0] = { ...c.feats[0], slotType: 'skill', customSlot: mode === 'custom' };
+        if (mode === 'custom') c.extraFeatSlots = [{ type: 'skill', level: 1 }];
+        ids.forEach((id, i) => { c = confirmAlchemicalCraftingFormula(c, i, id); });
+        const removed = mode === 'custom' ? removeExtraFeatSlot(c, 0) : clearFeatSlotType(c, 'skill')!;
+        expect(getAlchemicalCraftingFeatIndex(removed)).toBe(-1);
+        const restored = applyFeatSelection(recalculateCharacter(removed), {
+            feat: getFeatById('alchemical-crafting')!, level: 1, source: 'skill', slotType: 'skill', grantedItems: [],
+        }, 0)!;
+        expect(getAlchemicalCraftingFormulaChoices(restored)).toEqual(ids);
+        expect(restored.formulas).toEqual(ids);
+    });
+
     it.each(['alchemical-crafting', 'is3Oz9wt11lNq62K'])('recognizes %s without granting anything automatically', featId => {
         const ch = character(featId);
         const snapshot = JSON.stringify(ch);

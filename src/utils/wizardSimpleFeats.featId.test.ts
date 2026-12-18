@@ -104,13 +104,15 @@ describe('wizardSimpleFeats: i rilevatori dei talenti riconoscono slug e _id Fou
         }
     });
 
-    it('Arcane Breadth: il conteggio delle selezioni conta slug e _id insieme', () => {
-        const c = { ...createEmptyCharacter(), level: 20, feats: [
-            { featId: 'arcane-breadth', level: 8, source: 'class', slotType: 'archetype' },
-            { featId: idOf('arcane-breadth'), level: 10, source: 'class', slotType: 'archetype' },
-        ], variantRules: { ...createEmptyCharacter().variantRules, freeArchetype: true } } as Character;
-        expect(wizard.getArcaneBreadthCount(c)).toBe(2);
-        expect(wizard.getArcaneBreadthCount({ ...createEmptyCharacter(), level: 20 } as Character)).toBe(0);
+    it('Arcane Breadth: riconosce slug e _id separatamente e conta il doppione una volta sola', () => {
+        // Player Core p. 223, description «Increase the spell slots you gain from wizard archetype feats by 1».
+        // Nessuna clausola Special di ripetizione e nessun maxTakable.
+        const slug = withFeat('arcane-breadth', 8);
+        const raw = withFeat(idOf('arcane-breadth'), 10);
+        expect(wizard.getArcaneBreadthCount(slug)).toBe(1);
+        expect(wizard.getArcaneBreadthCount(raw)).toBe(1);
+        expect(wizard.getArcaneBreadthCount({ ...slug, feats: [...slug.feats, ...raw.feats] })).toBe(1);
+        expect(wizard.getArcaneBreadthCount({ ...slug, feats: [] })).toBe(0);
     });
 });
 

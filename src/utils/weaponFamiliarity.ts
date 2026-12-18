@@ -208,6 +208,9 @@ export function getWeaponProficiencyIndexForWeapon(character: Character, weapon:
     }
     // A single weapon (Weapon Proficiency feat: an advanced weapon of your choice)
     best = Math.max(best, categoryRank(character, `weapon:${slug(weapon.name)}`));
+    if (weapon.group === 'bomb' && weapon.traits?.includes('alchemical')) {
+        best = Math.max(best, categoryRank(character, 'weapon:alchemical-bomb'));
+    }
 
     for (const cf of getActiveFeats(character)) {
         if (cf.level > character.level) continue;

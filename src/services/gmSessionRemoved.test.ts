@@ -13,7 +13,9 @@ vi.mock('firebase/firestore', () => ({
     collection: vi.fn(), getDoc: vi.fn(), getDocs: vi.fn(), query: vi.fn(), orderBy: vi.fn(), serverTimestamp: () => 'ts',
     writeBatch: vi.fn(), setDoc: vi.fn(), runTransaction: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(),
     doc: (_db: unknown, ...path: string[]) => path.join('/'),
-    onSnapshot: (path: string, next: (s: Snap) => void) => {
+    // the session still exists on the server: the player was removed
+    getDocFromServer: vi.fn(async () => ({ exists: () => true, data: () => ({ gmUid: 'gm' }) })),
+    onSnapshot: (path: string, _options: unknown, next: (s: Snap) => void) => {
         const entry = { path, next, stopped: false };
         fb.snapshots.push(entry);
         return () => { entry.stopped = true; };
@@ -49,12 +51,13 @@ describe('player removed by the GM', () => {
         expect(live()).toEqual([]);
     });
 
-    it('drops the active session for good when the server says the member document is gone', () => {
+    it('drops the active session for good when the server says the member document is gone', async () => {
         mod.activateSession({ code: 'ABC', uid: 'p1', gm: false });
         live()[0].next({ exists: () => false, metadata: { fromCache: false } });
         expect(store.has('pf2e-active-session')).toBe(false);
         expect(mod.activeSession()).toBeNull();
-        expect(fb.events).toContain('pf2e-session-removed');
+        // The notice waits for one read: removed by the GM, or the whole session deleted (gmSessionDeleted.test.ts)
+        await vi.waitFor(() => expect(fb.events).toContain('pf2e-session-removed'));
         expect(live()).toEqual([]); // no further watch: no automatic rejoin
     });
 

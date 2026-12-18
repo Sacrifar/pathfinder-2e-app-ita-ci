@@ -14,6 +14,8 @@ import { getDeities } from '../../data/deities';
 import { recalculateCharacter } from '../characterRecalculator';
 import { setSituationToggle } from '../situationalToggles';
 import { getEffectiveFeats } from '../featSlotUsage';
+import { buildLevelSections, isChoicePending } from '../../components/desktop/levelSections';
+import { makePrintTranslator } from '../printSheet';
 import { getAvailableBarSpellshapes } from '../spellshapeBar';
 import { getSwashbucklerStrikeModifiers } from '../swashbucklerStrike';
 import { hasPerfectFinisher } from '../swashbucklerSimpleFeats';
@@ -161,9 +163,10 @@ export const QA_SPECS_F: QaSpec[] = [
     // ------------------------------------------------------------------ 06-07: Eldritch Trickster (racket)
     {
         file: 'QFA-06-ladro-eldritch-trickster-L10', no: 78, name: 'Ladro ET QA L10', cls: 'Rogue', level: 10, classKey: 'dex', boosts: ['dex', 'str', 'con', 'int'], specialization: 'Eldritch Trickster', freeArchetype: false,
-        note: 'FA / 06-07: Ladro Eldritch Trickster (racket): la Dedizione del Mago e\' concessa; la copia manuale nello slot archetipo @10 resta barrata con Archetipo Gratuito spento',
+        note: 'FA / 06-07. Il Truffatore Mistico concede Dedizione del Mago al 1°. Attivando Archetipo Gratuito, Lancio di Incantesimi Base del Mago al 4° dà uno slot di rango 1, 2 e 3. La Dedizione manuale al 10° passa da inattiva a doppione da sostituire.',
         // la concessione del racket la scrive l'app con ensureEldritchTricksterDedication (voce `source: 'bonus'`, `grantedBy: 'eldritch-trickster'`)
-        feats: [fa('Wizard Dedication', 10)],
+        feats: [fa('Basic Wizard Spellcasting', 4), fa('Wizard Dedication', 10)],
+        inactive: ['Basic Wizard Spellcasting'],
         patch: c => { const withGrant = ensureEldritchTricksterDedication({ ...c, eldritchTricksterArchetype: 'wizard' } as Character); return { eldritchTricksterArchetype: 'wizard', feats: withGrant.feats }; },
         check: c => {
             expect(c.classSpecializationId).toBe('racket_eldritch_trickster');
@@ -174,7 +177,20 @@ export const QA_SPECS_F: QaSpec[] = [
             expect(granted).toBeDefined();
             expect(getEffectiveFeats(c)).toContain(granted);
             expect(getEffectiveFeats(c)).not.toContain(manual); // inattiva (Archetipo Gratuito spento)
-            expect(getEffectiveFeats({ ...c, variantRules: { ...c.variantRules, freeArchetype: true } } as Character)).toContain(manual);
+            expect(c.spellcasting?.spellSlots).toEqual({});
+            const enabled = recalculateCharacter({ ...c, variantRules: { ...c.variantRules, freeArchetype: true } });
+            expect(names(enabled)).toContain('Basic Wizard Spellcasting');
+            expect([1, 2, 3].map(rank => enabled.spellcasting?.spellSlots[rank]?.max)).toEqual([1, 1, 1]);
+            expect(getEffectiveFeats(enabled).filter(f => qaFeatIs(f, 'Wizard Dedication'))).toEqual([granted]);
+            const duplicates = buildLevelSections({
+                character: enabled, language: 'it', t: makePrintTranslator('it'), getName: e => e.name, choiceSummary: () => '',
+                ancestryName: '', className: 'Ladro', secondaryClassName: null, backgroundName: '', heritageName: '',
+                selectedAncestry: undefined, selectedBackground: undefined, selectedClass: undefined,
+                onOpenSelection: () => {}, openChoiceModal: () => {},
+            }).flatMap(s => s.choices).filter(r => r.invalidDuplicate);
+            expect(duplicates).toHaveLength(1);
+            expect(enabled.feats[duplicates[0].featEntryIndex!]).toEqual(manual);
+            expect(isChoicePending(duplicates[0])).toBe(true);
         },
     },
     // ------------------------------------------------------------------ 07-01 / 07-02 / 07-03 / FA-20 / 07-05: Campione e archetipi
@@ -921,14 +937,14 @@ export const QA_SPECS_F: QaSpec[] = [
     {
         // QA con login m6c, riga 4: Perfect Finisher e' un talento di livello 14 (Q19c arriva a 16 ma non lo ha); l'opzione «Finalizzatore Perfetto» compare con Panache attivo
         file: 'Q19f-spadaccino-finalizzatore-perfetto-L16', no: 225, name: 'Spadaccino Perfetto QA L16', cls: 'Swashbuckler', level: 16, classKey: 'dex', boosts: ['dex', 'cha', 'con', 'wis'],
-        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: il Fioretto ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
+        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: lo Stocco ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
         feats: [{ feat: 'Perfect Finisher' }],
         items: [{ name: 'Rapier', kind: 'weapon', hands: 1 }],
         effective: ['Perfect Finisher'],
         check: c => {
             expect(c.level).toBe(16);
             expect(hasPerfectFinisher(c)).toBe(true);
-            // con Panache acceso il Fioretto ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
+            // con Panache acceso lo Stocco ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
             const rapier = getWeapons().find(w => w.name === 'Rapier')!;
             const perfect = getSwashbucklerStrikeModifiers(setSituationToggle(c, 'self:effect:panache', true), rapier).find(m => m.id === 'swashbuckler:perfect-finisher');
             expect(perfect?.sourceIt, 'opzione Finalizzatore Perfetto').toBe('Finalizzatore Perfetto');

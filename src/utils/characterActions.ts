@@ -12,12 +12,13 @@ import { getSummonerTradition } from './summonerSpells';
 import { getDedicationEidolon } from './summonerDedication';
 import { getSwingTheCenserInfo } from './thaumaturgeImplement';
 import { getInvalidAncestryFeats } from './characterRecalculator';
-import { isInactiveArchetypeFeat } from './featSlotUsage';
+import { getFeatsInPlay } from './featSlotUsage';
 import { getUnmetDedicationFeats } from './unmetFeatPrereqs';
 import { actionWithLevelDamage, actionWithPickedDamageType, descriptionWithLevelDamage } from './featInlineDamage';
 import { hasCompanionFeat } from './animalCompanion';
 import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
 import { classViewOf, classViews, viewForClass } from './classFeatureOf';
+import { crossoverPicks } from './kreightonCrossover';
 import { blessingOfTheFiveRoll } from './hellknightOrderBenefits';
 import { getPreparedTacticIds } from './commanderTactics';
 
@@ -227,10 +228,8 @@ const meetsSkillRequirement = (
  * The entries stay in character.feats (builder invariant): back at their level they count again.
  */
 function getEffectiveFeatEntries(character: Character): NonNullable<Character['feats']> {
-    const level = character.level || 1;
-    const feats = character.feats || []; // feats-grezzo: l'identita' delle voci serve a `invalid`; i talenti inattivi sono tolti dal filtro sotto (isInactiveArchetypeFeat)
     const invalid = new Set<unknown>([...getInvalidAncestryFeats(character), ...getUnmetDedicationFeats(character).map(u => u.feat)]);
-    return feats.filter(f => f.level <= level && !invalid.has(f) && !isInactiveArchetypeFeat(character, f));
+    return getFeatsInPlay(character).filter(f => !invalid.has(f));
 }
 
 /** Ids (slug or Foundry _id, as stored) of the effective feat entries. */
@@ -261,13 +260,14 @@ export function getCharacterActions(character: Character, language: string): Cha
     const allFeats = getFeats();
     const characterFeats = allFeats.filter(f => characterFeatIds.has(f.id) || (!!f.rawId && characterFeatIds.has(f.rawId)));
 
-    // Create a set of action names granted by character's feats
+    // Only these Stamina feats are represented by the catalog action itself.
+    // A name match alone can instead select an unrelated action (Worm Caller's Shake It Off).
+    const catalogByFeat: Record<string, string> = {
+        'steel-your-resolve': 'D2PNfIw7U6Ks0VY4',
+        'encouraging-words': 'e2ePMDa7ixbLRryj',
+    };
+    const catalogIds = new Set(characterFeats.map(f => catalogByFeat[f.id]).filter(Boolean));
     const featGrantedActions = new Set<string>();
-    for (const feat of characterFeats) {
-        if (feat.actionType !== 'passive') {
-            featGrantedActions.add(feat.name.toLowerCase());
-        }
-    }
     // Passive feats that grant an action by rule (Palatine Detective Dedication -> Mystic Aegis)
     // (only from the feats that count today: not above the level, not invalid)
     getFeatGrantedActionNames({ feats: getEffectiveFeatEntries(character), level: character.level, variantRules: character.variantRules }).forEach(name => featGrantedActions.add(name));
@@ -280,7 +280,6 @@ export function getCharacterActions(character: Character, language: string): Cha
     // Actions of a class feature outside the class's action folder (Fighter -> Reactive Strike)
     getClassFeatureGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
 
-    // Track which action IDs we've already included
     const includedActionIds = new Set<string>();
 
     const preparedTactics = new Set(getPreparedTacticIds(character));
@@ -325,7 +324,7 @@ export function getCharacterActions(character: Character, language: string): Cha
             source = 'feat';  // Use 'feat' source for class actions
         }
         // 4. Actions from character's feats (including archetypes, etc.)
-        else if (featGrantedActions.has(a.name.toLowerCase())) {
+        else if (catalogIds.has(a.id) || featGrantedActions.has(a.name.toLowerCase())) {
             shouldInclude = true;
             source = 'feat';
         }
@@ -363,30 +362,32 @@ export function getCharacterActions(character: Character, language: string): Cha
     // These are typically class abilities, impulses, etc.
     for (const feat of characterFeats) {
         if (feat.actionType !== 'passive') {
-            const featNameLower = feat.name.toLowerCase();
-
-            // Only add if we haven't already included an action with this name
-            if (!includedActionIds.has(featNameLower)) {
+            if (!includedActionIds.has(catalogByFeat[feat.id])) {
                 let cost: ActionCost = '1';
                 if (feat.actionType === 'free') cost = 'free';
                 else if (feat.actionType === 'reaction') cost = 'reaction';
                 else if (feat.actionCost === 2) cost = '2';
                 else if (feat.actionCost === 3) cost = '3';
 
+                const crossover = feat.id === "kreighton's-cognitive-crossover"
+                    ? getEffectiveFeatEntries(character).find(f => f.featId === feat.id || f.featId === feat.rawId) : undefined;
+                const pair = crossover && crossoverPicks(crossover, language).picks;
+                const reminder = pair?.every(p => p.label) ? pair.map(p => p.label).join(' ↔ ') : '';
+                // The Lore subject can be free text. Keep it literal in the formatted action, too.
+                const safeReminder = reminder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 actions.push({
                     id: `feat-${feat.id}`,  // Use feat ID prefix
                     name: feat.name,
                     nameIt: feat.nameIt,
                     cost: cost,
-                    description: language === 'it' && feat.descriptionIt ? feat.descriptionIt : feat.description,
+                    description: (reminder ? reminder + ' — ' : '') + (language === 'it' && feat.descriptionIt ? feat.descriptionIt : feat.description),
                     // the dice of the inline roll at the character's level (Pummeling Whirlpool: 11d6 from 17, lotto I2)
-                    rawDescription: (descriptionWithLevelDamage(language === 'it' && (feat.rawDescriptionIt || feat.descriptionIt) ? (feat.rawDescriptionIt || feat.descriptionIt) as string : feat.rawDescription ?? '', character, { featId: feat.rawId || feat.id })
+                    rawDescription: ((safeReminder ? `<p><strong>${safeReminder}</strong></p>` : '') + descriptionWithLevelDamage(language === 'it' && (feat.rawDescriptionIt || feat.descriptionIt) ? (feat.rawDescriptionIt || feat.descriptionIt) as string : feat.rawDescription ?? '', character, { featId: feat.rawId || feat.id })
                         + (feat.id === 'blessing-of-the-five' ? blessingOfTheFiveRoll(character, language === 'it' ? 'it' : 'en') : '')) || undefined,
                     traits: feat.traits,
                     source: 'feat',
                     category: feat.category === 'class' ? 'class' : undefined,
                 });
-                includedActionIds.add(`feat-${feat.id}`);
             }
         }
     }

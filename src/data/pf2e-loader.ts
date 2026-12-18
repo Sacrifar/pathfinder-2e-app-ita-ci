@@ -2295,12 +2295,12 @@ export function getFeatById(id: string | undefined | null): LoadedFeat | undefin
 
 // featSlotUsage (read by customPack, which this module imports) cannot import the loader without an import cycle: it gets the lookup here.
 // `repeatable` reads the whole description: remembered per feat, as getEffectiveFeats asks at every call
-const featRefs = new WeakMap<LoadedFeat, { id: string; repeatable: boolean }>();
+const featRefs = new WeakMap<LoadedFeat, { id: string; repeatable: boolean; prerequisites: string[]; level: number }>();
 registerFeatSlugResolver(id => {
     const feat = getFeatById(id);
     if (!feat) return undefined;
     let ref = featRefs.get(feat);
-    if (!ref) featRefs.set(feat, ref = { id: feat.id, repeatable: isRepeatableFeat(feat) });
+    if (!ref) featRefs.set(feat, ref = { id: feat.id, repeatable: isRepeatableFeat(feat), prerequisites: feat.prerequisites, level: feat.level });
     return ref;
 });
 
@@ -2856,7 +2856,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
         {
             id: 'fam_flier',
             name: 'Flier',
-            nameIt: 'Volatore',
+            nameIt: 'Volante',
             description: 'Your familiar gains a fly Speed of 20 feet.',
             descriptionIt: 'Il tuo famiglio guadagna una Velocità di volo di 6 m.',
             type: 'passive',

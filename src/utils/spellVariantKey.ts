@@ -8,9 +8,10 @@
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { getSpellVariant, hasActionVariants, type SpellVariantResult } from './spellVariants';
 
-export type SpellCastSource = 'slot' | 'other';
+export type SpellCastSource = 'slot' | 'other' | 'archetype';
 
 export function spellVariantKey(spellId: string, castSource: SpellCastSource = 'slot', sourceKey?: string): string {
+    if (castSource === 'archetype') return `archetype:${sourceKey}:${spellId}`;
     if (castSource !== 'other') return spellId;
     return sourceKey ? `innate:${spellId}:${sourceKey}` : `innate:${spellId}`;
 }

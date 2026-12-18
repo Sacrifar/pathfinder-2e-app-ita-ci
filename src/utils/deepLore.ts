@@ -8,6 +8,10 @@ import { getClassNameById } from '../data/classSpecializations';
 import { getSpells, LoadedSpell, getSpellById } from '../data/pf2e-loader';
 import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { museMatches } from './bardMuse';
+import { getBardMuseSpell } from '../data/classGrantedSpells';
+import { getFacelessTricksterSpells } from './facelessTrickster';
+import { getSacredPicks } from './sacredSpells';
+import { getEffectiveRepertoire } from './esotericPolymath';
 
 /**
  * Check if a character has the Deep Lore feat
@@ -72,6 +76,13 @@ export function getMaxSpellRank(character: Character): number {
  */
 export function getDeepLoreExtraSpells(character: Character): Record<number, string> {
     return character.spellbook?.deepLore?.extraSpells || {};
+}
+
+/** The dedicated picker owns this place until its selection is counted among known spells. */
+export function reservedDeepLoreSlot(character: Character, rank: number): number {
+    const sc = character.spellcasting;
+    return rank > 0 && sc?.spellcastingType === 'spontaneous' && !sc.archetypeCasting
+        && hasDeepLore(character) && !getDeepLoreExtraSpells(character)[rank] ? 1 : 0;
 }
 
 /**
@@ -178,6 +189,32 @@ export function getDeepLoreSpellsForRepertoire(character: Character): string[] {
 }
 
 /**
+ * Saved heightenedSpells order breaks ties for the last place at each rank.
+ * Only an explicit choice of a missing base (plan or browser) puts its old
+ * versions behind the other choices. Recalculation, level changes and loading
+ * never change this order, even while a Deep Lore base is inactive.
+ */
+export function versionsAfterLearningBase(character: Character, spellId: string) {
+    const sc = character.spellcasting;
+    const versions = sc?.heightenedSpells;
+    if (sc?.spellcastingType !== 'spontaneous' || sc.archetypeCasting || !versions?.some(h => h.spellId === spellId)
+        || !hasDeepLore(character) || getRepertoireBaseIds(character).includes(spellId)) return versions;
+    return [...versions.filter(h => h.spellId !== spellId), ...versions.filter(h => h.spellId === spellId)];
+}
+
+/** Include the same granted and borrowed bases in explicit choices and the displayed repertoire. */
+export function getRepertoireBaseIds(character: Character): string[] {
+    const known = [...(character.spellcasting?.knownSpells ?? [])];
+    const add = (id: string) => { if (!known.includes(id)) known.push(id); };
+    const muse = getBardMuseSpell(character);
+    if (muse && character.classId && getClassNameById(character.classId) === 'Bard') add(muse);
+    for (const spell of getFacelessTricksterSpells(character)) add(spell.id);
+    for (const spell of getSacredPicks(character)) add(spell.id);
+    for (const id of getEffectiveRepertoire(character)) add(id);
+    return known;
+}
+
+/**
  * Apply Deep Lore effects to a character's spellcasting
  * This should be called during character recalculation to add Deep Lore spells to knownSpells
  *
@@ -201,6 +238,8 @@ export function applyDeepLoreEffects(character: Character): Character {
         }
     }
 
+    // Only the active bases are derived. Never infer priority from a partially
+    // rebuilt knownSpells (e.g. while returning from level 17 to 18).
     if (newKnownSpells.length === knownSpells.length && newKnownSpells.every((id, index) => id === knownSpells[index])) {
         return character; // No changes
     }

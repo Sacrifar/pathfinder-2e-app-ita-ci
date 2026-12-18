@@ -3,14 +3,20 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
+import { _resetSessionLazyForTests, hasStoredSession } from '../../services/sessionLazy';
 import { TopBar } from './TopBar';
+
+// Lascia attivo il vero SessionLink e osserva l'import prima che parta Firebase.
+const importGmSession = vi.hoisted(() => vi.fn(() => ({ activeSession: () => null })));
+vi.mock('../../services/gmSession', () => importGmSession());
+vi.mock('../../services/firebase', () => ({ auth: {} }));
 
 // Velocità situazionali (conditionalSpeeds) in chiaro nella testata desktop, come la riga «Situazionale: …» del mobile
 // (prima stavano solo nel tooltip). In italiano in metri (5 ft = 1,5 m).
 
 let lang: 'en' | 'it' = 'en';
 const render = (props: Partial<React.ComponentProps<typeof TopBar>>) => {
-    vi.stubGlobal('localStorage', { getItem: () => lang, setItem: () => undefined });
+    vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'pf2e-language' ? lang : null, setItem: () => undefined });
     return renderToStaticMarkup(
         <LanguageProvider>
             <DiceRollerProvider>
@@ -19,10 +25,22 @@ const render = (props: Partial<React.ComponentProps<typeof TopBar>>) => {
         </LanguageProvider>,
     ).replace(/<!-- -->/g, '');
 };
-afterEach(() => { lang = 'en'; vi.unstubAllGlobals(); });
+afterEach(() => {
+    lang = 'en';
+    _resetSessionLazyForTests();
+    vi.unstubAllGlobals();
+});
 
 describe('TopBar: velocità situazionali visibili', () => {
     const conditional = [{ type: 'fly' as const, value: 30, source: 'Arcane Propulsion' }];
+
+    it('con la sola lingua italiana salvata il render non carica la sessione GM', async () => {
+        lang = 'it';
+        render({ conditionalSpeeds: conditional });
+        await vi.dynamicImportSettled();
+        expect(importGmSession).not.toHaveBeenCalled();
+        expect(hasStoredSession()).toBe(false);
+    });
 
     it('inglese: testo visibile «Situazionale» nel riquadro Velocità, non solo nel title', () => {
         const html = render({ conditionalSpeeds: conditional });

@@ -35,7 +35,8 @@ let dispatched: Event[] = [];
 describe('tiri del giocatore e sessione chiusa dal GM', () => {
     beforeEach(() => {
         firebase.setDoc.mockReset().mockResolvedValue(undefined);
-        firebase.onSnapshot.mockReset().mockImplementation((_ref: string, next: (s: Snap) => void) => { emit = next; return () => undefined; });
+        // the listeners of the session document pass their options before the callbacks
+        firebase.onSnapshot.mockReset().mockImplementation((_ref: string, ...args: unknown[]) => { emit = args.find(a => typeof a === 'function') as (s: Snap) => void; return () => undefined; });
         const storage = new Map<string, string>();
         vi.stubGlobal('localStorage', {
             getItem: (key: string) => storage.get(key) ?? null,

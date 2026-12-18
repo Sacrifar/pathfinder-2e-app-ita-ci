@@ -87,10 +87,19 @@ function tokenize(part) {
   return tokens;
 }
 
-function toFsPath(p, cwd) {
-  let q = p.replace(/^\/([a-zA-Z])\//, (_, d) => `${d.toUpperCase()}:/`);
-  q = q.replace(/^~\//, `${process.env.HOME || process.env.USERPROFILE || ''}/`);
-  return path.resolve(cwd || process.cwd(), q);
+const DRIVE_PATH = /^[A-Za-z]:[\\/]/;
+
+function toFsPath(p, cwd, paths = path) {
+  let q = p.replace(/^~\//, `${process.env.HOME || process.env.USERPROFILE || ''}/`);
+  // Solo Git Bash su Windows usa /c/ per il drive C:. Su POSIX e' una cartella.
+  if (paths === path.win32) q = q.replace(/^\/([a-zA-Z])\//, (_, d) => `${d.toUpperCase()}:/`);
+  // Su POSIX "C:/..." sarebbe relativo. Dopo cd su un drive anche i nomi
+  // relativi seguono quel drive, fino al prossimo percorso assoluto.
+  const base = cwd || process.cwd();
+  if (DRIVE_PATH.test(q) || (DRIVE_PATH.test(base) && !paths.isAbsolute(q))) {
+    return path.win32.resolve(base, q);
+  }
+  return paths.resolve(base, q);
 }
 
 const CMDLET_RE =
@@ -159,13 +168,16 @@ function redirectTargets(part) {
 }
 
 /** Il bersaglio e' un file del repo che si modifica solo con Edit/Write? (null = no / non determinabile) */
-function repoWriteTarget(target, cwd, root) {
+function repoWriteTarget(target, cwd, root, paths) {
   if (!target || /^\/dev\//.test(target) || /^&/.test(target)) return null;
   if (isScratch(target)) return null;
   if (/^\$/.test(target) || /^\$\{/.test(target)) return null; // variabile non risolvibile (es. $OUT)
-  const abs = toFsPath(target, cwd);
-  const rel = path.relative(root, abs);
-  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null; // fuori dal repo
+  const abs = toFsPath(target, cwd, paths);
+  // path.posix.relative risolverebbe di nuovo il drive sotto process.cwd().
+  if (DRIVE_PATH.test(abs) !== DRIVE_PATH.test(root)) return null;
+  if (DRIVE_PATH.test(root)) paths = path.win32;
+  const rel = paths.relative(root, abs);
+  if (!rel || rel.startsWith('..') || paths.isAbsolute(rel)) return null; // fuori dal repo
   const segs = rel.split(/[\\/]/);
   if (OUTPUT_DIRS.has(segs[0])) return null;
   if (segs.length === 1 && !ROOT_SOURCE_EXT.test(segs[0])) return null; // out.txt, errors.log... in radice
@@ -173,14 +185,14 @@ function repoWriteTarget(target, cwd, root) {
 }
 
 /** Tutti i file del repo scritti da redirezioni / tee di un comando (segue i `cd` del comando). */
-function findRepoWrites(command, cwd, root) {
+function findRepoWrites(command, cwd, root, paths = path) {
   const found = [];
-  let dir = cwd || root;
+  let dir = cwd ? toFsPath(cwd, undefined, paths) : root;
   for (const part of splitSimple(command)) {
     const tokens = tokenize(part);
-    if (tokens[0] === 'cd' && tokens[1]) { dir = toFsPath(tokens[1], dir); continue; }
+    if (tokens[0] === 'cd' && tokens[1]) { dir = toFsPath(tokens[1], dir, paths); continue; }
     for (const t of redirectTargets(part)) {
-      const hit = repoWriteTarget(t, dir, root);
+      const hit = repoWriteTarget(t, dir, root, paths);
       if (hit) found.push(hit);
     }
   }
@@ -188,12 +200,12 @@ function findRepoWrites(command, cwd, root) {
 }
 
 /** Restituisce { block: string[], warn: string[] } per un comando. */
-function analyze({ tool, command, cwd }) {
+function analyze({ tool, command, cwd }, paths = path) {
   const block = [];
   const warn = [];
   const cmd = String(command ?? '');
   if (!cmd.trim()) return { block, warn };
-  const root = path.resolve(process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd());
+  const root = toFsPath(process.env.CLAUDE_PROJECT_DIR || cwd || process.cwd(), undefined, paths);
 
   if (/power\s*shell/i.test(tool || '')) {
     if (/\/dev\/null/.test(cmd)) {
@@ -210,7 +222,7 @@ function analyze({ tool, command, cwd }) {
       warn.push('W3: scrivere file del repo da PowerShell (Set-Content/Out-File) cambia encoding e fine riga: per i file del progetto usa Edit/Write (AGENTS.md).');
     }
     // W5: redirezione `>`/`>>` (UTF-16 in Windows PowerShell 5) verso file del repo; solo avviso: here-string e backtick rendono il parsing meno affidabile
-    const psWrites = findRepoWrites(cmd, cwd, root);
+    const psWrites = findRepoWrites(cmd, cwd, root, paths);
     if (psWrites.length) {
       warn.push(`W5: la redirezione \`>\`/\`>>\` verso \`${psWrites[0]}\` scrive un file del repo (encoding e fine riga rischiosi): per i file del progetto usa Edit/Write (AGENTS.md).`);
     }
@@ -292,7 +304,7 @@ function analyze({ tool, command, cwd }) {
           continue;
         }
         if (/[*?[\]{}]/.test(a) || /^\$|`/.test(a)) continue;
-        if (!fs.existsSync(toFsPath(a, cwd))) missing.push(a);
+        if (!fs.existsSync(toFsPath(a, cwd, paths))) missing.push(a);
       }
       if (missing.length) {
         block.push(`B4: eslint si ferma con "No files matching the pattern" (e non controlla NESSUN file) se un solo percorso non esiste. Mancano: ${missing.join(', ')}. Verifica prima con Glob o \`find src -name\`.`);
@@ -319,7 +331,7 @@ function analyze({ tool, command, cwd }) {
 
   // B6: redirezione di scrittura (`>`, `>>`, `tee`) verso file del repo, anche senza heredoc (`printf/echo ... >> docs/x.md`)
   if (!block.some((b) => b.startsWith('B5'))) {
-    const writes = findRepoWrites(cmd, cwd, root);
+    const writes = findRepoWrites(cmd, cwd, root, paths);
     if (writes.length) {
       block.push(`B6: scrivere o aggiungere a \`${writes[0]}\` con una redirezione (\`>\`, \`>>\`, \`tee\`) modifica un file del repo alla cieca (encoding, fine riga, nessun controllo): usa Edit/Write. Le redirezioni vanno bene verso lo scratchpad/TEMP, /dev/null, audit-out/, dist/ e file di output in radice (.txt, .log).`);
     }

@@ -623,11 +623,18 @@ export function withSupplementRules<T>(slug: string, rules: T[] | undefined): T[
 /**
  * Prerequisites the Foundry data leaves empty although the book lists one. The Palatine Detective Dedication requires the
  * Esoterica methodology (Lost Omens: Divine Mysteries); every other class archetype Dedication already names its class option.
- * Class archetype Dedications never block on a prerequisite (D3), so this only shows the line and the "check it yourself" warning.
+ * Class archetype Dedications (D3) and Nimble Strike's missing Nimble Roll are warnings in prereqValidator.
  */
 export const FEAT_SUPPLEMENT_PREREQUISITES: Record<string, string[]> = {
+    'nimble-strike': ['Nimble Roll'], // Player Core p. 175, missing in Foundry
     'palatine-detective-dedication': ['Esoterica Methodology'],
 };
+
+/** Extra tags for consumers of the raw ChoiceSet filters. */
+export function withSupplementFeatTags(slug: string, tags: string[]): string[] {
+    const tag = 'spellcasting-multiclass-archetype';
+    return slug === 'necromancer-dedication' && !tags.includes(tag) ? [...tags, tag] : tags;
+}
 
 export function withSupplementPrerequisites(slug: string, prerequisites: string[]): string[] {
     const extra = FEAT_SUPPLEMENT_PREREQUISITES[slug];

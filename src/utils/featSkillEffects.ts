@@ -4,7 +4,7 @@
  */
 
 import { skills } from '../data';
-import { getActiveFeats } from './featSlotUsage';
+import { compareFeatSlots, getActiveFeats } from './featSlotUsage';
 import { getFeatById, getSpellById } from '../data/pf2e-loader';
 import { getSpellBySlug } from './spellSlug';
 import { getDeityById } from '../data/deities';
@@ -47,7 +47,7 @@ function offeredPickCount(character: Character, charFeat: CharacterFeat, feat: L
  * The skills the feats train through their own picks, each at the feat's level: the deity of Cleric / Champion Dedication
  * and the extra «already trained, pick another one» skills saved after the feat's ChoiceSet ones.
  */
-function getFeatChoiceTrainings(character: Character, without?: SkillTimeline['without']): SkillTraining[] {
+export function getFeatChoiceTrainings(character: Character, without?: SkillTimeline['without']): SkillTraining[] {
     const trainings: SkillTraining[] = [];
     for (const charFeat of getActiveFeats(character)) {
         // Only process feats at or below current level
@@ -74,6 +74,12 @@ function getFeatChoiceTrainings(character: Character, without?: SkillTimeline['w
         // which read their picks themselves) nor Natural Skill (its extra choices are Lore names, see activeRules.ts)
         if (feat.rules && !getFeatSkillGrantByName(feat.name) && feat.id !== 'natural-skill') {
             const after = saved.slice(featChoices.length);
+            for (const [key, value] of Object.entries(charFeat.choiceMap ?? {})) {
+                const match = /(?:^|_)conditionalSkill_(both|\d+)(?:_(\d+))?$/.exec(key);
+                if (!match) continue;
+                const index = match[2] ? Number(match[2]) - featChoices.length : Number(match[1]) || 0;
+                if (index >= 0) after[index] = value;
+            }
             extra.push(...after.slice(0, after.some(Boolean) ? offeredPickCount(character, charFeat, feat, featChoices, without) : undefined));
         }
         for (const value of extra) {
@@ -220,7 +226,8 @@ export function applyFeatSkillGrants(character: Character, skillsIn: SkillProfic
             }
         }
         list = applyRuleSkillRanks(atLevel, list, [
-            ...rules.filter(r => levelOf(r.source.level) === level && !enhancements.includes(r)),
+            ...rules.filter(r => levelOf(r.source.level) === level && !enhancements.includes(r)
+                && (level !== timeline.beforeIncreasesOf || !deferSkillUpgrade(r, list, feats))),
             ...enhancements.filter(r => levelOf(r.source.level) <= level),
         ], judged);
         // What this level's increases buy (standard, Custom and bonus ones) counts for the later levels only
@@ -245,6 +252,7 @@ export interface SheetWithout {
 
 /** What the level-by-level pass of the feat skills takes from the rest of the skill recalculation */
 export interface SkillTimeline {
+    beforeIncreasesOf?: number;
     /** Spends the skill increases of one level, after that level's feats */
     spend?: (list: SkillProficiency[], level: number) => void;
     /** Ranks not there from the start (Intelligence, kinetic gate, heritage): each one arrives at its level */
@@ -281,6 +289,27 @@ function skillRankRules(character: Character) {
 }
 
 const RANK_NAMES: SkillProficiency['proficiency'][] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+
+/** Player Core p. 29: if the skill is still untrained, the increase can train it
+ * before every feat taken at this level, including prerequisites of the upgrade.
+ * With prior training, the upgrade comes first. A prerequisite that presupposes
+ * training but isn't taken at this level cannot use this level's increase. */
+function deferSkillUpgrade({ source, rule }: ReturnType<typeof skillRankRules>[number], list: SkillProficiency[], feats: CharacterFeat[]): boolean {
+    if (source.kind !== 'feat' || (rule.value !== 2 && rule.value !== 3 && rule.value !== 4) || growsWithLevel(rule)) return false;
+    const skill = typeof rule.path === 'string' && SKILL_RANK_PATH.exec(rule.path)?.[1]?.toLowerCase();
+    if (!skill) return false;
+    const required = RANK_NAMES[rule.value - 1] + ' in ' + skill;
+    const prerequisites = getFeatById(source.id)?.prerequisites ?? [];
+    if (!prerequisites.some(p => p.toLowerCase() === required)) return false;
+    if (rule.value > 2) return true;
+    if (list.some(s => s.name.toLowerCase() === skill && s.proficiency !== 'untrained')) return false;
+    return prerequisites.every(p => {
+        const prerequisite = getFeatById(p.toLowerCase().replace(/\s+/g, '-'));
+        if (!prerequisite?.prerequisites.some(other => other.toLowerCase() === required)) return true;
+        return feats.some(f => f.level === source.level && getFeatById(f.featId)?.id === prerequisite.id);
+    });
+}
+
 const SELECTION_TOKEN = /(?:\{item\|flags\.(?:pf2e|system)\.rulesSelections\.([\w.-]+)\}|@item\.flags\.(?:pf2e|system)\.rulesSelections\.([\w.-]+))/g;
 
 /** Replace selection references embedded in a rule string by the (string) selection; undefined if one is unmade. */
@@ -451,7 +480,7 @@ export function processInnateSpellsFromFeats(
         sourceType: 'feat';
     }> = [];
 
-    for (const charFeat of getActiveFeats(character)) {
+    for (const charFeat of getActiveFeats(character).sort(compareFeatSlots)) {
         // Only process feats at or below current level
         if (charFeat.level > character.level) {
             continue;

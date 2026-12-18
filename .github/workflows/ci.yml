@@ -18,86 +18,171 @@ concurrency:
 permissions:
   contents: read
 
-jobs:
-  verifica:
-    name: Dati, tipi, lint, test, build
-    runs-on: ubuntu-latest
-    # 75 e non 40: con gli audit su 2 processi e K9/K10 da soli il run dura circa 45 minuti (2026-12-12)
-    timeout-minutes: 75
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
-    steps:
-      - uses: actions/checkout@v5
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+  # Elenco del workflow di CI_BASE, indipendente dagli strumenti della punta.
+  CI_LAVORI: >-
+    piano-suite-1 piano-suite-2 piano-audit piano-isolati
+    suite-1 suite-2 suite-3 suite-4 audit-1 audit-2 audit-3 audit-4 isolati k9 k10
 
-      # Nessuna versione fissata nel progetto (.nvmrc / engines): stessa major in uso in locale.
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrice: ${{ steps.piano.outputs.matrice }}
+      seme: ${{ steps.piano.outputs.seme }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: piano
+        run: node scripts/ci-matrice/matrice.mjs
+      - id: controlla_matrice
+        env:
+          MATRICE: ${{ steps.piano.outputs.matrice }}
+        run: |
+          node <<'NODE'
+          const attesi = process.env.CI_LAVORI.split(' ');
+          require('node:assert/strict').deepEqual(JSON.parse(process.env.MATRICE), { id: attesi });
+          NODE
+
+  prove:
+    needs: piano
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.matrice) }}
+    env:
+      CI_ID: ${{ matrix.id }}
+      CI_SEME: ${{ needs.piano.outputs.seme }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-
-      - name: npm ci
-        run: npm ci
-
-      # Il bundle dei dati (src/data/generated/pf2e-data.generated.js) non è versionato:
-      # lo si genera prima di tipi e lint, così tutti i passi vedono lo stesso stato.
-      - name: Genera i dati pf2e
-        run: npm run generate:pf2e-data
-
-      - name: Validazione dati
-        run: npm run validate:data
-
-      - name: Type check
-        run: npx tsc -b
-
-      - name: Lint
-        run: npm run lint
-
-      # Osservabilità (solo stampa): risorse reali del runner e limite heap effettivo di Node,
-      # per decidere shard/worker sui numeri (docs/report/analisi-memoria-test.md, lotto M3).
+      - run: npm ci
+      - run: npm run generate:pf2e-data
       - name: Risorse del runner
         run: |
           nproc
           free -m
           node -e "console.log('heap_size_limit MB:', require('v8').getHeapStatistics().heap_size_limit/1048576)"
+      - name: Raccogli il piano o esegui le prove
+        run: node scripts/ci-matrice/pacchetto.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.run_attempt == '1'
+        with:
+          name: ci-${{ matrix.id }}
+          path: risultati/
+          if-no-files-found: error
 
-      # Due processi vitest in sequenza: con isolate:false la memoria di un
-      # worker cresce file dopo file; ognuno carica solo metà dei file.
-      # Chiamate dirette a vitest/tsc/vite: `npm test` e `npm run build` rilancerebbero pretest/prebuild
-      # (generate:pf2e-data, ~21 s l'uno), ma i dati sono già stati generati sopra.
-      - name: Test (1/2)
-        if: ${{ !cancelled() }}
-        run: npx vitest run --shard=1/2
-
-      # Dai test in poi ogni passo gira anche se uno prima è rosso (!cancelled()): un run mostra tutti i rossi insieme.
-      # Il job resta rosso se un passo qualsiasi lo è.
-      - name: Test (2/2)
-        if: ${{ !cancelled() }}
-        run: npx vitest run --shard=2/2
-
-      - name: Test isolati
-        if: ${{ !cancelled() }}
-        run: npm run test:isolated
-
-      # Audit degli effetti (src/audit, KNOWN_BUGS): prima girava solo in locale con check:delegato --audit o di notte.
-      # k9Invariants e k10Matrix sono i due file più pesanti: insieme agli altri il runner perdeva i loro risultati per
-      # «Timeout calling onTaskUpdate» (2026-12-12, anche con 2 processi). Girano da soli, un processo ciascuno.
-      - name: Audit degli effetti
-        if: ${{ !cancelled() }}
-        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=2 --exclude "**/k9Invariants.audit.test.ts" --exclude "**/k10Matrix.audit.test.ts"
-
-      - name: Audit K9 (invarianti)
-        if: ${{ !cancelled() }}
-        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k9Invariants.audit.test.ts
-
-      - name: Audit K10 (matrice)
-        if: ${{ !cancelled() }}
-        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k10Matrix.audit.test.ts
-
+  verifica:
+    name: Dati, tipi, lint e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Prova il finale su artefatti sintetici
+        run: node --test scripts/ci-matrice/finale.test.mjs
+      - name: Validazione dati
+        if: github.run_attempt == '1' && !cancelled()
+        run: npm run validate:data
+      - name: Type check
+        if: github.run_attempt == '1' && !cancelled()
+        run: npx tsc -b
+      - name: Lint
+        if: github.run_attempt == '1' && !cancelled()
+        run: npm run lint
       - name: Build
-        if: ${{ !cancelled() }}
+        if: github.run_attempt == '1' && !cancelled()
         run: npx tsc -b && npx vite build
-
-      # Asset duplicati in dist (ammo.wasm, temi dice-box, file identici in percorsi diversi): precachati piu' volte dal service worker.
       - name: Controllo asset in dist
-        if: ${{ !cancelled() }}
+        if: github.run_attempt == '1' && !cancelled()
         run: npm run check:dist-assets
+
+  finale:
+    name: CI
+    needs: [piano, prove, verifica]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ci-*
+          path: pacchetti
+      # Come nel giro del banco, v7 estrae un solo artefatto direttamente in pacchetti/.
+      - id: pacchetto_unico
+        if: always() && github.run_attempt == '1'
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const attesi = process.env.CI_LAVORI.split(' ');
+          if (fs.existsSync('pacchetti/esito.json')) {
+            const { id } = require('./pacchetti/esito.json');
+            if (!attesi.includes(id)) throw new Error('Pacchetto non valido');
+            const dir = 'pacchetti/ci-' + id;
+            fs.mkdirSync(dir);
+            for (const file of fs.readdirSync('pacchetti', { withFileTypes: true })) {
+              if (file.isFile()) fs.renameSync('pacchetti/' + file.name, dir + '/' + file.name);
+            }
+          }
+          // Anche un finale modificato dalla punta deve ricevere tutti i pacchetti.
+          const mancanti = attesi.filter(id => !fs.existsSync('pacchetti/ci-' + id + '/esito.json'));
+          if (mancanti.length) throw new Error('Pacchetti mancanti: ' + mancanti.join(', '));
+          NODE
+      - name: Provenienza degli strumenti
+        id: provenienza
+        if: always() && github.run_attempt == '1'
+        run: |
+          punta=$GITHUB_SHA
+          base=$GITHUB_SHA
+          strumenti=originale
+          if [[ "$GITHUB_REF" == refs/heads/ci/* ]]; then
+            punta=$(git log -1 --format='%(trailers:key=CI-Punta,valueonly)')
+            base=$(git log -1 --format='%(trailers:key=CI-Base,valueonly)')
+            strumenti=$(git log -1 --format='%(trailers:key=CI-Strumenti,valueonly)')
+          fi
+          [[ "$punta" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$strumenti" == originale || "$strumenti" == innestato ]]
+          echo "CI-Punta: $punta · CI-Base: $base · CI-Strumenti: $strumenti" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verifica tutti i lavori, i file e i test
+        if: always() && github.run_attempt == '1'
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/ci-matrice/finale.mjs

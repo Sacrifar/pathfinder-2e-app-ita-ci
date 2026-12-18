@@ -15,6 +15,7 @@ import { isSacredSignature } from './sacredSpells';
 import { isReanimatorSignature } from './reanimatorFeats';
 import { getEffectiveFeats } from './featSlotUsage';
 import { hasUltimatePolymath } from './ultimatePolymath';
+import { getBardMuseSpell } from '../data/classGrantedSpells';
 import { getSpellByStoredId } from './spellSlug';
 import { getSummonRuleForSpell } from './summonSpellTable'; // non da summonRules: questo modulo e' nell'avvio
 
@@ -264,7 +265,10 @@ export function isSignatureSpell(character: Character, spellId: string): boolean
     if (isBaseSignature) return true;
 
     // Ultimate Polymath (Bard 20°): tutto il repertorio, senza riscrivere le scelte salvate (tornano se si scende di livello)
-    if (hasUltimatePolymath(character) && (character.spellcasting?.knownSpells ?? []).some(v => v === spellId || getSpellByStoredId(v)?.id === spellId)) return true;
+    if (hasUltimatePolymath(character)) {
+        if (character.classId === getClassIdByName('Bard') && getBardMuseSpell(character) === spellId) return true;
+        if (character.spellcasting?.knownSpells?.some(v => v === spellId || getSpellByStoredId(v)?.id === spellId)) return true;
+    }
 
     // Faceless Trickster (Bard): Pest Form and Animal Form are signature in addition to the chosen ones
     if (isFacelessTricksterSpell(character, spellId)) return true;

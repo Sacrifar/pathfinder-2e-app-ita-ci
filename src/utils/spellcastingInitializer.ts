@@ -164,6 +164,8 @@ export function initializeSpellcastingForClass(character: Character): Character 
             (sc.knownSpells?.length ?? 0) > 0 ||
             Object.keys(sc.spellSlots || {}).length > 0 ||
             (sc.rituals?.length ?? 0) > 0 ||
+            // An empty main dedication can coexist with another book, preparations or spent slots.
+            !!sc.archetypeEntry || (sc.archetypeEntries?.length ?? 0) > 0 ||
             // Dedication spells parked while the Dedication does not apply (Bloodrager instinct switched away): kept for when it returns
             (sc.dormantArchetypeEntries?.length ?? 0) > 0 ||
             // Punti focus spesi ricordati mentre il livello e` sotto il talento che li da (max 0): senza il blocco

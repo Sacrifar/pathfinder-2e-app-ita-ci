@@ -4,9 +4,10 @@
  */
 
 import { getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { armorStepOrder, compareFeatSlots, getActiveFeats } from './featSlotUsage';
 import type { Character, AbilityName } from '../types';
 import { parseFeatChoices } from './featChoiceParsing';
+import { getChoiceOptions } from './featChoiceOptions';
 import { evaluatePredicate, processRollOptions, evaluateEffectValue } from './featPredicates';
 import { buildSheetFacts, evaluateSheetPredicate } from './activeRules';
 
@@ -33,7 +34,9 @@ export function applySubfeaturesProficiencies(character: Character): Character {
     }
 
     // Collect all proficiencies from feats
-    for (const charFeat of getActiveFeats(character)) {
+    const ordered = getActiveFeats(character).sort((a, b) => (a.level ?? 1) - (b.level ?? 1)
+        || armorStepOrder(a) - armorStepOrder(b) || compareFeatSlots(a, b));
+    for (const charFeat of ordered) {
         // Only process feats at or below current level
         if (charFeat.level > character.level) {
             continue;
@@ -139,22 +142,28 @@ export function applySubfeaturesProficiencies(character: Character): Character {
                     }
 
                     // Check if this is a weapon proficiency effect
-                    const weaponMatch = rule.path.match(/system\.proficiencies\.attacks\.(.+)\.rank/);
+                    const path = rule.path.replace(/\{item\|flags\.(?:pf2e|system)\.rulesSelections\.([^}]+)\}/, (_m: string, flag: string) => charFeat.choiceMap?.[flag] || choices[flag] || '');
+                    const weaponMatch = path.match(/system\.proficiencies\.attacks\.(.+)\.rank/);
                     if (weaponMatch) {
-                        const weaponCategory = weaponMatch[1];
+                        if (weaponMatch[1] === 'weapon-base-') continue;
+                        const weaponCategory = weaponMatch[1].replace(/^weapon-base-/, 'weapon:');
                         const value = evaluateEffectValue(rule.value, updated, rollOptions);
                         if (value > 0) {
                             const rank = proficiencyRankFromNumber(value);
-                            applyWeaponProficiency(updated, weaponCategory as 'unarmed' | 'simple' | 'martial', rank);
+                            applyWeaponProficiency(updated, weaponCategory, rank);
                         }
                     }
 
                     // Check if this is an armor proficiency effect
                     // The category may come from the feat's choice (Armor Proficiency: {item|flags...armorProficiency})
-                    const armorPath = rule.path.replace(/\{item\|flags\.(?:pf2e|system)\.rulesSelections\.([^}]+)\}/, (_m: string, flag: string) => choices[flag] ?? _m);
-                    const armorMatch = armorPath.match(/system\.proficiencies\.defenses\.(light|medium|heavy|unarmored)\.rank/);
+                    const armorMatch = path.match(/system\.proficiencies\.defenses\.(light|medium|heavy|unarmored)\.rank/);
                     if (armorMatch) {
                         const armorCategory = armorMatch[1];
+                        // Earlier slots have already been applied. Use the same ChoiceSet predicates as the plan.
+                        if (feat.id === 'armor-proficiency') {
+                            const step = parseFeatChoices(feat).find(c => c.flag === 'armorProficiency');
+                            if (step && !getChoiceOptions(step, updated, choices, charFeat.level).includes(armorCategory)) continue;
+                        }
                         const value = evaluateEffectValue(rule.value, updated, rollOptions);
                         if (value > 0) {
                             const rank = proficiencyRankFromNumber(value);

@@ -131,10 +131,14 @@ export function processApparitionSpellcasting(character: Character): Character {
     return { ...character, spellcasting: { ...sc, spellSlots, apparitionEntry, focusSpells } };
 }
 
-/** Lore skills of the attuned apparitions: trained, expert from level 8, master from level 16. Also for a second class (Dual Class on). */
+/** War of Immortals: the same daily proficiency for the class and Animist Dedication. */
+export function apparitionLoreProficiency(level: number): SkillProficiency['proficiency'] {
+    return level >= 16 ? 'master' : level >= 8 ? 'expert' : 'trained';
+}
+
+/** Lore skills of the attuned apparitions, also for a second class (Dual Class on). */
 export function getApparitionLoreProficiencies(character: Character): SkillProficiency[] {
     if (!hasClassFeatureOf(character, 'Animist')) return [];
-    const level = character.level || 1;
-    const proficiency: SkillProficiency['proficiency'] = level >= 16 ? 'master' : level >= 8 ? 'expert' : 'trained';
+    const proficiency = apparitionLoreProficiency(character.level);
     return getApparitionLoreSkills(character).map(name => ({ name, ability: 'int' as const, proficiency }));
 }

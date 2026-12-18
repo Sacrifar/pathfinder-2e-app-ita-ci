@@ -77,6 +77,16 @@ describe('focusFirstPendingChoice (condiviso col foglio mobile)', () => {
 });
 
 describe('LevelSidebar: guida alle scelte', () => {
+    it.each([['it', 'Dedizione del Vendicatore'], ['en', 'Avenger Dedication']] as const)('mostra il doppione pendente in %s', async (language, value) => {
+        localStorage.setItem('pf2e-language', language);
+        const { makePrintTranslator } = await import('../../utils/printSheet');
+        const staleNote = makePrintTranslator(language)('featChoice.nonRepeatable');
+        const row = choice('duplicate', { value, staleNote, invalidDuplicate: true, valueFlags: ['warning'] });
+        act(() => root.render(<m.LanguageProvider><m.LevelSidebar currentLevel={4} sections={[{ level: 4, choices: [row] }]} /></m.LanguageProvider>));
+        const pending = container.querySelector('[data-pending="true"]')!;
+        expect(pending.textContent).toContain(staleNote);
+        expect(pending.querySelector('.choice-value')?.textContent).toContain(value);
+    });
     it('il badge in italiano dice «N scelte da fare»; il clic scorre alla prima riga da scegliere e le dà il focus', () => {
         mount(3);
         const badge = container.querySelector<HTMLButtonElement>('.level-pending-badge')!;

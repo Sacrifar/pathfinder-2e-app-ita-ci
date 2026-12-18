@@ -17,7 +17,7 @@ export default defineConfig({
       // Monta App con i dati di gioco tolti e il loader a cache vuote (fase 8, lotto 2)
       'src/App.gameDataGate.test.tsx', 'src/gameDataModuleScan.test.ts',
       // vi.mock di firebase: in un worker condiviso non arriva a un gmSession gia' in cache (M5 memoria, al posto di vi.resetModules)
-      'src/services/gmSessionRemoved.test.ts', 'src/services/gmSessionCoinGifts.test.ts',
+      'src/services/gmSessionRemoved.test.ts', 'src/services/gmSessionCoinGifts.test.ts', 'src/services/gmSessionDeleted.test.ts',
       // Chiavi orfane dei testi evocati: carica 388 creature (~15 s), fuori dalla suite principale (lotto A5)
       'src/utils/summonTexts.orphans.test.ts',
       // Chiavi orfane dei testi del bestiario del GM: carica tutte le ~6100 creature (lotto C2)

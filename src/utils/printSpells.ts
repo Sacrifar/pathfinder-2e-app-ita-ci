@@ -21,6 +21,7 @@ import { getSpontaneousHeightenedSpells, isSignatureSpell } from './spellHeighte
 import { isReanimatorArchetypeSignature } from './reanimatorFeats';
 import { getSecondSpellMode } from './wizardBond';
 import { getVisiblePreparedSlots, isPreparedCaster } from './preparedSlots';
+import { dirgeCantrips, repertoireView } from './spellListData';
 import type { SpellTradition } from './spellSources';
 import { secondaryClassView } from './secondaryClassView';
 import { getClassNameById } from '../data/classMetadata';
@@ -83,7 +84,7 @@ export interface PrintCastingEntry {
     keyAbility: AbilityName;
     proficiency: Proficiency;
     stats: SpellcastingStats;
-    cantrips: { limit: number; spells: PrintSpellRef[] };
+    cantrips: { limit: number; spells: PrintSpellRef[]; book?: { limit: number; spells: PrintSpellRef[] } };
     ranks: PrintRankBlock[];
     /** Slot ristretti (Fonte Divina...), solo per la voce di classe. */
     restrictedSlots: RestrictedSlot[];
@@ -200,7 +201,9 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
     const validKnown = getValidKnownSpellIds(character, allSpells);
     const byRank = groupSpellsByRank(validKnown, resolve);
     const knownLimits = getSpellsKnownLimits(character, allSpells);
+    const repertoire = repertoireView(character, validKnown, knownLimits);
     const prepared = isPreparedCaster(character);
+    const dirge = dirgeCantrips(character);
     // Stessa regola della riga del pannello (SpellRow): firma di base, Faceless Trickster, Arcane Evolution, Esoteric Polymath.
     const signature = (id: string) => isSignatureSpell(character, id);
     const slotRanks = Object.keys(sc.spellSlots || {}).map(Number).filter(r => r > 0).sort((a, b) => a - b);
@@ -232,14 +235,14 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
             block.knownLimit = knownLimits[rank] || slot?.max || 0;
             const knownHere = (byRank[rank] || []).map(s => ref(s, rank, { signature: signature(s.id) }));
             const heightenedHere = getSpontaneousHeightenedSpells(
-                character,
+                repertoire,
                 validKnown.map(id => resolve(id)).filter((s): s is LoadedSpell => !!s),
                 rank,
             ).map(s => ref(s, rank, { signature: signature(s.id) }));
             block.spells = [...knownHere, ...heightenedHere];
             // come il pannello (SpellsPanel, renderSpellLevelGroup): un potenziato occupa un posto solo se imparato a quel rango
             block.knownCount = knownHere.length
-                + heightenedHere.filter(r => sc.heightenedSpells?.some(h => h.spellId === r.spell.id && h.heightenedLevel === rank)).length;
+                + heightenedHere.filter(r => repertoire.spellcasting?.heightenedSpells?.some(h => h.spellId === r.spell.id && h.heightenedLevel === rank)).length;
         }
         return block;
     });
@@ -253,7 +256,10 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
         keyAbility: stats.keyAbility,
         proficiency: stats.proficiency,
         stats,
-        cantrips: { limit: getCantripsKnownLimit(character), spells: (byRank[0] || []).map(s => ref(s, 0)) },
+        cantrips: dirge ? {
+            limit: dirge.limit, spells: dirge.prepared.map(s => ref(s, 0)),
+            book: { limit: getCantripsKnownLimit(character), spells: dirge.known.map(s => ref(s, 0)) },
+        } : { limit: getCantripsKnownLimit(character), spells: (byRank[0] || []).map(s => ref(s, 0)) },
         ranks,
         restrictedSlots: sc.restrictedSlots ?? [],
     };
@@ -261,7 +267,7 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
 
 function archetypeEntryData(character: Character, entry: ArchetypeSpellcastingEntry, isApparition: boolean): PrintCastingEntry {
     const stats = getSpellcastingStats(character, { kind: 'archetype', entry });
-    const view = getArchetypeEntryView(entry, getSpellById, id => isReanimatorArchetypeSignature(character, entry, id));
+    const view = getArchetypeEntryView(entry, getSpellById, id => isReanimatorArchetypeSignature(character, entry, id), character);
     return {
         id: entry.archetypeSlug,
         kind: isApparition ? 'apparition' : 'archetype',
@@ -271,7 +277,8 @@ function archetypeEntryData(character: Character, entry: ArchetypeSpellcastingEn
         keyAbility: entry.keyAbility,
         proficiency: stats.proficiency, // the rank the numbers use (the one base statistic can be above the stored entry rank)
         stats,
-        cantrips: { limit: entry.cantrips, spells: view.cantrips.map(s => ref(s, 0)) },
+        cantrips: { limit: view.dirge?.limit ?? entry.cantrips, spells: view.cantrips.map(s => ref(s, 0)),
+            ...(view.dirge && { book: { limit: view.dirge.bookLimit, spells: view.dirge.known.map(s => ref(s, 0)) } }) },
         ranks: view.ranks.map(rank => {
             const slot = entry.spellSlots[rank];
             return {

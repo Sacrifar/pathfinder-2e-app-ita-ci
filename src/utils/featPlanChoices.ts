@@ -1,7 +1,7 @@
 import type { Character } from '../types';
 import { getWitchLesson } from './witchLessons';
-import { getActiveFeats } from './featSlotUsage';
-import { getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
+import { getActiveFeats, getFeatsInPlay, matchesMuse } from './featSlotUsage';
+import { getBackgroundById, getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
 import { recordEnglishNames } from './planOptionOrder';
 import { englishOptionText } from './englishOptionText';
 import { skills } from '../data/skills';
@@ -10,6 +10,7 @@ import {
     getPoolAnswer, getSavedSelection, getTraditionFromFeat, INNATE_TRADITION_KEY, INNATE_VARIANT_KEY, isPickInPool, isPickOnTradition, resolveInnateSourceKey, resolveSourceTradition, selectionSpellIds,
 } from '../data/innateSpellSources';
 import { getSpellBySlug } from './spellSlug';
+import { ANIMIST_APPARITIONS, getApparitionById } from './animistApparitions';
 import { choiceSlug, parseFeatChoices, parseGrantedItems, getFeatChoiceValue, pickBelowLevel, pickOutOfStyle, isHeritageKeyed, isUnpickedEnhancement, needsLesserAugmentation, getCharacterEnhancementPicks, luminousSpark, fitsCantripChoice, LORE_SUBCATEGORY_PROMPT, FAVORED_TERRAINS, type FeatChoice } from './featChoiceParsing';
 import { getChoiceOptions, prerequisitesNameSkill } from './featChoiceOptions';
 import { getChoiceOptionText, localizeFoundryOptionLabel, removedSpellName } from './featChoiceLabels';
@@ -26,9 +27,9 @@ import { isDomainInitiateFromFeat } from './archetypeDomainFeats';
 import { reconcileDedicationTracking, localizeArchetypeName } from './archetypeDedication';
 import { classes } from '../data';
 import { fixedGrantedLore, isPresetGrantedLore } from './grantedLore';
-import { recalculateCharacter } from './characterRecalculator';
+import { getInvalidAncestryFeats, recalculateCharacter } from './characterRecalculator';
 import { DRACONIC_EXEMPLARS, getDedicationBloodlineKey, isSorcererClass } from './bloodlineSkills';
-import { getDedicationMystery } from './featSkillGrantWalk';
+import { buildWalkContext, canonicalSkillName, getDedicationMystery, QUAH_SKILLS, quahSkill, quahTraining } from './featSkillGrantWalk';
 import { getMysteryById } from './oracleMystery';
 import { checkPrerequisites } from './prereqValidator';
 import { planCharacterAtLevel, recalculateForPlan } from './planRecalc';
@@ -45,7 +46,7 @@ import { getSwashbucklerArchetype } from './swashbucklerArchetype';
 import { getThaumaturgeArchetype } from './thaumaturgeArchetype';
 import { getAllWerecreatureTypes, savedWerecreatureState } from './werecreatureArchetype';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
-import { grantedAncestryPreset, resolveGrantedFeat } from './originGrants';
+import { BACKGROUND_GRANT_PREFIX, grantedAncestryPreset, resolveGrantedFeat } from './originGrants';
 import { ARCHETYPE_SPELL_PICK_FLAG } from './archetypeSpellPicks';
 import { getHellknightOrder, needsHellknightOrder, HELLKNIGHT_ORDER_FLAG, HELLKNIGHT_CROSS_ORDER_FLAG } from './hellknightOrderBenefits';
 import { buildSheetFacts, evaluateSheetPredicate } from './activeRules';
@@ -62,6 +63,24 @@ import { getVerdantWeaponOptions, isVerdantWeaponFeatId, legacyVerdantPick } fro
 import { getIkonById } from './exemplarIkons';
 import { getOriginFeatPreset } from './originFeatPresets';
 import { gateFixedChoice, heldByOtherCopies, isChoiceAsked, spellsPickedByOtherCopies } from './repeatableChoiceCopies';
+import { CROSSOVER_FLAGS, CROSSOVER_SKILLS, crossoverLore, crossoverPicks } from './kreightonCrossover';
+
+/** Dependent keys stored directly in choiceMap. Check the old value before replacing the flag. */
+export const FEAT_CHOICE_CLEANUPS: readonly {
+    featId: string;
+    flags: readonly string[];
+    when: (previous: string | undefined, next: string) => boolean;
+    remove: readonly string[];
+}[] = [
+    {
+        featId: 'animist-dedication', flags: ['apparition'],
+        when: (previous, next) => previous !== next, remove: ['apparitionAttunement'],
+    },
+    {
+        featId: "kreighton's-cognitive-crossover", flags: CROSSOVER_FLAGS,
+        when: (previous, next) => previous === 'lore' && next !== 'lore', remove: ['crossoverLore'],
+    },
+];
 
 /** Replace one entry in place: repeated feats (even at the same level) never edit their neighbour. */
 export function setFeatPlanChoice(character: Character, entryIndex: number, flag: string, value: string, choiceIndex?: number): Character {
@@ -69,14 +88,55 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const feat = entry && getFeatById(entry.featId);
     if (!feat) return character;
     const parsed = parseFeatChoices(feat);
-    const index = choiceIndex ?? parsed.findIndex(c => c.flag === flag);
-    const map = { ...entry.choiceMap };
-    const repeatedFlag = parsed.filter(c => c.flag === flag).length > 1;
-    // Remove ALL old aliases so a bare/raw-id key cannot override a changed value.
-    for (const key of Object.keys(map)) {
-        if (repeatedFlag && key !== flag && !key.endsWith(`_${flag}_${index}`)) continue;
-        if (key === flag || key.endsWith(`_${flag}`) || key.match(/_(\d+)$/) && key.slice(0, key.lastIndexOf('_')).endsWith(`_${flag}`)) delete map[key];
+    const quahSubject = feat.id === 'quah-bond' && flag === 'quahLore';
+    if (quahSubject) {
+        // Only the subject field can clear a named Lore while keeping the category selected.
+        flag = 'grantPick_0';
+        value = normalizeLoreName(value) || 'Lore';
     }
+    const index = choiceIndex ?? (feat.id === 'quah-bond' && flag === 'grantPick_0' ? 0 : parsed.findIndex(c => c.flag === flag));
+    const map = { ...entry.choiceMap };
+    if (feat.id === 'assurance' && getFeatById(entry.grantedBy)?.id === 'quah-bond') return character;
+    if (feat.id === 'quah-bond' && flag === 'quahSkill' && value && !QUAH_SKILLS.some(([, id]) => id === value)) return character;
+    if (feat.id === 'quah-bond' && flag === 'grantPick_0' && value) {
+        const baseline = recalculateForPlan(characterWithoutEntry(character, entry));
+        const saved = canonicalSkillName(textPick(entry.choices?.[0]));
+        const picks = !quahSubject && value === 'Lore' && saved.endsWith(' Lore') ? [saved] : [value];
+        const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, picks, entry.featId, { ...character, level: entry.level }));
+        if (!options || (!skill && value !== 'Lore')) return character;
+        value = skill ?? 'Lore';
+    }
+    if (feat.id === 'secret-speech' && flag === 'secretSociety') {
+        value = societyName(value);
+        if (societyChoices(character, entryIndex).taken(value)) return character;
+    }
+    if (feat.id === 'pet') {
+        const pet = petRules(entry.grantedBy);
+        if (!pet || (flag === 'petType' && pet.eagle) || (flag === 'petHabitat' && pet.aquatic)) return character;
+        value = textPick(value);
+        if (flag === 'petHabitat' && value && !PET_HABITATS.includes(value)) return character;
+        if (PET_FLAGS.includes(flag) && value && (!PET_ABILITIES.includes(value) || PET_FLAGS.some(other => other !== flag && textPick(map[other]) === value))) return character;
+    }
+    if (feat.id === 'animist-dedication') {
+        if (flag === 'apparition' && map.apparition !== value && value && !getApparitionById(value)) return character;
+        if (flag === 'apparitionAttunement' && value !== 'none' && value !== map.apparition) return character;
+    }
+    if (feat.id === "kreighton's-cognitive-crossover" && CROSSOVER_FLAGS.includes(flag)) {
+        if (value && (!CROSSOVER_SKILLS.includes(value) || CROSSOVER_FLAGS.some(other => other !== flag && map[other] === value))) return character;
+    }
+    for (const rule of FEAT_CHOICE_CLEANUPS) {
+        if (rule.featId !== feat.id || !rule.flags.includes(flag) || !rule.when(map[flag], value)) continue;
+        for (const key of rule.remove) delete map[key];
+    }
+    // Remove old aliases of the edited answer and of any dependent answers.
+    const clearAnswer = (name: string, position: number) => {
+        const repeated = parsed.filter(c => c.flag === name).length > 1;
+        for (const key of Object.keys(map)) {
+            if (repeated && key !== name && !key.endsWith(`_${name}_${position}`)) continue;
+            if (key === name || key.replace(/_\d+$/, '').endsWith(`_${name}`) || key.endsWith(`_${name}`)) delete map[key];
+        }
+    };
+    clearAnswer(flag, index);
     map[index >= 0 ? `${feat.id}_${flag}_${index}` : flag] = value;
     const choices = [...(entry.choices || [])];
     if (index >= 0) choices[index] = value;
@@ -84,13 +144,13 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     if (changedValue && feat.id === 'psychic-dedication' && flag === 'consciousMind') delete map.psiCantrip;
     for (const [i, choice] of parsed.entries()) {
         const dependent = choice.showWhen?.flag === flag && choice.showWhen.value !== value
+            || changedValue && feat.id === 'multifarious-muse' && flag === 'muse' && choice.flag === 'feat'
+                && !!getFeatChoiceValue(entry, feat, choice.flag, i)
             || changedValue && feat.id === 'skill-mastery' && ['skillMaster', 'skillExpert'].includes(flag) && choice.flag === 'skillMastery'
             || changedValue && choice.associatedSkillFlag === flag; // the skill feat tied to a skill whose pick changed (Magical Knowledge)
         if (!dependent) continue;
         choices[i] = '';
-        for (const key of Object.keys(map)) {
-            if (key === choice.flag || key.endsWith(`_${choice.flag}_${i}`)) delete map[key];
-        }
+        clearAnswer(choice.flag, i);
     }
     const grants = parseGrantedItems(feat);
     const feats = character.feats.map((f, i) => i === entryIndex ? { ...entry, choiceMap: map, choices } : f);
@@ -107,7 +167,7 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
             const previous = applyGrantedFeats(character, [parent], feat, grants, parent.choiceMap, parent.level, parent.slotType, undefined)
                 .filter(f => f.source === 'bonus' && f.grantedBy === feat.id);
             for (const child of previous) {
-                const childIndex = feats.findIndex((f, i) => !assigned.has(i) && f.source === 'bonus' && f.level === parent.level && f.grantedBy === feat.id
+                const childIndex = feats.findIndex((f, i) => !assigned.has(i) && f.source === 'bonus' && f.level === parent.level && getFeatById(f.grantedBy)?.id === feat.id
                     && (!f.choiceParentId || f.choiceParentId === key) && getFeatById(f.featId)?.id === getFeatById(child.featId)?.id);
                 if (childIndex < 0) continue;
                 assigned.add(childIndex);
@@ -135,12 +195,51 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     return recalculateCharacter(reconcileDedicationTracking(updated));
 }
 
+const SECRET_SOCIETIES = [
+    { value: 'lacunafex', labelKey: 'featChoice.lacunafex' },
+    { value: 'bellflower-network', labelKey: 'featChoice.bellflower-network' },
+];
+const PET_HABITATS = ['land', 'aquatic'];
+const PET_ABILITIES = ['amphibious', 'burrower', 'climber', 'darkvision', 'echolocation', 'fast-movement', 'flier', 'manual-dexterity', 'scent', 'tough'];
+const PET_FLAGS = ['petAbility1', 'petAbility2'];
+
+function textPick(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+function societyName(raw: unknown): string {
+    const name = textPick(raw).replace(/\s+/g, ' ');
+    if (/^(bellflower[ -]network|rete della campanula|rete del campanulino)$/i.test(name)) return 'bellflower-network';
+    return /^lacunafex$/i.test(name) ? 'lacunafex' : name;
+}
+
+function societyChoices(character: Character, index: number) {
+    const entry = character.feats[index]; // feats-grezzo: posizione della casella nel piano completo
+    const saved = societyName(entry.choiceMap?.secretSociety);
+    // feats-grezzo: anche una copia pianificata a un livello futuro riserva la sua società.
+    const others = new Set(character.feats.flatMap((f, i) => {
+        const value = societyName(f.choiceMap?.secretSociety);
+        return value && i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [value.toLowerCase()] : [];
+    }));
+    return { saved, taken: (name: string) => others.has(name.toLowerCase()) };
+}
+
+/** Familiar and Elver Pet use Pet internally. Only these two fixed feat grants keep the ordinary picks. */
+export function petRules(grantedBy?: string) {
+    const giver = getFeatById(grantedBy);
+    const aquatic = giver?.id === 'friend-of-the-sea';
+    if (!aquatic && giver?.id !== "pirate's-pet" && giver?.rules?.some(r => r.key === 'GrantItem' && r.uuid === 'Compendium.pf2e.feats-srd.Item.Pet')) return;
+    const eagle = !!grantedBy?.startsWith(BACKGROUND_GRANT_PREFIX) && getBackgroundById(grantedBy.slice(BACKGROUND_GRANT_PREFIX.length))?.name === 'Eagle Hunter';
+    return { aquatic, eagle };
+}
+
 /** An Inventor modification's name, as the Inventor window writes it */
 function modificationLabel(name: string, labels: PlanChoiceLabels): string {
     return (labels.language === 'it' ? LIGHT_MORTAR_MODIFICATIONS.find(m => m.name === name)?.nameIt ?? getClassFeatureNameIt(name) : undefined) || name;
 }
 
 function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
+    if (choice.flag === 'cardWeapon') return labels.t('featChoice.cardWeapon');
     if (choice.flag === 'skillMaster') return labels.t('featChoice.skillMaster');
     if (choice.flag === 'skillExpert') return labels.t('featChoice.skillExpert');
     if (choice.flag === 'mkFeatMaster') return labels.t('featChoice.skillFeatMaster');
@@ -149,6 +248,7 @@ function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
     if (choice.flag === 'arms2') return labels.t('designated.arms2');
     if (choice.prompt === 'Performance skill feat (7th level or lower)') return labels.t('featChoice.performanceSkillFeat');
     if (choice.prompt === 'Choose') return labels.t('builder.choice');
+    if (choice.anotherLore) return labels.t('featChoice.grantLoreOther');
     const keys: Record<string, string> = {
         'Arcane School': 'featChoice.arcaneSchool', 'Tradition': 'featChoice.tradition',
         "Deity's Domain": 'featChoice.deityDomain', "Mystery's Domain": 'featChoice.mysteryDomain',
@@ -259,6 +359,7 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         if (onlyEntryIndex !== undefined && entryIndex !== onlyEntryIndex) return;
         const feat = getFeatById(entry.featId);
         if (!feat) return;
+        if (feat.id === 'assurance' && getFeatById(entry.grantedBy)?.id === 'quah-bond') return;
         const innate = getInnateSpellSource(feat.rawId || feat.id);
         const innateSelections = innate ? getSpellSelections(feat.rawId || feat.id) : [];
         const choiceSource = (flag: string) => feat.id === 'gunslinger-dedication' && flag === 'way' ? Object.values(GUNSLINGER_WAYS)
@@ -272,18 +373,118 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
         });
         if (feat.id === 'dragon-disciple-dedication') return; // Dragon type + resistance share one bespoke slot.
         // Calculate "already trained" against the build BEFORE this feat's effects, never against itself.
-        const needsBaseline = parsed.some(c => c.requireUntrained || c.baselineRank) || feat.traits.includes('dedication') || !!getFeatSkillGrantByName(feat.name);
+        const armorStep = feat.id === 'armor-proficiency' && !!character.armorProficiencies?.length;
+        const needsBaseline = armorStep || parsed.some(c => c.requireUntrained || c.baselineRank) || feat.traits.includes('dedication') || !!getFeatSkillGrantByName(feat.name);
         // Everything this feat's choices depend on (baseline, facts, ranks) is the build AT the slot's level, never the current
         // level (same bound as the offered feats below), so lowering and raising the level leaves options and saved picks unchanged.
         const slotLevel = Math.max(1, entry.level ?? 1);
         const baseline = needsBaseline ? recalculateForPlan(characterWithoutEntry(character, entry), skillBaselines) : character;
-        const additional = calculateDedicationAdditionalChoices(feat, baseline, { ...character, level: slotLevel });
+        const owner = { ...character, level: slotLevel };
+        const additional = feat.id === 'quah-bond' ? [] : calculateDedicationAdditionalChoices(feat, baseline, owner);
         const choices = [...parsed, ...additional.filter(c => !parsed.some(p => p.flag === c.flag))];
         const grantingFlags = new Set(parseGrantedItems(feat).filter(g => g.type === 'feat').map(g => grantedChoiceFlag(g.uuid)));
         const indexedValues = choices.map((c, i) => getFeatChoiceValue(entry, feat, c.flag, i) ?? entry.choices?.[i] ?? '');
         const values = Object.fromEntries(choices.map((c, i) => [c.flag, indexedValues[i]]));
         const parentId = `feat-${entryIndex}`;
         const common = { parentId, label: labels.getName(feat), description: describe(feat) };
+        if (feat.id === 'quah-bond') {
+            const valid = !getInvalidAncestryFeats(owner).includes(entry);
+            slots.push({ ...common, id: `${parentId}-quahSkill`, level: entry.level, prompt: labels.t('featChoice.quahSkill'),
+                value: quahSkill(entry), optional: !valid,
+                options: QUAH_SKILLS.map(([quah, value]) => ({ value, label: `${quah} — ${labels.getName(skills.find(s => s.id === value)!)}` })),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'quahSkill', value),
+            });
+            if (!valid) return;
+            const { options, skill } = quahTraining(buildWalkContext(baseline, baseline.skills, entry.choices, entry.featId, owner));
+            if (!options) return;
+            const lore = skill?.endsWith(' Lore') || entry.choices?.[0] === 'Lore';
+            const select = (current: Character, value: string) => setFeatPlanChoice(current, entryIndex, 'grantPick_0', value, 0);
+            slots.push({ ...common, id: `${parentId}-grantPick_0`, level: entry.level, prompt: labels.t('featChoice.grantSkill'),
+                choiceIndex: 0, value: lore ? 'Lore' : skill ?? '', select,
+                options: options.map(value => ({ value, label: labels.getName(skills.find(s => s.name === value)!) })),
+            });
+            if (lore) slots.push({ ...common, id: `${parentId}-quahLore`, level: entry.level, prompt: labels.t('featChoice.grantLore'),
+                text: true, value: skill ?? '', options: getLoreSuggestions(baseline, labels.language, skill),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'quahLore', value),
+            });
+            return;
+        }
+        if (feat.id === 'secret-speech') {
+            const { saved, taken } = societyChoices(character, entryIndex);
+            const labelOf = (value: string) => {
+                const known = SECRET_SOCIETIES.find(s => s.value === value);
+                return known ? labels.t(known.labelKey) : value;
+            };
+            const options = SECRET_SOCIETIES.filter(s => !taken(s.value)).map(({ value }) => ({ value, label: labelOf(value) }));
+            slots.push({ ...common, id: `${parentId}-secretSociety`, level: entry.level, prompt: labels.t('featChoice.secretSociety'),
+                text: true, value: taken(saved) ? '' : saved, duplicate: taken(saved), valueLabel: labelOf(saved), options,
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'secretSociety', value),
+            });
+        }
+        if (feat.id === 'pet') {
+            const pet = petRules(entry.grantedBy);
+            if (!pet) return;
+            const add = (flag: string, prompt: string, ids: string[], fixed?: string, other?: string) => {
+                const raw = fixed ?? textPick(entry.choiceMap?.[flag]);
+                const text = flag === 'petType' && !fixed;
+                const duplicate = !!raw && raw === other && ids.includes(raw);
+                const value = !duplicate && (text || ids.includes(raw)) ? raw : '';
+                if (other) ids = ids.filter(v => v !== other);
+                const options = ids.map(value => ({ value, label: labels.t(`featChoice.pet.${value}`) }));
+                slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level, prompt, value, options, text,
+                    ...(text ? { valueLabel: options.find(o => o.value === value)?.label ?? value } : {}),
+                    ...(duplicate ? { duplicate, valueLabel: labels.t(`featChoice.pet.${raw}`) } : {}),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, flag, value),
+                });
+            };
+            add('petType', labels.t('featChoice.petType'), pet.eagle ? ['eagle'] : ['cat', 'bird', 'rodent'], pet.eagle ? 'eagle' : undefined);
+            add('petHabitat', labels.t('featChoice.petHabitat'), pet.aquatic ? ['aquatic'] : PET_HABITATS, pet.aquatic ? 'aquatic' : undefined);
+            PET_FLAGS.forEach((flag, i) => add(flag, `${labels.t('featChoice.petAbility')} ${i + 1}`,
+                PET_ABILITIES, undefined, textPick(entry.choiceMap?.[PET_FLAGS[1 - i]])));
+        }
+        if (feat.id === 'animist-dedication') {
+            const bound = getApparitionById(entry.choiceMap?.apparition ?? '');
+            slots.push({ ...common, id: `${parentId}-apparition`, level: entry.level,
+                prompt: labels.t('builder.apparitionBond'), value: bound?.id ?? '',
+                options: ANIMIST_APPARITIONS.map(a => {
+                    const cantrip = a.spells.find(s => s.rank === 0);
+                    const spell = cantrip && labels.getName(getSpellBySlug(cantrip.id) ?? cantrip);
+                    const lores = a.loreSkills.map(name => labels.language === 'it' ? getLoreNameIt(name) ?? name : name);
+                    const description = [describe(a), spell && `${labels.t('builder.cantrip')} — ${spell}`, lores.join(', ')].join('<br>');
+                    return { value: a.id, label: labels.getName(a), description };
+                }),
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'apparition', value),
+            });
+            if (bound) slots.push({ ...common, id: `${parentId}-apparitionAttunement`, level: entry.level, optional: true,
+                prompt: labels.t('builder.apparitionAttunement'),
+                value: entry.choiceMap?.apparitionAttunement === bound.id ? bound.id : 'none',
+                options: [{ value: bound.id, label: labels.getName(bound) }, { value: 'none', label: labels.t('common.none') }],
+                select: (current, value) => setFeatPlanChoice(current, entryIndex, 'apparitionAttunement', value),
+            });
+        }
+        if (feat.id === "kreighton's-cognitive-crossover") {
+            // These are the two directions of a reaction, never grants of skill training.
+            const { picks, lore } = crossoverPicks(entry, labels.language);
+            const allowed = skills.filter(s => CROSSOVER_SKILLS.includes(s.id));
+            CROSSOVER_FLAGS.forEach((flag, i) => {
+                const { value: other, label: trigger } = picks[1 - i];
+                slots.push({ ...common, id: `${parentId}-${flag}`, level: entry.level,
+                    prompt: trigger ? labels.t('featChoice.crossoverRetry').replace('{skill}', () => trigger) : `${labels.t('label.skill')} ${i + 1}`,
+                    value: picks[i].value,
+                    options: allowed.filter(s => s.id !== other)
+                        .map(s => ({ value: s.id, label: labels.getName(s) })),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, flag, value),
+                });
+            });
+            if (CROSSOVER_FLAGS.some(flag => entry.choiceMap?.[flag] === 'lore')) {
+                // A skill already known is a valid choice too.
+                slots.push({ ...common, id: `${parentId}-crossoverLore`, level: entry.level, text: true,
+                    prompt: labels.t('featChoice.grantLore'), value: lore,
+                    options: getLoreSuggestions({ ...character, skills: [] }, labels.language, lore),
+                    select: (current, value) => setFeatPlanChoice(current, entryIndex, 'crossoverLore', crossoverLore(value)),
+                });
+            }
+        }
         // Only the predicates read the facts, and they depend on the level alone: built once per level, when first needed
         const factsLevel = slotLevel;
         const getFacts = () => {
@@ -359,7 +560,7 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
             const raw = choice.type === 'spell' && stored && (storedSpell ? !fitsCantripChoice(choice, storedSpell.traits) : !!choice.filter?.slugs?.length) ? '' : stored;
             // "If already trained, a skill of your choice" (Spellshot Dedication...): offering an already-trained skill would waste the pick
             const untrainedOnly = choice.requireUntrained || /^conditionalSkill_/.test(choice.flag);
-            let options = getChoiceOptions(untrainedOnly ? { ...choice, requireUntrained: true } : choice, untrainedOnly ? baseline : character, values, entry.level);
+            let options = getChoiceOptions(untrainedOnly ? { ...choice, requireUntrained: true } : choice, untrainedOnly || armorStep ? baseline : character, values, entry.level);
             if (choice.type === 'skill') {
                 // "Lore" is a family, not one skill (Natural Skill: two different Lores are allowed)
                 const others = choices.filter(c => c.type === 'skill' && c.flag !== choice.flag).map(c => String(values[c.flag] ?? '').toLowerCase()).filter(v => v !== 'lore');
@@ -382,11 +583,14 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
                 // A feat gained at level N is never above level N: the bound is the slot's level (never the current level),
                 // so lowering and raising the level leaves the offered options, and the saved pick, unchanged.
                 const featSlotLevel = Math.max(slotLevel, choice.minLevel ?? 0);
+                const acquired = feat.id === 'multifarious-muse'
+                    ? { feats: getFeatsInPlay({ ...character, level: slotLevel }) } : character;
                 options = options.filter(id => {
                     const option = getFeatById(id);
                     if (!option || option.level > featSlotLevel) return false;
+                    if (feat.id === 'multifarious-muse' && !matchesMuse(option, values.muse)) return false;
                     // Already taken and not repeatable: not offered (a saved pick is kept below)
-                    if (!isRepeatableFeat(option) && isFeatTaken(character, option)) return false;
+                    if (!isRepeatableFeat(option) && isFeatTaken(acquired, option)) return false;
                     if (feat.id === 'skill-mastery') {
                         const pickedSkills = [values.skillMaster, values.skillExpert].filter(Boolean).map(s => s.toLowerCase());
                         if (!pickedSkills.some(s => option.prerequisites.some(p => p.toLowerCase().includes(s)))) return false;
@@ -439,7 +643,10 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
             const belowLevel = !!raw && pickBelowLevel(choice, raw, slotLevel);
             const style = choices.some(c => c.flag === 'swashbucklersStyle') ? String(values.swashbucklersStyle ?? '') : undefined;
             const outOfStyle = !!raw && pickOutOfStyle(choice, raw, style);
-            const stale = belowLevel || outOfStyle || takenFirst || (byHeritage && raw && !options.includes(raw)) ? raw : '';
+            const unavailable = !!raw && ((armorStep && !options.includes(raw))
+                || (feat.id === 'multifarious-muse' && choice.type === 'feat'
+                    && !matchesMuse(getFeatById(raw), values.muse)));
+            const stale = unavailable || belowLevel || outOfStyle || takenFirst || (byHeritage && raw && !options.includes(raw)) ? raw : '';
             // What the sheet does with nothing picked: the only option of the heritage, or luminous spark for a heritage outside the list
             const heritageDefault = !byHeritage ? '' : options.length === 1 ? options[0]
                 : options.length > 1 && isHeritageKeyed(optionDefs) ? luminousSpark(choice.options ?? [])?.value ?? '' : '';
@@ -591,7 +798,7 @@ export function getFeatPlanChoices(character: Character, shown: PlanChoiceLabels
             slots.push({ ...common, id: `${parentId}-${choice.flag}${repeated ? `-${index}` : ''}`, level: Math.max(entry.level, choice.minLevel ?? entry.level), choiceIndex: index,
                 // The Dedication's own prompt is generic ("Choice"): the summary would head the row with the feat's name
                 prompt: feat.id === 'thaumaturge-dedication' && choice.flag === 'implement' ? labels.t('featChoice.implement') : feat.id === 'swashbuckler-dedication' && choice.flag === 'swashbucklersStyle' ? labels.t('featChoice.style') : `${choicePrompt(choice, labels)}${number}`, value: shown, text: choice.type === 'text',
-                ...(stale ? { stalePick: { label: optionLabel(stale), reason: belowLevel ? 'level' as const : outOfStyle ? 'style' as const : takenFirst ? 'chosen' as const : 'heritage' as const } } : {}),
+                ...(stale ? { stalePick: { label: optionLabel(stale), reason: unavailable ? 'unavailable' as const : belowLevel ? 'level' as const : outOfStyle ? 'style' as const : takenFirst ? 'chosen' as const : 'heritage' as const } } : {}),
                 // Hellknight order: optional on its own, required when a feat gives a benefit of your order
                 ...(choice.optional && !(choice.flag === HELLKNIGHT_ORDER_FLAG && needsHellknightOrder(character)) ? { optional: true } : {}),
                 ...(duplicate ? { duplicate: true } : {}),

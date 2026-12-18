@@ -43,6 +43,9 @@ const SKIP_DIRS = new Set([
     // Helper di test (withArchetypeFeats, le fixture QA): costruiscono personaggi di prova e scrivono `feats` per forza, come i `*.test.ts`, che lo scan salta gia'.
     // Non sono codice dell'app: non vanno elencati in ALLOWED uno per uno (tutta la cartella, ovunque stia sotto src).
     join('utils', '__fixtures__'),
+    // Banco di certificazione: costruisce personaggi di prova e confronta i salvataggi così come sono scritti, quindi legge
+    // `feats` grezzo di proposito (anche gli aiuti che non si chiamano `*.test.ts`). Non è codice dell'app.
+    'certificazione',
 ]);
 
 // ---------- Elenchi ----------

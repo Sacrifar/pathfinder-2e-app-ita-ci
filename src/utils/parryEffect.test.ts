@@ -16,6 +16,9 @@ import { recalculateCharacter } from './characterRecalculator';
 import { setSituationToggle } from './situationalToggles';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getAC } from './sheetStats';
+import { getHandsFreeCounts } from './handsFree';
+import { FOURBERIE_STANCE, setStrikeStance } from './grantedUnarmedStrikes';
+import { getEquippedStrikeItems } from './strikeData';
 import { listEffectAdjustments } from './featAdjustModifiers';
 import { collectSituationalEffects } from './situationalEffects';
 import { it as itDict } from '../i18n/it';
@@ -234,6 +237,20 @@ describe('parry-bonus a mani libere: dalle armi impugnate e dallo scudo', () => 
         ac(armed(feats, equipment, { shield, cls })) - ac(armed(feats, equipment, { shield, parry: false, cls }));
     const dueling = () => [featEntry('Dueling Parry', 2)];
     const sword = () => [weapon('Longsword', 1)];
+
+    it.each([['dagger', "fane's-fourberie"], ['dart', '80CEAB05TP5ki9iW']])('R21 Fourberie %s occupa la seconda mano solo durante la posizione', (choice, featId) => {
+        const deck = { id: 'EsqFTJXcmzfngRgL', name: 'Playing Cards', bulk: 0 };
+        const feats: CharacterFeat[] = [...dueling(), { featId, level: 2, source: 'class', choiceMap: { cardWeapon: choice } }];
+        const before = recalculateCharacter({ ...dwarf(8, feats, [parryId()]), equipment: [weapon('Rapier', 1), deck] });
+        const base = ac(recalculateCharacter({ ...before, activeEffects: [] }));
+        const during = recalculateCharacter(setStrikeStance(before, FOURBERIE_STANCE, true));
+        const after = recalculateCharacter(setStrikeStance(during, FOURBERIE_STANCE, false));
+        expect([ac(before), ac(during), ac(after)]).toEqual([base + 2, base, base + 2]);
+        expect(getHandsFreeCounts(during)).toEqual({ free: 0, really: 0 });
+        expect(getEquippedStrikeItems(during, getWeapons()).find(i => i.id === deck.id)).toMatchObject({ wielded: { hands: 1 } });
+        expect(during.equipment[1]).toEqual(deck);
+        expect(getHandsFreeCounts(after).free).toBe(1);
+    });
 
     it('Parata da Duello: +2 con una sola arma a una mano (mano libera) o a mani vuote', () => {
         expect(parryBonus(dueling(), sword())).toBe(2);

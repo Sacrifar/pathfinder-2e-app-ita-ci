@@ -176,6 +176,7 @@ export function getRaisedShieldAcBonus(character: Character, shield: ReturnType<
 }
 
 export function getAC(character: Character, conditionPenalties: ConditionPenalties, options?: BeforeCircumstanceAndStatus): number {
+    if (conditionPenalties.fixedAC !== undefined) return conditionPenalties.fixedAC;
     const suppressed = getSuppressedAcBonusTypes(character);
     const noItem = suppressed.has('item');
     // Use calculateACWithABP which handles both Automatic Bonus Progression and Proficiency Without Level.

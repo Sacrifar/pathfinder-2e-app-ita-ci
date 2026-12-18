@@ -852,15 +852,6 @@
   "conditions": [],
   "buffs": [
     {
-      "id": "feat:incredible-initiative:initiative",
-      "name": "Incredible Initiative",
-      "bonus": 2,
-      "type": "circumstance",
-      "selector": "initiative",
-      "source": "feat:Incredible Initiative",
-      "slug": "incredible-initiative"
-    },
-    {
       "id": "feat:swift:speed",
       "name": "Swift",
       "bonus": 5,
@@ -868,6 +859,15 @@
       "selector": "speed",
       "source": "feat:Swift",
       "slug": "swift"
+    },
+    {
+      "id": "feat:incredible-initiative:initiative",
+      "name": "Incredible Initiative",
+      "bonus": 2,
+      "type": "circumstance",
+      "selector": "initiative",
+      "source": "feat:Incredible Initiative",
+      "slug": "incredible-initiative"
     },
     {
       "id": "equipment:J5MqY1P3JWrezcQX:skill-nature",

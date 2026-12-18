@@ -71,6 +71,7 @@ export interface FeatChoice {
     distinctFromFlags?: string[]; // Options never repeat the value picked in these other choices of the same feat
     baselineRank?: number; // Skill options: only skills at exactly this rank (1 trained .. 4) on the build WITHOUT this feat ("from expert to master")
     associatedSkillFlag?: string; // Feat options: only skill feats whose prerequisites name the skill picked in this other choice (Magical Knowledge)
+    anotherLore?: boolean; // The free Lore replaces one already trained: the question says «another» and gives no example
 }
 
 export interface FeatChoiceOption {
@@ -381,6 +382,12 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
     if (feat.id === 'additional-lore' || feat.rawId === 'BocFD2KV0qgUC76x') {
         choices.push({ flag: 'lore', prompt: LORE_SUBCATEGORY_PROMPT, type: 'text' });
         return choices;
+    }
+    if (feat.id === "fane's-fourberie" || feat.rawId === '80CEAB05TP5ki9iW') {
+        return [{ flag: 'cardWeapon', type: 'string', prompt: 'Choose', optional: true, options: [
+            { label: 'Dagger', value: 'dagger', nameKind: 'equipment' },
+            { label: 'Dart', value: 'dart', nameKind: 'equipment' },
+        ] }];
     }
     if (feat.id === 'weapon-proficiency') {
         const advanced = getWeapons()

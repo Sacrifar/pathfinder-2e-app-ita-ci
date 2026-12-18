@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getClassIdByName } from '../data/classMetadata';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { castMiraculousSlot, getPreparationSource, prepareAltSpellInSlot, prepareSpellInSlot } from './preparedSlots';
+import { getSecondSpellMode } from './wizardBond';
+import { getDeityClericSpellNames } from './classSpellExtras';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import type { ArchetypeSpellcastingEntry } from '../types/character';
@@ -118,6 +120,11 @@ describe('spellsPanelState: aggiunta dal browser', () => {
     const ctx = { activeSubTab: 'class', browserTarget: 'class' as const, browserArchetypeSlug: null, slotMode: false, browserMiraculous: false, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false, altMode: null };
     const spell = { id: 's1', name: 'Fireball', rank: 3 };
 
+    it('un repertorio spontaneo senza slot rifiuta il rango 3 anche per un incantesimo fuori catalogo', () => {
+        const c = withSpellcasting({ spellcastingType: 'spontaneous' });
+        expect(addBrowserSpellTo(c, spell, ctx)).toBe(c);
+    });
+
     it('tab rituali: aggiunge ai rituali una volta sola', () => {
         const c = withSpellcasting({});
         const once = addBrowserSpellTo(c, spell, { ...ctx, activeSubTab: 'rituals' });
@@ -136,9 +143,9 @@ describe('spellsPanelState: aggiunta dal browser', () => {
         const c = withSpellcasting({ preparedSlots: {} });
         const slot = { ...ctx, slotMode: true, browserSlotRank: 3, browserSlotIndex: 0 };
         expect(addBrowserSpellTo(c, spell, slot)).toEqual(prepareSpellInSlot(c, 3, 0, 's1', 3));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: 'combination' })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, true));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: null })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, false));
-        expect(addBrowserSpellTo(c, spell, { ...slot, browserMiraculous: true })).toEqual(castMiraculousSlot(c, 3, 0, 's1', 3));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: 'combination' })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, true, getSecondSpellMode));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserSlotAlt: true, altMode: null })).toEqual(prepareAltSpellInSlot(c, 3, 0, 's1', 3, false, getSecondSpellMode));
+        expect(addBrowserSpellTo(c, spell, { ...slot, browserMiraculous: true })).toEqual(castMiraculousSlot(c, 3, 0, 's1', 3, getDeityClericSpellNames));
     });
 
     it('libro (Mago): uno spell fuori dal repertorio con la lista completa viene anche imparato, uno già nel repertorio no', () => {

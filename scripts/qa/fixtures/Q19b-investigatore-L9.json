@@ -748,15 +748,6 @@
       "slug": "fleet"
     },
     {
-      "id": "feat:incredible-initiative:initiative",
-      "name": "Incredible Initiative",
-      "bonus": 2,
-      "type": "circumstance",
-      "selector": "initiative",
-      "source": "feat:Incredible Initiative",
-      "slug": "incredible-initiative"
-    },
-    {
       "id": "feat:pathfinder-agent-dedication:skill-*",
       "name": "Pathfinder Agent Dedication",
       "bonus": 9,
@@ -764,6 +755,15 @@
       "selector": "skill-*",
       "source": "feat:Pathfinder Agent Dedication",
       "slug": "pathfinder-agent-dedication"
+    },
+    {
+      "id": "feat:incredible-initiative:initiative",
+      "name": "Incredible Initiative",
+      "bonus": 2,
+      "type": "circumstance",
+      "selector": "initiative",
+      "source": "feat:Incredible Initiative",
+      "slug": "incredible-initiative"
     }
   ],
   "activeConditionalDamage": [],

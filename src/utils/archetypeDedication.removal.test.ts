@@ -133,6 +133,20 @@ describe('Dedication removal: orphans and cascades', () => {
 });
 
 describe('Dedication removal: spellcasting block returns to the baseline', () => {
+    it('keeps the snapshot when the dedication is still planned above the current level', () => {
+        const ded = feat('Cleric Dedication');
+        for (const featId of [ded.id, ded.rawId!]) {
+            const high = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 2,
+                feats: [{ featId, level: 2, source: 'class' }] });
+            const low = recalculateCharacter({ ...high, level: 1 });
+            expect(low.spellcasting?.archetypeCasting).toBeUndefined();
+            expect(low.spellcasting?.dormantArchetypeEntries?.[0]?.baseline).toBeDefined();
+            const again = recalculateCharacter({ ...low, level: 2 });
+            expect(again.spellcasting?.archetypeBaseline).toEqual(high.spellcasting?.archetypeBaseline);
+            expect(again.spellcasting?.dormantArchetypeEntries).toBeUndefined();
+        }
+    });
+
     it.each(['Cleric Dedication', 'Druid Dedication', 'Bard Dedication', 'Animist Dedication'])('%s leaves no tradition/type/key override on a Fighter', name => {
         const base = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 4 });
         const ded = feat(name);
@@ -144,6 +158,7 @@ describe('Dedication removal: spellcasting block returns to the baseline', () =>
         expect(removed.spellcasting?.proficiency).toBe(base.spellcasting?.proficiency);
         expect(removed.spellcasting?.archetypeCasting).toBeUndefined();
         expect(removed.spellcasting?.archetypeBaseline).toBeUndefined();
+        expect(removed.spellcasting?.dormantArchetypeEntries).toEqual(base.spellcasting?.dormantArchetypeEntries);
     });
 });
 

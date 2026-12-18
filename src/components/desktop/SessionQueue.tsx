@@ -5,7 +5,6 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { SessionLink } from './SessionLink';
-import { SessionRemovedNotice } from '../common/SessionRemovedNotice';
 import { TacticSignalNotices } from './TacticSignalNotices';
 import { flushSessionRolls, activeSession, heartbeatSession, publishSessionCharacter, watchSessionGifts, deleteSessionGift } from '../../services/gmSession';
 import { receiveSessionGift } from '../../services/sessionGiftDelivery';
@@ -41,8 +40,8 @@ export function SessionQueue() {
         flushSessionRolls(); const timer = window.setInterval(flushSessionRolls, 15000);
         heartbeatSession(); const presenceTimer = window.setInterval(heartbeatSession, 30000);
         const fail = () => setError(true); const cleared = () => setError(false); const update = () => setActive(activeSession()); update();
-        window.addEventListener('online', flushSessionRolls); window.addEventListener('pf2e-session-error', fail); window.addEventListener('pf2e-session', update); window.addEventListener('pf2e-session-removed', cleared);
-        return () => { clearInterval(timer); clearInterval(presenceTimer); window.removeEventListener('online', flushSessionRolls); window.removeEventListener('pf2e-session-error', fail); window.removeEventListener('pf2e-session', update); window.removeEventListener('pf2e-session-removed', cleared); };
+        window.addEventListener('online', flushSessionRolls); window.addEventListener('pf2e-session-error', fail); window.addEventListener('pf2e-session', update); window.addEventListener('pf2e-session-removed', cleared); window.addEventListener('pf2e-session-deleted', cleared); window.addEventListener('pf2e-session-left', cleared);
+        return () => { clearInterval(timer); clearInterval(presenceTimer); window.removeEventListener('online', flushSessionRolls); window.removeEventListener('pf2e-session-error', fail); window.removeEventListener('pf2e-session', update); window.removeEventListener('pf2e-session-removed', cleared); window.removeEventListener('pf2e-session-deleted', cleared); window.removeEventListener('pf2e-session-left', cleared); };
     }, [user]);
     // Publishing the sheet and receiving gifts need the game data (getSessionCharacterStats, receiveSessionGift...), which the app loads
     // on demand (phase 8): SessionQueue is mounted on every page, home included, so it asks for them only when a player session is active.
@@ -158,7 +157,6 @@ export function SessionQueue() {
     }, [giftNotices]);
     return (
         <>
-            <SessionRemovedNotice />
             {playerSessionActive && dataReady && <TacticSignalNotices />}
             {(giftNotices.length > 0 || giftError) && <div role={giftError ? 'alert' : 'status'} style={{ position: 'fixed', bottom: 76, left: 12, right: 12, zIndex: 9999, background: '#1f2937', color: '#fff', padding: '12px', borderRadius: '6px' }}>
                 {giftError && <span style={{ display: 'block' }}>{t('gm.giftReceiveError')}</span>}

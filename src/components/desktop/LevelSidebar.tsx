@@ -28,6 +28,8 @@ export interface BuildChoice {
     lockedNote?: string;
     /** A saved pick that is not valid any more (spell off the chosen tradition): the row is unanswered and says what stays saved */
     staleNote?: string;
+    /** A saved feat to show by name while its slot waits for a replacement. */
+    invalidDuplicate?: boolean;
     /** Action symbol of the selected feat (action, reaction, free or passive), shown on its row */
     featAction?: { actionType: 'passive' | 'action' | 'reaction' | 'free'; actionCost: number | null };
     /** Simple pick (closed list, no rules text): the desktop plan shows a dropdown in the row; mobile and the modal use `onClick` */
@@ -187,6 +189,7 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
                             <div className="level-choices-new">
                                 {section.choices.map((choice, choiceIdx) => {
                                     const completed = isCompleted(choice);
+                                    const showValue = completed || (choice.invalidDuplicate && !!choice.value);
                                     const iconName = getPlannerIconName(choice.type, choice.id);
                                     const hasDescription = choice.readOnly && !!choice.description;
                                     // Simple sub-choices are picked in the row; without the character/updater the row keeps opening the modal
@@ -306,9 +309,9 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
                                                     </>
                                                 )}
                                                 {(choice.type !== 'boost' && choice.type !== 'skill' && !choice.readOnly && !inlineChoice) && (
-                                                    <div className={`choice-value ${completed ? 'has-value' : choice.choiceRequired ? 'required-value' : 'no-value'}`}>
-                                                        {completed ? <><ChoiceValueFlags flags={choice.valueFlags} />{choice.value}</> : choice.choiceRequired ? <><Icon name="warning" /> {t('builder.choiceRequired')}</> : choice.type === 'tactics' && choice.maxValue ? `${choice.currentCount ?? 0}/${choice.maxValue}` :t('builder.notSelected') || 'Not Selected'}
-                                                        {completed && choice.featAction && <FeatActionIcon {...choice.featAction} className="after-name" />}
+                                                    <div className={`choice-value ${showValue ? 'has-value' : choice.choiceRequired ? 'required-value' : 'no-value'}`}>
+                                                        {showValue ? <><ChoiceValueFlags flags={choice.valueFlags} />{choice.value}</> : choice.choiceRequired ? <><Icon name="warning" /> {t('builder.choiceRequired')}</> : choice.type === 'tactics' && choice.maxValue ? `${choice.currentCount ?? 0}/${choice.maxValue}` :t('builder.notSelected') || 'Not Selected'}
+                                                        {showValue && choice.featAction && <FeatActionIcon {...choice.featAction} className="after-name" />}
                                                     </div>
                                                 )}
                                                 {choice.staleNote && <div className="choice-locked-note" style={{ fontSize: 11, opacity: 0.7 }}>{choice.staleNote}</div>}

@@ -6,7 +6,8 @@
  * fonte che lo concede, un incantesimo innato la sua tradizione (Perfect Ki alza solo gli occulti).
  */
 
-import type { AbilityName, Character } from '../types/character';
+import type { AbilityName, ArchetypeSpellcastingEntry, Character } from '../types/character';
+import { bondedSpellIds } from './animistApparitions';
 import { getSpellGrantingItem } from '../data/spellGrantingItems';
 import { classViewOf } from './classFeatureOf';
 import { getKineticistElements } from './kineticistElements';
@@ -138,11 +139,14 @@ export function spellRowTraditionMismatch(
     character: Character,
     spell: { id: string; traditions?: readonly string[] },
     isFocus: boolean,
+    entry?: ArchetypeSpellcastingEntry,
 ): boolean {
     const sc = character.spellcasting;
-    if (!sc?.archetypeCasting || isSacredListSpell(character, spell.id)) return false;
-    const tradition = (isFocus ? getFocusSpellSource(character, spell.id)?.tradition : undefined) ?? sc.tradition;
-    return isTraditionMismatch(spell.traditions, tradition, isClericArchetype(sc.archetypeCasting));
+    const archetype = entry?.archetype ?? sc?.archetypeCasting;
+    if (!archetype || isSacredListSpell(character, spell.id)) return false;
+    const tradition = entry?.tradition ?? (isFocus ? getFocusSpellSource(character, spell.id)?.tradition : undefined) ?? sc?.tradition;
+    return isTraditionMismatch(spell.traditions, tradition, isClericArchetype(archetype))
+        && (isFocus || !bondedSpellIds(character, entry).has(spell.id));
 }
 
 export interface ItemRowStats {

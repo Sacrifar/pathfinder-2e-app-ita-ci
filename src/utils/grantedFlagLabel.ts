@@ -5,6 +5,8 @@
  * shows the feat's own name. Class features picked by tag (bloodline, patron...) are not listed either: parseGrantedItems skips them.
  */
 import type { LoadedFeat } from '../data/pf2e-loader';
+import { getClassFeatureById, getClassFeatureByName } from '../data/classFeatures';
+import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { defaultChoiceFlag, type GrantedItem } from './featChoiceParsing';
 
 const FLAG_LABEL_KEYS: Record<string, string> = {
@@ -37,7 +39,13 @@ const FLAG_LABEL_KEYS: Record<string, string> = {
 
 const flagOf = (uuid: string): string => uuid.replace(/[{}]/g, '').split('.').pop() ?? '';
 
-export function grantedFlagLabel(uuid: string, t: (key: string) => string): string | undefined {
+export function grantedFlagLabel(uuid: string, t: (key: string) => string, language?: string): string | undefined {
+    const prefix = 'Compendium.pf2e.classfeatures.Item.';
+    if (uuid.startsWith(prefix)) {
+        const ref = uuid.slice(prefix.length);
+        const feature = getClassFeatureById(ref) ?? getClassFeatureByName(ref);
+        if (feature) return language === 'it' ? getClassFeatureNameIt(feature.name) ?? feature.name : feature.name;
+    }
     if (!uuid.startsWith('{')) return undefined;
     const key = FLAG_LABEL_KEYS[flagOf(uuid)];
     return key ? t(key) : undefined;

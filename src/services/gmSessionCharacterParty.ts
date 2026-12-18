@@ -1,4 +1,5 @@
 import { deriveParty, MAX_HAZARD_LEVEL, MAX_PARTY_LEVEL, MIN_HAZARD_LEVEL, MIN_PARTY_LEVEL, type PartyOverride } from '../utils/encounterBudget';
+import { hazardsStorageKey } from '../utils/sessionLocalKeys';
 
 /**
  * Livello e numero dei PG del gruppo che il GM vede (F6 L10), condivisi fra la tabella dell'incontro e l'archivio creature
@@ -53,7 +54,7 @@ export function saveStoredParty(party: StoredParty): void {
 export interface StoredHazard { id: string; level: number; complex: boolean; name?: string }
 
 export const MAX_STORED_HAZARDS = 30;
-const hazardsKey = (sessionCode: string) => `pf2e-gm-hazards:${sessionCode}`;
+const hazardsKey = hazardsStorageKey;
 
 /** Legge il testo salvato: ogni voce non valida si scarta, mai un errore. */
 export function parseStoredHazards(raw: string | null): StoredHazard[] {

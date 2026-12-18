@@ -10,7 +10,7 @@
 import type { Character } from '../types';
 import { buildSheetFacts, evaluateSheetPredicate, evaluateRuleNumber, getActiveRules, type ActiveRule, type SheetFacts } from './activeRules';
 import { getWeapons, type LoadedWeapon } from '../data/pf2e-loader';
-import { activeEquipment } from './grantedItemsActive';
+import { wieldedWeapons } from './wieldedWeapons';
 import { getEffectiveWieldedHands } from './weaponGrip';
 
 export interface FeatAdjustment {
@@ -134,8 +134,7 @@ function isDuelingParryOverride(ar: ActiveRule, mode: string, value: number): bo
  *   - Twin Parry with two weapons in hand, one in each.
  */
 export function hasOtherParrySource(character: Character, facts: SheetFacts, featSlugs: ReadonlySet<string>): boolean {
-    const weapons = getWeapons();
-    const held = activeEquipment(character.equipment).filter(e => e.wielded).map(e => ({ item: e, def: weapons.find(w => w.id === e.id) }))
+    const held = wieldedWeapons(character, getWeapons())
         .filter((w): w is { item: typeof w.item; def: NonNullable<typeof w.def> } => !!w.def && !w.def.traits.some(t => t.toLowerCase() === 'attached-to-shield'));
     if (held.some(w => w.def.traits.some(t => t.toLowerCase() === 'parry'))) return true;
     const givesParry = getActiveRules(character, ['ItemAlteration']).filter(({ rule }) => rule.property === 'traits' && rule.mode === 'add'

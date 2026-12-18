@@ -7,10 +7,11 @@ import { getShareEidolonMagicSpells } from './summonerSpells';
 import { Character } from '../types';
 import type { ArchetypeSpellcastingEntry, FocusPool, InnateSpell } from '../types/character';
 import { processInnateSpellsFromFeats } from './featChoices';
-import { getSpells } from '../data/pf2e-loader';
+import { getFeatById, getSpells } from '../data/pf2e-loader';
 import { migratePreparedSlots } from './preparedSlots';
 import { getSpellGrantingItem, getSpellForItemChoice, getAllSpellGrantingItemIds } from '../data/spellGrantingItems';
 import { getAllInnateSpellsForCharacter, isInnateSpellSource } from '../data/innateSpellSources';
+import { compareFeatSlots, getEffectiveFeats } from './featSlotUsage';
 import { innateRowKey, keepInnateUses } from './innateRows';
 import { getClassNameById } from '../data/classSpecializations';
 import {
@@ -212,6 +213,8 @@ function buildDedicationEntries(character: Character): Character {
         archetype: existing.archetypeCasting!.replace(/\s+Archetype$/, ''), archetypeSlug: mainSlug, tradition: existing.tradition,
         spellcastingType: existing.spellcastingType, keyAbility: existing.keyAbility, proficiency: existing.proficiency,
         spellSlots: existing.spellSlots, knownSpells: existing.knownSpells ?? [], cantrips: 0,
+        ...(existing.preparedSlots && { preparedSlots: existing.preparedSlots }),
+        ...(existing.archetypeBaseline ? { baseline: existing.archetypeBaseline } : {}),
         ...(existing.grantedSpells ? { grantedSpells: existing.grantedSpells } : {}),
         ...(existing.dormantSlotsUsed ? { dormantSlotsUsed: existing.dormantSlotsUsed } : {}),
     }] : [];
@@ -223,11 +226,22 @@ function buildDedicationEntries(character: Character): Character {
         ...(existing?.dormantArchetypeEntries ?? []),
     ];
     const activeSlugs = new Set(list.map(e => e.archetypeSlug));
-    // An entry is worth parking if it holds spells or spent slots (B360: a dedication with no known spells still keeps its spent slots)
+    // Keep an otherwise empty snapshot only while its source is still planned. The
+    // Trickster's grant can be temporarily absent in a view without that feat.
+    const dedicationId = (slug: string) => DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
+    const hasPlannedSource = (slug: string) => {
+        if (character.eldritchTricksterArchetype === slug) return true;
+        const dedication = dedicationId(slug);
+        // feats-grezzo: anche le voci future o inattive conservano la base, senza concedere incantesimi.
+        return character.feats?.some(f => (getFeatById(f.featId)?.id ?? f.featId) === dedication);
+    };
+    // B360: a dedication with no known spells still keeps its spent slots.
     const hasSpentSlots = (e: ArchetypeSpellcastingEntry) =>
         Object.keys(e.dormantSlotsUsed ?? {}).length > 0 || Object.values(e.spellSlots ?? {}).some(s => s.used > 0);
     const dormant = known.filter((e, i) =>
-        !activeSlugs.has(e.archetypeSlug) && (e.knownSpells.length > 0 || hasSpentSlots(e)) && known.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
+        !activeSlugs.has(e.archetypeSlug)
+        && (e.knownSpells.length > 0 || hasSpentSlots(e) || (e.baseline && hasPlannedSource(e.archetypeSlug)))
+        && known.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
     const withDormant = (sc: NonNullable<Character['spellcasting']>): NonNullable<Character['spellcasting']> => {
         const { dormantArchetypeEntries: _drop, ...rest } = sc;
         return dormant.length > 0 ? { ...rest, dormantArchetypeEntries: dormant } : rest;
@@ -248,6 +262,7 @@ function buildDedicationEntries(character: Character): Character {
             proficiency: entry.proficiency,
             spellSlots: slots,
             knownSpells: prev?.knownSpells ?? [],
+            ...(prev?.preparedSlots && { preparedSlots: prev.preparedSlots }),
             cantrips: entry.cantrips,
             ...(prev?.spellRanks ? { spellRanks: prev.spellRanks } : {}),
             ...(prev?.grantedSpells ? { grantedSpells: prev.grantedSpells } : {}),
@@ -283,7 +298,7 @@ function buildDedicationEntries(character: Character): Character {
             // Dedication no longer applies (e.g. feat removed): drop its slots and give the entry back its own tradition /
             // type / key ability / proficiency (Cleric Dedication must not leave a divine prepared Wisdom master entry on a Fighter)
             // (grantedSpells: the marks leave with the dedication's spells, parked in its dormant entry)
-            const { archetypeCasting: _drop, archetypeEntries: _drop2, archetypeBaseline, grantedSpells: _marks, ...rest } = existing;
+            const { archetypeCasting: _drop, archetypeEntries: _drop2, archetypeBaseline, grantedSpells: _marks, preparedSlots: _prepared, ...rest } = existing;
             const className = character.classId ? getClassNameById(character.classId) ?? '' : '';
             const focusOnly = getFocusOnlyClassCasting(withQiTraditionInUse(character), className);
             const baseline = archetypeBaseline ?? {
@@ -313,17 +328,33 @@ function buildDedicationEntries(character: Character): Character {
     }
 
     const parked = (!existing?.archetypeCasting && !existing?.knownSpells?.length) || switched ? findPrev(ded.archetypeSlug)?.knownSpells : undefined;
+    // A fresh snapshot of an innate-only block belongs to the dedication's
+    // level. Re-picking it later must not bake the level-12 increase into it.
+    const baseline = () => {
+        if (!existing) return undefined;
+        if (existing.archetypeCasting && existing.archetypeBaseline) return existing.archetypeBaseline;
+        const saved = findPrev(ded.archetypeSlug)?.baseline;
+        if (saved) return saved;
+        const { tradition, spellcastingType, keyAbility, proficiency } = existing;
+        if (!existing.archetypeCasting && existing.innateSpells?.length && !existing.focusSpells?.length
+            && proficiency === getInnateBaseProficiency(character.level)) {
+            const id = dedicationId(ded.archetypeSlug);
+            const source = getEffectiveFeats(character).find(f => (getFeatById(f.featId)?.id ?? f.featId) === id);
+            if (source) return { tradition, spellcastingType, keyAbility, proficiency: getInnateBaseProficiency(source.level) };
+        }
+        return { tradition, spellcastingType, keyAbility, proficiency };
+    };
     // The main block is the dedication's entry (non-caster class): its spent slots follow the same parking rule
     const parkedBlock = parkEntrySlotUses(switched ? returning : existingForSlots, withExtras({
             knownSpells: [],
             focusPool: { current: 0, max: 0 },
             ...existingForSlots,
             ...(parked?.length ? { knownSpells: parked } : switched ? { knownSpells: [] } : {}),
+            ...(parked?.length || switched ? { preparedSlots: findPrev(ded.archetypeSlug)?.preparedSlots } : {}),
             // The marks of the spells a feat added go with their own dedication
             ...(parked?.length || switched ? { grantedSpells: findPrev(ded.archetypeSlug)?.grantedSpells } : {}),
             // Remember what the entry was before the dedication took it over (kept while the dedication stays)
-            ...(existing ? { archetypeBaseline: existing.archetypeCasting && existing.archetypeBaseline ? existing.archetypeBaseline
-                : { tradition: existing.tradition, spellcastingType: existing.spellcastingType, keyAbility: existing.keyAbility, proficiency: existing.proficiency } } : {}),
+            ...(existing ? { archetypeBaseline: baseline() } : {}),
             tradition: ded.tradition,
             spellcastingType: ded.type,
             keyAbility: ded.keyAbility,
@@ -366,7 +397,7 @@ export function processInnateSpells(character: Character): Character {
     };
 
     // Get all innate spells from backgrounds and feats (static sources)
-    const newInnateSpells = getAllInnateSpellsForCharacter(updated);
+    const newInnateSpells = getAllInnateSpellsForCharacter({ ...updated, feats: getEffectiveFeats(updated).sort(compareFeatSlots) });
 
     // Remember the current uses BEFORE processInnateSpellsFromFeats: it rebuilds innateSpells from scratch
     // and drops the static entries (heritage/background/feat registry), whose spent uses would reset to max.

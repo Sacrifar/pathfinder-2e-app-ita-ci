@@ -4,7 +4,9 @@
 // «oggetto/altro» e' il resto (totale - caratteristica - competenza), cosi' la somma torna sempre al totale mostrato.
 import type { Character, Proficiency } from '../types';
 import { ancestries, backgrounds, classes, heritages } from '../data';
-import { getArmor, getShields } from '../data/pf2e-loader';
+import { getArmor, getShields, getWeapons } from '../data/pf2e-loader';
+import { foundrySlug } from './foundrySlug';
+import { getContentNameIt } from '../data/translations';
 import { en } from '../i18n/en';
 import { it as itDictionary } from '../i18n/it';
 import { calculateSkills, getAC, getClassDC, getPerceptionMod } from './sheetStats';
@@ -193,9 +195,10 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
     // Classe Armatura: totale della scheda (con condizioni, scudo alzato, posture); caratteristica = Des limitata dal massimale
     const acTotal = getAC(character, conditionPenalties);
     const dexCap = getAcDexCap(character);
-    const acDex = Math.min(getAbilityModifier(abilityScores.dex), dexCap);
-    const acProf = proficiencyBonus(character, character.armorClass.proficiency);
-    const acCondition = getACPenalty(conditionPenalties);
+    const fixed = conditionPenalties.fixedAC !== undefined;
+    const acDex = fixed ? 0 : Math.min(getAbilityModifier(abilityScores.dex), dexCap);
+    const acProf = fixed ? 0 : proficiencyBonus(character, character.armorClass.proficiency);
+    const acCondition = fixed ? acTotal - 10 : getACPenalty(conditionPenalties);
     const armorEntry = getEquippedArmorEntry(character);
     const armorBase = character.equippedArmor ? getArmor().find(a => a.id === character.equippedArmor) : undefined;
     const armorName = armorBase && armorEntry
@@ -332,7 +335,13 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
         languages: (character.languages ?? []).map(l => language === 'it' ? LANGUAGE_NAMES_IT[l] ?? l : l),
         senses: senseSource,
         speed: { land: formatDistance(character.speed?.land ?? 0, language), special: specialSpeeds },
-        weaponProficiencies: (character.weaponProficiencies ?? []).map(p => ({ category: labelOr(t, `weaponProficiency.${p.category}`, p.category), rank: p.proficiency })),
+        weaponProficiencies: (character.weaponProficiencies ?? []).map(p => {
+            const slug = p.category.startsWith('weapon:') ? p.category.slice(7) : '';
+            const weapon = slug && getWeapons().find(w => foundrySlug(w.name) === slug);
+            const name = weapon && language === 'it' ? getContentNameIt('equipment', weapon.name) ?? weapon.nameIt : undefined;
+            const fallback = weapon ? name ?? weapon.name : p.category;
+            return { category: labelOr(t, `weaponProficiency.${p.category}`, fallback), rank: p.proficiency };
+        }),
         armorProficiencies: [
             ...(character.armorProficiencies ?? []).map(p => ({ category: labelOr(t, `armorProficiency.${p.category}`, p.category), rank: p.proficiency as Proficiency })),
             // The armors with a rank of their own above their category (Armiger's Protection: the Hellknight armors). The worn one comes first:

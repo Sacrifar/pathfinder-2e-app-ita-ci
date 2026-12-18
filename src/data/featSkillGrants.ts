@@ -255,6 +255,7 @@ const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
     'wylderheart dedication': { steps: [loreOrFree('Demon Lore', true)] }, // pwiUuuUtifbAkaHl
 
     // ---- 9.2 ancestry feats -----------------------------------------------------------------------
+    'quah bond': { steps: [trained('@quahSkill', { already: { atLeast: 1, pick: FREE_SKILL } })] }, // liqDAd5xk2b3xzeE
     'old soul': { steps: [{ rank: 'trained', pick: { kind: 'skill', count: 2 } }] }, // XXAqMjml33jnQiDO
     'natural performer': { steps: [trained('Performance')] }, // ojp39fVYqFBGAw38 (the Performance skill feat is not granted)
     'avowed insight': { steps: [{ rank: 'trained', pick: { kind: 'lore' } }] }, // G0Iw8ltK3Dfav8B8

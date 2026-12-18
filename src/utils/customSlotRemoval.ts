@@ -8,6 +8,8 @@ import { getFeatById } from '../data/pf2e-loader';
 import { getCharacterFeatSlots } from './levelingSchedule';
 import { isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { occupiesFeatSlot } from './featSlotUsage';
+import { grantsLeavingWith } from './grantOwnership';
+import { reconcileCraftingChoices } from './alchemicalCraftingFormulas';
 import {
     isArchetypeDedication, isArchetypeEntryFeat, removeDedicationAndArchetypeFeats,
     reconcileDedicationTracking, removeSingleDedicationEntry, updateDedicationTrackingOnRemove,
@@ -49,6 +51,11 @@ export function findFeatInExtraSlot(character: Character, extraIndex: number): n
 
 /** Character without the extra slot `extraIndex` and without the feat inside it (and the bonus feats that feat granted). Not recalculated. */
 export function removeExtraFeatSlot(character: Character, extraIndex: number): Character {
+    const next = withoutExtraSlot(character, extraIndex);
+    return next.feats === character.feats ? next : reconcileCraftingChoices(character, next);
+}
+
+function withoutExtraSlot(character: Character, extraIndex: number): Character {
     const extras = character.extraFeatSlots ?? [];
     if (!extras[extraIndex]) return character;
     const nextExtras = extras.filter((_, j) => j !== extraIndex);
@@ -59,7 +66,6 @@ export function removeExtraFeatSlot(character: Character, extraIndex: number): C
 
     const entry: CharacterFeat = character.feats[featIdx];
     const def = getFeatById(entry.featId);
-    const ids = [entry.featId, def?.id, def?.rawId].filter((x): x is string => !!x);
 
     // A Dedication (or item-archetype entry feat) takes the whole archetype with it, as removing it from the Feats list does
     if (def && (isArchetypeDedication(def) || isArchetypeEntryFeat(def))) {
@@ -71,9 +77,7 @@ export function removeExtraFeatSlot(character: Character, extraIndex: number): C
         return reconcileDedicationTracking(updateDedicationTrackingOnRemove(result.character, def.id));
     }
 
-    const feats = base.feats.filter((f, i) => {
-        if (i === featIdx) return false;
-        return !(f.source === 'bonus' && !!f.grantedBy && ids.includes(f.grantedBy));
-    });
+    const leaving = new Set([entry, ...grantsLeavingWith(base.feats, [entry])]);
+    const feats = base.feats.filter(f => !leaving.has(f));
     return reconcileDedicationTracking(updateDedicationTrackingOnRemove({ ...base, feats }, entry.featId));
 }

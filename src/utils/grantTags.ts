@@ -2,6 +2,7 @@
  * Source tags of granted feat entries (`CharacterFeat.grantedBy`) that more than one module reads. No imports: low-level readers
  * (featSlotUsage, redundantFeatCopies) use it without pulling in the game data.
  */
+export const WARRIOR_OF_LEGEND_GRANT = 'class-feature:warrior-of-legend:diehard';
 
 /** Dual Class: an entry granted by the SECOND class carries this prefix before the tag the same grant has for the first class. */
 export const SECOND_CLASS_GRANT_PREFIX = 'second-class:';

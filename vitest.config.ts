@@ -13,6 +13,8 @@ export default defineConfig({
     // Traduzioni italiane dei contenuti caricate prima di ogni file: vedi src/testSetup.ts
     setupFiles: ['./src/testSetup.ts'],
     exclude: ['**/node_modules/**', '**/dist/**', '.claude/**', 'reference/**', 'src/audit/**',
+      // Banco di prova della certificazione: vitest.cert.config.ts (`npm run test:cert`)
+      'src/**/*.cert.test.{ts,tsx}',
       // Servono l'emulatore Firestore: vitest.emulator.config.ts
       'src/**/*.emulator.test.ts',
       // Needs fresh module state (fails with isolate:false): run it via `npm run test:isolated`
@@ -32,7 +34,7 @@ export default defineConfig({
       'src/App.gameDataGate.test.tsx', 'src/gameDataModuleScan.test.ts',
       // vi.mock di firebase: non arriva a un gmSession gia' in cache nel worker (isolate:false); il vecchio vi.resetModules() ricaricava
       // un'altra copia del grafo (M5 memoria): processo a parte, `npm run test:isolated`
-      'src/services/gmSessionRemoved.test.ts', 'src/services/gmSessionCoinGifts.test.ts',
+      'src/services/gmSessionRemoved.test.ts', 'src/services/gmSessionCoinGifts.test.ts', 'src/services/gmSessionDeleted.test.ts',
       // Carica tutte le 388 creature evocabili (~15 s): spostato fuori dai fork della suite principale (lotto A5), `npm run test:isolated`
       'src/utils/summonTexts.orphans.test.ts',
       // Carica tutte le ~6100 creature del bestiario (lotto C2): suite isolata

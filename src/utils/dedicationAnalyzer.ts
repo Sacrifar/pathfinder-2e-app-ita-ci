@@ -284,7 +284,8 @@ export function grantSlotToChoice(slot: GrantPickSlot): FeatChoice {
     const flag = `grantPick_${slot.index}`;
     const prompt = slot.eidolon ? GRANT_PICK_PROMPTS.eidolon : slot.kind === 'lore' ? GRANT_PICK_PROMPTS.lore : GRANT_PICK_PROMPTS.skill;
     if (slot.options) return { flag, prompt, type: 'skill', options: slot.options.map(o => ({ label: o, value: o })) };
-    return { flag, prompt, type: slot.kind === 'lore' ? 'text' : 'skill' };
+    // The prompt stays the same (it marks a free-text Lore); only the question on screen says «another»
+    return { flag, prompt, type: slot.kind === 'lore' ? 'text' : 'skill', ...(slot.kind === 'lore' && slot.another ? { anotherLore: true } : {}) };
 }
 
 /**

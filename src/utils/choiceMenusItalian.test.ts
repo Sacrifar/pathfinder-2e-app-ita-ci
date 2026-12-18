@@ -46,6 +46,8 @@ const SAME = new Set<string>([
     'Orca', 'Medium', 'Esoterica', 'Enigma', 'Maestro', 'Regalia', 'Harrow', 'Aesir', 'Baba Yaga', 'Cobyslarni',
     // geni
     'Janni', 'Jaathoom', 'Ifrit', 'Faydhaan', 'Jabali',
+    // Discorso Segreto, nome della società invariato nella descrizione italiana
+    'Lacunafex',
     // persona, casate di Brevic e del Cheliax, clan nanici
     'Leader', 'Garess', 'Lebeda', 'Lodovka', 'Medvyed', 'Orlovsky', 'Surtova',
     'Charthagnion', 'Elliendo', 'Henderthane', 'Jeggare', 'Leroung', 'Narikopolus', 'Sarini', 'Thrune',

@@ -14,8 +14,9 @@ import { describe, it, expect } from 'vitest';
 import { writeFileSync, mkdirSync } from 'fs';
 import { dirname } from 'path';
 import { createEmptyCharacter } from '../types';
-import type { Character } from '../types';
+import type { Character, CharacterFeat } from '../types';
 import { classes, ancestries } from '../data';
+import { getAdditionalFeatOffer } from '../data/archetypeAdditionalFeats';
 import { getAllArcaneSchools } from '../utils/wizardArcaneSchool';
 import { getFeats, getWeapons } from '../data/pf2e-loader';
 import type { LoadedFeat } from '../data/pf2e-loader';
@@ -172,12 +173,12 @@ function sanity(ch: Character, base: Character): Array<{ code: string; detail: s
     return out;
 }
 
-/** gruppo: Dedizione -> membri (stessa regola del harness esistente) */
+/** Gruppo ordinario: un'offerta aggiuntiva non sposta il talento né i suoi successori in un altro archetipo. */
 const dedFor = (f: LoadedFeat): LoadedFeat | undefined => {
     if (isArchetypeDedication(f)) return undefined;
     const traits = f.traits.map(t => t.toLowerCase());
     return dedications.find(d => traits.includes(getArchetypeNameFromDedication(d.name))) ||
-        dedications.find(d => isFeatOfArchetype(f, getArchetypeNameFromDedication(d.name)));
+        dedications.find(d => isFeatOfArchetype(f, getArchetypeNameFromDedication(d.name), 0, false));
 };
 const groups = new Map<string, { ded: LoadedFeat | null; members: LoadedFeat[] }>();
 for (const d of dedications) groups.set(d.id, { ded: d, members: [] });
@@ -334,20 +335,41 @@ function analyseGroup(key: string, g: { ded: LoadedFeat | null; members: LoadedF
             for (const s of sanity(down, mkBase('Wizard', low))) add(s.code, `[level ${low}] ${s.detail}`);
         }
         // 2. rimozione della Dedizione
-        const victims = all.filter(f => !f.traits.some(t => t.toLowerCase() === 'archetype') && isFeatOfArchetype(f, arch));
-        const classVictims = victims.filter(f => f.category === 'class').slice(0, 3);
-        const pick = [...classVictims, ...victims.filter(f => f.category !== 'class').slice(0, 2)];
+        const victims = all.filter(f => !f.traits.some(t => t.toLowerCase() === 'archetype') && getAdditionalFeatOffer(f.name, [arch]));
+        // Il posto di classe da solo non prova che il talento sia nativo. Provarlo nella sua classe
+        // anche quando l'offerta è già disponibile, poi nello stesso posto di una classe estranea.
+        const classVictims = victims.filter(f => f.category === 'class');
+        for (const v of classVictims) {
+            const native = classes.find(c => v.traits.includes(c.name.toLowerCase()));
+            const other = classes.find(c => !v.traits.includes(c.name.toLowerCase()));
+            const offer = getAdditionalFeatOffer(v.name, [arch]);
+            if (!native || !other || !offer) throw new Error(`Classe o offerta mancante per ${v.name}`);
+            const available = Math.max(2, offer.level);
+            for (const c of [native, other]) {
+                const base = uiAdd(mkBase(c.name, Math.max(v.level, available)), d, 2, 'class');
+                for (const taken of new Set([v.level, available])) {
+                    const picked = uiAdd(base, v, taken, 'class');
+                    const detail = `${c.name}: ${v.name} al ${taken}°`;
+                    if (!hasFeat(picked, v)) throw new Error(`Scelta mancante: ${detail}`);
+                    const kept = hasFeat(removeDedicationAndArchetypeFeats(picked, d.id).character, v);
+                    const shouldStay = c === native || taken < available;
+                    if (shouldStay && !kept) add('REMOVE_LOSES_FEATS', detail);
+                    if (!shouldStay && kept) add('REMOVE_LEAVES_MEMBERS', detail);
+                }
+            }
+        }
+        const pick = victims.filter(f => f.category !== 'class').slice(0, 2);
         let rc = mkBase('Wizard', 8, { variantRules: FA_VR } as Partial<Character>); // FA acceso: gli slot 'archetype' sotto sono attivi
         rc = uiAdd(rc, d, 2, 'class');
         const own = g.members.filter(m => m.level <= 4).slice(0, 3);
-        // Un talento "aggiuntivo" dell'archetipo (Reactive Striker per Blackjacket, Basic Arcana per Spellshot...) conta come suo
-        // solo se sta in uno slot Archetipo (isFeatOfArchetype con allowAdditional=false lo esclude: in uno slot di classe e'
-        // un talento proprio del PG e non va rimosso con la Dedizione, vedi archetypeDedication.ts). Il test lo mette dove stanno nel gioco.
-        for (const m of own) rc = uiAdd(rc, m, Math.max(2, m.level), isFeatOfArchetype(m, arch, 0, false) ? 'class' : 'archetype');
+        for (const m of own) rc = uiAdd(rc, m, Math.max(2, m.level), 'class');
         const ownIds = new Set(own.map(m => m.rawId || m.id));
-        rc = { ...rc, feats: [...rc.feats, ...pick.map(v => ({ featId: v.rawId || v.id, level: Math.max(1, v.level), source: v.category === 'class' ? 'class' : v.category === 'ancestry' ? 'ancestry' : 'general', slotType: v.category === 'class' ? 'class' : v.category === 'ancestry' ? 'ancestry' : v.category === 'skill' ? 'skill' : 'general' }) as never)] };
-        // (slotType sempre valorizzato: migrateCharacter lo imposta su ogni scheda reale; senza slotType un talento di abilita'
-        // "aggiuntivo" come Tattoo Artist verrebbe preso per un talento dello slot Archetipo e rimosso con la Dedizione)
+        const personal = pick.map((v): CharacterFeat => ({
+            featId: v.rawId || v.id, level: Math.max(1, v.level),
+            source: v.category === 'ancestry' ? 'ancestry' : 'general',
+            slotType: v.category === 'ancestry' || v.category === 'skill' ? v.category : 'general',
+        }));
+        rc = { ...rc, feats: [...rc.feats, ...personal] };
         const removed = removeDedicationAndArchetypeFeats(rc, d.id);
         const lost = pick.filter(v => !removed.character.feats.some(x => x.featId === (v.rawId || v.id) || x.featId === v.id));
         if (lost.length) add('REMOVE_LOSES_FEATS', `rimosse ${lost.length}/${pick.length} non-archetipo: ${lost.slice(0, 3).map(v => `${v.name}[${v.category}]`).join('; ')}`);
@@ -355,6 +377,28 @@ function analyseGroup(key: string, g: { ded: LoadedFeat | null; members: LoadedF
         if (left.length) add('REMOVE_LEAVES_MEMBERS', `restano ${left.length} talenti dell'archetipo dopo la rimozione: ${left.map(x => all.find(f => f.id === x.featId || f.rawId === x.featId)?.name ?? x.featId).join('; ')}`);
         const rec = recalculateCharacter(recalculateDedicationTracking(removed.character));
         for (const s of sanity(rec, mkBase('Wizard', 8))) add(s.code, `[dopo rimozione] ${s.detail}`);
+
+        // Anche la combinazione originale: stessi talenti del Mago con FA e offerte di classe
+        // al livello stampato, tutte insieme (Archeologo: Trap Finder e Delay Trap).
+        if (classVictims.length) {
+            const extras = classVictims.map((v): CharacterFeat => ({
+                featId: v.rawId || v.id, level: Math.max(1, v.level), source: 'class', slotType: 'class',
+            }));
+            const combined = { ...rc, feats: [...rc.feats, ...extras] };
+            const after = removeDedicationAndArchetypeFeats(combined, d.id).character;
+            for (const [i, v] of classVictims.entries()) {
+                const offeredAt = getAdditionalFeatOffer(v.name, [arch])!.level;
+                const shouldStay = v.traits.includes('wizard') || extras[i].level < Math.max(2, offeredAt);
+                const kept = after.feats.some(f => f.slotType === 'class' && f.source === 'class'
+                    && f.level === extras[i].level && (f.featId === v.id || f.featId === v.rawId));
+                if (kept !== shouldStay) add(shouldStay ? 'REMOVE_LOSES_FEATS' : 'REMOVE_LEAVES_MEMBERS',
+                    `Mago FA, caso cumulativo: ${v.name} al ${extras[i].level}°`);
+            }
+            for (const v of pick) if (!hasFeat(after, v)) add('REMOVE_LOSES_FEATS', `Mago FA, caso cumulativo: ${v.name}`);
+            for (const v of [d, ...own]) if (hasFeat(after, v)) add('REMOVE_LEAVES_MEMBERS', `Mago FA, caso cumulativo: ${v.name}`);
+            const recalculated = recalculateCharacter(recalculateDedicationTracking(after));
+            for (const s of sanity(recalculated, mkBase('Wizard', 8))) add(s.code, `[Mago FA, caso cumulativo] ${s.detail}`);
+        }
         // 2b. rimozione su un PG non incantatore (Guerriero): gli effetti della Dedizione e dei suoi talenti non devono restare
         // (QA browser lotti 1-3: spellcasting/abilita/sensi/velocita'/resistenze/lingue residui, talenti concessi a cascata).
         const gen = all.find(f => f.id === 'toughness')!;
@@ -366,6 +410,11 @@ function analyseGroup(key: string, g: { ded: LoadedFeat | null; members: LoadedF
         let fc = fMk();
         fc = uiAdd(fc, d, 2, 'class');
         for (const m of g.members.slice(0, 80)) fc = uiAdd(fc, m, Math.max(2, m.level), 'archetype');
+        // Anche le offerte di altri archetipi, al livello dell'offerta (es. Reactive Striker di Blackjacket al 6°).
+        for (const m of archetypeFeats) {
+            const offer = getAdditionalFeatOffer(m.name, [arch]);
+            if (offer && !g.members.includes(m)) fc = uiAdd(fc, m, offer.level, 'archetype');
+        }
         // prima della rimozione i talenti non devono essere inattivi e (se l'archetipo ha effetti sulla scheda) qualcosa deve essere applicato
         const fPre = recalculateCharacter(fc);
         if (fPre.feats.some(x => isInactiveArchetypeFeat(fPre, x))) add('INERT_ARCHETYPE_FEATS', 'talenti inattivi prima della rimozione: il caso 2b non esercita nulla');

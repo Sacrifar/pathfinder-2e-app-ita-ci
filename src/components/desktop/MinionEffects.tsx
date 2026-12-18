@@ -45,7 +45,8 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
     const { t, language } = useLanguage();
     const formatAtoms = useRollAtomFormatter();
     const [adding, setAdding] = useState<'condition' | 'effect' | null>(null);
-    useBackToClose(adding !== null, () => setAdding(null));
+    // Only the effects window: ConditionBrowser takes its own «back» entry, and a second one would be left behind in the history
+    useBackToClose(adding === 'effect', () => setAdding(null));
 
     const { cards, conditions } = getMinionNumbers(character, minionId, nature);
 
@@ -80,6 +81,9 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
         onCharacterUpdate(addMinionCondition(character, minionId, { id: condition.id, ...(value !== undefined ? { value } : {}) }));
         setAdding(null);
     };
+
+    // With a function: the name is the player's text, and `$&` in a replacement string means something else
+    const effectTitle = t('minion.effectFor').replace('{name}', () => name);
 
     return (
         <section className="minion-effects">
@@ -159,10 +163,10 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
             {adding === 'condition' && createPortal(<ConditionBrowser onClose={() => setAdding(null)} onAdd={addCondition} subtitle={name} />, document.body)}
             {adding === 'effect' && createPortal(
                 <div className="modal-overlay" onClick={() => setAdding(null)}>
-                    <div className="feat-browser-modal buff-browser-modal" onClick={e => e.stopPropagation()}>
+                    <div className="feat-browser-modal buff-browser-modal" role="dialog" aria-modal="true" aria-label={effectTitle} onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>{t('minion.effectFor').replace('{name}', name)}</h2>
-                            <button type="button" className="modal-close" onClick={() => setAdding(null)}>×</button>
+                            <h2>{effectTitle}</h2>
+                            <button type="button" className="modal-close" onClick={() => setAdding(null)} aria-label={t('ui.close')}>×</button>
                         </div>
                         <div className="browser-content">
                             <EffectLibraryPicker character={character} onActivate={effect => {

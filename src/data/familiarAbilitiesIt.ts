@@ -48,7 +48,7 @@ export const FAMILIAR_ABILITIES_IT: Record<string, [name: string, description: s
     'familiar-of-stalking-night': ['Famiglio della Notte Inseguitrice', 'Il famiglio ha pelo o piume scure in cui la luce sembra sparire. Quando Lanci o Sostieni un maleficio e il famiglio è adiacente a un nemico rispetto al quale è Occultato, Nascosto o Non Individuato, quel nemico diventa Spaventato 1.'],
     'familiar-of-swarms-heart': ['Famiglio del Cuore dello Sciame', 'Il famiglio è circondato da una nube di insetti innocui. Quando Lanci o Sostieni un maleficio gli insetti si radunano a proteggere te e gli alleati: fino all\'inizio del tuo prossimo turno il famiglio dà occultamento a te o a un alleato finché ne condivide lo spazio.'],
     'fast-movement': ['Movimento Rapido', 'Aumenta una delle Velocità del famiglio da 7,5 m a 12 m.'],
-    flier: ['Volatore', 'Ottiene una Velocità di volo di 7,5 m.'],
+    flier: ['Volante', 'Ottiene una Velocità di volo di 7,5 m.'],
     'focused-rejuvenation': ['Ristoro Focalizzato', 'Quando ti Rifocalizzi generi energia magica che cura il famiglio: recupera 1 PF per livello.'],
     fungus: ['Fungo', 'Il famiglio ha il tratto fungo invece di animale.'],
     gills: ['Branchie', 'Al famiglio spuntano delle branchie: respira in acqua oltre che in aria.'],

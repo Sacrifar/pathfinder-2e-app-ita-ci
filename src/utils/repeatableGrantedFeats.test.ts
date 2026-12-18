@@ -8,6 +8,7 @@ import { parseGrantedItems } from './featChoiceParsing';
 import { applyFeatSelection, clearFeatSlotType } from './featSelection';
 import { setFeatPlanChoice } from './featPlanChoices';
 import { recalculateCharacter } from './characterRecalculator';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /** «You can select this feat more than once»: ogni concessione di un talento ripetibile dà la sua copia. */
 const def = (slug: string) => getFeatById(slug)!;
@@ -92,8 +93,18 @@ describe('talento ripetibile avuto da un\'altra fonte: la concessione dà un\'al
 
     it('un talento non ripetibile gia\' posseduto non viene concesso di nuovo', () => {
         const own = take(fighter(), 'alchemical-crafting', 'skill', 2);
-        const c = take(own, 'alchemical-scholar', 'ancestry', 1);
+        const c = take(own, 'alchemical-scholar', 'ancestry', 5);
         expect(copies(c, 'alchemical-crafting')).toHaveLength(1);
+    });
+
+    it('Alchemical Scholar al 1° precede la copia manuale di Alchemical Crafting al 2°', () => {
+        const own = take(fighter(), 'alchemical-crafting', 'skill', 2);
+        const c = take(own, 'alchemical-scholar', 'ancestry', 1);
+        expect(copies(c, 'alchemical-crafting')).toHaveLength(2);
+        for (const level of [1, 2]) {
+            const active = getEffectiveFeats({ ...c, level }).filter(f => def(f.featId).id === 'alchemical-crafting');
+            expect(active).toEqual([expect.objectContaining({ level: 1, grantedBy: 'alchemical-scholar' })]);
+        }
     });
 
     // «Special You can take this feat only at 1st level»: una volta sola, la frase non parla di riprenderlo

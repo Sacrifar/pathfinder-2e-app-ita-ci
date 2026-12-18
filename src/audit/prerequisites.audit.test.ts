@@ -4,7 +4,7 @@
  * Reintroduce, come test permanente, l'audit `docs/audit/unknown-prerequisites.md` (2026-11-08), che era un test temporaneo poi
  * rimosso. Il parser (`checkPrerequisites`, `src/utils/prereqValidator.ts`) non lancia più "Unknown prerequisite": una frase che non
  * capisce passa come `met: true` con la frase intera tra i `warnings` (decisione utente 2026-11-08). Quindi una stringa è
- * NON RICONOSCIUTA quando compare tra i warning e non è un prerequisito narrativo (`isNarrativePrerequisite`: quelli sono voluti).
+ * NON RICONOSCIUTA quando compare tra i warning e non è né narrativa né verificata e mancante ma non bloccante.
  *
  * Controlli:
  *  1. Ratchet delle stringhe non riconosciute. Si valuta ogni talento di `getFeats()` (con un personaggio senza classe e con un
@@ -62,7 +62,7 @@ export function characters(): Character[] {
 /** Stringhe non riconosciute (warning non narrativi) di un elenco di prerequisiti, per un personaggio. */
 export function unrecognizedFor(id: string | undefined, prerequisites: string[], character: Character): string[] {
     const result = checkPrerequisites(asFeat(id, prerequisites), character);
-    return (result.warnings ?? []).filter(w => !isNarrativePrerequisite(w));
+    return (result.warnings ?? []).filter(w => !isNarrativePrerequisite(w) && !result.checkedWarnings?.includes(w));
 }
 
 function readBaseline(): Baseline | null {
@@ -177,6 +177,7 @@ describe('prerequisites audit: casi fissi', () => {
     it('il ratchet vede una stringa nuova non riconosciuta (prova del rilevatore)', () => {
         const odd = 'zzz frobnicated the gribble twice';
         expect(unrecognizedFor(undefined, [odd], person({}))).toEqual([odd]);
+        expect(unrecognizedFor('nimble-strike', ['Nimble Roll', odd], person({}))).toEqual([odd]);
         expect(unrecognizedFor(undefined, ['trained in Athletics'], person({}))).toEqual([]);
         expect(unrecognizedFor(undefined, ["you're from nex"], person({}))).toEqual([]);
     });

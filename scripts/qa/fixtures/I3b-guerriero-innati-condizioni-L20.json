@@ -343,6 +343,30 @@
     },
     "innateSpells": [
       {
+        "spellId": "XXqE1eY3w3z6xJCB",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fade Presence",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "heightenedRank": 2,
+        "period": "hour",
+        "sourceKey": "RJUOhUSxkNuZabQi",
+        "conditionKey": "spells.innate.condition.selfOnly"
+      },
+      {
+        "spellId": "gIdDLrbswTV3OBJy",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Fade Presence",
+        "sourceType": "feat",
+        "tradition": "occult",
+        "heightenedRank": 2,
+        "period": "hour",
+        "sourceKey": "RJUOhUSxkNuZabQi",
+        "conditionKey": "spells.innate.condition.selfOnly"
+      },
+      {
         "spellId": "5OcZ3HBkrRFhSWCz",
         "uses": 1,
         "maxUses": 1,
@@ -377,30 +401,6 @@
         "keyAbility": "wis",
         "conditionKey": "spells.innate.condition.curseMaelstrom",
         "stateToggle": "innate-state:curse-maelstrom"
-      },
-      {
-        "spellId": "XXqE1eY3w3z6xJCB",
-        "uses": 1,
-        "maxUses": 1,
-        "source": "Fade Presence",
-        "sourceType": "feat",
-        "tradition": "occult",
-        "heightenedRank": 2,
-        "period": "hour",
-        "sourceKey": "RJUOhUSxkNuZabQi",
-        "conditionKey": "spells.innate.condition.selfOnly"
-      },
-      {
-        "spellId": "gIdDLrbswTV3OBJy",
-        "uses": 1,
-        "maxUses": 1,
-        "source": "Fade Presence",
-        "sourceType": "feat",
-        "tradition": "occult",
-        "heightenedRank": 2,
-        "period": "hour",
-        "sourceKey": "RJUOhUSxkNuZabQi",
-        "conditionKey": "spells.innate.condition.selfOnly"
       },
       {
         "spellId": "Hnc7eGi7vyZenAIm",

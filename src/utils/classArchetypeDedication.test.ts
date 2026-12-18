@@ -1,12 +1,20 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { createEmptyCharacter } from '../types';
+import { readFileSync } from 'node:fs';
 import type { Character } from '../types';
+import { migrateCharacter } from '../types/character';
+import { buildLevelSections, isChoicePending } from '../components/desktop/levelSections';
 import { classes } from '../data';
 import { getFeats, getFeatById } from '../data/pf2e-loader';
 import { hasWitchsCharge } from './witchSimpleFeats';
 import { getDedicationSpellcastingList } from './dedicationSpellcasting';
 import { getClassFeatureByName } from '../data/classFeatures';
 import { recalculateCharacter } from './characterRecalculator';
+import { removeFeat } from './featActions';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
+import { getEffectiveFeats, inactiveFeatNoteKey, isInactiveArchetypeFeat } from './featSlotUsage';
+import { removeExtraFeatSlot } from './customSlotRemoval';
+import { localizedName, makePrintTranslator } from './printSheet';
 import {
     ensureClassArchetypeDedication, getClassArchetypeDedications, getCharacterClassArchetype, isClassArchetypeDedicationGrant,
 } from './classArchetypeDedication';
@@ -48,6 +56,120 @@ const build = (featureName: string, level: number, extra: Partial<Character> = {
     return recalculateCharacter({ ...createEmptyCharacter(), classId: entry.classId, level, ...archetypeFields(featureName), ...extra } as Character);
 };
 
+it.each([['Avenger', 'brutal-beating'], ['Bloodrager', 'shake-it-off'], ['Warrior of Legend', 'sudden-charge']])(
+    '%s preserves the occupied class slot across migration and level changes', (name, featId) => {
+        const e = getClassArchetypeDedications().find(a => a.featureName === name)!;
+        const old = { featId, level: 2, source: 'class' as const, slotType: 'class' as const, choices: ['saved'] };
+        const saved: Character = { ...createEmptyCharacter(), level: 4, classId: e.classId, ...archetypeFields(name),
+            feats: [old, { featId: getFeatById(e.dedicationId)!.rawId!, level: 4, source: 'class', slotType: 'class' }] };
+        for (const opened of [recalculateCharacter(saved), recalculateCharacter(migrateCharacter(saved)), prepareStoredCharacter(saved)]) {
+            expect(opened.feats).toContainEqual(expect.objectContaining({ ...old, level: 4 }));
+            const low = recalculateCharacter({ ...opened, level: 2 });
+            expect(getEffectiveFeats(low).some(f => f.featId === featId)).toBe(false);
+            expect(getEffectiveFeats(low).some(f => f.grantedBy === e.grantId)).toBe(true);
+            const high = recalculateCharacter(recalculateCharacter({ ...low, level: 4 }));
+            expect(high.feats).toEqual(opened.feats);
+            expect(prepareStoredCharacter(JSON.parse(JSON.stringify(high))).feats).toEqual(prepareStoredCharacter(opened).feats);
+        }
+        expect(old.level).toBe(2);
+    });
+
+it('R19 keeps each custom pick in its own slot when the ordinary level 2 slot is free', () => {
+    const custom = { source: 'class', slotType: 'class', customSlot: true } as const;
+    const first = { ...custom, level: 2, featId: 'mobility' };
+    const second = { ...custom, level: 4, featId: 'brutal-beating' };
+    const pg = prepareStoredCharacter(build('Avenger', 4, {
+        extraFeatSlots: [{ type: 'class', level: 2 }, { type: 'class', level: 4 }],
+        feats: [first, { source: 'class', level: 4, featId: 'avenger-dedication' }, second],
+    }));
+    expect(pg.feats).toContainEqual(expect.objectContaining(first));
+    for (const [index, removed, kept] of [[0, first, second], [1, second, first]] as const) {
+        const after = recalculateCharacter(removeExtraFeatSlot(pg, index));
+        expect(after.feats.some(f => f.featId === removed.featId)).toBe(false);
+        expect(getEffectiveFeats(after)).toContainEqual(expect.objectContaining(kept));
+    }
+});
+
+it('R19 moves an ordinary pick into the custom destination and removes only that pick', () => {
+    const pg = build('Avenger', 4, {
+        extraFeatSlots: [{ type: 'class', level: 4 }],
+        feats: [
+            { source: 'class', level: 2, featId: 'mobility' },
+            { source: 'class', level: 4, featId: 'avenger-dedication', customSlot: true },
+            { source: 'class', level: 4, featId: 'brutal-beating' },
+        ],
+    });
+    const after = recalculateCharacter(removeExtraFeatSlot(pg, 0));
+    expect(after.feats.some(f => f.featId === 'mobility')).toBe(false);
+    expect(getEffectiveFeats(after).some(f => f.featId === 'brutal-beating')).toBe(true);
+});
+
+it('R1 suspends the displaced pick and its grants across reopening and level changes', () => {
+    const pg = build('Avenger', 4, {
+        variantRules: { ...createEmptyCharacter().variantRules, freeArchetype: true },
+        feats: [
+            { featId: 'mobility', source: 'class', level: 2, choices: ['saved'] },
+            { featId: 'toughness', source: 'bonus', level: 2, grantedBy: 'mobility' },
+            { featId: 'avenger-dedication', source: 'general', slotType: 'archetype', level: 4 },
+        ],
+    });
+    let c = pg;
+    for (const level of [4, 2, 4]) {
+        c = prepareStoredCharacter(JSON.parse(JSON.stringify({ ...c, level })));
+        const ids = getEffectiveFeats(c).map(f => f.featId);
+        expect(ids).not.toContain('mobility');
+        expect(ids).not.toContain('toughness');
+        expect(ids).toContain('avenger-dedication');
+        const saved = c.feats.find(f => f.featId === 'mobility')!;
+        expect(saved.choices).toEqual(['saved']);
+        expect(isInactiveArchetypeFeat(c, saved)).toBe(true);
+        expect(inactiveFeatNoteKey(c, saved)).toBe('feats.inactiveDedicationSlot');
+        const extra: Character = { ...c, extraFeatSlots: [{ level: 2, type: 'class' }],
+            feats: [...c.feats, { featId: 'brutal-beating', source: 'class', level: 2, customSlot: true }] };
+        const rows = planRows(extra, 'it');
+        expect(rows.find(r => r.featEntryIndex === c.feats.indexOf(saved))?.staleNote).toContain('Dedizione obbligatoria');
+        expect(rows.find(r => r.featEntryIndex === extra.feats.length - 1)?.type).toBe('classFeat');
+        expect(removeExtraFeatSlot(extra, 0).feats).toEqual(c.feats);
+    }
+    const freed = recalculateCharacter({ ...c, ...OTHER_SPEC.Avenger });
+    expect(getEffectiveFeats(freed).map(f => f.featId)).toEqual(expect.arrayContaining(['mobility', 'toughness']));
+});
+
+it('keeps both saved picks if the later Dedication cannot free a class slot', () => {
+    const picked = { featId: 'brutal-beating', source: 'class' as const, level: 2, choices: ['saved'] };
+    const manual = { featId: 'avenger-dedication', source: 'general' as const, slotType: 'archetype' as const, level: 4 };
+    const pg = build('Avenger', 4, {
+        variantRules: { ...createEmptyCharacter().variantRules, freeArchetype: true },
+        feats: [picked, manual],
+    });
+    expect(pg.feats).toContainEqual(expect.objectContaining(picked));
+    expect(pg.feats).toContainEqual(expect.objectContaining(manual));
+    expect(getEffectiveFeats(pg).filter(f => f.featId === manual.featId)).toEqual([
+        expect.objectContaining({ level: 2 }),
+    ]);
+    expect(planRows(pg).some(row => row.level === 4 && row.invalidDuplicate)).toBe(true);
+    expect(recalculateCharacter(pg).feats).toEqual(pg.feats);
+});
+
+it('Bloodrager inherits the earliest later training at level 2', () => {
+    const c = build('Bloodrager', 2, { feats: [
+        { featId: 'bloodrager-dedication', source: 'class', level: 6, choices: ['religion'] },
+        { featId: 'bloodrager-dedication', source: 'class', level: 4, choices: ['arcana'], choiceMap: { skill: 'arcana' } },
+    ] });
+    expect(c.skills.find(s => s.name === 'Arcana')?.proficiency).toBe('trained');
+    expect(c.feats.find(f => f.level === 2)).toMatchObject({ choices: ['arcana'], choiceMap: { skill: 'arcana' } });
+});
+
+it('QFA-06 asks only for the granted school and the duplicate slot', () => {
+    const saved = JSON.parse(readFileSync('scripts/qa/fixtures/QFA-06-ladro-eldritch-trickster-L10.json', 'utf8'));
+    const pg = prepareStoredCharacter({ ...saved, variantRules: { ...saved.variantRules, freeArchetype: true } });
+    const indexes = pg.feats.flatMap((f, i) => f.featId === 'wizard-dedication' ? [i] : []);
+    expect(indexes).toHaveLength(2);
+    const pending = planRows(pg).filter(r => isChoicePending(r) && indexes.some(i => r.featEntryIndex === i || r.parentId === 'feat-' + i));
+    expect(pending.map(r => [r.level, !!r.invalidDuplicate])).toEqual([[1, false], [10, true]]);
+    expect(pending[0].id).toMatch(/school/i);
+});
+
 describe('class archetype Dedications are read from the class features', () => {
     it('lists the 13 class archetypes, each with the Dedication feat that exists in the data', () => {
         const list = getClassArchetypeDedications();
@@ -69,6 +191,16 @@ describe('class archetype Dedications are read from the class features', () => {
     });
 });
 
+function planRows(character: Character, language: 'it' | 'en' = 'en') {
+    const selectedClass = classOf(character);
+    return buildLevelSections({
+        character, language, t: makePrintTranslator(language), getName: e => localizedName(e, language), choiceSummary: () => '',
+        ancestryName: '', className: selectedClass.name, secondaryClassName: null, backgroundName: '', heritageName: '',
+        selectedAncestry: undefined, selectedBackground: undefined, selectedClass,
+        onOpenSelection: () => {}, openChoiceModal: () => {},
+    }).flatMap(s => s.choices.map(row => ({ ...row, level: s.level })));
+}
+
 const SELECTABLE = ALL.filter(n => !NOT_SELECTABLE.includes(n));
 describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name) => {
     const entry = () => getClassArchetypeDedications().find(e => e.featureName === name)!;
@@ -81,11 +213,11 @@ describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name)
         expect(g[0]).toMatchObject({ level: 2, source: 'class', slotType: 'class' });
         expect(isClassArchetypeDedicationGrant(g[0].grantedBy)).toBe(true);
     });
-    it('replaces the feat already picked in the 2nd-level class slot and never duplicates', () => {
+    it('replaces a different feat already picked in the 2nd-level class slot and never duplicates', () => {
         const c2 = build(name, 2);
         const picked = recalculateCharacter({ ...c2, feats: [{ featId: 'zzz-other-class-feat', level: 2, source: 'class', slotType: 'class' }] } as Character);
         expect(picked.feats.filter(f => f.level === 2 && f.slotType === 'class').map(f => f.featId)).toEqual([entry().dedicationId]);
-        expect(granted(recalculateCharacter(recalculateCharacter(c2)))).toHaveLength(1);
+        expect(granted(recalculateCharacter(picked))).toEqual(granted(c2));
         expect(ensureClassArchetypeDedication(c2)).toBe(c2);
     });
     it('goes away with the class archetype; lowering the level keeps it (builder mode)', () => {
@@ -96,11 +228,44 @@ describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name)
         const gone = recalculateCharacter({ ...c, ...OTHER_SPEC[name] } as Character);
         expect(granted(gone)).toHaveLength(0);
     });
-    it('a Dedication the player already took by hand is not duplicated or locked', () => {
-        const manual = { featId: entry().dedicationId, level: 4, source: 'class', slotType: 'class' } as Character['feats'][number];
-        const c = build(name, 4, { feats: [manual] } as Partial<Character>);
-        expect(granted(c)).toHaveLength(1);
-        expect(isClassArchetypeDedicationGrant(granted(c)[0].grantedBy)).toBe(false);
+    it('keeps the locked level 2 grant effective and flags only the later manual copy until removed', () => {
+        const { dedicationId: featId, grantId } = entry();
+        const manual = { featId, level: 4, source: 'class', slotType: 'class' } as const;
+        let c = build(name, 2, { feats: [manual] });
+        for (const level of [2, 3, 4]) {
+            if (level !== 2) c = recalculateCharacter({ ...c, level });
+            expect(granted(c)).toHaveLength(2);
+            expect(granted(c)).toContainEqual(manual);
+            expect(getEffectiveFeats(c).filter(f => f.featId === featId)).toEqual([
+                expect.objectContaining({ level: 2, slotType: 'class', grantedBy: grantId }),
+            ]);
+            const rows = planRows(c);
+            expect(rows.find(r => r.level === 2 && r.type === 'classFeat')?.valueFlags).toContain('locked');
+            const duplicates = rows.filter(r => r.invalidDuplicate);
+            expect(duplicates).toHaveLength(level === 4 ? 1 : 0);
+            if (level === 4) {
+                expect(c.feats[duplicates[0].featEntryIndex!]).toEqual(manual);
+                expect(duplicates[0].valueFlags).toContain('warning');
+                expect(duplicates[0].staleNote).toBe('Feat already taken. Choose another feat.');
+                expect(isChoicePending(duplicates[0])).toBe(true);
+            }
+        }
+        const entryIndex = c.feats.findIndex(f => f.featId === featId && f.level === 4);
+        const removed = removeFeat(c, { entryIndex, selectionType: 'classFeat', selectionLevel: 4, selectionSlotIndex: 0 }, featId)!;
+        expect(granted(removed)).toEqual([expect.objectContaining({ level: 2, grantedBy: grantId })]);
+        expect(getEffectiveFeats(removed)).toContain(granted(removed)[0]);
+        expect(planRows(removed).filter(r => r.invalidDuplicate)).toEqual([]);
+    });
+    it('keeps a manual Dedication in the level 2 class slot as the only copy without a warning', () => {
+        const manual = { featId: entry().dedicationId, level: 2, source: 'class', slotType: 'class' } as const;
+        const c = recalculateCharacter(build(name, 4, { feats: [manual] }));
+        expect(granted(c)).toEqual([manual]);
+        expect(getEffectiveFeats(c)).toContainEqual(manual);
+        const row = planRows(c).find(r => r.featEntryIndex === c.feats.indexOf(granted(c)[0]))!;
+        expect(row).toMatchObject({ level: 2, type: 'classFeat' });
+        expect(row.staleNote).toBeUndefined();
+        expect(row.valueFlags ?? []).not.toContain('warning');
+        expect(isChoicePending(row)).toBe(false);
     });
     it('the class archetype is recognised only on its own class', () => {
         const c = build(name, 4);
@@ -246,6 +411,27 @@ describe('Dedication warnings name the archetype in the UI language and Palatine
         await loadContentTranslations();
         localizeArchetypeName('fighter', getName as never, 'it');
     }, 60_000);
+    it('opens a legacy Avenger save with a single blocking level 4 warning in Italian and English', () => {
+        const rawId = getFeatById('avenger-dedication')!.rawId!;
+        const saved = {
+            classId: classes.find(c => c.name === 'Rogue')!.id, ...archetypeFields('Avenger'), level: 4,
+            feats: [{ featId: rawId, level: 4, source: 'class', slotType: 'class' }],
+        };
+        const c = recalculateCharacter(migrateCharacter(saved));
+        expect(getEffectiveFeats(c).filter(f => getFeatById(f.featId)?.id === 'avenger-dedication')).toEqual([
+            expect.objectContaining({ level: 2, grantedBy: 'racket:avenger:dedication' }),
+        ]);
+        for (const [language, value, staleNote] of [
+            ['it', 'Dedizione del Vendicatore', 'Talento già acquisito. Scegli un altro talento.'],
+            ['en', 'Avenger Dedication', 'Feat already taken. Choose another feat.'],
+        ] as const) {
+            const duplicates = planRows(c, language).filter(r => r.invalidDuplicate);
+            expect(duplicates).toHaveLength(1);
+            expect(duplicates[0]).toMatchObject({ level: 4, type: 'classFeat', value, staleNote });
+            expect(c.feats[duplicates[0].featEntryIndex!]).toMatchObject(saved.feats[0]);
+            expect(isChoicePending(duplicates[0])).toBe(true);
+        }
+    });
     it('localizeArchetypeName: Italian name from the Dedication feat, capitalised English otherwise', () => {
         expect(localizeArchetypeName('fighter', getName as never, 'it')).toBe('Guerriero');
         expect(localizeArchetypeName('rogue', getName as never, 'it')).toBe('Ladro');
@@ -282,11 +468,17 @@ describe('Seneschal Witch Dedication grants Witch\'s Charge (M-2)', () => {
         expect(g.slotType).toBeUndefined(); // no slot: the class slot of level 2 stays the Dedication's
         expect(hasWitchsCharge(c)).toBe(true);
     });
-    it('does not duplicate a Witch\'s Charge the character already has', () => {
+    it('grants Witch’s Charge before a later manual copy and flags that copy', () => {
         const base = build('Seneschal', 6);
         const withOwn = recalculateCharacter({ ...base, feats: [...base.feats.filter(f => (getFeatById(f.featId)?.name) !== "Witch's Charge"), { featId: getFeats().find(f => f.name === "Witch's Charge")!.rawId!, level: 6, source: 'class', slotType: 'class' }] } as Character);
-        expect(charge(withOwn)).toHaveLength(1);
-        expect(charge(withOwn)[0].source).toBe('class');
+        for (const level of [2, 3, 4, 5, 6]) {
+            const c = recalculateCharacter({ ...withOwn, level });
+            expect(hasWitchsCharge(c)).toBe(true);
+            expect(getEffectiveFeats(c).filter(f => charge(c).includes(f))).toHaveLength(1);
+        }
+        const opened = prepareStoredCharacter(withOwn);
+        expect(prepareStoredCharacter(opened).feats).toEqual(opened.feats);
+        expect(planRows(opened).filter(r => r.invalidDuplicate).map(r => r.level)).toEqual([6]);
     });
     it('leaves the planner class slot to the Dedication (the granted feat is a free row)', () => {
         const c = build('Seneschal', 4);

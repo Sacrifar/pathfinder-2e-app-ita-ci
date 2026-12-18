@@ -69,6 +69,24 @@ Riferimento di confronto: Pathbuilder 2e (web app), personaggio dell'utente "Tha
    blob dei dati, le pagine restano corrette e il bench `--confronta` mostra il calo. I lotti 4-6 del report (soffitto
    della home, blob per categoria, descrizioni) sono opzionali e fuori dal 100%.
 
+9. **Certificazione per classe, livello per livello** (decisione dell'utente 2026-12-14): tutte le classi, con tutte le
+   sottoclassi di tutti i manuali, poi stirpi ed eredità, background, archetipo libero e Doppia Classe. Una classe è
+   certificata quando ogni suo personaggio tiene dal 1° al 20°, in salita e in discesa. Regole del metodo:
+   - **atteso indipendente**: la tabella livello per livello la scrive una sessione che non legge il codice (manuali, description
+     JSON, AoN se divergono), confrontata in automatico col JSON della classe;
+   - **copertura generata dai dati**: ogni sottoclasse, talento di classe e scelta usati da almeno un personaggio (test rosso se
+     resta scoperto, così i manuali nuovi entrano da soli); personaggi a seme fisso; proprietà per tutti (su e giù identico,
+     ordine delle scelte, salva e ricarica, `migrateCharacter` idempotente);
+   - **costruiti come la UI**: i personaggi dei test usano le funzioni che chiamano i componenti; un personaggio per classe
+     costruito nel browser dal 1° al 20° deve dare lo stesso salvataggio del test;
+   - **controlli su quattro strati**: numeri, scelte offerte, scheda mostrata (testo IT/EN, stampa), salvataggio;
+   - **zero eccezioni** per una classe certificata, oppure un test positivo per ogni eccezione, a cricchetto;
+   - **interi a ogni PR**, mai a campione; ogni bug trovato dopo in una classe certificata è una «fuga» e il controllo mancante
+     si aggiunge per tutte.
+   **Pilota**: Ladro e Bardo. Prova del metodo: i bug storici di quelle classi (BUG-REGISTRO) reinseriti in un ramo di prova;
+   la certificazione deve farne diventare rossi almeno l'80%, altrimenti si corregge il metodo prima di estenderlo. Sul pilota
+   si misura il costo per classe.
+
 ## Regole di lavoro
 
 - Sweep, QA e revisioni: a Codex (`gpt-6.1-sol`, tier standard, mai fast); la sessione principale coordina e verifica.

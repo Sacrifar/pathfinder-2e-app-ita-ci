@@ -1,22 +1,38 @@
 // Which feat entries occupy a feat slot. ONE rule shared by the slot rows (featSlotRows), the picker (featSelection) and the
-// custom-slot removal (customSlotRemoval): an entry granted for free (`source: 'bonus'` + `grantedBy`, e.g. Lengthy Diversion
+// custom-slot removal (customSlotRemoval): an entry granted for free (`source: 'bonus'`, e.g. Lengthy Diversion
 // from Deceptive Tactics, the order feat of Order Explorer, Shield Block) or by a class specialization never fills a slot:
 // it is listed as a free row (levelSections, printLevels), so a feat the player picks in that slot must not be swapped with it.
 import type { Character, CharacterFeat } from '../types/character';
 import { redundantFeatCopies } from './redundantFeatCopies';
-import { isSecondClassGrantTag, isSpecializationGrantTag } from './grantTags';
+import { isSecondClassGrantTag, isSpecializationGrantTag, WARRIOR_OF_LEGEND_GRANT } from './grantTags';
 import { getFeatLevels } from '../data/classProgressions';
 
 // Slug or Foundry _id -> slug (ids that are not feats, e.g. 'eldritch-trickster' or 'classarch:...', stay as they are).
 // The lookup is injected, not imported: this module is read by customPack, which the data loader (pf2e-loader) pulls in through
 // types/character -> customGear -> customMaterials -> customPack, so a static import of the loader here closes an import cycle
 // (same dependency inversion as situationalToggles/activeRules). pf2e-loader registers `getFeatById` when it loads.
-type FeatRef = { id: string; repeatable: boolean };
+type FeatRef = { id: string; repeatable: boolean; prerequisites: string[]; level: number };
 let featRefOf: (featId: string) => FeatRef | undefined = () => undefined;
 export function registerFeatSlugResolver(resolver: (featId: string) => FeatRef | undefined): void {
     featRefOf = resolver;
 }
 const canonId = (featId: string): string => featRefOf(featId)?.id ?? featId;
+
+// At one level apply the other grants first, then Armor Proficiency one tier at a time.
+// An unanswered copy sees every tier already earned, regardless of the order in the save.
+export function armorStepOrder(entry: CharacterFeat): number {
+    if (canonId(entry.featId) !== 'armor-proficiency') return 0;
+    const tier = entry.choiceMap?.armorProficiency || entry.choices?.[0];
+    return tier === 'light' ? 1 : tier === 'medium' ? 2 : tier === 'heavy' ? 3 : 4;
+}
+
+// Order derived lists only. The saved array indexes still identify the builder's slots.
+const SLOT_ORDER = ['heritage', 'ancestry', 'class', 'secondClass', 'archetype', 'impulse', 'skill', 'general', 'bonus'];
+export function compareFeatSlots(a: CharacterFeat, b: CharacterFeat): number {
+    return (a.level ?? 1) - (b.level ?? 1)
+        || SLOT_ORDER.indexOf(a.slotType ?? a.source) - SLOT_ORDER.indexOf(b.slotType ?? b.source)
+        || canonId(a.featId).localeCompare(canonId(b.featId), 'en');
+}
 
 /**
  * Dual Class: an entry the second class granted (`second-class:` tag, secondaryClassGrantedFeats.ts) is kept while the variant is
@@ -57,9 +73,10 @@ export function isSecondClassOnlySkillFeat(
  */
 export function isInactiveArchetypeFeat(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>> & { feats?: Character['feats'] },
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy'> & Partial<Pick<CharacterFeat, 'level'>>,
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level'>>,
     seen: ReadonlySet<string> = new Set(),
 ): boolean {
+    if (feat.dedicationSlotConflict) return true;
     if (isInactiveSecondClassGrant(character, feat)) return true;
     const slotOff = (feat.slotType === 'archetype' && !character.variantRules?.freeArchetype)
         || (feat.slotType === 'secondClass' && !character.variantRules?.dualClass)
@@ -74,11 +91,12 @@ export function isInactiveArchetypeFeat(
     return granters.every(g => isInactiveArchetypeFeat(character, g, visited));
 }
 
-/** The i18n key saying why an inactive entry is set aside (Dual Class or Free Archetype off): feats tab and level plan. */
+/** The reason an entry has no usable slot, shared by the feats tab, level plan and print. */
 export function inactiveFeatNoteKey(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>>,
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy'> & Partial<Pick<CharacterFeat, 'level'>>,
-): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' {
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level'>>,
+): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' | 'feats.inactiveDedicationSlot' {
+    if (feat.dedicationSlotConflict) return 'feats.inactiveDedicationSlot';
     return isSecondClassGrantTag(feat.grantedBy) || feat.slotType === 'secondClass' || isSecondClassOnlySkillFeat(character, feat)
         ? 'feats.inactiveDualClass' : 'feats.inactiveFreeArchetype';
 }
@@ -90,7 +108,42 @@ export function inactiveFeatNoteKey(
  * level) stays with the callers, as it is not uniform today (some readers show future-level feats on purpose).
  */
 export function getActiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats'] }): CharacterFeat[] {
-    return (character.feats ?? []).filter(f => !isInactiveArchetypeFeat(character, f));
+    const entries = character.feats ?? [];
+    const invalid = invalidMuseGrants(entries);
+    return entries.filter(f => !invalid.includes(f) && !isInactiveArchetypeFeat(character, f));
+}
+
+export function matchesMuse(feat: Pick<FeatRef, 'prerequisites' | 'level'> | undefined, muse: string): boolean {
+    return feat?.level === 1 && feat.prerequisites.some(p => p.toLowerCase() === muse + ' muse');
+}
+
+/** Match a legacy grant by level and saved pick when no stable parent key exists. */
+export function invalidMuseGrants(feats: readonly CharacterFeat[]): CharacterFeat[] {
+    const museId = 'multifarious-muse';
+    return feats.filter(child => {
+        if (!child.grantedBy || canonId(child.grantedBy) !== museId) return false;
+        const parents = feats.filter(f => canonId(f.featId) === museId
+            && (child.choiceParentId ? f.planChoiceId === child.choiceParentId : f.level === child.level));
+        // Older standalone grants have no recoverable parent.
+        if (!parents.length) return false;
+        const def = featRefOf(child.featId);
+        return !parents.some(parent => {
+            const [muse, pick] = parent.choices ?? [];
+            return (!pick || canonId(pick) === def?.id) && matchesMuse(def, muse);
+        });
+    });
+}
+
+/** Entries in play before duplicate removal, shared with the plan that flags the extra copies. */
+export function getFeatsInPlay(character: Partial<Pick<Character, 'variantRules' | 'feats' | 'level'>>): CharacterFeat[] {
+    return getActiveFeats(character).filter(f => (f.level ?? 1) <= (character.level || 1));
+}
+
+// Redundant copies are marked by object identity. If two slots share an object,
+// give the later slot its own identity so marking it cannot hide the first one.
+export function separateFeatEntries(entries: CharacterFeat[]): CharacterFeat[] {
+    if (new Set(entries).size === entries.length) return entries;
+    return entries.map((entry, i) => entries.indexOf(entry) === i ? entry : { ...entry });
 }
 
 /**
@@ -100,19 +153,21 @@ export function getActiveFeats(character: Partial<Pick<Character, 'variantRules'
  * plan future-level feats keep `getActiveFeats` / the raw list.
  */
 export function getEffectiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats']; level?: number }): CharacterFeat[] {
-    const characterLevel = character.level || 1;
-    const inPlay = getActiveFeats(character).filter(f => (f.level ?? 1) <= characterLevel);
+    const inPlay = separateFeatEntries(getFeatsInPlay(character));
     const redundant = redundantFeatCopies(inPlay, featRefOf);
     return redundant.size ? inPlay.filter(f => !redundant.has(f)) : inPlay;
 }
 
-/** The copies in `entries` that give nothing: a non-repeatable feat an origin grants and the sheet holds more than once */
+/** The copies in `entries` that give nothing: a non-repeatable feat the sheet holds more than once */
 export function getRedundantFeats(entries: readonly CharacterFeat[]): Set<CharacterFeat> {
-    return redundantFeatCopies(entries, featRefOf);
+    // Diehard is a derived entry reconciled inside the calculation. Hiding either
+    // copy from applyWarriorOfLegend would prevent it from retiring its own grant.
+    return redundantFeatCopies(entries.filter(f => f.grantedBy !== WARRIOR_OF_LEGEND_GRANT), featRefOf);
 }
 
-export function occupiesFeatSlot(f: Pick<CharacterFeat, 'source' | 'grantedBy'>): boolean {
-    if (!f.grantedBy) return true;
-    if (isSpecializationGrantTag(f.grantedBy)) return false;
-    return f.source !== 'bonus';
+export function occupiesFeatSlot(f: Pick<CharacterFeat, 'source' | 'grantedBy' | 'dedicationSlotConflict'>): boolean {
+    // A displaced pick has its own inactive row even when a custom slot exists.
+    if (f.dedicationSlotConflict) return false;
+    // Heritage picks have their own row. Background and legacy bonuses can lack grantedBy.
+    return f.source !== 'heritage' && f.source !== 'bonus' && !isSpecializationGrantTag(f.grantedBy);
 }

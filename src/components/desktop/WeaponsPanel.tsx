@@ -50,7 +50,9 @@ import { canAfford, deductCurrency, formatAmount, formatCurrency, getCurrencyUni
 import { calculateDamageBreakdown, formatDamageInline, getElementalRuneDisplays } from '../../utils/damageBreakdown';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { isMindWeapon } from '../../utils/mindSmithWeapon';
-import { getAvailableStrikeStances, getActiveStrikeStance, setStrikeStance, stanceHintKey } from '../../utils/grantedUnarmedStrikes';
+import { FOURBERIE_STANCE, getAvailableStrikeStances, getActiveStrikeStance, setStrikeStance, stanceHintKey } from '../../utils/grantedUnarmedStrikes';
+import { getFourberie } from '../../utils/strikeData';
+import { setFeatPlanChoice } from '../../utils/featPlanChoices';
 import { hasBespellStrikes, getBespellDamageType, BESPELL_DAMAGE_TYPES } from '../../utils/bespellStrikes';
 import { applyWeaponCustomOptions, hasLargeWeaponClumsy, LARGE_WEAPON_NO_CLUMSY_TOGGLE } from '../../utils/weaponCustomOptions';
 import { getEffectiveWieldedHands } from '../../utils/weaponGrip';
@@ -286,7 +288,12 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     };
 
     // Stow weapon - remove wielded status but keep in inventory with enhanced name
+    const cards = getFourberie(character);
     const handleStowWeapon = (weaponKey: string) => {
+        if (cards?.active && itemKey(cards.deck) === weaponKey) {
+            onCharacterUpdate(recalculateCharacter(setStrikeStance(character, FOURBERIE_STANCE, false)));
+            return;
+        }
         onCharacterUpdate({
             ...character,
             equipment: stowWeaponCopy(character.equipment, weaponKey, item => {
@@ -536,6 +543,21 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                 </div>
             )}
 
+            {cards && <div className="weapon-stance-bar">
+                <span>{ln(cards.feat)}</span>
+                {allWeapons.filter(w => w.name === 'Dagger' || w.name === 'Dart').map(w => {
+                    const value = w.name.toLowerCase();
+                    const active = !!cards.active && cards.choice === value;
+                    return <button key={w.id} className={`header-btn ${active ? 'active' : ''}`}
+                        aria-pressed={active} title={t('featChoice.cardWeapon')} onClick={() => {
+                            const next = setStrikeStance(character, FOURBERIE_STANCE, !active);
+                            // feats-grezzo: indice della copia efficace nell'elenco completo del piano.
+                            const index = character.feats.indexOf(cards.entry);
+                            onCharacterUpdate(active ? recalculateCharacter(next)
+                                : setFeatPlanChoice(next, index, 'cardWeapon', value));
+                        }}>{ln(w)}</button>;
+                })}
+            </div>}
             {getAvailableStrikeStances(character).length > 0 && (
                 <div className="weapon-stance-bar">
                     <span>{t('weapons.strikeStance') || 'Stance'}:</span>

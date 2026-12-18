@@ -4,6 +4,7 @@ import { sanitizeSummonPets } from '../utils/summonedCreatures';
 import { migrateFamiliarPets } from '../utils/familiarMigration';
 import { mergeClassCompanionDuplicates } from '../utils/classCompanionMigration';
 import { getBackgroundById, getFeatById, getHeritageById, getSpells } from '../data/pf2e-loader';
+import { isGameDataReady } from '../data/gameDataStore';
 import { getBattleFormMinRank } from '../data/battleFormMinRank';
 import type { InnateSpellFrequency } from '../data/innateSpellSources';
 import type { ItemFrequency } from '../data/spellGrantingItems';
@@ -468,6 +469,8 @@ export interface RestrictedSlot {
 
 /** Spellcasting from a multiclass caster dedication when the character's class already casts */
 export interface ArchetypeSpellcastingEntry {
+    /** Snapshot of the non-caster's original block while the dedication is parked. */
+    baseline?: NonNullable<Character['spellcasting']>['archetypeBaseline'];
     archetype: string;
     archetypeSlug: string;
     tradition: 'arcane' | 'divine' | 'occult' | 'primal';
@@ -478,6 +481,8 @@ export interface ArchetypeSpellcastingEntry {
     /** Spent slots parked while the rank is missing or smaller (level went down); see dormantSlots.ts */
     dormantSlotsUsed?: { [rank: number]: number };
     knownSpells: string[];
+    /** Daily preparations belonging to this dedication when it changes position. */
+    preparedSlots?: { [rank: number]: PreparedSlot[] };
     /** Spell ids currently added to knownSpells by a feat (Witch archetype lessons); rebuilt on every recalculation */
     grantedSpells?: string[];
     cantrips: number;
@@ -605,6 +610,8 @@ export interface CharacterFeat {
     grantedBy?: string; // featId of the feat that granted this bonus feat (for cleanup when source feat is removed)
     /** Picked through a Custom Feat Choice slot (CustomSlotsModal): removing that slot removes this feat with it, even when a standard slot of the same type/level is free. */
     customSlot?: boolean;
+    /** Recomputed on opening: the mandatory Dedication occupies this pick's ordinary slot. */
+    dedicationSlotConflict?: boolean;
 }
 
 export type BonusType = 'status' | 'circumstance' | 'item' | 'penalty';
@@ -1366,6 +1373,7 @@ export interface Character {
 
     // Formula Book & Crafting
     formulas?: string[];  // IDs of formulas the character knows
+    previousAlchemicalCraftingFormulas?: string[]; // Slots of the removed feat, never used to grant items
     crafting?: {
         /** Herbalist daily preparations default to the wilderness when unspecified. */
         herbalistPreparationsInWilderness?: boolean;
@@ -2770,11 +2778,48 @@ export function migrateCharacter(data: object | null | undefined): Character {
     character.armorClass.base = storedNumber(character.armorClass.base, 10);
     character.armorClass.itemBonus = storedNumber(character.armorClass.itemBonus, 0);
     const abilities = Object.keys(defaults.abilityScores);
-    const boosts = (value: unknown): AbilityName[] => Array.isArray(value)
-        ? value.filter((entry): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry)) : [];
-    for (const field of ['ancestry', 'background', 'free'] as const) {
-        character.abilityBoosts[field] = boosts(character.abilityBoosts[field]);
+    const isAbility = (entry: unknown): entry is AbilityName => typeof entry === 'string' && abilities.includes(entry);
+    const boosts = (value: unknown): AbilityName[] => Array.isArray(value) ? value.filter(isAbility) : [];
+    // boostActions uses '' in AbilityName[] for an empty slot, even after a single named pick.
+    const savedBackground: unknown[] = Array.isArray(character.abilityBoosts.background) ? character.abilityBoosts.background : [];
+    const backgroundBoosts = character.backgroundId && isGameDataReady()
+        ? getBackgroundById(character.backgroundId)?.boosts : undefined;
+    function migrateBackgroundBoosts(): AbilityName[] {
+        if (!savedBackground.length) return [];
+        // Until the data is available we cannot tell which positions matter.
+        if (!backgroundBoosts) return savedBackground.filter(b => b === '' || isAbility(b)) as AbilityName[];
+
+        const options = backgroundBoosts.filter(isAbility);
+        const freeCount = backgroundBoosts.filter(b => b === 'free').length;
+        const picks = [...new Set(boosts(savedBackground))];
+        if (!options.length) return picks.slice(0, freeCount);
+
+        const forced = options.length === 1 ? options[0] : undefined;
+        const [first, second] = savedBackground;
+        // A blank first slot lets the recalculator supply the forced boost. Never repeat it in slot 1.
+        const validFirst = first === '' || (isAbility(first) && options.includes(first));
+        const validSecond = savedBackground.length === 1 || second === ''
+            || (freeCount > 0 && isAbility(second) && second !== first && second !== forced);
+        if (savedBackground.length <= 2 && validFirst && validSecond) {
+            return [...savedBackground] as AbilityName[];
+        }
+
+        // Repair foreign lists. The Hunted has two identical option groups flattened by the loader.
+        const allowed = picks.filter(b => options.includes(b));
+        const groupSize = new Set(options).size;
+        if (!freeCount && options.length === 2 * groupSize && options.slice(groupSize).every((b, i) => b === options[i])) {
+            return allowed.slice(0, 2);
+        }
+        const named = forced ?? allowed[0];
+        const result = named ? [named] : [];
+        if (!freeCount) return result;
+        // Prefer a valid free pick already in its slot, then recover a displaced one.
+        const free = isAbility(second) && second !== named ? second : picks.find(b => b !== named);
+        return free ? [named ?? ('' as AbilityName), free] : result;
     }
+    character.abilityBoosts.background = migrateBackgroundBoosts();
+    character.abilityBoosts.ancestry = boosts(character.abilityBoosts.ancestry);
+    character.abilityBoosts.free = boosts(character.abilityBoosts.free);
     character.abilityBoosts.levelUp = Object.fromEntries(Object.entries(storedRecord(character.abilityBoosts.levelUp))
         .map(([level, value]) => [level, boosts(value)]));
     character.skillIncreases = Object.fromEntries(Object.entries(character.skillIncreases)
@@ -3114,10 +3159,12 @@ export function migrateCharacter(data: object | null | undefined): Character {
         character.biography = biography as CharacterBiography;
     }
 
-    // Migrate classSpecializationId (added for Class Specializations system)
-    // Note: Default specialization will be assigned in CharacterSheetPage on load
-    if (character.classSpecializationId === undefined) {
-        character.classSpecializationId = undefined;
+    // A Rogue has a single racket. Imported one-element arrays must also grant its dedication.
+    for (const field of ['classSpecializationId', 'secondaryClassSpecializationId'] as const) {
+        const spec = character[field];
+        if (Array.isArray(spec) && spec.length === 1 && typeof spec[0] === 'string' && spec[0].startsWith('racket_')) {
+            character[field] = spec[0];
+        }
     }
     // Old Witch characters stored 'lesson_*' ids as the patron: no longer valid, clear so the user re-picks the patron
     {

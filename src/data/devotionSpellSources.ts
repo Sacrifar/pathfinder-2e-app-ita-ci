@@ -18,7 +18,7 @@
 
 import type { Character } from '../types';
 import { getFeatById } from './pf2e-loader';
-import { getActiveFeats } from '../utils/featSlotUsage';
+import { compareFeatSlots, getActiveFeats } from '../utils/featSlotUsage';
 
 /**
  * Definition of a devotion spell granted by an archetype dedication feat
@@ -306,7 +306,7 @@ export function getDevotionSpellsForCharacter(character: Character): string[] {
     const devotionSpellIds: string[] = [];
 
     // Active feats only: a Dedication hand-picked in an archetype slot with Free Archetype off gives no devotion spell
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getActiveFeats(character).sort(compareFeatSlots)) {
         // Only process feats at or below current level
         if (feat.level > character.level) {
             continue;

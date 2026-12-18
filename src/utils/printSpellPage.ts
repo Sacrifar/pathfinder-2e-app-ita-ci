@@ -146,7 +146,14 @@ function entryLines(e: PrintCastingEntry, language: PrintLanguage): SpellPageLin
         Array.from({ length: Math.max(0, Math.min(MAX_BLANKS, limit - known)) }, () => ({ kind: 'blank' as const }));
 
     if (e.cantrips.spells.length > 0 || e.cantrips.limit > 0) {
-        out.push({ kind: 'heading', id: 'cantrips', count: e.cantrips.limit > 0 ? `${e.cantrips.spells.length}/${e.cantrips.limit}` : String(e.cantrips.spells.length) });
+        const book = e.cantrips.book;
+        const t = makePrintTranslator(language);
+        if (book) {
+            out.push({ kind: 'heading', id: 'cantrips', count: `${t('stats.knownSpells')} ${book.spells.length}/${book.limit}` });
+            for (const r of book.spells) out.push(refLine(r, language));
+        }
+        const count = e.cantrips.limit > 0 ? `${e.cantrips.spells.length}/${e.cantrips.limit}` : String(e.cantrips.spells.length);
+        out.push({ kind: 'heading', id: 'cantrips', count: book ? `${t('spells.preparedCantrips')} ${count}` : count });
         for (const r of e.cantrips.spells) out.push(refLine(r, language));
         out.push(...blanksFor(e.cantrips.spells.length, e.cantrips.limit));
     }

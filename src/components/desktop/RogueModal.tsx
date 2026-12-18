@@ -15,7 +15,7 @@ import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import '../../styles/rogue-modal.css';
 import { DetailModal } from './DetailModal';
 import { skills as skillsData } from '../../data/skills';
-import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
 import { Character } from '../../types/character';
 import {
     getCharacterRacket,
@@ -38,7 +38,6 @@ import {
 
 import { RogueDailyResources } from './RogueDailyModal';
 import { addPrey, removePrey, getHuntedPrey, getMaxPrey } from '../../utils/rangerHuntPrey';
-import { ELDRITCH_TRICKSTER_ARCHETYPES } from '../../utils/rogueEldritchTrickster';
 import { getAvailableDebilitations, getMaxDebilitations, getActiveDebilitations, getMasterStrikeDC, toggleDebilitation } from '../../utils/rogueDebilitations';
 
 interface RogueModalProps {
@@ -110,6 +109,10 @@ export const RogueModal: React.FC<RogueModalProps> = ({
 
     // Check for special abilities
     const hasSpells = useMemo(() => canUseRogueSpells(character), [character]);
+
+    // The two choices that live only in this modal (utils/rogueChoices.ts): not offered with another racket
+    const mastermindOptions = getMastermindSkillOptions(character);
+    const eldritchOptions = getEldritchArchetypeOptions(character);
 
     return (
         <DetailModal
@@ -264,18 +267,15 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                     </div>
                                 </div>
 
-                                {racket.id === 'racket_mastermind' && racket.additionalSkills && (
+                                {mastermindOptions && (
                                     <div className="racket-section">
                                         <h4>{t('rogue.mastermindSkill')}</h4>
                                         <select
                                             value={character.mastermindSkill || ''}
-                                            onChange={e => onCharacterUpdate(recalculateCharacter({
-                                                ...character,
-                                                mastermindSkill: (e.target.value || undefined) as Character['mastermindSkill'],
-                                            }))}
+                                            onChange={e => onCharacterUpdate(chooseMastermindSkill(character, e.target.value))}
                                         >
                                             <option value="">{t('rogue.mastermindSkillNone')}</option>
-                                            {racket.additionalSkills.map(skill => (
+                                            {mastermindOptions.map(skill => (
                                                 <option key={skill} value={skill}>{MASTERMIND_SKILL_NAMES[skill]?.[language === 'it' ? 'it' : 'en'] ?? skill}</option>
                                             ))}
                                         </select>
@@ -302,18 +302,15 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                                     </div>
                                 )}
 
-                                {racket.id === 'racket_eldritch_trickster' && (
+                                {eldritchOptions.length > 0 && (
                                     <div className="racket-section">
                                         <h4>{t('rogue.eldritchArchetype')}</h4>
                                         <select
                                             value={character.eldritchTricksterArchetype || ''}
-                                            onChange={e => onCharacterUpdate(recalculateCharacter({
-                                                ...character,
-                                                eldritchTricksterArchetype: e.target.value || undefined,
-                                            }))}
+                                            onChange={e => onCharacterUpdate(chooseEldritchArchetype(character, e.target.value))}
                                         >
                                             <option value="">{t('rogue.eldritchArchetypeNone')}</option>
-                                            {ELDRITCH_TRICKSTER_ARCHETYPES.map(a => (
+                                            {eldritchOptions.map(a => (
                                                 <option key={a.id} value={a.id}>{language === 'it' ? a.it : a.en}</option>
                                             ))}
                                         </select>

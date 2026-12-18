@@ -43,6 +43,7 @@ const IDENTICHE_VOLUTE: Record<string, string> = groups({
     'nome proprio (prodotto, luoghi e creature di Golarion)': [
         'biography.birthplacePlaceholder', 'home.title', 'situational.devilForm.coarti', 'situational.devilForm.levaloch', 'situational.devilForm.sarglagon', 'situational.devilForm.vordine',
     ],
+    'nome della società nella descrizione italiana di Discorso Segreto': ['featChoice.lacunafex'],
 });
 
 /** Chiave → motivo: il valore italiano contiene una parola inglese di proposito (citazione, nome proprio…). */

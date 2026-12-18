@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
-import { getFeats, getHeritages } from '../data/pf2e-loader';
+import { getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
 import { getFeatSkillGrantByName, getFeatSkillGrantNames, getHeritageSkillGrantByName, type FeatSkillGrant } from '../data/featSkillGrants';
 import { recalculateCharacter } from './characterRecalculator';
 import * as recalc from './recalcAbilitiesSkills';
@@ -13,6 +13,7 @@ import { recalculateSkills } from './recalcAbilitiesSkills';
 import { getFeatPlanChoices } from './featPlanChoices';
 import { resetPlanRecalcMemo } from './planRecalc';
 import { clearFeatSlotType } from './featSelection';
+import { getPickedFeatSource } from './featOffers';
 
 const labels = { language: 'en' as const, t: (key: string) => key, getName: (e: { name: string }) => e.name };
 const feats = getFeats();
@@ -123,8 +124,9 @@ function check(c: Character, entries: CharacterFeat[], ranked?: string[]): strin
     return found;
 }
 
-const entry = (feat: { rawId?: string; id: string }, level: number, slotType: 'class' | 'archetype') =>
-    ({ featId: feat.rawId || feat.id, level, source: slotType === 'class' ? 'class' : 'bonus', slotType }) as CharacterFeat;
+// Both pickers use the class filter. A free archetype slot is a player pick, not a granted bonus.
+const entry = (feat: LoadedFeat, level: number, slotType: 'class' | 'archetype'): CharacterFeat =>
+    ({ featId: feat.rawId || feat.id, level, source: getPickedFeatSource(feat, 'class'), slotType });
 
 describe('concessioni che nominano la stessa abilità, a due a due', () => {
     it('ci sono coppie da controllare', () => expect(pairs.length).toBeGreaterThan(50));

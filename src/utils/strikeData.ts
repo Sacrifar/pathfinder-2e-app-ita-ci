@@ -29,6 +29,8 @@ import { itemKey } from './equipmentInstance';
 import { getEffectiveToggles } from './situationalToggles';
 import { FIST_WEAPON_ID, HANDWRAPS_ID, getFistWeapon, hasSecondGlovePair, resolveUnarmedRunes } from './fistStrike';
 import { getGrantedUnarmedStrikes, heritageAttackReplacesFist, isStrikeStanceActive } from './grantedUnarmedStrikes';
+import { wieldedWeapons } from './wieldedWeapons';
+export { getFourberie } from './wieldedWeapons';
 import { getMindWeapon, getMindProjectileWeapon, getMindWeaponRunes } from './mindSmithWeapon';
 import { activeEquipment } from './grantedItemsActive';
 import { getStrikeTraits } from './championSanctification';
@@ -148,12 +150,9 @@ function grantedStrikeRunes(character: Character, strike: LoadedWeapon): WeaponR
  */
 export function getEquippedStrikeItems(character: Character, allWeapons: LoadedWeapon[], options: { includeInactive?: boolean } = {}) {
     // Wielded entries with their weapon definition and full data
-    const mapWielded = (entries: EquippedItem[]) => entries
-        .filter(item => item.wielded && item.id !== HANDWRAPS_ID)
-        .map(item => {
-            // Find the weapon definition from allWeapons
-            const weaponDef = allWeapons.find(w => w.id === item.id);
-            if (!weaponDef) return null;
+    const mapWielded = (entries: EquippedItem[]) => wieldedWeapons(character, allWeapons, entries)
+        .map(({ item, def: weaponDef }) => {
+            if (!weaponDef || item.id === HANDWRAPS_ID) return null;
 
             // The grip really held (weaponGrip.ts, shared with free hands, Twin Parry and the dice preview): a weapon that needs two hands by its own usage is in one
             // hand only while a jousting trait allows it (own, custom, or Jousting Mount on); with the trait gone the saved one-hand grip is IGNORED, never cleared

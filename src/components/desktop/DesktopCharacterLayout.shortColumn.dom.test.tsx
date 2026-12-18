@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { unmountSheet } from './sheetPanelTestUtils';
 import { readFileSync } from 'node:fs';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { LanguageProvider } from '../../hooks/useLanguage';
@@ -54,10 +55,7 @@ beforeEach(() => {
     root = createRoot(container);
 });
 afterEach(async () => {
-    // I pannelli chiesti a richiesta finiscono di caricare prima che il file chiuda: lasciati a metà, con `isolate: false`
-    // il file dopo non li riceve più («Timeout calling fetch»)
-    await act(async () => { await vi.dynamicImportSettled(); });
-    await act(async () => { root.unmount(); });
+    await unmountSheet(root);
     container.remove();
     localStorage.clear();
     _resetCharacterStorageForTests();

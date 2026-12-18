@@ -18,11 +18,11 @@
  * "object in hand (not a weapon)" row of the situational panel (`held-object`): one free hand less, added on top of this number
  * (situationalToggles.getDerivedToggles). `hands-free:K` toggles saved by older sheets are ignored.
  *
- * Leaf module (types, pf2e-loader and grantedItemsActive only): situationalToggles and activeRules import it.
+ * The wielded weapon list is shared with Strikes and the Parry predicates.
  */
 import type { Character } from '../types';
 import { getShields, getWeapons } from '../data/pf2e-loader';
-import { activeEquipment } from './grantedItemsActive';
+import { wieldedWeapons } from './wieldedWeapons';
 import { getEffectiveWieldedHands } from './weaponGrip';
 
 /** Hands a character has (Foundry `system.hands.max`): the sheet has no source of extra arms */
@@ -72,10 +72,8 @@ export interface HandsFreeCounts {
 export function getHandsFreeCounts(character: Character): HandsFreeCounts {
     let taken = 0;
     let freeHandTaken = 0;
-    const weapons = getWeapons();
-    for (const item of activeEquipment(character.equipment)) {
-        if (!item.wielded || item.id === HANDWRAPS_ITEM_ID || item.id === FIST_ID) continue;
-        const def = weapons.find(w => w.id === item.id);
+    for (const { item, def } of wieldedWeapons(character, getWeapons())) {
+        if (item.id === HANDWRAPS_ITEM_ID || item.id === FIST_ID) continue;
         // Shield Boss / Spikes use the shield's hand: no second hand, in either number
         if (def && hasTrait(def.traits, 'attached-to-shield')) continue;
         // The grip really held (a two-handed weapon with no jousting trait is in two hands whatever grip was saved: weaponGrip.ts)

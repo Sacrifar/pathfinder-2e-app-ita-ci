@@ -1,4 +1,5 @@
 import type { Character } from '../types/character';
+import { rogueClassKey } from './classKeyAbility';
 import { getAncestryFreePicks, getEffectiveAncestryBoosts } from './ancestryBoosts';
 
 interface BoostSource {
@@ -10,7 +11,7 @@ interface BoostSource {
  * chosen ancestry/background/class/free slots require (ancestries give 2 or 3, not always 2).
  */
 export function getLevelOneBoostProgress(
-    character: Pick<Character, 'abilityBoosts'> & Partial<Pick<Character, 'alternateAncestryBoosts'>>,
+    character: Pick<Character, 'abilityBoosts'> & Partial<Pick<Character, 'alternateAncestryBoosts' | 'classId' | 'classSpecializationId' | 'eldritchTricksterArchetype'>>,
     ancestry?: BoostSource,
     background?: BoostSource
 ): { current: number; max: number } {
@@ -36,8 +37,10 @@ export function getLevelOneBoostProgress(
         else if (fixed > 0 && free === 0) backgroundRequired = 1;
     }
 
+    const key = rogueClassKey(character);
+    const classAssigned = boosts?.class && (!key || key === boosts.class);
     return {
-        current: ancestryAssigned + filled(boosts?.background) + (boosts?.class ? 1 : 0) + filled(boosts?.free),
+        current: ancestryAssigned + filled(boosts?.background) + (classAssigned ? 1 : 0) + filled(boosts?.free),
         max: ancestryRequired + backgroundRequired + 1 + 4,
     };
 }

@@ -27,6 +27,11 @@ function wizard(overrides: Partial<Character> = {}): Character {
 const bear = (rank: number, source: BattleFormSelection['source'] = 'spell'): BattleFormSelection => ({ formId: ANIMAL_BEAR, rank, source });
 
 describe('computeBattleFormView: Animal Form (Bear) rango 2, Mago livello 5', () => {
+    it('Pietrificato sostituisce la CA della forma', () => {
+        const pg = wizard({ conditions: [{ id: 'petrified', value: 0 }] });
+        expect(computeBattleFormView(pg, bear(2))!.ac).toMatchObject({ total: 9, optional: [] });
+    });
+
     it('CA 16 + livello = 21, 5 PF temporanei concessi, Velocità 30, taglia media', () => {
         const view = computeBattleFormView(wizard(), bear(2))!;
         expect(view.ac).toMatchObject({ formula: '16 + @actor.level', base: 21, bonus: 0, total: 21 });

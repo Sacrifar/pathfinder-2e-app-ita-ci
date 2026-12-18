@@ -1,9 +1,10 @@
-import { getEffectiveFeatLevel } from '../../utils/rogueEldritchTrickster';
-import { getCustomClassById } from '../../utils/customPack';
-import { getAdditionalFeatOffer } from '../../data/archetypeAdditionalFeats';
 import { RichDescription } from '../common/RichDescription';
 import { Icon } from '../common/Icon';
-import { isRepeatableFeat, isArchetypeFeat, isFeatAvailableForCharacter } from '../../utils/featAvailability';
+import { isRepeatableFeat, isArchetypeFeat } from '../../utils/featAvailability';
+import {
+    additionalOfferFor, checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats,
+    isSlotFeatSelectable, type FeatCategory,
+} from '../../utils/featOffers';
 import { localizePrerequisiteLine, localizePrerequisiteList, localizeUnmetPrerequisites } from '../../utils/spellText';
 import { localizeTrait } from '../../utils/traitLabel';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
@@ -16,16 +17,11 @@ import { getFeats, LoadedFeat, getFeatById } from '../../data/pf2e-loader';
 import { hasOnlyGrantedCopies } from '../../utils/backgroundItemFeats';
 import { getCustomPackRevision } from '../../utils/customPack';
 import { CharacterFeat, Character } from '../../types';
-import { checkPrerequisites, extractSkillFromPrerequisites, type PrereqResult } from '../../utils/prereqValidator';
-import { characterAtLevel } from '../../utils/characterAtLevel';
-import { skills as allSkills, getAncestryById, getClassById, getHeritageById } from '../../data';
+import { extractSkillFromPrerequisites, type PrereqResult } from '../../utils/prereqValidator';
+import { skills as allSkills } from '../../data';
 import { FeatActionIcon } from '../../utils/actionIcons';
-import { getKineticistElements } from '../../utils/kineticistElements';
-import { viewForClass } from '../../utils/classFeatureOf';
 import { getOwnedFeatIds } from '../../utils/heritageFeatChoices';
 import { parseGrantedItems } from '../../utils/featChoices';
-import { getCountedAncestrySlugs } from '../../utils/originGrants';
-import { foundrySlug } from '../../utils/foundrySlug';
 import { descriptionWithEffectiveFrequency, featFrequencyNote } from '../../utils/featFrequency';
 import {
     getActiveDedicationConstraint,
@@ -41,7 +37,6 @@ import {
 import { featHasPlanChildren } from '../../utils/featPlanChoicePreview';
 import { findGrantedAction } from '../../utils/featGrantedActions';
 import { resolveGrantedFeat } from '../../utils/originGrants';
-import { isGeneralSlotFeat } from '../../utils/generalSlotFeat';
 import { summarizeClearSlot, buildClearSlotConfirmMessage, pickerSlotType } from '../../utils/clearFeatSlotConfirm';
 import { clearableSlotFeats } from '../../utils/featSelection';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
@@ -49,17 +44,6 @@ import { getClassArchetypeDedications } from '../../utils/classArchetypeDedicati
 import { FEAT_KINDS, type FeatKind } from '../../utils/featKinds';
 import { grantedFlagLabel, grantedTypeKey } from '../../utils/grantedFlagLabel';
 import { nextTabForSearch, offeredLevels, resolveLevelFilter, type FeatKindTab } from './featBrowserLogic';
-
-type FeatCategory ='all' | 'ancestry' | 'class' | 'skill' | 'general' | 'archetype';
-
-
-/** Archetype Additional Feats on offer for the character (Palatine Detective: Thaumaturgic Ritualist at 6th) */
-const additionalOfferFor = (character: Character | undefined, f: LoadedFeat) =>
-    character ? getAdditionalFeatOffer(f.name, Object.keys(character.archetypeDedications ?? {})) : undefined;
-
-/** Level of a feat in the picker: an Additional Feat takes the archetype's level in the archetype slot */
-const featLevelFor = (character: Character | undefined, f: LoadedFeat, archetypeOnly?: boolean): number =>
-    (archetypeOnly ? additionalOfferFor(character, f)?.level : undefined) ?? getEffectiveFeatLevel(character, f);
 
 // Helper to check if a feat can be selected multiple times (Foundry maxTakable + description)
 const isRepeatable = isRepeatableFeat;
@@ -178,10 +162,9 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
     // included, later ranks/feats excluded), not at the level currently set on the sheet. Computed once per slot.
     // Pickers with their own offer list (heritage) pass a placeholder level: they keep the sheet as it is.
     const prereqCharacter = useMemo(
-        () => (character && slotLevel !== undefined && !allowedFeatIds ? characterAtLevel(character, slotLevel, openSlotFeatIndex) : character),
+        () => getPrerequisiteCharacter(character, slotLevel, allowedFeatIds, openSlotFeatIndex),
         [character, slotLevel, allowedFeatIds, openSlotFeatIndex],
     );
-    // An Additional Feat in an archetype slot counts at the archetype's level, lower than its own
     // Memoized per feat for the open slot: search, level filter and sort reuse the results instead of re-parsing every
     // prerequisite on each keystroke (a class slot lists hundreds of feats; the sort alone compares them thousands of times).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the inputs only invalidate the cache
@@ -189,8 +172,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
     const checkFeatPrereqs = useCallback((f: LoadedFeat): PrereqResult => {
         let result = prereqResults.get(f);
         if (!result) {
-            const effective = ignoreFeatLevelPrerequisite ? 0 : featLevelFor(character, f, archetypeOnly);
-            result = checkPrerequisites(effective < f.level ? { ...f, level: effective } : f, prereqCharacter!);
+            result = checkSlotFeatPrerequisites(f, character, prereqCharacter!, { archetypeOnly, ignoreFeatLevelPrerequisite });
             prereqResults.set(f, result);
         }
         return result;
@@ -253,161 +235,11 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
         return getMythicDestinies(character).filter(d => d !== own);
     }, [character, selectedFeat]);
 
-    // Feats offered by the open slot (category, class/ancestry, archetype availability): independent of search, level filter and sort
-    const slotFeats = useMemo(() => {
-        let feats = allFeats.filter(f => {
-            if (allowedFeatIds) return allowedFeatIds.includes(f.id);
-            // When there's an active dedication constraint, allow showing all feats from that archetype
-            // even if they're above character level (so user can see what's available for future levels)
-            if (activeDedicationConstraint) {
-                if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName)) {
-                    return true;
-                }
-            }
-
-            // Standard filter: only show feats at or below character level
-            return featLevelFor(character, f, archetypeOnly) <= characterLevel;
-        });
-
-        // Filter by category (the general slot also takes any feat with the General trait)
-        if (categoryFilter !== 'all' && !allowedFeatIds) {
-            // (an archetype's Additional Feats may be skill/general feats: Venture-Gossip's Gossip Lore, Mammoth Lord's Quick Mount)
-            feats = feats.filter(f => categoryFilter === 'general' ? isGeneralSlotFeat(f)
-                : f.category === categoryFilter || (categoryFilter === 'class' && !!archetypeOnly && !!additionalOfferFor(character, f)));
-        }
-
-        // Additional filtering for ancestry/class specific feats
-        if (categoryFilter === 'ancestry' && ancestryId) {
-            // Get the ancestry name from ID
-            const ancestry = getAncestryById(ancestryId);
-            if (!ancestry) {
-                // If ancestry not found, show no feats
-                feats = [];
-            } else {
-                // Feat traits are Foundry slugs («awakened-animal»): the ancestry name and the traits are compared as slugs
-                const ancestrySlug = foundrySlug(ancestry.name || ancestryId);
-                const adoptedAncestries = (character ? getCountedAncestrySlugs(character) : []).map(foundrySlug);
-
-                // Get heritage traits if a versatile heritage is selected
-                let heritageTraits: string[] = [];
-                if (heritageId) {
-                    const heritage = getHeritageById(heritageId);
-                    if (heritage) {
-                        // For versatile heritages, use the heritage name as a trait
-                        // For example: "Changeling" heritage gives access to feats with "Changeling" trait
-                        heritageTraits = [foundrySlug(heritage.name)];
-                        // Also add any other traits the heritage might have
-                        heritageTraits.push(...heritage.traits.map(foundrySlug));
-                    }
-                }
-
-                // Filter by ancestry trait OR heritage traits
-                // This shows feats with the selected ancestry trait OR the selected heritage's traits
-                feats = feats.filter(f => {
-                    const featTraits = f.traits.map(foundrySlug);
-
-                    // Check if feat has the selected ancestry as a trait
-                    const hasAncestryTrait = featTraits.includes(ancestrySlug);
-
-                    // Check if feat has any of the heritage traits
-                    const hasHeritageTrait = heritageTraits.length > 0 &&
-                        heritageTraits.some(trait => featTraits.includes(trait));
-
-                    // Adopted Ancestry: the adopted ancestry's feats are available too
-                    const hasAdoptedTrait = adoptedAncestries.some(trait => featTraits.includes(trait));
-
-                    return hasAncestryTrait || hasHeritageTrait || hasAdoptedTrait;
-                });
-            }
-        }
-
-        if (categoryFilter === 'class' && classId) {
-            // Get the class name from ID
-            const cls = getClassById(classId);
-            if (!cls) {
-                // If class not found, show no feats
-                feats = [];
-            } else {
-                const className = cls.name?.toLowerCase() || classId.toLowerCase();
-                const customClassFeatTraits = getCustomClassById(classId)?.additionalFeatTraits ?? [];
-
-                // Filter by class trait - show ONLY feats with matching trait
-                // This excludes feats with other class traits and generic feats without specific class traits
-                feats = feats.filter(f => {
-                    // Check if feat has the selected class as a trait
-                    // Multiclass: archetype feats (dedications and archetype feats) can also fill class feat slots
-                    // Custom class "Additional Feat Traits": feats carrying one of them are class feats too
-                    return f.traits.some(t => t.toLowerCase() === className || customClassFeatTraits.includes(t.toLowerCase())) || isArchetypeFeat(f);
-                });
-
-                // For Kineticist, additionally filter by impulse element (Dual Class: the gates of the Kineticist, whichever of the two)
-                const kineticist = cls.name === 'Kineticist' && character ? viewForClass(character, 'Kineticist') : undefined;
-                if (kineticist?.classSpecializationId) {
-                    const elements = getKineticistElements(kineticist, characterLevel);
-
-                    // Filter impulse feats to only show those matching the character's elements
-                    if (elements.length > 0) {
-                        feats = feats.filter(f => {
-                            const hasImpulse = f.traits.some(t => t.toLowerCase() === 'impulse');
-
-                            // Check for "two or more kinetic elements" prerequisite
-                            const hasMultiElementPrereq = f.prerequisites.some(p =>
-                                p.toLowerCase().includes('two or more kinetic elements') ||
-                                p.toLowerCase().includes('two or more elements')
-                            );
-
-                            // If feat requires multiple elements, hide it for single gate
-                            if (hasMultiElementPrereq && elements.length < 2) {
-                                return false;
-                            }
-
-                            // If it's an impulse feat, check element requirements
-                            if (hasImpulse) {
-                                // Define all possible Kineticist elements
-                                const kineticistElements = ['air', 'earth', 'fire', 'metal', 'water', 'wood'];
-
-                                // Find which elemental traits this feat has
-                                const featElements = f.traits.filter(t => kineticistElements.includes(t));
-
-                                // If feat has no elemental traits, show it (generic impulse)
-                                if (featElements.length === 0) {
-                                    return true;
-                                }
-
-                                // If feat has elemental traits, character must have ALL of them
-                                // For example: if feat requires ["air", "fire"], character must have both
-                                return featElements.every(elem => elements.includes(elem));
-                            }
-                            // Non-impulse class feats are still shown (unless they have multi-element prereq)
-                            return true;
-                        });
-                    }
-                }
-            }
-        }
-
-        // Archetype-only mode: show only feats with the "archetype" trait
-        // This is used for Free Archetype variant rule
-        if (categoryFilter === 'class' && !classId && archetypeOnly) {
-            feats = feats.filter(f => {
-                // Show only class-category feats that have the "archetype" trait
-                return f.traits.some(t => t.toLowerCase() === 'archetype') || !!additionalOfferFor(character, f);
-            });
-        }
-
-        // Class / archetype / skill slots: archetype feats need their dedication; a new dedication needs the previous archetype completed
-        // (skill-category archetype feats, e.g. Medical Researcher, are offered in skill slots)
-        const isSkillSlot = categoryFilter === 'skill' || filterCategory === 'skill';
-        if (character && ((categoryFilter === 'class' && (classId || archetypeOnly)) || isSkillSlot)) {
-            feats = feats.filter(f => {
-                if (!isArchetypeFeat(f)) return true;
-                const res = isFeatAvailableForCharacter(character, f, characterLevel);
-                return res.available || res.reason === 'taken';
-            });
-        }
-
-        return feats;
-    }, [allFeats, categoryFilter, characterLevel, ancestryId, heritageId, classId, character, activeDedicationConstraint, archetypeOnly, filterCategory, allowedFeatIds]);
+    // Feats offered by the open slot (utils/featOffers.ts): independent of search, level filter and sort
+    const slotFeats = useMemo(
+        () => getSlotFeats(allFeats, { character, category: categoryFilter, slotCategory: filterCategory, level: characterLevel, ancestryId, heritageId, classId, archetypeOnly, allowedFeatIds }),
+        [allFeats, categoryFilter, characterLevel, ancestryId, heritageId, classId, character, archetypeOnly, filterCategory, allowedFeatIds],
+    );
 
     // Tabs: the picker keeps the slot's own feats, Dedications, archetype feats and class-archetype feats apart (one list mixed them all)
     const classArchetypeArchetypes = useMemo(() => getClassArchetypeDedications().map(d => ({
@@ -614,12 +446,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
 
     const handleSelectFeat = () => {
         if (selectedFeat) {
-            let source: CharacterFeat['source'] = 'bonus';
-            if (filterCategory === 'general') source = 'general';
-            else if (selectedFeat.category === 'ancestry') source = 'ancestry';
-            else if (selectedFeat.category === 'class') source = 'class';
-            else if (selectedFeat.category === 'general') source = 'general';
-            else if (selectedFeat.category === 'skill') source = 'skill';
+            const source = getPickedFeatSource(selectedFeat, filterCategory);
 
             // Check if feat level is appropriate for character level
             // (Even though we show higher-level feats for planning, they can't be selected)
@@ -1049,7 +876,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                                         // A dynamic ref named after the feat itself (Advanced Maneuver: flag advancedManeuver) is the pick the feat
                                         // asks for: show the feat's localized name instead of the English flag label
                                         const isOwnFlag = item.uuid.startsWith('{') && featName.replace(/[^a-z0-9]/gi, '').toLowerCase() === selectedFeat.name.replace(/[^a-z0-9]/gi, '').toLowerCase();
-                                        const mkLabel = grantedFlagLabel(item.uuid, t);
+                                        const mkLabel = grantedFlagLabel(item.uuid, t, language);
                                         const shownName = mkLabel ?? (resolved ? ln(resolved) : isOwnFlag ? ln(selectedFeat) : featName);
                                         const typeKey = grantedTypeKey(selectedFeat, item, shownName, t);
 
@@ -1106,10 +933,11 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                         className="modal-btn modal-btn-primary"
                         onClick={handleSelectFeat}
                         disabled={
-                            !selectedFeat || !!lockedNote ||
-                            (ownedFeatIds.has(selectedFeat.id) && !isRepeatable(selectedFeat)) ||
-                            featLevelFor(character, selectedFeat, archetypeOnly) > characterLevel ||
-                            (character && !checkFeatPrereqs(selectedFeat).met)
+                            !selectedFeat || !!lockedNote || !isSlotFeatSelectable(selectedFeat, {
+                                ownedFeatIds,
+                                aboveSlotLevel: featLevelFor(character, selectedFeat, archetypeOnly) > characterLevel,
+                                prerequisitesMet: !character || checkFeatPrereqs(selectedFeat).met,
+                            })
                         }
                     >
                         {t('actions.select')}

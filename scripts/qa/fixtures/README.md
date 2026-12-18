@@ -3,6 +3,9 @@
 Per ora la cartella è vuota: il kit non conteneva PG pronti e non vanno copiati i personaggi dell'utente.
 Per ricavarne uno: crea il PG dall'interfaccia (o con uno script `createChar`), poi dalla scheda Menu → "Esporta come JSON" e salva il file qui (`<classe>-L<livello>.json`, senza dati personali). Si semina con `seed(page, 'scripts/qa/fixtures/<file>.json')` di `lib.mjs` dopo `ready(page)`; aggiungi una riga per fixture in `docs/QA-PLAYBOOK.md`.
 
+## Fixture del QA fisso (`qf/`)
+`qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5 con Cotta di Maglia, Scudo d'Acciaio, Spada Lunga e 15 mo, creato dalla UI ed esportato (id cambiato in `qf-guerriero-l5`). Ricette e numeri attesi in [docs/QA-FISSO.md](../../../docs/QA-FISSO.md). Sta in sottocartella perché le fixture alla radice entrano nella foto di `strikeDamageCaratterizzazione.test.ts`; i suoi numeri li controlla `src/utils/qaFissoFixture.test.ts`.
+
 ## Fixture E (Weapon Infusion)
 Derivate da `utente-taren-voss-kineticist-L5.json` (Cineticista Aria, cancello singolo, L5, FOR +2) con nome e id cambiati; nessun dato nuovo dell'utente.
 - `E-cineta-weapon-infusion-L5.json`: con il talento Weapon Infusion (L1). Tab Impulsi (desktop) / ATTACCO (mobile): card Esplosione Elementale con menu di infusione.
@@ -40,7 +43,7 @@ Generate da `src/utils/__fixtures__/qaFixturesScudi.ts` (`no` 920-926), ricette 
 ## Fixture D (compagni)
 Costruite dall'interfaccia (desktop, Umano/Accolito, caratteristiche di default, aumenti non spesi) ed esportate con Menu → "Esporta come JSON".
 - `D-evocatore-eidolon-L5.json`: Evocatore L5, eidolon "Zephyr" (Bestia, attributo chiave FOR), PF condivisi 58/58, tab Compagni popolata (attacchi Artiglio/Fauci, capacità Carica della Bestia, scelte dell'eidolon).
-- `D-strega-famiglio-L5.json`: Strega L5 con patrono "Tessitore di Fili" e famiglio "Mimì" (capacità Volatore e Fiuto, PF 25, CA 15), tab Compagni popolata.
+- `D-strega-famiglio-L5.json`: Strega L5 con patrono "Tessitore di Fili" e famiglio "Mimì" (capacità Volante e Fiuto, PF 25, CA 15), tab Compagni popolata.
 Righe per `docs/QA-PLAYBOOK.md` (tabella "Personaggi pronti"), da aggiungere dal coordinatore: le due sopra.
 
 ## Fixture F (archetipi multiclasse)

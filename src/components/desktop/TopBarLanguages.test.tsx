@@ -3,13 +3,19 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
+import { _resetSessionLazyForTests, hasStoredSession } from '../../services/sessionLazy';
 import { TopBar } from './TopBar';
+
+// Lascia attivo il vero SessionLink e osserva l'import prima che parta Firebase.
+const importGmSession = vi.hoisted(() => vi.fn(() => ({ activeSession: () => null })));
+vi.mock('../../services/gmSession', () => importGmSession());
+vi.mock('../../services/firebase', () => ({ auth: {} }));
 
 // Voce Lingue della testata desktop: tronca solo a destra con «…» (il tetto di larghezza sta sul riquadro, non come
 // maxWidth inline sul valore che batteva `max-width: 100%` e faceva sbordare il testo da entrambi i lati).
 
 const render = (props: Partial<React.ComponentProps<typeof TopBar>>) => {
-    vi.stubGlobal('localStorage', { getItem: () => 'en', setItem: () => undefined });
+    vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'pf2e-language' ? 'en' : null, setItem: () => undefined });
     return renderToStaticMarkup(
         <LanguageProvider>
             <DiceRollerProvider>
@@ -18,10 +24,20 @@ const render = (props: Partial<React.ComponentProps<typeof TopBar>>) => {
         </LanguageProvider>,
     ).replace(/<!-- -->/g, '');
 };
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => {
+    _resetSessionLazyForTests();
+    vi.unstubAllGlobals();
+});
 
 describe('TopBar: voce Lingue', () => {
     const langs = ['common', 'elven', 'dwarven', 'gnomish', 'halfling', 'orcish', 'draconic', 'celestial'];
+
+    it('con la sola lingua salvata il render non carica la sessione GM', async () => {
+        render({ languages: langs });
+        await vi.dynamicImportSettled();
+        expect(importGmSession).not.toHaveBeenCalled();
+        expect(hasStoredSession()).toBe(false);
+    });
 
     it('il riquadro ha la classe del tetto e il title col testo completo', () => {
         const html = render({ languages: langs });

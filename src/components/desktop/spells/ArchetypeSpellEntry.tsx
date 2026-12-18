@@ -1,12 +1,15 @@
 import React from 'react';
 import { useLanguage, useLocalizedName } from '../../../hooks/useLanguage';
-import { archetypeSpellcastingHeading, isTraditionMismatch, isClericArchetype } from '../../../utils/archetypeSpellFlags';
+import { archetypeSpellcastingHeading } from '../../../utils/archetypeSpellFlags';
 import { localizeArchetypeName } from '../../../utils/archetypeDedication';
-import { isSacredListSpell } from '../../../utils/sacredSpells';
-import { getSpellcastingStats } from '../../../utils/spellStats';
-import { getArchetypeEntryView } from '../../../utils/spellListData';
+import { spellRowTraditionMismatch } from '../../../utils/spellPanelStats';
+import { getSpellcastingStats, type SpellcastingStats } from '../../../utils/spellStats';
+import { getArchetypeEntryView, setDirgeCantrip, type ArchetypeEntryView } from '../../../utils/spellListData';
 import { isReanimatorArchetypeSignature } from '../../../utils/reanimatorFeats';
 import { getSpellDamageRank } from '../../../utils/spellRollModifiers';
+import { getVariantMaxActions, hasActionVariants } from '../../../utils/spellVariants';
+import { spellVariantKey } from '../../../utils/spellVariantKey';
+import { SpellVariantSelect } from '../SpellVariantSelect';
 import { toggleArchetypeSlotOf, removeArchetypeSpellOf, setArchetypeSpellRankOf } from '../../../utils/spellsPanelState';
 import { getSpellById } from '../../../data/pf2e-loader';
 import type { LoadedSpell } from '../../../data/pf2e-loader';
@@ -16,21 +19,60 @@ import type { ArchetypeSpellcastingEntry } from '../../../types/character';
 import { Icon } from '../../common/Icon';
 import { SpellSlotCount, SpellSlotIcons } from '../SpellSlotIcons';
 import { SpellModificationSelect } from '../SpellModificationSelect';
+import { renderSpellActionIcon } from '../spellActionIcon';
 import { abilityAbbrev, formatModifier } from './spellFormat';
+
+interface DirgeControlsProps {
+    character: Character;
+    entry?: ArchetypeSpellcastingEntry;
+    dirge: NonNullable<ArchetypeEntryView['dirge']>;
+    onRemove: (id: string, event: React.MouseEvent) => void;
+    onCharacterUpdate: (character: Character) => void;
+}
+
+export function DirgeControls({ character, entry, dirge, onRemove, onCharacterUpdate }: DirgeControlsProps) {
+    const { t } = useLanguage();
+    const getName = useLocalizedName();
+    return <>
+        <div className="spell-actions-row">
+            <span>{t('stats.knownSpells')} {dirge.known.length}/{dirge.bookLimit}</span>
+            {dirge.known.map(s => <button key={s.id} className="spell-action-btn"
+                title={t('actions.removeSpell')} onClick={e => onRemove(s.id, e)}>
+                {getName(s)} <Icon name="close" />
+            </button>)}
+        </div>
+        <div className="spell-actions-row">
+            <span>{t('spells.preparedCantrips')} {dirge.prepared.length}/{dirge.limit}</span>
+            {dirge.slots.map((spell, i) => <select key={i} value={spell?.id ?? ''}
+                aria-label={`${t('spells.preparedCantrips')} ${i + 1}`}
+                onChange={e => onCharacterUpdate(setDirgeCantrip(character, i, e.target.value || null, entry))}>
+                <option value="">{t('spell.notPrepared')}</option>
+                {dirge.known.map(s => <option key={s.id} value={s.id}
+                    disabled={spell !== s && dirge.prepared.includes(s)}>{getName(s)}</option>)}
+            </select>)}
+        </div>
+    </>;
+}
 
 interface ArchetypeSpellEntryProps {
     character: Character;
     onCharacterUpdate: (character: Character) => void;
     archetypeEntry: ArchetypeSpellcastingEntry;
+    variantActions: Record<string, number>;
+    onVariantActionsChange: (update: (prev: Record<string, number>) => Record<string, number>) => void;
     /** Apre il browser degli incantesimi sulla voce d'archetipo `slug` (lo stato del browser sta nel pannello) */
     onAddSpell: (archetypeSlug: string) => void;
+    onOpenDiceBox: (spell: LoadedSpell, event: React.MouseEvent, rank: number | undefined, stats: SpellcastingStats) => void;
     /** Rango aperto/chiuso e titolo comprimibile: la scelta e' memorizzata nel pannello, per personaggio */
     isRankOpen: (key: string, rank: number, highest?: number) => boolean;
     renderRankToggle: (key: string, rank: number, title: string, highest?: number) => React.ReactNode;
 }
 
 /** Incantesimi di una voce d'archetipo (es. Mago con Dedizione del Chierico): statistiche, cantrip e ranghi con slot */
-export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ character, onCharacterUpdate, archetypeEntry, onAddSpell, isRankOpen, renderRankToggle }) => {
+export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
+    character, onCharacterUpdate, archetypeEntry, onAddSpell, onOpenDiceBox, isRankOpen, renderRankToggle,
+    variantActions, onVariantActionsChange,
+}) => {
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
 
@@ -48,7 +90,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
 
     // Spell picked under another dedication tradition: kept (builder invariant) but flagged
     const renderTraditionWarning = (sp: LoadedSpell, entry: ArchetypeSpellcastingEntry) => {
-        if (!isTraditionMismatch(sp.traditions, entry.tradition, isClericArchetype(entry.archetype) || isSacredListSpell(character, sp.id))) return null;
+        if (!spellRowTraditionMismatch(character, sp, false, entry)) return null;
         return (
             <span
                 className="locked-icon"
@@ -64,8 +106,21 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
     };
 
     const entryStats = getSpellcastingStats(character, { kind: 'archetype', entry: archetypeEntry });
+    const actionSelect = (spell: LoadedSpell) => {
+        if (!hasActionVariants(spell)) return null;
+        const key = spellVariantKey(spell.id, 'archetype', archetypeEntry.archetypeSlug);
+        return <SpellVariantSelect value={variantActions[key] || 1} max={getVariantMaxActions(spell)}
+            onChange={n => onVariantActionsChange(prev => ({ ...prev, [key]: n }))} />;
+    };
+    const diceButton = (spell: LoadedSpell, rank?: number) => (
+        <button type="button" className="spell-row-actions clickable" title={t('actions.openDiceBox')}
+            aria-label={t('actions.openDiceBox') + ' ' + getName(spell)}
+            onClick={event => onOpenDiceBox(spell, event, rank, entryStats)}>
+            {renderSpellActionIcon(spell.castTime, language)}
+        </button>
+    );
     const isReanimatorGrant = (spellId: string) => isReanimatorArchetypeSignature(character, archetypeEntry, spellId);
-    const { ranks, cantrips, spellsAtRank } = getArchetypeEntryView(archetypeEntry, getSpellById, isReanimatorGrant);
+    const { ranks, cantrips, spellsAtRank, dirge } = getArchetypeEntryView(archetypeEntry, getSpellById, isReanimatorGrant, character);
     return (
         <div className="archetype-spellcasting-section">
             <h4>{archetypeEntry.readOnly ? t('spells.apparitionSpellcasting') : archetypeSpellcastingHeading(archetypeEntry.archetype, language, t('spells.archetypeSpellcasting') || 'Archetype Spellcasting', localizeArchetypeEntryName)}</h4>
@@ -88,14 +143,17 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
             {ranks.length === 0 && (
                 <p className="spell-description">{t('spells.archetypeNoSlots') || 'Slots appear once you take Basic Spellcasting.'}</p>
             )}
+            {dirge && <DirgeControls character={character} entry={archetypeEntry} dirge={dirge}
+                onRemove={id => handleRemoveSpell(archetypeEntry, id)} onCharacterUpdate={onCharacterUpdate} />}
             {cantrips.length > 0 && (
                 <div className="spell-level-group">
-                    <div className="spell-level-header"><h5>{t('spells.cantrips') || 'Cantrips'} ({cantrips.length}/{archetypeEntry.cantrips})</h5></div>
-                    <div className="spell-rows">
+                    <div className="spell-level-header"><h5>{t('spells.cantrips') || 'Cantrips'} ({cantrips.length}/{dirge?.limit ?? archetypeEntry.cantrips})</h5></div>
+                    <div className="spell-rows" id={`spell-rank-rows-a:${archetypeEntry.archetypeSlug}:0`}>
                         {cantrips.map(sp => (
                             <div key={sp.id} className="spell-row">
                                 <span className="spell-row-name">{getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}</span>
-                                {!archetypeEntry.readOnly && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
+                                {diceButton(sp)}
+                                {!archetypeEntry.readOnly && !dirge && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
                                 {/* Spell Trickster: a full-width line under the row, at the automatic rank of the cantrip (Sigil at level 4-6 is rank 2-3: Beacon Mark needs 4) */}
                                 <SpellModificationSelect character={character} spell={sp} rank={getSpellDamageRank(character, sp)} onCharacterUpdate={onCharacterUpdate} />
                             </div>
@@ -129,6 +187,8 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({ charac
                                         {getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}
                                         {isReanimatorGrant(sp.id) && <span className="signature-icon" title={t('reanimator.signature')}> <Icon name="star" label={t('reanimator.signature')} /></span>}
                                     </span>
+                                    {diceButton(sp, rank)}
+                                    {actionSelect(sp)}
                                     {!archetypeEntry.readOnly && !isReanimatorGrant(sp.id) && ranks.some(r => r > sp.rank) && (
                                         <select
                                             className="spell-rank-select"

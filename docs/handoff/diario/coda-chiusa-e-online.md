@@ -58,3 +58,5 @@ Righe spostate da docs/HANDOFF.md, dalla più vecchia alla più recente.
 - 2026-12-05 — Deploy 0861f28af (solo hosting): uniformazioni A/B/C (#523, #524, #526), incantesimi legacy → remaster nelle creature (#525), Evoca Immondo (#522). Giro AUDIT_FULL verde, QA n244 50/50 (6 fuori lista bassi in fix-qa-n244).
 - 2026-12-05 — Deploy 2017b25ff e 331b862d8 (solo hosting): fix-qa-n244 (#527) e fix-qa-n245 (#528). Giri verdi, QA n245 8/8 e n246 7/7.
 - 2026-12-06 — Deploy 97fbd55cf e 11b8e3aad (solo hosting): fix-qa-n246 (#529) e n247 (#530). Giri verdi, QA n247 8/8 e n248 7/7.
+- 2026-12-06 — Deploy 6fd051d59 (solo hosting): testi e descrizioni delle creature, QA n249 13/13.
+- 2026-12-06 — Deploy a3e7e1ba3 (solo hosting): fuori lista n249 (#562) e campo PNG del GM, verde nell'iniziativa (#563, #564). QA n250-n251 6/6, giro completo verde.

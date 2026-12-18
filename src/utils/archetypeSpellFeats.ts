@@ -28,7 +28,7 @@ import { getFeatGraveSpell } from '../data/necromancerData';
 import { getDedicationEidolon } from './summonerDedication';
 import { DOMAINS, getDomainSpells } from './clericDomainSystem';
 import { isVindicator } from './rangerHuntersEdge';
-import { getActiveFeats } from './featSlotUsage';
+import { compareFeatSlots, getActiveFeats } from './featSlotUsage';
 import { getWitchFeatHexes, type WitchFeatHex } from './witchSpells';
 import { getDedicationSpellcastingList, type DedicationSpellcasting } from './dedicationSpellcasting';
 import { getRuleSpellcastingRank } from './spellcastingRankRules';
@@ -513,7 +513,7 @@ export function getArchetypeFeatFocusGrants(character: Character): ArchetypeFocu
     const level = character.level || 1;
     const out: ArchetypeFocusGrant[] = [];
     const seen = new Set<string>();
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getActiveFeats(character).sort(compareFeatSlots)) {
         if ((cf.level ?? 1) > level) continue;
         const lf = loadedFeat(cf.featId);
         const def = lf && DEF_BY_FEAT.get(lf.name);
@@ -540,7 +540,7 @@ export function getArchetypeFeatFocusGrants(character: Character): ArchetypeFocu
     }
     // Class feats of a multiclass archetype: one Focus Point per focus spell (Player Core p. 298), none for a cantrip; the same
     // spell from two roads (Order Spell and Order Magic of one order) counts once
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getActiveFeats(character).sort(compareFeatSlots)) {
         if ((cf.level ?? 1) > level) continue;
         const lf = loadedFeat(cf.featId);
         const taught = lf && classFeatSpell(character, cf, lf);

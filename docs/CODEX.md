@@ -6,8 +6,10 @@ Ricetta operativa per questa macchina (percorso e gestione stdin valgono qui). I
 - Comando, con cwd nella root del repo:
 
   ```bash
-  codex exec -m gpt-6.1-sol -c model_reasoning_effort="high" -s read-only|workspace-write "<prompt autosufficiente>"
+  codex exec -m gpt-6.3-astra -c model_reasoning_effort="high" -s read-only|workspace-write "<prompt autosufficiente>"
   ```
+
+- Modello: `gpt-6.3-astra` (dal 2026-12-14, il più capace dell'elenco in `~/.codex/models_cache.json`); `gpt-6.2-sol` per i giri leggeri. Come revisore delle PR: `-s read-only`, `-o <file>` per la sola risposta finale (regole in [COORDINATORE.md](COORDINATORE.md) §2).
 
 - Il reasoning effort di default è `none`: passare sempre `-c model_reasoning_effort="high"`.
 - Stdin: in Git Bash aggiungere `< /dev/null` in fondo (altrimenti attende stdin); in PowerShell usare `$null | codex exec ...`.

@@ -21,6 +21,7 @@ import { getFeats, getFeatById } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
 import { resolveGrantedFeat } from './originGrants';
+import { featAliases, grantsLeavingWith, withGrantParent } from './grantOwnership';
 import { getSpecializationsForClass } from '../data/classSpecializations';
 import { isAvenger, AVENGER_DEDICATION_GRANT } from './rogueAvenger';
 import { isVindicator } from './rangerHuntersEdge';
@@ -136,7 +137,10 @@ export function ensureClassArchetypeDedication(character: Character): Character 
     const wanted = getClassArchetypeDedications().filter(e => e.selectable && views.some(view => e.hasClassArchetype(view)));
     const slotOf = (e: ClassArchetypeDedication): 'class' | 'secondClass' => e.hasClassArchetype(character) ? 'class' : 'secondClass';
     const wantedGrants = new Set(wanted.map(e => e.grantId));
-    let next = feats.filter(f => !isClassArchetypeDedicationGrant(f.grantedBy) || wantedGrants.has(f.grantedBy as string));
+    let next = feats;
+    for (const grant of feats.filter(f => isClassArchetypeDedicationGrant(f.grantedBy) && !wantedGrants.has(f.grantedBy!))) {
+        next = alignDedicationGrants(next, grant, false).filter(f => f !== grant);
+    }
     for (const e of wanted) {
         if ((character.level || 1) < e.grantedAtLevel) continue;
         const loaded = getFeatById(e.dedicationId);
@@ -145,7 +149,7 @@ export function ensureClassArchetypeDedication(character: Character): Character 
         if (grantedEntry) {
             // A hand-picked copy of the same Dedication (the Pathbuilder import adds its own after the grant exists) would
             // be a duplicate: the granted, locked entry is the only one kept, and it inherits the copy's choices.
-            const copies = next.filter(f => f !== grantedEntry && !f.grantedBy && same(f.featId));
+            const copies = next.filter(f => f !== grantedEntry && !f.grantedBy && f.level <= e.grantedAtLevel && same(f.featId));
             if (copies.length) {
                 const withChoices = copies.find(f => f.choices?.length || (f.choiceMap && Object.keys(f.choiceMap).length));
                 const kept = withChoices && !grantedEntry.choices?.length
@@ -156,17 +160,81 @@ export function ensureClassArchetypeDedication(character: Character): Character 
             continue;
         }
         // The same Dedication already taken by hand (slug or Foundry id) is left as it is: no duplicate
-        if (next.some(f => same(f.featId))) continue;
+        if (next.some(f => f.level <= e.grantedAtLevel && same(f.featId))) continue;
         const slotType = slotOf(e);
-        const entry = { featId: e.dedicationId, level: e.grantedAtLevel, source: 'class' as const, slotType, grantedBy: e.grantId, choices: [] };
+        const later = next.filter(f => !f.grantedBy && same(f.featId) && f.level > e.grantedAtLevel)
+            .sort((a, b) => a.level - b.level)[0];
+        const entry: CharacterFeat = {
+            featId: e.dedicationId, level: e.grantedAtLevel, source: 'class', slotType, grantedBy: e.grantId,
+            choices: later?.choices?.slice() ?? [], ...(later?.choiceMap && { choiceMap: { ...later.choiceMap } }),
+        };
         // The feat already picked in the 2nd-level class slot (of the class with the archetype) is replaced (changing a choice replaces the entry)
-        const taken = next.findIndex(f => f.level === e.grantedAtLevel && !f.grantedBy
+        const taken = next.findIndex(f => f.level === e.grantedAtLevel && !f.grantedBy && !f.customSlot
             && (slotType === 'secondClass' ? f.slotType === 'secondClass' : (f.slotType === 'class' || (!f.slotType && f.source === 'class'))));
-        next = taken >= 0 ? next.map((f, i) => i === taken ? entry : f) : [...next, entry];
+        if (taken >= 0 && later) {
+            // Old saves spent both slots. Move the player's whole choice, including its bonus feats.
+            const old = next[taken];
+            const destination = later.slotType ?? later.source;
+            const def = getFeatById(old.featId);
+            if (destination !== slotType || !def || def.level > later.level) {
+                // Incompatible slot or unknown feat: retain both picks for manual correction.
+                next = [...next, entry];
+                continue;
+            }
+            const children = grantsLeavingWith(next, [old]);
+            const dedicationChildren = grantsLeavingWith(next, [later]);
+            next = next.map(f => {
+                if (f === old) return later.planChoiceId ? { ...entry, planChoiceId: later.planChoiceId } : entry;
+                if (f === later) return { ...old, level: later.level, slotType, customSlot: later.customSlot };
+                if (dedicationChildren.includes(f) && f.level === later.level) return { ...f, level: entry.level };
+                return children.includes(f) && f.level === old.level ? { ...f, level: later.level } : f;
+            });
+        } else {
+            next = taken >= 0 ? next.map((f, i) => i === taken ? entry : f) : [...next, entry];
+        }
+    }
+    // Both picks can remain in the plan, including on saves already migrated by an older version.
+    for (const grant of next.filter(f => isClassArchetypeDedicationGrant(f.grantedBy))) {
+        next = alignDedicationGrants(next, grant, true);
     }
     next = dropOrphanDedicationGrants(addUnconditionalDedicationGrants(next, wanted, character.level || 1));
+    // Also repair saves already holding both entries. Release the pick and its own
+    // grants automatically when the archetype goes away or the slot changes.
+    const locked = next.filter(f => isClassArchetypeDedicationGrant(f.grantedBy));
+    if (locked.length || next.some(f => f.dedicationSlotConflict)) {
+        const displaced = next.filter(f => !f.grantedBy && !f.customSlot && f.source !== 'bonus'
+            && locked.some(g => g.level === f.level && (g.slotType ?? g.source) === (f.slotType ?? f.source)));
+        const suspended = new Set(displaced.length ? [...displaced, ...grantsLeavingWith(next, displaced)] : []);
+        next = next.map(f => {
+            if (suspended.has(f) === !!f.dedicationSlotConflict) return f;
+            if (suspended.has(f)) return { ...f, dedicationSlotConflict: true };
+            const restored = { ...f };
+            delete restored.dedicationSlotConflict;
+            return restored;
+        });
+    }
     const same = next.length === feats.length && next.every((f, i) => f === feats[i]);
     return same ? character : { ...character, feats: next };
+}
+
+/** Keep the manual pick intact. Its grants follow the earlier locked copy until the doctrine changes. */
+function alignDedicationGrants(feats: CharacterFeat[], grant: CharacterFeat, keepGrant: boolean): CharacterFeat[] {
+    const ids = featAliases(grant.featId);
+    const manual = feats.filter(f => !f.grantedBy && ids.includes(f.featId) && f.level > grant.level)
+        .sort((a, b) => a.level - b.level)[0];
+    if (!manual) return feats;
+    const [from, to] = keepGrant ? [manual, grant] : [grant, manual];
+    const direct = (f: CharacterFeat) => !!f.grantedBy && ids.includes(f.grantedBy);
+    if (!feats.some(f => direct(f) && f.level === from.level)) return feats;
+    const children = grantsLeavingWith(feats, [from]).filter(f => f.level === from.level);
+    if (!children.length) return feats;
+    const key = to.planChoiceId ?? to.grantedBy ?? `${to.featId}:${to.source}:${to.level}:${feats.indexOf(to)}`;
+    return feats.map(f => {
+        if (f === to && !to.planChoiceId) return { ...to, planChoiceId: key };
+        if (!children.includes(f)) return f;
+        if (!direct(f)) return { ...f, level: to.level, slotType: to.slotType };
+        return withGrantParent(f, { grantedBy: grant.featId, level: to.level, slotType: to.slotType, choiceParentId: key });
+    });
 }
 
 /**
@@ -174,7 +242,7 @@ export function ensureClassArchetypeDedication(character: Character): Character 
  * as soon as the Dedication is there: the planner only applies a Dedication's grants when one of its choices is answered,
  * and this one has none. Dedications with a ChoiceSet (Battle Harbinger) keep granting through the planner. The feat is a
  * free row (source 'bonus', no slot), tagged grantedBy = the Dedication slug so `dropOrphanDedicationGrants` removes it
- * with the Dedication. A copy the character already owns (any source) is never duplicated.
+ * with the Dedication. Only a copy already owned at the grant level can cover it.
  */
 function addUnconditionalDedicationGrants(feats: CharacterFeat[], wanted: ClassArchetypeDedication[], level: number): CharacterFeat[] {
     let next = feats;
@@ -186,7 +254,7 @@ function addUnconditionalDedicationGrants(feats: CharacterFeat[], wanted: ClassA
         for (const grant of parseGrantedItems(dedication)) {
             if (grant.type !== 'feat' || grant.predicate !== undefined) continue;
             const granted = resolveGrantedFeat(grant.uuid);
-            if (!granted || next.some(f => f.featId === granted.id || f.featId === granted.rawId)) continue;
+            if (!granted || next.some(f => f.level <= entry.level && (f.featId === granted.id || f.featId === granted.rawId))) continue;
             next = [...next, { featId: granted.id, level: entry.level, source: 'bonus' as const, grantedBy: dedication.id }];
         }
     }

@@ -37,7 +37,7 @@ export const prepareStoredCharacter = (found: Character): Character => {
 
     // Initialize spellcasting first so recalculation (patron tradition, granted spells) has the final say
     migrated = recalculateCharacter(initializeSpellcastingForClass(migrated));
-    // Copies of a repeatable feat that older versions did not grant: after the recalculation, which rebuilds the other grants
-    const completed = addMissingRepeatableGrants(migrated);
+    // Recover skipped grants after recalculation, including those hidden by future manual picks.
+    const completed = addMissingRepeatableGrants(migrated, true);
     return completed === migrated ? migrated : recalculateCharacter(completed);
 };

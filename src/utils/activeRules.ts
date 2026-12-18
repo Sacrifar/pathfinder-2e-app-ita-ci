@@ -27,7 +27,7 @@ import type { Character, CreatureSize, EquippedItem, Proficiency, WeaponRunes } 
 import { ancestries } from '../data';
 import { getAncestryFeatures, getArmor, getBackgrounds, getClasses, getFeatById, getGear, getHeritageById, getShields, getWeapons } from '../data/pf2e-loader';
 import { getClassFeatureByName } from '../data/classFeatures';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { compareFeatSlots, getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { MANUAL_RULE_PREFIX, manualRuleKey } from './manualRuleKey';
 import { getItemSelections, camelFlag } from './itemRuleChoices';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
@@ -504,8 +504,8 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
             storedChoiceSelections(background.rules, character.backgroundChoices, background.name).selections);
     }
 
-    // Effective: in play at this level, and one copy only of a non-repeatable feat that an origin grants too
-    const inPlay = getEffectiveFeats(character);
+    // Effective at this level, in slot order so reselecting a feat does not reorder its modifiers.
+    const inPlay = getEffectiveFeats(character).sort(compareFeatSlots);
     const enhancementPicks = getCharacterEnhancementPicks(inPlay);
     for (const cf of inPlay) {
         const feat = getFeatById(cf.featId);
