@@ -1,0 +1,42 @@
+{
+ "Promise of Pain": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wrathful Presence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sister of the Golden Erinys Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem, MartialProficiency, AdjustStrike, ActorTraits non letti"
+ },
+ "Eye for Weakness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Golden Erinys Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fiendish Brand": {
+  "status": "C",
+  "priority": "L",
+  "note": "con l'interruttore acceso, sanguinamento persistente come pulsante del persistente del Colpo (mai nel danno); AdjustStrike non letta"
+ },
+ "Vengeance Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cruel Piercing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
