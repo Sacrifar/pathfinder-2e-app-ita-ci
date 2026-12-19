@@ -1,0 +1,137 @@
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileDelPacchetto, gruppi, matrice, nome } from './matrice.mjs';
+import { revisione } from './revisione.mjs';
+import { gestiBrowser } from '../../src/certificazione/banco/gestiBrowser.ts';
+
+function verifica(piano, artefatti) {
+    const errori = [];
+    const origine = revisione(errori);
+    const righe = [];
+    const durateMs = {};
+    const valido = Array.isArray(piano) && piano.length > 0 && new Set(piano).size === piano.length
+        && piano.every(id => typeof id === 'string' && id.trim());
+    const attesi = valido ? new Set(piano) : null;
+    if (!valido) errori.push('Piano assente, vuoto, duplicato o non valido, copertura non verificabile');
+    const strati = Object.values(gruppi).flatMap(g => g.strati);
+    const risultati = Object.fromEntries(strati.map(s => [s, []]));
+    for (const id of Object.keys(artefatti)) {
+        if (!matrice.some(job => nome(job) === id)) errori.push(id + ' pacchetto inatteso');
+    }
+    for (const job of matrice) {
+        const id = nome(job);
+        const a = artefatti[id];
+        const errore = motivo => errori.push(id + ' ' + motivo);
+        if (!a) {
+            errore(Object.hasOwn(artefatti, id) ? 'senza esito' : 'pacchetto mancante');
+            continue;
+        }
+        if (a.punta !== origine.punta) errore('punta diversa');
+        if (a.giro !== origine.giro) errore('giro diverso');
+        if (a.githubSha !== origine.githubSha) errore('GITHUB_SHA diverso');
+        if (a.ciBase !== origine.ciBase) errore('CI_BASE diversa');
+        if (a.progressoInnestato !== origine.progressoInnestato) errore('innesto diverso di progresso.ts');
+        if (a.tentativo !== 1) errore('tentativo ' + a.tentativo + ' non ammesso');
+        if (a.strato !== job.strato || a.parte !== job.parte || a.parti !== job.parti) errore('parte errata');
+        if (Number.isSafeInteger(a.durataMs) && a.durataMs >= 0) durateMs[id] = a.durataMs;
+        if (!Number.isInteger(a.codice)) errore('senza codice di uscita');
+        else if (a.codice !== 0) errore('codice ' + a.codice);
+        for (const f of fileDelPacchetto(job)) {
+            if (!Array.isArray(a.fileSuperati) || !a.fileSuperati.includes(f)) errore('nessuna prova superata in ' + f);
+        }
+        const richiesti = gruppi[job.strato].strati;
+        if (!Array.isArray(a.strati)) {
+            errore('senza esito degli strati');
+            continue;
+        }
+        if (a.strati.length !== richiesti.length) errore('numero di strati errato');
+        const parte = valido ? new Set(piano.filter((_, i) => i % job.parti === job.parte)) : null;
+        for (const s of richiesti) {
+            const voci = a.strati.filter(v => v?.strato === s);
+            if (voci.length !== 1 || !Array.isArray(voci[0].eseguiti)) {
+                errore(s + ' strato mancante, doppio o senza esito');
+                continue;
+            }
+            const { eseguiti, fatti, totali, scarti } = voci[0];
+            if ((parte && (!parte.size || totali !== parte.size)) || fatti !== totali || eseguiti.length !== fatti)
+                errore(s + ' avanzamento incompleto');
+            if (scarti !== 0) errore(s + ' scarti ' + scarti);
+            for (const pg of eseguiti) {
+                if (typeof pg?.id !== 'string' || !pg.id) {
+                    errore(s + ' PG senza identificativo');
+                    continue;
+                }
+                if (attesi && !attesi.has(pg.id)) {
+                    errore(s + ' PG inatteso ' + pg?.id);
+                    continue;
+                }
+                if (parte && !parte.has(pg.id)) errore(s + ' PG nella parte sbagliata ' + pg.id);
+                if (pg.scarti !== 0) errore(s + ' ' + pg.id + ' scarti ' + pg.scarti);
+                risultati[s].push(pg);
+            }
+        }
+    }
+    for (const s of strati) {
+        const visti = new Set();
+        let scarti = 0;
+        for (const pg of risultati[s]) {
+            if (visti.has(pg.id)) errori.push(s + ' PG doppio ' + pg.id);
+            visti.add(pg.id);
+            if (Number.isInteger(pg.scarti)) scarti += pg.scarti;
+        }
+        for (const id of attesi ?? []) if (!visti.has(id)) errori.push(s + ' PG mancante ' + id);
+        righe.push(s + ' ' + visti.size + '/' + (attesi?.size ?? '?') + ' PG distinti, scarti ' + scarti);
+    }
+    const gesti = new Set();
+    for (const pg of risultati.salvataggio) {
+        if (!Array.isArray(pg.gesti) || !pg.gesti.length || pg.gesti.some(g => !gestiBrowser.includes(g)))
+            errori.push('salvataggio comandi assenti o non validi ' + pg.id);
+        else for (const g of pg.gesti) gesti.add(g);
+    }
+    for (const g of gestiBrowser) if (!gesti.has(g)) errori.push('salvataggio comando mancante ' + g);
+    return { ...origine, piano, risultati, righe, durateMs, errori };
+}
+
+function confrontoL8(report) {
+    if (report?.numPassedTests !== 1 || report.testResults?.length !== 1) return false;
+    const suite = report.testResults[0];
+    if (typeof suite?.name !== 'string' || resolve(suite.name) !== resolve('src/certificazione/strati/scelte.cert.test.ts')
+        || !Array.isArray(suite.assertionResults)) return false;
+    const superate = suite.assertionResults.filter(t => t?.status === 'passed');
+    return superate.length === 1 && superate[0].title === 'aggrega i valori effettivi di tutte le parti del piano';
+}
+
+function leggi(file) {
+    try {
+        return JSON.parse(readFileSync(file, 'utf8'));
+    } catch (e) {
+        console.error(e.message);
+        return null;
+    }
+}
+
+if (import.meta.main) {
+    const dir = 'pacchetti';
+    const artefatti = {};
+    for (const id of existsSync(dir) ? readdirSync(dir) : [])
+        artefatti[id] = leggi(join(dir, id, 'esito.json'));
+    const piano = leggi(process.env.CERT_PIANO);
+    const esito = verifica(piano, artefatti);
+    const { errori, righe } = esito;
+    if (process.env.CERT_MATRICE !== 'success') errori.push('Matrice non riuscita');
+    if (process.env.CERT_SALVATAGGIO !== 'success') errori.push('Salvataggio non riuscito');
+    if (process.env.CERT_CHROMIUM !== 'success') errori.push('Browser non riuscito');
+    if (process.env.CERT_PREPARAZIONE !== 'success') errori.push('Preparazione o verifica finale fallita');
+    // Un filtro -t senza corrispondenze può uscire con 0 anche se salta tutti i test.
+    if (!confrontoL8(leggi('l8.json'))) errori.push('Confronto L8 assente o fallito');
+    const colore = errori.length ? 'ROSSO' : 'VERDE';
+    const testo = ['Banco ' + colore + ' ' + esito.punta + ' tentativo ' + esito.tentativo,
+        'GITHUB_SHA ' + esito.githubSha + ' CI_BASE ' + esito.ciBase,
+        'progresso.ts ' + (esito.progressoInnestato ? 'innestato' : 'originale'),
+        ...righe, ...Object.entries(esito.durateMs).map(([id, ms]) => id + ' esecuzione ' + (ms / 1000) + ' s'),
+        ...errori].join('\n') + '\n';
+    console.log(testo);
+    writeFileSync('riepilogo.txt', testo);
+    writeFileSync('esito.json', JSON.stringify({ colore, ...esito }, null, 2));
+    process.exitCode = Number(errori.length > 0);
+}
