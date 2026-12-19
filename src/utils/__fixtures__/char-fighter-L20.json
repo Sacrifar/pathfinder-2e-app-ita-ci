@@ -1,0 +1,641 @@
+{
+ "id": "c0e9edd3-3492-4be4-b1b8-1b36a51baced",
+ "name": "ErTigre",
+ "ancestryId": "972EkpJOPv9KkQIW",
+ "backgroundId": "wKiFedYlHCsM5wN4",
+ "classId": "8zn3cD6GSmoo1LW4",
+ "level": 20,
+ "abilityScores": {
+  "str": 22,
+  "dex": 18,
+  "con": 20,
+  "int": 10,
+  "wis": 14,
+  "cha": 18
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "str"
+  ],
+  "background": [
+   "str",
+   "con"
+  ],
+  "class": "str",
+  "free": [],
+  "levelUp": {
+   "1": [
+    "str",
+    "con",
+    "dex",
+    "wis"
+   ],
+   "2": [
+    "con"
+   ],
+   "3": [
+    "dex"
+   ],
+   "4": [
+    "cha"
+   ],
+   "5": [
+    "str"
+   ],
+   "7": [
+    "str"
+   ],
+   "8": [
+    "dex"
+   ],
+   "9": [
+    "con"
+   ],
+   "10": [
+    "cha"
+   ],
+   "12": [
+    "wis"
+   ],
+   "13": [
+    "cha"
+   ],
+   "14": [
+    "str"
+   ],
+   "15": [
+    "con"
+   ],
+   "17": [
+    "str"
+   ],
+   "18": [
+    "con"
+   ],
+   "19": [
+    "wis"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 328,
+  "max": 328,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Farming Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "master",
+  "reflex": "master",
+  "will": "master"
+ },
+ "perception": "master",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "master",
+  "itemBonus": 0,
+  "acBonus": 1,
+  "dexCap": 4
+ },
+ "speed": {
+  "land": 30,
+  "climb": 30,
+  "swim": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "legendary"
+  },
+  {
+   "category": "martial",
+   "proficiency": "legendary"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "legendary"
+  },
+  {
+   "category": "advanced",
+   "proficiency": "master"
+  },
+  {
+   "category": "group:brawling",
+   "proficiency": "legendary"
+  },
+  {
+   "category": "group:brawling:advanced",
+   "proficiency": "master"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "master"
+  },
+  {
+   "category": "medium",
+   "proficiency": "master"
+  },
+  {
+   "category": "heavy",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "master"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "snagging-strike",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "well-met-traveler",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "hobnobber",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "well-met-traveler"
+  },
+  {
+   "featId": "eyes-of-the-city",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "combat-grab",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "wrestler-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "titan-wrestler",
+   "level": 2,
+   "source": "bonus",
+   "slotType": "archetype",
+   "grantedBy": "wrestler-dedication"
+  },
+  {
+   "featId": "fleet",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "cat-fall",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "crushing-grab",
+   "level": 4,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "elbow-breaker",
+   "level": 4,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "cat's-luck",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "steady-balance",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "clawdancer-dedication",
+   "level": 6,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "wheeling-grab",
+   "level": 6,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "toughness",
+   "level": 7,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "quick-climb",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "blind-fight",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "whirling-throw",
+   "level": 8,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "felling-strike",
+   "level": 9,
+   "source": "general",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "lucky-break",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "kip-up",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "agile-grace",
+   "level": 10,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "strangle",
+   "level": 10,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "quick-swim",
+   "level": 11,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "swift-sneak",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "tactical-reflexes",
+   "level": 12,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "claw-snag",
+   "level": 12,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "black-cat-curse",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "foil-senses",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "aerial-piledriver",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "martial-artist-dedication",
+   "level": 14,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "legendary-sneak",
+   "level": 15,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "opening-stance",
+   "level": 15,
+   "source": "general",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "adamantine-body",
+   "level": 16,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "inescapable-grasp",
+   "level": 16,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "reliable-luck",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "cloud-jump",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "savage-critical",
+   "level": 18,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "echoing-violence",
+   "level": 18,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "canny-acumen",
+   "level": 19,
+   "source": "general",
+   "slotType": "general",
+   "choices": [
+    "system.saves.will.rank"
+   ],
+   "choiceMap": {
+    "canny-acumen_cannyAcumen_0": "system.saves.will.rank"
+   }
+  },
+  {
+   "featId": "boundless-reprisals",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "godbreaker",
+   "level": 20,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "shield-block",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  },
+  {
+   "featId": "hefty-hauler",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "3": "acrobatics",
+  "5": "stealth",
+  "7": "acrobatics",
+  "9": "athletics",
+  "11": "stealth",
+  "13": "diplomacy",
+  "15": "acrobatics",
+  "17": "athletics",
+  "19": "stealth"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "4tIVTg9wj56RrveA",
+   "instanceId": "inst-mwe35rjc-3e-dabftt",
+   "name": "Leather Armor",
+   "bulk": 1,
+   "invested": false,
+   "worn": true
+  }
+ ],
+ "equippedArmor": "4tIVTg9wj56RrveA",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 15,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": true,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": true,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:37.786Z",
+ "updatedAt": "2026-11-12T21:54:37.786Z",
+ "xp": 0,
+ "heritageId": "bLhIBwqdjTiVJ5qm",
+ "fighterWeaponGroup": "brawling",
+ "classDCProficiency": "master",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [
+  "low-light-vision"
+ ],
+ "senseDetails": [
+  {
+   "type": "low-light-vision",
+   "source": "Catfolk"
+  }
+ ],
+ "languages": [
+  "Amurrun",
+  "Common"
+ ],
+ "unassignedLanguageSlots": 0,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": -1,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": []
+ },
+ "archetypeDedications": {
+  "wrestler": {
+   "dedicationLevel": 2,
+   "featsCount": 7
+  },
+  "clawdancer": {
+   "dedicationLevel": 6,
+   "featsCount": 3
+  },
+  "martial artist": {
+   "dedicationLevel": 14,
+   "featsCount": 3
+  }
+ },
+ "backgroundLoreChoice": "Farming Lore",
+ "manualSkillTraining": [
+  "acrobatics",
+  "deception",
+  "intimidation",
+  "stealth"
+ ]
+}
