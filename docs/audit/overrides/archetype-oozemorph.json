@@ -1,0 +1,42 @@
+{
+ "Disturbing Defense": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance con contatore flag; ItemAlteration non letta"
+ },
+ "Hideous Ululation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ooze Empathy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Oozemorph Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Occultismo (ActiveEffectLike); FlatModifier Riflessi/Diplomazia con predicato (opzionale); contatore flag; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Peculiar Anatomy": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance/FlatModifier con predicato; ItemAlteration non letta"
+ },
+ "Rubbery Skin": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance con contatore flag: applicazione non verificata"
+ },
+ "Uncanny Suction": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed climb letto da recalcMovementSenses + FlatModifier CD Riflessi con predicato"
+ },
+ "Vacate Vision": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ }
+}
