@@ -1,0 +1,456 @@
+{
+  "id": "qa000124-0000-4000-8000-000000000124",
+  "name": "Mago Gradi QA L20",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 20,
+  "abilityScores": {
+    "str": 10,
+    "dex": 21,
+    "con": 19,
+    "int": 22,
+    "wis": 19,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "int",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "int",
+    "free": [
+      "int",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 208,
+    "max": 208,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    },
+    {
+      "category": "martial",
+      "proficiency": "expert"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    },
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "fighter-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "barbarian-dedication",
+      "level": 4,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "guardian-dedication",
+      "level": 6,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "gunslinger-dedication",
+      "level": 8,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "thaumaturge-dedication",
+      "level": 10,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "resolute",
+      "level": 12,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "diverse-weapon-expert",
+      "level": 14,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "juggernaut's-fortitude",
+      "level": 16,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "ironclad-fortitude",
+      "level": 18,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "eagle-eye",
+      "level": 20,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "legendary",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      },
+      "6": {
+        "max": 3,
+        "used": 0
+      },
+      "7": {
+        "max": 3,
+        "used": 0
+      },
+      "8": {
+        "max": 3,
+        "used": 0
+      },
+      "9": {
+        "max": 3,
+        "used": 0
+      },
+      "10": {
+        "max": 1,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "archetypeDedications": {
+    "fighter": {
+      "dedicationLevel": 2,
+      "featsCount": 2
+    },
+    "barbarian": {
+      "dedicationLevel": 4,
+      "featsCount": 2
+    },
+    "guardian": {
+      "dedicationLevel": 6,
+      "featsCount": 2
+    },
+    "gunslinger": {
+      "dedicationLevel": 8,
+      "featsCount": 2
+    },
+    "thaumaturge": {
+      "dedicationLevel": 10,
+      "featsCount": 2
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [
+    {
+      "classType": "fighter",
+      "proficiency": "trained",
+      "ability": "cha",
+      "dedicated": false
+    },
+    {
+      "classType": "barbarian",
+      "proficiency": "trained",
+      "ability": "str",
+      "dedicated": false
+    },
+    {
+      "classType": "guardian",
+      "proficiency": "trained",
+      "ability": "str",
+      "dedicated": false
+    },
+    {
+      "classType": "gunslinger",
+      "proficiency": "trained",
+      "ability": "dex",
+      "dedicated": false
+    },
+    {
+      "classType": "thaumaturge",
+      "proficiency": "trained",
+      "ability": "cha",
+      "dedicated": false
+    }
+  ],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 7,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
