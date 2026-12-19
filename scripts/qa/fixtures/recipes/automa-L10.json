@@ -1,0 +1,1 @@
+{ "base": "utente-taren-voss-kineticist-L5.json", "out": "automa-L10.json", "set": { "level": 10, "name": "Taren Automa L10", "ancestryId": "kYsBAJ103T44agJF", "heritageId": "B3eATjjSusACHqBR" }, "removeFeats": ["swift"], "addFeats": [ { "featId": "arcane-propulsion", "level": 9, "source": "bonus" }, { "featId": "fledgling-flight", "level": 1, "source": "bonus" } ] }
