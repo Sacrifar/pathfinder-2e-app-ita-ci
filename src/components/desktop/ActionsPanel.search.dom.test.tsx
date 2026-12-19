@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+/**
+ * Fix QA giro H (E), riga 1c: la cerca del pannello Azioni trova «Sgambettare» (Trip: Atletica, nessun addestramento richiesto) sia scrivendo il nome inglese «Trip» sia il nome
+ * italiano della carta; la carta c'è per un personaggio nuovo con Atletica non addestrata.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { LanguageProvider } from '../../hooks/useLanguage';
+import { getClassIdByName } from '../../data/classMetadata';
+import { createEmptyCharacter, type Character } from '../../types/character';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { ActionsPanel } from './ActionsPanel';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let container: HTMLDivElement;
+let root: Root;
+beforeEach(() => { container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container); });
+afterEach(() => { act(() => root.unmount()); container.remove(); localStorage.clear(); });
+
+const fighter = (): Character => recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 1 } as Character);
+
+const search = async (language: 'en' | 'it', query: string) => {
+    localStorage.setItem('pf2e-language', language);
+    await act(async () => { root.render(<LanguageProvider><ActionsPanel character={fighter()} onActionClick={() => undefined} /></LanguageProvider>); });
+    const input = container.querySelector<HTMLInputElement>('input[type="text"], input[type="search"], input:not([type])')!;
+    expect(input, 'campo di ricerca').toBeTruthy();
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, query);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    return Array.from(container.querySelectorAll('.action-card')).map(c => c.textContent ?? '');
+};
+
+describe('Cerca nel pannello Azioni: Sgambettare (Trip)', () => {
+    it.each([['it', 'Trip'], ['it', 'Sgambett'], ['en', 'Trip']] as const)('lingua %s, cerca «%s»: la carta c\'è', async (language, query) => {
+        const cards = await search(language, query);
+        expect(cards.some(c => /Trip|Sgambett/i.test(c)), cards.join(' | ')).toBe(true);
+    });
+});
