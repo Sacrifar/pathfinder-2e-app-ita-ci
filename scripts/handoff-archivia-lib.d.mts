@@ -1,0 +1,11 @@
+export const MAX_DIARIO: number;
+export const MAX_BYTES: number;
+export const MAX_RIGA: number;
+export const SEZIONI: string[];
+export function detectEol(text: string): '\r\n' | '\n';
+export function slugify(nome: string): string;
+export function extractFase(text: string): string | null;
+export function archiviaDiario(text: string, max?: number): { text: string; spostate: string[] };
+export function bloccoDiario(spostate: string[], eol?: string): string;
+export function archiviaFile(file: string): { moved: number; diarioPath: string | null };
+export function controllaHandoff(text: string): string[];
