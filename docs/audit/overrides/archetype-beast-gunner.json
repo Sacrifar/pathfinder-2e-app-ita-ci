@@ -1,0 +1,32 @@
+{
+ "Drain Vitality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Expert Beast Gunner Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Controlled Bullet": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Beast Gunner Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Beast Gunner Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "competenza di lancio (subfeatures) e voce di incantesimi (dedicationSpellcasting 'beast-gunner', richiede Basic Beast Gunner Spellcasting); armi bestia come marziali per la competenza non calcolato; GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Beast Gunner Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 (dedicationSpellcasting beast-gunner)"
+ }
+}
