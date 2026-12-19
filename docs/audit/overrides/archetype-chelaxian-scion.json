@@ -1,0 +1,22 @@
+{
+ "Chelaxian Scion Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "FlatModifier Inganno/Intimidire/TS Volonta' con predicato (opzionale), GrantItem, ChoiceSet; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Aristocratic Arms": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/CriticalSpecialization non lette"
+ },
+ "Patronize the Arts": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stoic as Hell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

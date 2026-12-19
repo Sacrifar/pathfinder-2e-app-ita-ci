@@ -1,0 +1,562 @@
+{
+  "Anathema (Druid)": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo; rimossa checkDruidAnathema (inutilizzata, armatura di metallo pre-Remaster); anatema per ordine ora dal testo Foundry (druidOrderSystem.ts)"
+  },
+  "Animal Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Atletica (getSpecializationTrainedSkills), classGrantedFeats concede Animal Companion (bloccato) alla scelta, classSpellExtras aggiunge Heal Animal ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Leaf Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Diplomazia (getSpecializationTrainedSkills), classGrantedFeats concede Leshy Familiar (bloccato) alla scelta, classSpellExtras aggiunge Cornucopia ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Storm Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Acrobazia (getSpecializationTrainedSkills), classGrantedFeats concede Storm Born (bloccato) alla scelta, classSpellExtras aggiunge Tempest Surge ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Untamed Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Intimidire (getSpecializationTrainedSkills), classGrantedFeats concede Untamed Form (bloccato) alla scelta, classSpellExtras aggiunge Untamed Shift ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Cultivation Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Artigianato (getSpecializationTrainedSkills), classGrantedFeats concede Leshy Familiar (bloccato) alla scelta, classSpellExtras aggiunge Cornucopia ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Flame Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Acrobazia (getSpecializationTrainedSkills), classGrantedFeats concede Fire Lung (bloccato) alla scelta, classSpellExtras aggiunge Wildfire ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Spore Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Intimidire (getSpecializationTrainedSkills), classGrantedFeats concede Leshy Familiar (bloccato) alla scelta, classSpellExtras aggiunge Mushroom Patch ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Stone Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Artigianato (getSpecializationTrainedSkills), classGrantedFeats concede Steadying Stone (bloccato) alla scelta, classSpellExtras aggiunge Crushing Ground ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Wave Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta in classSpecializations (druid_orders); recalcAbilitiesSkills addestra Medicina (getSpecializationTrainedSkills), classGrantedFeats concede Shore Step (bloccato) alla scelta, classSpellExtras aggiunge Rising Surf ai focusSpells (ricostruito da zero); dati in druidOrderSystem.ts; test druidOrderSystem.test.ts; non verificato nel browser"
+  },
+  "Druidic Order": {
+    "status": "A",
+    "priority": "-",
+    "note": "tutti e 9 gli ordini (Animal, Leaf, Storm, Untamed, Cultivation, Flame, Spore, Stone, Wave) con abilita', talento e incantesimo focale reali; dati inventati rimossi; test druidOrderSystem.test.ts; non verificato nel browser; Order Explorer non gestito"
+  },
+  "Voice of Nature": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta Animal/Plant Empathy nel piano (druidVoiceOfNature) e talento concesso da ensureDruidGrants; test druidGaps.test.ts"
+  },
+  "Wildsong": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Druid Spellcasting": {
+    "status": "A",
+    "priority": "-",
+    "note": "slot preparati (spellSlotProgression, prepared, Wis, primale), 5 cantrip (getCantripsKnown), rango FULL_CASTER (classProgressions); letto dal codice, non verificato in esecuzione"
+  },
+  "Shield Block": {
+    "status": "A",
+    "priority": "-",
+    "note": "concesso al Druido (ensureDruidGrants, talento generale bonus); la reazione la usa il giocatore con lo scudo; test druidGaps.test.ts"
+  },
+  "Fortitude Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions: Tempra esperto a 3 (coerente col JSON)"
+  },
+  "Perception Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions: perception esperto a 3"
+  },
+  "Reflex Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions: Riflessi esperto a 5"
+  },
+  "Expert Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions spellcasting FULL_CASTER: esperto a 7 (CD e attacco incantesimi)"
+  },
+  "Master Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions spellcasting: maestro a 15"
+  },
+  "Legendary Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions spellcasting: leggendario a 19"
+  },
+  "Druid Weapon Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "voce Foundry duplicata (non nella lista della classe, che usa 'Weapon Expertise'): effetto (semplici e disarmato esperto a 11) calcolato da classProgressions"
+  },
+  "Weapon Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions: semplici e disarmato esperto a 11; le altre regole (CriticalSpecialization, martial) non riguardano il Druido"
+  },
+  "Medium Armor Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions: leggera/media/senza armatura esperto a 13"
+  },
+  "Weapon Specialization": {
+    "status": "A",
+    "priority": "-",
+    "note": "weaponSpecialization.ts: Druid CASTER_LEVELS (13), +2/+3/+4 per rango esperto/maestro/leggendario, usato da damageBreakdown e pf2e-math"
+  },
+  "Wild Willpower": {
+    "status": "A",
+    "priority": "-",
+    "note": "saveDegreeUpgrades: Volonta' maestro a 11 => successo diventa critico (fonte Wild Willpower); test in saveDegreeUpgrades.test.ts"
+  },
+  "Primal Hierophant": {
+    "status": "A",
+    "priority": "L",
+    "note": "slot di 10° rango a 19 in spellSlotProgression (BARD_PROGRESSION livello 19: 1 di 10°); non verificato in esecuzione"
+  },
+  "Animal Companion": {
+    "status": "A",
+    "priority": "-",
+    "note": "druidCompanion + animalCompanion.ts/ClassCompanionPanel/PetsPanel: statistiche del compagno calcolate (petStats, test animalCompanion/petStats); il talento non e' concesso dall'Ordine Animale (va preso a mano)"
+  },
+  "Animal Empathy": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (detector hasAnimalEmpathy usato solo da DruidModal)"
+  },
+  "Fire Lung": {
+    "status": "B",
+    "priority": "-",
+    "note": "CD 10 (5 con aiuto) contro danni persistenti da fuoco e niente occultamento da fumo mostrati nel modale (testo): l'app non traccia le prove di recupero dei danni persistenti [chiusa su decisione dell'utente: il resto si gestisce al tavolo, l'app non lo traccia]"
+  },
+  "Leshy Familiar": {
+    "status": "A",
+    "priority": "-",
+    "note": "+1 abilita' del famiglio fuori dal limite; fam-plant/fam-fungus (una sola, richiedono il talento) e fam-grasping-tendrils/fam-purify-air/fam-verdant-burst (Leshy Familiar Secrets, una sola) in pets.ts, regole in leshyFamiliar.ts (canToggleAbility) usate da PetsPanel (creazione e modifica, visibili solo col talento; famiglio salvato unito al catalogo per id); test leshyFamiliar.test.ts; non verificato nel browser"
+  },
+  "Plant Empathy": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Shore Step": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Steadying Stone": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Storm Born": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (getStormBornBonuses in druidOrderSystem.ts e' testo mostrato nel modale)"
+  },
+  "Untamed Form": {
+    "status": "B",
+    "priority": "-",
+    "note": "forme reali dagli incantesimi di forma (Pest, Animal, ... per rango = ceil(livello/2), talenti), durata 10 min Pest / 1 min altre, attiva/termina dal modale con tick in round; le statistiche della battle form (CA, attacchi) restano nella descrizione dell'incantesimo, non calcolate; test druidGaps.test.ts [chiusa su decisione dell'utente: il resto si gestisce al tavolo, l'app non lo traccia]"
+  },
+  "Verdant Weapon": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta arma di livello 0 addestrata nel piano (druidVerdantWeapon); l'arma-seme compare nell'equipaggiamento (ensureVerdantWeapon), rune spostate al cambio; i 10 minuti di preparazione e la restrizione metallo/parti meccaniche sono del giocatore; test druidGaps.test.ts"
+  },
+  "Call of the Wild": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (sostituzione slot con Summon Animal/Plant)"
+  },
+  "Order Explorer": {
+    "status": "A",
+    "priority": "-",
+    "note": "talento di 1° livello concesso (druidGaps.ts) e appartenenza all'ordine per i prerequisiti (druidOrderSystem.getDruidOrderMemberships/checkDruidOrderPrereq, usati da prereqValidator.ts: 'leaf order', 'flame stone storm or wave order', '<incantesimo> order spell', 'leaf order or Untamed Form'; Cultivation e Spore contano come Leaf); anatema dell'ordine acquisito resta testo; test druidGaps.test.ts; non verificato nel browser"
+  },
+  "Anthropomorphic Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Humanoid Form tra le forme (rango 2, 10 minuti)"
+  },
+  "Cryptic Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Elemental Summons": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Fire Resistance": {
+    "status": "A",
+    "priority": "-",
+    "note": "regola Resistance floor(livello/2) fuoco applicata dalla pipeline feat (recalcDefenses, formula valutata); +1 circostanza ai TS vs fuoco come modificatore opzionale (predicato 'fire' = roll option); non verificato in esecuzione"
+  },
+  "Forest Passage": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Form Control": {
+    "status": "A",
+    "priority": "-",
+    "note": "checkbox nel modale: lancio 2 ranghi sotto, durata 1 ora o quella indicata se maggiore"
+  },
+  "Leshy Familiar Secrets": {
+    "status": "A",
+    "priority": "-",
+    "note": "+1 abilita' del famiglio (getDruidFamiliarAbilityBonus, petStats); la restrizione alle abilita' leshy e' del giocatore"
+  },
+  "Mature Animal Companion (Druid)": {
+    "status": "A",
+    "priority": "-",
+    "note": "companionStage.ts: compagno maturo da questo talento, statistiche in petStats"
+  },
+  "Natural Swimmer": {
+    "status": "A",
+    "priority": "-",
+    "note": "regola BaseSpeed swim 15 applicata da recalcMovementSenses"
+  },
+  "Order Magic": {
+    "status": "A",
+    "priority": "-",
+    "note": "scelta dell'ordine sul talento (flag orderMagic, featChoiceParsing); classSpellExtras aggiunge l'incantesimo d'ordine iniziale ai focusSpells (nessun Punto Focus extra, il testo non lo dice); l'elenco offre tutti gli ordini, non solo quelli scelti con Order Explorer; test druidOrderSystem.test.ts"
+  },
+  "Sheltering Cave": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (attivita' di 10 minuti)"
+  },
+  "Snowdrift Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Advanced Elemental Spell": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats (choice advancedOrder): Combustion/Stone Lance/Powerful Inhalation/Pulverizing Cascade in base all'ordine di classe + 1 Punto Focus; test druidOrderSystem.test.ts"
+  },
+  "Current Spell": {
+    "status": "A",
+    "priority": "-",
+    "note": "armato: bonus +1 CA e +1 TS come modificatori opzionali (condizione sul tiro; +2 vs distanza nel testo), promemoria; plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Fungal Exhalation": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale + 1 punto Focus (pool add)"
+  },
+  "Green Empathy": {
+    "status": "A",
+    "priority": "-",
+    "note": "FlatModifier +2 circostanza a Diplomazia (Richiesta, bersaglio pianta) come modificatore opzionale; predicato action:request / target:trait:plant"
+  },
+  "Grown of Oak": {
+    "status": "A",
+    "priority": "-",
+    "note": "innateSpellSourcesClass: Oaken Resilience a volonta' al rango ceil(livello/2)-1 (heightenedRankByLevel); il famiglio non e' incluso (bersaglio non modellato); test druidOrderSystem.test.ts"
+  },
+  "Hedge Prison": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale + 1 punto Focus"
+  },
+  "Insect Shape": {
+    "status": "B",
+    "priority": "-",
+    "note": "Insect Form (rango 3) tra le forme; le 24 ore per le forme non volanti del Pest non sono tracciate (si termina a mano) [chiusa su decisione dell'utente: il resto si gestisce al tavolo, l'app non lo traccia]"
+  },
+  "Instinctive Support": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (reazione)"
+  },
+  "Misty Transformation": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Storm Retribution": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (lancia Tempest Surge come reazione)"
+  },
+  "Toppling Transformation": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Deimatic Display": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (Intimidire con +2 circostanza)"
+  },
+  "Ferocious Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Dinosaur Form tra le forme; +1 stato ad Atletica come modificatore opzionale finche' si e' in forma (activateWildShape)"
+  },
+  "Fey Caller": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Fiery Retort": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (danno fuoco = livello)"
+  },
+  "Floral Restoration": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (1 Focus + guarigione una volta al giorno)"
+  },
+  "Forgotten Presence": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Incredible Companion (Druid)": {
+    "status": "A",
+    "priority": "-",
+    "note": "companionStage.ts: compagno incredibile (nimble/savage) dal talento"
+  },
+  "Raise Menhir": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Soaring Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Aerial Form tra le forme; +1 stato ad Acrobazia come modificatore opzionale in forma"
+  },
+  "Wind Caller": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale Stormwind Flight + 1 punto Focus"
+  },
+  "Elemental Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "forme elementali reali (Elemental Form rango 5) e resistenza 5 al fuoco finche' si e' in forma diversa da Elemental Form (activateWildShape); statistiche nella descrizione dell'incantesimo"
+  },
+  "Harden Flesh": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (resistenza fisica 3→6)"
+  },
+  "Healing Transformation": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Plant Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Plant Form 1/giorno innato al massimo slot: rango 5 a liv. 10, poi ceil(livello/2) (6 a 11 ... 10 a 19) via heightenedRankByLevel in innateSpellSourcesClass.ts; test classFeatFocusSpells.test.ts"
+  },
+  "Primal Howl": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (manovra avanzata del compagno)"
+  },
+  "Pristine Weapon": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Side by Side (Druid)": {
+    "status": "B",
+    "priority": "L",
+    "note": "ActiveEffectLike flanking.canGangUp: nessun calcolo di fiancheggiamento nell'app"
+  },
+  "Thunderclap Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Defensive Dismissal": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (reazione)"
+  },
+  "Dragon Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Dragon Form tra le forme; resistenza 5 a contundente o veleno scelta nel modale"
+  },
+  "Explosive Metamorphosis": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Garland Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Green Tongue": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Pesh Skin": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Primal Focus": {
+    "status": "A",
+    "priority": "-",
+    "note": "Refocus riempie la riserva (RestModal, hasDruidPrimalFocus); test druidGaps.test.ts"
+  },
+  "Primal Summons": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale + 1 punto Focus"
+  },
+  "Purifying Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Uplifting Winds": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Wandering Oasis": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Bizarre Transformation": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Cleansing Transformation": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Reactive Transformation": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "Sow Spell": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts"
+  },
+  "Specialized Companion (Druid)": {
+    "status": "A",
+    "priority": "-",
+    "note": "companionStage.ts: specializzazione del compagno (fino a 3 volte), statistiche in petStats"
+  },
+  "Timeless Nature": {
+    "status": "A",
+    "priority": "-",
+    "note": "FlatModifier +2 stato ai TS vs malattie/magia primale come modificatore opzionale (predicato 'disease'/'primal' = roll option); non invecchiare solo testo"
+  },
+  "Verdant Metamorphosis": {
+    "status": "B",
+    "priority": "L",
+    "note": "promemoria nel modale del Druido (getDruidFeatReminders, druidGaps.ts): l'effetto dipende da terreno/bersagli/liste incantesimi, che al tavolo non esistono; test druidGaps.test.ts"
+  },
+  "Impaling Briars": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale + 1 punto Focus"
+  },
+  "Monstrosity Shape": {
+    "status": "A",
+    "priority": "-",
+    "note": "Monstrosity Form (rango 8) tra le forme"
+  },
+  "Too Much to Swallow": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo (reazione)"
+  },
+  "Invoke Disaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale Storm Lord + 1 punto Focus"
+  },
+  "Perfect Form Control": {
+    "status": "A",
+    "priority": "-",
+    "note": "con Form Control la durata e' illimitata (calculateWildShapeDuration)"
+  },
+  "Primal Aegis": {
+    "status": "A",
+    "priority": "-",
+    "note": "toggle nel modale: resistenza = mod. Saggezza ai sei tipi come resistenze manuali; gli alleati entro 9 m li gestisce il tavolo; test druidGaps.test.ts"
+  },
+  "Apex Companion": {
+    "status": "A",
+    "priority": "-",
+    "note": "archetypeSpellFeats: incantesimo focale + 1 punto Focus (test classFeatFocusSpells.test.ts)"
+  },
+  "Heart of the Kaiju": {
+    "status": "B",
+    "priority": "L",
+    "note": "ChoiceSet tipo di danno non letto, forma kaiju assente; solo testo"
+  },
+  "Hierophant's Power": {
+    "status": "A",
+    "priority": "-",
+    "note": "secondo slot di 10° rango (classSpellExtras); test druidGaps.test.ts"
+  },
+  "Ley Line Conduit": {
+    "status": "C",
+    "priority": "L",
+    "note": "plasmaggio armabile nella barra del Druido in SpellsPanel (druidGaps.ts): promemoria dell'effetto sul prossimo incantesimo, perche' bersagli/terreno/aree non esistono al tavolo; test druidGaps.test.ts; non consumare lo slot resta al giocatore"
+  },
+  "True Shapeshifter": {
+    "status": "B",
+    "priority": "L",
+    "note": "GrantItem azione True Shapeshift non concesso; Nature Incarnate 1/giorno non modellato"
+  },
+  "Verdant Presence": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo"
+  },
+  "True Shapeshift": {
+    "status": "B",
+    "priority": "L",
+    "note": "azione solo testo, nessun riferimento nel codice"
+  },
+  "Verdant Rest": {
+    "status": "B",
+    "priority": "L",
+    "note": "azione solo testo, nessun riferimento nel codice"
+  }
+}
