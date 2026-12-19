@@ -1,0 +1,32 @@
+{
+ "Acquired Tolerance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Advanced Poisoncraft": {
+  "status": "A",
+  "priority": "L",
+  "note": "ActiveEffectLike advancedAlchemy.maxSlot letto da craftingSlots"
+ },
+ "Chemical Contagion": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Poison Coat": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Poisoner Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "CraftingAbility letta da craftingSlots e formule veleno (alchemicalCraftingFormulas); creazione giornaliera senza UI dedicata"
+ },
+ "Poisoner's Twist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
