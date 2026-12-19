@@ -1,0 +1,126 @@
+.storage-error-notice {
+    position: fixed;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    left: 1rem;
+    z-index: 100001;
+    width: min(28rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 2px solid #c0392b;
+    border-radius: 0.5rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: 0 4px 24px #0006;
+    font-size: 0.875rem;
+}
+
+/* Narrow screens: always at the bottom (never over the header with Menu / tabs), tall at most half the screen and
+   scrolling inside. The update notice shares the bottom edge, but this one stays above it (higher z-index). */
+@media (max-width: 56rem) {
+    .storage-error-notice {
+        max-height: 50vh;
+        overflow-y: auto;
+    }
+}
+
+/* While the notice is visible the component sets --storage-notice-h (its height) and data-storage-notice on <html>:
+   the panels that scroll under it get a spacer that tall at their end, so the last row (e.g. the roll button of the
+   last skill) scrolls above the notice instead of staying behind it. The panel's own bottom padding / inset covers the
+   gap under the notice. A pseudo-element, not padding: the panels keep their own padding. `.skills-list-box > .skills-list`
+   is the sheet's skill list only (the Oracle / Rogue modals reuse the `.skills-list` class for a short badge list);
+   `.main-content-area` is the scrolling container of every tab of the third column.
+   The spacer goes ONCE, on the innermost element that holds the last row: the Impulses panel and the Spells list
+   (`.impulse-panel`, `.spells-tab-content`), so the outer containers (`.main-content-area`, `.mobile-sheet-content`) skip it
+   when they hold one of them (otherwise two spacers). Both scroll inside themselves, except the Impulses panel on a phone:
+   there it grows with its content and, being last in the Attack tab, its spacer still ends the page scroll. */
+html[data-storage-notice] :is(
+    .skills-list,
+    .level-sections-container,
+    .impulse-panel,
+    .spells-tab-content,
+    :is(.main-content-area, .mobile-sheet-content):not(:has(.impulse-panel, .spells-tab-content))
+)::after {
+    content: '';
+    display: block;
+    flex: none;
+    height: var(--storage-notice-h, 0px);
+    /* A scrolling area shorter than the notice (e.g. 1440x900, long sheet, notice expanded) would show only the spacer at
+       the end of the scroll and the last row would be scrolled out of view: the spacer leaves at least 3rem of content.
+       A percentage that cannot be resolved (auto-height container) makes max-height `none`: the spacer stays whole. */
+    max-height: max(1rem, calc(100% - 3rem));
+}
+
+/* The "Show / Hide plan" button is absolutely positioned at the bottom left of the desktop layout (inline style, so a
+   transform property, not `bottom`): while the notice is visible (expanded or reduced) it rises above it. The notice
+   sits 1rem from the bottom edge, the button 4px. */
+html[data-storage-notice] .desktop-main > .modal-btn.modal-btn-secondary:first-child {
+    translate: 0 calc(-1 * (var(--storage-notice-h, 0px) + 1rem));
+}
+
+.storage-error-notice p {
+    margin: 0.5rem 0 0;
+    line-height: 1.4;
+}
+
+/* Title row: the Reduce button sits at the right so the action row keeps its original height */
+.storage-error-notice__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.storage-error-notice .storage-error-notice__collapse {
+    padding: 0.25rem 0.625rem;
+}
+
+.storage-error-notice__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* One-line bar (the notice reduced): icon + short text + Retry + Expand, at most 48px tall */
+.storage-error-notice--compact {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    max-height: 3rem;
+    padding: 0.375rem 0.5rem;
+    overflow: hidden;
+    font-size: 0.8125rem;
+}
+
+.storage-error-notice__icon {
+    flex: none;
+    color: #e74c3c;
+}
+
+.storage-error-notice__compact-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.storage-error-notice.storage-error-notice--compact button {
+    flex: none;
+    padding: 0.25rem 0.5rem;
+    white-space: nowrap;
+}
+
+.storage-error-notice button {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-secondary-500);
+    border-radius: 0.25rem;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.storage-error-notice button:hover,
+.storage-error-notice button:focus-visible {
+    outline: 2px solid var(--color-secondary-500);
+    outline-offset: 2px;
+}
