@@ -1,0 +1,42 @@
+{
+ "Advanced Martial Magic": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento magus (meta' livello) non offerta"
+ },
+ "Basic Magus Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Basic Martial Magic": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento magus 1-2; filtro livello non verificato"
+ },
+ "Expert Magus Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Hybrid Study Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo di confluenza focus dal 'hybrid study' scelto (archetypeSpellFeats choice hybridStudy)"
+ },
+ "Magus Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Arcano (ActiveEffectLike), armi semplici, competenza di lancio e voce arcana preparata (dedicationSpellcasting magus, richiede Basic); libro degli incantesimi di base solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Master Magus Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Spellstriker": {
+  "status": "C",
+  "priority": "M",
+  "note": "GrantItem dell'azione Spellstrike (non risolta); nessuna meccanica di Spellstrike per l'archetipo"
+ }
+}
