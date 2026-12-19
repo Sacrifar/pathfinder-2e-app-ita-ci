@@ -1,0 +1,18 @@
+{
+  "base": "GC1-chierico-promemoria-guarigione-L16.json",
+  "out": "TG3-bacchetta-faro-vitale-L16.json",
+  "set": {
+    "id": "qa000997-0000-4000-8000-000000000997",
+    "name": "Bacchetta Faro Vitale QA L16",
+    "equipment": [
+      {
+        "id": "Sn7v9SsbEDMUIwrO",
+        "instanceId": "qa-wand-faro",
+        "name": "Magic Wand (4th-Rank Spell)",
+        "bulk": 0,
+        "quantity": 1,
+        "wand": { "spellId": "ikSb3LRGnrwXJBVX" }
+      }
+    ]
+  }
+}
