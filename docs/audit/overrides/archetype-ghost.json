@@ -1,0 +1,67 @@
+{
+ "Fling Head": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Frightful Moan": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ghost Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "ghostArchetype.ts + GhostModal (forma fantasma); BaseSpeed fly/ActorTraits/AdjustStrike: applicazione completa non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Ghost Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ghostly Condemnation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ghostly Grasp": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Ghostly Resistance": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp negativo e Resistance (recalcDefenses, commento esplicito su Ghostly Resistance)"
+ },
+ "Haunting Memories": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Headless Haunt": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Klingegeist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pass Through": {
+  "status": "P",
+  "priority": "L",
+  "note": "riferimento in ghostArchetype.ts; effetto non verificato"
+ },
+ "Rejuvenation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unlimited Ghost Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
