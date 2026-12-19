@@ -1,0 +1,15 @@
+{
+  "base": "Q06-ladro-presa-L16.json",
+  "out": "bb1/BB1-ladro-concessi-L20.json",
+  "set": { "id": "qa-bb1-ladro", "name": "Ladro BB1 L20", "level": 20, "feats": [] },
+  "addFeats": [
+    { "featId": "aldori-duelist-dedication", "level": 2, "source": "class", "slotType": "archetype" },
+    { "featId": "additional-lore", "level": 2, "source": "bonus", "slotType": "archetype", "grantedBy": "aldori-duelist-dedication", "choices": ["Dueling"], "choiceMap": { "lore": "Dueling" } },
+    { "featId": "chelaxian-scion-dedication", "level": 10, "source": "class", "slotType": "archetype" },
+    { "featId": "additional-lore", "level": 10, "source": "bonus", "slotType": "archetype", "grantedBy": "chelaxian-scion-dedication", "choices": ["Devil"], "choiceMap": { "lore": "Devil" } },
+    { "featId": "advanced-general-training", "level": 13, "source": "ancestry", "slotType": "ancestry", "choiceMap": { "advancedGeneralTraining": "toughness" }, "choices": ["toughness"] },
+    { "featId": "toughness", "level": 13, "source": "bonus", "slotType": "ancestry", "grantedBy": "advanced-general-training" },
+    { "featId": "advanced-general-training", "level": 17, "source": "ancestry", "slotType": "ancestry", "choiceMap": { "advancedGeneralTraining": "additional-lore" }, "choices": ["additional-lore"] },
+    { "featId": "additional-lore", "level": 17, "source": "bonus", "slotType": "ancestry", "grantedBy": "advanced-general-training", "choices": ["Sailing"], "choiceMap": { "lore": "Sailing" } }
+  ]
+}
