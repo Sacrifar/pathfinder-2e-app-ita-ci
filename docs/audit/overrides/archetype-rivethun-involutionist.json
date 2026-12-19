@@ -1,0 +1,32 @@
+{
+ "Basic Rivethun Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Expert Rivethun Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Rivethun Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Rivethun Involutionist Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Natura/Religione (ActiveEffectLike) e competenza di lancio (dedicationSpellcasting)"
+ },
+ "Specialized Spirit Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spirit Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

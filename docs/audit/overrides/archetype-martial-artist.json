@@ -1,0 +1,47 @@
+{
+ "Adamantine Body": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Black Powder Flash": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Echoing Violence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Follow-Up Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grievous Blow": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice disarmato con predicato (opzionale)"
+ },
+ "Martial Artist Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "pugno come arma con dado maggiore (fistStrike, regola Strike del Foundry mappata); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Path of Iron": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Powder Punch Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Thunder Clap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
