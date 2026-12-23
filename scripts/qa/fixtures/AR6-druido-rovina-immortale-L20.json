@@ -1,0 +1,377 @@
+{
+  "id": "qa000806-0000-4000-8000-000000000806",
+  "name": "QA Druido Cavalcatura L20",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "7s57JDCaiYYCAdFx",
+  "level": 20,
+  "abilityScores": {
+    "str": 22,
+    "dex": 20,
+    "con": 19,
+    "int": 12,
+    "wis": 19,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 248,
+    "max": 248,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "medium",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "animal-companion",
+      "level": 1,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "apocalypse-rider-dedication",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "steal-death",
+      "level": 16,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "night-terror",
+      "level": 18,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "immortal-ruin",
+      "level": 20,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class:druid:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "7s57JDCaiYYCAdFx",
+    "tradition": "primal",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "legendary",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      },
+      "6": {
+        "max": 3,
+        "used": 0
+      },
+      "7": {
+        "max": 3,
+        "used": 0
+      },
+      "8": {
+        "max": 3,
+        "used": 0
+      },
+      "9": {
+        "max": 3,
+        "used": 0
+      },
+      "10": {
+        "max": 1,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "archetypeDedications": {
+    "apocalypse rider": {
+      "dedicationLevel": 12,
+      "featsCount": 4
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "druidCompanion": {
+    "companionTypeId": "horse",
+    "hitPoints": {
+      "current": 208,
+      "max": 208
+    },
+    "incredibleChoice": "nimble"
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

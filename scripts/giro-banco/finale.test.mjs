@@ -1,0 +1,556 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { fileDelPacchetto, gruppi, matrice, nome } from './matrice.mjs';
+import { leggiRevisione } from './revisione.mjs';
+import { caricaEccezioni } from '../../src/certificazione/atteso.schema.ts';
+
+const piano = Array.from({ length: 57 }, (_, i) => 'pg-' + i);
+// I processi nella cartella temporanea leggono lo stesso checkout del lavoro piano.
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const trailer = key => git('log', '-1', '--format=%(trailers:key=Banco-' + key + ',valueonly)');
+const githubSha = git('rev-parse', 'HEAD');
+const punta = trailer('Punta') || githubSha;
+const revisione = { punta, githubSha, ciBase: trailer('Base') || githubSha,
+    progressoInnestato: trailer('Progresso') === 'innestato', tentativo: 1, giro: '456' };
+const ambiente = { ...process.env, GIT_DIR: git('rev-parse', '--absolute-git-dir'),
+    GITHUB_SHA: githubSha, GITHUB_RUN_ATTEMPT: '1', GITHUB_RUN_ID: revisione.giro, CERT_PUNTA: punta };
+const radice = 'src/certificazione';
+const cartelle = ['strati', 'contratti'];
+const fileReali = cartelle.flatMap(c => readdirSync(join(radice, c)).filter(f => f.endsWith('.cert.test.ts')).map(f => c + '/' + f));
+
+// Il lavoro piano esegue queste prove prima di npm ci, senza un parser YAML installato.
+const workflow = readFileSync('.github/workflows/giro-banco.yml', 'utf8').replaceAll('\r\n', '\n');
+const lavori = workflow.split('\njobs:\n')[1].split(/^  (?=\S)/m);
+for (const nomeLavoro of ['piano', 'pacchetto', 'salvataggio', 'browser', 'finale']) {
+    test(nomeLavoro + ' blocca i rilanci prima di usare gli script della punta', () => {
+        const lavoro = lavori.find(blocco => blocco.startsWith(nomeLavoro + ':\n'));
+        assert.ok(lavoro, 'Lavoro mancante: ' + nomeLavoro);
+        const [, primo, ...altri] = lavoro.split(/^      - /m);
+        assert.match(primo, /^        if: github\.run_attempt != '1'$/m);
+        assert.match(primo, /^        run: \|\n          echo .*avviare un nuovo giro.*\n          exit 1$/m);
+        for (const passo of altri) {
+            if (passo.includes('always()'))
+                assert.match(passo, /^        if: always\(\) && github\.run_attempt == '1'$/m);
+        }
+    });
+}
+
+test('il commit pubblico identifica separatamente punta, CI_BASE e innesto', () => {
+    const sorgente = 'a'.repeat(40);
+    const base = 'b'.repeat(40);
+    const log = [githubSha, 'Banco-Punta: ' + sorgente, 'Banco-Base: ' + base, 'Banco-Progresso: innestato'];
+    const env = { ...ambiente, CERT_PUNTA: sorgente };
+    const errori = [];
+    assert.deepEqual(leggiRevisione(log.join('\n'), env, errori),
+        { githubSha, punta: sorgente, ciBase: base, progressoInnestato: true, tentativo: 1, giro: revisione.giro });
+    assert.deepEqual(errori, []);
+    leggiRevisione(log.slice(0, -1).join('\n'), env, errori);
+    assert.deepEqual(errori, ['Revisione del banco non valida']);
+});
+
+function preparaFile(cwd, file) {
+    for (const c of cartelle) mkdirSync(join(cwd, radice, c), { recursive: true });
+    for (const f of file) writeFileSync(join(cwd, radice, f), '');
+}
+
+test('la matrice accetta i file di prova del checkout', () => {
+    const run = spawnSync(process.execPath, ['scripts/giro-banco/matrice.mjs'], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    const contratti = (...nomi) => nomi.map(s => join(radice, 'contratti', s + '.cert.test.ts'));
+    for (const s of ['rimozione', 'scenari', 'stato', 'offerta', 'copie']) assert.deepEqual(fileDelPacchetto({ strato: s, parte: 0 }), contratti(s));
+    assert.deepEqual(fileDelPacchetto({ strato: 'apertura', parte: 0 }), contratti('apertura', 'tipiDiVoce'));
+    assert.deepEqual(fileDelPacchetto({ strato: 'apertura', parte: 1 }), contratti('apertura'));
+});
+
+for (const [caso, file, motivo] of [
+    ['nuovo in strati', [...fileReali, 'strati/nuovo.cert.test.ts'], /File senza pacchetto .*strati.nuovo\.cert\.test\.ts/],
+    ['nuovo in contratti', [...fileReali, 'contratti/nuovo.cert.test.ts'], /File senza pacchetto .*contratti.nuovo\.cert\.test\.ts/],
+    ['rimosso da strati', fileReali.filter(f => f !== 'strati/proprieta.cert.test.ts'), /File richiesto assente .*strati.proprieta\.cert\.test\.ts/],
+    ['rimosso da contratti', fileReali.filter(f => f !== 'contratti/stato.cert.test.ts'), /File richiesto assente .*contratti.stato\.cert\.test\.ts/],
+    ['degli scenari rimosso', fileReali.filter(f => f !== 'contratti/scenari.cert.test.ts'), /File richiesto assente .*contratti.scenari\.cert\.test\.ts/],
+]) {
+    test('la matrice blocca un file ' + caso, () => {
+        const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+        try {
+            preparaFile(cwd, file);
+            const run = spawnSync(process.execPath, [fileURLToPath(new URL('./matrice.mjs', import.meta.url))],
+                { cwd, encoding: 'utf8' });
+            assert.equal(run.status, 1);
+            assert.match(run.stderr, motivo);
+        } finally {
+            rmSync(cwd, { recursive: true, force: true });
+        }
+    });
+}
+
+// Sostituisce solo il processo Vitest. Il produttore legge davvero progresso e report da disco.
+function pacchetto({ codice = 0, manca, salta, ometti, env = {}, contratto, scritti = {} } = {}) {
+    const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+    try {
+        preparaFile(cwd, fileReali.filter(f => f !== 'strati/' + manca));
+        mkdirSync(join(cwd, 'node_modules/vitest'), { recursive: true });
+        writeFileSync(join(cwd, 'node_modules/vitest/vitest.mjs'), `
+            import { writeFileSync } from 'node:fs';
+            import { resolve } from 'node:path';
+            const eseguiti = ${JSON.stringify(piano.filter((_, i) => i % 2 === 0).map(id => ({ id, scarti: 0 })))};
+            for (const strato of ['numeri', 'situazioni']) {
+                writeFileSync('avanzamento/' + strato + '-0-di-2.json', JSON.stringify({
+                    strato, parte: 0, parti: 2, eseguiti, fatti: eseguiti.length, totali: eseguiti.length, scarti: 0,
+                }));
+            }
+            for (const [nome, dati] of Object.entries(${JSON.stringify(scritti)})) writeFileSync('avanzamento/' + nome, JSON.stringify(dati));
+            const contratto = ${JSON.stringify(contratto ?? null)};
+            if (contratto) {
+                const nome = 'stato-0-di-' + contratto.parti + '.json';
+                writeFileSync('avanzamento/' + nome, JSON.stringify({ strato: 'stato', parte: 0, parti: contratto.parti, eseguiti: [], fatti: 0, totali: 0, scarti: 0 }));
+                if (contratto.voci) writeFileSync('avanzamento/voci-' + nome, JSON.stringify(contratto.voci));
+            }
+            const testResults = process.argv.filter(f => f.endsWith('.cert.test.ts') && !f.endsWith(process.env.OMETTI))
+                .map(f => ({ name: resolve(f), assertionResults: [
+                    { status: f.endsWith(process.env.SALTA) ? 'skipped' : 'passed' },
+                ] }));
+            const output = process.argv.find(a => a.startsWith('--outputFile.json='));
+            if (output && process.argv.includes('--reporter=json'))
+                writeFileSync(output.slice('--outputFile.json='.length), JSON.stringify({ testResults }));
+            process.exitCode = ${codice};
+        `);
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL('./pacchetto.mjs', import.meta.url))], {
+            cwd, encoding: 'utf8',
+            env: { ...ambiente, CERT_STRATO: 'numeri', CERT_PARTE: '0',
+                CERT_PARTI: '2', CERT_PROGRESSO: 'avanzamento', SALTA: salta, OMETTI: ometti, ...env },
+        });
+        return { run, esito: JSON.parse(readFileSync(join(cwd, 'avanzamento/esito.json'), 'utf8')) };
+    } finally {
+        rmSync(cwd, { recursive: true, force: true });
+    }
+}
+
+for (const codice of [0, 7]) {
+    test('con avanzamenti completi il pacchetto conserva e restituisce il codice Vitest ' + codice, () => {
+        const { run, esito } = pacchetto({ codice });
+        assert.equal(run.status, codice, run.stderr);
+        assert.equal(esito.codice, codice);
+        assert.equal(esito.strati.length, 2);
+        for (const s of esito.strati) {
+            assert.equal(s.fatti, 29);
+            assert.equal(s.totali, 29);
+            assert.equal(s.scarti, 0);
+            assert.deepEqual(s.eseguiti, piano.filter((_, i) => i % 2 === 0).map(id => ({ id, scarti: 0 })));
+        }
+    });
+}
+
+for (const opzioni of [
+    { manca: 'volatili.cert.test.ts' }, { salta: 'situazioni.cert.test.ts' }, { ometti: 'volatili.cert.test.ts' },
+]) {
+    test('pacchetto rosso per file di supporto ' + JSON.stringify(opzioni), () => {
+        const { run } = pacchetto(opzioni);
+        assert.equal(run.status, 1);
+        assert.ok(run.stderr.includes(Object.values(opzioni)[0]), run.stderr);
+    });
+}
+
+test('il piano distribuisce tutti i pacchetti e abbina ciascun browser a un salvataggio', () => {
+    const righe = execFileSync(process.execPath, ['scripts/giro-banco/matrice.mjs', '--github'], { encoding: 'utf8' });
+    const lavori = Object.fromEntries(righe.trim().split(/\r?\n/).map(r => {
+        const [id, dati] = r.split('=');
+        return [id, JSON.parse(dati).include];
+    }));
+    assert.deepEqual(Object.values(lavori).flat().map(nome).sort(), matrice.map(nome).sort());
+    assert.ok(lavori.browser.length > 1);
+    assert.deepEqual(lavori.browser, lavori.salvataggio.map(j => ({ ...j, strato: 'browser' })));
+});
+
+for (const [caso, alterazione] of Object.entries({
+    conforme: {}, punta: { punta: '0'.repeat(40) }, altroGiro: { giro: '123' }, indice: { parte: 1 },
+    rilancio: { tentativo: 2 }, rosso: { codice: 1 },
+})) {
+    test('pacchetto browser con salvataggio ' + caso, t => {
+        const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+        t.after(() => rmSync(cwd, { recursive: true, force: true }));
+        const parti = gruppi.salvataggio.parti;
+        const dati = { ...revisione, strato: 'salvataggio', parte: 0, parti, codice: 0, ...alterazione };
+        mkdirSync(join(cwd, 'copioni'));
+        writeFileSync(join(cwd, 'copioni/esito.json'), JSON.stringify(dati));
+        mkdirSync(join(cwd, 'scripts/qa'), { recursive: true });
+        writeFileSync(join(cwd, 'scripts/qa/certificazione.mjs'), `
+            import assert from 'node:assert/strict';
+            import { avviaProgressoBrowser, ripetiParte } from '${new URL('../qa/certificazione.mjs', import.meta.url)}';
+            const casi = ['a', 'b'].map(id => ({ id, comandi: [] }));
+            const browser = { newContext: () => ({ newPage: () => ({ on() {} }), close() {} }) };
+            const codice = await ripetiParte(browser, 'base', casi, avviaProgressoBrowser(2), async (page, base, caso) => {
+                if (caso.id === 'b') throw new Error('gesto fallito');
+            });
+            assert.equal(codice, 1);
+            // Un codice distinto da 1 verifica la propagazione esatta dal processo figlio.
+            process.exitCode = 7;
+        `);
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL('./pacchetto.mjs', import.meta.url))], {
+            cwd, encoding: 'utf8', env: { ...ambiente, CERT_STRATO: 'browser', CERT_PARTE: '0',
+                CERT_PARTI: String(parti), CERT_PROGRESSO: 'avanzamento', CERT_BROWSER: 'copioni' },
+        });
+        assert.equal(run.status, caso === 'conforme' ? 7 : 1, run.stderr);
+        const esito = JSON.parse(readFileSync(join(cwd, 'avanzamento/esito.json'), 'utf8'));
+        if (caso === 'conforme') {
+            const file = join(cwd, 'avanzamento', 'progresso-browser-0-di-' + parti + '.json');
+            const avanzamento = JSON.parse(readFileSync(file, 'utf8'));
+            assert.equal(esito.codice, 7);
+            assert.deepEqual(esito.strati[0].eseguiti, [{ id: 'a', scarti: 0 }, { id: 'b', scarti: 1 }]);
+            assert.deepEqual(esito.strati[0].eseguiti, avanzamento.eseguiti);
+            const finale = prova(a => { a['parte-browser-0'] = esito; }, { pianoRicevuto: null });
+            assert.deepEqual(finale.risultati.browser.slice(0, 2), avanzamento.eseguiti);
+            assert.ok(finale.errori.includes('parte-browser-0 browser b scarti 1'));
+        } else {
+            assert.match(run.stderr, /Salvataggio/);
+            assert.equal(esito.codice, null);
+        }
+    });
+}
+
+test('il pacchetto ricava la punta dal checkout anche se il piano ne indica un’altra', () => {
+    const { run, esito } = pacchetto({ env: { CERT_PUNTA: '0'.repeat(40) } });
+    assert.equal(esito.punta, punta);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /punta diversa/i);
+});
+
+test('il pacchetto registra e respinge un secondo tentativo', () => {
+    const { run, esito } = pacchetto({ env: { GITHUB_RUN_ATTEMPT: '2' } });
+    assert.equal(esito.tentativo, 2);
+    assert.equal(run.status, 1);
+});
+
+test('il pacchetto salva il codice anche se Vitest non arriva al primo PG', () => {
+    // Manca node_modules, quindi il processo Node termina prima di caricare Vitest.
+    const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+    try {
+        preparaFile(cwd, ['strati/scheda.cert.test.ts']);
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL('./pacchetto.mjs', import.meta.url))], {
+            cwd, encoding: 'utf8',
+            env: { ...ambiente, CERT_STRATO: 'scheda',
+                CERT_PARTE: '1', CERT_PARTI: '2', CERT_PROGRESSO: 'avanzamento' },
+        });
+        assert.equal(run.status, 1);
+        assert.deepEqual(JSON.parse(readFileSync(join(cwd, 'avanzamento', 'esito.json'), 'utf8')),
+            { ...revisione, strato: 'scheda', parte: 1, parti: 2, codice: 1, strati: [], fileSuperati: [] });
+    } finally {
+        rmSync(cwd, { recursive: true, force: true });
+    }
+});
+
+// Esegue il codice del workflow fra lo scaricamento e la raccolta dei log, prima di finale.mjs.
+function preparaRaccolta(cwd) {
+    const finale = lavori.find(blocco => blocco.startsWith('finale:\n'));
+    const scarica = finale.indexOf('actions/download-artifact@');
+    const raccolta = finale.match(/cat (\S+) > "\$CERT_L8_RISPOSTE"/);
+    assert.ok(scarica >= 0 && raccolta?.index > scarica);
+    const passo = finale.slice(scarica, raccolta.index).match(/node <<'NODE'\n([\s\S]*?)\n          NODE\n/);
+    assert.ok(passo, 'Normalizzazione assente prima della raccolta L8');
+    execFileSync(process.execPath, ['-'], { cwd, input: passo[1] });
+    return globSync(raccolta[1], { cwd }).map(file => readFileSync(join(cwd, file), 'utf8')).sort();
+}
+
+const titoloL8 = 'aggrega i valori effettivi di tutte le parti del piano';
+const gesti = [
+    ['nuovo', 'stirpe', 'background', 'classe', 'retaggio', 'talento retaggio', 'specializzazione',
+        'aumenti iniziali', 'aumenti', 'addestramento', 'abilità', 'talento', 'concessione', 'sostituzioni', 'racket'],
+    ['scelta', 'intelligenza', 'lingue', 'repertorio', 'livello', 'salva', 'firma', 'incantesimo', 'divinità', 'compagno', 'formula'],
+];
+/** Le voci del registro che controlla il passo finale: quelle degli scenari hanno una prova loro. */
+const delGiro = controllo => caricaEccezioni().filter(e => e.controllo === controllo && !e.voce.startsWith('scenario '));
+function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, unico, eccezioni } = {}) {
+    const artefatti = {};
+    for (const job of matrice) {
+        const { strato, parte, parti } = job;
+        const eseguiti = piano.filter((_, i) => i % parti === parte).map(id => ({ id, scarti: 0 }));
+        if (strato === 'salvataggio') for (const pg of eseguiti) pg.gesti = gesti[parte % gesti.length];
+        // Ogni voce del registro è incontrata da una parte sola, da un elenco solo: conta l'unione.
+        const mie = delGiro(strato).filter((_, i) => i % parti === parte);
+        const suiPG = gruppi[strato].strati.length > 0;
+        const elenchi = gruppi[strato].voci && [...suiPG ? eseguiti.map(pg => pg.id) : [], ...gruppi[strato].voci].flatMap((da, i) =>
+            ['rogue', 'bard'].map(classe => ({ da, classe, voci: i ? [] : mie.filter(e => e.classe === classe).map(e => e.voce) })));
+        const strati = gruppi[strato].strati.map(s => ({
+            strato: s, eseguiti: structuredClone(eseguiti), scarti: 0, fatti: eseguiti.length, totali: eseguiti.length, elenchi,
+        }));
+        artefatti[nome(job)] = { ...job, ...revisione, codice: 0, strati, ...!suiPG && { elenchi }, fileSuperati: fileDelPacchetto(job) };
+    }
+    const a = artefatti['parte-comandi-0'];
+    modifica(artefatti, a, a.strati[1]);
+    const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
+    try {
+        if (pianoRicevuto !== null) writeFileSync(join(cwd, 'piano.json'), JSON.stringify(pianoRicevuto));
+        writeFileSync(join(cwd, 'l8.json'), JSON.stringify({
+            numPassedTests: l8.numero ?? 1,
+            testResults: [{
+                name: join(cwd, 'src/certificazione/strati', l8.file ?? 'scelte.cert.test.ts'),
+                assertionResults: [{ title: l8.titolo ?? titoloL8, status: l8.stato ?? 'passed' }],
+            }],
+        }));
+        for (const [id, dati] of Object.entries(artefatti)) {
+            if (unico && id !== unico) continue;
+            const dir = join(cwd, 'pacchetti', unico ? '' : id);
+            mkdirSync(dir, { recursive: true });
+            if (dati) writeFileSync(join(dir, 'esito.json'), JSON.stringify(dati));
+            if (dati?.strato === 'scelte') writeFileSync(join(dir, 'scelte.log'), 'log ' + id);
+        }
+        if (eccezioni) writeFileSync(join(cwd, 'eccezioni.json'), JSON.stringify(eccezioni));
+        const log = preparaRaccolta(cwd);
+        const run = spawnSync(process.execPath, [fileURLToPath(new URL('./finale.mjs', import.meta.url))], {
+            cwd, encoding: 'utf8',
+            env: { ...ambiente, CERT_PIANO: 'piano.json',
+                CERT_MATRICE: 'success', CERT_SALVATAGGIO: 'success', CERT_CHROMIUM: 'success',
+                CERT_PREPARAZIONE: 'success', ...eccezioni && { CERT_ECCEZIONI: 'eccezioni.json' }, ...env },
+        });
+        const esito = JSON.parse(readFileSync(join(cwd, 'esito.json'), 'utf8'));
+        const atteso = esito.errori.length ? 'ROSSO' : 'VERDE';
+        assert.equal(run.status, Number(atteso === 'ROSSO'), run.stderr);
+        assert.equal(esito.colore, atteso);
+        const testo = readFileSync(join(cwd, 'riepilogo.txt'), 'utf8');
+        assert.ok(testo.includes(atteso));
+        return { ...esito, testo, log };
+    } finally {
+        rmSync(cwd, { recursive: true, force: true });
+    }
+}
+
+for (const controllo of ['rimozione', 'stato', 'offerta', 'apertura', 'copie']) {
+    const primo = a => a['parte-' + controllo + '-1'].strati[0];
+    const finta = { id: 'finta', classe: 'bard', controllo, voce: 'voce mai incontrata' };
+    const superate = esito => esito.errori.filter(e => e.includes('eccezione superata'));
+    test('rosso se nessuna parte incontra una voce del registro — ' + controllo, () => {
+        assert.deepEqual(prova(undefined, { eccezioni: [...caricaEccezioni(), finta] }).errori, [controllo + ' eccezione superata finta']);
+        // La stessa voce incontrata per l'altra classe non la tiene in vita.
+        for (const [classe, attese] of [['rogue', 1], ['bard', 0]]) {
+            const esito = prova(a => primo(a).elenchi.find(e => e.classe === classe).voci.push(finta.voce), { eccezioni: [...caricaEccezioni(), finta] });
+            assert.equal(superate(esito).length, attese);
+        }
+    });
+    test('rosso per ogni voce del registro se nessun PG incontra più niente — ' + controllo, () => {
+        const esito = prova(a => { for (const { strato, strati } of Object.values(a)) {
+            if (strato === controllo) for (const e of strati[0].elenchi) e.voci = [];
+        } });
+        assert.deepEqual(esito.errori.sort(), delGiro(controllo).map(e => controllo + ' eccezione superata ' + e.id).sort());
+    });
+    test('rosso se una parte non porta gli elenchi o ne porta di non validi, senza chiamare superate le voci delle altre — ' + controllo, () => {
+        for (const cambia of [s => { delete s.elenchi; }, s => { s.elenchi = 'uno'; }, s => { s.elenchi[0].voci = 'una'; }, s => { s.elenchi[0].voci = [1]; },
+            s => { delete s.elenchi[0].voci; }, s => { delete s.elenchi[0].classe; }, s => { s.elenchi.push(null); }]) {
+            const esito = prova(a => cambia(primo(a)));
+            assert.deepEqual(esito.errori, ['parte-' + controllo + '-1 ' + controllo + ' elenchi dei rilievi assenti o non validi']);
+        }
+    });
+    test('rosso se un solo PG, o il catalogo, non dice quali rilievi ha incontrato — ' + controllo, () => {
+        const ultimo = piano.filter((_, i) => i % gruppi[controllo].parti === 1).at(-1);
+        for (const da of [ultimo, ...gruppi[controllo].voci]) {
+            const esito = prova(a => {
+                const s = primo(a);
+                s.elenchi = s.elenchi.filter(e => e.da !== da);
+                // I comandi del browser non valgono come elenco dei rilievi
+                for (const pg of s.eseguiti) pg.gesti = [];
+            });
+            assert.deepEqual(esito.errori, ['parte-' + controllo + '-1 ' + controllo + ' senza l’elenco dei rilievi di ' + da]);
+        }
+    });
+}
+
+test('una voce degli scenari non la giudica il passo finale: la controlla per intero la loro prova', () => {
+    const finta = { id: 'finta', classe: 'bard', controllo: 'rimozione', voce: 'scenario mai incontrato' };
+    assert.ok(caricaEccezioni().some(e => e.voce.startsWith('scenario ')));
+    assert.deepEqual(prova(undefined, { eccezioni: [...caricaEccezioni(), finta] }).errori, []);
+});
+
+// La prova principale degli scenari saltata: le altre del file passano, Vitest esce con 0, ma l'elenco che scrive in fondo non c'è.
+const elenchiScenari = ['rogue', 'bard'].map(classe => ({ da: 'scenari', classe, voci: [] }));
+for (const [caso, voci, stato] of [
+    ['eseguita', { strato: 'scenari', parte: 0, parti: 1, elenchi: elenchiScenari }, 0], ['non eseguita', null, 1],
+    ['di un altro strato', { strato: 'rimozione', parte: 0, parti: 1, elenchi: elenchiScenari }, 1],
+]) {
+    test('il pacchetto degli scenari vuole la prova che confronta il registro — ' + caso, () => {
+        const { run, esito } = pacchetto({ env: { CERT_STRATO: 'scenari', CERT_PARTI: '1' }, scritti: voci ? { 'voci-scenari.json': voci } : {} });
+        assert.equal(esito.codice, 0);
+        assert.equal(esito.fileSuperati.length, 1);
+        assert.equal(run.status, stato, run.stderr);
+        assert.deepEqual(esito.elenchi, stato ? undefined : elenchiScenari);
+    });
+}
+test('rosso se la parte degli scenari non porta l’elenco della sua prova principale', () => {
+    for (const [cambia, motivo] of [
+        [a => { delete a.elenchi; }, 'elenchi dei rilievi assenti o non validi'], [a => { a.elenchi[0].voci = 'una'; }, 'elenchi dei rilievi assenti o non validi'],
+        [a => { a.elenchi = []; }, 'senza l’elenco dei rilievi di scenari'],
+    ]) assert.deepEqual(prova(a => cambia(a['parte-scenari-0'])).errori, ['parte-scenari-0 scenari ' + motivo]);
+});
+
+for (const [caso, voci, stato] of [
+    ['presenti', { strato: 'stato', parte: 0, elenchi: [{ da: 'bard-01', classe: 'bard', voci: ['x'] }] }, 0], ['assenti', null, 1],
+    ['di un’altra parte', { strato: 'stato', parte: 1, elenchi: [] }, 1],
+]) {
+    test('il pacchetto di un contratto porta le voci rilevate — ' + caso, () => {
+        const { parti } = gruppi.stato;
+        const { run, esito } = pacchetto({ env: { CERT_STRATO: 'stato', CERT_PARTI: String(parti) }, contratto: { voci: voci && { ...voci, parti }, parti } });
+        assert.equal(run.status, stato, run.stderr);
+        assert.deepEqual(esito.strati.map(s => s.elenchi), stato ? [] : [voci.elenchi]);
+    });
+}
+
+for (const gesto of ['firma', 'racket', 'divinità', 'compagno', 'formula', 'sostituzioni']) {
+    test('rosso se manca il comando ' + gesto + ' nell’unione delle parti', () => {
+        const esito = prova(a => {
+            for (const { strato, strati } of Object.values(a)) {
+                if (strato !== 'salvataggio') continue;
+                for (const pg of strati[0].eseguiti) pg.gesti = pg.gesti.filter(g => g !== gesto);
+            }
+        });
+        assert.ok(esito.errori.includes('salvataggio comando mancante ' + gesto));
+    });
+}
+
+test('verde solo con tutti i PG su ciascuno degli otto strati, dei cinque contratti sui PG e nel browser', () => {
+    const esito = prova(a => { a['parte-browser-0'].durataMs = 12345; });
+    assert.match(esito.testo, /parte-browser-0 esecuzione 12\.345 s/);
+    assert.deepEqual(esito.errori, []);
+    assert.deepEqual(esito.log, ['log parte-scelte-0', 'log parte-scelte-1', 'log parte-scelte-2']);
+    for (const [k, v] of Object.entries(revisione)) assert.equal(esito[k], v);
+    assert.ok(esito.testo.includes('GITHUB_SHA ' + githubSha + ' CI_BASE ' + revisione.ciBase));
+    assert.ok(esito.testo.includes('progresso.ts ' + (revisione.progressoInnestato ? 'innestato' : 'originale')));
+    assert.equal(esito.righe.length, 14);
+    for (const s of ['browser', 'rimozione', 'stato', 'offerta', 'apertura', 'copie']) assert.ok(esito.testo.includes(s + ' 57/57 PG distinti, scarti 0'), s);
+    for (const r of esito.righe) assert.match(r, /57\/57/);
+});
+
+for (const [motivo, cambia] of [
+    ['browser PG mancante pg-0', (a, pg) => pg.shift()],
+    ['browser pg-0 scarti 1', (a, pg) => { pg[0].scarti = 1; }],
+    ['browser PG doppio pg-0', (a, pg) => { pg[1].id = pg[0].id; }],
+    ['browser PG nella parte sbagliata pg-1', (a, pg) => { pg[0].id = 'pg-1'; }],
+    ['parte-browser-0 punta diversa', a => { a.punta = '0'.repeat(40); }],
+    ['parte-browser-0 giro diverso', a => { a.giro = '123'; }],
+    ['parte-browser-0 codice 1', a => { a.codice = 1; }],
+]) {
+    test('rosso nel browser — ' + motivo, () => {
+        const esito = prova(artefatti => {
+            const a = artefatti['parte-browser-0'];
+            if (a) cambia(a, a.strati[0].eseguiti);
+        });
+        assert.equal(esito.colore, 'ROSSO');
+        assert.ok(esito.errori.some(e => e.includes(motivo)), esito.testo);
+    });
+}
+
+test('un solo artefatto estratto in pacchetti/ conserva PG, scarti e log L8 nel giro rosso', () => {
+    const unico = 'parte-scelte-0';
+    const esito = prova(a => {
+        const s = a[unico].strati.find(v => v.strato === 'proprieta');
+        s.scarti = 1;
+        s.eseguiti[0].scarti = 1;
+    }, { unico, env: { CERT_MATRICE: 'failure' }, l8: { numero: 0 } });
+    assert.equal(esito.colore, 'ROSSO');
+    assert.match(esito.testo, /proprieta 19\/57 PG distinti, scarti 1/);
+    assert.match(esito.testo, /scelte 19\/57 PG distinti, scarti 0/);
+    assert.match(esito.testo, /parte-scelte-0 proprieta pg-0 scarti 1/);
+    assert.doesNotMatch(esito.testo, /parte-scelte-0 pacchetto mancante|pacchetto inatteso/);
+    assert.equal(esito.errori.filter(e => e.endsWith('pacchetto mancante')).length, matrice.length - 1);
+    assert.deepEqual(esito.log, ['log parte-scelte-0']);
+});
+
+test('un finale rilanciato resta rosso anche con tutti i pacchetti del primo tentativo', () => {
+    const esito = prova(undefined, { env: { GITHUB_RUN_ATTEMPT: '2' } });
+    assert.equal(esito.colore, 'ROSSO');
+    assert.equal(esito.tentativo, 2);
+    assert.match(esito.testo, /tentativo 2/i);
+});
+
+for (const l8 of [
+    { numero: 0, stato: 'skipped' },
+    { titolo: 'confronta anche le opzioni non prese e la loro molteplicità' },
+    { file: 'altro/scelte.cert.test.ts' },
+    { stato: 'skipped' },
+]) {
+    test('rosso per confronto L8 errato ' + JSON.stringify(l8), () => {
+        assert.match(prova(undefined, { l8 }).errori.join(), /Confronto L8/);
+    });
+}
+
+for (const [motivo, env] of [
+    ['Matrice non riuscita', { CERT_MATRICE: 'failure' }],
+    ['Salvataggio non riuscito', { CERT_SALVATAGGIO: 'failure' }],
+    ['Browser non riuscito', { CERT_CHROMIUM: 'skipped' }],
+    ['Preparazione o verifica finale fallita', { CERT_PREPARAZIONE: 'cancelled' }],
+    ['Punta assente', { CERT_PUNTA: '' }],
+    ['Checkout diverso da GITHUB_SHA', { GITHUB_SHA: '0'.repeat(40) }],
+]) {
+    test('rosso — ' + motivo, () => {
+        const esito = prova(undefined, { env });
+        assert.equal(esito.colore, 'ROSSO');
+        assert.ok(esito.errori.includes(motivo));
+    });
+}
+
+for (const [caso, pianoRicevuto] of [
+    ['assente', null], ['vuoto', []], ['duplicato', [...piano, piano[0]]], ['invalido', [null]],
+]) {
+    test('piano ' + caso + ' — rosso con tutti i risultati ricevuti', () => {
+        const esito = prova(undefined, { pianoRicevuto });
+        assert.equal(esito.colore, 'ROSSO');
+        assert.equal(esito.errori.length, 1);
+        assert.match(esito.testo, /copertura non verificabile/);
+        assert.doesNotMatch(esito.testo, /PG inatteso|PG mancante|parte sbagliata/);
+        for (const r of esito.righe) assert.match(r, /57\/\? PG distinti/);
+        for (const ricevuti of Object.values(esito.risultati))
+            assert.deepEqual(new Set(ricevuti.map(pg => pg.id)), new Set(piano));
+    });
+}
+
+test('anche senza piano restano visibili gli scarti', () => {
+    const esito = prova((a, b, s) => { s.eseguiti[0].scarti = 2; }, { pianoRicevuto: null });
+    assert.match(esito.testo, /pannelli 57\/\? PG distinti, scarti 2/);
+    assert.ok(esito.errori.some(e => e.includes('pannelli pg-0 scarti 2')));
+});
+
+for (const [motivo, cambia] of [
+    ['pacchetto mancante', a => { delete a['parte-scheda-1']; }],
+    ['senza esito', a => { a['parte-scheda-1'] = null; }],
+    ['PG mancante pg-0', (a, b, s) => s.eseguiti.shift()],
+    ['PG doppio pg-13', (a, b, s) => { s.eseguiti[0].id = 'pg-13'; }],
+    ['PG inatteso', (a, b, s) => { s.eseguiti[0].id = 'estraneo'; }],
+    ['codice 1', (a, b) => { b.codice = 1; }],
+    ['senza codice', (a, b) => { delete b.codice; }],
+    ['nessuna prova superata', a => a['parte-numeri-0'].fileSuperati.pop()],
+    ['punta diversa', (a, b) => { b.punta = 'altra'; }],
+    ['tentativo 2', (a, b) => { b.tentativo = 2; }],
+    ['GITHUB_SHA diverso', (a, b) => { b.githubSha = 'altro'; }],
+    ['CI_BASE diversa', (a, b) => { b.ciBase = 'altra'; }],
+    ['innesto diverso', (a, b) => { b.progressoInnestato = !b.progressoInnestato; }],
+    ['parte errata', (a, b) => { b.parte++; }],
+    ['strato mancante', (a, b) => b.strati.pop()],
+    ['numero di strati errato', (a, b) => b.strati.push({ strato: 'extra' })],
+    ['pannelli pg-0 scarti 1', (a, b, s) => { s.eseguiti[0].scarti = 1; }],
+    ['pannelli scarti 1', (a, b, s) => { s.scarti = 1; }],
+    ['parte sbagliata', (a, b, s) => {
+        s.eseguiti[0].id = 'pg-1';
+        a['parte-comandi-1'].strati[1].eseguiti[0].id = 'pg-0';
+    }],
+    ['pacchetto inatteso', (a, b) => { a.copia = b; }],
+]) {
+    test('rosso — ' + motivo, () => {
+        const { errori } = prova(cambia);
+        assert.ok(errori.some(e => e.includes(motivo)), errori.join('\n'));
+    });
+}
+
+for (const [caso, cambia] of [
+    ['fatti', s => { s.fatti--; }],
+    ['totali', s => { s.totali++; }],
+    ['eseguiti', s => { s.eseguiti.pop(); }],
+    ['fatti ed eseguiti sotto il totale', s => { s.eseguiti.pop(); s.fatti--; }],
+    ['dimensione della parte', s => { s.eseguiti.pop(); s.fatti--; s.totali--; }],
+]) {
+    test('rosso — avanzamento incoerente per ' + caso, () => {
+        const esito = prova((a, b, s) => cambia(s));
+        assert.equal(esito.colore, 'ROSSO');
+        assert.ok(esito.errori.includes('parte-comandi-0 pannelli avanzamento incompleto'));
+    });
+}

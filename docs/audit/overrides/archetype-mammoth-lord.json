@@ -1,0 +1,57 @@
+{
+ "Gigantic Megafauna Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno gigantesco (companionStage, pets)"
+ },
+ "Incredible Megafauna Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno agile/selvaggio (companionStage)"
+ },
+ "Mammoth Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mammoth Lord Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "megafauna giovane come compagno (PetsPanel/companionStage); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Mature Megafauna Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno maturo (companionStage)"
+ },
+ "Megafauna Veterinarian": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Specialized Megafauna Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "specializzazione (companionStage)"
+ },
+ "Speech of the Mammoth Lords": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Staggering Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stalwart Mind": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unbreakable Bond": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

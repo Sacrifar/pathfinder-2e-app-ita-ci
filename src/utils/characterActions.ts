@@ -1,0 +1,449 @@
+// The actions a character can take, shared by the Actions panel (components/desktop/ActionsPanel.tsx) and the print sheet.
+// Moved out of the panel without changing behaviour: the panel calls getCharacterActions, so the list has ONE source.
+// Pure: no React, no hooks.
+import type { Character, Proficiency } from '../types';
+import { getActions, getFeats, getActionsByClass } from '../data/pf2e-loader';
+import { classes } from '../data';
+import { isInvestigatorActionAvailable } from './investigatorMethodology';
+import { getFeatGrantedActionNames, getAncestryGrantedActionNames, getHeritageGrantedActionNames, getClassFeatureGrantedActionNames, getBackgroundGrantedActionNames } from './featGrantedActions';
+import { energyEmanationDescription } from './dwarfEnergyEmanation';
+import { getEnvenomDebilitationsHtml } from './vishkanyaVenom';
+import { getSummonerTradition } from './summonerSpells';
+import { getDedicationEidolon } from './summonerDedication';
+import { getSwingTheCenserInfo } from './thaumaturgeImplement';
+import { getInvalidAncestryFeats } from './characterRecalculator';
+import { getFeatsInPlay } from './featSlotUsage';
+import { getUnmetDedicationFeats } from './unmetFeatPrereqs';
+import { actionWithLevelDamage, actionWithPickedDamageType, descriptionWithLevelDamage } from './featInlineDamage';
+import { hasCompanionFeat } from './animalCompanion';
+import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
+import { classViewOf, classViews, viewForClass } from './classFeatureOf';
+import { crossoverPicks } from './kreightonCrossover';
+import { blessingOfTheFiveRoll } from './hellknightOrderBenefits';
+import { getPreparedTacticIds } from './commanderTactics';
+
+export type ActionCost = 'free' | 'reaction' | '1' | '2' | '3';
+export type ActionSource = 'basic' | 'feat' | 'skill' | 'pet';
+
+interface PetAction {
+    id: string;
+    name: string;
+    nameIt?: string;
+    cost: ActionCost;
+    description: string;
+    descriptionIt?: string;
+    traits: string[];
+    petType: 'familiar' | 'animal-companion' | 'eidolon';
+}
+
+// Pet-specific actions
+export const PET_ACTIONS: PetAction[] = [
+    {
+        id: 'pet-command-animal',
+        name: 'Command an Animal',
+        nameIt: 'Comandare Animali',
+        cost: '1',
+        description: 'You issue an instruction to an animal. Attempt a Nature check against the animal\'s Will DC.',
+        descriptionIt: 'Dai un\'istruzione a un animale. Tenta un tiro Natura contro la CD su Volontà dell\'animale.',
+        traits: ['auditory', 'concentrate'],
+        petType: 'animal-companion',
+    },
+    {
+        id: 'pet-sustain-eidolon',
+        name: 'Sustain Eidolon',
+        nameIt: 'Mantenere Eidolon',
+        cost: '1',
+        description: 'You sustain a spell or effect your eidolon created. This allows you to extend the duration of certain spells.',
+        descriptionIt: 'Mantieni un incantesimo o effetto che il tuo eidolon ha creato. Questo ti permette di estendere la durata di certi incantesimi.',
+        traits: ['concentrate'],
+        petType: 'eidolon',
+    },
+    {
+        id: 'pet-act-together',
+        name: 'Act Together',
+        nameIt: 'Agire Insieme',
+        cost: '1', // da 1 a 3 azioni (vedi descrizione)
+        description: 'Once per round, you and your eidolon act as one. Spend 1 to 3 actions: either you or your eidolon takes an action or activity of that same number of actions, and the other takes a single action.',
+        descriptionIt: 'Una volta per round, tu e il tuo eidolon agite come uno solo. Spendi da 1 a 3 azioni: uno dei due compie un\'azione o attività con lo stesso numero di azioni, l\'altro compie una singola azione.',
+        traits: ['concentrate'],
+        petType: 'eidolon',
+    },
+    {
+        id: 'pet-manifest-eidolon',
+        name: 'Manifest Eidolon',
+        nameIt: "Manifestare l'Eidolon",
+        cost: '3', // 1 azione con Instant Manifestation (19° livello)
+        description: 'Your eidolon appears in an open space adjacent to you and can then take a single action. If it was already manifested, you unmanifest it instead. It must stay within 100 feet of you; if forced beyond that distance, or if you are reduced to 0 HP, it unmanifests. A three-action activity (single action with Instant Manifestation).',
+        descriptionIt: 'Il tuo eidolon appare in uno spazio libero adiacente a te e può poi compiere una singola azione. Se era già manifestato, lo de-manifesti. Deve restare entro 30 m da te; se viene spinto oltre, o se scendi a 0 PF, si de-manifesta. Attività da tre azioni (azione singola con Manifestazione Istantanea).',
+        traits: ['concentrate', 'manipulate', 'summoner', 'teleportation'],
+        petType: 'eidolon',
+    },
+    {
+        id: 'pet-share-senses',
+        name: 'Share Senses',
+        nameIt: 'Condividere i Sensi',
+        cost: '1',
+        description: 'Requirement: your eidolon is manifested. You project your senses into your eidolon for up to 1 minute (you lose the sensory information from your own body); you can Dismiss it. Your eidolon can also use this ability, projecting its senses into your body.',
+        descriptionIt: "Requisito: il tuo eidolon è manifestato. Proietti i tuoi sensi nell'eidolon per un massimo di 1 minuto (perdi le informazioni sensoriali del tuo corpo); puoi Interrompere l'effetto. Anche l'eidolon può usare questa capacità, proiettando i suoi sensi nel tuo corpo.",
+        traits: ['concentrate'],
+        petType: 'eidolon',
+    },
+    {
+        id: 'pet-familiar-ability',
+        name: 'Familiar Ability',
+        nameIt: 'Abilità del Famiglio',
+        cost: 'free',
+        description: 'Your familiar uses one of its granted abilities.',
+        descriptionIt: 'Il tuo famiglio usa una delle sue abilità concesse.',
+        traits: [],
+        petType: 'familiar',
+    },
+];
+
+// Basic action names that are always available
+export const BASIC_ACTION_NAMES = [
+    'Strike', 'Stride', 'Step', 'Interact', 'Seek', 'Raise a Shield',
+    'Take Cover', 'Ready', 'Sustain', 'Sustain a Spell', 'Delay', 'Drop Prone', 'Stand',
+    'Escape', 'Aid', 'Crawl', 'Leap', 'Release', 'Point Out', 'Avert Gaze',
+    'Mount', 'Dismiss', 'Arrest a Fall', 'Grab an Edge', 'Maneuver in Flight',
+    'Squeeze', 'Burrow', 'Fly', 'Swim'
+];
+
+// Skill actions mapped to their required skill and minimum proficiency
+const SKILL_ACTION_REQUIREMENTS: Record<string, { skill: string; minProficiency: Proficiency }> = {
+    // Acrobatics
+    'Balance': { skill: 'acrobatics', minProficiency: 'untrained' },
+    'Tumble Through': { skill: 'acrobatics', minProficiency: 'untrained' },
+    'Maneuver in Flight': { skill: 'acrobatics', minProficiency: 'trained' },
+    'Squeeze': { skill: 'acrobatics', minProficiency: 'trained' },
+    // Athletics
+    'Climb': { skill: 'athletics', minProficiency: 'untrained' },
+    'Force Open': { skill: 'athletics', minProficiency: 'untrained' },
+    'Grapple': { skill: 'athletics', minProficiency: 'untrained' },
+    'High Jump': { skill: 'athletics', minProficiency: 'untrained' },
+    'Long Jump': { skill: 'athletics', minProficiency: 'untrained' },
+    'Shove': { skill: 'athletics', minProficiency: 'untrained' },
+    'Swim': { skill: 'athletics', minProficiency: 'untrained' },
+    'Trip': { skill: 'athletics', minProficiency: 'untrained' },
+    'Disarm': { skill: 'athletics', minProficiency: 'trained' },
+    // Stealth
+    'Hide': { skill: 'stealth', minProficiency: 'untrained' },
+    'Sneak': { skill: 'stealth', minProficiency: 'untrained' },
+    'Conceal an Object': { skill: 'stealth', minProficiency: 'untrained' },
+    // Thievery
+    'Palm an Object': { skill: 'thievery', minProficiency: 'untrained' },
+    'Steal': { skill: 'thievery', minProficiency: 'untrained' },
+    'Disable a Device': { skill: 'thievery', minProficiency: 'trained' },
+    'Pick a Lock': { skill: 'thievery', minProficiency: 'trained' },
+    // Deception
+    'Create a Diversion': { skill: 'deception', minProficiency: 'untrained' },
+    'Feint': { skill: 'deception', minProficiency: 'trained' },
+    'Lie': { skill: 'deception', minProficiency: 'untrained' },
+    'Impersonate': { skill: 'deception', minProficiency: 'untrained' },
+    // Diplomacy
+    'Gather Information': { skill: 'diplomacy', minProficiency: 'untrained' },
+    'Make an Impression': { skill: 'diplomacy', minProficiency: 'untrained' },
+    'Request': { skill: 'diplomacy', minProficiency: 'untrained' },
+    // Intimidation
+    'Coerce': { skill: 'intimidation', minProficiency: 'untrained' },
+    'Demoralize': { skill: 'intimidation', minProficiency: 'untrained' },
+    // Medicine
+    'Administer First Aid': { skill: 'medicine', minProficiency: 'untrained' },
+    'Treat Disease': { skill: 'medicine', minProficiency: 'trained' },
+    'Treat Poison': { skill: 'medicine', minProficiency: 'trained' },
+    'Treat Wounds': { skill: 'medicine', minProficiency: 'trained' },
+    // Nature
+    'Command an Animal': { skill: 'nature', minProficiency: 'untrained' },
+    // Performance
+    'Perform': { skill: 'performance', minProficiency: 'untrained' },
+    // Crafting
+    'Repair': { skill: 'crafting', minProficiency: 'untrained' },
+    'Craft': { skill: 'crafting', minProficiency: 'trained' },
+    // Survival
+    'Sense Direction': { skill: 'survival', minProficiency: 'untrained' },
+    'Track': { skill: 'survival', minProficiency: 'trained' },
+    'Cover Tracks': { skill: 'survival', minProficiency: 'trained' },
+    'Subsist': { skill: 'survival', minProficiency: 'untrained' },
+};
+
+// Proficiency order for comparison
+const PROFICIENCY_ORDER: Proficiency[] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+
+export interface CharacterAction {
+    id: string;
+    name: string;
+    nameIt?: string;
+    cost: ActionCost;
+    skill?: string;
+    description: string;
+    rawDescription?: string;
+    traits: string[];
+    source: ActionSource;
+    category?: string;
+    /** A passive ability granted as an action (Host Spirit): it has no cost to show; `cost` is only the loader's default */
+    passive?: boolean;
+}
+
+type ActionFeat = ReturnType<typeof getFeats>[number];
+let featNameIndex: { feats: ActionFeat[]; lower: Map<string, number>; dashed: Map<string, number> } | undefined;
+/** First feat (in data order) whose name equals the action name, case-insensitively or with spaces read as dashes. Indexed once per data set: a linear scan per action was the cost of opening the tab. */
+export const findFeatForActionName = (name: string): ActionFeat | undefined => {
+    const feats = getFeats();
+    if (!featNameIndex || featNameIndex.feats !== feats) {
+        const lower = new Map<string, number>();
+        const dashed = new Map<string, number>();
+        feats.forEach((f, i) => {
+            const l = f.name.toLowerCase();
+            if (!lower.has(l)) lower.set(l, i);
+            const d = l.replace(/\s+/g, '-');
+            if (!dashed.has(d)) dashed.set(d, i);
+        });
+        featNameIndex = { feats, lower, dashed };
+    }
+    const l = name.toLowerCase();
+    const a = featNameIndex.lower.get(l);
+    const b = featNameIndex.dashed.get(l.replace(/\s+/g, '-'));
+    const i = a === undefined ? b : b === undefined ? a : Math.min(a, b);
+    return i === undefined ? undefined : feats[i];
+};
+
+// Helper to check if character meets proficiency requirement
+const meetsSkillRequirement = (
+    character: Character,
+    skillName: string,
+    minProficiency: Proficiency
+): boolean => {
+    const charSkill = character.skills.find(
+        s => s.name.toLowerCase() === skillName.toLowerCase()
+    );
+    const charProfLevel = PROFICIENCY_ORDER.indexOf(charSkill?.proficiency || 'untrained');
+    const requiredLevel = PROFICIENCY_ORDER.indexOf(minProficiency);
+    return charProfLevel >= requiredLevel;
+};
+
+/**
+ * The feat entries whose actions the character can use now. An entry does not count when it sits above the character level,
+ * is an ancestry feat of the wrong ancestry (invalid, no effect), is an archetype feat whose Dedication is missing, or is
+ * inactive (hand-picked in an archetype slot with Free Archetype off, or granted by one).
+ * The entries stay in character.feats (builder invariant): back at their level they count again.
+ */
+function getEffectiveFeatEntries(character: Character): NonNullable<Character['feats']> {
+    const invalid = new Set<unknown>([...getInvalidAncestryFeats(character), ...getUnmetDedicationFeats(character).map(u => u.feat)]);
+    return getFeatsInPlay(character).filter(f => !invalid.has(f));
+}
+
+/** Ids (slug or Foundry _id, as stored) of the effective feat entries. */
+function getEffectiveFeatIds(character: Character): Set<string> {
+    return new Set(getEffectiveFeatEntries(character).map(f => f.featId));
+}
+
+/** Only the actions relevant to this character: basic, skill (with the required rank), class, feat-granted, virtual feat actions and pet actions. */
+export function getCharacterActions(character: Character, language: string): CharacterAction[] {
+    const actions: CharacterAction[] = [];
+
+    // Class-specific actions (intrinsic class actions) of each class: the first and, with Dual Class, the second
+    const classSpecificActions: string[] = [];
+    for (const view of classViews(character)) {
+        const className = classes.find(c => c.id === view.classId)?.name?.toLowerCase().replace(/\s+/g, '-');
+        if (className) classSpecificActions.push(...getActionsByClass(className).map(a => a.id));
+    }
+    const investigator = classViewOf(character, 'Investigator');
+
+    // Get all actions from the database
+    const loaded = getActions();
+
+    // Feat ids that count today: owned at or below the character level (builder mode keeps the rest, it just does not use it),
+    // not an ancestry feat of another ancestry, not an archetype feat whose Dedication is gone (the same flags the level sidebar shows)
+    const characterFeatIds = getEffectiveFeatIds(character);
+
+    // Load all feats to check which ones grant actions
+    const allFeats = getFeats();
+    const characterFeats = allFeats.filter(f => characterFeatIds.has(f.id) || (!!f.rawId && characterFeatIds.has(f.rawId)));
+
+    // Only these Stamina feats are represented by the catalog action itself.
+    // A name match alone can instead select an unrelated action (Worm Caller's Shake It Off).
+    const catalogByFeat: Record<string, string> = {
+        'steel-your-resolve': 'D2PNfIw7U6Ks0VY4',
+        'encouraging-words': 'e2ePMDa7ixbLRryj',
+    };
+    const catalogIds = new Set(characterFeats.map(f => catalogByFeat[f.id]).filter(Boolean));
+    const featGrantedActions = new Set<string>();
+    // Passive feats that grant an action by rule (Palatine Detective Dedication -> Mystic Aegis)
+    // (only from the feats that count today: not above the level, not invalid)
+    getFeatGrantedActionNames({ feats: getEffectiveFeatEntries(character), level: character.level, variantRules: character.variantRules }).forEach(name => featGrantedActions.add(name));
+    // Actions of the ancestry features (Vishkanya Innate Venom -> Envenom)
+    getAncestryGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
+    // Actions of the heritage (Elemental Heart Dwarf -> Energy Emanation)
+    getHeritageGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
+    // Actions of the background (Favored -> Name Drop)
+    getBackgroundGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
+    // Actions of a class feature outside the class's action folder (Fighter -> Reactive Strike)
+    getClassFeatureGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
+
+    const includedActionIds = new Set<string>();
+
+    const preparedTactics = new Set(getPreparedTacticIds(character));
+    const swingCenser = getSwingTheCenserInfo(viewForClass(character, 'Thaumaturge'));
+    // Envenom: the debilitations chosen with Debilitating / Stronger Debilitating Venom, listed under the action text
+    const envenomHtml = getEnvenomDebilitationsHtml(character, language as Parameters<typeof getEnvenomDebilitationsHtml>[1]);
+    for (const a of loaded) {
+        // Swing the Censer needs the Censer implement (class actions are otherwise listed for every Thaumaturge)
+        if (a.name === 'Swing the Censer' && !swingCenser.available) continue;
+        if (investigator && !isInvestigatorActionAvailable(investigator, a.name)) continue;
+        // Commander tactics (class or Dedication): only the prepared ones can be used, so only those are listed (and printed)
+        const isTactic = a.traits.includes('commander') && a.traits.includes('tactic');
+        if (isTactic && !preparedTactics.has(a.id)) continue;
+        let source: ActionSource = 'basic';
+        let skill: string | undefined;
+        let shouldInclude = false;
+
+        if (isTactic) {
+            shouldInclude = true;
+            source = 'feat';
+        }
+        // 1. Basic actions - always include
+        else if (BASIC_ACTION_NAMES.includes(a.name)) {
+            shouldInclude = true;
+            source = 'basic';
+        }
+        // 2. Skill actions - include if character has the skill with required proficiency
+        else if (SKILL_ACTION_REQUIREMENTS[a.name]) {
+            const req = SKILL_ACTION_REQUIREMENTS[a.name];
+            const charSkill = character.skills.find(
+                s => s.name.toLowerCase() === req.skill.toLowerCase()
+            );
+            if (charSkill && meetsSkillRequirement(character, req.skill, req.minProficiency)) {
+                shouldInclude = true;
+                source = 'skill';
+                skill = req.skill;
+            }
+        }
+        // 3. Class-specific actions (intrinsic class actions from actions/class/{className}/)
+        else if (classSpecificActions.includes(a.id)) {
+            shouldInclude = true;
+            source = 'feat';  // Use 'feat' source for class actions
+        }
+        // 4. Actions from character's feats (including archetypes, etc.)
+        else if (catalogIds.has(a.id) || featGrantedActions.has(a.name.toLowerCase())) {
+            shouldInclude = true;
+            source = 'feat';
+        }
+
+        if (shouldInclude) {
+            const rawText = (() => {
+                const raw = language === 'it' && (a.rawDescriptionIt || a.descriptionIt) ? (a.rawDescriptionIt || a.descriptionIt) : a.rawDescription;
+                if (a.name === 'Energy Emanation') return raw ? energyEmanationDescription(raw, character) : raw;
+                return a.name === 'Envenom' && envenomHtml ? `${raw || a.description}${envenomHtml}` : raw;
+            })();
+            // Spit Ambient Magic with the damage type picked by Versatile Mutation
+            // (its dice come from the level: «1d6 at 4th, 2d6 at 6th…», not the words of the formula; QA wave 3, DIF-2)
+            const picked = actionWithPickedDamageType(a.name === 'Spit Ambient Magic' ? actionWithLevelDamage(rawText, character) : rawText, a.traits, character, a.name);
+            actions.push({
+                id: a.id,
+                name: a.name,
+                nameIt: a.nameIt,
+                cost: a.cost,
+                skill,
+                description: a.name === 'Swing the Censer' && swingCenser.paragon
+                    ? `${language === 'it' && a.descriptionIt ? a.descriptionIt : a.description} ${language === 'it' ? '[Paragone: frequenza una volta per round.]' : '[Paragon: frequency once per round.]'}`
+                    : (language === 'it' && a.descriptionIt ? a.descriptionIt : a.description),
+                rawDescription: picked.html,
+                traits: picked.traits,
+                source,
+                category: a.category,
+                // only the background's actions (new on the list with BE-15): the other passive entries keep their rows as they were
+                ...(a.passive && a.filePath.includes('/actions/background/') ? { passive: true } : {}),
+            });
+            includedActionIds.add(a.id);
+        }
+    }
+
+    // 5. Add virtual actions from feats that don't exist in the actions database
+    // These are typically class abilities, impulses, etc.
+    for (const feat of characterFeats) {
+        if (feat.actionType !== 'passive') {
+            if (!includedActionIds.has(catalogByFeat[feat.id])) {
+                let cost: ActionCost = '1';
+                if (feat.actionType === 'free') cost = 'free';
+                else if (feat.actionType === 'reaction') cost = 'reaction';
+                else if (feat.actionCost === 2) cost = '2';
+                else if (feat.actionCost === 3) cost = '3';
+
+                const crossover = feat.id === "kreighton's-cognitive-crossover"
+                    ? getEffectiveFeatEntries(character).find(f => f.featId === feat.id || f.featId === feat.rawId) : undefined;
+                const pair = crossover && crossoverPicks(crossover, language).picks;
+                const reminder = pair?.every(p => p.label) ? pair.map(p => p.label).join(' ↔ ') : '';
+                // The Lore subject can be free text. Keep it literal in the formatted action, too.
+                const safeReminder = reminder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                actions.push({
+                    id: `feat-${feat.id}`,  // Use feat ID prefix
+                    name: feat.name,
+                    nameIt: feat.nameIt,
+                    cost: cost,
+                    description: (reminder ? reminder + ' — ' : '') + (language === 'it' && feat.descriptionIt ? feat.descriptionIt : feat.description),
+                    // the dice of the inline roll at the character's level (Pummeling Whirlpool: 11d6 from 17, lotto I2)
+                    rawDescription: ((safeReminder ? `<p><strong>${safeReminder}</strong></p>` : '') + descriptionWithLevelDamage(language === 'it' && (feat.rawDescriptionIt || feat.descriptionIt) ? (feat.rawDescriptionIt || feat.descriptionIt) as string : feat.rawDescription ?? '', character, { featId: feat.rawId || feat.id })
+                        + (feat.id === 'blessing-of-the-five' ? blessingOfTheFiveRoll(character, language === 'it' ? 'it' : 'en') : '')) || undefined,
+                    traits: feat.traits,
+                    source: 'feat',
+                    category: feat.category === 'class' ? 'class' : undefined,
+                });
+            }
+        }
+    }
+
+    // Add pet-specific actions
+    const characterPetTypes = new Set<'familiar' | 'animal-companion' | 'eidolon'>();
+    character.pets?.forEach(pet => {
+        if (pet.type === 'familiar') characterPetTypes.add('familiar');
+        if (pet.type === 'animal-companion') characterPetTypes.add('animal-companion');
+        if (pet.type === 'eidolon') characterPetTypes.add('eidolon');
+    });
+
+    // The class companions live in the class fields, not in pets[]
+    if (COMPANION_SOURCES.some(source => character[COMPANION_FIELDS[source]] && hasCompanionFeat(character, source))) characterPetTypes.add('animal-companion');
+
+    // Summoner Dedication: the eidolon (Share Senses) and Manifest Eidolon come with the feat, Act Together does not
+    const dedicationEidolon = !!getDedicationEidolon(character);
+    if (dedicationEidolon) characterPetTypes.add('eidolon');
+
+    for (const petAction of PET_ACTIONS) {
+        if (dedicationEidolon && petAction.id === 'pet-act-together') continue;
+        if (characterPetTypes.has(petAction.petType)) {
+            // Instant Manifestation (19th level) makes Manifest Eidolon a single action
+            const instant = petAction.id === 'pet-manifest-eidolon' && (character.level || 1) >= 19;
+            // Manifest Eidolon and Share Senses carry the trait of the eidolon's tradition
+            const traditionTrait = petAction.petType === 'eidolon' && (petAction.id === 'pet-manifest-eidolon' || petAction.id === 'pet-share-senses')
+                ? getSummonerTradition(character) : undefined;
+            // The class already lists the same action from the Foundry data (Summoner: Manifest Eidolon,
+            // Act Together, Share Senses): one card only, the data one, with the tradition trait and the
+            // 19th-level cost (QA wave 3 round 2, 3E7/FL-3)
+            const listed = actions.find(a => a.source !== 'pet' && a.name === petAction.name);
+            if (listed) {
+                if (instant) listed.cost = '1';
+                if (traditionTrait && !listed.traits.includes(traditionTrait)) listed.traits = [...listed.traits, traditionTrait];
+                continue;
+            }
+            actions.push({
+                id: petAction.id,
+                name: language === 'it' && petAction.nameIt ? petAction.nameIt : petAction.name,
+                cost: instant ? '1' : petAction.cost,
+                description: language === 'it' && petAction.descriptionIt ? petAction.descriptionIt : petAction.description,
+                traits: traditionTrait ? [...petAction.traits, traditionTrait] : petAction.traits,
+                source: 'pet',
+                category: 'basic',
+            });
+        }
+    }
+
+    return actions;
+}
+
+/** Whether the character has the class feat the action comes from (the panel's "Class" filter and counter). */
+export function isOwnedClassFeatAction(character: Character, actionName: string): boolean {
+    // Same source as the action list: a feat above the level or invalid does not count
+    const characterFeatIds = getEffectiveFeatIds(character);
+    const matchingFeat = findFeatForActionName(actionName);
+    return !!matchingFeat && matchingFeat.category === 'class' && (characterFeatIds.has(matchingFeat.id) || (!!matchingFeat.rawId && characterFeatIds.has(matchingFeat.rawId)));
+}
+
