@@ -1,0 +1,325 @@
+{
+  "id": "qa000466-0000-4000-8000-000000000466",
+  "name": "QA3 Esemplare Lama Fluente L12",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "vZ0jL7pwthV2pm4A",
+  "level": 12,
+  "abilityScores": {
+    "str": 20,
+    "dex": 18,
+    "con": 16,
+    "int": 12,
+    "wis": 16,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 164,
+    "max": 164,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "martial",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "compliant-gold",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class:exemplar:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "DP03AwxQxCOAxch0",
+      "instanceId": "qa-0",
+      "name": "Asp Coil",
+      "bulk": 1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    },
+    {
+      "id": "War0uyLBx1jA0Ge7",
+      "instanceId": "qa-1",
+      "name": "Battle Axe",
+      "bulk": 1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "exemplarIkons": {
+    "selectedIkons": [
+      "o8Q7wWx2oKvKMi1s",
+      "9mYcuun58wYNL1Ci",
+      "pHUi7KCh1DH5pxMe"
+    ],
+    "activeIkon": "o8Q7wWx2oKvKMi1s",
+    "dailyChoices": {},
+    "imbues": {
+      "compliant-gold": "o8Q7wWx2oKvKMi1s"
+    },
+    "weaponItems": {
+      "o8Q7wWx2oKvKMi1s": "qa-0"
+    }
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classDCProficiency": "expert",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
