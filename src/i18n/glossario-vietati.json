@@ -1,0 +1,1026 @@
+{
+  "_commento": "Termini vietati e caratteri sospetti nei testi italiani (it.ts e src/data/i18n/**/*.it.json). Documentazione: docs/GLOSSARIO-IT.md. Ogni voce ha un id stabile (usato dalla whitelist), una regex, il motivo e, se esiste, il bug del registro. Le eccezioni note stanno in glossario-whitelist.json.",
+  "terms": [
+    {
+      "id": "daemon-non-daimon",
+      "pattern": "\\b(?:lacri|leu[ck]o|mela|vene|caco)?daimon(?:ion|i)?\\b",
+      "flags": "i",
+      "correct": "daemon",
+      "motivo": "La creatura daemon ha in italiano il nome del tratto, «Daemon» (restano «daimonico/a» nei nomi approvati: Patto Daimonico, Energie daimoniche)."
+    },
+    {
+      "id": "velocita-col-verbo",
+      "pattern": "\\b(?:volare|nuotare|scalare|scavare)\\s+\\d[\\d,]*\\s*(?:m|metri|ft)\\b|\\b[Vv]elocità\\s+(?:di\\s+)?(?:[Vv]olare|[Nn]uotare|[Ss]calare|[Ss]cavare)\\b",
+      "correct": "volo / nuoto / scalata / scavo (Velocità di volo, «nuoto 9 m»)",
+      "motivo": "I tipi di Velocità sono nomi, come sui compagni: «volo 12 m», «Velocità di nuoto» (glossario, Tipi di Velocità); i verbi restano per le azioni (Volare, Nuotare, Scalare, Scavare)."
+    },
+    {
+      "id": "velocita-tipi-maiuscola",
+      "pattern": "\\bvelocità (?:di (?:volo|nuoto|scalata|scavo|terra)|terrestre|sul terreno|a terra)",
+      "correct": "Velocità di volo / nuoto / scalata / scavo, Velocità sul terreno",
+      "motivo": "Speed, la statistica del gioco, ha la maiuscola anche nel testo corrente: «Velocità di volo», «Velocità sul terreno» (glossario, Tipi di Velocità); restano minuscole la velocità di viaggio e la parola comune."
+    },
+    {
+      "id": "velocita-sul-terreno",
+      "pattern": "\\bVelocità (?:terrestr[ei]|di [Tt]erra(?![a-zà-ù])|a [Tt]erra(?![a-zà-ù])|sulla terraferma)",
+      "correct": "Velocità sul terreno",
+      "motivo": "Land Speed ha una forma sola (glossario, Land Speed; lotto compagni-testi 2026-12-12)."
+    },
+    {
+      "id": "se-stesso-accento",
+      "pattern": "\\b[Ss]e [Ss]tess[oa](?![a-zà-ù])|(?<!\\b[Cc]ome )\\b[Ss]e [Ss]tess[ie](?![a-zà-ù])(?! (?:\\S+ )?(?:(?!quando)[A-Za-z]+[ae]ndo\\b|per colpire))",
+      "correct": "sé stesso / sé stessa / sé stessi / sé stesse",
+      "motivo": "Il pronome riflessivo ha l'accento (glossario, Sé stesso; lotto compagni-testi 2026-12-12). Il verbo resta senza: «come se stessi usando», «se stessi costruendo»."
+    },
+    {
+      "id": "empio-non-profano",
+      "pattern": "\\b(?:sacr[oai]\\s*(?:o|e|/)\\s*profan[oai]|(?:sei|tratto|bersaglio|creatura)\\s+profan[oa])(?![a-zà-ù])",
+      "flags": "i",
+      "correct": "empio / empia / empi (sacro o empio)",
+      "motivo": "Unholy = «empio» (Termini Remaster del glossario); «profano» resta dove l'originale dice profane (Patto Profano, «sacre o profane» di Consultare gli Spiriti)."
+    },
+    {
+      "id": "cavalcatura-apocalittica",
+      "pattern": "\\bcavalcatur[ae]\\s+dell[’']\\s*apocalisse\\b",
+      "flags": "i",
+      "correct": "cavalcatura apocalittica / cavalcature apocalittiche",
+      "motivo": "Apocalypse mount = «cavalcatura apocalittica», come nella Dedizione e sulla carta del compagno (seguito della #715, 2026-12-11); «Cavaliere dell'Apocalisse» (l'archetipo) resta."
+    },
+    {
+      "id": "daemonico-aggettivo",
+      "pattern": "\\b[Dd]aemonic(?:o|a|i|he)\\b",
+      "correct": "daimonico / daimonica / daimonici / daimoniche",
+      "motivo": "Revisione della #715 (decisione del coordinatore 2026-12-11): l'aggettivo di «daemon» è «daimonico», come in «Forma Daimonica» del glossario; i nomi di creature (Cacodaemon, daemon) restano invariati, e il nome inglese «Daemonic …» usato come chiave non conta."
+    },
+    {
+      "id": "attacco-furtivo-minuscolo",
+      "pattern": "\\b(?:[Aa]ttacc(?:o|hi)\\s+furtiv[oi]|attacc(?:o|hi)\\s+Furtiv[oi])\\b",
+      "correct": "Attacco Furtivo / Attacchi Furtivi",
+      "motivo": "Sneak Attack è il nome di un privilegio: maiuscole anche nel testo corrente (regola delle maiuscole del glossario, decisione del coordinatore 2026-12-10)."
+    },
+    {
+      "id": "arma-incontaminata",
+      "pattern": "\\bArma\\s+Purificata\\b",
+      "flags": "i",
+      "correct": "Arma Incontaminata",
+      "motivo": "Pristine Weapon = «Arma Incontaminata» ovunque (decisione utente 2026-12-14): il talento aveva due nomi."
+    },
+    {
+      "id": "stocco",
+      "pattern": "\\b(?:fiorett[oi]|rapiere)\\b",
+      "flags": "i",
+      "correct": "Stocco (plurale Stocchi)",
+      "motivo": "Rapier = «Stocco» ovunque, mai «Fioretto» (decisione utente 2026-12-14)."
+    },
+    {
+      "id": "riflessi-elusivi",
+      "pattern": "\\briflessi\\s+elusivi\\b",
+      "flags": "i",
+      "correct": "Riflessi Evasivi",
+      "motivo": "Evasive Reflexes = «Riflessi Evasivi» (decisione del coordinatore 2026-12-10), coerente con Evasion = Evasione; il privilegio aveva due nomi."
+    },
+    {
+      "id": "incantesimo-firma",
+      "pattern": "\\bincantesim[oi]\\s+(?:di\\s+)?(?:firma|signature)\\b",
+      "flags": "i",
+      "correct": "incantesimo distintivo / incantesimi distintivi",
+      "motivo": "QA n274-B2: Signature Spell = «Incantesimo Distintivo» (glossario); «incantesimo firma» è una resa vecchia."
+    },
+    {
+      "id": "incantesimo-caratteristico",
+      "pattern": "\\b(?:incantesim[oi]|trucc(?:o|hi))\\s+caratteristic[oi]\\b",
+      "flags": "i",
+      "correct": "incantesimo distintivo / incantesimi distintivi; trucco distintivo / trucchi distintivi",
+      "motivo": "QA insieme 7c9d8e523 KO1: Signature Spell = «Incantesimo Distintivo», Signature Trick = «trucco distintivo»; «caratteristico» resta ammesso solo nel senso comune («un caratteristico aspetto») e per l'Arma Caratteristica."
+    },
+    {
+      "id": "minacia-refuso",
+      "pattern": "\\bminacia\\b",
+      "flags": "i",
+      "correct": "minaccia",
+      "motivo": "QA insieme 7c9d8e523 F-16: refuso nella Panoramica della finestra del Campione («alla minacia del male»)."
+    },
+    {
+      "id": "repertoire-inglese",
+      "pattern": "\\brepertoire\\b",
+      "flags": "i",
+      "correct": "repertorio",
+      "motivo": "QA n274-B2: «repertoire» rimasto in inglese nelle descrizioni italiane dei talenti."
+    },
+    {
+      "id": "spell-strike-feat-inglese",
+      "pattern": "(?!^Feat$)(?<!#)\\b(?:Spells?|Strikes?|Feats?)\\b(?![\"']\\s*,)",
+      "correct": "Incantesimo/Incantesimi, Colpo/Colpi, Talento/Talenti; per i nomi di talento il nome italiano di translations.ts o feats.it.json (es. «Misteri degli Incantesimi Kitsune»)",
+      "motivo": "QA n270: nomi italiani con «Spell» rimasto in inglese («Misteri delle Spell Kitsune»). Nei testi italiani «Spell», «Strike» e «Feat» con la maiuscola non restano in inglese; le parole composte (Spellstrike) non contano, né l'etichetta dei tiri (#Spell Attack Roll), il nome inglese passato come chiave a una funzione ('…Strike', 'it') o il pezzo di chiave «Feat» di un template."
+    },
+    {
+      "id": "tiro-salvezza-di",
+      "pattern": "\\bsalvezza\\s+(?:base\\s+)?di\\s+(?:Tempra|Riflessi|Volont[àa]|@Check)|\\bTS\\s+(?:base\\s+)?di\\s+(?:Tempra|Riflessi|Volont[àa])",
+      "flags": "i",
+      "correct": "«tiro salvezza su Tempra/Riflessi/Volontà», «tiro salvezza base su Riflessi», «tiri salvezza su Volontà»",
+      "motivo": "Decisione utente 2026-12-04 (glossario, «Frasi dei testi»): i tiri salvezza si scrivono sempre con «su», anche nelle schede dei mostri («Tiro salvezza su Tempra CD N»), mai con «di». «La CD del tiro salvezza di 19» e «il tiro salvezza di un alleato» restano validi."
+    },
+    {
+      "id": "danno-del-vuoto",
+      "pattern": "\\bdann[oi]\\s+(?:persistent[ei]\\s+)?del\\s+vuoto\\b",
+      "flags": "i",
+      "correct": "danni da vuoto",
+      "motivo": "Come damageIt: il tipo di danno void segue con «da». «Energia del vuoto», «effetti del vuoto» e «guarigione del vuoto» restano validi."
+    },
+    {
+      "id": "danno-sonico-vitale",
+      "pattern": "\\bdann[oi]\\s+(?:persistent[ei]\\s+)?(?:sonic[oi]|vital[ei])\\b|\\bdann[oi]\\s+(?:persistent[ei]\\s+)?vitalità|\\b(?:resistenza|debolezza|immunità)\\s+sonic[ae]\\b|(?:,\\s*|\\(\\s*|\\bo\\s+)sonic[oi]\\b|\\btratt[io]\\s+sonic[oi]\\b",
+      "flags": "i",
+      "correct": "«sonoro» (danni sonori, il tratto Sonoro) e «da vitalità» (danni da vitalità)",
+      "motivo": "Come damageIt e `traits.*`: il tipo e il tratto sonic sono «sonoro», il danno vitality è «da vitalità», mai «sonico» o «danni vitali». Come aggettivo comune o nei nomi («Scatto Sonico», «boom sonico», «onda d'urto sonica») resta valido."
+    },
+    {
+      "id": "incantesimo-colpo",
+      "pattern": "\\bincantesimo-colpo\\b",
+      "flags": "i",
+      "correct": "Colpo Magico",
+      "motivo": "Decisione coordinatore 2026-11-24 (lotto L2): Spellstrike = «Colpo Magico» in un solo nome, mai «Incantesimo-Colpo»."
+    },
+    {
+      "id": "tratto-manipolazione",
+      "pattern": "(?:[(,]\\s*manipolazione\\s*[,)]|\\btratt[io]\\s+(?:[a-zà-ù]+(?:,|\\s+e|\\s+o)\\s+)*manipolazione\\b|\\b(?:uditivo|visivo|linguistico|olfattivo|movimento|attacco|concentrazione|emozione|mentale)\\s+e\\s+manipolazione\\b)",
+      "flags": "i",
+      "correct": "Manipolare (il tratto; la parola «manipolazione» come nome comune nella prosa resta valida)",
+      "motivo": "Decisione coordinatore 2026-11-24 (QA L): il tratto Manipulate = «Manipolare» come sulle carte (`traits.manipulate`); negli elenchi di tratti tra parentesi e dopo «tratto/tratti» mai «manipolazione»."
+    },
+    {
+      "id": "tratto-metamorfosi",
+      "pattern": "(?:[(,]\\s*metamorfosi\\s*[,)]|\\btratt[io]\\s+(?:[a-zà-ù]+(?:,|\\s+e|\\s+o)\\s+)*metamorfosi\\b)",
+      "flags": "i",
+      "correct": "Polimorfismo (il tratto)",
+      "motivo": "Decisione coordinatore 2026-11-24 (QA L): il tratto Polymorph = «Polimorfismo» come sulle carte (`traits.polymorph`); negli elenchi di tratti tra parentesi e dopo «tratto/tratti» mai «metamorfosi»."
+    },
+    {
+      "id": "tratto-concentrare",
+      "pattern": "(?:\\((?:\\s*[a-zà-ù]+(?: [a-zà-ù]+){0,2},)*\\s*concentrar(?:e|si)\\s*(?:,\\s*[a-zà-ù]+(?: [a-zà-ù]+){0,2})*\\s*\\)|\\btratt[io]\\s+(?:[a-zà-ù]+(?:,|\\s+e|\\s+o)\\s+)*concentrar(?:e|si)\\b)",
+      "flags": "i",
+      "correct": "Concentrazione (il tratto; il verbo «concentrarsi» nella prosa resta valido)",
+      "motivo": "Il tratto Concentrate = «Concentrazione» come sulle carte (`traits.concentrate`); negli elenchi di tratti tra parentesi e dopo «tratto/tratti» mai «concentrare» o «concentrarsi»."
+    },
+    {
+      "id": "colpomagico",
+      "pattern": "\\bcolpomagic\\w*",
+      "flags": "i",
+      "correct": "Colpo Magico (anche negli oggetti: Munizioni Colpo Magico, Bastone Colpo Magico)",
+      "motivo": "Decisione coordinatore 2026-11-24 (lotto L2): Spellstrike/Spellstriker = «Colpo Magico» in due parole ovunque, talenti e oggetti; «Colpomagico» è vietato."
+    },
+    {
+      "id": "negromante",
+      "pattern": "\\bnegromant\\w*",
+      "flags": "i",
+      "correct": "Necromante",
+      "bug": "B102",
+      "motivo": "Decisione utente 2026-11-12 (GLOSSARIO-IT.md): Necromancer = «Necromante», mai «Negromante», nemmeno per aggettivi e nomi comuni (necromantico/a, necromanti). Dal 2026-11-13 vale anche per l'aggettivo «negromantico/a» (vedi la regola «negromanzia»)."
+    },
+    {
+      "id": "negromanzia",
+      "pattern": "\\bnegromanzi\\w*",
+      "flags": "i",
+      "correct": "Necromanzia",
+      "bug": "B102",
+      "motivo": "Decisione utente 2026-11-13: la scuola di magia Necromancy si chiama «necromanzia» (aggettivo «necromantico/a»), coerente con «Necromante» e con il tratto «Necromanzia» di translations.ts; «negromanzia» è vietato."
+    },
+    {
+      "id": "cursebound",
+      "pattern": "\\b(?:cursebound|major\\s+curse|extreme\\s+curse)\\b",
+      "flags": "i",
+      "correct": "Vincolato dalla Maledizione / Maledizione Maggiore / Maledizione Estrema",
+      "motivo": "Decisione utente 2026-11-13 (GLOSSARIO-IT.md): Cursebound = «Vincolato dalla Maledizione», Major Curse = «Maledizione Maggiore», Extreme Curse = «Maledizione Estrema»; mai in inglese nei testi italiani."
+    },
+    {
+      "id": "contromagia",
+      "pattern": "\\b(?:contro-?magi[ae]|contro-incantesim\\w*|contraincantesim\\w*|contrincantesim\\w*)",
+      "flags": "i",
+      "correct": "Controincantesimo",
+      "motivo": "Decisione coordinatore 2026-11-16 (richiesta utente, D&D 5e IT e Pathfinder 1e IT usano «Controincantesimo»): Counterspell = «Controincantesimo» ovunque, mai «Contromagia», «Contro-incantesimo», «Contraincantesimo». «Counteract» resta «controbilanciare»."
+    },
+    {
+      "id": "grado-incantesimo",
+      "pattern": "\\b(?:\\d+[°º]\\s*grado\\b|(?:incantesim\\w*|slot|trucchett\\w*)\\s+(?:di\\s+)?(?:\\d+[°º]\\s*)?grado\\b|grado\\s+(?:dell'|del\\s|dello\\s)(?:incantesim\\w*|slot|trucchett\\w*)|grado\\s+e\\s+(?:alla\\s+)?rarit)",
+      "flags": "i",
+      "correct": "rango",
+      "bug": "B135",
+      "motivo": "Nel Remaster il «rank» di un incantesimo/slot si traduce «rango», non «grado». «Grado» resta valido per «grado di competenza», «grado di successo» e «grado» dei materiali."
+    },
+    {
+      "id": "gp-valuta",
+      "pattern": "\\bgp\\b",
+      "flags": "i",
+      "correct": "mo",
+      "bug": "B130, B139",
+      "motivo": "La valuta «gp» (gold pieces) in italiano è «mo» (monete d'oro)."
+    },
+    {
+      "id": "bt-soglia-rottura",
+      "pattern": "\\bBT\\b",
+      "correct": "SR",
+      "bug": "B130",
+      "motivo": "«BT» (Broken Threshold) in italiano è «SR» (Soglia di Rottura), come negli scudi di it.ts."
+    },
+    {
+      "id": "un-unica",
+      "pattern": "\\bun\\s+unica\\b",
+      "flags": "i",
+      "correct": "un'unica",
+      "bug": "B099",
+      "motivo": "Refuso: l'articolo elisio davanti a «unica» è «un'unica»."
+    },
+    {
+      "id": "rank-inglese",
+      "pattern": "\\bRANK\\b|\\bRank\\b",
+      "correct": "Rango",
+      "bug": "B141, B156",
+      "motivo": "«Rank» in inglese nella UI italiana (intestazioni dei dadi, bottone intensifica). Le annotazioni @UUID[...] sono escluse dalla scansione."
+    },
+    {
+      "id": "lv-livello",
+      "pattern": "\\bLv\\b\\.?",
+      "correct": "Liv.",
+      "motivo": "Decisione utente 2026-11-13: in italiano «Livello» abbreviato è «Liv.», mai «Lv»/«Lv.» (abbreviazione inglese)."
+    },
+    {
+      "id": "hp-inglese",
+      "pattern": "\\bHP\\b",
+      "correct": "PF",
+      "bug": "B085, B154, B156",
+      "motivo": "I punti ferita in italiano sono «PF», non «HP»."
+    },
+    {
+      "id": "status",
+      "pattern": "(?<![\\w.:{-])status(?![\\w}-]|\\.\\w)",
+      "flags": "i",
+      "correct": "stato (bonus di stato, penalità di stato)",
+      "motivo": "GLOSSARIO-IT.md: status bonus / penalty = «bonus di stato», mai «di status»; la parola «status» da sola non va in un testo italiano. Chiavi e identificatori (punto, trattino, due punti o graffa subito prima; trattino, graffa o punto seguito da lettera subito dopo) non contano; «Status:» come etichetta conta."
+    },
+    {
+      "id": "latrocinio",
+      "pattern": "\\blatrocini[oi]\\b",
+      "flags": "i",
+      "correct": "Furto (l'abilità Thievery)",
+      "motivo": "GLOSSARIO-IT.md: Thievery = «Furto»; «Latrocinio» era scappato nei testi delle creature (revisione della PR #472, 2026-12-04)."
+    },
+    {
+      "id": "caratteristiche-inglesi",
+      "pattern": "\\b(?:STR|DEX|WIS|CHA)\\b",
+      "correct": "FOR / DES / SAG / CAR",
+      "bug": "B142, B156",
+      "motivo": "Sigle inglesi delle caratteristiche (aria-label, editor Pet): in italiano FOR, DES, SAG, CAR."
+    },
+    {
+      "id": "parata-del-duello",
+      "pattern": "Parata del Duello",
+      "correct": "Parata da Duello",
+      "bug": "B133",
+      "motivo": "Dueling Parry è «Parata da Duello»."
+    },
+    {
+      "id": "eidolon-folletto",
+      "pattern": "Eidolon Folletto",
+      "correct": "Eidolon Fatato",
+      "bug": "B177",
+      "motivo": "Nel glossario «fey» è «fata» (aggettivo «fatato»: Eidolon Fatato), non «folletto»."
+    },
+    {
+      "id": "fata-aggettivo",
+      "pattern": "\\b(?:eidolon|creatur[ae]|donn[ae])\\s+fat[ae]\\b",
+      "flags": "i",
+      "correct": "fatato / fatata / fatati / fatate",
+      "motivo": "«fata/fate» è solo il sostantivo (e il tratto «Fata»); come aggettivo «fey» è «fatato/a» (GLOSSARIO-IT.md, riga Fey)."
+    },
+    {
+      "id": "fata-accordo",
+      "pattern": "\\b(?:un|il|i|questi|questo|quei|quel|dei|del|ai|al|dai|dal|nei|nel|sui|sul|alcuni|molti|altri)\\s+(?:non\\s+)?fat[ae]\\b|\\btutti\\s+(?:le\\s+)?fate\\b|\\bmalevoli\\s+fate\\b|\\bfate\\s+(?:timidi|riservati|dotati|acquatici|malevoli|furibondi)\\b",
+      "flags": "i",
+      "correct": "una / la / le / queste / delle fata o fate, con aggettivi al femminile",
+      "motivo": "«fata» (fey) è un sostantivo femminile (GLOSSARIO-IT.md, riga Fey)."
+    },
+    {
+      "id": "fata-sostantivo",
+      "pattern": "\\btratt[oi]\\s+fatato\\b|\\b(?:i|dai|(?<!Emulo )dei|ai|nei|sui)\\s+fatati\\b",
+      "flags": "i",
+      "correct": "tratto Fata / le fate",
+      "motivo": "Il sostantivo e il tratto «fey» sono «fata/fate»; «fatato/a» è solo l'aggettivo (GLOSSARIO-IT.md, riga Fey). «Emulo dei Fatati» è il nome ufficiale del talento Fey Caller (lotto 3a)."
+    },
+    {
+      "id": "accordo-determinante-maschile",
+      "pattern": "\\b(?:un|uno|il|dello|del|al|dal|nel|sul|quel|questo|singolo)\\s+(?:(?:simile|potente|singola|singolo|qualsiasi|qualunque|elegante|imperioso|enorme|sanguinario)\\s+)?(?:magia|congrega|creatura|armatura|arma|abilità|azione|reazione|afflizione|infestazione|invocazione|incastonatura|esplosione|percezione|Conoscenza|Sapienza|Esibizione|Intimidazione|filigrana|mazza|scimitarra|runa|succube|baobhan)(?![\\wà-ù'’])|\\bun\\s+singola\\b|\\b(?:i|dei|ai|dai|nei|sui|quei|questi|sanguinari)\\s+(?:magie|congreghe|creature|reazioni|progenie|baobhan)\\b|\\bsuccubo\\b|\\b(?:i|dei|ai|dai|nei|sui|quei|questi|gli|degli|agli)\\s+succubi\\b",
+      "flags": "i",
+      "correct": "una / la / della / questa… (con «un'» davanti a vocale) e aggettivi al femminile",
+      "motivo": "Accordo di genere: sono nomi femminili («una simile congrega», «una potente magia», «le progenie del peccato», «una baobhan sith», «la succube / le succubi»)."
+    },
+    {
+      "id": "accordo-determinante-femminile",
+      "pattern": "\\b(?:una|la|della|alla|dalla|nella|sulla|quella|questa)\\s+(?:spadone|boccale|costrutto di|miasma|carapace|lampo di|geode|amalgama)\\b|\\bun['’](?:orribile\\s+)?amalgam[ae]\\b|\\bsudice\\s+amalgame\\b|\\bamalgama\\s+(?:mostruosa|bizzarra)\\b",
+      "flags": "i",
+      "correct": "uno spadone, un boccale, un costrutto, un miasma, un carapace, un lampo, un geode, un amalgama",
+      "motivo": "Accordo di genere: sono nomi maschili."
+    },
+    {
+      "id": "refusi-noti",
+      "pattern": "\\bsalvezzo\\b|\\b(?:abbattà|appiattà|lottà|rifiutà)(?![\\wà-ù])|\\bbestia\\s+morto\\b|\\bdea\\s+appena\\s+asceso\\b|\\balla\\s+fine\\s+livello\\b",
+      "flags": "i",
+      "correct": "tiro salvezza, abbatté / appiattì / lottò / rifiutò, una bestia morta, la dea appena ascesa, al livello N",
+      "motivo": "Refusi già visti a schermo (revisione #622): non devono tornare."
+    },
+    {
+      "id": "tiro-salvezza-inglese",
+      "pattern": "(?:tir[oi] salvezza|\\bTS)(?: base)? (?:Reflex|Fortitude|Will)\\b",
+      "flags": "i",
+      "correct": "tiro salvezza su Riflessi / su Tempra / su Volontà",
+      "motivo": "Il nome del tiro salvezza va in italiano e con «su»."
+    },
+    {
+      "id": "cd-ca-femminili",
+      "pattern": "\\b(?:[Uu]n|[Ii]l|[Dd]el|[Aa]l|[Dd]al|[Nn]el|[Ss]ul|[Qq]uel|[Qq]uesto|[Tt]uo|[Ss]uo|[Ii]|[Aa]i|[Tt]uoi|[Ss]uoi)\\s+C[DA]\\b",
+      "correct": "la / della / alla / la tua CD o CA",
+      "motivo": "CD (classe di difficoltà) e CA (classe armatura) sono femminili."
+    },
+    {
+      "id": "stile-dello-schermidore",
+      "pattern": "Stile dello Schermidore",
+      "correct": "Stile dello Spadaccino",
+      "bug": "B141",
+      "motivo": "Lo stile dello Swashbuckler usa «Spadaccino», non «Schermidore»."
+    },
+    {
+      "id": "forma-u-mannara",
+      "pattern": "\\b(?:Upipoltero|Ursorso)\\b",
+      "correct": "<Animale> Mannaro",
+      "bug": "B245",
+      "motivo": "Decisione utente: le forme del Werecreature sono «<Animale> Mannaro», non nomi con prefisso «U-»."
+    },
+    {
+      "id": "punto-focalizzazione",
+      "pattern": "\\bpunt[io]\\s+(?:di\\s+)?(?:concentrazione|focus)\\b|\\briserv[ae]\\s+(?:di\\s+)?(?:concentrazione|focus)\\b|\\bpool\\s+(?:di\\s+)?focus\\b",
+      "flags": "i",
+      "correct": "Punto/Punti Focalizzazione, Riserva di Focalizzazione",
+      "motivo": "Decisione utente 2026-11-20 (GLOSSARIO-IT.md): Focus Point = «Punto Focalizzazione», Focus Pool = «Riserva di Focalizzazione»; «punti concentrazione», «punti focus» e «riserva di concentrazione» sono vietati per il termine del Focus Point. Vale per it.ts e per i JSON dei contenuti."
+    },
+    {
+      "id": "incantesimo-focalizzazione",
+      "pattern": "\\bincantesim[io]\\s+(?:di\\s+)?(?:focus|concentrazione)\\b|\\bincantesim[io]\\s+focalizzat[oi]\\b",
+      "flags": "i",
+      "correct": "incantesimo di focalizzazione / incantesimi di focalizzazione",
+      "motivo": "Decisione utente 2026-11-25 (lotto T3): Focus Spell = «incantesimo di focalizzazione» OVUNQUE, coerente con Punti e Riserva di Focalizzazione (id punto-focalizzazione); «incantesimo focus», «incantesimo di concentrazione» e «incantesimo focalizzato» (plurali compresi) sono vietati. Vale per it.ts e per i JSON dei contenuti."
+    },
+    {
+      "id": "familiare-famiglio",
+      "pattern": "\\b(?:abilità|capacità)\\s+del\\s+familiare\\b|\\bfamiliare\\s+(?:alchemico|spirituale)\\b|\\b(?:occhi\\s+e\\s+(?:le\\s+)?orecchie\\s+del\\s+tuo|un)\\s+familiare\\s+o\\s+(?:un\\s+)?compagno\\b|\\bfamiliare\\s+o\\s+compagno\\b",
+      "flags": "i",
+      "correct": "famiglio / Capacità del Famiglio / Famiglio Alchemico",
+      "motivo": "Glossario (Familiar = famiglio; Familiar Ability della Strega = «Capacità del Famiglio», lotto D2; fix QA #290): «familiare» come compagno è vietato. «Familiare» come parente o aggettivo (legami familiari, un amico o un familiare) resta valido: il pattern prende solo le forme del compagno."
+    },
+    {
+      "id": "rifocalizzare",
+      "pattern": "\\bricalibr(?!azioni\\b)\\w*|\\bricentrarsi\\b|\\brifocalizzarsi\\b",
+      "flags": "i",
+      "correct": "Rifocalizzare / Rifocalizzazione",
+      "motivo": "Decisione coordinatore 2026-11-21 (GLOSSARIO-IT.md): l'azione Refocus è «Rifocalizzare» ovunque, coerente con «Focalizzazione»; «Ricalibrare» e «Ricentrarsi» sono vietati."
+    },
+    {
+      "id": "ricordare-conoscenza",
+      "pattern": "\\b(?:[Rr]ichiam|[Rr]ievoc)\\w*\\s+(?:(?:la|le|una|delle)\\s+)?(?:[Cc]onoscenz|Sapienz)[ae]\\b|\\b[Rr]ecuper\\w*\\s+(?:Conoscenz|Sapienz)[ae]\\b|\\b[Rr]icord\\w*\\s+(?:(?:la|una|le|delle)\\s+)?(?:Conoscenza|Sapienz[ae])\\b|\\b[Rr]icord\\w*\\s+(?:le|delle)\\s+Conoscenze\\b|\\b[Rr]icordare\\s+conoscenz[ae]\\b|\\b[Rr]icord\\w*\\s+Nozioni\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Ricordare Conoscenze (anche coniugata: «Ricordi Conoscenze»)",
+      "motivo": "Manuali italiani (decisione utente 2026-12-22): l'azione Recall Knowledge ha un solo nome, «Ricordare Conoscenze» (translations.ts, GLOSSARIO-IT.md): né «Richiamare», «Rievocare» o «Recuperare» (QA E1-6), né il vecchio singolare «Conoscenza», né «Sapienza», che è l'abilità Lore."
+    },
+    {
+      "id": "abilita-nomi-precedenti",
+      "pattern": "\\b(?:Intrattenere(?!\\s+(?:di Jumping Jenny|Impennata)\\b)|Intimidire(?!\\s+la\\s+Folla\\b)|Intrattenimento|[Pp]rov[ae]\\s+di\\s+Spettacolo)\\b|(?<!\\b[Rr]icord\\w*\\s+)\\bConoscenz[ae]\\s+\\(",
+      "testoDeiCollegamenti": true,
+      "correct": "Esibizione (Performance), Intimidazione (Intimidation), Sapienza (Lore: «Sapienza (Guerra)»), Esecuzione Versatile (Versatile Performance)",
+      "motivo": "Manuali italiani (decisione utente 2026-12-22): i nomi delle abilità sono quelli ufficiali. Il verbo minuscolo («intrattenere la gente», «intimidire») resta libero, e così i nomi che in inglese non nominano l'abilità: Jumping Jenny Display, Rearing Display, Overawe Crowd."
+    },
+    {
+      "id": "azioni-talenti-nomi-precedenti",
+      "pattern": "\\b(?:Fare\\s+(?:una\\s+)?Buona\\s+Impressione|Rotol\\w+\\s+Attraverso|[Mm]ett\\w+\\s+al\\s+Riparo|[Gg]ett(?!are\\s)\\w+\\s+a\\s+Terra|Intui\\w+\\s+le\\s+Intenzioni|Fermare\\s+una\\s+Caduta|Aggrapp\\w+\\s+a\\s+un\\s+Bordo|Distogliere\\s+lo\\s+Sguardo|Disabilitare\\s+un\\s+Dispositivo|Alz\\w+\\s+uno\\s+Scudo(?!\\s+di\\b)|Blocco\\s+con\\s+(?:lo\\s+)?Scudo|Specializzazione\\s+nelle\\s+Armi|Artigianato\\s+(?:Alchemico|Magico)|Medicina\\s+da\\s+Battaglia|Conoscenza\\s+(?:Automatica|Dubbia|Assicurata)|Ingannare\\s+un\\s+Oggetto\\s+Magico|Recupero\\s+Continuo|Tradizione\\s+(?:Bardica|Profonda)|(?:Dedizione|Studio)\\s+del\\s+Maestro\\s+di\\s+Sapere|Inno\\s+(?:Coraggioso|di\\s+Raccolta)|Controesibizione|Composizione\\s+Persistente|Esibizione\\s+Versatile|Distintivo\\s+Versatile|Polimata|[Mm]usa\\s+(?:Enigma|Maestro|Guerrier[oa]))\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Impressionare, Destreggiarsi (Tumble Through), Andare in Copertura, Cadere a Terra, Intuire, Arrestare una Caduta, Afferrare un Bordo, Evitare lo Sguardo, Disattivare un Congegno, Alzare lo Scudo, Parare con lo Scudo (Shield Block), Specializzazione con le Armi, Fabbricare Oggetti Alchemici / Magici, Medicina di Combattimento, Conoscenza Spontanea / Incerta / Garantita, Ingannare Oggetti Magici, Guarigione Ininterrotta, Sapienza dei Bardi, Profonda Sapienza, Maestro di Sapienza, Inno di Coraggio, Inno di Raduno, Contro Esibizione, Composizione Prolungata, Esecuzione Versatile, Autorialità Versatile, Eclettismo (musa Polymath), Enigmatica, Virtuosismo, Combattente",
+      "motivo": "Manuali italiani (decisione utente 2026-12-22, lotto 2): azioni, talenti generici e di abilità, bardo hanno i nomi ufficiali (tabella in docs/report/nomi-lotto2.md). Le parole comuni minuscole («al riparo», «a terra», «intuire le intenzioni») restano. I nomi vecchi che sono anche parole d'uso o altre voci (Muoversi, Cercare, Fuggire, Afferrare, Sgambettare, Sostenere) non stanno qui: dipendono dall'inglese della voce."
+    },
+    {
+      "id": "azioni-forme-precedenti",
+      "pattern": "\\b(?:(?:[Ee]ffettu\\w+|[Ee]segu\\w+|[Ff](?:ai|a|are|acendo|anno)|[Cc]omp(?:i|ie|iere|iono))\\s+(?:di\\s+nuovo\\s+)?(?:(?:una|la|un'altra|mezza)\\s+)?Falcata(?!\\s+di\\s+Pietra)|[Mm]ezza\\s+Falcata|[Ll]a\\s+Falcata\\s+iniziale|(?:[Ll]e|[Dd]ue|[Tt]re)\\s+Falcate|Passo\\s+fino\\s+al(?:la\\s+tua\\s+Velocità|\\s+doppio)|azion[ei]\\s+di\\s+Movimento|(?<=[a-zà-ù,]\\s)(?<!Pugnala\\s+e\\s+)Scapp(?:a|ato|ata|i|ano)|Scappare(?!\\s+(?:Via|Strisciando)\\b)|Termini\\s+l'attivazione|(?<=[a-zà-ù,]\\s)Termini\\s+(?:l'|la\\s+|il\\s+)(?:tu[ao]\\s+)?(?:[Ii]ncantesimo|effetto|postura|posizione)|[Cc]onged\\w+\\s+(?:volontariamente\\s+|di\\s+nuovo\\s+)?(?:(?:[Ll]'|[Qq]uest')|(?:quest[oa]|il|la|i|un)\\s+)(?:[Ii]ncantesimo|effetto|attivazione|aura|benefici|maleficio|postura|posizione|forma)|(?:incantesim[oi]|effett[oi]|attivazione|aura)\\s+(?:\\w+\\s+){0,3}congedat[oaie]|[Ss]ost(?:en|ien)\\w+\\s+(?:automaticamente\\s+|di\\s+nuovo\\s+)?(?:(?:[Ll]'|[Qq]uest'|un')|(?:questo|il|un)\\s+)(?:[Ii]ncantesimo|effetto|rituale|maleficio|attivazione|composizione)|lo\\s+sostieni|incantesimo\\s+è\\s+sostenibile|(?:requisito|tentativ[oi])\\s+di\\s+[Ss]gambetto|(?:[Ll]o|[Uu]no)\\s+Sgambetto(?!\\s+(?:d(?:i|el|ello|ella|ei|egli|elle)\\s+|dell')[A-ZÀ-Ý])|(?:[Ll][oaie]|[Tt]i)\\s+sgambett(?:i|a|ano)|sgambettat[oaie]|sgambettarl[oaie]|(?:CD|[Pp]rov[ae]|[Cc]ompiti)\\s+di\\s+Equilibrio|[Ss]uccesso\\s+su\\s+Equilibrio|Coman(?:dare|da|do)\\s+(?:un\\s+|l'|a\\s+un\\s+|all')Animale|Fa(?:i|re|cendo)\\s+Colpo|Decifr\\w+\\s+(?:la\\s+)?Scrittura|(?:[Cc]elare|Occultare)\\s+un\\s+[Oo]ggetto|[Aa]ggrapp\\w+\\s+a\\s+un\\s+(?:bordo|[Aa]ppiglio)|Blocchi\\s+con\\s+lo\\s+[Ss]cudo|Percepire\\s+la\\s+Direzione|Lasci\\w*\\s+Cadere\\s+Pron[oa]|Apprendere\\s+(?:l'|un\\s+)Incantesimo|Identificare\\s+il\\s+Magico|Tracciare(?:,|\\s+e)\\s+(?:Coprire|Cancellare)|Individu(?:i|a|ano)\\s+in\\s+un(?:'|a?\\s+)(?:area|cono|esplosione|emanazione|linea))(?![a-zà-ù])",
+      "testoDeiCollegamenti": true,
+      "correct": "Avanzare (Stride), Sfuggire (Escape), Interrompere (Dismiss), Mantenere (Sustain), Sbilanciare (Trip), Bilanciarsi (Balance), Comandare Animali (Command an Animal; coniugato «Comandi un Animale»), Impressionare, Decifrare Scritti, Nascondere un Oggetto, Parare con lo Scudo, Trovare la Direzione, Cadere a Terra, Imparare un Incantesimo, Identificare Magia, Seguire Tracce, usare Individuare in un'area",
+      "motivo": "Correttivo del lotto 2 (2026-12-22, docs/report/nomi-lotto2.md): forme vecchie delle azioni rimaste nelle frasi. La regola prende solo l'uso come azione: «congedare» una creatura (wisp, simulacri), anche con il pronome («congedarla»: dal testo non si capisce se è una creatura o un effetto, quindi non è vietato), «sostenere» un peso, la vita o una tesi, il tratto d'arma «sgambetto», l'arma «falcata», «scappare» minuscolo ed «equilibrio» comune restano, e così i nomi propri (Falcata di Pietra, Pugnala e Scappa, Sgambetto di Coda)."
+    },
+    {
+      "id": "classi-archetipi-nomi-precedenti",
+      "pattern": "\\b(?:Dedizione\\s+(?:del\\s+(?:Ladro|Domatore|Mimo\\s+Selvaggio)|della\\s+(?:Strega|Creatura\\s+Mutaforma))|(?:Racket|Resilienza|Esperienza|Riflessi)\\s+del\\s+Ladro|Ladro\\s+Rissoso|Incantesimi\\s+della\\s+Strega|Flessibilità\\s+(?:in\\s+Combattimento|Migliorata|Suprema)|Prodigio\\s+del\\s+Grimorio|Osservatore\\s+del\\s+Campo\\s+di\\s+Battaglia|Terreno\\s+[Ff]avorito|Percorso\\s+Senza\\s+Ostacoli|Vantaggio\\s+della\\s+Natura|Preda\\s+Veloce|Bordo\\s+Multiplo|Vantaggio\\s+Multiplo|Guardiano\\s+dei\\s+Mostri|Colpitore\\s+Terrificante|Attaccante\\s+del\\s+Terrore|Distrazione\\s+Perfetta|Finale\\s+Brutale|Canto\\s+Selvaggio|Forza\\s+di\\s+Volontà\\s+Selvaggia|Ierofante\\s+Primordiale|Fonte\\s+(?:Versatile|Curativa|Dannosa)|Prosciugare\\s+l'Oggetto\\s+Legato|Compagno\\s+Animale\\s+Maturo|Condotto\\s+(?:di\\s+Linea\\s+Ley|delle\\s+Linee\\s+di\\s+Forza)|Famiglio\\s+Spiritico|Trance\\s+del\\s+Domatore|Elfo\\s+Sussurrante|Goblin\\s+(?:Pellecarbone|Infrangibile)|Halfling\\s+(?:Iellato|Nomade)|Umano\\s+Esperto)\\b|\\(Ramingo\\)",
+      "testoDeiCollegamenti": true,
+      "correct": "Canaglia (classe Rogue; «Ladro» è solo il racket Thief), Fattucchiere (Witch), Dedizione del Signore delle Bestie / dell'Imitatore Selvaggio / del Mannaro, Versatilità in Combattimento / Migliorata / Suprema, Osservare il Campo di Battaglia, Terreno Prescelto, Viaggio Senza Impedimenti, Vantaggio Naturale, Prontezza del Cacciatore, Molteplici Vantaggi, Protezione dai Mostri, Aggressore Terrificante, Volontà Selvaggia, Ierofante Primevo, Sorgente …, Compagno Animale Adulto, Attingere alle Linee Ley, Famiglio Spirituale, «(Ranger)»",
+      "motivo": "Manuali italiani (decisione utente 2026-12-22, lotto 3a): stirpi, background, archetipi e classi hanno i nomi ufficiali (tabella in docs/report/nomi-lotto3a.md). Qui solo i nomi vecchi non ambigui: «ladro» e «strega» come persone restano liberi, e così i nomi delle creature. «Mimo Selvaggio» da solo non è vietato: resta in translations.ts per riconoscere la Sapienza salvata nelle schede."
+    },
+    {
+      "id": "editore-nomi-precedenti",
+      "pattern": "\\b(?:Dedizione\\s+(?:dell'Evocatore(?!\\s+(?:Animale|d))|del\\s+Pistolero)|Archetipo\\s+Pistolero|Evocatore\\s+Maestro|(?:Esperienza|Precisione|Leggenda|Ricarica|Prontezza)\\s+del\\s+Pistolero|Pistardere|Ricarica\\s+del\\s+Frombolieri|Stirpe\\s+(?:Magica|Avanzata|Superiore)|Treerazer|Homunculus|Squalo\\s+di\\s+Salamoia|Zombie\\s+Barcollante|Pipistrelli\\s+Vampiro|Guardi[ae]\\s+(?:Portual[ei]|Postal[ei]))\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Convocatore (Summoner), Tiratore (Gunslinger), Linea di Sangue (Bloodline), Fitànatos (Treerazer), Omuncolo (Homunculus), Squalo di Salsedine (Brine Shark), Zombi Malfermo (Zombie Shambler), Pipistrelli Vampiri (Vampire Bat), Guardia del Porto (Harbor Guard), Guardia della Postierla (Post Guard)",
+      "motivo": "Nomi dell'editore italiano (decisione utente 2026-12-23, lotto 3a; tabella in docs/report/nomi-lotto3a.md). «Via del Pistolero» resta: è Way of the Pistolero, una via del Tiratore; «evocatore» e «pistolero» restano per le persone e per i nomi di altri archetipi e creature."
+    },
+    {
+      "id": "lotto3a-forme-precedenti",
+      "pattern": "\\b(?:[Tt]erren[oi]\\s+[Pp]redilett[oi]|[Pp]adrone\\s+delle\\s+[Bb]estie|Pistolero\\s+delle\\s+Bestie|Sigillo\\s+del\\s+Domatore|Incantesimi\\s+(?:del\\s+(?:Convocatore|Magus|Necromante)|dell'(?:Oracolo|Animista)|dello\\s+Psichico)(?!\\s+al\\s+Giorno)|(?:Concentrazione|Ampiezza)\\s+della\\s+Linea\\s+di\\s+Sangue|Sorgente\\s+di\\s+Guarigione|[Pp]istolier[ei]|[Ss]treg(?:a|he)\\s+delle\\s+armi\\s+da\\s+fuoco|[Ff]attucchier[ei]\\s+pistoler[oi]|[Gg]unwitch|Stanza\\s+(?:Protettiva|Intralcianti|Attiva)|Guardiacorpi|Scudo\\s+(?:del\\s+Giudizio|Egoista)|Posizione\\s+della\\s+Difesa\\s+Eterna|Paragone\\s+dell'Armamento|Racket\\s+Picchiatore|[Ss]pecializzazione\\s+(?:nelle\\s+armi|in\\s+[Aa]rma(?!\\s+Mitica))|Aura\\s+(?:del\\s+Coraggio|della\\s+(?:Disperazione|Fede|Vita|Rettitudine|Vendetta|Determinazione)|di\\s+Ancoraggio)|[Ee]lisir\\s+della\\s+[Vv]ita|Volere\\s+Manifesto|Raffica\\s+Ricaricante|Barlume\\s+di\\s+Redenzione|Lampo\\s+di\\s+Grandiosità|Ballerino\\s+di\\s+Proiettili|Risveglia-[Mm]ondo|[Mm]azziere\\s+del\\s+[Mm]ondo|Lega\\s+Dorata|Erinni\\s+d'Oro|Oratore\\s+Alcionico|[Mm]angiafantasmi|[Cc]ronoscivolatore|Danzatore\\s+degli\\s+Artigli|[Ll]ezion[ei]\\s+di\\s+[Bb]ase|incantesim[oi]\\s+di\\s+discendenza)(?![a-zà-ù])",
+      "testoDeiCollegamenti": true,
+      "correct": "Terreno Prescelto, Signore delle Bestie (Beastmaster) / Sovrano delle Bestie (Beast Lord) / Cannoniere Bestiale (Beast Gunner), Sigillo del Signore delle Bestie, «Lanciare Incantesimi da …», Focalizzazione / Apertura della Linea di Sangue, Sorgente Curativa, tiratori (classe) o pistoleri (parola comune), strega pistolera (Gunwitch), Posizione Protettiva / Intralciante, Guardia del Corpo, Scudo della Resa dei Conti, Scudo Egoistico, Posizione Incrollabile, Modello di Armamento, Racket del Picchiatore, Specializzazione con le Armi, Aura di …, Aura Ancorante, Elisir di Vita, Manifestare la Volontà, Raffica di Ricarica, Scorgere la Redenzione, Lampo di Grandezza, il nome della Dedizione per gli archetipi, Lezione Base, incantesimo della linea di sangue",
+      "motivo": "Correttivo del lotto 3a (2026-12-23, docs/report/nomi-lotto3a.md): forme vecchie rimaste nelle frasi, nelle etichette dei collegamenti d'archetipo e nelle tabelle interne. «Terreno preferito», «malocchio» e «pistolero» come parole comuni restano liberi."
+    },
+    {
+      "id": "condizioni-nomi-precedenti",
+      "pattern": "\\b(?:[Ii]nfiacchit[oaie]|Stupefatt[oaie]|stupefatt[oaie](?=\\s+\\d)|Velocizzat[oaie]|velocizzat[oaie](?=\\s+\\d)|(?<!Mente )Prosciugat[oaie]|prosciugat[oaie](?=\\s+\\d)|Scortes[ei]|Danni\\s+Persistenti)\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Indebolito (Enfeebled), Sbigottito (Stupefied), Accelerato (Quickened), Risucchiato (Drained), Maldisposto (Unfriendly), Danno Persistente (la condizione Persistent Damage)",
+      "motivo": "Manuali italiani (decisione utente 2026-12-22): i nomi delle condizioni sono quelli ufficiali. Le parole comuni minuscole («prosciugato di vitalità», «versione velocizzata», «è scortese», «danni persistenti da fuoco») restano; «Mente Prosciugata» è il titolo di una carta dei critici, non la condizione. «Sovraccarico» e «Disponibile» hanno altri usi giusti (Overdrive, «available»): li guarda enfeebledTermScan sulle etichette dei collegamenti."
+    },
+    {
+      "id": "abysium",
+      "pattern": "\\babysium\\b(?!\\s+Horror)",
+      "flags": "i",
+      "correct": "Abisio (anche negli oggetti: «Frammento/Lingotto di Abisio»)",
+      "motivo": "Decisione utente 2026-11-27: il materiale Abysium è «Abisio» ovunque. «Abysium Horror» è il nome inglese di una creatura in un elenco di dati."
+    },
+    {
+      "id": "mitrile",
+      "pattern": "\\bmitril[ei]\\b",
+      "flags": "i",
+      "correct": "Mitral",
+      "motivo": "Decisione utente 2026-11-27: il materiale Mithral è «Mitral» ovunque, nel dizionario come nella tabella dei materiali."
+    },
+    {
+      "id": "mithral",
+      "pattern": "\\bmithral\\b",
+      "flags": "i",
+      "correct": "mitral",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): «mithral» rimasto in inglese in una descrizione di creatura («scolpito nel ferro o nel mithral»); il materiale è «Mitral» (decisione utente 2026-11-27, vedi regola mitrile)."
+    },
+    {
+      "id": "dawnsilver",
+      "pattern": "\\bdawn[- ]?silver\\b",
+      "flags": "i",
+      "correct": "argento dell'alba (oggetti: «Lingotto/Frammento di Argento dell'Alba»)",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): «dawnsilver» rimasto in inglese nelle descrizioni (Maglia di Foschia, ferro da cialde, bastone con placche); il nome in uso è «argento dell'alba» (weaponMaterials.ts, equipment.it.json)."
+    },
+    {
+      "id": "duskwood",
+      "pattern": "\\b(?:dusk|dark)[- ]?wood\\b",
+      "flags": "i",
+      "correct": "legno crepuscolare (Darkwood è il nome pre-Remaster dello stesso materiale)",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): Duskwood = «Legno Crepuscolare» (decisione utente 2026-11-15)."
+    },
+    {
+      "id": "legno-scuro",
+      "pattern": "\\blegn[oi]\\s+scur[oi]\\b",
+      "flags": "i",
+      "correct": "legno crepuscolare, se l'originale dice duskwood o darkwood (il materiale); se dice «dark wood» (colore) va in glossario-whitelist.json",
+      "motivo": "Lotto fix-materiali-it (2026-12-11, decisione del coordinatore): Darkwood è il nome pre-Remaster di Duskwood, il nome approvato è «Legno Crepuscolare»; «Legno Scuro» era una seconda resa dello stesso materiale (weaponMaterials, Lance Scheggianti, Seat of Power). Gli usi di colore («una maschera di legno scuro») sono nella lista nota."
+    },
+    {
+      "id": "peachwood",
+      "pattern": "\\bpeach[- ]?wood\\b",
+      "flags": "i",
+      "correct": "legno di pesco",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Peachwood è «Legno di Pesco» (weaponMaterials.ts, «Ramo/Talismano di Legno di Pesco»)."
+    },
+    {
+      "id": "orichalcum",
+      "pattern": "\\borichalcum\\b",
+      "flags": "i",
+      "correct": "oricalco",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): «orichalcum» rimasto in inglese nelle descrizioni (Lingotto/Frammento di Oricalco, martello celeste); il nome in uso è «Oricalco» (it.ts materials.orichalcum)."
+    },
+    {
+      "id": "sovereign-steel",
+      "pattern": "\\bsovereign\\s+steel\\b",
+      "flags": "i",
+      "correct": "acciaio sovrano",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Sovereign Steel è «Acciaio Sovrano» (weaponMaterials.ts, «Lingotto d'Acciaio Sovrano»)."
+    },
+    {
+      "id": "cold-iron",
+      "pattern": "\\bcold[- ]iron\\b",
+      "flags": "i",
+      "correct": "ferro freddo",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Cold Iron è «Ferro Freddo» (weaponMaterials.ts, «Lingotto di Ferro Freddo»)."
+    },
+    {
+      "id": "adamantine",
+      "pattern": "\\badamantine\\b",
+      "flags": "i",
+      "correct": "adamantio («di adamantio», «l'adamantio», «eccetto adamantio»)",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Adamantine è «Adamantio». «adamantine» è anche l'aggettivo italiano femminile plurale: gli usi voluti vanno in glossario-whitelist.json come falso-positivo («Lame Adamantine»)."
+    },
+    {
+      "id": "skymetal",
+      "pattern": "(?<!\\bcolpitor[ei]\\s+di\\s+)\\bsky[- ]?metals?\\b",
+      "flags": "i",
+      "correct": "metallo celeste / metalli celesti",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): skymetal = «metallo celeste» (glossario, tranche 2; lotto D1 dell'Inventore). Resta il nome approvato della creatura «Colpitore di Skymetal» (Skymetal Striker, caso D11 di docs/report/evocazioni-n5.md)."
+    },
+    {
+      "id": "keep-stone",
+      "pattern": "\\bkeep[- ]?stone\\b",
+      "flags": "i",
+      "correct": "pietra della rocca",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Keep Stone è «Pietra della Rocca» (weaponMaterials.ts, «Lingotto di Pietra della Rocca»)."
+    },
+    {
+      "id": "sisterstone",
+      "pattern": "\\bsister[- ]?stone\\b",
+      "flags": "i",
+      "correct": "sorellapietra",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Sisterstone è «Sorellapietra» (weaponMaterials.ts, «Lingotto di Sorellapietra»)."
+    },
+    {
+      "id": "throneglass",
+      "pattern": "\\bthrone[- ]?glass\\b",
+      "flags": "i",
+      "correct": "vetro del trono",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Throneglass è «Vetro del Trono» (weaponMaterials.ts, «Scheggia di Vetro del Trono»)."
+    },
+    {
+      "id": "dragonhide",
+      "pattern": "\\bdragon[- ]?hide\\b",
+      "flags": "i",
+      "correct": "pelle di drago",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): il materiale Dragonhide è «pelle di drago» nelle descrizioni degli oggetti già tradotte."
+    },
+    {
+      "id": "materiali-senza-nome-it",
+      "pattern": "\\b(?:warp[- ]?glass|dream[- ]?web|slough[- ]?stone|grisantian)\\b",
+      "flags": "i",
+      "correct": "nessun nome italiano ancora in uso: da decidere (proposte in docs/report/fix-materiali-it.md)",
+      "motivo": "Lotto fix-materiali-it (2026-12-11): materiali preziosi del Remaster senza resa italiana nei testi; oggi nessun testo italiano li nomina, la regola impedisce che entrino in inglese."
+    },
+    {
+      "id": "runa-rinforzo",
+      "pattern": "\\brun[ae]\\s+(?:rinforzo\\b|di\\s+rinforzo\\s+(?:minor[ei]|inferior[ei]|moderat[oaie]|superior[ei]|maggior[ei]|suprem[oaie])\\b)",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "Runa di Rinforzo (con il grado tra parentesi: «Runa di Rinforzo (Minore)»)",
+      "motivo": "Decisione utente 2026-11-28 (C9): la Reinforcing Rune è «Runa di Rinforzo (Minore)» ovunque, anche nel pannello del Campione, nell'etichetta della tendina e nelle descrizioni: vietati «runa Rinforzo» senza «di» e «runa di Rinforzo» con il grado senza parentesi."
+    },
+    {
+      "id": "performance-versatile",
+      "pattern": "\\bperformance\\s+versatile\\b",
+      "flags": "i",
+      "correct": "Esecuzione Versatile",
+      "motivo": "QA n243, aggiornata ai manuali italiani (decisione utente 2026-12-22): il talento Versatile Performance è «Esecuzione Versatile»; l'abilità Performance resta Esibizione."
+    },
+    {
+      "id": "performance-inglese",
+      "pattern": "(?<!#)\\bPerformances?\\b",
+      "correct": "Esibizione (l'abilità); nei nomi dei talenti «Ben Ferrato» (Well-Versed), «Esibizione …» (Esibizione Marziale, Esibizione di Branco) ed «Esecuzione Versatile» (Versatile Performance)",
+      "motivo": "QA n243b (coordinatore 2026-12-05): «Performance» e «Performances» in maiuscolo sono il nome inglese dell'abilità o di un talento rimasto non tradotto («Esperto Performances»). Il nome comune minuscolo («le tue performance», «performance visiva») resta valido, come l'etichetta dei tiri in linea «[[/r … #Performance]]», che non si vede come testo."
+    },
+    {
+      "id": "runa-colpo-potente",
+      "pattern": "\\brun[ae]\\s+(?:di\\s+)?colpitore\\b|\\bcolpitore\\s*\\((?:superiore|maggiore|mitico)\\)|\\bcolpitore\\s+mitico\\b",
+      "flags": "i",
+      "correct": "Colpo Potente (con il grado tra parentesi: «Colpo Potente (Superiore)»)",
+      "motivo": "Decisione utente 2026-11-28 (C12): la runa striking è «Colpo Potente», come nel catalogo degli oggetti, mai «Colpitore». I talenti «Colpitore …» (Reactive Striker, Spellstriker) sono un'altra parola e restano."
+    },
+    {
+      "id": "naniti",
+      "pattern": "\\bnanonit[ie]\\b|\\bnanobot\\b",
+      "flags": "i",
+      "correct": "naniti (Ondata di Naniti, Velo di Naniti, Naniti Riparatori)",
+      "motivo": "Decisione utente 2026-12-05 (revisione della PR #493, glossario «Tranche 2 l04-l06»): Nanites = «naniti» ovunque, nei nomi dei talenti androidi come nelle descrizioni e nei testi delle creature; mai «Nanoniti» né «nanobot»."
+    },
+    {
+      "id": "fiamma-stregata",
+      "pattern": "\\bfuoc(?:o|hi)\\s+di\\s+streg(?:a|he)\\b",
+      "flags": "i",
+      "correct": "Fiamma Stregata (Opportune Witchflame = Fiamma Stregata Opportuna; la creatura Witchfire = fuoco stregato)",
+      "motivo": "Decisione utente 2026-12-05 (revisione della PR #493, glossario «Tranche 2 l04-l06»): Witchflame = «Fiamma Stregata» in tutta l'app, mai «Fuoco di Strega». La creatura Witchfire resta «fuoco stregato», che la regola non tocca."
+    },
+    {
+      "id": "conoscenza-della-navigazione",
+      "pattern": "\\b(?:Conoscenza|Sapienza)\\s+della\\s+Navigazione\\b",
+      "flags": "i",
+      "correct": "Sapienza (Navigazione)",
+      "motivo": "Lotto uniformazioni B (2026-12-05, glossario «Altri termini»): Sailing Lore ha l'argomento fra parentesi, come l'etichetta della scheda e i testi delle creature."
+    },
+    {
+      "id": "arma-ad-asta",
+      "pattern": "\\barm[ai]\\s+ad\\s+asta\\b",
+      "flags": "i",
+      "correct": "arma in asta / armi in asta",
+      "motivo": "Lotto uniformazioni B (2026-12-05, glossario «Altri termini»): polearm si scrive «in asta», una sola forma."
+    },
+    {
+      "id": "componente-focus",
+      "pattern": "\\bcomponent[ei]\\s+focus\\b",
+      "flags": "i",
+      "correct": "componente di focalizzazione",
+      "motivo": "Glossario (focus component = componente di focalizzazione), coerente con Punti e incantesimi di focalizzazione."
+    },
+    {
+      "id": "mantidi-rosse",
+      "pattern": "\\bMantidi\\s+Rosse\\b",
+      "correct": "della Mantide Rossa (Scuola di Magia della Mantide Rossa)",
+      "motivo": "Lotto uniformazioni B (2026-12-05): Red Mantis = «Mantide Rossa» al singolare, come gli assassini della Mantide Rossa."
+    },
+    {
+      "id": "mantis-rossa",
+      "pattern": "\\bMantis\\s+Ross[ae]\\b",
+      "flags": "i",
+      "correct": "Mantide Rossa (Scuola di Magia della Mantide Rossa)",
+      "motivo": "QA n244 (2026-12-05): la scuola arcana si leggeva «Scuola di Magia della Mantis Rossa». Red Mantis = «Mantide Rossa», come gli assassini e i talenti della Mantide Rossa. Il Dio Mantide Achaekek resta."
+    },
+    {
+      "id": "ratfolk",
+      "pattern": "\\bratfolk\\b",
+      "flags": "i",
+      "correct": "rattoide / rattoidi («Sapienza dei Rattoidi», «Capriola dei Rattoidi», «Riposizione Rapida (Rattoidi)»)",
+      "motivo": "QA n244 (2026-12-05): ratfolk = rattoidi (glossario, translations.ts «Rattoide»). Il nome inglese non resta nei testi italiani; i campi «en» delle creature non contano."
+    },
+    {
+      "id": "scheggia-di-guerra",
+      "pattern": "\\bschegg(?:ia|e)\\s+di\\s+guerra\\b",
+      "flags": "i",
+      "correct": "Frammento di Guerra (Warshard: Guerriero Frammento di Guerra, Chiamare l'Arma Frammento di Guerra, «il frammento di guerra»)",
+      "motivo": "Lotto uniformazioni B (2026-12-05, revisione della PR #524): Warshard = «Frammento di Guerra» nei nomi e nelle descrizioni, mai «Scheggia di Guerra»."
+    },
+    {
+      "id": "parole-di-incoraggiamento",
+      "pattern": "\\bParole\\s+di\\s+Incoraggiamento\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Parole Incoraggianti",
+      "motivo": "QA n247 (2026-12-06): Encouraging Words (talento e azione) = «Parole Incoraggianti» in un solo nome, anche nelle descrizioni («immune a Parole Incoraggianti»). Con la minuscola, «parole di incoraggiamento» come espressione comune resta valida."
+    },
+    {
+      "id": "spintonare-shove",
+      "pattern": "\\b[Ss]pinton(?!(?:e|i|ante|anti)\\b)\\p{L}*",
+      "flags": "u",
+      "testoDeiCollegamenti": true,
+      "correct": "Spingere («vieni Spinto», «che ti Spingono»)",
+      "motivo": "QA n247 (2026-12-06): Shove = Spingere (glossario, azioni di base), mai «Spintonare». I nomi di capacità con altre forme («Colpo Spintonante», «Spintone con lo Scudo») non rientrano nella regola."
+    },
+    {
+      "id": "org-organizzazioni-in-inglese",
+      "pattern": "\\b(?:Scarlet Triad|Onyx Alliance|Ninth Army|Silver Devils?|Copper Hand|Bloody Barbers?|Diobel Sweepers?|Washboard Dogs?|Whispering Way|Pure Legion|Aspis Consortium|Screaming Grub|Blue Streaks?|Hungry Blade|Raptor Guard|Dark Talon|Blacknoon|Roseguard|Conference Z|Skinsaw|Hana's Hundreds|Dispatch Disciples?|Sleepless Suns?|Daughters? of Cocytus|Firebrands?|Celestial Menagerie|Lion Blades?|Eagle Knights?|Gray Maidens?|Bellflower|Grand Lodge|Golden League|Shining Crusade|Bright Lions?|Twilight Talons?|Gray Gardeners?|Hellknights?|Tempest-Sun Mages?|Grim Rictus|Gilded Gunners?|Powderkeg Punks?|Bloody Blades?|Oakstewards?|Rustsworn|Bloodshot Eye|Scorched Earth (?:Orcs?|clan)|Ghostknife|(?:Shadow|Wildwood|Sedeq|Verduran|Woodsedge) Lodge|(?:Post|Lotus|Learned|Sally|Token|First) Guard|Town Watch|Export Guild|Sandpoint Mercantile (?:Guild|League)|Scarnetti Consortium|Bountiful Venture Company|Erinyes Company|Tax Collectors Union|Sisterhood of the Golden Erinyes|Circle of Open Hands|Envoy's Alliance|Ironfang Legion|Wave Riders|Sandpoint Militia|Umbral Court|Blue Warders?|Bunyip Club|Dominion of the Black|Coils of Ydersius)\\b|(?<!organizzata |organized play della )\\bPathfinder Society\\b",
+      "flags": "u",
+      "testoDeiCollegamenti": true,
+      "correct": "la resa italiana dell'organizzazione (glossario, riga «Organizzazioni, bande, culti, ordini e clan si traducono»): Triade Scarlatta, Alleanza d'Onice, Società dei Pathfinder, Cavalieri Infernali, Incendiari, Scuoiatori…",
+      "motivo": "Decisione utente 2026-12-06 («le organizzazioni se sono traducibili fallo»): organizzazioni, bande, culti, ordini e clan si traducono nei testi. Restano in originale le sole parti che sono nomi propri (Aspis, Diobel, Hana) e il nome del prodotto «campagna organizzata Pathfinder Society» / «organized play della Pathfinder Society». I bersagli @UUID[…] e le chiavi inglesi non sono testo. Per un titolo di prodotto o un'eccezione futura si usa «ignoreMatches» (regola) o la whitelist (singola voce), come per la preposizione che precede «Pathfinder Society» nella regex; le tabelle dei nomi delle creature (creature-names, creatures-summon.json) non sono *.it.json e si allineano a parte."
+    },
+    {
+      "id": "rimedi-meravigliosi",
+      "pattern": "\\brimedi\\s+meravigliosi\\b",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "medicine meravigliose (Marvelous Medicines)",
+      "motivo": "QA n247 (2026-12-06): Marvelous Medicines = «Medicine Meravigliose» anche nella descrizione della versione base, come nella Superiore."
+    },
+    {
+      "id": "conoscenza-forma-estesa",
+      "pattern": "\\b(?:Conoscenz|Sapienz)[ae]\\s+(?:della\\s+(?:Guerra|Guida|Politica|Cucina|Malavita|Caccia|Pathfinder\\s+Society|Società\\s+dei\\s+Pathfinder)|dei\\s+(?:Giochi|Diavoli|Demoni|Draghi)|dello\\s+Spionaggio|dell'(?:Ingegneria|Incarnazione|Inferno|Astronomia)|delle\\s+Infestazioni|degli\\s+Spiriti|del\\s+(?:Teatro|Duello|Sottosuolo))\\b",
+      "flags": "iu",
+      "correct": "Sapienza (Guerra), Sapienza (Giochi), Sapienza (Malavita)… con l'argomento fra parentesi",
+      "motivo": "Lotto uniformazioni D (2026-12-06, glossario «Altri termini»): l'abilità di Sapienza si scrive come l'etichetta della scheda, «Sapienza (X)» con X di loreSubtypeTranslations. I nomi di talento e di capacità («Sapienza dei Rattoidi», «Conoscenza della Tomba») restano: la regola elenca solo le forme estese scartate."
+    },
+    {
+      "id": "terreno-molto-difficile",
+      "pattern": "\\bterren[oi]\\s+(?:molto|particolarmente)\\s+difficil[ei]\\b",
+      "flags": "i",
+      "correct": "terreno difficile maggiore / terreni difficili maggiori",
+      "motivo": "Lotto uniformazioni D (2026-12-06): greater difficult terrain = «terreno difficile maggiore», la forma già usata in quasi 180 testi."
+    },
+    {
+      "id": "parata-per-block",
+      "pattern": "\\bParata\\s+(?:Rapida|col\\s+Martello|con\\s+il\\s+Guscio|Irremovibile|Abbagliante|Distruttiva|Disarmante|con\\s+Ventaglio\\s+Ampio|del\\s+Carapace|del\\s+Collare)\\b",
+      "testoDeiCollegamenti": true,
+      "correct": "Blocco… (Blocco Rapido, Blocco col Martello, Blocco con il Guscio, Blocco Irremovibile, Blocco Abbagliante, Blocco Distruttivo, Blocco Disarmante, Blocco con Ventaglio Ampio, Blocco del Carapace, Blocco del Collare)",
+      "motivo": "Lotto uniformazioni D (2026-12-06): le reazioni «X Block» sono «Blocco…» come Shield Block = Blocco con lo Scudo (glossario, revisione #495); «Parata» resta solo per Parry."
+    },
+    {
+      "id": "conoscenza-aggettivale",
+      "pattern": "\\b(?:Conoscenza|Sapienza)\\s+(?:Bellica|Legale|Gladiatoria|Musicale|Criminale|Architettonica|Astronomica|Scheletrica|Scrittura)\\b",
+      "flags": "iu",
+      "correct": "Sapienza (Guerra), Sapienza (Legge), Sapienza (Gladiatori), Sapienza (Musica), Sapienza (Malavita), Sapienza (Architettura), Sapienza (Astronomia), Sapienza (Scheletri), Sapienza (Scrittura)",
+      "motivo": "Lotto uniformazioni D (2026-12-06): anche le forme aggettivali dell'abilità diventano «Sapienza (X)» come l'etichetta della scheda. La regola elenca solo aggettivi che non sono nomi di talento («Sapienza Nanica», «Sapienza Elfica», «Sapienza Automa» restano: sono talenti di stirpe)."
+    },
+    {
+      "id": "miglia-in-italiano",
+      "pattern": "\\b(?:\\d[\\d.,/]*|un|uno|una|mezzo|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|duecento|mille|qualche|poche|alcune|molte|centinaia\\s+di|migliaia\\s+di)\\s+migli[ao]\\b",
+      "flags": "iu",
+      "correct": "chilometri: 1 miglio = 1,5 km (15 miglia = 22,5 km, mezzo miglio = 750 m)",
+      "motivo": "Lotto uniformazioni D (2026-12-06, decisione utente sulle distanze metriche): in italiano le distanze sono sempre metriche, anche in miglia. La regola è ancorata a un numero o quantità, così «raviolo di miglio» (il cereale) non conta."
+    },
+    {
+      "id": "piedi-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?<!su[\\s\\u00a0]+)(?:\\d[\\d.,/]*[\\s\\u00a0-]*(?:ft|feet|foot|piedi)|(?:un|uno|una|mezzo|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+piedi|qualche[\\s\\u00a0]+piede|(?:circa|lung[oa]|alt[oa]|larg[oa]|spess[oa]|profond[oa]|oltre|entro|più\\s+di|meno\\s+di)[\\s\\u00a0]+un[\\s\\u00a0]+piede(?![\\s\\u00a0]+di[\\s\\u00a0]+porco))(?![\\p{L}\\p{N}])(?![\\s\\u00a0]+(?:Letali|calzati))",
+      "flags": "iu",
+      "correct": "metri: 1 piede = 0,3 m (5 ft = 1,5 m, 30 ft = 9 m, un piede = 30 cm)",
+      "motivo": "Decisione utente 2026-11-15 e 2026-12-06: in italiano ogni misura è metrica. Ancorata a un numero o a una quantità (e a «circa/lungo/alto… un piede»), così «un piede di porco», «centopiedi» e il piede del corpo non contano."
+    },
+    {
+      "id": "pollici-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?<!Pugno[\\s\\u00a0]+(?:da|a)[\\s\\u00a0]+)(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+pollic[ei](?![\\p{L}\\p{N}])(?![\\s\\u00a0]+(?:verde|invece))",
+      "flags": "iu",
+      "correct": "centimetri: 1 pollice = 2,5 cm (12 pollici = 30 cm, mezzo pollice = 1,25 cm); da 100 cm in su in metri",
+      "motivo": "Lotto unità metriche (2026-12-06, decisione utente: ogni misura anglosassone in metri/chilogrammi/litri). 12 pollici = 1 piede = 30 cm, quindi 1 pollice = 2,5 cm. Eccezioni dentro la regola: il pollice del corpo («pollice verde», «due pollici invece di uno») e il nome proprio «Pugno da un Pollice» / «Pugno a Un Pollice» (decisione utente 2026-12-07: i nomi non si convertono, solo le misure nel testo)."
+    },
+    {
+      "id": "libbre-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+(?:libbr[ae]|lbs?)(?![\\p{L}\\p{N}])",
+      "flags": "iu",
+      "correct": "chilogrammi: 1 libbra = 0,5 kg (3.000 libbre = 1.500 kg, 50 libbre = 25 kg)",
+      "motivo": "Lotto unità metriche (2026-12-06): pesi in chili come già nei testi delle creature (1 lb = 0,5 kg)."
+    },
+    {
+      "id": "once-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+(?:onc(?:e|ia)|oz)(?![\\p{L}\\p{N}])",
+      "flags": "iu",
+      "correct": "grammi: 1 oncia = 30 g (16 once = 1 libbra = 0,5 kg; 4 once = 120 g)",
+      "motivo": "Lotto unità metriche (2026-12-06): 16 once = 1 libbra = 0,5 kg, quindi 1 oncia = circa 30 g. Ancorata a un numero o a una quantità."
+    },
+    {
+      "id": "galloni-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+(?:gallon[ei])(?![\\p{L}\\p{N}])",
+      "flags": "iu",
+      "correct": "litri: 1 gallone = 4 L (8 pinte = 1 gallone; 1 pinta = 0,5 L; 8 galloni = 32 L)",
+      "motivo": "Lotto unità metriche (2026-12-06): 1 gallone d'acqua pesa 8 libbre = 4 kg = 4 L, coerente con 1 lb = 0,5 kg."
+    },
+    {
+      "id": "pinte-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+pint[ae](?![\\p{L}\\p{N}])(?![\\s\\u00a0]+al[\\s\\u00a0]+pub)",
+      "flags": "iu",
+      "correct": "litri: 1 pinta = 0,5 L (1 pinta d'olio = 0,5 L); 1 quarto di gallone = 1 L",
+      "motivo": "Lotto unità metriche (2026-12-06): 8 pinte = 1 gallone = 4 L, quindi 1 pinta = 0,5 L."
+    },
+    {
+      "id": "iarde-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d+-\\d+/\\d+|\\d[\\d.,/]*|un[ao]?|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|cento|mille|qualche|pochi|poche|diversi|diverse|parecchi|parecchie|alcuni|alcune|molti|molte|(?:un|tre)[\\s\\u00a0]+quart[oi][\\s\\u00a0]+di|(?:un[\\s\\u00a0]+paio|due[\\s\\u00a0]+paia)[\\s\\u00a0]+di|metà[\\s\\u00a0]+di|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+iard[ae](?![\\p{L}\\p{N}])",
+      "flags": "iu",
+      "correct": "metri: 1 iarda = 3 piedi = 0,9 m",
+      "motivo": "Lotto unità metriche (2026-12-06): 1 iarda = 3 piedi = 0,9 m."
+    },
+    {
+      "id": "acri-in-italiano",
+      "pattern": "(?<![\\p{L}\\p{N}.,/])(?:\\d[\\d.,/]*[\\s\\u00a0]+acr(?:i|e)|(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|trenta|cento|mille|decine\\s+di|centinaia\\s+di)[\\s\\u00a0]+acri)(?![\\p{L}\\p{N}])",
+      "flags": "iu",
+      "correct": "metri quadrati: 1 acro = circa 4.000 m² (0,4 ettari)",
+      "motivo": "Lotto unità metriche (2026-12-06). Ancorata a un numero: l'aggettivo «acre» («un acre fetore») non conta."
+    },
+    {
+      "id": "fahrenheit-in-italiano",
+      "pattern": "\\bFahrenheit\\b|°\\s?F\\b",
+      "flags": "iu",
+      "correct": "gradi Celsius: (°F − 32) × 5/9 (70 °F = 21 °C, 90 °F = 32 °C)",
+      "motivo": "Lotto unità metriche (2026-12-06): temperature in gradi Celsius."
+    },
+    {
+      "id": "celsius-spazio",
+      "pattern": "\\d°[\\s\\u00a0]?C(?![\\p{L}])",
+      "flags": "u",
+      "correct": "«21 °C»: spazio tra il numero e il simbolo, nessuno tra ° e C (come «-18 °C» e «21 °C» del glossario)",
+      "motivo": "Lotto unità metriche (2026-12-07, revisione #569): una sola forma per i gradi Celsius; «21° C» e «21°C» sono vietati."
+    },
+    {
+      "id": "creature-heaven-cielo",
+      "pattern": "(?<!Cielo e )\\bParadiso\\b",
+      "fileFilter": "creatures-|spells\\.it\\.json|equipment[^/]*\\.it\\.json",
+      "correct": "Cielo",
+      "motivo": "Nei testi delle creature Heaven = «Cielo» (translations.ts, GLOSSARIO-IT.md «Heaven = Cielo»), non «Paradiso» (T22, revisione #541; esteso a spells.it.json ed equipment*.it.json nel lotto fuori lista C). Eccezione: «Sfida di Cielo e Paradiso» e «Posizione di Cielo e Paradiso» (Jalmeray: Sky = Cielo, Heaven = Paradiso nello stesso nome). Non vale per feats.it.json, dove «Paradiso» compare solo in quei nomi e in «Cercatore del Paradiso di Jalmeri»."
+    },
+    {
+      "id": "creature-coven-congrega",
+      "pattern": "\\bsabb(a|i)\\b",
+      "fileFilter": "creatures-",
+      "correct": "congrega / congreghe",
+      "motivo": "Nei testi delle creature coven = «congrega/congreghe» (GLOSSARIO-IT.md), mai «sabba» (T22, revisione #553)."
+    },
+    {
+      "id": "creature-rigger-gabbiere",
+      "pattern": "\\bmanovrator[ei] di sartie\\b",
+      "flags": "iu",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "gabbiere / gabbieri (Rigger, tabella nomi lotto 5)",
+      "motivo": "Nei testi delle creature Rigger = «gabbiere» (tabella creature-names lotto 5). «Manovratore di Sartie» è invece il nome del background Rigger in backgrounds.it.json e lì resta."
+    },
+    {
+      "id": "outer-rifts-fratture",
+      "pattern": "\\bFenditur[ae] Ester(?:ne|na)\\b",
+      "flags": "iu",
+      "correct": "Fratture Esterne",
+      "motivo": "Outer Rifts = «Fratture Esterne» (translations.ts, 82 usi); «Fenditure Esterne» era una resa residua (lotto fuori lista C)."
+    },
+    {
+      "id": "creature-tanglefoot-bomba-colla",
+      "pattern": "\\bbors[ae] impiglian\\w+|\\bsacc[ae] invischian\\w+|\\bbors[ae] (?:dell'|d')impaccio",
+      "flags": "iu",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "Bomba di Colla (tanglefoot bag = Glue Bomb Remaster)",
+      "motivo": "Nei testi delle creature la tanglefoot bag è la «Bomba di Colla» (revisione del coordinatore, 2026-12-06)."
+    },
+    {
+      "id": "creature-redcap",
+      "pattern": "\\bredcap\\b",
+      "flags": "iu",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "berretto rosso / berretti rossi",
+      "motivo": "Nella prosa italiana dei testi delle creature redcap = «berretto rosso» (manuale lotti-testi-creature.md, «Termini ricorrenti»). Il nome «Redcap» di creatures-summon.json e i nomi delle tabelle restano fuori da questa regola."
+    },
+    {
+      "id": "creature-aeon",
+      "pattern": "\\baeon\\b",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "eone / eoni",
+      "motivo": "Nella prosa italiana dei testi delle creature aeon = «eone» (il tratto e le pietre dell'eone sono già in italiano). Controllo solo sul minuscolo: i nomi inglesi di capacità («Aeon Interference») restano fuori."
+    },
+    {
+      "id": "creature-ennositi",
+      "pattern": "\\bennositi\\b",
+      "flags": "iu",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "ennosite (invariabile: gli ennosite)",
+      "motivo": "Ennosite è invariabile nei testi delle creature: «gli ennosite», mai «ennositi»."
+    },
+    {
+      "id": "creature-allineamenti-vecchi",
+      "pattern": "\\b(?:legal[ei]|neutral[ei]|caotic[oai]|caotich[ei])\\s+(?:buon[oai]|buoni|malvag(?:i|ia|ie|io)|neutral[ei])\\b",
+      "flags": "iu",
+      "fileFilter": "creatures-[^/]*-texts/|creatures-descriptions/",
+      "correct": "(nessuno: regole Remaster; si scrivono i tratti o la natura della creatura)",
+      "motivo": "Gli allineamenti pre-Remaster («legale buono», «caotico malvagio»…) non esistono più nelle regole Remaster. Eccezioni solo in whitelist, per le voci che riportano fedelmente un testo inglese ancora a base di allineamenti."
+    },
+    {
+      "id": "cavaliere-aquila",
+      "pattern": "\\bCavalier[ei] dell'Aquila\\b",
+      "correct": "Cavaliere Aquila / Cavalieri Aquila",
+      "motivo": "Eagle Knight = Cavaliere Aquila (archetipo, ordine, talenti e capacità; lotti fuori lista B e C), mai «dell'Aquila»."
+    },
+    {
+      "id": "creature-oozes-melma",
+      "pattern": "mucillagin",
+      "flags": "i",
+      "fileFilter": "creatures-",
+      "correct": "melma / melme",
+      "motivo": "Nei testi delle creature ooze = «melma/melme» (con vermin = «parassiti»), non «mucillagine» né «gelatina» (T22, revisione #553)."
+    },
+    {
+      "id": "creature-grande-aldila",
+      "pattern": "\\bGrande Oltre\\b",
+      "fileFilter": "creatures-",
+      "correct": "Grande Aldilà",
+      "motivo": "Nei testi delle creature Great Beyond = «Grande Aldilà» (T22, 1a/1b/2a), non «Grande Oltre»."
+    },
+    {
+      "id": "creature-piano-materiale",
+      "pattern": "\\bPiano Materiale\\b",
+      "fileFilter": "creatures-descriptions/",
+      "correct": "Universo",
+      "motivo": "Nelle descrizioni delle creature Material Plane = «Universo» (resa dei testi Monster Core, GLOSSARIO-IT.md «Universe = Universo»; decisione del coordinatore sulle revisioni di 1b e 2a), non «Piano Materiale»; l'app lo usa solo in altri testi (talenti, incantesimi, background). Vale solo per i file `creatures-descriptions/`."
+    },
+    {
+      "id": "creature-fey",
+      "pattern": "\\bfey\\b",
+      "flags": "i",
+      "fileFilter": "creatures-",
+      "correct": "fata / fate, fatato",
+      "motivo": "Nei testi delle creature «fey» si traduce sempre: fata/fate, fatato (GLOSSARIO-IT.md; revisione 3a del coordinatore). I nomi di creatura restano quelli delle tabelle `creature-names`."
+    },
+    {
+      "id": "creature-allineamento",
+      "pattern": "\\ballineament[oi]\\b",
+      "fileFilter": "creatures-descriptions/n",
+      "correct": "(nessuno: regole Remaster)",
+      "motivo": "Con le regole Remaster non esiste l'allineamento: nelle descrizioni nuove (file n*) non si scrive «allineamento» (revisione 3a del coordinatore)."
+    },
+    {
+      "id": "creature-unita-abbreviate",
+      "pattern": "\\b\\d+(?:,\\d+)?\\s+(?:metri|metro|chili|chilogrammi|chilogrammo|chilometri|chilometro)\\b",
+      "fileFilter": "creatures-descriptions/n",
+      "correct": "9 m, 1,5 km, 2 kg",
+      "motivo": "Dopo una cifra le unità si abbreviano («9 m», «1,5 km», «2 kg»), mai «metri» / «chili» / «chilogrammi» (revisione 2b del coordinatore). Vale solo per i file n* delle descrizioni."
+    },
+    {
+      "id": "eldest-anziani",
+      "pattern": "\\bEldest\\b",
+      "flags": "u",
+      "testoDeiCollegamenti": true,
+      "correct": "«Anziani» (un Anziano, l'Anziano)",
+      "motivo": "Eldest, i sovrani del Primo Mondo = «Anziani» (decisione utente 2026-12-07)."
+    },
+    {
+      "id": "tratto-col-verbo",
+      "pattern": "\\b[Tt]ratt[oi](?: (?:arma|d'arma|dell'arma|di arma))?:? (?:[a-zà-ù0-9' ]+(?:, | e | o ))*(?:disarmare|spingere|sgambettare|afferrare|lottare|spazzare|parare)\\b|\\((?:[^()<]*, )?(?:disarmare|spingere|sgambettare|afferrare|lottare|spazzare|parare)(?:, [^()<]*)?\\)",
+      "correct": "il nome del tratto: disarmo, spinta, sgambetto, lotta, spazzata, parata (TRAIT_IT)",
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti i tratti erano scritti col verbo dell'azione («tratto spingere», «tratti disarmare e afferrare»). Le azioni (Disarmare, Spingere…) restano verbi."
+    },
+    {
+      "id": "tratto-colpo-di-ritorno-vigorosa",
+      "pattern": "\\b[Tt]ratt[oi]\\b[^.<]{0,80}?\\b(?:controcolpo|poderos[oa]|impetuos[oa]|vigoros[oi]|forzante|parata all'indietro)\\b|\\b[Tt]ratt[oi](?: arma| d'arma)? (?:potente|backswing|forceful)\\b|\\((?:[^()<]*, )?(?:controcolpo|poderos[oa]|impetuos[oa]|forzante|parata all'indietro)(?:, [^()<]*)?\\)",
+      "correct": "colpo di ritorno (backswing), vigorosa (forceful), come in TRAIT_IT",
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti backswing e forceful avevano più rese (controcolpo, contraccolpo, poderoso, impetuoso, forzante, potente) o restavano inglesi. «Contraccolpo» resta il tratto kickback."
+    },
+    {
+      "id": "percezione-tellurica",
+      "pattern": "\\b(?:senso|percezione) del tremore\\b|\\bsenso del tremito\\b|\\bsensibilità alle vibrazioni\\b|\\b(?:il|tuo|o) percepire le vibrazioni\\b|\\bpercepire le vibrazioni\\s+\\d|\\bsenso tellurico\\b|\\bpercezione delle vibrazioni\\b|\\bpercezione tremorica\\b|\\btremorsens[oi]\\b",
+      "flags": "i",
+      "correct": "Percezione Tellurica",
+      "motivo": "Lotto fix-testi-sensi: tremorsense aveva più rese; il glossario vuole «percezione tellurica». «Senso delle Vibrazioni» è il talento Vibration Sense e resta."
+    },
+    {
+      "id": "senso-vitale",
+      "pattern": "\\bpercezione della vita\\b|\\bpercezione vitale\\b(?!\\s+necromantica)|\\bsenso della vita\\b",
+      "flags": "i",
+      "correct": "Senso Vitale",
+      "motivo": "Lotto fix-testi-sensi: lifesense aveva tre rese; glossario e translations.ts dicono «Senso Vitale». Il talento «Percezione Vitale Necromantica» tiene il suo nome."
+    },
+    {
+      "id": "finezza-tratto",
+      "pattern": "\\ba finezza\\b|\\b(?:agil[ei]|tratt[oi])(?:,| e| o)? finezza\\b|[(,] ?finezza ?[,)]",
+      "flags": "i",
+      "correct": "accurata / accurato (tratto finesse, TRAIT_IT)",
+      "motivo": "Lotto fix-testi-inglese: il tratto finesse era scritto «finezza» («arma a finezza», «tratti agile, finezza»). La parola comune («naturale finezza», «finezza e astuzia») resta libera."
+    },
+    {
+      "id": "finesse-in-italiano",
+      "pattern": "\\b(?:arm[ai]|attacco|attacchi|mischia|non|agil[ei] [oe])\\s+finesse\\b",
+      "flags": "i",
+      "correct": "accurata / accurato (tratto finesse, TRAIT_IT)",
+      "motivo": "Lotto audit-C: nelle frasi italiane il tratto finesse era rimasto in inglese («armi finesse»)."
+    },
+    {
+      "id": "glossa-inglese-tra-parentesi",
+      "pattern": "\\((?:[^()]*,\\s*)?(?:backstabber|brawling|breakthrough|bulwark|disarm|envision|fey|finesse|grapple|haunt|healing|holy|incarnate|inhaled|lifesense|lore|manipulate|minion|morph|nonlethal|non-reach|olfactory|overdrive|parry|pick|rage|revolutionary|shove|sling|spiritsense|splash|summon|summoned|surge|sweep|tough|tremorsense|trip|unarmed|unholy|unstable)\\s*\\)",
+      "flags": "i",
+      "correct": "solo il termine italiano, senza l'inglese tra parentesi",
+      "motivo": "Lotto fix-testi-inglese: talenti e oggetti aggiungevano tra parentesi l'inglese di un termine di gioco già tradotto («robusto (tough)», «rissa (brawling)»); in alcuni casi nascondeva una resa sbagliata. Fuori dalla regola le glosse volute di testoIt.eccezioni.ts («Avanzare (Stride)», «Accelerato (Quickened)», «Superare in Astuzia (Outwit)»…)."
+    },
+    {
+      "id": "visione-al-buio",
+      "pattern": "\\bvisione\\s+al\\s+buio\\b",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "scurovisione",
+      "motivo": "Lotto fix-inventore-seguiti: Darkvision = «scurovisione» (docs/GLOSSARIO-IT.md); talenti e Background Esperimento Magico scrivevano «visione al buio»."
+    },
+    {
+      "id": "visione-in-penombra",
+      "pattern": "\\bvisione\\s+(?:in|nella)\\s+penombra\\b",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "visione crepuscolare",
+      "motivo": "Lotto fix-stampa-seguiti: Low-light vision = «visione crepuscolare» (docs/GLOSSARIO-IT.md); lo stesso senso si chiamava in due modi (eidolon e mostri «Visione in penombra», famiglio e compagni «Visione crepuscolare»). «In penombra» come luce fioca resta valido."
+    },
+    {
+      "id": "senza-mente",
+      "pattern": "\\bsenza\\s+ment[ei](?![a-zà-ù])",
+      "flags": "i",
+      "testoDeiCollegamenti": true,
+      "correct": "privo / priva / privi / prive di mente",
+      "motivo": "Mindless = «Privo di mente» (docs/GLOSSARIO-IT.md), anche nel testo descrittivo, accordato con il nome. «Senza anima né mente» (senza il tratto) resta possibile."
+    }
+  ],
+  "chars": [
+    {
+      "id": "interrogativo-in-parola",
+      "pattern": "\\p{L}\\?\\p{L}",
+      "flags": "u",
+      "bug": "B195",
+      "motivo": "Un «?» attaccato a lettere da entrambi i lati è quasi sempre un carattere perso nella codifica (trattino lungo o accento sostituito da «?»)."
+    },
+    {
+      "id": "ordinale-perso",
+      "pattern": "\\d\\?",
+      "bug": "B195",
+      "motivo": "Una cifra seguita da «?» è l'ordinale «°» perso nella codifica («3? rango» invece di «3° rango»)."
+    },
+    {
+      "id": "apostrofo-per-accento",
+      "pattern": "(?<!\\p{L})\\p{L}*[aeiou]['’](?![\\p{L}'’])",
+      "flags": "iu",
+      "ignoreMatches": ["po'", "mo'", "be'", "to'", "di'", "da'", "fa'", "va'", "sta'", "po’", "mo’", "be’", "to’", "di’", "da’", "fa’", "va’", "sta’"],
+      "bug": "B096",
+      "motivo": "Apostrofo al posto dell'accento («perche'», «piu'», «e'»). Ammessi i troncamenti veri: po', mo', be', to' e gli imperativi di', da', fa', va', sta'."
+    },
+    {
+      "id": "testi-allineati-ai-nomi",
+      "pattern": "\\b(?:contemplativo mentore|imitatore noppera-bo|mauler vincolat\\w+|teppista della banda|bruto della banda|discepolo wereant|sicario shobhad|l'hound echo|eco del segugio|tidehawk|demontangle|vengeant thorn|hieracosphinx|hellcrown|Apocalypse Rider\\b(?! Dedication))",
+      "flags": "iu",
+      "testoDeiCollegamenti": true,
+      "correct": "la resa della tabella dei nomi: mentore contemplativo, impersonatore noppera-bo, sbranatore vincolato all'anima, duro della banda, discepolo formica mannara, esecutore shobhad, eco di segugio, falco delle maree, groviglio demoniaco, spina vendicativa, ieracosfinge, corona infernale, Cavaliere dell'Apocalisse",
+      "motivo": "Lotto «testi allineati ai nomi»: i testi usano la stessa resa della tabella dei nomi (stesso nome = stessa resa)."
+    },
+    {
+      "id": "grande-oltre",
+      "pattern": "\\bGrande\\s+Oltre\\b",
+      "correct": "«Grande Aldilà»",
+      "motivo": "Great Beyond = «Grande Aldilà» (come l'app e i sotto-lotti 1a/1b), non «Grande Oltre» (revisione #542)."
+    },
+    {
+      "id": "codifica-corrotta",
+      "pattern": "\\uFFFD|Ã[\\u0080-\\u00BF]|â€[\\u0080-\\u00BF™œ]",
+      "motivo": "Carattere di sostituzione U+FFFD o mojibake UTF-8 letto come Latin-1 (Ã¨, â€™)."
+    }
+  ]
+}
