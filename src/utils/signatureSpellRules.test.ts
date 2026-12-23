@@ -1,0 +1,203 @@
+/**
+ * Un incantesimo distintivo per rango («For each spell rank you have access to, choose one spell of that rank»).
+ * Il rango occupato è quello a cui l'incantesimo è nel repertorio: quello base o uno a cui è imparato potenziato.
+ * Signature Spell Expansion: 2 in più, di rango base 3 o meno. Blocco di una dedica: «one spell from your repertoire»
+ * per beneficio (Player Core 2, Spellcasting Archetypes), nessun vincolo di rango.
+ * Le scelte salvate non si cancellano mai da sole.
+ */
+import { describe, expect, it } from 'vitest';
+import { ancestries, classes } from '../data';
+import { getFeats, getSpells } from '../data/pf2e-loader';
+import { createEmptyCharacter } from '../types';
+import type { Character, CharacterFeat } from '../types';
+import { recalculateCharacter } from './characterRecalculator';
+import { updateSpellSlotsForLevel } from './spellcastingInitializer';
+import { isSignatureSpell } from './spellHeightening';
+import { toggleSignatureSpellOf } from './spellsPanelState';
+import { getSignatureRefusal, getSignatureSpellState } from './signatureSpellRules';
+
+/** L'i-esimo incantesimo (non focus, non rituale, non trucchetto) di un rango */
+const ofRank = (rank: number, i = 0) => getSpells()
+    .filter(s => s.rank === rank && !s.traits.includes('cantrip') && !s.traits.includes('focus') && !s.traits.includes('composition') && !s.isRitual)[i].id;
+const cantrip = () => getSpells().find(s => s.rank === 0)!.id;
+
+const feat = (name: string, level: number): CharacterFeat => {
+    const f = getFeats().find(x => x.name === name)!;
+    return { featId: f.rawId || f.id, level, source: 'class' };
+};
+
+const recalc = (c: Character) => updateSpellSlotsForLevel(recalculateCharacter(c));
+const build = (cls: string, level: number, feats: CharacterFeat[] = []): Character => recalc({
+    ...createEmptyCharacter(), classId: classes.find(c => c.name === cls)!.id, level,
+    ancestryId: ancestries.find(a => a.name === 'Human')!.id, feats,
+} as Character);
+
+type Heightened = { spellId: string; heightenedLevel: number }[];
+const withSpells = (c: Character, signatures: string[], known: string[], heightened: Heightened = []): Character => ({
+    ...c, spellcasting: { ...c.spellcasting!, knownSpells: known, signatureSpells: signatures, heightenedSpells: heightened },
+});
+
+describe.each(['Oracle', 'Psychic', 'Sorcerer', 'Bard', 'Summoner'])('un distintivo per rango: %s di 5°', cls => {
+    const known = () => [ofRank(1), ofRank(1, 1), ofRank(2), ofRank(3)];
+
+    it('il secondo dello stesso rango è rifiutato, un altro rango no', () => {
+        const [a, b, c] = known();
+        const one = withSpells(build(cls, 5), [a], known());
+        expect(getSignatureRefusal(one, b)).toBe('rank');
+        expect(toggleSignatureSpellOf(one, b)).toBeUndefined();
+        expect(getSignatureRefusal(one, c)).toBeNull();
+        expect(toggleSignatureSpellOf(one, c)?.spellcasting?.signatureSpells).toEqual([a, c]);
+    });
+
+    it('salvato con due dello stesso rango: avviso, elenco intatto, tolto uno l\'avviso sparisce', () => {
+        const [a, b, c] = known();
+        const saved = recalc(withSpells(build(cls, 5), [a, b], known()));
+        expect(saved.spellcasting?.signatureSpells).toEqual([a, b]);
+        expect(getSignatureSpellState(saved).conflicts).toEqual([{ ranks: [1], spellIds: [a, b], keep: 1 }]);
+        // il conflitto non blocca gli altri ranghi
+        expect(getSignatureRefusal(saved, c)).toBeNull();
+        const fixed = toggleSignatureSpellOf(saved, a)!;
+        expect(fixed.spellcasting?.signatureSpells).toEqual([b]);
+        expect(getSignatureSpellState(fixed).conflicts).toEqual([]);
+    });
+});
+
+describe('rango occupato: anche quello a cui l\'incantesimo è imparato potenziato', () => {
+    it('due di 1° rango sono legali se uno è imparato anche al 3°', () => {
+        const a = ofRank(1), b = ofRank(1, 1);
+        const base = withSpells(build('Oracle', 5), [a], [a, b], [{ spellId: a, heightenedLevel: 3 }]);
+        expect(getSignatureRefusal(base, b)).toBeNull();
+        expect(getSignatureSpellState(toggleSignatureSpellOf(base, b)!).conflicts).toEqual([]);
+    });
+});
+
+describe('livello e repertorio', () => {
+    const known = () => [ofRank(1), ofRank(2), ofRank(3)];
+
+    it('5° → 3° → 2° → 5°: elenco identico, nessun avviso, il rango perso non conta', () => {
+        const five = withSpells(build('Oracle', 5), known(), known());
+        const three = recalc({ ...five, level: 3 });
+        expect(getSignatureSpellState(three)).toMatchObject({ active: known().slice(0, 2), conflicts: [] });
+        const two = recalc({ ...three, level: 2 });
+        expect(getSignatureSpellState(two)).toMatchObject({ active: [], conflicts: [] });
+        const again = recalc({ ...two, level: 5 });
+        expect(again.spellcasting?.signatureSpells).toEqual(known());
+        expect(getSignatureSpellState(again)).toMatchObject({ active: known(), conflicts: [] });
+    });
+
+    it('un distintivo tolto dal repertorio non occupa il rango; anche trucchetti e id sconosciuti no', () => {
+        const a = ofRank(1), b = ofRank(1, 1);
+        const c = withSpells(build('Sorcerer', 5), [a, cantrip(), 'non-esiste'], [b, cantrip()]);
+        expect(getSignatureSpellState(c)).toMatchObject({ active: [], conflicts: [] });
+        expect(getSignatureRefusal(c, b)).toBeNull();
+    });
+});
+
+describe.each([
+    ['Sorcerer', 'Signature Spell Expansion'],
+    ['Psychic', 'Signature Spell Expansion (Psychic)'],
+] as const)('%s con %s: 2 in più di rango base 3 o meno', (cls, name) => {
+    const perRank = () => [1, 2, 3, 4, 5].map(r => ofRank(r));
+    const known = () => [...perRank(), ofRank(1, 1), ofRank(3, 1), ofRank(4, 1), ofRank(2, 1)];
+    const hero = (signatures: string[]) => withSpells(build(cls, 10, [feat(name, 10)]), signatures, known());
+
+    it('due doppioni bassi sì, un doppione di 4° no, oltre il totale no', () => {
+        const c = hero(perRank());
+        expect(getSignatureRefusal(c, ofRank(4, 1))).toBe('extra');
+        expect(getSignatureRefusal(c, ofRank(1, 1))).toBeNull();
+        const full = hero([...perRank(), ofRank(1, 1), ofRank(3, 1)]);
+        expect(getSignatureSpellState(full).conflicts).toEqual([]);
+        expect(getSignatureRefusal(full, ofRank(2, 1))).toBe('total');
+    });
+
+    it('un doppione di 4° salvato è segnalato', () => {
+        const c = hero([ofRank(4), ofRank(4, 1)]);
+        expect(getSignatureSpellState(c).conflicts).toEqual([{ ranks: [4], spellIds: [ofRank(4), ofRank(4, 1)], keep: 1 }]);
+    });
+});
+
+describe('blocco di una dedica: conta solo il totale', () => {
+    it('Guerriero 12° con Bard Dedication: due di 1° rango sono legali, il terzo supera il totale', () => {
+        const feats = [feat('Bard Dedication', 2), feat('Basic Bard Spellcasting', 4), feat('Expert Bard Spellcasting', 12)];
+        const known = [ofRank(1), ofRank(1, 1), ofRank(2)];
+        const c = withSpells(build('Fighter', 12, feats), known.slice(0, 2), known);
+        expect(getSignatureSpellState(c).conflicts).toEqual([]);
+        expect(getSignatureRefusal(c, ofRank(2))).toBe('total');
+    });
+});
+
+describe('repertorio salvato con lo slug del nome', () => {
+    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const heal = () => getSpells().find(s => s.name === 'Heal')!;
+    const bless = () => getSpells().find(s => s.name === 'Bless')!;
+
+    it('si spunta, occupa il rango, il doppione è rifiutato', () => {
+        const c = withSpells(build('Oracle', 5), [], [slug('Heal'), slug('Bless')]);
+        expect(getSignatureRefusal(c, heal().id)).toBeNull();
+        const one = toggleSignatureSpellOf(c, heal().id)!;
+        expect(getSignatureSpellState(one).active).toEqual([heal().id]);
+        expect(getSignatureRefusal(one, bless().id)).toBe('rank');
+    });
+
+    it('Ultimate Polymath: anche l\'incantesimo salvato con lo slug è distintivo', () => {
+        const c = withSpells(build('Bard', 20, [feat('Ultimate Polymath', 20)]), [], [slug('Heal')]);
+        expect(isSignatureSpell(c, heal().id)).toBe(true);
+    });
+});
+
+describe('scendere di livello non fa comparire avvisi (risalendo le scelte tornano valide)', () => {
+    it.each([
+        ['Sorcerer', 'Signature Spell Expansion'],
+        ['Psychic', 'Signature Spell Expansion (Psychic)'],
+    ] as const)('%s dal 10° al 9° con l\'espansione', (cls, name) => {
+        const chosen = [...[1, 2, 3, 4, 5].map(r => ofRank(r)), ofRank(1, 1), ofRank(3, 1)];
+        const ten = withSpells(build(cls, 10, [feat(name, 10)]), chosen, chosen);
+        expect(getSignatureSpellState(ten).conflicts).toEqual([]);
+        const nine = recalc({ ...ten, level: 9 });
+        expect(getSignatureSpellState(nine).conflicts).toEqual([]);
+        expect(getSignatureRefusal(nine, ofRank(2, 1))).toBe('total');
+    });
+
+    it('Guerriero con dedica dal 12° all\'11° (da due posti a uno)', () => {
+        const feats = [feat('Bard Dedication', 2), feat('Basic Bard Spellcasting', 4), feat('Expert Bard Spellcasting', 12)];
+        const chosen = [ofRank(1), ofRank(2)];
+        const eleven = recalc({ ...withSpells(build('Fighter', 12, feats), chosen, chosen), level: 11 });
+        expect(eleven.spellcasting?.signatureSpells).toEqual(chosen);
+        expect(getSignatureSpellState(eleven).conflicts).toEqual([]);
+    });
+
+    it('rango imparato potenziato perso: Oracolo dal 5° al 3°', () => {
+        const a = ofRank(1), b = ofRank(1, 1);
+        const five = withSpells(build('Oracle', 5), [a, b], [a, b], [{ spellId: a, heightenedLevel: 3 }]);
+        expect(getSignatureSpellState(recalc({ ...five, level: 3 })).conflicts).toEqual([]);
+    });
+});
+
+describe('distintivi concessi: non occupano ranghi', () => {
+    it('Faceless Trickster (Pest Form 1°, Animal Form 2°)', () => {
+        const a = ofRank(1), b = ofRank(2);
+        const c = withSpells(build('Bard', 8, [feat('Faceless Trickster', 8)]), [], [a, b]);
+        expect(getSignatureSpellState(c).active).toEqual([]);
+        expect(getSignatureRefusal(c, a)).toBeNull();
+        expect(getSignatureRefusal(c, b)).toBeNull();
+    });
+});
+
+describe('Ultimate Polymath: tutto il repertorio è distintivo senza riscrivere le scelte', () => {
+    const known = () => [ofRank(1), ofRank(1, 1), ofRank(2)];
+    const bard = (level: number) => recalc(withSpells(build('Bard', level, [feat('Ultimate Polymath', 20)]), [ofRank(2)], known()));
+
+    it('al 20°: elenco salvato intatto, ogni incantesimo è distintivo, nessun avviso', () => {
+        const c = bard(20);
+        expect(c.spellcasting?.signatureSpells).toEqual([ofRank(2)]);
+        for (const id of known()) expect(isSignatureSpell(c, id)).toBe(true);
+        expect(getSignatureSpellState(c)).toMatchObject({ all: true, conflicts: [] });
+    });
+
+    it('sceso al 19°: restano distintivi solo quelli scelti', () => {
+        const c = recalc({ ...bard(20), level: 19 });
+        expect(c.spellcasting?.signatureSpells).toEqual([ofRank(2)]);
+        expect(isSignatureSpell(c, ofRank(1))).toBe(false);
+        expect(getSignatureSpellState(c).all).toBe(false);
+    });
+});
