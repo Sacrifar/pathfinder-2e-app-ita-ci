@@ -1,0 +1,154 @@
+/* Ricerca rapida del pannello GM (F6 L13, compatta in L16-7): una riga da 44 px in cima alla colonna dello statblock
+   (casella + «Cheat sheet»); i risultati escono in un popover sovrapposto (senza z-index sul contenitore, così la finestra
+   del Cheat sheet non resta intrappolata in un contesto di sovrapposizione). */
+.gm-quick-lookup {
+    position: relative;
+    margin-bottom: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.gm-quick-lookup-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    height: 44px;
+    min-width: 0;
+}
+.gm-quick-lookup-bar .gm-cheat-open {
+    margin: 0;
+    padding: 0 14px;
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    justify-content: center;
+}
+.gm-quick-lookup-field {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.gm-quick-lookup-field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    padding: 0 34px 0 12px;
+    font: inherit;
+}
+/* «Segui il turno» nella scheda di scelta del mostro (stessa misura di «Modifica mostro») */
+.gm-statblock-selector-card .gm-follow-turn { padding: 4px 10px; font-size: 0.8rem; }
+.gm-quick-lookup-field input:focus { border-color: #d49a37; outline: none; }
+.gm-quick-lookup-popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: min(72vh, 620px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 14px;
+    background: var(--bg-secondary);
+    border: 1px solid #d49a37;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+}
+.gm-quick-lookup-field input::-webkit-search-cancel-button { display: none; }
+.gm-quick-lookup-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: none;
+    color: var(--text-secondary, #9ca3af);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 4px;
+}
+.gm-quick-lookup-clear:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+.gm-quick-lookup-hint,
+.gm-quick-lookup-none {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary, #9ca3af);
+    overflow-wrap: anywhere;
+}
+.gm-quick-lookup-none { color: var(--text-primary); }
+
+/* Primo risultato (o quello scelto) aperto nel dettaglio */
+.gm-quick-lookup-detail {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-primary);
+    border-left: 3px solid #d49a37;
+    border-radius: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.gm-quick-lookup-type,
+.gm-quick-lookup-row-type {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+    color: var(--text-secondary, #9ca3af);
+}
+.browse-item-heading { margin: 2px 0 8px; }
+.browse-item-heading-title { margin: 0; font-size: 1.05rem; }
+.browse-item-heading-sub { display: block; font-size: 0.8125rem; color: var(--text-secondary, #9ca3af); }
+.gm-quick-lookup-body {
+    max-height: 340px;
+    overflow-y: auto;
+    font-size: 0.9rem;
+}
+
+/* Altri risultati: il tipo sta sempre su una riga propria (a 390 px nulla si accavalla) */
+.gm-quick-lookup-others-title {
+    margin: 12px 0 6px;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    color: var(--text-secondary, #9ca3af);
+}
+.gm-quick-lookup-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+}
+.gm-quick-lookup-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.gm-quick-lookup-row:hover,
+.gm-quick-lookup-row.is-active {
+    background: rgba(212, 154, 55, 0.14);
+    border-color: #d49a37;
+}
+.gm-quick-lookup-row-name { font-weight: 600; }
+.gm-quick-lookup-more { margin-top: 8px; width: 100%; }
+
+@media (max-width: 767.98px) {
+    .gm-quick-lookup-body { max-height: 260px; }
+    .gm-quick-lookup-popover { padding: 10px 12px; max-height: 68vh; }
+}

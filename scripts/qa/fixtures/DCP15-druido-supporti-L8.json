@@ -1,0 +1,623 @@
+{
+  "id": "qa000938-0000-4000-8000-000000000938",
+  "name": "QA Druido Supporti L8",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "7s57JDCaiYYCAdFx",
+  "level": 8,
+  "abilityScores": {
+    "str": 18,
+    "dex": 14,
+    "con": 14,
+    "int": 10,
+    "wis": 19,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "wis",
+      "str"
+    ],
+    "background": [
+      "wis",
+      "str"
+    ],
+    "class": "wis",
+    "free": [
+      "wis",
+      "str",
+      "dex",
+      "con"
+    ],
+    "levelUp": {
+      "5": [
+        "wis",
+        "str",
+        "dex",
+        "con"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 88,
+    "max": 88,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "mature-animal-companion-druid",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "incredible-companion-druid",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "animal-companion",
+      "level": 1,
+      "source": "class",
+      "slotType": "class",
+      "grantedBy": "specialization:order_animal"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class:druid:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "LJdbVTOZog39EEbi",
+      "instanceId": "qa-0",
+      "name": "Longsword",
+      "bulk": 1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [
+    {
+      "id": "qa-orso-bruno",
+      "name": "Bruno",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "bear",
+        "size": "small",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 72,
+          "max": 72
+        },
+        "armorClass": 22,
+        "attacks": [
+          {
+            "name": "Jaws",
+            "nameIt": "Fauci",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d8+3",
+            "damageType": "piercing",
+            "traits": []
+          },
+          {
+            "name": "Claw",
+            "nameIt": "Artiglio",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d6+3",
+            "damageType": "slashing",
+            "traits": [
+              "agile"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-bear-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-bear-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-bear-support",
+            "kind": "support",
+            "name": "Support Benefit: Mauling",
+            "nameIt": "Beneficio di Supporto: Squarcio",
+            "description": "Until the start of your next turn, each time you hit a creature in the bear's reach with a Strike, it takes 1d8 slashing damage from the bear (2d8 if the bear is nimble or savage).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, ogni volta che colpisci con un Colpo una creatura nella portata dell'orso, questa subisce 1d8 danni taglienti dall'orso (2d8 se l'orso è agile o selvaggio).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 35
+        }
+      }
+    },
+    {
+      "id": "qa-cavallo-fulmine",
+      "name": "Fulmine",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "horse",
+        "size": "medium",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 72,
+          "max": 72
+        },
+        "armorClass": 22,
+        "attacks": [
+          {
+            "name": "Hoof",
+            "nameIt": "Zoccolo",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d6+3",
+            "damageType": "bludgeoning",
+            "traits": [
+              "agile"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-horse-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-mount",
+            "kind": "special",
+            "name": "Special: Mount",
+            "nameIt": "Speciale: Cavalcatura",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti).",
+            "type": "passive"
+          },
+          {
+            "id": "ac-horse-support",
+            "kind": "support",
+            "name": "Support Benefit: Charge",
+            "nameIt": "Beneficio di Supporto: Carica",
+            "description": "Until the start of your next turn, if you are mounted on the horse and moved 10 ft or more before a melee Strike, add a circumstance bonus to that Strike's damage equal to twice the number of weapon damage dice (a weapon with the jousting trait gets +2 per die on the trait's bonus instead).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, se sei in sella al cavallo e ti sei mosso di 3 m o più prima di un Colpo in mischia, aggiungi ai danni di quel Colpo un bonus di circostanza pari al doppio dei dadi di danno dell'arma (un'arma con il tratto giostra ottiene invece +2 per dado sul bonus del tratto).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 40
+        }
+      }
+    },
+    {
+      "id": "qa-lupo-zanna",
+      "name": "Zanna",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "wolf",
+        "size": "small",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 70,
+          "max": 70
+        },
+        "armorClass": 23,
+        "attacks": [
+          {
+            "name": "Jaws",
+            "nameIt": "Fauci",
+            "actionCost": 1,
+            "attackBonus": 13,
+            "damage": "1d8+2",
+            "damageType": "piercing",
+            "traits": [
+              "finesse"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-wolf-low-light",
+            "kind": "sense",
+            "name": "Low-Light Vision",
+            "nameIt": "Visione crepuscolare",
+            "description": "Treats dim light as bright light.",
+            "descriptionIt": "Considera la luce fioca come luce intensa.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-wolf-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-wolf-support",
+            "kind": "support",
+            "name": "Support Benefit: Tearing Tendons",
+            "nameIt": "Beneficio di Supporto: Tendini Lacerati",
+            "description": "Until the start of your next turn, your Strikes that damage a creature the wolf threatens give the target a -5 ft status penalty to its Speeds for 1 minute (-10 ft on a critical hit).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di status di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 40
+        }
+      }
+    },
+    {
+      "id": "qa-draghetto-fumo",
+      "name": "Fumo",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "riding-drake",
+        "size": "large",
+        "level": 8,
+        "stage": "young",
+        "hitPoints": {
+          "current": 72,
+          "max": 72
+        },
+        "armorClass": 21,
+        "attacks": [
+          {
+            "name": "Jaws",
+            "nameIt": "Fauci",
+            "actionCost": 1,
+            "attackBonus": 12,
+            "damage": "1d8+2",
+            "damageType": "piercing",
+            "traits": []
+          },
+          {
+            "name": "Tail",
+            "nameIt": "Coda",
+            "actionCost": 1,
+            "attackBonus": 12,
+            "damage": "1d6+2",
+            "damageType": "bludgeoning",
+            "traits": []
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-riding-drake-darkvision",
+            "kind": "sense",
+            "name": "Darkvision",
+            "nameIt": "Scurovisione",
+            "description": "Sees in darkness and dim light as if it were bright light, in black and white.",
+            "descriptionIt": "Vede nell'oscurità e nella luce fioca come se fosse luce intensa, in bianco e nero.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-riding-drake-mount",
+            "kind": "special",
+            "name": "Special: Mount",
+            "nameIt": "Speciale: Cavalcatura",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you). It has the dragon trait instead of animal.",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). Ha il tratto drago al posto di animale.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-riding-drake-support",
+            "kind": "support",
+            "name": "Support Benefit: Fiery Snort",
+            "nameIt": "Beneficio di Supporto: Sbuffo Infuocato",
+            "description": "Until the start of your next turn, each time you Strike while riding the drake and hit a creature in the drake's reach, the creature takes 1d4 fire damage from the drake (2d4 if the drake is nimble or savage).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, ogni volta che Colpisci in sella al draghetto e colpisci una creatura nella portata del draghetto, questa subisce 1d4 danni da fuoco dal draghetto (2d4 se il draghetto è agile o selvaggio).",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 11,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 45
+        }
+      }
+    }
+  ],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "order_animal",
+  "spellcasting": {
+    "builtForClassId": "7s57JDCaiYYCAdFx",
+    "tradition": "primal",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "expert",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 1,
+      "max": 1
+    },
+    "focusSpells": [
+      "Zmh4ynfnCtwKeAYl"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "druidCompanion": {
+    "companionTypeId": "boar",
+    "hitPoints": {
+      "current": 88,
+      "max": 88
+    },
+    "incredibleChoice": "nimble"
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
