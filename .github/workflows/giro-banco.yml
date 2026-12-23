@@ -1,0 +1,28 @@
+name: Giro banco
+
+on:
+  push:
+    branches: ['ci-banco/**']
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  requisiti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Test congelati
+        run: |
+          ls src/certificazione/contratti/zzRequisiti*.cert.test.ts
+          npx vitest run --config vitest.cert.config.ts src/certificazione/contratti/zzRequisiti --poolOptions.forks.maxForks=2
