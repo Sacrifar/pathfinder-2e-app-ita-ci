@@ -1,0 +1,16 @@
+{
+ "P5b_lvl_iniziale": 6,
+ "P5b_lvl_storage_con_errore": 6,
+ "P5b_notice_dopo_retry": 0,
+ "P5b_lvl_storage_dopo_retry": 7,
+ "P7_dialog_con_errore": [
+  "beforeunload"
+ ],
+ "P7_lvl_dopo_reload": 7,
+ "P7_notice_dopo_reload": 0,
+ "P7_dialog_senza_errore": [],
+ "P7_dialog_page.close_runBeforeUnload": [
+  "beforeunload"
+ ],
+ "P7_page_closed": true
+}
