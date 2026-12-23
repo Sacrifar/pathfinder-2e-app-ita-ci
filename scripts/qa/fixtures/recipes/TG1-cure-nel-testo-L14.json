@@ -1,0 +1,17 @@
+{
+  "base": "Q23b-guerriero-innati-focus-L14.json",
+  "out": "TG1-cure-nel-testo-L14.json",
+  "set": {
+    "id": "qa000999-0000-4000-8000-000000000999",
+    "name": "Cure nel testo QA L14",
+    "spellcasting.focusSpells": [
+      "VNv96dJPi0WXKSFN",
+      "floDCUOSzT0F6r77",
+      "GUnw9YXaW3YyaCAU",
+      "zNN9212H2FGfM7VS",
+      "UGJzJRJDoonfWqqI",
+      "AsKLseOo8hwv5Jha",
+      "rQYob0QMJ0I1U2sU"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "Consolidated Overlay Panopticon": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Counterclockwork Focus": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageDice/AdjustStrike con predicato non letti"
+ },
+ "Equitable Defense": {
+  "status": "C",
+  "priority": "L",
+  "note": "Resistance con predicato (reazione, opzionale)"
+ },
+ "Shieldmarshal Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Societa' addestrata/esperta (ActiveEffectLike); GrantItem non letto"
+ }
+}
