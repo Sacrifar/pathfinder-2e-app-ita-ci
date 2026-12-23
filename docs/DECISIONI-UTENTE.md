@@ -1,0 +1,48 @@
+# Decisioni dell'utente sul design dell'app
+
+Comportamenti voluti e regole di design decise dall'utente. Valgono per tutti: brief, revisioni, QA e correzioni.
+- Non si segnalano come bug.
+- Non si assegnano correzioni che li cambiano.
+
+Per cambiarne uno serve l'utente. Fino al 2026-12-20 stavano solo nella memoria del coordinatore; i nomi italiani approvati sono in [GLOSSARIO-IT.md](GLOSSARIO-IT.md).
+
+## Effetti situazionali e al tavolo
+- **Un effetto situazionale deve funzionare davvero** (2026-10-24). Rientrano, per esempio:
+  - ira, posizione, forma, condizione;
+  - «contro X», «mentre voli».
+
+  Il giocatore deve poterlo accendere: con un interruttore che cambia i numeri della scheda, oppure con un modificatore opzionale sul tiro quando dipende dal bersaglio. Una riga di solo testo «situazionale» non basta. La regola è anche in AGENTS.md.
+- **Nel pannello situazionale solo voci che lì si attivano e non stanno altrove** (2026-11-13). Niente righe informative, rimandi («si attiva dalla carta dell'arma») o duplicati di una spunta che vive altrove. Per ogni riga ci si chiede: «qui si attiva? esiste già altrove?».
+- **Effetti che dipendono dal bersaglio o dal contesto** (2026-11-12, «non è un videogame»). Restano testo, o al massimo una spunta da accendere a mano: per esempio critici con tiro salvezza, danno solo contro i non morti, inneschi e reazioni, prove secche. Sono meccaniche solo le statistiche sempre vere: Durezza, PF, SR, prezzo, resistenze e bonus fissi.
+- **Aure ed effetti continui** (2026-12-01).
+  - Un effetto continuo per regola (Aura del Campione, Stendardo del Comandante, Eternal Blessing) parte acceso, con un interruttore per spegnerlo.
+  - Un effetto che costa un'azione nel turno parte spento.
+  - Se serve un'azione, si verifica sul manuale.
+- **Forme di battaglia in una scheda a parte** (2026-11-16): Forma Animale, Forma d'Insetto e simili. Mostrano CA, attacchi, danni, Velocità, sensi e PF temporanei della forma, senza mai toccare le statistiche del PG nel ricalcolo.
+
+## Dadi e critici
+- **Tasto «Triplo (×3)»** (2026-11-21). Il gruppo usa le carte opzionali dei colpi critici, e alcune triplicano il danno. Accanto a ogni «Critico» di un tiro per colpire c'è «Triplo» e segue la stessa strada del critico:
+  - letale e fatale;
+  - effetti solo sul critico;
+  - persistente moltiplicato;
+  - schizzo mai moltiplicato.
+
+  Non va sui «critici» dei tiri salvezza (soffi, esplosioni, impulsi a TS): decisione del coordinatore.
+
+## Monete
+- **Cambio automatico** (2026-11-20). Se si spende più di una moneta di quanta se ne ha, l'app cambia da sola dalle monete più grandi, partendo dalla più piccola fra quelle più grandi. Avvisa senza cambiare nulla solo se il totale non basta. Vale per ogni spesa: equipaggiamento, negozio, doni del GM.
+
+## Comportamenti voluti
+- **Scheda da tavolo** (2026-11-18).
+  - Niente «colpito/mancato» se la CA del bersaglio non è inserita: la sa il GM.
+  - Dopo una ricarica la scheda riparte da Creazione.
+  - Il gergo delle regole base va bene.
+  - L'oro iniziale è fisso a 15 mo anche ad alto livello.
+  - Nei giudizi sull'esperienza d'uso conta l'uso al tavolo più della guida di creazione.
+- **Cineticista**: «Esplosione Elementale» compare due volte tra le azioni base, da 1 e da 2 azioni. È voluto.
+- **Sessione GM** (2026-11-11). Un giocatore che si disconnette o esce dall'account resta nel roster e nell'iniziativa. Lo rimuove solo «Esci dalla sessione» (da /join); al rientro la scheda si ricollega da sola.
+- **Niente funzioni «telefono al tavolo»** (2026-11-21): niente vista «Al tavolo», avviso «tocca a te» o wakeLock. Sul telefono i dadi restano a schermo intero.
+- **CD difensive**: niente sezione nella scheda del giocatore, il GM le vede già nel roster. Le migliorie sulle CD sono solo lato GM.
+- **Punti esperienza** (2026-11-21): nessun tracciamento.
+- **Import da Pathbuilder** (2026-11-12): rimosso; si importa solo il JSON dell'app. Non va riproposto. Il Custom Pack è un'altra cosa e resta.
+- **iOS** (2026-11-22): niente verifiche su Safari o iOS. L'offline si prova in Chrome.
