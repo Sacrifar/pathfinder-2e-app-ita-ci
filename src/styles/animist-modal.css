@@ -1,0 +1,762 @@
+/**
+ * Animist Modal Styles
+ * Spirit-themed colors (ethereal purple/blue) for the Animist class
+ */
+
+/* ============================================
+   MODAL CONTAINER
+   ============================================ */
+
+.animist-modal-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================ */
+
+.animist-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #6b4c9a;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.animist-tab {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #f3f1ff 0%, #e8e4ff 100%);
+    border: 2px solid #b794f6;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #4a3b69;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.animist-tab:hover {
+    background: linear-gradient(135deg, #e8e4ff 0%, #d4cdff 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.2);
+}
+
+.animist-tab.active {
+    background: linear-gradient(135deg, #6b4c9a 0%, #7b5ba8 100%);
+    color: white;
+    border-color: #6b4c9a;
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.3);
+}
+
+/* Pastiglia piena: si legge sulla linguetta chiara e su quella attiva */
+.animist-tab .badge {
+    background: #4a3b69;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+/* ============================================
+   CLASS INFO & OVERVIEW
+   ============================================ */
+
+:where(.animist-modal-content) .class-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+:where(.animist-modal-content) .section-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--desktop-text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+:where(.animist-modal-content) .subsection-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #7b5ba8;
+    margin-bottom: 16px;
+    margin-top: 20px;
+    border-bottom: 1px solid #d4cdff;
+    padding-bottom: 8px;
+}
+
+/* Pratica e talenti stanno sul fondo scuro del modale, non nei riquadri chiari */
+:where(.animist-modal-content) .practice-management > .subsection-title,
+:where(.animist-modal-content) .feats-list > .subsection-title {
+    color: var(--desktop-text);
+}
+
+:where(.animist-modal-content) .class-description {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #4a3b69;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0eeff 100%);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #b794f6;
+}
+
+/* ============================================
+   APPARITIONS GRID (Overview)
+   ============================================ */
+
+.apparitions-overview,
+.practice-overview,
+.vessel-spell-overview,
+.familiar-overview,
+.relinquish-overview {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #d4cdff;
+    box-shadow: 0 2px 8px rgba(107, 76, 154, 0.1);
+}
+
+.apparitions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.apparition-card {
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0eeff 100%);
+    border: 2px solid #d4cdff;
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.2s ease;
+}
+
+.apparition-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.15);
+}
+
+.apparition-card.primary {
+    border-color: #b794f6;
+    background: linear-gradient(135deg, #e8e4ff 0%, #d4cdff 100%);
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.2);
+}
+
+.apparition-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.apparition-emoji {
+    font-size: 32px;
+}
+
+.apparition-name {
+    font-weight: 600;
+    color: #4a3b69;
+    flex: 1;
+}
+
+.apparition-primary-badge {
+    background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
+    color: #2b1a00;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.apparition-lore {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.lore-badge {
+    background: #e8e4ff;
+    color: #4a3b69;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.no-apparitions {
+    color: #666666;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ============================================
+   VESSEL SPELL CARD
+   ============================================ */
+
+.vessel-spell-card {
+    background: linear-gradient(135deg, #ffe8f8 0%, #ffd4f8 100%);
+    border: 2px solid #f0b6f6;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vessel-icon {
+    font-size: 32px;
+}
+
+.vessel-name {
+    font-weight: 600;
+    color: #7d428c;
+    font-size: 16px;
+}
+
+/* ============================================
+   FAMILIAR STATUS
+   ============================================ */
+
+.familiar-status {
+    background: linear-gradient(135deg, #e8ffe8 0%, #d4ffd4 100%);
+    border: 2px solid #b0f6b0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #2e6e2e;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ============================================
+   RELINQUISH CONTROL STATUS
+   ============================================ */
+
+.relinquish-status {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.relinquish-status.active {
+    background: linear-gradient(135deg, #ffe8e8 0%, #ffd4d4 100%);
+    border: 2px solid #f6b0b0;
+    color: #8c3b3b;
+}
+
+.relinquish-status.inactive {
+    background: #f0f0f0;
+    color: var(--color-neutral-600);
+}
+
+/* ============================================
+   APPARITIONS MANAGEMENT
+   ============================================ */
+
+.apparitions-management {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.apparitions-counter {
+    background: linear-gradient(135deg, #6b4c9a 0%, #7b5ba8 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    font-size: 16px;
+}
+
+.warning-message {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    color: #856404;
+    padding: 12px 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.apparitions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.apparition-item {
+    background: white;
+    border: 2px solid #d4cdff;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    gap: 16px;
+}
+
+.apparition-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.15);
+}
+
+.apparition-item.selected {
+    border-color: #b794f6;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0eeff 100%);
+}
+
+.apparition-item.primary {
+    border-color: #ffb347;
+    background: linear-gradient(135deg, #fff8e8 0%, #ffeed4 100%);
+}
+
+.apparition-checkbox {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    border: 2px solid #b794f6;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    font-weight: 700;
+    color: #6b4c9a;
+    font-size: 18px;
+}
+
+.apparition-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.apparition-header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.apparition-description {
+    font-size: 14px;
+    color: #5a4b79;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.apparition-vessel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(183, 148, 246, 0.1);
+    border-radius: 6px;
+}
+
+.apparition-vessel strong {
+    color: #6b4c9a;
+}
+
+.set-primary-btn {
+    background: linear-gradient(135deg, #ffb347 0%, #ff9500 100%);
+    color: #2b1a00;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    align-self: flex-start;
+}
+
+.set-primary-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(255, 149, 0, 0.3);
+}
+
+/* ============================================
+   PRACTICE MANAGEMENT
+   ============================================ */
+
+.practice-management {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.practice-description {
+    font-size: 14px;
+    color: #5a4b79;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+/* Il paragrafo introduttivo sta sul fondo scuro del modale, non nelle carte bianche */
+:where(.animist-modal-content) .practice-management > .practice-description {
+    color: var(--desktop-text-secondary);
+}
+
+.practices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* La sola regola di base delle carte: Panoramica e linguetta Pratica */
+:where(.animist-modal-content) .practice-card {
+    background: white;
+    border: 2px solid #d4cdff;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Solo il riquadro della Panoramica (icona e nome) sta in fila */
+:where(.animist-modal-content) .practice-overview .practice-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+:where(.animist-modal-content) .practice-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 76, 154, 0.15);
+}
+
+:where(.animist-modal-content) .practice-card.selected {
+    border-color: #6b4c9a;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0eeff 100%);
+    box-shadow: 0 4px 16px rgba(107, 76, 154, 0.2);
+}
+
+.practice-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+:where(.animist-modal-content) .practice-icon {
+    font-size: 32px;
+    color: #4a3b69; /* senza, l'icona è bianca sulla carta bianca */
+}
+
+:where(.animist-modal-content) .practice-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #4a3b69;
+    flex: 1;
+}
+
+.practice-selected-badge {
+    background: linear-gradient(135deg, #6b4c9a 0%, #7b5ba8 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.practice-invocations {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.invocation-tier {
+    background: rgba(107, 76, 154, 0.05);
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 3px solid #b794f6;
+}
+
+.invocation-tier strong {
+    color: #6b4c9a;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.invocation-tier span {
+    font-weight: 600;
+    color: #4a3b69;
+}
+
+.invocation-desc {
+    font-size: 13px;
+    color: #5a4b79;
+    margin: 6px 0 0 0;
+    line-height: 1.5;
+}
+
+/* ============================================
+   FAMILIAR SECTION
+   ============================================ */
+
+.familiar-section,
+.relinquish-section,
+.eternal-guide-section {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #d4cdff;
+}
+
+.section-description {
+    font-size: 14px;
+    color: #5a4b79;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.familiar-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.familiar-selection label {
+    font-weight: 600;
+    color: #4a3b69;
+}
+
+.familiar-selection select {
+    padding: 10px 14px;
+    border: 2px solid #d4cdff;
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    cursor: pointer;
+}
+
+:where(.animist-modal-content) .familiar-selection select option {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+}
+
+.toggle-btn {
+    background: linear-gradient(135deg, #e8e4ff 0%, #d4cdff 100%);
+    border: 2px solid #b794f6;
+    color: #4a3b69;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(107, 76, 154, 0.2);
+}
+
+.toggle-btn.active {
+    background: linear-gradient(135deg, #6b4c9a 0%, #7b5ba8 100%);
+    color: white;
+    border-color: #6b4c9a;
+}
+
+/* ============================================
+   ETERNAL GUIDE SECTION
+   ============================================ */
+
+.eternal-guide-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.eternal-guide-input input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid #d4cdff;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.eternal-guide-input button {
+    background: linear-gradient(135deg, #6b4c9a 0%, #7b5ba8 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.eternal-guide-input button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(107, 76, 154, 0.3);
+}
+
+.current-settlement {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #5a4b79;
+}
+
+/* ============================================
+   FEATS LIST
+   ============================================ */
+
+:where(.animist-modal-content) .feats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+:where(.animist-modal-content) .feat-category {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #d4cdff;
+}
+
+:where(.animist-modal-content) .feat-category h4 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #6b4c9a;
+    margin-bottom: 16px;
+}
+
+:where(.animist-modal-content) .feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+:where(.animist-modal-content) .feat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background: linear-gradient(135deg, #f8f7ff 0%, #f0eeff 100%);
+    border-radius: 8px;
+    border-left: 3px solid #b794f6;
+}
+
+:where(.animist-modal-content) .feat-name {
+    font-weight: 600;
+    color: #4a3b69;
+    font-size: 15px;
+}
+
+:where(.animist-modal-content) .feat-desc {
+    font-size: 13px;
+    color: #5a4b79;
+    line-height: 1.5;
+}
+
+.lore-skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lore-skill-badge {
+    background: linear-gradient(135deg, #e8f0ff 0%, #d4e4ff 100%);
+    color: #3b5a9a;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    border: 1px solid #b0c4f6;
+}
+
+.no-lore {
+    color: #666666;
+    font-style: italic;
+    text-align: center;
+    padding: 16px;
+}
+
+/* ============================================
+   CONTRASTO
+   ============================================ */
+
+/* I riquadri chiari ereditavano il bianco del modale scuro: icone, «Abilità di Conoscenza:», scelta nel piano */
+:where(.animist-modal-content) .apparition-card,
+:where(.animist-modal-content) .apparition-item,
+:where(.animist-modal-content) .vessel-spell-card,
+:where(.animist-modal-content) .eternal-guide-section {
+    color: #4a3b69;
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+.apparitions-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.apparitions-list::-webkit-scrollbar-track {
+    background: #f0eeff;
+    border-radius: 4px;
+}
+
+.apparitions-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #b794f6 0%, #9b74e6 100%);
+    border-radius: 4px;
+}
+
+.apparitions-list::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #a480f6 0%, #8b64d6 100%);
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 767.98px) {
+    .animist-tabs {
+        flex-wrap: wrap;
+    }
+
+    .animist-tab {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 120px;
+    }
+
+    .apparitions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .apparition-item {
+        flex-direction: column;
+    }
+
+    .eternal-guide-input {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .animist-tab {
+        flex: 1 1 100%;
+    }
+
+    :where(.animist-modal-content) .section-title {
+        font-size: 22px;
+    }
+
+    .apparition-header-row {
+        flex-wrap: wrap;
+    }
+}
