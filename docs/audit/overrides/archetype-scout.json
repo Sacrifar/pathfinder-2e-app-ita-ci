@@ -1,0 +1,37 @@
+{
+ "Fleeting Shadow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rebel's Map": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scout Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier iniziativa non letto"
+ },
+ "Scout's Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scout's Pounce": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scout's Speed": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier velocita' di terra +10 (activeRules); bonus di viaggio testo"
+ },
+ "Terrain Scout": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem x2 non letti"
+ }
+}

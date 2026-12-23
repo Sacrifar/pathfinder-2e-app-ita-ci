@@ -1,0 +1,27 @@
+{
+ "Blood Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exsanguinate": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sanguimancer Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: PF temporanei sanguimantici senza codice"
+ },
+ "Transfusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Venipuncture": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

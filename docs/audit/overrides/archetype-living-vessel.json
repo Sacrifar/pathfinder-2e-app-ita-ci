@@ -1,0 +1,37 @@
+{
+ "Entity's Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exude Demonic Corruption": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con RollOption (toggle) non verificato"
+ },
+ "Fey's Trickery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Living Vessel Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto; nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Tap Vitality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vessel's Form": {
+  "status": "C",
+  "priority": "L",
+  "note": "CreatureSize/FlatModifier/BaseSpeed/TempHP con RollOption (forma): toggle situazionale non verificato"
+ },
+ "Warped Constriction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
