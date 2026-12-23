@@ -1,0 +1,32 @@
+{
+ "Hurling Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Into the Fray": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Second Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Viking Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Sailing/Warfare Lore (featSkillGrants); terreno difficile in acque basse solo testo"
+ },
+ "Viking Vindicator": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActiveEffectLike competenza armi base con predicato e GrantItem non letti"
+ },
+ "Viking Weapon Familiarity": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/CriticalSpecialization/GrantItem non lette"
+ }
+}
