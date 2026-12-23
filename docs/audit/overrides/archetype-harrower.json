@@ -1,0 +1,42 @@
+{
+ "Benevolent Spirit Deck": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Experienced Harrower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harrow Casting": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harrow Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harrower Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Occultismo (ActiveEffectLike, o altra se gia' addestrata) + GrantItem x2; mazzo harrow assente; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Reading the Signs": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Restore Omen": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vengeful Spirit Deck": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
