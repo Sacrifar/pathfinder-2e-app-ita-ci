@@ -1,49 +1,44 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+const leggi = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
+/**
+ * Ogni prova del banco, con il nome intero, file per file. Nei file divisi sta in `suiPG` (gira in ogni parte, sui PG della parte) oppure in
+ * `difetti` (gira una volta per giro). Gli altri file hanno un elenco solo. Una prova registrata e non scritta qui, o scritta qui e non
+ * registrata, dà rosso: così una prova nuova sui PG non può finire in silenzio fra i difetti, sui soli PG di una parte.
+ */
+const classificate = leggi('./prove.json');
+
 // Un copione per parte, consumato dallo stesso indice nella matrice Chromium.
 const partiBrowser = 10;
 // I test che condividono la costruzione dei PG restano nello stesso processo.
 export const gruppi = {
-    // `prove`: i nomi interi delle prove che girano sui PG. Ogni parte esegue solo queste; tutte le altre del file (difetti sintetici e
-    // regressioni) e il supporto stanno nel pacchetto «difetti», una volta per giro. Senza `prove` ogni parte esegue il file intero.
-    comandi: { parti: 57, strati: ['comandi', 'pannelli'], prove: [
-        'L9 sulla scheda vera apre e richiude i comandi in due ordini e verifica la vista contro il piano',
-        'L9 sulla scheda vera controlla tiri, progetti, compagni, repertorio e i tratti visibili delle otto azioni di abilità',
-    ] },
+    // `prove`: quelle che girano sui PG. Ogni parte esegue solo queste; tutte le altre del file (difetti sintetici e regressioni) e il
+    // supporto stanno nel pacchetto «difetti», una volta per giro. Senza `prove` ogni parte esegue il file intero.
+    comandi: { parti: 57, strati: ['comandi', 'pannelli'], prove: classificate.comandi.suiPG },
     scelte: { parti: 6, strati: ['scelte', 'proprieta'], supporto: ['proprieta'] },
-    numeri: { parti: 4, strati: ['numeri', 'situazioni'], supporto: ['situazioni', 'volatili'],
-        prove: ['misura tutti i livelli, le copie dei talenti e le situazioni della parte'] },
-    scheda: { parti: 2, strati: ['scheda'],
-        prove: ['verifica la scelta di Viking Shieldbearer e il nome nelle competenze stampate oltre a nomi e numeri di ogni livello'] },
+    numeri: { parti: 4, strati: ['numeri', 'situazioni'], supporto: ['situazioni', 'volatili'], prove: classificate.numeri.suiPG },
+    scheda: { parti: 2, strati: ['scheda'], prove: classificate.scheda.suiPG },
     // `voci`: ogni parte scrive un elenco dei rilievi per PG, anche vuoto, più uno per ogni provenienza indicata qui, e il passo finale
     // segnala le eccezioni superate sull'unione.
-    rimozione: { parti: 29, strati: ['rimozione'], cartella: 'contratti', voci: [],
-        prove: ['annulla ogni presa di ogni PG con ogni comando della UI'] },
+    rimozione: { parti: 29, strati: ['rimozione'], cartella: 'contratti', voci: [], prove: classificate.rimozione.suiPG },
     // Schede proprie, fuori dai 57 PG: nessuno strato pubblica un avanzamento per PG.
     // L'elenco lo scrive in fondo la prova che confronta il registro: se è saltata, le altre del file non bastano.
     scenari: { parti: 1, strati: [], cartella: 'contratti', voci: ['scenari'] },
     salvataggio: { parti: partiBrowser, strati: ['salvataggio'] },
     browser: { parti: partiBrowser, strati: ['browser'] },
-    stato: { parti: 19, strati: ['stato'], cartella: 'contratti', voci: [],
-        prove: ['certifica il PG speso su livelli, salti, ricarica e ripresa'] },
+    stato: { parti: 19, strati: ['stato'], cartella: 'contratti', voci: [], prove: classificate.stato.suiPG },
     // Anche il catalogo dei dati si divide fra le parti: ognuna ne prova una fetta.
-    offerta: { parti: 6, strati: ['offerta'], cartella: 'contratti', voci: ['catalogo'], prove: [
-        'certifica l’offerta di ogni posto e di ogni sottocasella dei copioni',
-        'certifica le sottocaselle di ogni talento dei dati',
-    ] },
+    offerta: { parti: 6, strati: ['offerta'], cartella: 'contratti', voci: ['catalogo'], prove: classificate.offerta.suiPG },
     // Il supporto confronta coi dati i tipi di voce che apertura e copie dichiarano.
-    apertura: { parti: 29, strati: ['apertura'], supporto: ['tipiDiVoce'], cartella: 'contratti', voci: [],
-        prove: ['riapre ogni PG attorno a ogni gesto, e da un salvataggio senza le voci che si rigenerano'] },
+    apertura: { parti: 29, strati: ['apertura'], supporto: ['tipiDiVoce'], cartella: 'contratti', voci: [], prove: classificate.apertura.suiPG },
     // Più parti dei 37 Ladri: due Ladri, i PG più lunghi, non capitano mai insieme
-    copie: { parti: 38, strati: ['copie'], cartella: 'contratti', voci: [],
-        prove: ['prende a mano ogni voce concessa di ogni PG, a ogni livello, e toglie la copia e la fonte'] },
-    oggetti: { parti: 19, strati: ['oggetti'], cartella: 'contratti', voci: [],
-        prove: ['certifica armature e armi equipaggiate a ogni livello, contro il grado mostrato e contro l’oracolo'] },
+    copie: { parti: 38, strati: ['copie'], cartella: 'contratti', voci: [], prove: classificate.copie.suiPG },
+    oggetti: { parti: 19, strati: ['oggetti'], cartella: 'contratti', voci: [], prove: classificate.oggetti.suiPG },
 };
 
 export const DIFETTI = 'difetti';
-/** Le parti in cui il pacchetto «difetti» crede di stare: con 38 la parte 0 ha rogue-01 e bard-02, il Ladro e il Bardo che servono alla scheda. */
+/** Il pacchetto «difetti» crede di essere la parte 0 di 38, cioè due soli PG: nessuna delle sue prove deve dipenderne. */
 const partiDifetti = 38;
 
 /** Un pacchetto è un processo Vitest (o Playwright) con la sua cartella, i suoi avanzamenti e il suo esito. */
@@ -67,7 +62,7 @@ export function fileDelPacchetto({ strato, parte }) {
 /** I difetti sintetici girano su schede proprie: non portano avanzamenti per PG. */
 export const stratiDelPacchetto = ({ strato, parte }) => parte === DIFETTI ? [] : gruppi[strato].strati;
 
-/** Il filtro `-t` di Vitest: le sole prove sui PG, oppure tutte le altre. */
+/** Il filtro `-t` di Vitest: le sole prove sui PG, oppure tutte le altre, comprese quelle che prove.json non conosce. */
 export function filtroDelPacchetto({ strato, parte }) {
     const { prove } = gruppi[strato];
     if (!prove) return null;
@@ -75,21 +70,32 @@ export function filtroDelPacchetto({ strato, parte }) {
     return parte === DIFETTI ? '^(?!' + sue + ')' : '^' + sue;
 }
 
+/** Le prove di un file secondo prove.json. */
+export function proveDelFile(f) {
+    const voce = classificate[/(\w+)\.cert\.test\.tsx?$/.exec(f)[1]] ?? [];
+    return Array.isArray(voce) ? voce : [...voce.suiPG, ...voce.difetti];
+}
+
+/** I motivi che riguardano il file e non un'esecuzione: li ripete ogni pacchetto dello stesso file, e il finale li raggruppa. */
+const elencoDiverso = ['prova non classificata in prove.json', 'prova assente', 'prova doppia'];
+export const riguardaElenco = motivo => elencoDiverso.some(m => motivo.startsWith(m + ' «'));
+
 /**
- * Che cosa manca alle prove di un pacchetto, una per una. `ricevute` porta per ogni file tutte le prove registrate, anche quelle che il
- * filtro ha escluso, come coppie [nome, stato]: una prova che doveva girare e non è «passed» è un errore con il suo nome.
+ * Che cosa manca alle prove di un pacchetto, una per una, rispetto a prove.json. `ricevute` porta per ogni file tutte le prove registrate,
+ * anche quelle che il filtro ha escluso, come coppie [nome, stato].
  */
 export function erroriProve(job, ricevute) {
     return fileDelPacchetto(job).flatMap((f, i) => {
         const elenco = ricevute?.[f];
         if (!Array.isArray(elenco) || !elenco.length || !elenco.every(p => Array.isArray(p) && p.length === 2 && p.every(x => typeof x === 'string')))
             return ['elenco delle prove assente o non valido per ' + f];
-        const sui = i === 0 ? gruppi[job.strato].prove : undefined;
-        const richieste = elenco.filter(([n]) => !sui || sui.includes(n) !== (job.parte === DIFETTI));
+        const note = proveDelFile(f), sui = i === 0 ? gruppi[job.strato].prove : undefined;
+        const tocca = n => !sui || sui.includes(n) !== (job.parte === DIFETTI);
+        const volte = n => elenco.filter(p => p[0] === n).length;
+        const ignote = [...new Set(elenco.map(([n]) => n))].filter(n => !note.includes(n));
         return [
-            ...(sui ?? []).filter(n => elenco.filter(p => p[0] === n).length !== 1).map(n => 'prova sui PG assente o doppia «' + n + '»'),
-            ...richieste.length ? [] : ['nessuna prova richiesta in ' + f],
-            ...richieste.filter(([, stato]) => stato !== 'passed').map(([n, stato]) => 'prova non superata «' + n + '» ' + stato),
+            ...[ignote, note.filter(n => !volte(n)), note.filter(n => volte(n) > 1)].flatMap((nomi, k) => nomi.map(n => elencoDiverso[k] + ' «' + n + '»')),
+            ...elenco.filter(([n, stato]) => tocca(n) && stato !== 'passed').map(([n, stato]) => 'prova non superata «' + n + '» ' + stato),
         ];
     });
 }
@@ -98,7 +104,7 @@ export function erroriProve(job, ricevute) {
 
 /**
  * Processi insieme su un runner da 4 vCPU e 16 GB. Misurato (docs/report/banco-veloce.md): le 4 vCPU rendono come 2, un terzo processo
- * rallenta gli altri quanto aggiunge, e con tre `comandi` la memoria finisce e il runner si spegne.
+ * rallenta gli altri quanto aggiunge, e con tre `comandi` il runner si spegne, quasi certamente per memoria.
  */
 export const processi = 2;
 /**
@@ -107,7 +113,7 @@ export const processi = 2;
  */
 const quanteMacchine = 36;
 /** Secondi misurati per ogni pacchetto, a parità di runner. Decidono solo dove gira, mai se gira: un costo vecchio o assente sbilancia e basta. */
-const costi = JSON.parse(readFileSync(new URL('./costi.json', import.meta.url), 'utf8'));
+const costi = leggi('./costi.json');
 
 export const conMacchina = ({ strato }) => !['salvataggio', 'browser'].includes(strato);
 
@@ -136,7 +142,11 @@ if (import.meta.main) {
         .filter(f => /\.cert\.test\.tsx?$/.test(f)).map(f => join(radice, c, f))));
     const assegnati = new Set(matrice.flatMap(fileDelPacchetto));
     for (const f of presenti) if (!assegnati.has(f)) throw new Error('File senza pacchetto ' + f);
-    for (const f of assegnati) if (!presenti.has(f)) throw new Error('File richiesto assente ' + f);
+    for (const f of assegnati) {
+        if (!presenti.has(f)) throw new Error('File richiesto assente ' + f);
+        const prove = proveDelFile(f);
+        if (!prove.length || new Set(prove).size !== prove.length) throw new Error('Prove assenti o ripetute in prove.json per ' + f);
+    }
     if (process.argv.includes('--github')) {
         console.log('macchina=' + JSON.stringify({ include: macchine.map((_, macchina) => ({ macchina })) }));
         for (const id of ['salvataggio', 'browser'])

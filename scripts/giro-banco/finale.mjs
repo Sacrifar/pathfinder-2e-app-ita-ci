@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { conMacchina, erroriProve, fileDelPacchetto, gruppi, macchine, matrice, nome, stratiDelPacchetto } from './matrice.mjs';
+import { conMacchina, erroriProve, fileDelPacchetto, gruppi, macchine, matrice, nome, riguardaElenco, stratiDelPacchetto } from './matrice.mjs';
 import { revisione } from './revisione.mjs';
 import { caricaEccezioni, confrontaEccezioni } from '../../src/certificazione/atteso.schema.ts';
 import { gestiBrowser } from '../../src/certificazione/banco/gestiBrowser.ts';
@@ -22,8 +22,8 @@ function verifica(piano, artefatti, eccezioni) {
     const risultati = Object.fromEntries(strati.map(s => [s, []]));
     /** Gli elenchi delle parti complete, per gli strati che li scrivono. */
     const rilevate = Object.fromEntries(Object.values(gruppi).filter(g => g.voci).flatMap(g => g.strati).map(s => [s, []]));
-    /** Per ogni file, le prove registrate da ciascun pacchetto che lo esegue. */
-    const registrate = {};
+    /** I pacchetti di uno strato che trovano la stessa differenza fra il file e prove.json. */
+    const diversi = new Map();
     const superate = new Set();
     for (const id of Object.keys(artefatti)) {
         if (!matrice.some(job => nome(job) === id)) errori.push(id + ' pacchetto inatteso');
@@ -50,10 +50,16 @@ function verifica(piano, artefatti, eccezioni) {
             if (!Array.isArray(a.fileSuperati) || !a.fileSuperati.includes(f)) errore('nessuna prova superata in ' + f);
         }
         const mancanze = erroriProve(job, a.prove);
-        for (const m of mancanze) errore(m);
         if (!mancanze.some(m => m.startsWith('elenco delle prove'))) for (const f of fileDelPacchetto(job)) {
-            (registrate[f] ??= {})[id] = a.prove[f].map(([n]) => n);
             for (const [n, stato] of a.prove[f]) if (stato === 'passed') superate.add(f + ' ' + n);
+        }
+        // Il pacchetto sa anche cose che qui non si vedono più, come un avanzamento fuori posto.
+        const sue = a.mancanze ?? [];
+        if (!Array.isArray(sue) || !sue.every(m => typeof m === 'string')) errore('mancanze non valide');
+        else mancanze.push(...sue.filter(m => !mancanze.includes(m)));
+        for (const m of mancanze) {
+            if (!riguardaElenco(m)) errore(m);
+            else diversi.set(job.strato + ' ' + m, [...diversi.get(job.strato + ' ' + m) ?? [], { id, m }]);
         }
         const richiesti = stratiDelPacchetto(job);
         if (!Array.isArray(a.strati)) {
@@ -101,14 +107,8 @@ function verifica(piano, artefatti, eccezioni) {
             }
         }
     }
-    // Vitest elenca anche le prove che il filtro ha escluso: i pacchetti dello stesso file devono conoscere tutti le stesse. Così un difetto
-    // sintetico che nel suo pacchetto non si registra si vede dalle parti sui PG, che lo nominano senza eseguirlo.
-    for (const perPacchetto of Object.values(registrate)) {
-        const tutte = new Set(Object.values(perPacchetto).flat());
-        for (const [id, sue] of Object.entries(perPacchetto)) {
-            for (const n of tutte) if (!sue.includes(n)) errori.push(id + ' prova sparita «' + n + '»');
-        }
-    }
+    // Una prova nuova o tolta la vedono tutti i pacchetti del file, che elencano anche le prove escluse dal filtro: una riga sola.
+    for (const [{ id, m }, ...altri] of diversi.values()) errori.push(id + ' ' + m + (altri.length ? ', e altri ' + altri.length + ' pacchetti' : ''));
     for (const s of strati) {
         const visti = new Set();
         let scarti = 0;

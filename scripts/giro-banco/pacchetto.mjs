@@ -105,10 +105,10 @@ for (const s of richiesti) {
         console.error(e.message);
     }
 }
-// Una prova sui PG che matrice.mjs non dichiara finirebbe qui, sui soli PG della parte 0, e sembrerebbe eseguita su tutti.
+// Una prova sui PG messa per sbaglio fra i difetti girerebbe qui, sui soli PG della parte 0, e sembrerebbe eseguita su tutti.
 if (parte === DIFETTI) for (const s of gruppo.strati) {
     const f = join(dir, nomeAvanzamento(s, indice, parti));
-    if (existsSync(f) && JSON.parse(readFileSync(f, 'utf8')).eseguiti.length) mancanze.push('prova sui PG non dichiarata in matrice.mjs per ' + s);
+    if (existsSync(f) && JSON.parse(readFileSync(f, 'utf8')).eseguiti.length) mancanze.push('avanzamento per PG fra i difetti di ' + s);
 }
 if (mancanze.length) esito.mancanze = mancanze;
 for (const m of mancanze) console.error(m);

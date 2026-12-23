@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { conMacchina, costo, DIFETTI, dividi, fileDelPacchetto, filtroDelPacchetto, gruppi, macchine, matrice, nome, processi, stratiDelPacchetto } from './matrice.mjs';
+import { conMacchina, costo, DIFETTI, dividi, fileDelPacchetto, filtroDelPacchetto, gruppi, macchine, matrice, nome, processi, proveDelFile, stratiDelPacchetto } from './matrice.mjs';
 import { leggiRevisione } from './revisione.mjs';
 import { caricaEccezioni } from '../../src/certificazione/atteso.schema.ts';
 
@@ -67,11 +67,20 @@ test('la matrice accetta i file di prova del checkout', () => {
     assert.deepEqual(fileDelPacchetto({ strato: 'apertura', parte: DIFETTI }), contratti('apertura', 'tipiDiVoce'));
 });
 
-/** Le prove finte di un file: quelle sui PG con il loro nome vero, più due che le parti non devono eseguire. */
-const proveDi = f => {
-    const strato = /(\w+)\.cert\.test\.tsx?$/.exec(f)[1];
-    return [...gruppi[strato]?.prove ?? [], 'un difetto sintetico fa diventare rossa ' + strato, strato + ' (regressione)'];
-};
+// Subito, senza aspettare il giro. I titoli composti (`it.each`, `${…}`) li confronta il pacchetto con le prove registrate davvero.
+test('ogni prova scritta nel sorgente è classificata in prove.json', () => {
+    let lette = 0;
+    for (const f of fileReali) {
+        const note = proveDelFile(f);
+        for (const [, , titolo] of readFileSync(join(radice, f), 'utf8').matchAll(/^\s*(?:it|test)\((['"`])((?:\\.|(?!\1).)+)\1,/gm)) {
+            const n = titolo.replace(/\\(.)/g, '$1');
+            if (n.includes('${')) continue;
+            lette++;
+            assert.ok(note.some(x => x === n || x.endsWith(' ' + n)), f + ': classificare in prove.json «' + n + '»');
+        }
+    }
+    assert.ok(lette > 200, 'titoli letti ' + lette);
+});
 
 test('ogni prova di un file diviso gira nelle parti oppure fra i difetti, mai in tutti e due e mai in nessuno', () => {
     for (const [strato, { prove, parti }] of Object.entries(gruppi)) {
@@ -83,10 +92,9 @@ test('ogni prova di un file diviso gira nelle parti oppure fra i difetti, mai in
         }
         const [parte, difetti] = [0, DIFETTI].map(p => new RegExp(filtroDelPacchetto({ strato, parte: p })));
         const file = fileDelPacchetto({ strato, parte: 0 })[0];
-        // Il nome vero nel sorgente: rinominare la prova senza cambiare matrice.mjs la porterebbe fra i difetti.
         const sorgente = readFileSync(file, 'utf8');
         for (const n of prove) assert.ok(sorgente.includes(n.replace(/^L9 sulla scheda vera /, '')), strato + ' senza la prova «' + n + '»');
-        for (const n of [...proveDi(file), ...prove.map(p => p + ' in più'), ...prove.map(p => 'non ' + p)]) {
+        for (const n of [...proveDelFile(file),...prove.map(p => p + ' in più'), ...prove.map(p => 'non ' + p)]) {
             assert.equal(parte.test(n), prove.includes(n), n);
             assert.equal(difetti.test(n), !prove.includes(n), n);
         }
@@ -116,7 +124,8 @@ for (const [caso, file, motivo] of [
 
 // Sostituisce solo il processo Vitest. Il produttore legge davvero progresso e report da disco.
 const quartoDelPiano = piano.filter((_, i) => i % 4 === 0).map(id => ({ id, scarti: 0 }));
-function pacchetto({ codice = 0, manca, salta, ometti, saltaProva, env = {}, contratto, scritti = {} } = {}) {
+/** `nuova`: una prova in più nel file, che passa e che prove.json non conosce. */
+function pacchetto({ codice = 0, manca, salta, ometti, saltaProva, nuova, env = {}, contratto, scritti = {} } = {}) {
     const cwd = mkdtempSync(join(tmpdir(), 'giro-banco-'));
     try {
         preparaFile(cwd, fileReali.filter(f => f !== 'strati/' + manca));
@@ -139,7 +148,7 @@ function pacchetto({ codice = 0, manca, salta, ometti, saltaProva, env = {}, con
             }
             // Come Vitest: il filtro -t esclude dall'esecuzione, non dal resoconto.
             const filtro = process.argv.includes('-t') ? new RegExp(process.argv[process.argv.indexOf('-t') + 1]) : /./;
-            const prove = ${JSON.stringify(Object.fromEntries(fileReali.map(f => [f.split('/')[1], proveDi(f)])))};
+            const prove = ${JSON.stringify(Object.fromEntries(fileReali.map(f => [f.split('/')[1], [...proveDelFile(f), ...f.endsWith('/' + nuova?.file + '.cert.test.ts') ? [nuova.nome] : []]])))};
             const testResults = process.argv.filter(f => f.endsWith('.cert.test.ts') && !f.endsWith(process.env.OMETTI))
                 .map(f => ({ name: resolve(f), assertionResults: prove[f.split(/[\\\\/]/).at(-1)].map(fullName => ({
                     fullName, status: f.endsWith(process.env.SALTA) || fullName === process.env.SALTA_PROVA || !filtro.test(fullName) ? 'skipped' : 'passed',
@@ -174,7 +183,7 @@ for (const codice of [0, 7]) {
         }
         // La parte esegue la sua prova sola, ma nomina anche quelle lasciate ai difetti: il finale le confronta.
         const [f] = fileDelPacchetto({ strato: 'numeri', parte: 0 });
-        assert.deepEqual(esito.prove, { [f]: proveDi(f).map((n, i) => [n, i ? 'skipped' : 'passed']) });
+        assert.deepEqual(esito.prove, { [f]: proveDelFile(f).map((n, i) => [n, i ? 'skipped' : 'passed']) });
     });
 }
 
@@ -187,20 +196,38 @@ test('il pacchetto dei difetti esegue tutto il resto del file e il supporto, sen
     assert.deepEqual(esito.strati, []);
     const [primo, ...supporto] = fileDelPacchetto(difettiNumeri);
     assert.deepEqual(esito.fileSuperati, [primo, ...supporto]);
-    assert.deepEqual(esito.prove[primo], proveDi(primo).map((n, i) => [n, i ? 'passed' : 'skipped']));
-    for (const f of supporto) assert.deepEqual(esito.prove[f], proveDi(f).map(n => [n, 'passed']));
+    assert.deepEqual(esito.prove[primo], proveDelFile(primo).map((n, i) => [n, i ? 'passed' : 'skipped']));
+    for (const f of supporto) assert.deepEqual(esito.prove[f], proveDelFile(f).map(n => [n, 'passed']));
 });
 
-test('il pacchetto dei difetti è rosso se una prova sui PG non è dichiarata in matrice.mjs', () => {
+test('il pacchetto dei difetti è rosso se una prova scrive l’avanzamento di un PG', () => {
     const eseguiti = [{ id: 'pg-0', scarti: 0 }];
-    const { run } = pacchetto({ env: envDifetti, scritti: { ['numeri-0-di-' + difettiNumeri.parti + '.json']: { strato: 'numeri', eseguiti } } });
+    const { run, esito } = pacchetto({ env: envDifetti, scritti: { ['numeri-0-di-' + difettiNumeri.parti + '.json']: { strato: 'numeri', eseguiti } } });
     assert.equal(run.status, 1);
-    assert.match(run.stderr, /prova sui PG non dichiarata in matrice\.mjs per numeri/);
+    assert.deepEqual(esito.mancanze, ['avanzamento per PG fra i difetti di numeri']);
 });
+
+// `it('…', () => { for (const x of gruppo) … })`: passa, non chiama progresso() e gira fra i difetti, cioè su due PG soli.
+const nuova = 'scorre i PG della parte senza scriverne l’avanzamento';
+const nonClassificata = 'prova non classificata in prove.json «' + nuova + '»';
+for (const [caso, file, env] of [
+    ['di un file diviso, fra i difetti', 'stato', { ...envDifetti, CERT_STRATO: 'stato' }],
+    ['di un file diviso, in una parte sui PG', 'numeri', {}],
+    ['di un file di supporto', 'volatili', envDifetti],
+    ['di un file non diviso', 'scenari', { CERT_STRATO: 'scenari', CERT_PARTI: '1' }],
+]) {
+    test('pacchetto rosso per una prova nuova che prove.json non classifica — ' + caso, () => {
+        const { run, esito } = pacchetto({ env, nuova: { file, nome: nuova } });
+        assert.equal(esito.codice, 0);
+        assert.equal(run.status, 1);
+        assert.deepEqual(esito.mancanze, [nonClassificata]);
+        assert.ok(run.stderr.includes(nonClassificata), run.stderr);
+    });
+}
 
 for (const [caso, env, saltaProva] of [
-    ['un difetto sintetico', envDifetti, 'un difetto sintetico fa diventare rossa numeri'],
-    ['un difetto del supporto', envDifetti, 'un difetto sintetico fa diventare rossa volatili'],
+    ['un difetto sintetico', envDifetti, proveDelFile('numeri.cert.test.ts').at(-1)],
+    ['un difetto del supporto', envDifetti, proveDelFile('volatili.cert.test.ts').at(-1)],
     ['la prova sui PG', {}, gruppi.numeri.prove[0]],
 ]) {
     test('pacchetto rosso se ' + caso + ' non viene eseguito, anche con Vitest uscito a 0', () => {
@@ -390,7 +417,7 @@ function prova(modifica = () => {}, { pianoRicevuto = piano, env = {}, l8 = {}, 
         const mie = delGiro(strato).filter((_, i) => i % parti === parte);
         const suiPG = gruppi[strato].strati.length > 0;
         const filtro = new RegExp(filtroDelPacchetto(job) ?? '.');
-        const prove = Object.fromEntries(fileDelPacchetto(job).map(f => [f, proveDi(f).map(n => [n, filtro.test(n) ? 'passed' : 'skipped'])]));
+        const prove = Object.fromEntries(fileDelPacchetto(job).map(f => [f, proveDelFile(f).map(n => [n, filtro.test(n) ? 'passed' : 'skipped'])]));
         const elenchi = gruppi[strato].voci && [...suiPG ? eseguiti.map(pg => pg.id) : [], ...gruppi[strato].voci].flatMap((da, i) =>
             ['rogue', 'bard'].map(classe => ({ da, classe, voci: i ? [] : mie.filter(e => e.classe === classe).map(e => e.voce) })));
         const strati = stratiDelPacchetto(job).map(s => ({
@@ -533,7 +560,7 @@ test('verde solo con tutti i PG su ciascuno degli otto strati, dei sei contratti
     assert.deepEqual(esito.errori, []);
     assert.deepEqual(esito.log, matrice.filter(job => job.strato === 'scelte').map(job => 'log ' + nome(job)));
     const file = new Set(matrice.flatMap(fileDelPacchetto));
-    assert.equal(esito.prove, [...file].flatMap(proveDi).length);
+    assert.equal(esito.prove, [...file].flatMap(proveDelFile).length);
     assert.ok(esito.testo.includes(esito.prove + ' prove distinte superate'));
     for (const [k, v] of Object.entries(revisione)) assert.equal(esito[k], v);
     assert.ok(esito.testo.includes('GITHUB_SHA ' + githubSha + ' CI_BASE ' + revisione.ciBase));
@@ -665,12 +692,13 @@ for (const [motivo, cambia] of [
 
 // I difetti sintetici girano una volta sola: nessun'altra parte può coprire quello che manca.
 for (const strato of Object.keys(gruppi).filter(s => gruppi[s].prove)) {
-    const difetti = 'parte-' + strato + '-' + DIFETTI, difetto = 'un difetto sintetico fa diventare rossa ' + strato;
-    const file = fileDelPacchetto({ strato, parte: 0 })[0];
+    const difetti = 'parte-' + strato + '-' + DIFETTI;
+    const file = fileDelPacchetto({ strato, parte: 0 })[0], difetto = proveDelFile(file).at(-1);
     const rosso = (cambia, attesi) => assert.deepEqual(prova(a => cambia(a[difetti].prove[file], a)).errori, attesi);
     test('rosso se un difetto sintetico manca, si salta o fallisce — ' + strato, () => {
-        const indice = proveDi(file).indexOf(difetto);
-        rosso(p => p.splice(indice, 1), [difetti + ' prova sparita «' + difetto + '»']);
+        const indice = proveDelFile(file).indexOf(difetto);
+        rosso(p => p.splice(indice, 1), [difetti + ' prova assente «' + difetto + '»']);
+        rosso(p => p.push(p[indice]), [difetti + ' prova doppia «' + difetto + '»']);
         for (const stato of ['skipped', 'failed', 'todo'])
             rosso(p => { p[indice][1] = stato; }, [difetti + ' prova non superata «' + difetto + '» ' + stato]);
         rosso((p, a) => { delete a[difetti]; }, [difetti + ' pacchetto mancante']);
@@ -678,13 +706,35 @@ for (const strato of Object.keys(gruppi).filter(s => gruppi[s].prove)) {
     });
     test('rosso se una parte non esegue una prova sui PG o la perde — ' + strato, () => {
         const id = 'parte-' + strato + '-1', n = gruppi[strato].prove.at(-1);
-        // Se la parte aveva quella prova sola, l'errore dice anche che non le è rimasto niente da eseguire.
-        const altera = cambia => prova(a => cambia(a[id].prove[file])).errori.filter(e => e !== id + ' nessuna prova richiesta in ' + file);
+        const altera = cambia => prova(a => cambia(a[id].prove[file])).errori;
         assert.deepEqual(altera(p => { p.find(x => x[0] === n)[1] = 'skipped'; }), [id + ' prova non superata «' + n + '» skipped']);
-        assert.deepEqual(altera(p => p.splice(p.findIndex(x => x[0] === n), 1)),
-            [id + ' prova sui PG assente o doppia «' + n + '»', id + ' prova sparita «' + n + '»']);
+        assert.deepEqual(altera(p => p.splice(p.findIndex(x => x[0] === n), 1)), [id + ' prova assente «' + n + '»']);
+    });
+    // Come la vede davvero il finale: ogni pacchetto del file elenca la stessa differenza, e il giro per il resto è verde.
+    test('rosso per una prova nuova non classificata o tolta dal sorgente, in una riga sola — ' + strato, () => {
+        const suoi = matrice.filter(job => job.strato === strato).map(nome);
+        const tutti = cambia => prova(a => { for (const id of suoi) cambia(a[id].prove[file], id); }).errori;
+        const riga = motivo => [suoi[0] + ' ' + motivo + ', e altri ' + gruppi[strato].parti + ' pacchetti'];
+        assert.deepEqual(tutti((p, id) => p.push([nuova, id === difetti ? 'passed' : 'skipped'])), riga(nonClassificata));
+        for (const n of [difetto, gruppi[strato].prove[0]])
+            assert.deepEqual(tutti(p => p.splice(p.findIndex(x => x[0] === n), 1)), riga('prova assente «' + n + '»'));
     });
 }
+
+test('il finale riporta le mancanze scritte dal pacchetto, una volta sola, con la sua macchina', () => {
+    const id = 'parte-stato-' + DIFETTI, m = 'avanzamento per PG fra i difetti di stato';
+    const [f] = fileDelPacchetto({ strato: 'stato', parte: 0 }), n = proveDelFile(f).at(-1);
+    const esito = prova(a => {
+        a[id].codice = 1;
+        a[id].prove[f].at(-1)[1] = 'failed';
+        a[id].mancanze = ['prova non superata «' + n + '» failed', m];
+    });
+    assert.deepEqual(esito.errori, [id + ' codice 1', id + ' prova non superata «' + n + '» failed', id + ' ' + m]);
+    assert.ok(esito.testo.includes(id + ' è nel lavoro «macchina ' + macchine.findIndex(x => x.some(job => nome(job) === id)) + '»'));
+    // Anche se il pacchetto uscisse con 0
+    assert.deepEqual(prova(a => { a[id].mancanze = [m]; }).errori, [id + ' ' + m]);
+    for (const sue of ['una', [1]]) assert.deepEqual(prova(a => { a[id].mancanze = sue; }).errori, [id + ' mancanze non valide']);
+});
 
 test('rosso se un pacchetto non porta l’elenco delle prove, o salta una prova del supporto', () => {
     for (const cambia of [a => { delete a.prove; }, a => { a.prove = {}; }, a => { a.prove[Object.keys(a.prove)[0]] = []; }, a => { a.prove[Object.keys(a.prove)[0]] = [['x']]; }]) {
@@ -694,7 +744,7 @@ test('rosso se un pacchetto non porta l’elenco delle prove, o salta una prova 
     }
     for (const [id, f] of [['parte-apertura-difetti', 'tipiDiVoce'], ['parte-numeri-difetti', 'volatili'], ['parte-scelte-0', 'proprieta']]) {
         const { errori } = prova(a => { a[id].prove[Object.keys(a[id].prove).find(x => x.includes(f))][0][1] = 'skipped'; });
-        assert.deepEqual(errori, [id + ' prova non superata «un difetto sintetico fa diventare rossa ' + f + '» skipped']);
+        assert.deepEqual(errori, [id + ' prova non superata «' + proveDelFile(f + '.cert.test.ts')[0] + '» skipped']);
     }
 });
 

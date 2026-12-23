@@ -65,6 +65,9 @@ export function campionePer(strato: 'scheda' | 'comandi' | 'pannelli') {
     return preparaCampione(strato, scelti.length, segnala => costruisci(scelti, segnala));
 }
 
+/** I PG con questi nomi, da qualunque parte: per una prova che vuole sempre gli stessi. Non pubblica avanzamenti. */
+export const casiDelPiano = (...ids: string[]) => [...costruisci(pianoIntero().filter(({ p }) => ids.includes(p.id)), () => {})];
+
 function* costruisci(scelti: ReturnType<typeof pianoIntero>, segnala: (id: string) => void): Generator<Caso> {
     for (const { classe, piano, p } of scelti) {
         segnala(p.id);
