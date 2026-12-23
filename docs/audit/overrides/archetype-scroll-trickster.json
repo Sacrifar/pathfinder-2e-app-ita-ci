@@ -1,0 +1,27 @@
+{
+ "Basic Scroll Cache": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Expert Scroll Cache": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Scroll Cache": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scroll Trickster Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Trick Magic Item) e AdjustDegreeOfSuccess non letti; +2 prove con predicato opzionale"
+ },
+ "Skim Scroll": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

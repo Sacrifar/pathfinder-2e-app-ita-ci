@@ -1,0 +1,361 @@
+{
+ "id": "cd3387bb-a32d-4534-aaea-85f79df975e8",
+ "name": "",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "",
+ "classId": "8zn3cD6GSmoo1LW4",
+ "level": 2,
+ "abilityScores": {
+  "str": 12,
+  "dex": 10,
+  "con": 10,
+  "int": 10,
+  "wis": 10,
+  "cha": 10
+ },
+ "abilityBoosts": {
+  "ancestry": [],
+  "background": [],
+  "class": "str",
+  "free": [],
+  "levelUp": {}
+ },
+ "hitPoints": {
+  "current": 28,
+  "max": 28,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "trained"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "trained",
+  "itemBonus": 0
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "expert"
+  },
+  {
+   "category": "martial",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "expert"
+  },
+  {
+   "category": "advanced",
+   "proficiency": "trained"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "trained"
+  },
+  {
+   "category": "medium",
+   "proficiency": "trained"
+  },
+  {
+   "category": "heavy",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "trained"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "fleet",
+   "level": 1,
+   "source": "heritage",
+   "slotType": "ancestry",
+   "grantedBy": "heritage-grant:qiYOFL32pzWFJcDG"
+  },
+  {
+   "featId": "unicorn-rider-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  }
+ ],
+ "skillIncreases": {},
+ "intBonusSkills": {},
+ "equipment": [],
+ "equippedArmor": "",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 15,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [
+  {
+   "id": "f16d3af0-fb91-4bf8-a7d7-44112dfc373e",
+   "name": "Unico",
+   "type": "animal-companion",
+   "data": {
+    "companionType": "unicorn",
+    "size": "large",
+    "level": 2,
+    "stage": "young",
+    "hitPoints": {
+     "current": 20,
+     "max": 20
+    },
+    "armorClass": 15,
+    "attacks": [
+     {
+      "name": "Horn",
+      "nameIt": "Corno",
+      "actionCost": 1,
+      "attackBonus": 7,
+      "damage": "1d8+3",
+      "damageType": "piercing",
+      "traits": []
+     },
+     {
+      "name": "Hoof",
+      "nameIt": "Zoccolo",
+      "actionCost": 1,
+      "attackBonus": 7,
+      "damage": "1d6+3",
+      "damageType": "bludgeoning",
+      "traits": [
+       "agile"
+      ]
+     }
+    ],
+    "specialAbilities": [
+     {
+      "id": "ac-unicorn-darkvision",
+      "kind": "sense",
+      "name": "Darkvision",
+      "nameIt": "Scurovisione",
+      "description": "Sees in darkness and dim light as if it were bright light, in black and white.",
+      "descriptionIt": "Vede nell'oscurità e nella luce fioca come se fosse luce intensa, in bianco e nero.",
+      "type": "passive"
+     },
+     {
+      "id": "ac-unicorn-scent",
+      "kind": "sense",
+      "name": "Scent (imprecise, 30 ft)",
+      "nameIt": "Olfatto (impreciso, 30 ft)",
+      "description": "Imprecise sense of smell within 30 ft.",
+      "descriptionIt": "Olfatto impreciso entro 30 ft.",
+      "type": "passive"
+     },
+     {
+      "id": "ac-unicorn-mount",
+      "kind": "special",
+      "name": "Special: Mount; Speaks Common and Fey",
+      "nameIt": "Speciale: Cavalcatura; parla Comune e Fatato",
+      "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you). The unicorn speaks and understands Common and Fey. It has the beast, fey and holy traits (uncommon).",
+      "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fata e sacro (non comune).",
+      "type": "passive"
+     },
+     {
+      "id": "ac-unicorn-support",
+      "kind": "support",
+      "name": "Support Benefit",
+      "nameIt": "Beneficio di Supporto",
+      "description": "Until the start of your next turn, the unicorn's horn sheds bright light in a 10-foot radius. Within that light, you and your Strikes gain the holy trait and the benefits of a ghost touch rune.",
+      "descriptionIt": "Fino all'inizio del tuo turno successivo, il corno dell'unicorno emana luce intensa in un raggio di 10 ft. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa fantasma.",
+      "type": "action",
+      "actionCost": 1
+     }
+    ],
+    "perception": 6,
+    "Fortitude": "trained",
+    "reflex": "trained",
+    "will": "trained",
+    "speed": {
+     "land": 45
+    }
+   }
+  }
+ ],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T04:16:47.997Z",
+ "updatedAt": "2026-11-12T04:19:48.694Z",
+ "heritageId": "qiYOFL32pzWFJcDG",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common"
+ ],
+ "unassignedLanguageSlots": 1,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": 0,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "manualSkillTraining": [
+  "Diplomacy"
+ ],
+ "archetypeDedications": {
+  "unicorn rider": {
+   "dedicationLevel": 2,
+   "featsCount": 1
+  }
+ },
+ "restCooldowns": {},
+ "tactics": {
+  "known": [],
+  "prepared": []
+ },
+ "spellbook": {},
+ "dailyFeatUses": {},
+ "championData": {},
+ "guardianTaunt": {
+  "activeTaunts": [],
+  "maxTaunts": 1,
+  "shieldBonusActive": false,
+  "shieldBonusValue": 0,
+  "shieldSalvationUsed": false,
+  "armorBreakActive": false
+ },
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": []
+ }
+}
