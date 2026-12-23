@@ -1,0 +1,366 @@
+/**
+ * Ranger Modal Styles
+ */
+
+.ranger-modal {
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* ============================================
+// TAB NAVIGATION
+// ============================================*/
+
+:where(.ranger-modal) .modal-tabs {
+    display: flex;
+    gap: 10px;
+    border-bottom: 2px solid #2a4a3a;
+    margin-bottom: 20px;
+    padding-bottom: 0;
+}
+
+.ranger-tab {
+    padding: 10px 20px;
+    background: transparent;
+    border: none;
+    color: #8b9aaa;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.ranger-tab:hover {
+    color: #d4d4d4;
+}
+
+.ranger-tab.active {
+    color: #52a8b8;
+    font-weight: bold;
+}
+
+.ranger-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #52a8b8;
+}
+
+.ranger-tab:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ranger-tab .badge {
+    margin-left: 8px;
+    font-size: 12px;
+    padding: 2px 8px;
+    background: #2a4a3a;
+    border-radius: 10px;
+    opacity: 0.7;
+}
+
+/* ============================================
+// OVERVIEW TAB
+// ============================================*/
+
+.ranger-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+:where(.ranger-modal) .section-title {
+    color: #52a8b8;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+}
+
+:where(.ranger-modal) .subsection-title {
+    color: #d4a574;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 8px 0;
+}
+
+.edge-summary,
+.prey-summary,
+.companion-summary,
+.feats-summary,
+.snares-summary {
+    background: #1a2a1a;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #3a4a3a;
+}
+
+.edge-name {
+    font-weight: bold;
+    color: #52a8b8;
+    margin: 5px 0;
+}
+
+.edge-description {
+    color: #b4b4b4;
+    margin: 10px 0;
+}
+
+.edge-benefits {
+    margin-top: 10px;
+}
+
+.edge-benefits strong {
+    color: #d4a574;
+}
+
+.edge-benefits ul {
+    margin: 5px 0 0 20px;
+    padding-left: 20px;
+}
+
+.edge-benefits li {
+    color: #b4b4b4;
+    margin: 5px 0;
+}
+
+/* ============================================
+// EDGE TAB
+// ============================================*/
+
+.edge-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.edge-details {
+    background: #1a2a1a;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #3a4a3a;
+}
+
+.edge-description-full {
+    color: #b4b4b4;
+    margin: 15px 0;
+}
+
+.edge-feat,
+.edge-ability {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #2a3a2a;
+}
+
+.edge-feat h5,
+.edge-ability h5 {
+    color: #d4a574;
+    margin: 0 0 8px 0;
+}
+
+.edge-feat p,
+.edge-ability p {
+    color: #b4b4b4;
+    margin: 0;
+}
+
+.edge-benefits-full {
+    margin-top: 15px;
+}
+
+.edge-benefits-full h5 {
+    color: #d4a574;
+    margin: 0 0 10px 0;
+}
+
+.edge-benefits-full ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.edge-benefits-full li {
+    color: #b4b4b4;
+    margin: 5px 0;
+}
+
+/* ============================================
+// COMPANION TAB
+// ============================================*/
+
+:where(.ranger-modal) .companion-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+:where(.ranger-modal) .no-companion {
+    text-align: center;
+    color: #8b9aaa;
+    padding: 40px;
+    font-style: italic;
+}
+
+:where(.ranger-modal) .companion-stats {
+    background: #1a2a1a;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #3a4a3a;
+}
+
+:where(.ranger-modal) .companion-stats .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+
+:where(.ranger-modal) .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:where(.ranger-modal) .stat-label {
+    font-size: 12px;
+    color: #8b9aaa;
+    text-transform: uppercase;
+}
+
+:where(.ranger-modal) .stat-value {
+    font-size: 16px;
+    color: #d4d4d4;
+    font-weight: bold;
+}
+
+:where(.ranger-modal) .companion-attacks,
+:where(.ranger-modal) .companion-abilities {
+    margin-top: 15px;
+}
+
+:where(.ranger-modal) .companion-attacks h5,
+:where(.ranger-modal) .companion-abilities h5 {
+    color: #d4a574;
+    margin: 0 0 10px 0;
+}
+
+:where(.ranger-modal) .attack-item {
+    padding: 8px 12px;
+    background: #2a3a2a;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    color: #b4b4b4;
+}
+
+:where(.ranger-modal) .ability-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #3a4a3a;
+    border: 1px solid #4a5a4a;
+    border-radius: 12px;
+    color: #b4b4b4;
+    font-size: 13px;
+    margin: 4px;
+}
+
+/* ============================================
+// FEATS TAB
+// ============================================*/
+
+:where(.ranger-modal) .feats-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+:where(.ranger-modal) .feat-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+:where(.ranger-modal) .feat-category {
+    background: #1a2a1a;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #3a4a3a;
+}
+
+:where(.ranger-modal) .category-title {
+    color: #d4a574;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 12px 0;
+}
+
+:where(.ranger-modal) .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+:where(.ranger-modal) .feat-card {
+    background: #2a3a2a;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #3a4a3a;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:where(.ranger-modal) .feat-name {
+    color: #d4d4d4;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+:where(.ranger-modal) .feat-level {
+    color: #8b9aaa;
+    font-size: 12px;
+}
+
+/* ============================================
+// RESPONSIVE DESIGN
+// ============================================*/
+
+@media (max-width: 767.98px) {
+    :where(.ranger-modal) .modal-tabs {
+        flex-wrap: wrap;
+    }
+
+    .ranger-tab {
+        flex: 1;
+        min-width: 120px;
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    :where(.ranger-modal) .companion-stats .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+    }
+
+    :where(.ranger-modal) .feat-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ranger-modal {
+        padding: 15px;
+    }
+
+    :where(.ranger-modal) .companion-stats .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    :where(.ranger-modal) .feat-grid {
+        grid-template-columns: 1fr;
+    }
+}
