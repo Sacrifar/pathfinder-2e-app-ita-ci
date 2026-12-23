@@ -1,0 +1,643 @@
+{
+  "_note": "Traduzione italiana NON UFFICIALE delle carte Critical Hit Deck e Critical Fumble Deck (src/data/pf2e/criticaldeck). Per ogni numero di carta quattro righe [titolo, testo] nello stesso ordine della carta inglese: colpo critico = contundente, perforante, tagliente, bomba o incantesimo; fallimento critico = mischia, a distanza, senz'armi, incantesimo. Le annotazioni (@Damage, @Check, @UUID, [[/r]]) sono quelle dell'originale (criticalDeck.test.ts lo controlla).",
+  "hit": {
+    "1": [
+      ["Crac", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Avambraccio Trafitto", "<strong>Effetto critico:</strong> Il bersaglio lascia cadere un'arma che sta tenendo (scelta a caso dal GM)."],
+      ["Apertura Inattesa", "<strong>Effetto critico:</strong> Ottieni 1 azione che puoi usare prima della fine del tuo turno per compiere un'azione di attacco contro il bersaglio."],
+      ["Reazione Allergica", "Il bersaglio subisce @Damage[1d8[poison]] danni."]
+    ],
+    "2": [
+      ["Dove Sono?", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Apertura Inattesa", "<strong>Effetto critico:</strong> Ottieni 1 azione che puoi usare prima della fine del tuo turno per compiere un'azione di attacco contro il bersaglio."],
+      ["Orecchio Mancante", "Danni normali. Il bersaglio subisce una penalità di circostanza -2 alle prove di Percezione e alle prove basate sul Carisma, tranne Intimidazione, finché non viene curato."],
+      ["Nebbia Mentale", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2} finché non viene curato."]
+    ],
+    "3": [
+      ["Apertura Inattesa", "<strong>Effetto critico:</strong> Ottieni 1 azione che puoi usare prima della fine del tuo turno per compiere un'azione di attacco contro il bersaglio."],
+      ["Lingua Trafitta", "Finché non viene curato, il bersaglio deve superare una @Check[flat|dc:5] per lanciare incantesimi con la componente verbale."],
+      ["Dalla Fronte al Mento", "<strong>Effetto critico:</strong> Il bersaglio subisce una penalità di status -2 alla Percezione e ai tiri per colpire a distanza finché non viene curato."],
+      ["Sovraccarico Olfattivo", "Il bersaglio perde l'olfatto, il fiuto e ogni altro senso olfattivo finché non viene curato."]
+    ],
+    "4": [
+      ["Costola Incrinata", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Slancio", "Ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 circumstance bonus to attack rolls]{bonus di circostanza +2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Raccapricciante", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 1}."],
+      ["Stordito", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."]
+    ],
+    "5": [
+      ["Parata Debole", "<strong>Effetto critico:</strong> Il bersaglio lascia cadere un'arma che sta impugnando, scelta dal GM."],
+      ["Ferita alla Spalla", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2}."],
+      ["Garretto Reciso", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}. È anche @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} finché non viene curato."],
+      ["Tagliato Fuori dalla Magia", "Danni normali. Il bersaglio non può lanciare incantesimi né attivare oggetti magici per [[/r 1d4#rounds]]{1d4 round}."]
+    ],
+    "6": [
+      ["Ginocchio Incrinato", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –5-foot status penalty to your land Speed]{penalità di status -1,5 m alla Velocità sul terreno}."],
+      ["Stoccata al Polpaccio", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot status penalty to your land Speed]{penalità di status -3 m alla Velocità sul terreno}."],
+      ["Brutta Ferita", "Il bersaglio subisce una penalità di circostanza -2 alle prove di tutte le abilità basate sul Carisma, tranne Intimidazione."],
+      ["Ora Mi Vedi...", "Diventi @UUID[Compendium.pf2e.conditionitems.Item.Invisible]{Invisibile} fino alla fine del tuo prossimo turno o finché non usi un'azione ostile."]
+    ],
+    "7": [
+      ["Suono di Campane", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2} ed è @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2} finché resta Nauseato."],
+      ["Infilzato", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} per 1 round."],
+      ["Slancio", "Ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 circumstance bonus to attack rolls]{bonus di circostanza +2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Pietrificato", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Petrified]{Pietrificato} per 10 minuti."]
+    ],
+    "8": [
+      ["Spaccatura", "<strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d6[bleed]]."],
+      ["Da Barcollare", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Mascella Frantumata", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 1} e non può parlare, mangiare, bere né attaccare con le fauci."],
+      ["Incanto Protettivo", "Ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 status bonus to AC and all saving throws]{bonus di status +2 alla CA e a tutti i tiri salvezza} fino alla fine del tuo prossimo turno."]
+    ],
+    "9": [
+      ["Slancio", "Ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 circumstance bonus to attack rolls]{bonus di circostanza +2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Sbalzato", "Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Avvinghiato", "<strong>Effetto critico:</strong> Puoi tentare di @UUID[Compendium.pf2e.actionspf2e.Item.Grapple]{Lottare} con il bersaglio come azione gratuita. Usa la stessa penalità per attacchi multipli del tuo attacco e non conta per la tua penalità per attacchi multipli."],
+      ["Bei Colori", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Dazzled]{Abbagliato} fino alla fine del tuo prossimo turno."]
+    ],
+    "10": [
+      ["Vedo le Stelle", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Dazzled]{Abbagliato} finché non viene curato."],
+      ["Forellino", "<strong>Effetto critico:</strong> Il bersaglio subisce @Localize[PF2E.PersistentDamage.Bleed1.success], che non può essere rimosso finché non viene curato."],
+      ["Sventramento", "Danni tripli."],
+      ["Condotto", "Il bersaglio subisce una penalità di status -2 alla CA e ai tiri salvezza contro le tue bombe o i tuoi incantesimi fino alla fine del tuo prossimo turno."]
+    ],
+    "11": [
+      ["Naso Rotto", "Il bersaglio subisce @Damage[1d4[bleed]]."],
+      ["Due di Fila", "<strong>Effetto critico:</strong> Infliggi danni normali a un altro bersaglio adiacente a quello originale."],
+      ["Colpo all'Arma", "<strong>Effetto critico:</strong> Infliggi danni normali a una delle armi del bersaglio (la Durezza si applica normalmente)."],
+      ["Danno ai Nervi", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} finché non viene curato."]
+    ],
+    "12": [
+      ["Dito del Piede Schiacciato", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot status penalty to your land Speed]{penalità di status -3 m alla Velocità sul terreno}. Entrambi gli effetti durano finché non viene curato."],
+      ["Stilettata", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Dita Mancanti", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio perde [[/r 1d4#Lost Fingers]]{1d4} dita di una mano e diventa @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} finché non è soggetto a un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Regenerate]{Rigenerare} o a un effetto simile."],
+      ["Strana Melma", "Danni normali e il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Restrained]{Trattenuto}; la CD per Sfuggire è la tua CD di classe."]
+    ],
+    "13": [
+      ["Colpo che Piega le Gambe", "Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Trafitto", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} fino alla fine del suo prossimo turno."],
+      ["Gola Squarciata", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d8[bleed]]. Finché subisce questo sanguinamento non può parlare, lanciare incantesimi con una componente verbale né respirare."],
+      ["Sanguisuga Vitale", "Se è un incantesimo, il bersaglio diventa @UUID[Compendium.pf2e.conditionitems.Item.Doomed]{Condannato 1} e tu recuperi [[/r 1d8]]{1d8} Punti Ferita."]
+    ],
+    "14": [
+      ["Mano Frantumata", "Danni normali. Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2}, e non può usare una delle sue mani (scelta a caso dal GM)."],
+      ["Dritto nell'Orecchio", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato} finché non viene curato."],
+      ["Fatti da Parte", "Spingi il bersaglio di 1,5 m."],
+      ["Riflusso Vampirico", "Danni normali. Recuperi Punti Ferita pari a metà dei danni che hai inflitto."]
+    ],
+    "15": [
+      ["Colpo Intorpidente", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} per 1 minuto e deve superare un @Check[reflex] o lasciar cadere un oggetto a caso fra quelli che tiene."],
+      ["Ferita Aspirante al Torace", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Fendente dall'Alto", "<strong>Effetto critico:</strong> 1d8 danni persistenti da sanguinamento."],
+      ["Spinta all'Indietro", "Spingi il bersaglio fino a 3 m."]
+    ],
+    "16": [
+      ["Due al Prezzo di Uno", "<strong>Effetto critico:</strong> Infliggi danni normali a un bersaglio adiacente a quello originale."],
+      ["Braccio Inchiodato", "Come l'effetto di specializzazione critica degli archi, e il bersaglio non può usare un braccio finché non viene liberato. Se usi un'arma da mischia, devi lasciarla cadere per ottenere questo effetto."],
+      ["Cinghie Tagliate", "<strong>Effetto critico:</strong> La penalità alle prove dell'armatura del bersaglio raddoppia finché l'armatura non viene riparata (CD 15)."],
+      ["Folgorato", "Se è un incantesimo o una bomba di elettricità, il bersaglio subisce danni doppi e, all'inizio del suo prossimo turno, subisce danni normali. Ogni altra bomba o incantesimo infligge danni doppi."]
+    ],
+    "17": [
+      ["E Resta Giù", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono} ed è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Arieggiato", "Danni tripli."],
+      ["Spinta all'Indietro", "Spingi il bersaglio fino a 3 m."],
+      ["Congelato", "Se è una bomba o un incantesimo di freddo, il bersaglio subisce danni tripli ed è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} per 1 round. Ogni altra bomba o incantesimo infligge danni doppi."]
+    ],
+    "18": [
+      ["Frastornato", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Confused]{Confuso} per 1 round."],
+      ["Colpo Guardingo", "<strong>Effetto critico:</strong> Ottieni un bonus di circostanza +2 alla CA fino alla fine del tuo prossimo turno."],
+      ["Tendine Reciso", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –5-foot status penalty to your land Speed]{penalità di status -1,5 m alla Velocità sul terreno}."],
+      ["Picco di Potere", "Danni tripli."]
+    ],
+    "19": [
+      ["Sogni d'Oro", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Unconscious]{Privo di Sensi} e non può svegliarsi fino alla fine del suo prossimo turno."],
+      ["Puntura Dolorosa", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Questa Lascerà il Segno!", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[2d6[bleed]]."],
+      ["Colpo Devastante", "Danni tripli. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."]
+    ],
+    "20": [
+      ["Botta in Testa", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Rene Trafitto", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2}."],
+      ["Polpastrelli Mozzati", "Danni normali. Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e non può usare una delle sue mani (scelta a caso dal GM)."],
+      ["Occhi Ustionati", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del suo prossimo turno."]
+    ],
+    "21": [
+      ["Polmone Collassato", "Danni normali. <strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2} e @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Fascio di Nervi", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Addome Squarciato", "Danni tripli. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Trasposizione", "Se è un attacco con incantesimo, tu e il bersaglio vi scambiate di posto. È un effetto di teletrasporto."]
+    ],
+    "22": [
+      ["Spaccaossa", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot status penalty to your land Speed]{penalità di status -3 m alla Velocità sul terreno}, oppure è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e non può usare una delle sue braccia (a tua scelta). L'effetto scelto dura finché non viene curato."],
+      ["Polmone Perforato", "<strong>Effetto critico:</strong> Il bersaglio sta soffocando finché non riceve una guarigione magica."],
+      ["Dolore Puro e Semplice", "Danni tripli."],
+      ["Legame Ipnotico", "Se è un incantesimo, il bersaglio subisce danni normali ed è @UUID[Compendium.pf2e.conditionitems.Item.Controlled]{Controllato} da te fino alla fine del suo prossimo turno."]
+    ],
+    "23": [
+      ["Schianto Travolgente", "Danni tripli."],
+      ["Arteria Intaccata", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[2d6[bleed]]."],
+      ["Incidi le Tue Iniziali", "Danni normali. Il bersaglio è così umiliato che non può fare altro che attaccarti. Alla fine di ciascun suo turno può tentare un @Check[will] per porre fine a questo effetto."],
+      ["Distrazione", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."]
+    ],
+    "24": [
+      ["Milza Lacerata", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Localize[PF2E.PersistentDamage.Bleed1.success], che non può essere rimosso finché non riceve una guarigione magica."],
+      ["Muscolo Reciso", "Danni normali. <strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 3} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 3}."],
+      ["Con Tutto il Peso", "Danni tripli. Lasci cadere la tua arma."],
+      ["Nervo del Gomito", "Il bersaglio ride in modo incontrollabile fino alla fine del suo prossimo turno. Mentre ride è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} e non può usare reazioni."]
+    ],
+    "25": [
+      ["Sbilanciato", "Danni normali. Il bersaglio provoca le reazioni come se avesse appena usato un'azione di movimento. È anche @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Osso Scheggiato", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} finché non viene curato."],
+      ["Taglia e Squarta", "Danni tripli. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Postumi Rimpicciolenti", "Danni normali. Il bersaglio si riduce di taglia come se fosse soggetto a un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Shrink]{Rimpicciolire} fino alla fine del suo prossimo turno."]
+    ],
+    "26": [
+      ["Intestini Schiacciati", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 2} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2} finché resta ferito."],
+      ["Conficcato nell'Osso", "<strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d6[bleed]]."],
+      ["Spina Dorsale Recisa", "<strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[fortitude] o resta @UUID[Compendium.pf2e.conditionitems.Item.Paralyzed]{Paralizzato} finché non viene curato."],
+      ["Trabocco Psichico", "Il bersaglio subisce @Damage[1d8[mental]] danni."]
+    ],
+    "27": [
+      ["Trachea Schiacciata", "<strong>Effetto critico:</strong> Il bersaglio sta soffocando finché non riceve una guarigione magica. Mentre soffoca non può parlare."],
+      ["Gomito Trafitto", "Il bersaglio lascia cadere un oggetto che sta tenendo (determinato a caso dal GM)."],
+      ["Lungo Squarcio", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d4[bleed]]. La CD della prova semplice per rimuovere questo sanguinamento è più alta di 5 rispetto al normale."],
+      ["Vulnerabilità", "Il bersaglio ottiene debolezza 5 a tutti i tipi di danno inflitti dalla bomba o dall'incantesimo per 1 minuto."]
+    ],
+    "28": [
+      ["Cranio Pestato", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 3} finché non viene curato."],
+      ["Ferita alla Mano", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e non può usare una delle sue mani (determinata a caso dal GM)."],
+      ["Ampia Falciata", "Il bersaglio subisce @Damage[1d4[bleed]]."],
+      ["Danno Prolungato", "Il bersaglio subisce @Damage[1d6[persistent]] danni dello stesso tipo dei danni della bomba o dell'incantesimo."]
+    ],
+    "29": [
+      ["Cranio Sfondato", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[fortitude] o muore."],
+      ["Reazione Eccessiva", "Danni normali. Il bersaglio provoca le reazioni come se avesse appena usato un'azione di movimento. È anche @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Taglio di Carta", "Il bersaglio subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls]{penalità di circostanza -2 ai tiri per colpire} fino alla fine del suo prossimo turno."],
+      ["Selezione Innaturale", "Danni tripli contro aberrazioni, celestiali, nefandi e osservatori. Danni doppi contro tutte le altre creature."]
+    ],
+    "30": [
+      ["Dritto alle Rotelle", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2} finché non viene curato."],
+      ["Da Parte a Parte", "Danni tripli."],
+      ["Guardia Spalancata", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Ira dell'Accumulatore", "Danni tripli contro i draghi. Danni doppi contro tutte le altre creature."]
+    ],
+    "31": [
+      ["Tonfo Stordente", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Guancia Trafitta", "Finché non viene curato, il bersaglio deve superare una @Check[flat|dc:5] per lanciare incantesimi con una componente verbale."],
+      ["Sugli Occhi", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} finché non viene curato."],
+      ["Al Rallentatore", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} per 1 round."]
+    ],
+    "32": [
+      ["Centrato in Pieno!", "Danni tripli. Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Colpo alla Testa", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[fortitude] o muore."],
+      ["Dal Mento all'Inguine", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[fortitude] o muore."],
+      ["Spacciato!", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} per 1 round ed è anche @UUID[Compendium.pf2e.conditionitems.Item.Doomed]{Condannato 1}."]
+    ],
+    "33": [
+      ["Costole Rotte", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} finché non viene curato."],
+      ["Puntura Spinale", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Nervo Tranciato", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} per 1 round."],
+      ["Scoppio di Forza", "La bomba o l'incantesimo infligge @Damage[1d8[force]] danni aggiuntivi."]
+    ],
+    "34": [
+      ["Colpo da Capogiro", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Colpo al Cuore", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d4[bleed]]."],
+      ["Falciata alle Gambe", "Il bersaglio cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Spettacolo Terrificante", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Frightened]{Spaventato 3}."]
+    ],
+    "35": [
+      ["Colpo di Tuono", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato} finché non viene curato."],
+      ["Inchiodato sul Posto", "Come l'effetto di specializzazione critica degli archi. Se è un'arma da mischia, devi lasciar cadere l'arma per ottenere questo effetto. Se l'attacco ha già quell'effetto, la prova di Atletica per liberarsi ha CD 20 invece di CD 10."],
+      ["Decapitazione", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[fortitude] o muore."],
+      ["Incantesimo di Ritorno", "Se è un attacco con incantesimo, l'incantesimo o lo slot incantesimo non viene speso."]
+    ],
+    "36": [
+      ["Schiaffo alle Orecchie", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato} finché non viene curato."],
+      ["Acchiappagiavellotti", "Danni tripli se l'attacco era a distanza o con un'arma lanciata. Danni doppi per tutti gli altri attacchi."],
+      ["Labbro Spaccato", "Finché non viene curato, il bersaglio deve superare una @Check[flat|dc:5] per lanciare incantesimi con una componente verbale."],
+      ["Il Richiamo della Foresta", "Danni tripli contro animali, bestie e fatati. Danni doppi contro tutte le altre creature."]
+    ],
+    "37": [
+      ["Commozione Cerebrale", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Confused]{Confuso} per 1 minuto e @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2} finché non viene curato."],
+      ["Infezione", "Il bersaglio deve superare un @Check[fortitude] o contrarre la Febbre della Sozzura (Pathfinder Bestiary 258)."],
+      ["Scorticato", "Danni normali. Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 3} finché non viene curato."],
+      ["Corrosivo", "Se è una bomba o un incantesimo di acido, il bersaglio subisce danni tripli e @Damage[1d6[persistent,acid]] danni. Ogni altra bomba o incantesimo infligge danni doppi."]
+    ],
+    "38": [
+      ["Armatura Ammaccata", "Danni normali. <strong>Effetto critico:</strong> Infliggi la stessa quantità di danni all'armatura del bersaglio, ignorandone la Durezza."],
+      ["Una Benda sull'Occhio per Te", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Dazzled]{Abbagliato} finché non viene curato."],
+      ["Colpo di Piatto", "Danni tripli. Puoi infliggere danni contundenti invece di danni taglienti."],
+      ["Bagliore Magico", "Il bersaglio risplende per 1 minuto con l'effetto di un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Faerie Fire]{Luce Rivelatrice}."]
+    ],
+    "39": [
+      ["Colpo Spezza-Anima", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Doomed]{Condannato 1} ed è @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 1} per tutto il tempo in cui resta Condannato."],
+      ["Spinta all'Indietro", "Il bersaglio viene spinto di 3 m."],
+      ["Armatura Danneggiata", "Anche l'armatura del bersaglio subisce i danni (la Durezza dell'armatura si applica normalmente)."],
+      ["Colpo Prosciugante", "Il bersaglio perde un incantesimo preparato o uno slot incantesimo a caso, determinato dal GM."]
+    ],
+    "40": [
+      ["Senza Fiato", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Fatto Girare", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Mano Affettata", "Danni normali. Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 1}, @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e non può usare una delle sue mani (determinata a caso dal GM)."],
+      ["Combustione", "Se è una bomba o un incantesimo di fuoco, il bersaglio subisce danni tripli e @Damage[1d6[persistent,fire]] danni. Ogni altra bomba o incantesimo infligge danni doppi."]
+    ],
+    "41": [
+      ["Gamba Rotta", "<strong>Effetto critico:</strong> Il bersaglio subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –15-foot status penalty to your land Speed]{penalità di circostanza -4,5 m alla Velocità sul terreno} finché non viene curato."],
+      ["Colpo di Striscio", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 3}."],
+      ["Fendente Passante", "<strong>Effetto critico:</strong> Effettua un attacco aggiuntivo contro un nemico adiacente al bersaglio originale, usando lo stesso modificatore di attacco dell'attacco originale."],
+      ["Massimo Effetto", "Non tirare i danni. Con questo attacco infliggi il massimo dei danni possibili di un colpo critico."]
+    ],
+    "42": [
+      ["Botta allo Scudo", "<strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[reflex] o lasciar cadere uno scudo che tiene."],
+      ["Ferita Penetrante", "L'attacco ignora tutte le resistenze."],
+      ["Ferita Muscolare", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2} finché non viene curato."],
+      ["Colpo Intenso", "L'attacco ignora tutte le resistenze."]
+    ],
+    "43": [
+      ["I Miei Denti!", "Finché non viene curato, il bersaglio deve superare una @Check[flat|dc:5] per lanciare incantesimi con la componente verbale."],
+      ["Fiotto", "Il bersaglio subisce @Damage[1d6[bleed]]."],
+      ["Taglio Terribile", "Danni tripli."],
+      ["Straziante", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."]
+    ],
+    "44": [
+      ["Spinta all'Indietro", "<strong>Effetto critico:</strong> Il bersaglio viene spinto via di [[/r 1d4*5#feet]]{1d4 × 1,5 m}."],
+      ["Dolore Profondo", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Squarcio al Ventre", "Il bersaglio subisce @Damage[1d4[bleed]] e ogni creatura che ha Inghiottito Intera viene liberata immediatamente."],
+      ["Schizzo Intenso", "Il bersaglio subisce danni normali e tutte le creature adiacenti al bersaglio subiscono metà dei danni, dello stesso tipo."]
+    ],
+    "45": [
+      ["Colpo Basso", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2} e @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} finché resta Nauseato."],
+      ["Azzoppato", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot circumstance penalty to all Speeds]{penalità di circostanza -3 m a tutte le Velocità}."],
+      ["Parata Maldestra", "<strong>Effetto critico:</strong> Il bersaglio deve superare un @Check[reflex] o lasciar cadere un'arma che sta tenendo (determinata a caso dal GM)."],
+      ["Squarcio Planare", "Se è un incantesimo, il bersaglio subisce danni normali e deve superare un @Check[will] o viene mandato su un piano a caso (determinato dal GM)."]
+    ],
+    "46": [
+      ["Stinco Fracassato", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot status penalty to your land Speed]{penalità di status -3 m alla Velocità sul terreno}."],
+      ["Colpo Perfetto", "Danni tripli."],
+      ["Taglio Sfiancante", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Lampo di Luce", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del suo prossimo turno."]
+    ],
+    "47": [
+      ["Spezzaschiena", "<strong>Effetto critico:</strong> Finché non viene curato, il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2}."],
+      ["Ferita Profonda", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Taglio al Sopracciglio", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce @Damage[1d4[bleed]]. Finché il sanguinamento non finisce, tutte le creature sono @UUID[Compendium.pf2e.conditionitems.Item.Concealed]{Occultate} per il bersaglio."],
+      ["Blocco Mistico", "Il bersaglio non può attivare oggetti magici, lanciare incantesimi né usare Alchimia Rapida fino alla fine del suo prossimo turno."]
+    ],
+    "48": [
+      ["Rombo della Terra", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio e ogni nemico a lui adiacente devono superare un @Check[reflex] o cadere @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Proni}."],
+      ["Punto Debole", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} finché non viene curato."],
+      ["Fendente allo Scudo", "Infliggi danni normali allo scudo del bersaglio (la Durezza si applica normalmente)."],
+      ["Ondata Selvaggia", "Danni normali e poi di nuovo danni normali di un tipo di energia a caso (tira [[/r 1d4#1-acid; 2-cold; 3-fire; 4-electricity]]{1d4; 1-acido; 2-freddo; 3-fuoco; 4-elettricità})."]
+    ],
+    "49": [
+      ["Colpo Solido", "Danni tripli."],
+      ["Ferita Tenace", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio non può curare questi danni finché non ha riposato per almeno 8 ore."],
+      ["Colpo di Parata", "<strong>Effetto critico:</strong> Ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 circumstance bonus to AC]{bonus di circostanza +2 alla CA} fino alla fine del tuo prossimo turno."],
+      ["Fuori Fase", "Il bersaglio diventa incorporeo (Pathfinder Bestiary 346) fino alla fine del tuo prossimo turno."]
+    ],
+    "50": [
+      ["Colpo Spossante", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Ferita alla Gamba", "<strong>Effetto critico:</strong> Il bersaglio subisce una @UUID[Compendium.pf2e.other-effects.Item.Effect: –5-foot status penalty to your land Speed]{penalità di status -1,5 m alla Velocità sul terreno} finché non viene curato."],
+      ["Fatto Girare", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Vortice Temporale", "Se è un incantesimo, danni normali e il bersaglio svanisce per ricomparire [[/r 1d4#rounds]]{1d4 round} dopo. Il bersaglio non può usare azioni e le durate degli effetti che ha su di sé non passano mentre è assente."]
+    ],
+    "51": [
+      ["Piede Pestato", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Organi in Subbuglio", "Danni tripli. <strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Ala Strappata", "Il bersaglio perde ogni Velocità di volo finché non viene curato."],
+      ["Potenza dell'Energia", "Se la bomba o l'incantesimo infligge danni da acido, freddo, elettricità, fuoco o sonori, infligge danni tripli. Ogni altra bomba o incantesimo infligge danni doppi."]
+    ],
+    "52": [
+      ["Buio Totale", "<strong>Effetto critico:</strong> Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del suo prossimo turno."],
+      ["Ferita al Bicipite", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 1} finché non viene curato."],
+      ["Dimostrazione Disorientante", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del suo prossimo turno."],
+      ["Esplosione Ruggente", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato} finché non viene curato."]
+    ],
+    "53": [
+      ["Colpo Rotante", "<strong>Effetto critico:</strong> Effettua un attacco aggiuntivo contro un nemico adiacente al bersaglio originale, usando lo stesso modificatore di attacco dell'attacco originale."],
+      ["Ferita Frastagliata", "Il bersaglio subisce @Damage[1d6[bleed]]."],
+      ["Ferita Ritardata", "Danni normali. <strong>Effetto critico:</strong> Il bersaglio subisce la stessa quantità di danni alla fine dei suoi due turni successivi."],
+      ["Scoppio Concussivo", "Il bersaglio viene spinto fino a 3 m e cade @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."]
+    ]
+  },
+  "fumble": {
+    "1": [
+      ["L'Ho Fatto Apposta", "Vieni spostato di 3 m in una direzione casuale (determinata dal GM). Questo movimento provoca reazioni."],
+      ["Distanza Sbagliata", "Fino alla fine del tuo prossimo turno, tutte le tue penalità per gli incrementi di gittata sono raddoppiate."],
+      ["Non Era il Punto Debole", "Subisci @Damage[1d6[bleed]] e non puoi usare questo attacco fino alla fine del tuo prossimo turno."],
+      ["E Questo Come È Successo?", "Evochi una foschia con gli effetti di @UUID[Compendium.pf2e.spells-srd.Item.Stinking Cloud]{Nube Maleodorante}, centrata su un angolo del tuo spazio (determinato dal GM)."]
+    ],
+    "2": [
+      ["Dalla Parte Sbagliata", "Se stai usando un'arma tagliente, subisci @Damage[1d6[slashing]] danni e 1 danno persistente da sanguinamento."],
+      ["Vento Fantasma", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to ranged attacks]{penalità di circostanza -2 agli attacchi a distanza} fino alla fine del tuo prossimo turno."],
+      ["Pensarci Troppo", "Il tuo bersaglio ottiene un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 circumstance bonus to AC]{bonus di circostanza +2 alla CA} contro gli attacchi che compi contro di lui fino alla fine del tuo prossimo turno."],
+      ["Calo di Potere", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2}."]
+    ],
+    "3": [
+      ["Brutta Caduta", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono} e sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} fino alla fine del tuo prossimo turno."],
+      ["Tiro da Slogatura", "Finché non vieni curato, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot circumstance penalty to your land Speed]{penalità di circostanza -3 m alla Velocità sul terreno} e sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1}."],
+      ["Brutta Botta", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1} e @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2}."],
+      ["Cranio Esplosivo", "Devi tentare un tiro salvezza @Check[fortitude]. Se lo superi, subisci @Damage[3d6[mental]] danni. <strong>Se fallisci, la tua testa esplode e muori.</strong>"]
+    ],
+    "4": [
+      ["Aspetta, Cosa?", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Confused]{Confuso}."],
+      ["Non Colpite Me!", "Fino alla fine del tuo prossimo turno, ogni volta che manchi con un attacco a distanza contro un nemico adiacente a uno dei tuoi alleati, colpisci invece uno di quegli alleati adiacenti (determinato a caso dal GM)."],
+      ["Nervo Schiacciato", "Finché non vieni curato, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot circumstance penalty to your land Speed]{penalità di circostanza -3 m alla Velocità sul terreno} e sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1}."],
+      ["Cedimento Mentale", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Controlled]{Controllato} dal bersaglio fino alla fine del tuo prossimo turno."]
+    ],
+    "5": [
+      ["Presa Sbagliata", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls with this weapon]{penalità di circostanza -2 ai tiri per colpire con quest'arma} fino alla fine del tuo prossimo turno."],
+      ["Eh?", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Confused]{Confuso}."],
+      ["Occhi Affaticati", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Dazzled]{Abbagliato} fino alla fine del tuo prossimo turno."],
+      ["Decollo", "Devi superare un tiro salvezza @Check[ will] o vieni scagliato in aria di [[/r 1d6*5]]{1d6 × 1,5 m} (oppure, se stai volando, in una direzione casuale determinata dal GM)."]
+    ],
+    "6": [
+      ["Mangia la Polvere", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono} e sei @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del tuo prossimo turno."],
+      ["Troppa Correzione", "La copertura fornisce un @UUID[Compendium.pf2e.other-effects.Item.Effect: +4 circumstance bonus to AC against your ranged attacks]{bonus di circostanza +4 alla CA} contro i tuoi attacchi a distanza per 1 minuto."],
+      ["Che Saporaccio!", "Se era un attacco con le fauci (o simile), sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Strano Trasferimento", "Perdi un incantesimo preparato o uno slot incantesimo, determinato a caso dal GM. Il tuo bersaglio può Lanciare questo Incantesimo nel suo prossimo turno, anche se non è in grado di lanciare incantesimi, usando il tuo livello, il tuo modificatore di attacco con incantesimo e la tua CD degli incantesimi."]
+    ],
+    "7": [
+      ["Vibrazione", "Se stai usando un'arma contundente, la lasci cadere e diventi @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2} finché non vieni curato."],
+      ["Rinculo", "Vieni spinto indietro di 1,5 m e cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Piede Forato", "Subisci @Damage[1d4[bleed]]. Finché questo effetto non finisce, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: –10-foot circumstance penalty to your land Speed]{penalità di circostanza -3 m alla Velocità sul terreno}."],
+      ["Contraccolpo Mentale", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 3}."]
+    ],
+    "8": [
+      ["Chi Era Quello?", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} fino alla fine del tuo prossimo turno."],
+      ["Vedere Doppio", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Dazzled]{Abbagliato} fino alla fine del tuo prossimo turno."],
+      ["Dente Rotto", "Finché non vieni curato, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls until healed]{penalità di circostanza -2 ai tiri per colpire}."],
+      ["Magia Frammentata", "Il tuo bersaglio ottiene l'effetto di un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Mirror Image]{Immagine Speculare}."]
+    ],
+    "9": [
+      ["Attacco al Buio", "I tuoi nemici sono @UUID[Compendium.pf2e.conditionitems.Item.Concealed]{Occultati} per te fino alla fine del tuo prossimo turno."],
+      ["La Prossima Volta Mira Meglio", "Fino alla fine del tuo prossimo turno, i tuoi attacchi richiedono un'azione in più."],
+      ["Urto Brutale", "Tenta un tiro salvezza @Check[ fortitude]. Se lo superi, sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}. Se fallisci, sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Trasferimento di Potere", "L'effetto di incantesimo benefico di grado più alto che agisce su di te passa al tuo bersaglio."]
+    ],
+    "10": [
+      ["Sbilanciato", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls]{penalità di circostanza -2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Fuoco Amico", "Colpisci l'alleato più vicino al bersaglio."],
+      ["Qualcosa si È Rotto", "Subisci @Damage[1d4[bludgeoning]] danni e non puoi usare questo attacco finché non vieni curato."],
+      ["Potere Disperso", "Perdi un incantesimo preparato o uno slot incantesimo (determinato a caso dal GM)."]
+    ],
+    "11": [
+      ["Scivolone", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Ritorno di Fiamma", "Colpisci te stesso invece del bersaglio."],
+      ["Orgoglio Ferito", "Non puoi attaccare un'altra creatura finché il bersaglio non è messo fuori combattimento o fino alla fine del tuo prossimo turno."],
+      ["Sangue dal Naso", "Subisci @Localize[PF2E.PersistentDamage.Bleed1.success]."]
+    ],
+    "12": [
+      ["Ripensamenti", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Cambia Tattica", "Non puoi effettuare attacchi a distanza fino alla fine del tuo prossimo turno."],
+      ["Pellicina", "Se hai attaccato con un artiglio o un pugno, non puoi usare quell'attacco fino alla fine del tuo prossimo turno."],
+      ["Vuoto Magico", "Gli effetti di tutti gli incantesimi benefici che agiscono su di te terminano immediatamente."]
+    ],
+    "13": [
+      ["Mani di Pastafrolla", "Lasci cadere l'arma con cui hai effettuato l'attacco."],
+      ["Corda Spezzata", "Se l'attacco usava un'arma del gruppo archi, la corda si spezza: servono 3 azioni Interagire per ripararla."],
+      ["Strappo Muscolare", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 1}."],
+      ["Fatica Magica", "Non puoi lanciare incantesimi fino alla fine del tuo prossimo turno."]
+    ],
+    "14": [
+      ["Intaccata", "La tua arma subisce @Damage[1d6] danni, ignorando la Durezza."],
+      ["Dita Intaccate", "Subisci @Damage[1d4[bleed]]."],
+      ["Contro il Muro", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Ritorno Elettrico", "Subisci @Damage[2d6[electricity]] danni."]
+    ],
+    "15": [
+      ["Arma Rotta", "I Punti Ferita attuali della tua arma scendono alla sua Soglia di Rottura. Se è già @UUID[Compendium.pf2e.conditionitems.Item.Broken]{Rotta}, l'arma subisce @Damage[3d6] danni, ignorando la Durezza."],
+      ["La Mia Povera Milza!", "Diventi @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 1} o il tuo valore di Ferito aumenta di 1."],
+      ["Frustrazione", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls]{penalità di circostanza -2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Squarcio Bestiale", "Il tuo incantesimo diventa un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Summon Animal]{Evoca Animale} dello stesso grado. L'animale ti attacca."]
+    ],
+    "16": [
+      ["Lancio Involontario", "Lasci cadere l'arma che hai usato per l'attacco. Atterra a [[/r 1d6*5]]{1d6 × 1,5 m} da te in una direzione casuale [[/r 1d8]]{(1d8)}."],
+      ["Giramento di Testa", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2}."],
+      ["Troppo Proteso", "Provochi reazioni come se avessi usato un'azione di movimento."],
+      ["Riflesso", "L'incantesimo colpisce te invece del bersaglio."]
+    ],
+    "17": [
+      ["Muscolo Stirato", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Enfeebled]{Indebolito 2}."],
+      ["Attacco Goffo", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato} fino alla fine del tuo prossimo turno."],
+      ["Ti Sei Morso la Lingua!", "Subisci @Localize[PF2E.PersistentDamage.Bleed1.success]."],
+      ["Combustione Spontanea", "Subisci @Damage[2d6[fire]] danni."]
+    ],
+    "18": [
+      ["Troppo Proteso", "Provochi reazioni come se avessi usato un'azione di movimento."],
+      ["Mal di Schiena", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Stomaco Sottosopra", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2}."],
+      ["Contraccolpo Critico", "Colpisci criticamente te stesso invece del bersaglio."]
+    ],
+    "19": [
+      ["Attacco Goffo", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Off-Guard until end of your next turn]{Impreparato fino alla fine del tuo prossimo turno}."],
+      ["Ti Sei Cavato un Occhio", "Colpisci criticamente te stesso invece del bersaglio."],
+      ["Attacco Spossante", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Contraccolpo Acido", "Subisci @Damage[2d6[acid]] danni."]
+    ],
+    "20": [
+      ["Quanto Pesa Questa Spada", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Mira Errante", "Ritira il tiro per colpire contro la creatura più vicina al bersaglio (te escluso)."],
+      ["Attacco Goffo", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Off-Guard until end of your next turn]{Impreparato fino alla fine del tuo prossimo turno}."],
+      ["Occhi Sanguinanti", "Subisci @Damage[1d6[bleed]]."]
+    ],
+    "21": [
+      ["Colpo di Ritorno", "Infliggi a te stesso i danni normali dell'attacco invece che al bersaglio."],
+      ["Guardia Spalancata", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Off-Guard until end of your next turn]{Impreparato fino alla fine del tuo prossimo turno}."],
+      ["Inciampo", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Impigliato nell'Equipaggiamento", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Encumbered]{Ingombrato} finché non spendi 2 azioni @UUID[Compendium.pf2e.actionspf2e.Item.Interact]{Interagire} per liberarti."]
+    ],
+    "22": [
+      ["Guardia Spalancata", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Off-Guard until end of your next turn]{Impreparato fino alla fine del tuo prossimo turno}."],
+      ["Crepata", "L'arma a distanza (non le munizioni) che stai usando subisce @Damage[ 1d6] danni, ignorando la Durezza."],
+      ["Pugno, Ti Presento Faccia", "Colpisci criticamente te stesso con l'attacco."],
+      ["Squarcio Spaziale", "Vieni teletrasportato nello spazio libero più vicino adiacente al bersaglio del tuo incantesimo."]
+    ],
+    "23": [
+      ["Stiramento", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2}."],
+      ["Ops!", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Fuori Posizione", "Non puoi usare questo attacco fino alla fine del tuo prossimo turno."],
+      ["Mente Prosciugata", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 1}."]
+    ],
+    "24": [
+      ["Troppa Roba!", "Ti impigli nel tuo equipaggiamento e sei @UUID[Compendium.pf2e.conditionitems.Item.Encumbered]{Ingombrato} finché non spendi 2 azioni Interagire per liberarti."],
+      ["Slogatura", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2}."],
+      ["Pugno Sanguinante", "Subisci @Damage[1d6[bleed]]."],
+      ["Vertigini", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2}."]
+    ],
+    "25": [
+      ["Giravolta", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 2}."],
+      ["Graffiato", "Subisci @Localize[PF2E.PersistentDamage.Bleed1.success]."],
+      ["Aggrovigliato", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Encumbered]{Ingombrato} finché non spendi 2 azioni @UUID[Compendium.pf2e.actionspf2e.Item.Interact]{Interagire} per liberarti."],
+      ["Errore da Apprendista", "Ritira il tiro per colpire contro la creatura più vicina al bersaglio (te escluso)."]
+    ],
+    "26": [
+      ["Te l'Avevo Detto che Taglia!", "Subisci @Damage[1d6[bleed]]."],
+      ["Imbranato", "Lasci cadere l'arma che hai usato."],
+      ["Smettila di Picchiarti", "Colpisci te stesso invece del bersaglio."],
+      ["Non Me, Idiota!", "Colpisci l'alleato più vicino al bersaglio."]
+    ],
+    "27": [
+      ["Puntura di Spillo", "Subisci @Localize[PF2E.PersistentDamage.Bleed1.success]."],
+      ["Munizioni Sparse", "Le munizioni dell'arma che stai usando cadono a terra dal loro contenitore. Puoi spendere 1 azione @UUID[Compendium.pf2e.actionspf2e.Item.Interact]{Interagire} per raccogliere una delle munizioni sparse in questo modo."],
+      ["Solo un Assaggio", "Colpisci un alleato adiacente a te o al bersaglio."],
+      ["Incantesimo Spossante", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."]
+    ],
+    "28": [
+      ["Botta all'Armatura", "Infliggi i danni normali dell'attacco alla tua armatura, applicando la Durezza."],
+      ["Presa Persa", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} fino alla fine del tuo prossimo turno."],
+      ["Pesto", "Finché non vieni curato, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to checks and saving throws until healed]{penalità di circostanza -2 alle prove e ai tiri salvezza}."],
+      ["Esplosione Imprevista", "Il tuo incantesimo agisce su tutti i bersagli entro 9 m da te. Tu sei immune a questo effetto."]
+    ],
+    "29": [
+      ["Riprendi Fiato", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} fino alla fine del tuo prossimo turno."],
+      ["Arma Sbagliata", "Se hai effettuato un attacco con un'arma lanciata, lanci invece un oggetto del tuo equipaggiamento (determinato a caso dal GM)."],
+      ["Troppo Vicino", "Questo attacco concede al tuo nemico, e innesca come sua reazione, l'azione @UUID[Compendium.pf2e.actionspf2e.Item.Grapple]{Lottare} o la capacità da mostro @UUID[Compendium.pf2e.bestiary-ability-glossary-srd.Item.Grab]{Afferrare}."],
+      ["L'Hai Reso più Forte", "Il bersaglio ottiene un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 status bonus to attack rolls]{bonus di status +2 ai tiri per colpire} fino alla fine del suo prossimo turno."]
+    ],
+    "30": [
+      ["Grave Errore di Calcolo", "Colpisci criticamente te stesso con l'attacco."],
+      ["Calcio di Mulo", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Prone]{Prono}."],
+      ["Nessuna Apertura", "Non puoi usare questo attacco fino alla fine del tuo prossimo turno."],
+      ["Vuoto di Memoria", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 1}."]
+    ],
+    "31": [
+      ["Incastrata", "La tua arma si conficca in una superficie o in un oggetto vicino. Per liberarla devi superare questa prova: @Check[athletics|dc:20|name:Unlodge Weapon], effettuata con un'azione @UUID[Compendium.pf2e.actionspf2e.Item.Interact]{Interagire}."],
+      ["Gomito dell'Arciere", "Finché non vieni curato, subisci una penalità di circostanza -2 agli attacchi a distanza."],
+      ["Sbilanciato", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} fino alla fine del tuo prossimo turno."],
+      ["Scudo contro la Magia", "Il bersaglio ottiene un @UUID[Compendium.pf2e.other-effects.Item.Effect: +2 status bonus to saving throws against spells for 1 min]{bonus di status +2 ai tiri salvezza contro gli incantesimi per 1 minuto}."]
+    ],
+    "32": [
+      ["Piegata", "I Punti Ferita attuali della tua arma scendono alla sua Soglia di Rottura. Se è già Rotta, l'arma subisce [[/r 3d6]]{3d6} danni, ignorando la Durezza."],
+      ["Doppio Spreco", "Se questo attacco usa munizioni, ne consumi il doppio per questo attacco."],
+      ["Attacco Intercettato", "Questo attacco concede al tuo nemico, e innesca come sua reazione, un'azione @UUID[Compendium.pf2e.actionspf2e.Item.Trip]{Sbilanciare} o @UUID[Compendium.pf2e.actionspf2e.Item.Shove]{Spingere}."],
+      ["Barcollante", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."]
+    ],
+    "33": [
+      ["Nervo del Gomito", "Lasci cadere un oggetto che stai tenendo (determinato a caso dal GM)."],
+      ["Il Mio Pony No!", "Colpisci il compagno animale, la cavalcatura o il famiglio più vicino."],
+      ["Testata Sbagliata", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Blocco dell'Incantatore", "Non puoi più lanciare questo incantesimo, a nessun grado, finché non riposi e non fai i tuoi preparativi giornalieri."]
+    ],
+    "34": [
+      ["Arma Impigliata", "Non puoi usare quest'arma per attaccare fino alla fine del tuo prossimo turno."],
+      ["Mancato Clamoroso", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Contusione Ossea", "Diventi @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 1} o il tuo valore di Ferito aumenta di 1."],
+      ["L'Hai Reso più Grande", "Il bersaglio aumenta di taglia, con gli effetti di un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Enlarge]{Ingrandire} di 2° grado."]
+    ],
+    "35": [
+      ["Bonk!", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 2}."],
+      ["Ti Sei Sparato a un Piede", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2} e subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: –5-foot circumstance penalty to your land Speed]{penalità di circostanza -1,5 m alla Velocità sul terreno}."],
+      ["Sforzo Eccessivo", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Effetto Collaterale", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 1}. Sei anche @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 2} finché non vieni curato."]
+    ],
+    "36": [
+      ["Scusa!", "Colpisci un alleato adiacente a te o un alleato adiacente al bersaglio."],
+      ["Bersaglio Perso", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls]{penalità di circostanza -2 ai tiri per colpire} fino alla fine del tuo prossimo turno."],
+      ["Slogatura", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2}."],
+      ["Indebolito", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to spell attack rolls and spell DC's]{penalità di circostanza -2 ai tiri per colpire con incantesimo e alle CD degli incantesimi} fino alla fine del tuo prossimo turno."]
+    ],
+    "37": [
+      ["Meglio Dare...", "Colpisci te stesso invece del bersaglio."],
+      ["Problema all'Arma", "Se l'attacco usava un'arma a proiettili, qualcosa nell'arma si inceppa: devi spendere 2 azioni @UUID[Compendium.pf2e.actionspf2e.Item.Interact]{Interagire} per ripararla."],
+      ["Starnuto", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} fino alla fine del tuo prossimo turno."],
+      ["Scarica Magica", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stupefied]{Sbigottito 1} finché non vieni curato."]
+    ],
+    "38": [
+      ["Ti Sei Suonato le Campane", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato}."],
+      ["Guardia Abbassata", "Provochi reazioni come se avessi usato un'azione di movimento."],
+      ["Fallimento Feroce", "Colpisci criticamente un alleato entro la tua portata (determinato a caso dal GM)."],
+      ["La Magia È Finita", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -1 circumstance penalty to attack rolls until you score a critical hit]{penalità di circostanza -1 ai tiri per colpire finché non metti a segno un colpo critico}."]
+    ],
+    "39": [
+      ["Dalla Parte di chi le Prende", "Infliggi i danni a te stesso invece che al bersaglio."],
+      ["Sulla Linea di Tiro", "Colpisci criticamente l'alleato a te più vicino."],
+      ["Testa, Ti Presento Muro", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Stunned]{Stordito 1}."],
+      ["Mi Senti Adesso?", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato}."]
+    ],
+    "40": [
+      ["Esitazione Strisciante", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Off-Guard until end of your next turn]{Impreparato fino alla fine del tuo prossimo turno}."],
+      ["Insicurezza", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -1 circumstance penalty to attack rolls until you score a critical hit]{penalità di circostanza -1 ai tiri per colpire finché non metti a segno un colpo critico}."],
+      ["Gran Boato", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Deafened]{Assordato}."],
+      ["Errore!", "Infliggi a te stesso i danni normali dell'incantesimo invece che al bersaglio."]
+    ],
+    "41": [
+      ["Tutto o Niente", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -1 circumstance penalty to attack rolls until you score a critical hit]{penalità di circostanza -1 ai tiri per colpire finché non metti a segno un colpo critico}."],
+      ["Vicino all'Orecchio", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Deafened until end of your next turn]{Assordato fino alla fine del tuo prossimo turno}."],
+      ["Formicolio", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Perché Proprio a Me?", "Provochi reazioni come se avessi usato un'azione di movimento."]
+    ],
+    "42": [
+      ["Fiatone", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Allineamento Sbagliato", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls with this weapon]{penalità di circostanza -2 ai tiri per colpire con quest'arma} fino alla fine del tuo prossimo turno."],
+      ["Ti Ha Morso il Pugno", "Il bersaglio ti infligge i danni delle sue fauci."],
+      ["Pessimo Scambio", "Colpisci, ma perdi un incantesimo preparato o uno slot incantesimo del grado più alto disponibile (scegli tu l'incantesimo)."]
+    ],
+    "43": [
+      ["Schianto sullo Scudo", "Infliggi i danni normali dell'attacco al tuo scudo, applicando la Durezza."],
+      ["Tutte le Tue Forze", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Fatigued]{Affaticato}."],
+      ["Avversario Spigoloso", "Subisci @Damage[2d6[piercing]] danni o @Damage[2d6[slashing]] danni (lo determina il GM)."],
+      ["L'Hai Reso più Coriaceo", "Il bersaglio ottiene @UUID[Compendium.pf2e.other-effects.Item.Effect: Resistance 5 to all damage]{resistenza 5 a tutti i danni} fino all'inizio del suo prossimo turno."]
+    ],
+    "44": [
+      ["Dalla Mano alla Sua", "Se non superi un @Check[reflex], il tuo bersaglio si impossessa della tua arma."],
+      ["Rotta", "I Punti Ferita attuali della tua arma scendono alla sua Soglia di Rottura. Se è già @UUID[Compendium.pf2e.conditionitems.Item.Broken]{Rotta}, l'arma subisce @Damage[3d6] danni, ignorando la Durezza."],
+      ["Colpo al Pavimento", "Sollevi una nuvola di polvere e sei @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del tuo prossimo turno."],
+      ["L'Hai Reso più Veloce", "Il bersaglio è @UUID[Compendium.pf2e.conditionitems.Item.Quickened]{Accelerato} per 2 round."]
+    ],
+    "45": [
+      ["Si Mette Male", "Subisci @Damage[1d10[bleed]]."],
+      ["Quante Probabilità C'erano?", "Se è un attacco con un'arma lanciata e il bersaglio è in grado di impugnarla, il bersaglio afferra l'arma al volo e la impugna."],
+      ["Turbine di Vergogna", "Colpisci ogni creatura adiacente a te tranne il bersaglio."],
+      ["Componenti Ingarbugliate", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 2} fino alla fine del tuo prossimo turno."]
+    ],
+    "46": [
+      ["Ti Sei Ferito la Mano", "Subisci @Damage[1d8[bleed]]."],
+      ["Opplà!", "Colpisci te stesso invece del bersaglio."],
+      ["Unghia Incarnita", "Subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -1 circumstance penalty to attack rolls until you score a critical hit]{penalità di circostanza -1 ai tiri per colpire finché non metti a segno un colpo critico}."],
+      ["Clatto Verata Cravatta", "Colpisci criticamente l'alleato a te più vicino."]
+    ],
+    "47": [
+      ["Paralisi Decisionale", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Slowed]{Rallentato 1} fino alla fine del tuo prossimo turno."],
+      ["Tendine Strappato", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 2}."],
+      ["Fallimento Bruciante", "Finché non vieni curato, subisci una @UUID[Compendium.pf2e.other-effects.Item.Effect: -2 circumstance penalty to attack rolls made with this attack until healed]{penalità di circostanza -2 ai tiri per colpire effettuati con questo attacco}."],
+      ["Maledetto", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Doomed]{Condannato 1}."]
+    ],
+    "48": [
+      ["Fallimento Catastrofico", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Unconscious]{Privo di Sensi} finché non ti svegli o fino alla fine del tuo prossimo turno."],
+      ["Tiro Troppo Lungo", "Se l'attacco usava un'arma lanciata, l'arma percorre tre volte il suo incremento di gittata in una direzione casuale (determinata dal GM)."],
+      ["Non Stuzzicarla", "Diventi @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 1} o il tuo valore di Ferito aumenta di 1."],
+      ["Batosta Magica", "Fallisci automaticamente (ma non in modo critico) il tuo prossimo tiro salvezza."]
+    ],
+    "49": [
+      ["La Punta Va di Là", "Diventi @UUID[Compendium.pf2e.conditionitems.Item.Wounded]{Ferito 1} o il tuo valore di Ferito aumenta di 1."],
+      ["Visione a Tunnel", "Per 3 round ottieni un @UUID[Compendium.pf2e.other-effects.Item.Effect: +1 circumstance bonus to attack rolls for 3 rounds]{bonus di circostanza +1 ai tiri per colpire}, ma sei @UUID[Compendium.pf2e.conditionitems.Item.Off-Guard]{Impreparato}."],
+      ["A Capofitto!", "Cadi @UUID[Compendium.pf2e.conditionitems.Item.Unconscious]{Privo di Sensi} finché non ti svegli o fino alla fine del tuo prossimo turno."],
+      ["Magia Selvaggia", "Tira due volte sulla tabella della @UUID[Compendium.pf2e.rollable-tables.RollTable.Rod of Wonder]{Verga della Meraviglia}. Sei tu il bersaglio di quegli effetti."]
+    ],
+    "50": [
+      ["Asta Spezzata", "I Punti Ferita attuali della tua arma scendono alla sua Soglia di Rottura. Se è già Rotta, l'arma subisce @Damage[3d6] danni, ignorando la Durezza. Se la tua arma ha il tratto portata, lo perde."],
+      ["Mani di Ricotta", "Finché non vieni curato, sei @UUID[Compendium.pf2e.conditionitems.Item.Clumsy]{Maldestro 1}."],
+      ["Colpo a Vuoto", "Colpisci te stesso invece del bersaglio."],
+      ["Magia Logorante", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Drained]{Risucchiato 1}."]
+    ],
+    "51": [
+      ["Nebbia di Guerra", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Dazzled until end of your next turn]{Abbagliato fino alla fine del tuo prossimo turno}."],
+      ["Centro Perfetto", "Il tuo attacco rimbalza e ti colpisce vicino all'occhio. Sei @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del tuo prossimo turno."],
+      ["Dito Insaccato", "Colpisci il bersaglio infliggendogli il minimo dei danni che puoi infliggere con l'attacco. Tu subisci i danni normali dell'attacco."],
+      ["Tutto da Temere", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Frightened]{Spaventato 3}."]
+    ],
+    "52": [
+      ["Mira agli Occhi", "Sei @UUID[Compendium.pf2e.other-effects.Item.Effect: Dazzled until end of your next turn]{Abbagliato fino alla fine del tuo prossimo turno}."],
+      ["Dito Pizzicato", "Subisci @Damage[1d6[bleed]]."],
+      ["Venti di Cambiamento", "Non puoi attaccare di nuovo lo stesso bersaglio fino alla fine del tuo prossimo turno."],
+      ["Ora Ti Vedo...", "Il tuo bersaglio diventa @UUID[Compendium.pf2e.conditionitems.Item.Invisible]{Invisibile} fino alla fine del suo prossimo turno o finché non usa un'azione ostile."]
+    ],
+    "53": [
+      ["Calcio al Volo", "La tua arma vola a [[/r 1d4*5]]{1d4 × 1,5 m} in una direzione casuale [[/r 1d8#1 equals North, going clockwise]]{(1d8; 1 = nord, poi in senso orario)} (determinata dal GM)."],
+      ["Quanto Sangue", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Sickened]{Nauseato 3}."],
+      ["Mossa Involontaria", "Vieni spostato di 3 m in una direzione casuale [[/r 1d8#1 equals North, going clockwise]]{(1d8; 1 = nord, poi in senso orario)} (determinata dal GM). Questo movimento provoca reazioni."],
+      ["Come Luccica!", "Sei @UUID[Compendium.pf2e.conditionitems.Item.Blinded]{Accecato} fino alla fine del tuo prossimo turno."]
+    ]
+  }
+}
