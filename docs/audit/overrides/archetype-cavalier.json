@@ -1,0 +1,112 @@
+{
+ "Trampling Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unseat": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Abrasive Drag": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rearing Display": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Intimidire con predicato (opzionale) + AdjustModifier non letta"
+ },
+ "Specialized Mount": {
+  "status": "A",
+  "priority": "M",
+  "note": "montatura specializzata (companionStage)"
+ },
+ "Wave the Flag": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cavalier Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "nessuna regola ne riferimento diretto: la montatura giovane dipende dalla gestione generica compagni (pets.ts, opzioni 'mount'); scelte del pledge non gestite; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Legendary Rider": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Born in the Saddle": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cavalier's Banner": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cavalier's Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cushion Landing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Impressive Mount": {
+  "status": "A",
+  "priority": "M",
+  "note": "montatura matura (companionStage)"
+ },
+ "Mounting Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Quick Mount": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reckless Riding Lunge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ride-By Recovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dashing Pickup": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Defend Mount": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mounted Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vaulting Gallop": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incredible Mount": {
+  "status": "A",
+  "priority": "M",
+  "note": "montatura agile/selvaggia (companionStage)"
+ }
+}

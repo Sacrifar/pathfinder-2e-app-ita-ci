@@ -1,0 +1,47 @@
+{
+ "Challenge Insight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cursebreaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Esoteric Spellcasting": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet di incantesimo innato: nessun codice"
+ },
+ "Greater Esoteric Spellcasting": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio"
+ },
+ "Open the Blazing Eye": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Palatine Detective Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Palatine Enchantment": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Palatine Strike": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Text Decoder": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
