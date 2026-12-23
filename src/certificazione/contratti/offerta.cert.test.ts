@@ -1,0 +1,182 @@
+// @vitest-environment node
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { builtinEnvironments, type EnvironmentReturn } from 'vitest/environments';
+import { getFeatById } from '../../data';
+import type { Character } from '../../types';
+import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
+import type { PlanChoice } from '../../utils/planChoiceTypes';
+import { caricaAtteso, caricaEccezioni, confrontaEccezioni, type Classe } from '../atteso.schema';
+import { inventario } from '../banco/inventario';
+import { pianifica } from '../banco/piano';
+import { progresso, registroVoci } from '../progresso';
+import { costruisci, type Costruito } from '../strati/scelte';
+import { offertaPerPosto, sottocaselleDeiDati, tetto } from './offerta';
+
+let dom: EnvironmentReturn;
+beforeAll(async () => { dom = await builtinEnvironments['happy-dom'].setup(globalThis, {}); });
+const pulisci = () => {
+    _resetCharacterStorageForTests();
+    localStorage.removeItem(CHARACTERS_STORAGE_KEY);
+};
+afterEach(() => {
+    vi.restoreAllMocks();
+    pulisci();
+});
+afterAll(async () => {
+    vi.doUnmock('../../utils/featOffers');
+    vi.doUnmock('../../utils/featPlanChoices');
+    vi.resetModules();
+    await dom.teardown(globalThis);
+});
+
+const parti = Number(process.env.CERT_PARTI ?? 1);
+const parte = Number(process.env.CERT_PARTE ?? 0);
+const tutti = (['rogue', 'bard'] as const).flatMap(classe => {
+    const inv = inventario(classe === 'rogue' ? 'Rogue' : 'Bard');
+    return pianifica(inv, 1).personaggi.map(pg => ({ classe, inv, pg }));
+});
+const gruppo = tutti.filter((_, i) => i % parti === parte);
+const atteso = caricaAtteso();
+const registro = caricaEccezioni();
+const nonDichiarati = (errori: string[], classe: Classe) => confrontaEccezioni(registro, 'offerta', classe, errori).nonDichiarati;
+/** Il catalogo dei dati non ha una classe, ma una voce del registro sì: per convenzione sta sotto questa. */
+const CLASSE_DEI_DATI: Classe = 'rogue';
+const { registra, viste } = registroVoci('offerta');
+
+it('certifica l’offerta di ogni posto e di ogni sottocasella dei copioni', { timeout: 7200000 }, () => {
+    expect(gruppo.length).toBeGreaterThan(0);
+    const finito = progresso('offerta', gruppo.length);
+    for (const { classe, inv, pg } of gruppo) {
+        pulisci();
+        const costruito = costruisci(pg, inv, atteso, classe);
+        const inizio = performance.now();
+        const esito = offertaPerPosto(costruito);
+        console.warn('K6', pg.id, JSON.stringify(esito), Math.round(performance.now() - inizio), 'ms');
+        for (const [k, n] of Object.entries(esito.provati)) expect.soft(n, pg.id + ' ' + k).toBeGreaterThan(0);
+        registra(pg.id, classe, esito.errori);
+        const nuove = nonDichiarati(esito.errori, classe);
+        expect.soft(nuove, pg.id).toEqual([]);
+        finito(pg.id, nuove.length);
+    }
+});
+
+/** I talenti dei dati si dividono fra le parti come i PG: ogni parte ne prova una fetta, insieme li provano tutti. */
+it('certifica le sottocaselle di ogni talento dei dati', { timeout: 7200000 }, () => {
+    let n = 0;
+    const inizio = performance.now();
+    const esito = sottocaselleDeiDati(() => n++ % parti === parte);
+    console.warn('K6 dati', JSON.stringify(esito), Math.round(performance.now() - inizio), 'ms');
+    registra('catalogo', CLASSE_DEI_DATI, esito.errori);
+    expect.soft(esito.provati.talenti).toBeGreaterThan(0);
+    expect.soft(nonDichiarati(esito.errori, CLASSE_DEI_DATI)).toEqual([]);
+    // Copioni e catalogo insieme. Con il giro diviso in parti le voci superate le dice il passo finale, sull'unione.
+    if (parti === 1) for (const classe of ['rogue', 'bard'] as const) {
+        expect.soft(confrontaEccezioni(registro, 'offerta', classe, viste(classe)).superate.map(e => e.id)).toEqual([]);
+    }
+});
+
+// Prove delle eccezioni: diventano rosse quando il difetto dell'app è corretto, e allora la voce si toglie.
+it('Spell Trickster Dedication non offre al 2° e al 3° i talenti di 4° che concede senza requisito di livello', () => {
+    expect(sottocaselleDeiDati(f => f.id === 'spell-trickster-dedication')).toEqual({ errori: ['A', 'B']
+        .map(x => 'talenti spell-trickster-dedication spellTricksterFeat' + x + ' vuota a 2-3'), provati: { talenti: 1 } });
+});
+it('Advanced Death Dealing al 6° e al 7° non offre i talenti da necromante di 2°', () => {
+    expect(getFeatById('draining-strike')).toMatchObject({ level: 2, traits: expect.arrayContaining(['necromancer']) });
+    expect(sottocaselleDeiDati(f => f.id === 'advanced-death-dealing')).toEqual({
+        errori: ['talenti advanced-death-dealing advancedDeathDealing vuota a 6-7'], provati: { talenti: 1 } });
+});
+it('Signature Synergy offre evoluzioni sopra il livello da evocatore', () => {
+    expect(sottocaselleDeiDati(f => f.id === 'signature-synergy')).toEqual({
+        errori: ['talenti signature-synergy signatureSynergy sopra il livello del posto'], provati: { talenti: 1 } });
+});
+it('Through the Gate non offre alcun talento, qualunque sia l’elemento', () => {
+    expect(sottocaselleDeiDati(f => f.id === 'through-the-gate')).toEqual({
+        errori: ['talenti through-the-gate throughTheGate vuota a 4-20'], provati: { talenti: 0 } });
+});
+
+type Offerte = typeof import('../../utils/featOffers');
+type Caselle = typeof import('../../utils/featPlanChoices');
+const difetti: { offerti?: (reale: Offerte) => Offerte['getSlotFeats']; prerequisiti?: (reale: Offerte) => Offerte['checkSlotFeatPrerequisites'];
+    caselle?: (c: Character, elenco: PlanChoice[]) => PlanChoice[] } = {};
+describe('un difetto sintetico fa diventare rossa la sua chiave', () => {
+    let falso: typeof import('./offerta');
+    let campione: Costruito;
+    beforeAll(async () => {
+        vi.resetModules();
+        vi.doMock('../../utils/featOffers', async originale => {
+            const reale = await originale<Offerte>();
+            return { ...reale,
+                getSlotFeats: (...a: Parameters<Offerte['getSlotFeats']>) => (difetti.offerti?.(reale) ?? reale.getSlotFeats)(...a),
+                checkSlotFeatPrerequisites: (...a: Parameters<Offerte['checkSlotFeatPrerequisites']>) =>
+                    (difetti.prerequisiti?.(reale) ?? reale.checkSlotFeatPrerequisites)(...a) };
+        });
+        vi.doMock('../../utils/featPlanChoices', async originale => {
+            const reale = await originale<Caselle>();
+            return { ...reale, getFeatPlanChoices: (...a: Parameters<Caselle['getFeatPlanChoices']>) => {
+                const elenco = reale.getFeatPlanChoices(...a);
+                return difetti.caselle?.(a[0], elenco) ?? elenco;
+            } };
+        });
+        // La copia fresca dei moduli ha bisogno dei dati di gioco.
+        await import('../../gameDataTestSetup');
+        falso = await import('./offerta');
+        // Lo stesso PG in ogni parte del giro, con i soli passi fino al 6° livello.
+        const { classe, inv, pg } = tutti[0];
+        const costruito = costruisci(pg, inv, atteso, classe);
+        campione = { ...costruito, passi: costruito.passi.filter(p => p.azione.livello <= 6) };
+    });
+    afterEach(() => { for (const k of Object.keys(difetti)) delete difetti[k as keyof typeof difetti]; });
+
+    /** Le caselle di Ambizione Naturale, nei PG umani dei copioni e nei dati: `cambia` ne altera le voci. */
+    const ambizione = (cambia: (c: Character, b: PlanChoice) => PlanChoice) => (c: Character, elenco: PlanChoice[]) =>
+        elenco.map(b => b.id.endsWith('-naturalAmbition') ? cambia(c, b) : b);
+    const DI_QUINDICI = 'legendary-sneak';
+
+    it('posti: l’elenco segue il livello della scheda, i prerequisiti pure', () => {
+        expect(falso.offertaPerPosto(campione).errori).toEqual([]);
+        difetti.offerti = reale => (feats, q) => reale.getSlotFeats(feats, { ...q, level: q.character!.level });
+        expect(falso.offertaPerPosto(campione).errori.filter(e => /^posti class \S+ offerto solo a 20$/.test(e)).length).toBeGreaterThan(5);
+        delete difetti.offerti;
+        difetti.prerequisiti = reale => (f, c, _alPosto, o) => reale.checkSlotFeatPrerequisites(f, c, c!, o);
+        expect(falso.offertaPerPosto(campione).errori.some(e => / verdetto diverso$/.test(e))).toBe(true);
+    });
+    it('sottocaselle: una voce in meno in alto, una voce di 15° in tutte e due le letture', () => {
+        difetti.caselle = ambizione((c, b) => c.level > 10 ? { ...b, options: b.options.slice(0, -1) } : b);
+        expect(falso.offertaPerPosto(campione).errori).toContain('sottocaselle natural-ambition naturalAmbition elenco diverso');
+        difetti.caselle = ambizione((_, b) => ({ ...b, options: [...b.options, { value: DI_QUINDICI, label: DI_QUINDICI }] }));
+        expect(falso.offertaPerPosto(campione).errori).toEqual(['sottocaselle natural-ambition naturalAmbition sopra il livello del posto']);
+    });
+    it('sottocaselle: una casella vuota, una sparita', () => {
+        difetti.caselle = ambizione((_, b) => ({ ...b, options: [] }));
+        expect(falso.offertaPerPosto(campione).errori).toEqual(['sottocaselle natural-ambition naturalAmbition vuota']);
+        difetti.caselle = (_, elenco) => elenco.filter(b => !b.id.endsWith('-naturalAmbition'));
+        expect(falso.offertaPerPosto(campione).errori).toEqual(['sottocaselle natural-ambition naturalAmbition sparita']);
+    });
+    it('talenti: una casella vuota solo nel posto di 1°, una sparita solo in quello di 5°', () => {
+        const solo = (f: { id: string }) => f.id === 'natural-ambition';
+        const posto = (c: Character, l: number) => c.feats.some(f => f.level === l && getFeatById(f.featId)?.id === 'natural-ambition');
+        difetti.caselle = ambizione((c, b) => posto(c, 1) ? { ...b, options: [] } : b);
+        expect(falso.sottocaselleDeiDati(solo)).toEqual({ errori: ['talenti natural-ambition naturalAmbition vuota a 1'], provati: { talenti: 1 } });
+        difetti.caselle = (c, elenco) => elenco.filter(b => !posto(c, 5) || !b.id.endsWith('-naturalAmbition'));
+        expect(falso.sottocaselleDeiDati(solo)).toEqual({ errori: ['talenti natural-ambition naturalAmbition sparita a 5'], provati: { talenti: 1 } });
+    });
+    it('talenti: una casella che perde la risposta in alto, una che resta vuota', () => {
+        const solo = (f: { id: string }) => f.id === 'natural-ambition';
+        expect(falso.sottocaselleDeiDati(solo)).toEqual({ errori: [], provati: { talenti: 1 } });
+        difetti.caselle = ambizione((c, b) => c.level === 20 ? { ...b, stalePick: { label: 'x', reason: 'level' } } : b);
+        expect(falso.sottocaselleDeiDati(solo).errori).toEqual(['talenti natural-ambition naturalAmbition risposta diversa']);
+        difetti.caselle = ambizione((_, b) => ({ ...b, options: [] }));
+        expect(falso.sottocaselleDeiDati(solo)).toEqual({ errori: ['talenti natural-ambition naturalAmbition vuota a 1-20'], provati: { talenti: 0 } });
+    });
+});
+
+it('legge dalla description il livello che vale al posto di quello della casella', () => {
+    const di = (id: string, l: number) => tetto(getFeatById(id)!, l);
+    expect(di('natural-ambition', 9)).toBe(9);
+    expect(di('advanced-arcana', 9)).toBe(4);
+    expect(di('advanced-mysteries', 12)).toBe(6);
+    expect(di('signature-synergy', 14)).toBe(10);
+    expect(di('elemental-overlap', 8)).toBe(7);
+    expect(di('spell-trickster-dedication', 2)).toBe(4);
+    expect(di('spell-trickster-dedication', 6)).toBe(6);
+});

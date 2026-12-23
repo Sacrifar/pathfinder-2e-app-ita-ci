@@ -1,0 +1,1057 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-takedown",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-takedown",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-parry",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-parry",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-riposte",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-riposte",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-second-sting",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/second-sting",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-improved-twin-riposte-fighter",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/improved-twin-riposte-fighter",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "k5-pf-risucchiato-rogue",
+      "classe": "rogue",
+      "controllo": "stato",
+      "voce": "PF curati con Risucchiato",
+      "motivo": "Difetto dell’app da correggere: scendendo di livello, o togliendo un talento che alza i PF, con Risucchiato i PF fra il massimo ridotto e quello intero sono tagliati senza finire in dormantCurrent (recalcDefenses.ts). Il PG risulta illeso e risalendo segue il massimo.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "con Risucchiato i PF tagliati da un livello basso tornano al massimo risalendo"
+      }
+    },
+    {
+      "id": "k5-pf-risucchiato-bard",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "PF curati con Risucchiato",
+      "motivo": "Stessa causa di k5-pf-risucchiato-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "con Risucchiato i PF tagliati da un livello basso tornano al massimo risalendo"
+      }
+    },
+    {
+      "id": "k5-pf-massimo-esatto-rogue",
+      "classe": "rogue",
+      "controllo": "stato",
+      "voce": "PF curati al massimo esatto",
+      "motivo": "Difetto dell’app da correggere: se i PF rimasti sono pari al massimo di un livello più basso, o a quello senza un talento che alza i PF, non c’è nulla da tagliare e dormantCurrent resta vuoto (recalcDefenses.ts). Il PG risulta illeso e risalendo segue il massimo.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "i PF pari al massimo di un livello basso tornano al massimo risalendo"
+      }
+    },
+    {
+      "id": "k5-pf-massimo-esatto-bard",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "PF curati al massimo esatto",
+      "motivo": "Stessa causa di k5-pf-massimo-esatto-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "i PF pari al massimo di un livello basso tornano al massimo risalendo"
+      }
+    },
+    {
+      "id": "k5-livelli-studious-capacity",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "livelli risorse/bard-studious-capacity rinascono dopo l’assenza",
+      "motivo": "Difetto dell’app da correggere: sotto il 16° livello applyBardStudiousCapacity (bardFeatEffects.ts) toglie la risorsa senza ricordare l’uso speso, e risalendo la ricrea piena.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "la risorsa di Studious Capacity rinasce piena dopo un livello sotto il talento"
+      }
+    },
+    {
+      "id": "k5-salti-studious-capacity",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "salti risorse/bard-studious-capacity rinascono dopo l’assenza",
+      "motivo": "Stessa causa di k5-livelli-studious-capacity, vista scendendo e risalendo di più livelli insieme.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "la risorsa di Studious Capacity rinasce piena dopo un livello sotto il talento"
+      }
+    },
+    {
+      "id": "k5-ricarica-studious-capacity",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "ricarica risorse/bard-studious-capacity rinascono dopo l’assenza",
+      "motivo": "Stessa causa di k5-livelli-studious-capacity, vista risalendo dopo aver riaperto la scheda a un livello basso.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "la risorsa di Studious Capacity rinasce piena dopo un livello sotto il talento"
+      }
+    },
+    {
+      "id": "k5-ritorno-focalizzazione",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "ritorno focalizzazione solo tagliata al massimo",
+      "motivo": "Difetto dell’app da correggere: un punto speso con la riserva 0/1 è conservato salendo (2/3), ma tornando in basso updateFocusPool (recalcSpells.ts) taglia i punti rimasti al massimo e la riserva vuota torna piena (1/1).",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "un punto focalizzazione speso in basso torna dopo un passaggio a un livello con più punti"
+      }
+    },
+    {
+      "id": "k5-focalizzazione-gia-spesa",
+      "classe": "bard",
+      "controllo": "stato",
+      "voce": "focalizzazione già spesa risalendo",
+      "motivo": "Stessa causa di k5-ritorno-focalizzazione: scendendo updateFocusPool (recalcSpells.ts) toglie prima i punti spesi, tenendone il conto da parte (da 2/3 a 2/2), e solo dopo quelli disponibili (1/1); risalendo rimette prima quelli spesi (1/2). Lo stesso livello ha due riserve diverse secondo la strada; al 20° il conto torna.",
+      "prova": {
+        "file": "src/certificazione/contratti/stato.cert.test.ts",
+        "test": "a metà risalita la riserva di focalizzazione ha un punto speso in più di quanti ne aveva scendendo"
+      }
+    },
+    {
+      "id": "k1-speso-focalizzazione",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "speso focalizzazione solo tagliata al massimo",
+      "motivo": "Stessa causa di k5-ritorno-focalizzazione: il talento porta la riserva da 0/1 a 1/2 e, tolto lui, updateFocusPool (recalcSpells.ts) taglia i punti rimasti al massimo. Il punto speso torna (1/1): prendere e togliere un talento ricarica la riserva.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "tolto il talento che alza la riserva di focalizzazione, il punto già speso torna"
+      }
+    },
+    {
+      "id": "k3-talento-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: la voce concessa da un talento la scrive solo applyGrantedFeats quando il talento si prende. Nessuna funzione ensure* la ridà: un salvataggio che l’ha persa non la riha riaprendo.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-talento-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-talento-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: il talento scelto dal retaggio lo scrive solo pickHeritageFeat. heritageChoice ne tiene il nome, ma nessuna funzione ensure* lo usa per ridare la voce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-retaggio-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-prescient",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo talento predictive-purchase-rogue voce.grantedBy,voce.slotType",
+      "motivo": "Stessa causa di k2-prescient-planner-riga: Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats) e la voce rigenerata porta l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "Prescient Planner e Prescient Consumable, tolti dal salvataggio, tornano da Predictive Purchase con un’altra etichetta"
+      }
+    },
+    {
+      "id": "k4-talento-prima-rogue",
+      "classe": "rogue",
+      "controllo": "copie",
+      "voce": "prima talento tolta la copia concessione non scritta",
+      "motivo": "Difetto dell’app, lo stesso di k2-copia-a-mano-riga-rogue: applyGrantedFeats non scrive la concessione di chi ha già la voce a un livello più basso, e tolta la copia nessuno la ridà.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano presa prima della fonte o insieme, la voce che il talento concede ancora non torna"
+      }
+    },
+    {
+      "id": "k4-talento-soglia-rogue",
+      "classe": "rogue",
+      "controllo": "copie",
+      "voce": "soglia talento tolta la copia concessione non scritta",
+      "motivo": "Stessa causa di k4-talento-prima-rogue, con la copia allo stesso livello della fonte.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano presa prima della fonte o insieme, la voce che il talento concede ancora non torna"
+      }
+    },
+    {
+      "id": "k4-talento-prima-bard",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "prima talento tolta la copia concessione non scritta",
+      "motivo": "Stessa causa di k4-talento-prima-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano presa prima della fonte o insieme, la voce che il talento concede ancora non torna"
+      }
+    },
+    {
+      "id": "k4-talento-soglia-bard",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "soglia talento tolta la copia concessione non scritta",
+      "motivo": "Stessa causa di k4-talento-prima-rogue, con la copia allo stesso livello della fonte.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano presa prima della fonte o insieme, la voce che il talento concede ancora non torna"
+      }
+    },
+    {
+      "id": "k3-base-di-minor-magic",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "passi base dell’archetipo tradizione di un innato tolto",
+      "motivo": "Residuo dell’app senza effetti: tolta Minor Magic, la base che la Dedizione ricorda (archetypeBaseline, recalcSpells.ts) ne tiene la tradizione; riaprendo, il blocco di magia vuoto si scarta (spellcastingInitializer.ts) e la base torna arcana. Nessun numero la legge finché la Dedizione c’è, e tolta la Dedizione le due schede sono uguali: il contratto lo prova ogni volta.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "tolta Minor Magic, la base dell’archetipo ne tiene la tradizione finché la scheda non si riapre"
+      }
+    },
+    {
+      "id": "k3-talento-della-musa",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "passi copia talento preso per la musa",
+      "motivo": "Difetto dell’app, solo su una scheda importata senza musa: getBardMuseSpell (classGrantedSpells.ts) prende il talento della musa per la musa e aggiunge il suo posto di 1° al repertorio. Lo riconosce solo dall’_id di Foundry: la riapertura scrive lo slug e il posto sparisce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, e riaperta lo perde"
+      }
+    },
+    {
+      "id": "k4-talento-della-musa-dopo",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "dopo sottoclasse copia futura talento preso per la musa",
+      "motivo": "Stessa causa di k3-talento-della-musa. In più getActiveFeats non guarda il livello: il posto arriva già al 1° anche se il talento è preso più in alto.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, anche prima del suo livello"
+      }
+    },
+    {
+      "id": "k4-talento-della-musa-venti",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "venti sottoclasse copia futura talento preso per la musa",
+      "motivo": "Stessa causa di k4-talento-della-musa-dopo, con la copia al 20°.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, anche prima del suo livello"
+      }
+    },
+    {
+      "id": "k4-prescient-planner-prima",
+      "classe": "rogue",
+      "controllo": "copie",
+      "voce": "prima talento predictive-purchase-rogue tolta la copia voce.grantedBy,voce.slotType",
+      "motivo": "Stessa causa di k2-prescient-planner-riga: Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats) e la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Planner, quella di Predictive Purchase torna con un’altra etichetta"
+      }
+    },
+    {
+      "id": "k4-prescient-planner-soglia",
+      "classe": "rogue",
+      "controllo": "copie",
+      "voce": "soglia talento predictive-purchase-rogue tolta la copia voce.grantedBy,voce.slotType",
+      "motivo": "Stessa causa di k4-prescient-planner-prima, con la copia allo stesso livello della fonte.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Planner, quella di Predictive Purchase torna con un’altra etichetta"
+      }
+    },
+    {
+      "id": "k6-signature-synergy-livello",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti signature-synergy signatureSynergy sopra il livello del posto",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description dice «your summoner level is equal to your character level - 4», ma l’elenco fisso delle evoluzioni non guarda il livello e al 14° offre anche Airborne Form (12) ed Ever-Vigilant Senses (16).",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Signature Synergy offre evoluzioni sopra il livello da evocatore"
+      }
+    },
+    {
+      "id": "k6-through-the-gate-vuoto",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti through-the-gate throughTheGate vuota a 4-20",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: resolveTraitReference (featChoiceOptions.ts) non conosce flags.system.kineticist.gate.one e il filtro perde l’alternativa «senza il tratto impulse». La casella resta vuota con ogni elemento.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Through the Gate non offre alcun talento, qualunque sia l’elemento"
+      }
+    },
+    {
+      "id": "k6-spell-trickster-livello-a",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti spell-trickster-dedication spellTricksterFeatA vuota a 2-3",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description concede fino a due talenti di 4° ignorando il requisito di livello, ma l’elenco si ferma al livello del posto. Al 2° e al 3° la casella è vuota.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Spell Trickster Dedication non offre al 2° e al 3° i talenti di 4° che concede senza requisito di livello"
+      }
+    },
+    {
+      "id": "k6-spell-trickster-livello-b",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti spell-trickster-dedication spellTricksterFeatB vuota a 2-3",
+      "motivo": "Stessa causa di k6-spell-trickster-livello-a, nella seconda casella.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Spell Trickster Dedication non offre al 2° e al 3° i talenti di 4° che concede senza requisito di livello"
+      }
+    },
+    {
+      "id": "k6-advanced-death-dealing-vuoto",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti advanced-death-dealing advancedDeathDealing vuota a 6-7",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description concede un talento da necromante con livello pari a metà di quello del personaggio (3 al 6° e al 7°), come Draining Strike di 2°. Il filtro ammette solo i talenti dell’archetipo, che partono più in alto, e la casella è vuota.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Advanced Death Dealing al 6° e al 7° non offre i talenti da necromante di 2°"
+      }
+    },
+    {
+      "id": "k1-druido-seconda-sostituzione",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "condizionale druid-dedication/grantPick derivati.pagina.skills,derivati.scheda.skills,skills.proficiency",
+      "motivo": "Difetto dell’app: col cambio d’ordine la casella sparisce, ma il ricalcolo (featSkillGrantWalk) conta ancora la sua risposta perché la prima scelta è l’abilità del nuovo ordine.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la seconda abilità sostitutiva resta addestrata quando il cambio di ordine o di stirpe ne chiude la casella"
+      }
+    },
+    {
+      "id": "k1-stregone-seconda-sostituzione",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "condizionale sorcerer-dedication/grantPick derivati.pagina.skills,derivati.scheda.skills,skills.proficiency",
+      "motivo": "Difetto dell’app, come per il Druido: col cambio di stirpe la casella sparisce, ma il ricalcolo (featSkillGrantWalk) conta ancora la sua risposta perché la prima scelta è un’abilità della nuova stirpe.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la seconda abilità sostitutiva resta addestrata quando il cambio di ordine o di stirpe ne chiude la casella"
+      }
+    },
+    {
+      "id": "k1-sensitivo-mente-residua",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "sottoclasse racket_eldritch_trickster psychicArchetype",
+      "motivo": "Difetto dell’app: cambiando racket la Dedizione del Sensitivo se ne va, ma psychicArchetype resta; removePsychicArchetype non la chiama nessuno.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la mente e il trucchetto del Sensitivo restano sulla scheda dopo il cambio di racket e tornano da soli con la Dedizione"
+      }
+    },
+    {
+      "id": "k1-sensitivo-trucchetto-residuo",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "sottoclasse racket_eldritch_trickster psychicArchetype.selectedPsiCantrips",
+      "motivo": "Difetto dell’app: stessa causa della mente residua, per il trucchetto scelto con la Dedizione del Sensitivo.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la mente e il trucchetto del Sensitivo restano sulla scheda dopo il cambio di racket e tornano da soli con la Dedizione"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-riga-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta herbalist-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication più in alto",
+        "diehard via diehard resta defender's-grit più in alto",
+        "doublespeak via doublespeak resta hidden-intentions allo stesso livello",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "pirate-dedication via pirate-dedication resta gray-corsair-training più in alto",
+        "quick-draw via quick-draw resta duelist-dedication più in alto",
+        "quick-repair via quick-repair resta engine-bay più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "slippery-secrets via slippery-secrets resta hidden-intentions allo stesso livello",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication più in alto",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication più in alto",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e removeFeat non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-posto-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta herbalist-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication più in alto",
+        "diehard via diehard resta defender's-grit più in alto",
+        "doublespeak via doublespeak resta hidden-intentions allo stesso livello",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "pirate-dedication via pirate-dedication resta gray-corsair-training più in alto",
+        "quick-draw via quick-draw resta duelist-dedication più in alto",
+        "quick-repair via quick-repair resta engine-bay più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "slippery-secrets via slippery-secrets resta hidden-intentions allo stesso livello",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication più in alto",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication più in alto",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e removeFeat non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-svuota-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem svuota copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication più in alto",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication più in alto",
+        "diehard via diehard resta defender's-grit più in alto",
+        "doublespeak via doublespeak resta hidden-intentions allo stesso livello",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "slippery-secrets via slippery-secrets resta hidden-intentions allo stesso livello",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication più in alto",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication più in alto",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication più in alto",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e clearFeatSlotType non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-riga-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication allo stesso livello",
+        "diehard via diehard resta defender's-grit più in alto",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication allo stesso livello",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "pirate-dedication via pirate-dedication resta gray-corsair-training più in alto",
+        "quick-repair via quick-repair resta engine-bay più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "quickened-casting via quickened-casting resta spell-acceleration più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication allo stesso livello",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication allo stesso livello",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication allo stesso livello",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e removeFeat non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-posto-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication allo stesso livello",
+        "diehard via diehard resta defender's-grit più in alto",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication allo stesso livello",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "pirate-dedication via pirate-dedication resta gray-corsair-training più in alto",
+        "quick-repair via quick-repair resta engine-bay più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "quickened-casting via quickened-casting resta spell-acceleration più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication allo stesso livello",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication allo stesso livello",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication allo stesso livello",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e removeFeat non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-copia-a-mano-svuota-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem svuota copia a mano presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via alchemical-crafting resta alchemist-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta firework-technician-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta poisoner-dedication allo stesso livello",
+        "alchemical-crafting via alchemical-crafting resta wandering-chef-dedication allo stesso livello",
+        "diehard via diehard resta defender's-grit più in alto",
+        "improvised-repair via improvised-repair resta patch-job più in alto",
+        "lie-to-me via lie-to-me resta alkenstar-agent-dedication allo stesso livello",
+        "pet via pet resta draconic-familiar più in alto",
+        "pet via pet resta pirate's-pet più in alto",
+        "quick-squeeze via quick-squeeze resta contortionist più in alto",
+        "recognize-spell via recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via shield-block resta viking-weapon-familiarity più in alto",
+        "snare-crafting via snare-crafting resta snarecrafter-dedication allo stesso livello",
+        "titan-wrestler via titan-wrestler resta wrestler-dedication allo stesso livello",
+        "trick-magic-item via trick-magic-item resta scroll-trickster-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta marine-marauder-dedication allo stesso livello",
+        "underwater-marauder via underwater-marauder resta undersea-privateer-dedication allo stesso livello",
+        "untrained-improvisation via untrained-improvisation resta clever-improviser più in alto"
+      ],
+      "motivo": "Difetto dell’app: applyGrantedFeats non scrive la concessione di chi ha già la voce, e clearFeatSlotType non la ridà quando la copia a mano se ne va.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano presa prima, la voce che il talento rimasto concede non torna"
+      }
+    },
+    {
+      "id": "k2-casella-riga-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario scelta riga casella presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via general-training=alchemical-crafting resta alchemist-dedication più in alto",
+        "diehard via general-training=diehard resta defender's-grit più in alto",
+        "lie-to-me via general-training=lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via general-training=pet resta pirate's-pet più in alto",
+        "pirate-dedication via social-purview=pirate-dedication resta gray-corsair-training più in alto",
+        "quick-draw via advanced-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-repair via general-training=quick-repair resta engine-bay più in alto",
+        "quick-squeeze via general-training=quick-squeeze resta contortionist più in alto",
+        "recognize-spell via general-training=recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via general-training=shield-block resta viking-shieldbearer più in alto",
+        "snare-crafting via general-training=snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via general-training=titan-wrestler resta wrestler-dedication più in alto",
+        "toughness via general-training=toughness resta battle-harbinger-dedication più in alto",
+        "trick-magic-item via general-training=trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via general-training=underwater-marauder resta marine-marauder-dedication più in alto"
+      ],
+      "motivo": "Difetto dell’app: withoutRemovedFeat toglie la voce concessa senza passarla al talento rimasto, come invece fa «Svuota» con planGrantedFeatRemoval.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto con «Rimuovi» il talento con la casella, la voce concessa anche da un altro si perde, con «Svuota» resta"
+      }
+    },
+    {
+      "id": "k2-casella-posto-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario scelta posto casella presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via general-training=alchemical-crafting resta alchemist-dedication più in alto",
+        "diehard via general-training=diehard resta defender's-grit più in alto",
+        "lie-to-me via general-training=lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via general-training=pet resta pirate's-pet più in alto",
+        "pirate-dedication via social-purview=pirate-dedication resta gray-corsair-training più in alto",
+        "quick-draw via advanced-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-repair via general-training=quick-repair resta engine-bay più in alto",
+        "quick-squeeze via general-training=quick-squeeze resta contortionist più in alto",
+        "recognize-spell via general-training=recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via general-training=shield-block resta viking-shieldbearer più in alto",
+        "snare-crafting via general-training=snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via general-training=titan-wrestler resta wrestler-dedication più in alto",
+        "toughness via general-training=toughness resta battle-harbinger-dedication più in alto",
+        "trick-magic-item via general-training=trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via general-training=underwater-marauder resta marine-marauder-dedication più in alto"
+      ],
+      "motivo": "Difetto dell’app: withoutRemovedFeat toglie la voce concessa senza passarla al talento rimasto, come invece fa «Svuota» con planGrantedFeatRemoval.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto con «Rimuovi» il talento con la casella, la voce concessa anche da un altro si perde, con «Svuota» resta"
+      }
+    },
+    {
+      "id": "k2-casella-riga-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario scelta riga casella presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via general-training=alchemical-crafting resta alchemist-dedication più in alto",
+        "conceal-spell via advanced-arcana=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via advanced-witchcraft=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via animist's-power=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-arcana=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-death-dealing=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-witchcraft=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via spiritual-awakening=conceal-spell resta surreptitious-spellcaster più in alto",
+        "diehard via general-training=diehard resta defender's-grit più in alto",
+        "enhanced-familiar via advanced-arcana=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-blood-potency=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-martial-magic=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-thaumaturgy=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-witchcraft=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-arcana=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-blood-potency=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-martial-magic=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-thaumaturgy=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-witchcraft=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "lie-to-me via general-training=lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via general-training=pet resta pirate's-pet più in alto",
+        "pirate-dedication via social-purview=pirate-dedication resta gray-corsair-training più in alto",
+        "pistol-twirl via advanced-shooting=pistol-twirl resta pistol-phenom-dedication più in alto",
+        "pistol-twirl via basic-shooting=pistol-twirl resta pistol-phenom-dedication più in alto",
+        "quick-draw via advanced-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-trickery=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-trickery=quick-draw resta duelist-dedication più in alto",
+        "quick-repair via general-training=quick-repair resta engine-bay più in alto",
+        "quick-squeeze via general-training=quick-squeeze resta contortionist più in alto",
+        "recognize-spell via general-training=recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via general-training=shield-block resta viking-shieldbearer più in alto",
+        "snare-crafting via general-training=snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via general-training=titan-wrestler resta wrestler-dedication più in alto",
+        "toughness via general-training=toughness resta battle-harbinger-dedication più in alto",
+        "trick-magic-item via general-training=trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via general-training=underwater-marauder resta marine-marauder-dedication più in alto"
+      ],
+      "motivo": "Difetto dell’app: withoutRemovedFeat toglie la voce concessa senza passarla al talento rimasto, come invece fa «Svuota» con planGrantedFeatRemoval.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto con «Rimuovi» il talento con la casella, la voce concessa anche da un altro si perde, con «Svuota» resta"
+      }
+    },
+    {
+      "id": "k2-casella-posto-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario scelta posto casella presa prima voce persa",
+      "casi": [
+        "alchemical-crafting via general-training=alchemical-crafting resta alchemist-dedication più in alto",
+        "conceal-spell via advanced-arcana=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via advanced-witchcraft=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via animist's-power=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-arcana=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-death-dealing=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via basic-witchcraft=conceal-spell resta surreptitious-spellcaster più in alto",
+        "conceal-spell via spiritual-awakening=conceal-spell resta surreptitious-spellcaster più in alto",
+        "diehard via general-training=diehard resta defender's-grit più in alto",
+        "enhanced-familiar via advanced-arcana=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-blood-potency=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-martial-magic=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-thaumaturgy=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via advanced-witchcraft=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-arcana=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-blood-potency=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-martial-magic=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-thaumaturgy=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "enhanced-familiar via basic-witchcraft=enhanced-familiar resta familiar-sage-dedication più in alto",
+        "lie-to-me via general-training=lie-to-me resta alkenstar-agent-dedication più in alto",
+        "pet via general-training=pet resta pirate's-pet più in alto",
+        "pirate-dedication via social-purview=pirate-dedication resta gray-corsair-training più in alto",
+        "pistol-twirl via advanced-shooting=pistol-twirl resta pistol-phenom-dedication più in alto",
+        "pistol-twirl via basic-shooting=pistol-twirl resta pistol-phenom-dedication più in alto",
+        "quick-draw via advanced-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via advanced-trickery=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-hunter's-trick=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-shooting=quick-draw resta duelist-dedication più in alto",
+        "quick-draw via basic-trickery=quick-draw resta duelist-dedication più in alto",
+        "quick-repair via general-training=quick-repair resta engine-bay più in alto",
+        "quick-squeeze via general-training=quick-squeeze resta contortionist più in alto",
+        "recognize-spell via general-training=recognize-spell resta pure-legion-enforcer-dedication più in alto",
+        "shield-block via general-training=shield-block resta viking-shieldbearer più in alto",
+        "snare-crafting via general-training=snare-crafting resta snarecrafter-dedication più in alto",
+        "titan-wrestler via general-training=titan-wrestler resta wrestler-dedication più in alto",
+        "toughness via general-training=toughness resta battle-harbinger-dedication più in alto",
+        "trick-magic-item via general-training=trick-magic-item resta scroll-trickster-dedication più in alto",
+        "underwater-marauder via general-training=underwater-marauder resta marine-marauder-dedication più in alto"
+      ],
+      "motivo": "Difetto dell’app: withoutRemovedFeat toglie la voce concessa senza passarla al talento rimasto, come invece fa «Svuota» con planGrantedFeatRemoval.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto con «Rimuovi» il talento con la casella, la voce concessa anche da un altro si perde, con «Svuota» resta"
+      }
+    },
+    {
+      "id": "k2-prescient-planner-riga",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga copia a mano presa prima feats[prescient-planner].grantedBy,feats[prescient-planner].slotType",
+      "casi": ["prescient-planner via prescient-planner resta predictive-purchase-rogue più in alto"],
+      "motivo": "Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats): la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Planner, quella di Predictive Purchase torna con un’altra fonte"
+      }
+    },
+    {
+      "id": "k2-prescient-planner-posto",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto copia a mano presa prima feats[prescient-planner].grantedBy,feats[prescient-planner].slotType",
+      "casi": ["prescient-planner via prescient-planner resta predictive-purchase-rogue più in alto"],
+      "motivo": "Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats): la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Planner, quella di Predictive Purchase torna con un’altra fonte"
+      }
+    },
+    {
+      "id": "k2-prescient-planner-svuota",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem svuota copia a mano presa prima feats[prescient-planner].grantedBy,feats[prescient-planner].slotType",
+      "casi": ["prescient-planner via prescient-planner resta predictive-purchase-rogue più in alto"],
+      "motivo": "Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats): la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Planner, quella di Predictive Purchase torna con un’altra fonte"
+      }
+    },
+    {
+      "id": "k2-prescient-consumable-riga",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga copia a mano presa prima feats[prescient-consumable].grantedBy,feats[prescient-consumable].slotType",
+      "casi": ["prescient-consumable via prescient-consumable resta predictive-purchase-rogue più in alto"],
+      "motivo": "Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats): la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Consumable, quella di Predictive Purchase torna con un’altra fonte"
+      }
+    },
+    {
+      "id": "k2-prescient-consumable-posto",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto copia a mano presa prima feats[prescient-consumable].grantedBy,feats[prescient-consumable].slotType",
+      "casi": ["prescient-consumable via prescient-consumable resta predictive-purchase-rogue più in alto"],
+      "motivo": "Predictive Purchase concede per due vie (applyGrantedFeats e ensureRogueGrantedFeats): la voce torna con l’etichetta della seconda. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolta la copia a mano di Prescient Consumable, quella di Predictive Purchase torna con un’altra fonte"
+      }
+    },
+    {
+      "id": "k2-talento-riga-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga talento presa prima voce persa",
+      "casi": [
+        "pet via draconic-familiar resta pirate's-pet più in alto",
+        "pet via pirate's-pet resta draconic-familiar più in alto",
+        "shield-block via viking-shieldbearer resta viking-weapon-familiarity più in alto",
+        "slippery-secrets via elude-the-divine resta hidden-intentions più in alto"
+      ],
+      "motivo": "Difetto dell’app: removeFeat toglie la voce col primo talento che la concede e non la passa all’altro, che la concede ancora.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto Viking Shieldbearer, Shield Block sparisce anche se Viking Weapon Familiarity la concede ancora"
+      }
+    },
+    {
+      "id": "k2-talento-posto-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto talento presa prima voce persa",
+      "casi": [
+        "pet via draconic-familiar resta pirate's-pet più in alto",
+        "pet via pirate's-pet resta draconic-familiar più in alto",
+        "shield-block via viking-shieldbearer resta viking-weapon-familiarity più in alto",
+        "slippery-secrets via elude-the-divine resta hidden-intentions più in alto"
+      ],
+      "motivo": "Difetto dell’app: removeFeat toglie la voce col primo talento che la concede e non la passa all’altro, che la concede ancora.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto Viking Shieldbearer, Shield Block sparisce anche se Viking Weapon Familiarity la concede ancora"
+      }
+    },
+    {
+      "id": "k2-talento-riga-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem riga talento presa prima voce persa",
+      "casi": [
+        "pet via draconic-familiar resta pirate's-pet più in alto",
+        "pet via pirate's-pet resta draconic-familiar più in alto",
+        "shield-block via viking-shieldbearer resta viking-weapon-familiarity più in alto"
+      ],
+      "motivo": "Difetto dell’app: removeFeat toglie la voce col primo talento che la concede e non la passa all’altro, che la concede ancora.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto Viking Shieldbearer, Shield Block sparisce anche se Viking Weapon Familiarity la concede ancora"
+      }
+    },
+    {
+      "id": "k2-talento-posto-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario GrantItem posto talento presa prima voce persa",
+      "casi": [
+        "pet via draconic-familiar resta pirate's-pet più in alto",
+        "pet via pirate's-pet resta draconic-familiar più in alto",
+        "shield-block via viking-shieldbearer resta viking-weapon-familiarity più in alto"
+      ],
+      "motivo": "Difetto dell’app: removeFeat toglie la voce col primo talento che la concede e non la passa all’altro, che la concede ancora.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "tolto Viking Shieldbearer, Shield Block sparisce anche se Viking Weapon Familiarity la concede ancora"
+      }
+    },
+    {
+      "id": "k1-natural-skill-prima-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreOne feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreOne"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-seconda-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreTwo feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreTwo"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-prima-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreOne feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreOne"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-seconda-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreTwo feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreTwo"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k7-hindering-lamellar-rogue",
+      "classe": "rogue",
+      "controllo": "oggetti",
+      "voce": "armature medium lamellar-breastplate Velocità",
+      "motivo": "Difetto dell’app: nessun codice legge il tratto Hindering, che toglie altri 5 piedi a tutte le Velocità, distinti dalla penalità dell’armatura e non ridotti dalla Forza.",
+      "prova": {
+        "file": "src/certificazione/contratti/oggetti.cert.test.ts",
+        "test": "Lamellar Breastplate: il tratto Hindering non toglie i suoi 5 piedi di Velocità"
+      }
+    },
+    {
+      "id": "k7-hindering-lamellar-bard",
+      "classe": "bard",
+      "controllo": "oggetti",
+      "voce": "armature medium lamellar-breastplate Velocità",
+      "motivo": "Difetto dell’app: nessun codice legge il tratto Hindering, che toglie altri 5 piedi a tutte le Velocità, distinti dalla penalità dell’armatura e non ridotti dalla Forza.",
+      "prova": {
+        "file": "src/certificazione/contratti/oggetti.cert.test.ts",
+        "test": "Lamellar Breastplate: il tratto Hindering non toglie i suoi 5 piedi di Velocità"
+      }
+    }
+  ]
+}

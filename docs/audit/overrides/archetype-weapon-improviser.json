@@ -1,0 +1,32 @@
+{
+ "Improvised Critical": {
+  "status": "D",
+  "priority": "L",
+  "note": "CriticalSpecialization non letta (759-crit-spec-re)"
+ },
+ "Improvised Pummel": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Makeshift Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shattering Strike (Weapon Improviser)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Surprise Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Weapon Improviser Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier non letto"
+ }
+}
