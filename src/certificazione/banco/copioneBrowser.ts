@@ -1,0 +1,156 @@
+import type { Character } from '../../types';
+import { getFeats, skills } from '../../data';
+import { languageSlug } from '../../data/languages';
+import { getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
+import { getLanguageChoices } from '../../utils/recalcMovementSenses';
+import { getSkillTrainingPicks } from '../../utils/skillTrainingSlots';
+import { getSpellByStoredId } from '../../utils/spellSlug';
+import { nuoviIncantesimi } from '../strati/scelte';
+import { senzaVolatili } from '../strati/volatili';
+import type { Azione } from './azioni';
+import type { RispostaPiano } from './sessione';
+
+// Il confronto di salva è in sola lettura. Nessun dato viene applicato alla pagina.
+type Gesto =
+    | { a: 'nuovo'; nome: string }
+    | { a: 'stirpe' | 'background' | 'classe' | 'retaggio' | 'abilità'; nome: string; id: string }
+    | { a: 'talento retaggio'; nome: string; id: string }
+    | { a: 'talento'; posto: string; nome: string; id: string }
+    | { a: 'concessione'; nome: string; id: string; copia: number }
+    | { a: 'specializzazione' | 'scelta' | 'sostituzioni'; id: string; valore: string }
+    | { a: 'aumenti iniziali'; fonti: Record<string, string[]> }
+    | { a: 'aumenti' | 'intelligenza'; nomi: string[] }
+    | { a: 'addestramento'; ids: string[] }
+    | { a: 'lingue'; indice: number; id: string }
+    | { a: 'repertorio' | 'livello' }
+    | { a: 'salva'; atteso: ReturnType<typeof senzaVolatili> }
+    | { a: 'incantesimo' | 'firma'; id: string; nome: string; rango: number }
+    | { a: 'racket'; id: string; valore: string }
+    | { a: 'divinità'; nome: string }
+    | { a: 'compagno'; tipo: string; nome: string }
+    | { a: 'formula'; id: string; nome: string; indice: number; alchemica: boolean };
+
+export type ComandoBrowser = Gesto & { livello: number };
+
+function idAbilita(nome: string) {
+    // getIncreasableSkills usa il nome minuscolo come ID delle Sapienze.
+    return skills.find(s => s.name === nome)?.id ?? nome.toLowerCase();
+}
+
+function talento(nome: string) {
+    const feat = getFeats().find(f => f.name === nome);
+    if (!feat) throw new Error('Talento assente ' + nome);
+    return { nome, id: feat.id };
+}
+
+function magia(id: string) {
+    const inc = getSpellByStoredId(id);
+    if (!inc) throw new Error('Incantesimo assente ' + id);
+    return { nome: inc.name, rango: inc.rank, id: inc.id };
+}
+
+export function comandiBrowser(azione: Azione, prima: Character | undefined, pg: Character, caselle: RispostaPiano[]): ComandoBrowser[] {
+    const { livello } = azione;
+    const gesti: ComandoBrowser[] = [];
+    const fai = (gesto: Gesto) => gesti.push({ ...gesto, livello });
+    // L'indice è quello della casella nel piano, non il posto nella lista salvata (che tiene anche le lingue oggi automatiche)
+    const lingue = () => {
+        const caselleDi = (c: Character) => getLanguageChoices(c).languageSlots;
+        const vecchie = prima ? caselleDi(prima) : [];
+        caselleDi(pg).forEach((nome, indice) => {
+            if (nome && vecchie[indice] !== nome) fai({ a: 'lingue', indice, id: languageSlug(nome) });
+        });
+    };
+    function impara() {
+        const { selettore, piano } = nuoviIncantesimi(prima!, pg);
+        if (selettore.length) fai({ a: 'repertorio' });
+        for (const id of selettore) fai({ a: 'incantesimo', ...magia(id) });
+        for (const [rango, valore] of piano) fai({ a: 'scelta', id: 'deep-lore-' + rango, valore });
+    }
+    switch (azione.a) {
+        case 'nuovo':
+            fai({ a: 'nuovo', nome: azione.nome });
+            break;
+        case 'stirpe': case 'background': case 'classe': case 'retaggio': {
+            const id = { stirpe: pg.ancestryId, background: pg.backgroundId, classe: pg.classId, retaggio: pg.heritageId }[azione.a];
+            if (!id) throw new Error('ID assente per ' + azione.a + ': ' + azione.nome);
+            fai({ a: azione.a, nome: azione.nome, id });
+            break;
+        }
+        case 'salva':
+            fai({ a: 'salva', atteso: senzaVolatili(pg) });
+            break;
+        case 'livello':
+            fai({ a: azione.a });
+            break;
+        case 'aumenti':
+            gesti.push(azione);
+            break;
+        case 'concessione':
+            fai({ a: 'concessione', ...talento(azione.nome), copia: azione.copia });
+            break;
+        case 'talento retaggio':
+            fai({ a: 'talento retaggio', ...talento(azione.nome) });
+            break;
+        case 'talento':
+            // Sessione verifica anche il posto occupato dalla dedizione obbligatoria.
+            if (prima === pg) fai({ a: 'concessione', ...talento(azione.nome), copia: 0 });
+            else fai({ a: 'talento', ...talento(azione.nome), posto: azione.posto });
+            break;
+        case 'specializzazione':
+            if (typeof pg.classSpecializationId !== 'string') throw new Error('Specializzazione singola attesa');
+            fai({ a: 'specializzazione', id: 'classSpecialization', valore: pg.classSpecializationId });
+            break;
+        case 'aumenti iniziali':
+            fai({ a: 'aumenti iniziali', fonti: { ancestry: azione.stirpe, background: azione.background, class: [azione.chiave], free: azione.liberi } });
+            break;
+        case 'addestramento':
+            // Solo le scelte che la finestra mostra: quelle date gratis da un'altra fonte restano salvate ma lì sono fisse
+            fai({ a: 'addestramento', ids: getSkillTrainingPicks(pg).map(idAbilita) });
+            break;
+        case 'abilità': {
+            const nome = pg.skillIncreases[livello];
+            fai({ a: 'abilità', nome, id: idAbilita(nome) });
+            break;
+        }
+        case 'intelligenza':
+            if (pg.intBonusSkills[livello]?.length) fai({ a: 'intelligenza', nomi: pg.intBonusSkills[livello] });
+            break;
+        case 'lingue': lingue(); break;
+        case 'incantesimo': case 'repertorio': impara(); break;
+        case 'firma':
+            for (const id of pg.spellcasting?.signatureSpells ?? []) {
+                if (!prima?.spellcasting?.signatureSpells?.includes(id)) fai({ a: 'firma', ...magia(id) });
+            }
+            break;
+        case 'sostituzioni':
+            for (const c of caselle) fai({ a: 'sostituzioni', ...c });
+            break;
+        case 'scelta': {
+            const { flag, fonte } = azione.scelta;
+            if (caselle.length) for (const c of caselle) fai({ a: 'scelta', ...c });
+            else if (flag === 'mastermind') fai({ a: 'racket', id: flag, valore: pg.mastermindSkill! });
+            else if (flag === 'eldritchTrickster') fai({ a: 'racket', id: flag, valore: pg.eldritchTricksterArchetype! });
+            else if (flag === 'deity') fai({ a: 'divinità', nome: pg.deityId! });
+            else if (flag === 'companionType') {
+                const pet = pg.pets!.find(p => !prima!.pets?.some(x => x.id === p.id));
+                if (!pet || !('companionType' in pet.data)) throw new Error('Compagno mancante');
+                fai({ a: 'compagno', tipo: pet.data.companionType, nome: pet.name });
+            } else if (flag === 'testo:lingua') lingue();
+            else if (flag.startsWith('testo:formula')) {
+                const formule = pg.formulas!.filter(id => !prima!.formulas?.includes(id));
+                const catalogo = getCraftingFormulaItems();
+                formule.forEach((id, indice) => fai({ a: 'formula', id, nome: catalogo.find(f => f.id === id)!.name,
+                    indice, alchemica: fonte === 'Alchemical Crafting' }));
+            } else if (flag === 'testo:incantesimo' && fonte.endsWith(' Dedication')) impara();
+            else if (fonte !== 'Assurance' || azione.scelta.stessaDi !== 'Quah Bond|testo:abilita') {
+                throw new Error('Scelta senza comando ' + fonte + '/' + flag);
+            }
+            break;
+        }
+        // Contratto K5: i copioni del piano non spendono nulla, il browser non ha un gesto corrispondente.
+        case 'spendi': throw new Error('Azione senza gesto nel browser ' + azione.a);
+        default: throw new Error('Azione sconosciuta ' + JSON.stringify(azione satisfies never));
+    }
+    return gesti;
+}
