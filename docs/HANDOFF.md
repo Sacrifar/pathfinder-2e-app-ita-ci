@@ -1,0 +1,71 @@
+# HANDOFF
+
+Stato operativo della fase in corso, non regole (regole: [COORDINATORE.md](COORDINATORE.md)). Formato fisso e limiti: vedi «Archivio» in fondo. Storico: [handoff/INDICE.md](handoff/INDICE.md).
+
+## Testata
+- **Coordinatore**: unico, `local_e3ea4b1e-069b-44fb-88bc-5516cb20e34d` (dal 2026-11-27), worktree `great-spence-460804`. Obsidian: lo mantiene il coordinatore (utente 2026-11-28): `obsidian:esporta` dopo ogni merge e deploy.
+- **Fase**: fix dei QA a giri (QA, fix, ricontrollo, deploy). **Branch di lavoro**: `lavoro/migliorie-6`.
+- **Controlli** (utente 2026-12-06): a ogni unione giro mirato (solo testi: dati, guardie, testoIt/En, build); giro completo, QA e deploy una volta per gruppo di PR; fuori lista nel lotto dopo. Basse meccaniche verificate sul diff.
+- **Revisioni**: in una sessione revisore separata (opus), mai subagenti nel coordinatore. Merge solo a zero rilievi; deploy autonomo a zero rilievi dopo il QA.
+
+## Avanzamento
+Progetto: **100%** delle fasi di [OBIETTIVI.md](OBIETTIVI.md). Regole Foundry non coperte (K16): 0. Ultimo deploy: becd2811d (2026-12-14, #744-#785, vedi Diario); prima cead6a986.
+
+## Al lavoro
+<!-- Tabella aggiornata a ogni passaggio (utente 2026-12-13): lo stato sopravvive alla compattazione. -->
+Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 giocatore; 5 personaggi «QA n264 …» da cancellare dopo il ricontrollo). Porte fisse: QA-PLAYBOOK.md.
+
+| Lotto | Riserva | PR | Revisione | CI | Unita |
+|---|---|---|---|---|---|
+| Nomi ufficiali, lotto 3b (poi 4 incantesimi, 5 oggetti) | `local_b993cac7`, ramo `claude/nomi-lotto3` | — | `local_ddb8f5c8`: tutti i rilievi chiusi | CI verde, banco in corso (`claude/unione-nomi3b`) | no |
+| Difetti dell'app, gruppo 1: talenti concessi | Codex, ramo `claude/codex-concessioni` | — | `local_10c3c9af`: 2 bassi nel banco, in correzione con l'unione di C2 | verde su 03a483b2f | no |
+| Difetti, gruppo 2: risorse spese e scelta di Gildedsoul | Codex, ramo `claude/codex-risorse`, avviato | — | — | — | no |
+| Contratto C4: PG equipaggiato (f2d80b456) | `local_3037567c` (codice), `local_88a4ec82` (prove) | — | `local_cfad916c`, in corso | in corso | no |
+
+Unite dopo l'ultimo deploy, #786-#824: righe in [coda-chiusa-e-online.md](handoff/diario/coda-chiusa-e-online.md) e nel Diario. **#789: pubblicare le regole Firestore prima del deploy** (ok utente).
+
+## Coda
+<!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
+Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
+1. Nightly verde dal 18/12 (#813): controllare la prima notturna programmata.
+2. Contratto C4 ([contratti.md](certificazione/contratti.md)), solo Opus (C1-C3 uniti); in parallelo Codex corregge i difetti dell'app trovati dai contratti (utente 2026-12-23).
+   - Gruppo 3: Signature Synergy, Through the Gate, Spell Trickster, Advanced Death Dealing (voci `k6-*` di `eccezioni.json`); tratto Hindering che non riduce la Velocità (trovato da C4, regola in verifica).
+   - Gruppo 4: concessioni di secondo grado non scritte, voci condizionate valide dal livello effettivo, Viking con Shield Block, Multitalented senza Dedizione, residui di archetipo; scudo implemento rotto del Taumaturgo (`revisione-703`, da verificare).
+   - fast-check (ok utente 2026-12-23), solo nei test: dopo l'unione del gruppo 1, lo introduce Opus.
+   - Nomi: lotti 4 e 5; «bonus oggetto» e «bonus di oggetto» convivono nei testi, vale la seconda.
+3. Giro completo, QA (nomi lunghi a 1440 e 375), deploy.
+4. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
+5. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
+
+## Decisioni da riportare all'utente
+- Termini approvati dall'utente il 2026-11-23: Esalare Veleno, Interdizione del Protettore, Tiro Accidentale, Tossina della Coda, Retribuzione Divina, Strumento in uso.
+- Bacchette (H8): Overcharge = «Sovraccarica», stato «Sovraccaricata», broken «Rotta», destroyed «Distrutta» (glossario).
+- Termini approvati dall'utente il 2026-11-24: Incantesimo del Vaso, Ardere il Cielo, Lama Succhiasangue, 23 attivazioni delle armi (report fix-qa-i-iris.md).
+- Decisi dal coordinatore: Conoscenza (Vulcani/Fiumi/Campi di Battaglia), Abilità di Conoscenza, suffissi «- Armatura/Arma…», nomi dei vasi da spells.it.json.
+- Approvati dall'utente il 2026-11-26 (erano provvisori): «Volontà dei Venti», «Esplosione d'Aria», «Tuono Fragoroso»; tratti Concussiva, Contraccolpo, Vincolata, Ostacolante; «Traboccante»; «Legacy» inglese; «Fiala di Gelo».
+- Approvati dall'utente il 2026-11-26/27 (lotto E1, tutti nel glossario): nomi delle eredità, interruttori dei background, Conoscenze, 20 terreni, «Bastone delle Terre dei Sogni», «Doppio Colpo Velenoso», Abisio, Mitral, «Scudo d'Acciaio (Rinforzo Moderato)»; «Vorpal» e «Firebrand» invariati.
+- Approvati dall'utente il 2026-11-28: i nomi di proposte-nomi-fix.md (D1-D14), Striking «Colpo Potente», rune «(Mitico)», «Runa di Rinforzo (Minore)», Badlands «Terre desolate» ovunque, «Ammortizzatore Mentale», regole sul tipo base dell'arma.
+- Approvati dall'utente il 2026-11-28 (piano #359): i 15 termini nuovi (8 Colpi delle forme, 7 nomi), rune col nome del catalogo, compagno di classe anche nella scheda Compagni.
+- Armi Aristocratiche: la familiarità vale per il tipo d'arma scelto (manuale), non per la sola copia (D8 del coordinatore, superata il 2026-11-28); difetto K9E-07, fix in ondata.
+- Famiglio con più fonti di incantesimi: conta la prima fonte non innata (#360); spirit-blessed messa in fondo alle specializzazioni, non per prima (decisioni coordinatore).
+- Dedizione di classe presa a mano dopo il 2° (2026-12-17, coordinatore + advisor): vale la concessione al 2°, efficace dal 2°; la copia manuale resta, segnalata come doppione illegale. Prova: sulla base la dedizione mancava ai livelli 2-3. Il test vecchio va riscritto per intento (bug-banco-4).
+- «Ripristina» su una bacchetta distrutta lascia segnato il sovraccarico del giorno: una bacchetta nuova si mette togliendo quella vecchia (decisione coordinatore).
+
+## Diario
+<!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
+- 2026-12-23 08:15 — C2 unito (109f2d9d7, Opus): apertura, copie a mano, annullare su un PG speso. Verifica a 0 rilievi, CI e banco verdi, prove nascoste 19/19. Prima, lo stesso giorno, uniti C1, C3 e i nomi del lotto 3a.
+- 2026-12-23 08:00 — Ordini dell'utente: niente più doppio Opus/Codex; il coordinatore non fa mai correzioni, nemmeno minime (COORDINATORE.md §2).
+- 2026-12-22 02:15 — #824 unita: 14 rilievi L2 corretti, 5 correttivi, CI e banco verdi. Restano R18 (Codex, media) e V5-1 (bassa) nei seguiti. Al via il confronto Opus 5.6 / Codex sul secondo lotto (richiesta utente): si valuta con l'utente prima di unire.
+- 2026-12-21 18:10 — #823 unita: oracolo degli oggetti (penalità d'armatura, rune, tratti; Fortification +1 e Shadow da AoN). 3 correttivi, Claude a 0, Codex 2 bassi nei seguiti, CI verde. Registro: fonte «banco», B829-B870. Avviato lotto rilievi L2 (25 aperti dal 15/12).
+- 2026-12-21 18:00 — Dato a parte L12 sul banco di oggi: 4 rossi pertinenti su 24 (tutti da #818), A stimata 36%; contratti progettati con punto di controllo, QA browser nel metodo, poi Chierico e Guerriero ([contratti.md](certificazione/contratti.md)).
+- 2026-12-21 02:55 — #822 unita (richiesta utente): testata del telefono che si compatta scorrendo (589 → 689 px per leggere), inventario con Valuta e Riordina in una riga; mappa CSS aggiornata. 1 correttivo, Claude a 0, CI verde, misure ricontrollate nel browser.
+- 2026-12-21 01:00 — Memoria del coordinatore pulita (124 → 29 file): nomi nel glossario, design in [DECISIONI-UTENTE.md](DECISIONI-UTENTE.md), processo in COORDINATORE.md §9.
+- 2026-12-21 00:20 — #821 unita: Maldestro sui danni con Des, Infiacchito con l'accurata, cerbottana e danni fissi; extra sulle bombe = danno del Colpo (PC). 5 correttivi, Codex APPROVED, Claude a 1 cosmetica, CI e banco verdi; residui nei seguiti ([tre-regole.md](report/tre-regole.md)).
+- 2026-12-20 14:05 — #818 unita: chiusi i due buchi del banco (situazioni sui tiri, testi IT della scheda). 4 correttivi, rilievi residui nei seguiti. Banco su #818+#819+#820 verde (run 50624385940). Dopo: tre-regole (Codex), oracolo nel giro, contratti.
+## Archivio
+Regole per tenere il file snello (anche in [COORDINATORE.md](COORDINATORE.md) §8):
+- Solo le sezioni sopra, in quest'ordine. Righe di testo al massimo 300 caratteri; file al massimo 10 KB.
+- I dettagli (rilievi, file:riga, esiti dei test) stanno nei report `docs/report/<compito>.md`; qui solo una riga col rimando.
+- Una sessione consegnata e unita esce da «Al lavoro» e diventa una riga di «Diario».
+- «Diario» tiene le 15 righe più recenti; le altre si spostano, testo invariato, in fondo a `docs/handoff/diario/<fase>.md`.
+- Alla chiusura della fase il file intero va in `docs/handoff/<AAAA-MM-GG>-<fase>.md` (più il diario), si aggiunge la riga in INDICE e si riparte da questo modello.
