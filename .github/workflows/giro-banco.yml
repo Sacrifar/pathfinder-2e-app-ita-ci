@@ -1,0 +1,43 @@
+name: Giro banco
+
+on:
+  push:
+    branches: ['ci-banco/**']
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+# PROVA dei processi per macchina: non è il giro del banco.
+jobs:
+  prova:
+    name: prova ${{ matrix.strato }} con ${{ matrix.processi }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        strato: [comandi, copie, apertura]
+        processi: [1, 2, 3, 4]
+    env:
+      PROVA_STRATO: ${{ matrix.strato }}
+      PROVA_PROCESSI: ${{ matrix.processi }}
+      CERT_PROGRESSO: avanzamento
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: nproc && free -m && lscpu | grep -E 'Model name|Thread|Core'
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - run: echo "CERT_PUNTA=$(git log -1 --format='%(trailers:key=Banco-Punta,valueonly)')" >> "$GITHUB_ENV"
+      - run: node scripts/giro-banco/macchina.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: prova-${{ matrix.strato }}-${{ matrix.processi }}
+          path: avanzamento/

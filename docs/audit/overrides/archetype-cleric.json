@@ -1,0 +1,37 @@
+{
+ "Advanced Dogma": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento chierico (meta' livello) non offerta"
+ },
+ "Basic Cleric Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Basic Dogma": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento chierico 1-2; filtro livello non verificato"
+ },
+ "Cleric Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Religione (ActiveEffectLike/featSkillEffects), competenza di lancio e voce di incantesimi divini (dedicationSpellcasting, SpellsPanel, recalcSpells); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Divine Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot aggiuntivi (ARCHETYPE_BREADTH_FEATS cleric)"
+ },
+ "Expert Cleric Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Cleric Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ }
+}
