@@ -1,0 +1,8 @@
+{
+  "_nota": "Testi di capacità delle creature (non ufficiali), sotto-lotto 6c (docs/report/lotti-testi-creature.md). Chiave = «en». Compila SOLO «it» e, per le capacità senza nome italiano, «names» (nome inglese -> italiano); non cambiare «en», «name», «creatures». Regole: docs/report/lotti-testi-creature.md e docs/GLOSSARIO-IT.md. Rigenera con scripts/extract-creature-lot.mjs.",
+  "lotto": 6,
+  "names": {"Isqulugia": "Isqulugia"},
+  "entries": [
+    {"name":"Isqulugia","creatures":["Languid Isqulug"],"en":"(Disease, Incapacitation, Primal, Virulent) Isqulugia's Sickened, Slowed, and Paralyzed conditions can't be removed until this affliction is removed Saving Throw fortitude save DC 28 Stage 1 Sickened 1 (1 hour) Stage 2 Fatigued and Sickened 2 (1 day) Stage 3 fatigued and Slowed 1 (1 day) Stage 4 Paralyzed (1 day) Stage 5 the creature dies, and its body violently transforms into a new isqulug. Wish, similar magic, or a 9th-rank Resurrect ritual can return the victim to life. The new isqulug remains even if the victim is brought back to life.","it":"(Malattia, Incapacitazione, Primevo, Virulento) Le condizioni Nauseato, Rallentato e Paralizzato dovute a Isqulugia non possono essere rimosse finché questa afflizione non viene rimossa. Tiro salvezza su Tempra CD 28 Stadio 1 Nauseato 1 (1 ora) Stadio 2 Affaticato e Nauseato 2 (1 giorno) Stadio 3 Affaticato e Rallentato 1 (1 giorno) Stadio 4 Paralizzato (1 giorno) Stadio 5 la creatura muore e il suo corpo si trasforma violentemente in un nuovo isqulug. Desiderio, una magia simile o un rituale Resurrezione di 9° grado possono riportare in vita la vittima. Il nuovo isqulug resta anche se la vittima viene riportata in vita."}
+  ]
+}
