@@ -101,9 +101,12 @@ export function erroriProve(job, ricevute) {
  * rallenta gli altri quanto aggiunge, e con tre `comandi` la memoria finisce e il runner si spegne.
  */
 export const processi = 2;
-/** Con i 10 lavori di salvataggio, e poi i 10 del browser al loro posto, sono i 40 lavori che GitHub esegue insieme: nessuno resta in coda. */
-const quanteMacchine = 30;
-/** Secondi misurati per ogni pacchetto. Decidono solo dove gira, mai se gira: un costo vecchio o assente sbilancia e basta. */
+/**
+ * GitHub esegue 40 lavori insieme: 30 macchine partono con i 10 salvataggi, le altre 6 al loro posto dopo pochi minuti, con 4 lavori del
+ * browser. Gli altri 6 del browser entrano ai primi posti liberi e finiscono comunque prima delle macchine.
+ */
+const quanteMacchine = 36;
+/** Secondi misurati per ogni pacchetto, a parità di runner. Decidono solo dove gira, mai se gira: un costo vecchio o assente sbilancia e basta. */
 const costi = JSON.parse(readFileSync(new URL('./costi.json', import.meta.url), 'utf8'));
 
 export const conMacchina = ({ strato }) => !['salvataggio', 'browser'].includes(strato);

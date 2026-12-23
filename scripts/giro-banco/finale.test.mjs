@@ -232,9 +232,8 @@ test('il piano distribuisce tutti i pacchetti e abbina ciascun browser a un salv
     assert.ok(macchine.every(m => m.length));
     assert.ok(lavori.browser.length > 1);
     assert.deepEqual(lavori.browser, lavori.salvataggio.map(j => ({ ...j, strato: 'browser' })));
-    // Oltre i 40 lavori insieme qualcuno aspetterebbe la fine di un altro, e il browser con lui.
-    assert.ok(macchine.length + lavori.salvataggio.length <= 40);
-    assert.ok(macchine.length + lavori.browser.length <= 40);
+    // Dei 40 lavori che GitHub esegue insieme, le macchine ne lasciano sempre qualcuno al browser: parte appena finiscono i salvataggi.
+    assert.ok(macchine.length <= 36);
 });
 
 test('la divisione fra le macchine è deterministica, non perde pacchetti e pareggia i tempi', () => {
