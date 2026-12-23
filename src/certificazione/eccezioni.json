@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-takedown",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-takedown",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-parry",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-parry",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-riposte",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-riposte",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-second-sting",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/second-sting",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-improved-twin-riposte-fighter",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/improved-twin-riposte-fighter",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "k3-talento-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: la voce concessa da un talento la scrive solo applyGrantedFeats quando il talento si prende. Nessuna funzione ensure* la ridà: un salvataggio che l’ha persa non la riha riaprendo.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-talento-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-talento-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: il talento scelto dal retaggio lo scrive solo pickHeritageFeat. heritageChoice ne tiene il nome, ma nessuna funzione ensure* lo usa per ridare la voce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-retaggio-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-prescient",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo talento predictive-purchase-rogue voce.grantedBy,voce.slotType",
+      "motivo": "Predictive Purchase concede per due vie. Se la voce manca nel salvataggio, ensureRogueGrantedFeats la rigenera con fonte e posto diversi da quelli scritti da applyGrantedFeats alla presa. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "Prescient Planner e Prescient Consumable, tolti dal salvataggio, tornano da Predictive Purchase con un’altra etichetta"
+      }
+    },
+    {
+      "id": "k3-base-di-minor-magic",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "passi base dell’archetipo tradizione di un innato tolto",
+      "motivo": "Residuo dell’app senza effetti: tolta Minor Magic, la base che la Dedizione ricorda (archetypeBaseline, recalcSpells.ts) ne tiene la tradizione; riaprendo, il blocco di magia vuoto si scarta (spellcastingInitializer.ts) e la base torna arcana. Nessun numero la legge finché la Dedizione c’è, e tolta la Dedizione le due schede sono uguali: il contratto lo prova ogni volta.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "tolta Minor Magic, la base dell’archetipo ne tiene la tradizione finché la scheda non si riapre"
+      }
+    },
+    {
+      "id": "k3-talento-della-musa",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "passi copia talento preso per la musa",
+      "motivo": "Difetto dell’app, solo su una scheda importata senza musa: getBardMuseSpell (classGrantedSpells.ts) prende il talento della musa per la musa e aggiunge il suo posto di 1° al repertorio. Lo riconosce solo dall’_id di Foundry: la riapertura scrive lo slug e il posto sparisce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, e riaperta lo perde"
+      }
+    },
+    {
+      "id": "k4-talento-della-musa-dopo",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "dopo sottoclasse copia futura talento preso per la musa",
+      "motivo": "Stessa causa di k3-talento-della-musa. In più getActiveFeats non guarda il livello: il posto arriva già al 1° anche se il talento è preso più in alto.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, anche prima del suo livello"
+      }
+    },
+    {
+      "id": "k4-talento-della-musa-venti",
+      "classe": "bard",
+      "controllo": "copie",
+      "voce": "venti sottoclasse copia futura talento preso per la musa",
+      "motivo": "Stessa causa di k4-talento-della-musa-dopo, con la copia al 20°.",
+      "prova": {
+        "file": "src/certificazione/contratti/copie.cert.test.ts",
+        "test": "il talento della musa in una scheda senza musa dà il posto della musa, anche prima del suo livello"
+      }
+    },
+    {
+      "id": "k6-signature-synergy-livello",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti signature-synergy signatureSynergy sopra il livello del posto",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description dice «your summoner level is equal to your character level - 4», ma l’elenco fisso delle evoluzioni non guarda il livello e al 14° offre anche Airborne Form (12) ed Ever-Vigilant Senses (16).",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Signature Synergy offre evoluzioni sopra il livello da evocatore"
+      }
+    },
+    {
+      "id": "k6-through-the-gate-vuoto",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti through-the-gate throughTheGate vuota a 4-20",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: resolveTraitReference (featChoiceOptions.ts) non conosce flags.system.kineticist.gate.one e il filtro perde l’alternativa «senza il tratto impulse». La casella resta vuota con ogni elemento.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Through the Gate non offre alcun talento, qualunque sia l’elemento"
+      }
+    },
+    {
+      "id": "k6-spell-trickster-livello-a",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti spell-trickster-dedication spellTricksterFeatA vuota a 2-3",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description concede fino a due talenti di 4° ignorando il requisito di livello, ma l’elenco si ferma al livello del posto. Al 2° e al 3° la casella è vuota.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Spell Trickster Dedication non offre al 2° e al 3° i talenti di 4° che concede senza requisito di livello"
+      }
+    },
+    {
+      "id": "k6-spell-trickster-livello-b",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti spell-trickster-dedication spellTricksterFeatB vuota a 2-3",
+      "motivo": "Stessa causa di k6-spell-trickster-livello-a, nella seconda casella.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Spell Trickster Dedication non offre al 2° e al 3° i talenti di 4° che concede senza requisito di livello"
+      }
+    },
+    {
+      "id": "k6-advanced-death-dealing-vuoto",
+      "classe": "rogue",
+      "controllo": "offerta",
+      "voce": "talenti advanced-death-dealing advancedDeathDealing vuota a 6-7",
+      "motivo": "Difetto dell’app da correggere, su un talento dei dati e non dei copioni: la description concede un talento da necromante con livello pari a metà di quello del personaggio (3 al 6° e al 7°), come Draining Strike di 2°. Il filtro ammette solo i talenti dell’archetipo, che partono più in alto, e la casella è vuota.",
+      "prova": {
+        "file": "src/certificazione/contratti/offerta.cert.test.ts",
+        "test": "Advanced Death Dealing al 6° e al 7° non offre i talenti da necromante di 2°"
+      }
+    },
+    {
+      "id": "k1-druido-seconda-sostituzione",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "condizionale druid-dedication/grantPick derivati.pagina.skills,derivati.scheda.skills,skills.proficiency",
+      "motivo": "Difetto dell’app: col cambio d’ordine la casella sparisce, ma il ricalcolo (featSkillGrantWalk) conta ancora la sua risposta perché la prima scelta è l’abilità del nuovo ordine.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la seconda abilità sostitutiva resta addestrata quando il cambio di ordine o di stirpe ne chiude la casella"
+      }
+    },
+    {
+      "id": "k1-stregone-seconda-sostituzione",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "condizionale sorcerer-dedication/grantPick derivati.pagina.skills,derivati.scheda.skills,skills.proficiency",
+      "motivo": "Difetto dell’app, come per il Druido: col cambio di stirpe la casella sparisce, ma il ricalcolo (featSkillGrantWalk) conta ancora la sua risposta perché la prima scelta è un’abilità della nuova stirpe.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la seconda abilità sostitutiva resta addestrata quando il cambio di ordine o di stirpe ne chiude la casella"
+      }
+    },
+    {
+      "id": "k1-sensitivo-mente-residua",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "sottoclasse racket_eldritch_trickster psychicArchetype",
+      "motivo": "Difetto dell’app: cambiando racket la Dedizione del Sensitivo se ne va, ma psychicArchetype resta; removePsychicArchetype non la chiama nessuno.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la mente e il trucchetto del Sensitivo restano sulla scheda dopo il cambio di racket e tornano da soli con la Dedizione"
+      }
+    },
+    {
+      "id": "k1-sensitivo-trucchetto-residuo",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "sottoclasse racket_eldritch_trickster psychicArchetype.selectedPsiCantrips",
+      "motivo": "Difetto dell’app: stessa causa della mente residua, per il trucchetto scelto con la Dedizione del Sensitivo.",
+      "prova": {
+        "file": "src/certificazione/contratti/rimozione.cert.test.ts",
+        "test": "la mente e il trucchetto del Sensitivo restano sulla scheda dopo il cambio di racket e tornano da soli con la Dedizione"
+      }
+    },
+    {
+      "id": "k1-natural-skill-prima-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreOne feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreOne"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-seconda-rogue",
+      "classe": "rogue",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreTwo feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreTwo"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-prima-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreOne feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreOne"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    },
+    {
+      "id": "k1-natural-skill-seconda-bard",
+      "classe": "bard",
+      "controllo": "rimozione",
+      "voce": "scenario domanda dipendente condizionale natural-skill/naturalLoreTwo feats[natural-skill].choiceMap,feats[natural-skill].choices",
+      "casi": ["natural-skill/naturalLoreTwo"],
+      "motivo": "Difetto dell’app: setFeatPlanChoice pulisce solo le domande dipendenti dei dati. Da Lore a un’altra abilità il nome della Sapienza resta, e tornando a Lore ricompare.",
+      "prova": {
+        "file": "src/certificazione/contratti/scenari.cert.test.ts",
+        "test": "Natural Skill: cambiata la Sapienza in un’altra abilità, il suo nome resta salvato e ricompare tornando a Lore"
+      }
+    }
+  ]
+}
