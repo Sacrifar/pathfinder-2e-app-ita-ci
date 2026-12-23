@@ -1,0 +1,22 @@
+{
+ "Arcane Sensitivity": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bolera's Interrogation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Edgewatch Detective Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Societa'/Furtivita'/scelta (featSkillGrants) + GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Sense Alignment": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
