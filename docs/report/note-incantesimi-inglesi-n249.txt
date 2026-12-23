@@ -1,0 +1,103 @@
+# Note degli incantesimi delle creature ancora in inglese (QA n249)
+# Commit di base: 6fd051d59 (lavoro/migliorie-6); scansione di tutte le creature dell'indice con monsterSpellNoteIt, come le mostra la scheda.
+# Criterio: note con almeno un pezzo (tra virgole, punti e virgola, parentesi) contenente parole inglesi funzionali (the, only, of, to...) rimasto invariato; tolte le note già tradotte da questo lotto (Eumenide, Bhuta, Bhuta di Tanglebriar, Swamp Blight) e i falsi positivi italiani.
+# STATO: tutte le 97 note sono tradotte (tabelle SPELL_ONLY_IT, SPELL_NOTES_IT, SPELL_PLANES_IT in src/utils/monsterRowsIt.ts); l'elenco resta come ingresso del test in monsterRowsIt.test.ts: non cancellarlo né cambiarne il formato.
+# Colonne: occorrenze (creature), nota, esempi (id:nome).
+97 note distinte
+1	A Swarm of Sluagh Reapers	queen-sluagh:Queen Sluagh
+1	Against evil only	trumpet-archon:Trumpet Archon
+1	Aquatic Animals Only	riekanoy:Riekanoy
+1	Augur Velstrac Only	barushak-il-varashma:Barushak Il-Varashma
+1	Bee Swarms Only	the-bee-man-of-bellis:The Bee-Man of Bellis
+1	Can Choose Uncommon and Rare Metals	zuhra-shuyookh:Zuhra Shuyookh
+1	Canine Form Only	unshadowed-anchor-root:Unshadowed Anchor Root
+1	Causes Those Who are Affected to Believe They're Being Turned Inside Out	fentons-faithful:Fenton's Faithful
+1	Cave Bear or Woolly Rhinoceros Only	ainamuuren-lost-omens:Ainamuuren
+1	Chaotic Only	hegessik:Hegessik
+1	Cherry Tree Only	toshigami:Toshigami
+1	Cherry Trees Only	toshigami:Toshigami
+1	Creates a Flesh-Eating Swarm of Red Nindoru Butterflies	heh-shan-bao-level-13:Heh Shan-Bao (Level 13)
+1	Creatures with the Wild Hunt Trait Only	wild-hunt-monarch:Wild Hunt Monarch
+1	Curse Only	imprecasia:Imprecasia
+1	Doesn't Require Secondary Casters And Can Target a Willing Creature of Any Level	crossroads-guardian:Crossroads Guardian
+1	Drawing in Moisture Rather than Blood	hollow-serpent:Hollow Serpent
+1	Fire or Spirit only	hellshadow:Hellshadow
+1	Giant Arthropods Only	coloxus:Coloxus
+1	Giant Fly or Giant Tick only	grippli-jinxer:Grippli Jinxer
+1	Insects Only	the-bee-man-of-bellis:The Bee-Man of Bellis
+1	Items That Grant Flight Only	tempest-incarnate:Tempest Incarnate
+1	Loblobi Can Dismiss the Spell	loblobi:Loblobi
+1	Male Human Only	the-bee-man-of-bellis:The Bee-Man of Bellis
+1	Only to Move | or Soil Small Amounts of Water	loblobi:Loblobi
+1	Only to the First World or the Material Plane	fafnheir:Fafnheir
+1	Only within Terimor's Tower	olansa-terimor:Olansa Terimor
+1	Ravens Only	kadlaka:Kadlaka
+1	Scorpions Only	the-stabbing-beast:The Stabbing Beast
+1	Self Plus Skiff and Passengers Only | and Evil Planes Only	thanadaemon-pathfinder-bestiary-2:Thanadaemon
+1	Self and soul caged creatures only	algea:Algea
+1	Self-Only	pin-tingwheely:Pin Tingwheely
+1	Silver Objects only	ailuran:Ailuran
+1	Spiders Instead of Snakes	blackfingers:Blackfingers
+1	Target Must be a Rodent	nemmia-bramblecloak:Nemmia Bramblecloak
+1	To Astral Plane | or Material Plane Only	markish-aghayarea:Markish Aghayarea
+1	To Ethereal Plane or Material Plane only	xill:Xill
+1	To Leng or the Universe only	rooftop-guardian:Rooftop Guardian
+1	To Material or Shadow	myrucarx:Myrucarx
+1	To and From the Vazgorlu's Demiplane Only	vazgorlu:Vazgorlu
+1	To any location in Armag's Tomb	zorek:Zorek
+1	To the Material Plane | Plane of Fire | or Plane of Earth only	lerritan:Lerritan
+1	Tonta Only	tanuki-mastermind:Tanuki Mastermind
+1	Transforms a Creature into a Harmless Fungus-Infested Animal	lukarazyll:Lukarazyll
+1	Troop and Mounts Only	valkyrie-tempest:Valkyrie Tempest
+1	Undead Only	eunemvro:Eunemvro
+1	Unmtamed Form Only	diskah-night-watcher:Diskah Night Watcher
+1	War Only	taljjae-the-hermit:Taljjae (The Hermit)
+1	Within Amneros Only	amnerion:Amnerion
+1	Within Tanglebriar Only	briargeist:Briargeist
+1	Wood Only	tree-singer:Tree Singer
+1	and Zombies	cranium-preserver:Cranium Preserver
+1	hail only each round	sthira:Sthira
+1	manifests snowfall instead of mist	rai-sho-postulant:Rai Sho Postulant
+1	or Rattling Sounds Only	cullitox:Cullitox
+1	plant creatures only	zomok:Zomok
+1	root vegetables only	root-leshy-groundskeeper:Root Leshy Groundskeeper
+1	to or from the Ethereal Plane only	spirit-binder:Spirit Binder
+1	to the Harrowed Realm | or Netherworld only	sonnorae:Sonnorae
+1	tumbleweeds and scrubland brush only	tumbleweed-leshy-courier:Tumbleweed Leshy Courier
+1	with Jin-Hae only	cloudsplitter:Cloudsplitter
+13	Good Only	agent-of-the-gray-queen:Agent of the Gray Queen, agradaemon:Agradaemon
+2	Astral or Material Plane Only	soul-skelm:Soul Skelm, transformed-bremix-9-10:Transformed Bremix (9-10)
+2	Biting Ants Only	king-of-biting-ants:King of Biting Ants, king-of-biting-ants:King of Biting Ants
+2	Daemons Only	urdefhan-high-tormentor:Urdefhan High Tormentor, urdefhan-high-tormentor-pfs-4-11:Urdefhan High Tormentor (PFS 4-11)
+2	Remove Frightened Only	captain-shenga-heartrender:Captain Shenga Heartrender, shenga-heartrender:Shenga Heartrender
+2	To Hell Only	diabolic-archdragon:Diabolic Archdragon, diabolic-archdragon-spellcaster:Diabolic Archdragon (Spellcaster)
+2	Water Elementals only	evindra:Evindra, nereid:Nereid
+2	Weeds Only	hogweed-leshy-1-2:Hogweed Leshy (1-2), hogweed-leshy-3-4:Hogweed Leshy (3-4)
+2	Zombie Only	bakeneko:Bakeneko, bakeneko:Bakeneko
+2	shadows and greater shadows only	umbral-archdragon:Umbral Archdragon, umbral-archdragon-spellcaster:Umbral Archdragon (Spellcaster)
+2	shadows only	umbral-dragon-ancient:Umbral Dragon (Ancient), umbral-dragon-ancient-spellcaster:Umbral Dragon (Ancient, Spellcaster)
+2	to Shadow Plane or Material Plane Only	ghiasi:Ghiasi, ghiono:Ghiono
+3	Dinosaurs Only	saurian-warmonger:Saurian Warmonger, saurian-worldwatcher:Saurian Worldwatcher
+3	Good only	derghodaemon:Derghodaemon, olethrodaemon:Olethrodaemon
+3	Good or Evil Only	marid:Marid, perizia-5-6:Perizia (5-6)
+3	Lawful only	the-scholar-of-sorts-1-2:The Scholar of Sorts (1-2), the-scholar-of-sorts-3-4:The Scholar of Sorts (3-4)
+3	Mochi Only	tanuki-mastermind:Tanuki Mastermind, tanuki-prankster:Tanuki Prankster
+3	Only when in bright light | and only to an area in bright light	arcadian-lurker-in-light:Arcadian Lurker In Light, lurker-in-light:Lurker In Light
+3	Suzu Only	tanuki-mastermind:Tanuki Mastermind, tanuki-prankster:Tanuki Prankster
+3	Water Only	alzarius:Alzarius, evindra:Evindra
+3	to Astral Plane | or Material Plane only	burned-out-efreet:Burned-Out Efreet, run-down-efreet:Run-Down Efreet
+4	Dimension of Time and Universe only	time-archdragon:Time Archdragon, time-archdragon-spellcaster:Time Archdragon (Spellcaster)
+4	Earth Only	ibrium:Ibrium, stone-ghost:Stone Ghost
+4	Echo the Past	lithic-locus:Lithic Locus, lithic-locus:Lithic Locus
+4	First World and the Universe only	vorpal-archdragon:Vorpal Archdragon, vorpal-archdragon-spellcaster:Vorpal Archdragon (Spellcaster)
+4	From Heartstone	skarja:Skarja, skarja:Skarja
+4	to or from the First World only	fetch-behemoth:Fetch Behemoth, fetch-stalker:Fetch Stalker
+4	undead only	elder-wyrmwraith:Elder Wyrmwraith, elder-wyrmwraith:Elder Wyrmwraith
+6	Acid Only	tatterthread:Tatterthread, unshadowed-anchor-root:Unshadowed Anchor Root
+6	Gems Only	gold-dragon-adult:Gold Dragon (Adult), gold-dragon-adult-spellcaster:Gold Dragon (Adult, Spellcaster)
+6	to Astral Plane | or Material Plane Only	djinni:Djinni, efreeti:Efreeti
+7	Lawful Only	hundun-chaos-mage:Hundun Chaos Mage, mr-chitters-5-6:Mr. Chitters (5-6)
+8	Forest Terrain Only	forest-archdragon:Forest Archdragon, forest-archdragon-spellcaster:Forest Archdragon (Spellcaster)
+8	and Plants Only	forest-archdragon:Forest Archdragon, forest-archdragon-spellcaster:Forest Archdragon (Spellcaster)
+8	auditory only	wailing-archdragon:Wailing Archdragon, wailing-archdragon-spellcaster:Wailing Archdragon (Spellcaster)
+8	willing targets only	oath-archdragon:Oath Archdragon, oath-archdragon-spellcaster:Oath Archdragon (Spellcaster)

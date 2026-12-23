@@ -1,0 +1,42 @@
+{
+ "Blessed Sentinel": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration/ItemAlteration non lette"
+ },
+ "Demon-Hunting Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fiend Slayer": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Primal Guardian": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sacred Weapon": {
+  "status": "C",
+  "priority": "L",
+  "note": "1 dado dell'arma in piu' sul critico contro gli immondi, spunta «solo critico» del Colpo (weaponOptionalModifiers.ts)"
+ },
+ "Wild Dance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wylderheart Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Demon Lore (featSkillGrants); FlatModifier iniziativa con predicato (opzionale), GrantItem non letto"
+ },
+ "Wyldsinger": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

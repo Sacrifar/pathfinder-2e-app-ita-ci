@@ -1,0 +1,89 @@
+.custom-pack-modal { width: min(860px, 96vw); max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; }
+.custom-pack-modal .modal-content { overflow-y: auto; padding: 0.75rem 1rem; }
+.cpm-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--desktop-border-light); margin-bottom: 8px; }
+.cpm-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; color: inherit; }
+.cpm-tabs button.active { border-bottom-color: var(--desktop-accent-gold); font-weight: 600; }
+.cpm-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.cpm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cpm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--desktop-border-light); border-radius: 6px; }
+.cpm-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.cpm-row-actions .danger, .cpm-footer .danger { color: var(--color-error); }
+/* nel pacchetto i tasti di piede e righe hanno `color: inherit` più sotto: serve il contenitore (la riga sopra vale fuori di lì) */
+.custom-pack-modal .cpm-row-actions .danger, .custom-pack-modal .cpm-footer .danger { color: var(--color-error); }
+.cpm-empty { opacity: 0.7; font-style: italic; }
+.cpm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.cpm-field { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.cpm-field input, .cpm-field select, .cpm-field textarea { width: 100%; box-sizing: border-box; }
+.cpm-wide { grid-column: 1 / -1; }
+.cpm-inline { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+.cpm-effect { border: 1px solid var(--desktop-border-light); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+.cpm-effect-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cpm-link-btn { background: none; border: 0; cursor: pointer; color: var(--color-error); padding: 2px 6px; }
+.cpm-add-effect { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; min-width: 0; max-width: 100%; }
+.cpm-add-effect select { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+.cpm-add-effect input[type="number"] { flex: 0 1 4.5em; min-width: 0; }
+.cpm-req-row { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
+.cpm-req-type { min-width: 90px; font-size: 0.85rem; opacity: 0.8; }
+.cpm-spell-results { list-style: none; margin: 4px 0 0; padding: 0; max-height: 160px; overflow-y: auto; border: 1px solid var(--desktop-border-light); border-radius: 4px; }
+.cpm-spell-results button { width: 100%; text-align: left; background: none; border: 0; padding: 4px 8px; cursor: pointer; color: inherit; }
+.cpm-spell-results button:hover { background: var(--bg-secondary, #2a2a2a); }
+.cpm-preview { border: 1px dashed var(--desktop-border-light); border-radius: 6px; padding: 8px; margin: 8px 0; }
+.cpm-preview ul { margin: 4px 0 0; padding-left: 18px; }
+.cpm-error { color: var(--color-error); font-size: 0.85rem; }
+.cpm-editor-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.cpm-footer { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0.75rem 1rem; }
+.cpm-message { margin-right: auto; font-size: 0.85rem; }
+.cpm-tabs[hidden] { display: none; }
+/* L04: sulla scheda mobile la regola generale `*-tabs` (una riga che scorre) e `min-width: 0` (mobile-character-sheet.css) stringevano le linguette
+   a 44 px con l'etichetta tagliata. Come le linguette di «Aggiungi bonus»: vanno a capo, tutte visibili e intere. Niente `display` (c'e' `[hidden]`). */
+@media (max-width: 767.98px) {
+    html body:has(.mobile-sheet-host) .modal-overlay .custom-pack-modal .cpm-tabs { flex-wrap: wrap; overflow: visible; }
+    html body:has(.mobile-sheet-host) .modal-overlay .custom-pack-modal .cpm-tabs > button { flex: 1 0 auto; white-space: nowrap; }
+}
+/* Save / Cancel stay in reach while the long form scrolls (all editors: feats, spells, companions, materials, ancestries, classes) */
+.custom-pack-modal .cpm-editor-actions {
+    position: sticky; bottom: -0.75rem; z-index: 2; margin: 8px -1rem -0.75rem; padding: 8px 1rem;
+    background: var(--bg-elevated, var(--bg-secondary, #1a1a1a)); border-top: 1px solid var(--desktop-border-light);
+}
+/* Fieldsets have an intrinsic min-width: without this they push the form wider than the dialog */
+.custom-pack-modal fieldset { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* `.cpm-effects` e' l'editor degli effetti: sta anche nella finestra dell'oggetto personalizzato (scheda e pannello GM),
+   fuori da `.custom-pack-modal`, e li' deve avere lo stesso aspetto. */
+.custom-pack-modal .cpm-field, .cpm-effects .cpm-field, .custom-pack-modal .cmat-kind { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* `/gm/session` sta dentro `.gm-session`, le cui regole su label, button, input e select (gm-session.css) battono una classe sola. */
+.cpm-effects .cpm-field { align-items: stretch; gap: 2px; margin: 0; }
+.cpm-effects .cpm-field input, .cpm-effects .cpm-field select, .cpm-effects .cpm-add-effect select, .cpm-effects .cpm-add-effect button, .cpm-effects .cpm-effect-head button { margin: 0; }
+@media (max-width: 600px) {
+    .custom-pack-modal { width: 100vw; max-height: 100vh; max-height: 100dvh; border-radius: 0; }
+    /* An editor open: the form takes the whole screen (header + scrolling form + sticky actions) */
+    .custom-pack-modal.cpm-editing { height: 100vh; height: 100dvh; }
+    .custom-pack-modal.cpm-editing .modal-content { flex: 1 1 auto; min-height: 0; }
+    .cpm-row { flex-direction: column; align-items: flex-start; }
+    .cpm-footer { position: sticky; bottom: 0; }
+}
+.custom-pack-modal .cpm-row-actions button, .custom-pack-modal .cpm-footer button, .custom-pack-modal .cpm-editor-actions button, .custom-pack-modal .cpm-toolbar button, .custom-pack-modal .cpm-add-effect button, .cpm-effects .cpm-add-effect button {
+    padding: 4px 10px; border: 1px solid var(--desktop-border-light); border-radius: 4px; background: var(--bg-secondary, #2a2a2a); color: inherit; cursor: pointer;
+}
+
+/* Custom buff library (BuffBrowser tab) */
+.cbl-select { background: none; border: 0; color: inherit; cursor: pointer; text-align: left; padding: 0; flex: 1 1 140px; min-width: 0; }
+.cbl-preview { flex-basis: 100%; margin: 0; }
+.cbl-applied { margin-top: 12px; }
+.custom-buff-library .cpm-row.selected { border-color: var(--desktop-accent-gold); }
+@media (max-width: 480px) { .custom-buff-library .cpm-row-actions { width: 100%; } }
+
+/* Custom ancestries / classes (lotto 4c) */
+.cco-caster { border: 1px solid var(--desktop-border-light); border-radius: 6px; padding: 8px; margin: 8px 0; }
+.cco-slots { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+.cco-slots table { border-collapse: collapse; font-size: 0.8rem; }
+.cco-slots th, .cco-slots td { padding: 2px 4px; text-align: center; }
+.cco-slots input { width: 3em; box-sizing: border-box; }
+.custom-pack-modal h4, .cpm-effects h4 { margin: 12px 0 6px; }
+
+/* Bersagli di tocco sul telefono (44 px). Senza `.mobile-sheet-host`: la finestra si apre anche dalla home, dove la scheda non c'e'.
+   Le caselle sono dentro `label.cpm-inline`: e' la riga intera ad attivarle. */
+@media (max-width: 767.98px) {
+    .custom-pack-modal .modal-close { min-width: 44px; min-height: 44px; }
+    .custom-pack-modal :is(.cpm-tabs, .cpm-footer, .cpm-toolbar, .cpm-row-actions, .cpm-gear-group, .cpm-editor-actions, .cpm-add-effect) > button { min-height: 44px; }
+    .custom-pack-modal label.cpm-inline { min-height: 44px; }
+}
