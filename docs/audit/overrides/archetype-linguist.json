@@ -1,0 +1,37 @@
+{
+ "Analyze Idiolect": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Inganno con predicato (opzionale)"
+ },
+ "Crude Communication": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Linguist Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Societa' (ChoiceSet+ActiveEffectLike, upgrade se gia' addestrata) + GrantItem lingue; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Multilingual Cipher": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier prove con predicato (opzionale)"
+ },
+ "Phonetic Training": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Read Shibboleths": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spot Translate": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
