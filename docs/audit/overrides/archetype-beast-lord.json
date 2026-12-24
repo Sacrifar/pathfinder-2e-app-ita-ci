@@ -1,0 +1,57 @@
+{
+ "Beast Lord Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "compagno unito gestito da beastLord.ts + BeastLordModal (livello 12 mitico); dettaglio non verificato; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Chosen Ward": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Guarded Domain": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "We Are One": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption/EphemeralEffect non lette"
+ },
+ "Bat Around": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Defend Our Union": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Telepathic Union": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unified Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Creature of Myth": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet/ItemAlteration/DamageAlteration non lette"
+ },
+ "Pack of the Beast Lord": {
+  "status": "P",
+  "priority": "L",
+  "note": "voce in BeastLordModal/beastLord.ts; effetto numerico non verificato"
+ },
+ "One Life, Two Vessels": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
