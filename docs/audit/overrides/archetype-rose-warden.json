@@ -1,0 +1,47 @@
+{
+ "Holy Flower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rise Up!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rose Warden Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Inganno addestrato/esperto (featSkillGrants); bonus a Mentire solo testo"
+ },
+ "Blessed Thorn Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Holy Bloom": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits non letta; competenza di lancio senza voce"
+ },
+ "Unbalancing Appearance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unfettering Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Liberated Mind": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wall of Roses": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ }
+}
