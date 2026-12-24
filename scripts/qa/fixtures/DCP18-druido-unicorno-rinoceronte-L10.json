@@ -1,0 +1,498 @@
+{
+  "id": "qa000943-0000-4000-8000-000000000943",
+  "name": "QA Druido Unicorno Rinoceronte L10",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "7s57JDCaiYYCAdFx",
+  "level": 10,
+  "abilityScores": {
+    "str": 19,
+    "dex": 16,
+    "con": 16,
+    "int": 10,
+    "wis": 20,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "wis",
+      "str"
+    ],
+    "background": [
+      "wis",
+      "str"
+    ],
+    "class": "wis",
+    "free": [
+      "wis",
+      "str",
+      "dex",
+      "con"
+    ],
+    "levelUp": {
+      "5": [
+        "wis",
+        "str",
+        "dex",
+        "con"
+      ],
+      "10": [
+        "wis",
+        "str",
+        "dex",
+        "con"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 118,
+    "max": 118,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "trained"
+    },
+    {
+      "category": "medium",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "mature-animal-companion-druid",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "beastmaster-dedication",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "incredible-companion-druid",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "ferocious-charge",
+      "level": 10,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "animal-companion",
+      "level": 1,
+      "source": "class",
+      "slotType": "class",
+      "grantedBy": "specialization:order_animal"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class:druid:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [
+    {
+      "id": "qa-unicorn",
+      "name": "Luce",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "unicorn",
+        "size": "large",
+        "level": 10,
+        "stage": "nimble",
+        "hitPoints": {
+          "current": 76,
+          "max": 76
+        },
+        "armorClass": 23,
+        "attacks": [
+          {
+            "name": "Horn",
+            "nameIt": "Corno",
+            "actionCost": 1,
+            "attackBonus": 15,
+            "damage": "1d8+3",
+            "damageType": "piercing",
+            "traits": []
+          },
+          {
+            "name": "Hoof",
+            "nameIt": "Zoccolo",
+            "actionCost": 1,
+            "attackBonus": 15,
+            "damage": "1d6+3",
+            "damageType": "bludgeoning",
+            "traits": [
+              "agile"
+            ]
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-unicorn-darkvision",
+            "kind": "sense",
+            "name": "Darkvision",
+            "nameIt": "Scurovisione",
+            "description": "Sees in darkness and dim light as if it were bright light, in black and white.",
+            "descriptionIt": "Vede nell'oscurità e nella luce fioca come se fosse luce intensa, in bianco e nero.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-unicorn-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-unicorn-mount",
+            "kind": "special",
+            "name": "Special: Mount; Speaks Common and Fey",
+            "nameIt": "Speciale: Cavalcatura; parla Comune e Fatato",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you). The unicorn speaks and understands Common and Fey. It has the beast, fey and holy traits (uncommon).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fatato e sacro (non comune).",
+            "type": "passive"
+          },
+          {
+            "id": "ac-unicorn-support",
+            "kind": "support",
+            "name": "Support Benefit",
+            "nameIt": "Beneficio di Supporto",
+            "description": "Until the start of your next turn, the unicorn's horn sheds bright light in a 10-foot radius. Within that light, you and your Strikes gain the holy trait and the benefits of a ghost touch rune.",
+            "descriptionIt": "Fino all'inizio del tuo turno successivo, il corno dell'unicorno emana luce intensa in un raggio di 3 m. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa tocco fantasma.",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 14,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 45
+        }
+      }
+    },
+    {
+      "id": "qa-rhinoceros",
+      "name": "Corno",
+      "type": "animal-companion",
+      "data": {
+        "companionType": "rhinoceros",
+        "size": "large",
+        "level": 10,
+        "stage": "nimble",
+        "hitPoints": {
+          "current": 98,
+          "max": 98
+        },
+        "armorClass": 23,
+        "attacks": [
+          {
+            "name": "Horn",
+            "nameIt": "Corno",
+            "actionCost": 1,
+            "attackBonus": 15,
+            "damage": "1d8+3",
+            "damageType": "piercing",
+            "traits": []
+          }
+        ],
+        "specialAbilities": [
+          {
+            "id": "ac-rhinoceros-scent",
+            "kind": "sense",
+            "name": "Scent (imprecise, 30 ft)",
+            "nameIt": "Fiuto (impreciso, 9 m)",
+            "description": "Imprecise sense of smell within 30 ft.",
+            "descriptionIt": "Fiuto impreciso entro 9 m.",
+            "type": "passive"
+          },
+          {
+            "id": "ac-rhinoceros-mount",
+            "kind": "special",
+            "name": "Special: Mount",
+            "nameIt": "Speciale: Cavalcatura",
+            "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti).",
+            "type": "passive"
+          },
+          {
+            "id": "ac-rhinoceros-support",
+            "kind": "support",
+            "name": "Support Benefit",
+            "nameIt": "Beneficio di Supporto",
+            "description": "Your rhino swings its heavy head to unbalance your enemy. The first creature within your rhino's reach that you hit and deal damage to before the start of your next turn becomes clumsy 1 until the end of your next turn.",
+            "descriptionIt": "Il tuo rinoceronte agita la testa pesante per sbilanciare il nemico. La prima creatura entro la portata del rinoceronte che colpisci e danneggi prima dell'inizio del tuo turno successivo diventa Maldestra 1 fino alla fine del tuo turno successivo.",
+            "type": "action",
+            "actionCost": 1
+          }
+        ],
+        "perception": 13,
+        "Fortitude": "trained",
+        "reflex": "trained",
+        "will": "trained",
+        "speed": {
+          "land": 30
+        }
+      }
+    }
+  ],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "order_animal",
+  "spellcasting": {
+    "builtForClassId": "7s57JDCaiYYCAdFx",
+    "tradition": "primal",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "expert",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "max": 1,
+      "current": 1
+    },
+    "focusSpells": [
+      "Zmh4ynfnCtwKeAYl"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "archetypeDedications": {
+    "beastmaster": {
+      "dedicationLevel": 6,
+      "featsCount": 2
+    }
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "druidCompanion": {
+    "companionTypeId": "boar",
+    "hitPoints": {
+      "current": 108,
+      "max": 108
+    },
+    "incredibleChoice": "nimble"
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
