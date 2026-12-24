@@ -1,0 +1,27 @@
+{
+ "Command Corpse": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem concede il talento Command Undead; modifiche del testo non applicate"
+ },
+ "Corpse Tender Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Diplomazia (ActiveEffectLike); uso di Diplomazia sui non morti senza mente solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Corpse Tender's Font": {
+  "status": "A",
+  "priority": "L",
+  "note": "Harm 1/giorno registrato in innateSpellSourcesArchetype"
+ },
+ "Imbue Mindlessness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Improved Command Corpse": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
