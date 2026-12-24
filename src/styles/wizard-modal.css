@@ -1,0 +1,685 @@
+/* Wizard Modal Styles */
+
+.wizard-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.wizard-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    margin-bottom: 1rem;
+}
+
+.wizard-tab {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wizard-tab:hover:not(:disabled) {
+    color: var(--desktop-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.wizard-tab.active {
+    color: var(--desktop-accent-gold);
+    border-bottom-color: var(--desktop-accent-gold);
+}
+
+.wizard-tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-gold);
+    color: var(--desktop-bg);
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Overview Tab */
+:where(.wizard-modal-content) .overview-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.wizard-modal-content) .class-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.wizard-modal-content) .class-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+}
+
+:where(.wizard-modal-content) .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 1rem 0;
+}
+
+:where(.wizard-modal-content) .subsection-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 0.75rem 0;
+}
+
+:where(.wizard-modal-content) .key-features {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.wizard-modal-content) .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.wizard-modal-content) .feature-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+:where(.wizard-modal-content) .feature-icon {
+    font-size: 24px;
+    margin-bottom: 0.5rem;
+}
+
+:where(.wizard-modal-content) .feature-name {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .feature-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--desktop-accent-gold);
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .feature-description {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.wizard-modal-content) .feat-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+.prodigy-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 0.25rem;
+}
+
+/* School Spells */
+.school-spells {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.wizard-modal-content) .spells-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.wizard-modal-content) .spell-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+:where(.wizard-modal-content) .spell-rank {
+    font-size: 12px;
+    color: var(--desktop-accent-gold);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .spell-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .spell-description {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+/* School Tab */
+.school-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tab-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.schools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.school-card {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.school-card:hover {
+    border-color: var(--desktop-accent-gold);
+    background: rgba(255, 215, 0, 0.05);
+}
+
+.school-card.selected {
+    border-color: var(--desktop-accent-gold);
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.school-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+.school-source {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.school-description {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+:where(.wizard-modal-content) .selected-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--desktop-accent-gold);
+    color: var(--desktop-bg);
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Thesis Tab */
+.thesis-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.theses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.thesis-card {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.thesis-card:hover {
+    border-color: var(--desktop-accent-gold);
+    background: rgba(255, 215, 0, 0.05);
+}
+
+.thesis-card.selected {
+    border-color: var(--desktop-accent-gold);
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.thesis-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+.thesis-source {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.thesis-description {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+}
+
+.thesis-feat-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.thesis-abilities {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.wizard-modal-content) .ability-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+:where(.wizard-modal-content) .ability-item:last-child {
+    margin-bottom: 0;
+}
+
+:where(.wizard-modal-content) .ability-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .ability-description {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+/* Spellbook Tab */
+.spellbook-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.spellbook-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.wizard-modal-content) .stat-item {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+:where(.wizard-modal-content) .stat-label {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+:where(.wizard-modal-content) .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--desktop-accent-gold);
+}
+
+.spells-by-rank {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.rank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.5rem;
+}
+
+.rank-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.5rem;
+    text-align: center;
+}
+
+:where(.wizard-modal-content) .rank-label {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.rank-count {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--desktop-accent-gold);
+}
+
+.signature-spells {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.signature-description {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.signature-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.signature-item {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid var(--desktop-accent-gold);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 12px;
+    color: var(--desktop-text);
+}
+
+/* Spell Mastery (livello 20): una riga per rango con il menu di scelta, elenco nella carta della panoramica */
+.spell-mastery-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mastery-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.mastery-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mastery-rank {
+    flex: 0 0 4.5rem;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.mastery-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.4rem 0.5rem;
+    font-size: 12px;
+    color: var(--desktop-text);
+}
+
+.mastery-select:disabled {
+    opacity: 0.5;
+}
+
+/* Tasti d'azione del Legame Arcano e delle tesi (non sono linguette): in riga, a capo se non entrano; spenti si vedono e non rispondono */
+:where(.wizard-modal-content) .wizard-bond-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+:where(.wizard-modal-content) .btn-secondary:disabled {
+    background: var(--bg-tertiary);
+    border-color: var(--border-primary);
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Scelte salvate che non contano (non più nel libro...): nome e pulsante per toglierle */
+.mastery-inactive-list {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.mastery-inactive-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 12px;
+    color: var(--desktop-text);
+}
+
+.mastery-inactive-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mastery-remove-btn {
+    flex: none;
+    min-height: 28px;
+    padding: 0.2rem 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--desktop-text);
+    cursor: pointer;
+}
+
+.mastery-remove-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.mastery-card-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    font-size: 12px;
+    text-align: left;
+    color: var(--desktop-text);
+}
+
+.mastery-card-list .mastery-rank {
+    display: inline-block;
+    flex: none;
+    min-width: 3.5rem;
+}
+
+/* Feats Tab */
+:where(.wizard-modal-content) .feats-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.key-feats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+:where(.wizard-modal-content) .feat-badge {
+    padding: 0.5rem 0.75rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+:where(.wizard-modal-content) .feat-badge.legendary {
+    background: var(--desktop-accent-gold);
+    color: black;
+}
+
+:where(.wizard-modal-content) .feat-list {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+/* Empty State */
+:where(.wizard-modal-content) .empty-state {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+}
+
+:where(.wizard-modal-content) .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+}
+
+:where(.wizard-modal-content) .empty-state-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--desktop-text);
+    margin-bottom: 0.5rem;
+}
+
+:where(.wizard-modal-content) .empty-state-hint {
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Scrollbar Styling */
+.wizard-modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.wizard-modal-content::-webkit-scrollbar-track {
+    background: var(--desktop-bg-tertiary);
+    border-radius: 4px;
+}
+
+.wizard-modal-content::-webkit-scrollbar-thumb {
+    background: var(--desktop-border);
+    border-radius: 4px;
+}
+
+.wizard-modal-content::-webkit-scrollbar-thumb:hover {
+    background: var(--desktop-accent-gold);
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .wizard-tabs {
+        flex-wrap: wrap;
+    }
+
+    .wizard-tab {
+        font-size: 12px;
+        padding: 0.5rem 0.75rem;
+    }
+
+    :where(.wizard-modal-content) .feature-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .schools-grid,
+    .theses-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Mobile: lo scroller è quello di .modal-content (flex:1), niente tetto proprio più basso (B213) */
+@media (max-width: 767.98px) {
+    .wizard-modal-content {
+        max-height: none;
+        overflow: visible;
+    }
+
+    /* Spell Mastery: rango sopra il menu, menu a tutta larghezza */
+    .mastery-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+    }
+
+    .mastery-row .mastery-rank {
+        flex: none;
+    }
+}
