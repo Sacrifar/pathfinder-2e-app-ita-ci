@@ -1,0 +1,12 @@
+diff --git a/src/utils/recalcSpells.ts b/src/utils/recalcSpells.ts
+--- a/src/utils/recalcSpells.ts
++++ b/src/utils/recalcSpells.ts
+@@ -340,7 +340,7 @@ function buildDedicationEntries(character: Character): Character {
+             && proficiency === getInnateBaseProficiency(character.level)) {
+             const id = dedicationId(ded.archetypeSlug);
+             const source = getEffectiveFeats(character).find(f => (getFeatById(f.featId)?.id ?? f.featId) === id);
+-            if (source) return { tradition, spellcastingType, keyAbility, proficiency: getInnateBaseProficiency(source.level) };
++            if (source) return { tradition, spellcastingType, keyAbility, proficiency };
+         }
+         return { tradition, spellcastingType, keyAbility, proficiency };
+     };
