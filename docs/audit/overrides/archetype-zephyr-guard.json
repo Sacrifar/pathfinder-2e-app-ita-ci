@@ -1,0 +1,27 @@
+{
+ "Decry Thief": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Know the Beat": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Diplomazia/prove con predicato (opzionale)"
+ },
+ "Relentless Disarm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unfazed Assessment": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Zephyr Guard Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione con predicato (opzionale); Societa' esperta con ActiveEffectLike"
+ }
+}

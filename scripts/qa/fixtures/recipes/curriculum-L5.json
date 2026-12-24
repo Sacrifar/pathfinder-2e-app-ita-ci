@@ -1,0 +1,15 @@
+{
+  "base": "DC1-mago-chierico-L5.json",
+  "out": "FB1-mago-curriculum-mancante-L5.json",
+  "set": {
+    "id": "qa000671-0000-4000-8000-000000000671",
+    "name": "Mago QA curriculum L5",
+    "wizardArcaneSchool": "YZ2XPmx1WHyWtM0g",
+    "spellcasting.preparedSlots.1": [
+      { "spellId": "gKKqvLohtrSJj3BM" },
+      { "spellId": "gKKqvLohtrSJj3BM" },
+      { "spellId": "gKKqvLohtrSJj3BM" },
+      { "spellId": "gKKqvLohtrSJj3BM" }
+    ]
+  }
+}

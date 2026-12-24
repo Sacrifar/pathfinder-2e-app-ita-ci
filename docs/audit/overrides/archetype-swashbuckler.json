@@ -1,0 +1,32 @@
+{
+ "Advanced Flair": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento spadaccino (meta' livello) non offerta"
+ },
+ "Basic Flair": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento spadaccino 1-2; filtro livello non verificato"
+ },
+ "Finishing Precision": {
+  "status": "A",
+  "priority": "M",
+  "note": "Precise Strike (flag swashbuckler.preciseStrike, 789-update-precise-strike)"
+ },
+ "Swashbuckler Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "stile, Panache, CD swashbuckler, abilita' (swashbucklerArchetype, SwashbucklerArchetypeModal)"
+ },
+ "Swashbuckler's Riposte": {
+  "status": "A",
+  "priority": "M",
+  "note": "Opportune Riposte (swashbucklerArchetype)"
+ },
+ "Swashbuckler's Speed": {
+  "status": "A",
+  "priority": "M",
+  "note": "bonus di velocita' con/senza Panache (hasSwashbucklersSpeed, swashbucklerArchetype)"
+ }
+}
