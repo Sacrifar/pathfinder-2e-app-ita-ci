@@ -1,0 +1,117 @@
+import { collection, doc, getDocFromServer, getDocsFromServer, setDoc } from 'firebase/firestore';
+import type { User } from 'firebase/auth';
+import { auth, db } from './firebase';
+import type { GMMonster } from '../data/gmMonsters';
+import { GM_MONSTERS_KEY, isGMMonster, loadGMMonsters, normalizeGMMonster, saveGMMonsters } from '../utils/gmMonsterStorage';
+import {
+    applyLocalMonsterChangeToTombstones, GM_MONSTER_TOMBSTONES_KEY, GM_MONSTERS_SYNCED_EVENT, loadMonsterTombstones,
+    mergeGMMonsters, monsterStamp, parseCloudMonsterDocs, saveMonsterTombstones,
+} from '../utils/gmMonsterSync';
+import { forgetFailedCustomKey } from '../utils/safeStorage';
+import { boundedWrite, createCloudSync } from './cloudSyncEngine';
+
+/**
+ * The Bestiary of a GM account lives in users/{uid}/gmMonsters/{monsterId}, one document per monster (covered by the
+ * owner-only users/{uid}/** rule). localStorage stays the working copy and the fallback when signed out or offline.
+ * Before this the whole list was one document, users/{uid}/data/gmMonsters: it is still read (never written) so old
+ * cloud data is imported once.
+ */
+const COLLECTION = 'gmMonsters';
+const LEGACY_DOC = ['data', 'gmMonsters'] as const;
+
+export interface GMMonstersSyncResult {
+    uploaded: number;
+    downloaded: boolean;
+}
+
+function clean<T>(data: T): T {
+    return JSON.parse(JSON.stringify(data)) as T;
+}
+
+async function readLegacyMonsters(uid: string): Promise<GMMonster[]> {
+    try {
+        const snap = await getDocFromServer(doc(db, 'users', uid, ...LEGACY_DOC));
+        const data = snap.exists() ? snap.data() : null;
+        return Array.isArray(data?.monsters) ? (data.monsters as unknown[]).filter(isGMMonster).map(normalizeGMMonster) : [];
+    } catch (e) {
+        console.warn('Legacy GM monsters document unavailable:', e);
+        return [];
+    }
+}
+
+/**
+ * Local-first two-way sync. Local storage is re-read right after the cloud fetch so edits made while the request was
+ * in flight are merged, not lost. Monsters only on this device (first login, offline edits) are uploaded; monsters only
+ * in the cloud (another browser) are downloaded. Without a user, or with unreadable local data, it does nothing.
+ */
+async function syncMonsters(isStale: () => boolean, user?: User | null): Promise<GMMonstersSyncResult | null> {
+    const activeUser = user || auth.currentUser;
+    if (!activeUser) return null;
+    const snapshot = await getDocsFromServer(collection(db, 'users', activeUser.uid, COLLECTION));
+    const legacy = await readLegacyMonsters(activeUser.uid);
+    if (isStale()) return null;
+    const docs: Array<{ id: string; data: unknown }> = [];
+    snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
+    const cloud = parseCloudMonsterDocs(docs);
+
+    const loaded = loadGMMonsters();
+    if (!loaded.ok) return null; // never overwrite data we cannot read
+    const merged = mergeGMMonsters({ monsters: loaded.monsters, tombstones: loadMonsterTombstones() }, cloud, legacy);
+
+    let downloaded = false;
+    if (merged.changedLocal && saveGMMonsters(merged.monsters, false) && saveMonsterTombstones(merged.tombstones, false)) downloaded = true;
+
+    let uploaded = 0;
+    for (const monster of merged.uploadMonsters) {
+        if (isStale()) return null;
+        const data = clean({ id: monster.id, monster, updatedAt: monsterStamp(monster), deleted: false });
+        const ref = doc(db, 'users', activeUser.uid, COLLECTION, monster.id);
+        await boundedWrite(`users/${activeUser.uid}/${COLLECTION}/${monster.id}`, data, () => setDoc(ref, data));
+        uploaded++;
+    }
+    for (const { id, deletedAt } of merged.uploadTombstones) {
+        if (isStale()) return null;
+        const data = { id, deleted: true, deletedAt, updatedAt: deletedAt };
+        const ref = doc(db, 'users', activeUser.uid, COLLECTION, id);
+        await boundedWrite(`users/${activeUser.uid}/${COLLECTION}/${id}`, data, () => setDoc(ref, data));
+        uploaded++;
+    }
+    if (isStale()) return null;
+    if (downloaded && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_MONSTERS_SYNCED_EVENT));
+    return { uploaded, downloaded };
+}
+
+const engine = createCloudSync<GMMonstersSyncResult>(syncMonsters);
+
+export const syncGMMonstersWithCloud = engine.sync;
+/** Opening the Bestiary / login / foreground: skipped inside the throttle window unless forced. */
+export const syncGMMonstersThrottled = engine.throttled;
+/** Drain pending work before sign-out; a failed final upload rejects so the caller keeps the account and local data.
+ *  Accounts that never used the Bestiary (nothing local, no tombstones) skip the cloud round entirely. */
+export async function flushGMMonstersCloud(): Promise<void> {
+    const loaded = loadGMMonsters();
+    if (loaded.ok && loaded.monsters.length === 0 && Object.keys(loadMonsterTombstones()).length === 0) return;
+    await engine.flush();
+}
+
+/** Call after every local change (create, edit, delete): records tombstones for removals, then pushes (debounced, with retry). */
+export function notifyGMMonstersChanged(previous: readonly GMMonster[], next: readonly GMMonster[]): void {
+    saveMonsterTombstones(applyLocalMonsterChangeToTombstones(previous, next, loadMonsterTombstones()));
+    engine.notifyChanged();
+}
+
+/** Discard the previous account's local Bestiary without uploading deletions. */
+export function clearLocalGMMonsters(): void {
+    engine.reset();
+    // B607: a failed write of the old account's data must not be retried (it would bring the data back and upload it to the new account).
+    forgetFailedCustomKey(GM_MONSTERS_KEY);
+    forgetFailedCustomKey(GM_MONSTER_TOMBSTONES_KEY);
+    localStorage.removeItem(GM_MONSTERS_KEY);
+    localStorage.removeItem(GM_MONSTER_TOMBSTONES_KEY);
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_MONSTERS_SYNCED_EVENT));
+}
+
+/** Test helper. */
+export function _resetGMMonstersSyncForTests(): void {
+    engine.reset();
+}
