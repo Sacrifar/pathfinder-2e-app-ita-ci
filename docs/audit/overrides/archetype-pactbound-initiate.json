@@ -1,0 +1,32 @@
+{
+ "Bound in Ice": {
+  "status": "D",
+  "priority": "L",
+  "note": "CreatureSize/Resistance/GrantItem: taglia Grande e resistenze non verificate per l'archetipo"
+ },
+ "Crown of the Saumen Kar": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scent 30 ft impreciso (subfeatures); Strike (corna) e FlatModifier furtivita' con predicato non letti"
+ },
+ "Curse of the Saumen Kar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Frostbite Runes": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier con predicato (opzionale); danno corna non letto"
+ },
+ "Ice Crafter": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Pactbound Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance al freddo letta dal motore (valore a formula non verificato); Hide/Sneak nella neve solo testo"
+ }
+}
