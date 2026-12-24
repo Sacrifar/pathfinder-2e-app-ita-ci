@@ -16,6 +16,26 @@ export function elencaProve(rapporto, root) {
     });
 }
 
+export const contaEseguite = copertura => Object.values(copertura).reduce((n, { s }) => n + Object.values(s).filter(Boolean).length, 0);
+
+// Un import lasciato a metà alla fine di un file di prova può strumentare un modulo che poi non gira: pochi sono leciti.
+const senzaContatoriLeciti = 0.05;
+
+/** `parte` è ciò che dichiara il processo che ha misurato (principale.mjs), `copertura` il rapporto letto: senza accordo la parte è rossa */
+export function controllaParte(id, parte, copertura) {
+    const errori = [];
+    const file = Object.keys(copertura).length, eseguite = contaEseguite(copertura);
+    if (!parte.processi || !parte.moduli || !file) errori.push('copertura vuota');
+    if (!eseguite) errori.push('nessuna istruzione eseguita');
+    if (file !== parte.file) errori.push(file + ' file letti, ' + parte.file + ' dichiarati');
+    if (eseguite !== parte.eseguite) errori.push(eseguite + ' istruzioni eseguite, ' + parte.eseguite + ' dichiarate');
+    const persi = parte.senzaContatori?.length;
+    if (!(persi <= parte.trasformati * senzaContatoriLeciti)) {
+        errori.push(persi + ' moduli strumentati su ' + parte.trasformati + ' senza contatori, es. ' + parte.senzaContatori?.slice(0, 5).join(' | '));
+    }
+    return errori.map(e => id + ': ' + e);
+}
+
 // Conta anche i titoli ripetuti, che nei test parametrizzati sono leciti.
 function conta(prove) {
     const m = new Map();
