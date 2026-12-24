@@ -1,0 +1,31 @@
+{
+ "which": "r3",
+ "steps": [
+  {
+   "k": "r3-ridotto",
+   "v": true
+  },
+  {
+   "k": "r3-setItem-ok",
+   "v": true
+  },
+  {
+   "k": "r3-dopo-riprova",
+   "v": {
+    "notice": 0
+   }
+  },
+  {
+   "k": "r3-ricomparsa",
+   "v": {
+    "n": 1,
+    "compact": false,
+    "collapseBtn": [
+     "Riduci",
+     "Esporta i personaggi (JSON)",
+     "Riprova a salvare"
+    ]
+   }
+  }
+ ]
+}

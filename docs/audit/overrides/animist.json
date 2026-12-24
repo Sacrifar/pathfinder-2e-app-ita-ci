@@ -1,0 +1,347 @@
+{
+ "Animist & Apparition Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "tradizione divina, preparati, slot Animist Spells per Day (spellSlotProgression ANIMIST_PROGRESSION) + modello apparizioni in animistApparitionCasting.ts: spellcasting.apparitionEntry (spontaneo, firma, repertorio = incantesimi delle apparizioni legate, slot 1 poi 2 per rango, 10o con Supreme Incarnation) mostrato in SpellsPanel; la tabella slot delle apparizioni e' assunta uguale a quella preparata (la tabella del manuale e' un'immagine, non verificabile dal testo); trucchi potenziati automaticamente non verificati"
+ },
+ "Animistic Practice": {
+  "status": "C",
+  "priority": "M",
+  "note": "la scelta della pratica e' salvata (classSpecializationId, animistApparitions.animisticPractice, featurePlanChoices) e mostrata in AnimistModal; il GrantItem del talento (Circle of Spirits, Relinquish Control, Apparition Sense, Spirit Familiar) non e' applicato da applyClassSpecializationSelection, quindi il talento va preso a mano; le invocazioni 9/17 sono solo testo"
+ },
+ "Apparition Attunement": {
+  "status": "P",
+  "priority": "H",
+  "note": "AnimistModal lega 2/3/4 apparizioni e la primaria; recalculateCharacter ora applica: Lore delle apparizioni (addestrato, esperto liv 8, maestro liv 16: recalcAbilitiesSkills), repertorio di apparizione (apparitionEntry) e incantesimo vessel della primaria come incantesimo focus. Non modellato: disperdere/riattunare, avatar (solo testo)"
+ },
+ "Crafter in the Vault": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati verificati contro Foundry (Lore, incantesimi per rango, vessel Traveling Workshop) in animistApparitions.ts, usati solo da AnimistModal; non entrano nel repertorio ne' nelle competenze Lore. Avatar: nameIt 'Bagno Incarnato' per Incarnate Dungeon e' un errore di traduzione"
+ },
+ "Custodian of Groves and Gardens": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Echo of Lost Moments": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Impostor in Hidden Places": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati corretti (rango 8 Disappearance, vessel Discomfiting Whispers) come Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Lamentation of Sinister Deals": {
+  "status": "C",
+  "priority": "H",
+  "note": "aggiunta a ANIMIST_APPARITIONS (14 su 14, dati da Foundry): selezionabile in AnimistModal; nessun effetto calcolato; nomi IT di incantesimi/vessel/avatar non tradotti"
+ },
+ "Liturgist": {
+  "status": "C",
+  "priority": "M",
+  "note": "selezionabile come pratica; Circle of Spirits non concesso in automatico; Dancing Invocation (Sostenere con Salto/Passo/Capriola) e Invocation of Praise (riduzione azioni, Circle gratis all'iniziativa) solo testo in ANIMISTIC_PRACTICES"
+ },
+ "Lurker in Devouring Dark": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Medium": {
+  "status": "C",
+  "priority": "M",
+  "note": "selezionabile come pratica; Relinquish Control non concesso; Dual Invocation (due apparizioni primarie, pool focus = max(incantesimi focus, primarie), max 3) e Invocation of Synchronization (+2 danni spirito sui Colpi, resistenza fisica meta' livello, debolezza spirito pari al livello, Recall Knowledge gratuito) solo testo, nessun calcolo"
+ },
+ "Monarch of the Fey Courts": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Reveler in Lost Glee": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Seer": {
+  "status": "C",
+  "priority": "M",
+  "note": "le regole Foundry (FlatModifier status +1/+2/+3 a CA e tiri salvezza contro infestazioni/spiriti/non morti incorporei, Resistenza spirito e vuoto meta' livello dal 9) NON sono applicate: slug fuori da APPLIED_CLASS_FEATURES e nessun codice dedicato; Apparition Sense non concesso. Solo testo in ANIMISTIC_PRACTICES"
+ },
+ "Shaman": {
+  "status": "C",
+  "priority": "M",
+  "note": "selezionabile come pratica; Spirit Familiar/Enhanced Familiar/Incredible Familiar non concessi in automatico; famiglio incorporeo (liv 17) solo testo; nessun modello di famiglio spirituale (solo animistApparitions.spiritFamiliar come campo UI)"
+ },
+ "Shepherd of Errant Winds": {
+  "status": "C",
+  "priority": "H",
+  "note": "aggiunta a ANIMIST_APPARITIONS (14 su 14, dati da Foundry): selezionabile in AnimistModal; nessun effetto calcolato; nomi IT di incantesimi/vessel/avatar non tradotti"
+ },
+ "Speaker in Sibilance": {
+  "status": "C",
+  "priority": "H",
+  "note": "aggiunta a ANIMIST_APPARITIONS (14 su 14, dati da Foundry): selezionabile in AnimistModal; nessun effetto calcolato; nomi IT di incantesimi/vessel/avatar non tradotti"
+ },
+ "Stalker in Darkened Boughs": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Steward of Stone and Fire": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Vanguard of Roaring Waters": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato"
+ },
+ "Witness to Ancient Battles": {
+  "status": "C",
+  "priority": "M",
+  "note": "dati (Lore, incantesimi, vessel) coincidono con Foundry; solo UI in AnimistModal, nessun effetto calcolato. Battlegrounds Lore/Heraldry Lore non sbloccano i talenti con requisito (Blazing Spirit, Grudge Strike)"
+ },
+ "Fortitude Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Tempra esperta liv 3 (savingThrows.fortitude prog(1,[3,2])), coincide con Foundry"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions FULL_CASTER: competenza di lancio esperta liv 7, letta in recalcDefenses (getSpellcastingProficiencyAtLevel) per CD e attacco incantesimi"
+ },
+ "Third Apparition": {
+  "status": "A",
+  "priority": "H",
+  "note": "getMaxApparitions(liv >= 7 = 3) limita la selezione in AnimistModal; +1 punto focus ora calcolato in focusCalculator (animistAudit.test.ts)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Percezione esperta liv 9 (perception prog(1,[9,2])), coincide con la classe Foundry"
+ },
+ "Expert Protections": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: armatura leggera/media/senza armatura e Riflessi esperti liv 11, coincide con Foundry"
+ },
+ "Simple Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: armi semplici e disarmato esperti liv 11"
+ },
+ "Master of Mind and Spirit": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra liv 13 da classProgressions; il successo->successo critico sui TS Volonta' e' dato genericamente dal rango maestro in saveDegreeUpgrades.ts (etichetta fonte 'Class feature', manca il nome nella mappa FEATURE_NAMES)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts (Animist in CASTER_LEVELS: liv 13) +2/+3/+4 per rango esperto/maestro/leggendario su armi e disarmato; coincide con Foundry"
+ },
+ "Fourth Apparition": {
+  "status": "A",
+  "priority": "H",
+  "note": "getMaxApparitions(liv >= 15 = 4) in AnimistModal; +1 punto focus (max 3) ora calcolato in focusCalculator (animistAudit.test.ts)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions FULL_CASTER: maestro liv 15, letto in recalcDefenses"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions FULL_CASTER: leggendario liv 19, letto in recalcDefenses"
+ },
+ "Supreme Incarnation": {
+  "status": "P",
+  "priority": "M",
+  "note": "slot di apparizione di 10o rango (liv 19) calcolato in apparitionEntry; il lancio di Avatar con la forma della primaria resta solo testo"
+ },
+ "Apparition Sense": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry; il senso impreciso (apparition sight 9 m) non e' tra i sensi della scheda; hasApparitionSense solo detector mostrato in AnimistModal"
+ },
+ "Channeler's Stance": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessuna regola e nessun codice: bonus di stato ai danni energetici e alla guarigione pari al rango dell'incantesimo non calcolato (nessuno stance/toggle)"
+ },
+ "Circle of Spirits": {
+  "status": "C",
+  "priority": "M",
+  "note": "AnimistModal permette di cambiare l'apparizione primaria (setPrimaryApparition) ma senza limite una volta per round; la regola del pool focus (max tra incantesimi focus e apparizioni legate, max 3) non e' calcolata"
+ },
+ "Relinquish Control": {
+  "status": "C",
+  "priority": "M",
+  "note": "toggleRelinquishControl salva animistApparitions.relinquishControlActive, mai letto da altro codice: +4 stato ai TS contro controllo, +2 circostanza ai Recall Knowledge con Lore delle apparizioni, limite azioni non calcolati. Il toggle situazionale self:effect:relinquish-control (usato da Instinctive Maneuvers) e' separato e non collegato"
+ },
+ "Spirit Familiar (Animist)": {
+  "status": "C",
+  "priority": "M",
+  "note": "GrantItem Pet risolto solo se e' un talento; AnimistModal sceglie l'apparizione manifestata (setSpiritFamiliar, campo spiritFamiliar) ma non esiste scheda/statistiche del famiglio ne' abilita' (4 abilita' al giorno)"
+ },
+ "Embodiment of the Balance": {
+  "status": "A",
+  "priority": "M",
+  "note": "Heal e Harm aggiunti al repertorio di apparizione (getApparitionRepertoire, solo se il talento e' attivo al livello corrente)"
+ },
+ "Grasping Spirits Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "regole Foundry (RollOption spellshape + ItemAlteration sulla descrizione) non producono effetto: portata +9 m e trascinamento (TS Tempra) non calcolati, nessun supporto spellshape"
+ },
+ "Spiritual Expansion Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "come Grasping Spirits Spell: ItemAlteration non letta, aree non modificate; hasSpiritualExpansionSpell e' solo detector"
+ },
+ "Apparition's Enhancement": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessuna regola: +1d6 danni spirito e tratto divino non calcolati; AnimistModal lo cerca come 'Apparitions Enhancement' (nome senza apostrofo, rawId 'unknown' in ANIMIST_FEAT_IDS: funziona solo via slug)"
+ },
+ "Channeled Protection": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessuna regola sul talento: +1 (+2 da rango 7) stato a CA e Riflessi per te e alleati adiacenti non calcolato; effetto Foundry collegato non importato"
+ },
+ "Walk the Wilds": {
+  "status": "A",
+  "priority": "M",
+  "note": "Animal Form aggiunto al repertorio di apparizione; la durata Sostenere 5 min con darkened forest form non e' modellata"
+ },
+ "Apparition Stabilization": {
+  "status": "B",
+  "priority": "L",
+  "note": "prova semplice CD 15/13/10 contro interruzione: solo testo"
+ },
+ "Blazing Spirit": {
+  "status": "P",
+  "priority": "M",
+  "note": "RollOption toggleable 'blazing-spirit' + Resistance all-damage = livello applicati dal toggle situazionale generico (activeRules/recalcDefenses): resistenza attiva finche' il toggle e' acceso, non solo contro il colpo scatenante; danno da fuoco di ritorno (1d6/2d6/3d6 + persistente) non calcolato; requisito Lore dell'apparizione non verificato"
+ },
+ "Grudge Strike": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle 'grudge-strike': +2 circostanza al colpire e 2d6 vuoto (DamageDice); DamageAlteration letta da situationalEffects (getDamageTypeAlteration): toggle manuale 'target:negative-healing' (bersaglio non morto/guarigione dal vuoto) cambia il tipo in vitalita' nel pannello situazionale e in getAppliedDamageDice; il tiro di danno mostra nell'etichetta i dadi extra col tipo (extraTypedDice, es. '+2d6 vitality', raddoppiati sul critico); toggle non limitato a un solo Colpo; requisito Lore non verificato"
+ },
+ "Medium's Awareness": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier stato a Percezione (+2/+3 liv 12/+4 liv 20) con predicato action:seek o check:type:initiative: modificatore opzionale sul tiro Percezione, scalato per livello (activeRules + situationalEffects; ticks in SkillsPanel/useInitiativeRoll)"
+ },
+ "Roaring Heart": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione che concede PF temporanei meta' livello/livello: solo testo"
+ },
+ "Apparition's Reflection": {
+  "status": "B",
+  "priority": "L",
+  "note": "recupero slot di apparizione una volta all'ora: solo testo (slot di apparizione assenti)"
+ },
+ "Instinctive Maneuvers": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier stato +2 ad Atletica con predicato self:effect:relinquish-control (toggle situazionale generico) e action:grapple/reposition/shove/trip (modificatore opzionale sul tiro); il toggle va acceso a mano, non segue Relinquish Control di AnimistModal"
+ },
+ "Spirit Walk": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: +2 stato a Recall Knowledge su spiriti/infestazioni/non morti, bonus CA/TS in esplorazione e resistenza meta' livello al primo turno solo testo; hasSpiritWalk e' solo detector"
+ },
+ "Wind Seeker": {
+  "status": "A",
+  "priority": "M",
+  "note": "Aerial Form aggiunto al repertorio; +1 stato ad Acrobazia con toggle situazionale 'self:effect:wind-seeker-form' (featSupplementRules), da accendere a mano quando la forma da' un modificatore Acrobazia specifico"
+ },
+ "Apparition's Quickening": {
+  "status": "B",
+  "priority": "L",
+  "note": "riduzione azioni di un incantesimo: solo testo"
+ },
+ "Fly on Shadowed Wings": {
+  "status": "B",
+  "priority": "M",
+  "note": "Velocita' di volo = terrestre e resistenza ai danni di precisione pari al livello per 10 minuti: nessuna regola, nessun toggle"
+ },
+ "Incredible Familiar (Animist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "6 abilita' del famiglio al giorno invece di 4: nessun modello famiglio"
+ },
+ "Apparition Cloud": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: Occultato, terreno difficile adiacente; solo testo"
+ },
+ "Shadows Within Shadows": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: solo testo"
+ },
+ "Whispers of Warning": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: attaccante tira due volte, solo testo"
+ },
+ "Banish Falsehoods of Flesh": {
+  "status": "B",
+  "priority": "L",
+  "note": "contrastare polimorfia con Religione: solo testo"
+ },
+ "Cardinal Guardians": {
+  "status": "B",
+  "priority": "L",
+  "note": "+2 stato agli attacchi incantesimo e -2 ai TS del bersaglio dopo successo con incantesimo di apparizione: nessun toggle ne' calcolo"
+ },
+ "Forest's Heart": {
+  "status": "C",
+  "priority": "M",
+  "note": "stance 'stance:forests-heart' in STANCE_STRIKES (grantedUnarmedStrikes.ts): selezionabile in WeaponsPanel, offre l'attacco disarmato Radici e Rampicanti 4d8 contundenti, brawling, finesse/grapple/reach-30; runa di potenziamento (handwraps) via pipeline disarmati; le rune striking non si sommano (verificato sul manuale War of Immortals: damageBreakdown e WeaponsPanel le azzerano per quest'arma); requisito Forest/Herbalism Lore non controllato (promemoria al tavolo)"
+ },
+ "Jester's Gambol": {
+  "status": "B",
+  "priority": "M",
+  "note": "ignorare terreno difficile e resistenza meta' livello contro animali/bestie/folletti/funghi/piante: nessuna regola, nessun toggle"
+ },
+ "Monstrous Inclinations": {
+  "status": "P",
+  "priority": "M",
+  "note": "Monstrosity Form aggiunto al repertorio; requisito Forest/Ocean Lore e opzioni speciali di darkened forest/devouring dark non verificati"
+ },
+ "Spiritual Spellshape Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "stance che rende gratuita una spellshape: solo testo"
+ },
+ "Cycle of Souls": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: Passo + stance, solo testo"
+ },
+ "Spirit's Sacrifice": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: evita la morte, Ferito a 1, recupera 2x livello PF; solo testo"
+ },
+ "Eternal Guide": {
+  "status": "C",
+  "priority": "L",
+  "note": "la citta' scelta e' salvata (animistApparitions.eternalGuideSettlement, scelta in featurePlanChoices); effetto narrativo senza numeri"
+ },
+ "True Channel Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "con il talento (e liv 20) aggiunge uno slot preparato di 10o rango (processApparitionSpellcasting); senza talento nessuno slot di 10o (ANIMIST_PROGRESSION arriva al 9o)"
+ }
+}
