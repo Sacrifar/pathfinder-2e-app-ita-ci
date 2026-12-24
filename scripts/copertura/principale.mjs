@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import modulo from '@vitest/coverage-istanbul';
 import libCoverage from 'istanbul-lib-coverage';
 import libSourceMaps from 'istanbul-lib-source-maps';
+import { contaEseguite } from './confronto.mjs';
 
 const somma = (a, b) => a.map((n, i) => n + b[i]);
 
@@ -44,7 +45,17 @@ export async function creaFornitore() {
     // Vitest passa ai processi le opzioni risolte: senza questo caricherebbero il modulo istanbul originale.
     fornitore.resolveOptions = () => ({ ...opzioni(), provider: 'custom', customProviderModule: process.env.COPERTURA_FORNITORE });
 
+    // I moduli strumentati li vede questo processo: è un conto indipendente da ciò che i processi delle prove riescono a scrivere.
+    const strumentati = new Set();
+    const strumenta = fornitore.onFileTransform.bind(fornitore);
+    fornitore.onFileTransform = (codice, id, contesto) => {
+        const esito = strumenta(codice, id, contesto);
+        if (esito) strumentati.add(id.replace(/\?.*$/, ''));
+        return esito;
+    };
+
     fornitore.generateCoverage = async () => {
+        const trasformati = [...strumentati]; // prima dei file mai importati, che si strumentano più sotto
         const { processi, voci } = leggiGrezzi(process.env.COPERTURA_GREZZI);
         // Una mappa per ogni versione trasformata dello stesso file: si uniscono solo dopo il ritorno ai sorgenti.
         const versioni = [];
@@ -70,9 +81,13 @@ export async function creaFornitore() {
             for (const p of vuoti.files()) istruzioni[corto(p)] = Object.keys(vuoti.fileCoverageFor(p).statementMap).length;
             totale.merge(await aiSorgenti(vuoti));
         }
-        writeFileSync(process.env.COPERTURA_PARTE, JSON.stringify({ processi, moduli: viste.size,
-            piuVersioni: [...viste].filter(([, n]) => n > 1).map(([p]) => corto(p)), istruzioni }));
-        console.log('Copertura:', processi, 'processi,', viste.size, 'moduli eseguiti,', totale.files().length, 'file nel rapporto');
+        const eseguiti = new Set([...viste.keys()].map(p => p.replace(/\?.*$/, '')));
+        const senzaContatori = trasformati.filter(p => !eseguiti.has(p)).map(corto);
+        const file = totale.files().length, eseguite = contaEseguite(totale.toJSON());
+        writeFileSync(process.env.COPERTURA_PARTE, JSON.stringify({ processi, moduli: viste.size, trasformati: trasformati.length, senzaContatori,
+            file, eseguite, piuVersioni: [...viste].filter(([, n]) => n > 1).map(([p]) => corto(p)), istruzioni }));
+        console.log('Copertura:', processi, 'processi,', viste.size, 'moduli eseguiti su', trasformati.length, 'strumentati,', file, 'file nel rapporto,',
+            eseguite, 'istruzioni eseguite; senza contatori:', senzaContatori.slice(0, 20));
         return totale;
     };
     return fornitore;

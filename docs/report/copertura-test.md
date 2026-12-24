@@ -2,10 +2,11 @@
 
 ## Esito
 
-Fatto. Suite, isolati e audit eseguono **64.695 righe eseguibili su 71.868 (90,0%)** e **85.276 rami su 102.787 (83,0%)** del codice dell'app. I calcoli sono coperti bene. Restano scoperti soprattutto i **gesti**: pulsanti, sessione condivisa del GM, accesso e uscita dall'account.
+Fatto. Suite, isolati e audit eseguono **64.694 righe eseguibili su 71.868 (90,0%)** e **85.276 rami su 102.787 (83,0%)** del codice dell'app. I calcoli sono coperti bene. Restano scoperti soprattutto i **gesti**: pulsanti, sessione condivisa del GM, accesso e uscita dall'account.
 
-- Giro: [51475819015](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51475819015), verde, 14 minuti e mezzo, tutte le 11 parti unite. Misurato il commit `4412a5f0a` del ramo `claude/copertura-test`, nato da `origin/lavoro/migliorie-6` (`a6e461b9c`). Dopo sono cambiati solo i documenti e uno script che legge il risultato (`morto.mjs`).
-- Prove: **35.974 passate, 0 rosse**, le stesse della CI normale [51471692060](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51471692060), confrontate titolo per titolo. Nessuna prova diventa rossa per colpa della misura.
+- Giro: [51483670835](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51483670835), verde, 12 minuti, tutte le 11 parti unite. Misurato il commit `1d3558479` del ramo `claude/copertura-test`, nato da `origin/lavoro/migliorie-6` (`a6e461b9c`). Dopo è cambiato solo questo report.
+- Prove: **35.974 passate, 0 rosse**, le stesse della CI normale [51480560145](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51480560145), confrontate titolo per titolo. Nessuna prova diventa rossa per colpa della misura.
+- Il primo giro, [51475819015](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51475819015), con lo stesso codice dell'app, dava una riga in più. Il numero balla di poco: vedi §4.
 - Nessun file dell'app toccato, nessun test aggiunto, nessuna PR.
 
 | Gruppo | Prove passate | CI normale | Saltate |
@@ -20,15 +21,15 @@ Fatto. Suite, isolati e audit eseguono **64.695 righe eseguibili su 71.868 (90,0
 
 | Area | File | Righe | Rami | Righe senza audit | Rami senza audit |
 |---|---|---|---|---|---|
-| `utils` | 823 | 94,7% (42.726/45.104) | 88,0% (55.019/62.508) | 93,9% (42.352) | 86,8% (54.264) |
-| `components` | 315 | 77,6% (12.953/16.690) | 72,1% (21.140/29.302) | 71,6% (11.955) | 61,6% (18.039) |
+| `utils` | 823 | 94,7% (42.725/45.104) | 88,0% (55.018/62.508) | 93,9% (42.351) | 86,8% (54.263) |
+| `components` | 315 | 77,6% (12.953/16.690) | 72,1% (21.141/29.302) | 71,6% (11.955) | 61,6% (18.039) |
 | `data` (solo codice) | 157 | 89,3% (4.667/5.228) | 84,0% (4.756/5.659) | 89,2% (4.664) | 83,8% (4.744) |
 | `hooks` | 27 | 92,7% (904/975) | 83,5% (772/924) | 91,9% (896) | 82,4% (761) |
 | `services` | 32 | 94,4% (2.199/2.330) | 87,8% (2.169/2.469) | 94,2% (2.194) | 87,6% (2.162) |
 | resto (`pages`, `contexts`, `i18n`, `icons`, avvio) | 36 | 80,9% (1.246/1.541) | 73,8% (1.420/1.925) | 77,1% (1.188) | 70,2% (1.352) |
-| **Totale** | **1.390** | **90,0% (64.695/71.868)** | **83,0% (85.276/102.787)** | **88,0% (63.249)** | **79,1% (81.322)** |
+| **Totale** | **1.390** | **90,0% (64.694/71.868)** | **83,0% (85.276/102.787)** | **88,0% (63.248)** | **79,1% (81.321)** |
 
-**Audit.** Da soli aggiungono 1.446 righe (+2,0 punti) e 3.954 rami (+3,9 punti). Quasi tutto il guadagno è nei componenti: 998 righe e 3.101 rami.
+**Audit.** Da soli aggiungono 1.446 righe (+2,0 punti) e 3.955 rami (+3,9 punti). Quasi tutto il guadagno è nei componenti: 998 righe e 3.102 rami.
 
 **Banco di certificazione: escluso.** Costruisce 57 PG interi con i comandi dell'app ed esegue molto codice che qui risulta scoperto, soprattutto rami di regole e di classe in `utils`. Scoperto qui non vuol dire mai provato. Il banco però chiama le funzioni e legge la scheda, ma quasi mai preme i pulsanti dei componenti.
 
@@ -98,9 +99,9 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
 ### Numeri e scelte della scheda
 
 9. **Cambio di classe di un incantatore** — `utils/spellcastingInitializer.ts`, 31/150.
-   - *Scoperto*: `rebaseForNewClass` quando il PG ha anche una Dedizione da incantatore; i rami di `initializeArchetypeSpellcasting` e `addDevotionSpellsToCharacter`.
-   - *Danno*: slot o incantesimi della Dedizione persi o raddoppiati cambiando classe.
-   - *Test*: mago con Dedizione da chierico che diventa guerriero, poi stregone, poi di nuovo mago: la voce dell'archetipo deve restare identica.
+   - *Scoperto*: `stripClassSpellcasting` (94-121), cioè il passaggio da incantatore a classe senza incantesimi: la parte che tiene incantesimi focalizzati, innati, rituali e quelli dati dagli oggetti, **anche in un PG senza Dedizione**, e quella che ricostruisce gli slot della Dedizione. Poi `rebaseForNewClass` quando il PG ha anche una Dedizione da incantatore e i rami di `initializeArchetypeSpellcasting` e `addDevotionSpellsToCharacter`.
+   - *Danno*: incantesimi innati, rituali o focalizzati persi cambiando classe; slot o incantesimi della Dedizione persi o raddoppiati.
+   - *Test*: mago con un incantesimo innato e un rituale, senza Dedizione, che diventa guerriero: restano tutti e due e spariscono gli slot da mago. Poi mago con Dedizione da chierico che diventa guerriero, stregone e di nuovo mago: la voce dell'archetipo deve restare identica.
    - *Altrove*: il banco cambia classe (`contratti/decisioni.ts`). Se passi da questi rami non l'ho misurato.
 10. **Danni e cure dalla finestra dei PF** — `HPManageModal.tsx`, 31/95.
     - *Scoperto*: il righello (applica danno o cura) e il valore scritto a mano con Invio, positivo e negativo.
@@ -112,11 +113,11 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
     - *Danno*: scelta non salvata, oppure la copia vecchia che sovrascrive quella appena scaricata.
     - *Test*: DOM della pagina per ogni conferma; evento di sincronizzazione con una copia più nuova e una più vecchia.
     - *Altrove*: il percorso `livelli` crea un PG con questi gesti. L'adozione della copia no.
-12. **Comandi comuni della scheda** — `DesktopCharacterLayout.tsx`, 74/220.
-    - *Scoperto*: togliere o cambiare condizioni, aggiungere e togliere effetti e la loro durata, PF temporanei degli alleati, tattiche preparate, comprare o aggiungere dal catalogo.
-    - *Danno*: le funzioni sotto sono quasi tutte provate, il collegamento no: un effetto che non si toglie falsa ogni numero.
-    - *Test*: DOM con un effetto e una condizione attivi. Si cambiano e si tolgono, e si leggono CA e tiri.
-    - *Altrove*: in parte dal percorso `inventario`.
+12. **Comandi comuni della scheda** — `DesktopCharacterLayout.tsx`, 74/220, e `BuffBrowser.tsx`, 41/64.
+    - *Scoperto*: nel primo togliere o cambiare condizioni, aggiungere e togliere effetti e la loro durata, PF temporanei degli alleati, tattiche preparate, comprare o aggiungere dal catalogo. Nel secondo, la finestra dei bonus: mettere un bonus pronto, scriverne uno a mano (valore, tipo, a che cosa si applica, resistenza, durata), salvarlo come modello, applicarlo dalla raccolta, toglierlo.
+    - *Danno*: le funzioni sotto sono quasi tutte provate, il collegamento no: un effetto che non si toglie o un bonus applicato alla voce sbagliata falsa ogni numero.
+    - *Test*: DOM con un effetto e una condizione attivi. Si cambiano e si tolgono, e si leggono CA e tiri. Per i bonus: uno pronto, uno scritto a mano con ogni campo, uno dalla raccolta, e si controlla che cosa arriva alla scheda.
+    - *Altrove*: in parte dal percorso `inventario`. La finestra dei bonus il QA la apre soltanto.
 13. **Armi: comprare rune e opzioni** — `WeaponsPanel.tsx`, 64/250, e `WeaponOptionsModal.tsx`, 46/196.
     - *Scoperto*: `handleBuyRunes` (monete, nome, ricalcolo), salvataggio delle opzioni, arma tolta, danno e bonus aggiunti a mano, livello e competenza forzati, Colpi Incantati e altre spunte dell'arma.
     - *Danno*: monete scalate senza la runa, bonus sbagliato a colpire o ai danni.
@@ -151,7 +152,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
     - *Scoperto*: aggiungere e togliere un bersaglio, scegliere il protetto, entrare e uscire da una posizione.
     - *Danno*: penalità o posizione che resta attiva.
     - *Test*: unitari con uno e tre bersagli, stesso bersaglio due volte, oggetto di partenza invariato.
-    - *Altrove*: no. Due sospetti letti nel codice sono sotto.
+    - *Altrove*: no. 17 delle 53 righe sembrano morte (§3): quelle in uso da provare sono 36. In `addTaunt` ci sono due difetti, descritti sotto.
 20. **Editor dei contenuti personalizzati** — `CustomPackModal.tsx` 108/146, `CustomPetEditor.tsx` 79/156, `CustomEffectEditor.tsx` 63/198, `CustomClassEditor.tsx` 61/106, `CustomItemModal.tsx` 59/119, `CustomMaterialEditor.tsx` 45/99, `CustomGearModal.tsx` 36/66: 451 righe scoperte.
     - *Scoperto*: quasi tutti i campi, la riapertura di una voce salvata e il suo salvataggio.
     - *Danno*: un campo che non si salva o cambia riaprendo: bonus sbagliati su tutti i PG che usano la voce.
@@ -164,13 +165,14 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
 - `main.tsx` e `bootstrap.tsx` 24/24, `chunkRecoveryRuntime.ts` 10/19: avvio e recupero dopo un aggiornamento.
 - `data/classFeatures.ts`, `extractSkillsFromClassFeature`, `parseSkillFromDescription` e `getClassFeatureSkills`: 46 righe, abilità date da ordine, mistero o linea di sangue scelti con una Dedizione.
 - `FeatBrowser.tsx` 43/243: filtri «solo disponibili» e per abilità.
-- `MainMenu.tsx` 90/139, `GMCheatSheet.tsx` 116/283, `GMQuickLookup.tsx` 48/82: tanto scoperto, danno basso.
+- `MainMenu.tsx` 90/139, due parti da distinguere dal resto: l'**ingresso in una sessione con il codice** (92-114: accesso, controllo del codice, errore mostrato), che nessun percorso del QA prova, e l'**importazione di un PG da JSON** (133-142 da file, 610 da testo incollato), che il percorso `json` prova da file. Il resto è aspetto e comandi semplici, danno basso.
+- `GMCheatSheet.tsx` 116/283, `GMQuickLookup.tsx` 48/82: tanto scoperto, danno basso.
 - `services/firebaseSync.ts` 12/200 e `cloudSyncEngine.ts` 6/79: il cuore della sincronizzazione è provato bene.
 
-**Due sospetti visti leggendo `addTaunt`** (`guardianTaunt.ts`, 242-290), non provati e non corretti:
+**Due difetti in `addTaunt`** (`guardianTaunt.ts`, 242-290), confermati alla lettura dalla revisione, non provati con un test e **non corretti**:
 
-- cambia l'elenco dentro il personaggio di partenza invece di copiarlo;
-- con il massimo di bersagli raggiunto, provocare di nuovo uno già provocato fa cadere il più vecchio.
+- cambia l'elenco dentro il personaggio di partenza invece di copiarlo: `shift()`, `push()` e la nuova data agiscono sull'oggetto ricevuto;
+- toglie il bersaglio più vecchio prima di controllare se quello nuovo è già provocato. Con tre bersagli, provocare di nuovo il secondo o il terzo fa cadere il primo. Con un bersaglio solo il risultato è giusto.
 
 ## 3. Codice che sembra morto
 
@@ -191,13 +193,21 @@ node scripts/copertura/morto.mjs <cartella>/copertura.json --tutte
 | `data/classProgressionsBuilder.ts` | 121 | nessuno |
 | `utils/lazyDataLoader.ts` | 106 | nessuno |
 | `utils/kineticistJunctionSelection.ts` | 159 | `kineticistPlanChoices.ts`, solo un tipo |
+| `icons/names.ts` | 451 | 16 file dell'app, solo i tipi (`IconName`). I valori li usano prove e script: **non va tolto** |
 | `utils/bardSimpleFeats.ts` | 352 | solo prove e banco |
 | `utils/studiousCapacity.ts`, `multifariousMuse.ts`, `versatileSignature.ts`, `trueHypercognition.ts` | 687 | `bardSimpleFeats.ts` e prove |
 | `utils/enigmasKnowledge.ts`, `bardicLore.ts`, `rangerVindicator.ts` | 182 | solo prove o banco |
 
 **Finestre importate ma mai mostrate:** `HeritageSpellModal.tsx` (235 righe), `ZodiacSignModal.tsx` (135), `BackgroundBoostModal.tsx` (123), `SkillOverlapBonusModal.tsx` (91). Le espone `lazyComponents.ts`, ma `git grep "<Nome"` non trova nessun componente che le disegni. Lo dicono già `NON_MONTATI` in `scripts/qa/lingua-layout-schermate.mjs` e `src/audit/testoItComponenti.ts`.
 
-**Funzioni dentro file vivi:** 1.639 dichiarazioni che nessun punto dell'app usa. Di queste, **404 funzioni in 125 file non le esegue nemmeno una prova: 1.240 righe**. Le altre 1.235 sono costanti, oppure funzioni tenute in vita solo dai test. I file con più righe:
+**Funzioni dentro file vivi:** 1.639 dichiarazioni che nessun punto dell'app usa. Di queste, **404 funzioni in 125 file, 1.240 righe, non le eseguono né l'app né suite, isolati e audit**. Le altre 1.235 sono costanti, oppure funzioni tenute in vita solo dai test.
+
+**Nove delle 404 (17 righe) servono a qualcun altro**, e toglierle lo rompe. Lo script le segna con un asterisco e dice chi le importa:
+
+- `getArchetypePsiCantrips` (`utils/psychicArchetype.ts`), `getTacticsByTier` (`utils/commanderTactics.ts`) e `removeHeritageFeat` (`utils/heritageFeatChoices.ts`): le chiama il **banco di certificazione**, che qui non è misurato;
+- `hasInitialDeed`, `hasAdvancedDeed`, `hasGreaterDeed`, `hasSlingersPrecision`, `hasGunslingerExpertise`, `hasGunslingingLegend` (`utils/gunslingerWay.ts`): `gunslingerWay.featId.test.ts` ne controlla i nomi senza chiamarle.
+
+Le altre 395 (1.223 righe) non risultano importate da prove, banco o script. I file con più righe:
 
 | File | Righe | Funzioni |
 |---|---|---|
@@ -217,7 +227,7 @@ node scripts/copertura/morto.mjs <cartella>/copertura.json --tutte
 | `utils/gunslingerArchetype.ts` | 26 | 11: `initializeGunslingerArchetype`… |
 | `utils/thaumaturgeSimpleFeats.ts` | 25 | 4: `getDailyScrollCrafting`… |
 
-L'elenco intero lo stampa lo script. Controllo a campione: per 15 funzioni `git grep -lw` trova solo il file che le dichiara, tranne `applyFeatInnateSpellSelection`, che compare anche in un audit. Per i sei file senza importatori `git grep` non trova nessun import.
+L'elenco intero lo stampa lo script. Controllo su tutte le 395: ho cercato ogni nome come parola in prove, audit, banco e script. Ne compaiono 17: 15 sono omonimi di funzioni di altri file, mentre `applyFeatInnateSpellSelection` (`grantedFeatLevels.audit.test.ts`) e `hasElementalRunes` (`tipiDanno.known.ts`) stanno scritti a stringa in un elenco di audit, da aggiornare se si tolgono. Per i sei file senza importatori `git grep` non trova nessun import.
 
 `data/translationChecker.ts` (66 righe, 0%) non è morto: lo carica l'avvio, solo in sviluppo.
 
@@ -227,26 +237,28 @@ L'elenco intero lo stampa lo script. Controllo a campione: per 15 funzioni `git 
 - Non dice niente sulle combinazioni, cioè talento con archetipo con livello. Su quelle lavora il banco.
 - Banco e QA nel browser non sono contati (§1), e nemmeno i test con l'emulatore di Firestore.
 - Le 20 zone sono un giudizio: ho letto il codice, non ho provato i difetti temuti.
-- I tempi massimi delle prove sono alzati a 180 secondi, perché con i contatori tutto è più lento. 46 prove hanno superato il limite normale della loro configurazione (10 della suite, 36 degli audit): qui passano, e nella CI normale passano con i loro tempi.
-- La memoria è al limite in `suite-4`: 151 MB liberi al minimo. Se la suite cresce, il prossimo giro può spegnersi. Il rimedio da provare è un processo in meno per macchina.
+- I tempi massimi delle prove sono alzati a 180 secondi, perché con i contatori tutto è più lento. 50 prove hanno superato il limite normale della loro configurazione (8 della suite, 42 degli audit): qui passano, e nella CI normale passano con i loro tempi.
+- Due giri sullo stesso codice non danno numeri identici: fra il primo e il secondo cambiano 5 file su 1.390, una riga in meno e quattro rami (due in più, due in meno). La spiegazione più probabile, letta nel codice: con `isolate: false` alcuni rami dipendono da ciò che un altro test ha lasciato nello stesso processo (la raccolta già in memoria di `customPets.ts`, il `localStorage` presente o assente di `gmTrackerColumns.ts`), e la divisione dei file fra i processi cambia ogni volta. Differenze di poche unità non significano niente.
+- L'unione controlla che ogni parte abbia letto tutti i file e le istruzioni che dichiara, che l'elenco dei file sia quello del repo e che al massimo il 5% dei moduli strumentati sia senza contatori (in questo giro: 1 su 620 negli isolati, 0 altrove). **Non vede** un processo che perde i suoi conteggi se gli stessi moduli li ha caricati anche un altro processo della stessa parte: il numero sarebbe solo un po' più basso.
+- La memoria è al limite in `suite-4`: 384 MB liberi al minimo, 151 nel primo giro. Se la suite cresce, il prossimo giro può spegnersi. Il rimedio da provare è un processo in meno per macchina.
 
 ## 5. Durata, memoria e comando
 
-Il giro dura 14 minuti e mezzo. Le macchine hanno 4 processori e 16 GB.
+Il giro dura 12 minuti (il primo 14 e mezzo). Le macchine hanno 4 processori e 16 GB.
 
 | Parte | Durata | Memoria libera al minimo | Processo più grande |
 |---|---|---|---|
-| suite-1 | 521 s | 1.283 MB | 4.948 MB |
-| suite-2 | 345 s | 2.295 MB | 5.449 MB |
-| suite-3 | 416 s | 331 MB | 5.115 MB |
-| suite-4 | 273 s | **151 MB** | 5.099 MB |
-| audit-1 | 691 s | 6.572 MB | 4.688 MB |
-| audit-2 | 338 s | 7.673 MB | 4.168 MB |
-| audit-3 | 214 s | 6.132 MB | 5.064 MB |
-| audit-4 | 315 s | 5.343 MB | 4.538 MB |
-| isolati | 135 s | 1.458 MB | 5.351 MB |
-| k9 | 115 s | 8.797 MB | 3.864 MB |
-| k10 | 130 s | 9.017 MB | 3.612 MB |
+| suite-1 | 378 s | 766 MB | 4.910 MB |
+| suite-2 | 256 s | 2.469 MB | 5.407 MB |
+| suite-3 | 334 s | 734 MB | 5.039 MB |
+| suite-4 | 311 s | **384 MB** | 4.871 MB |
+| audit-1 | 560 s | 6.965 MB | 4.877 MB |
+| audit-2 | 354 s | 7.429 MB | 4.076 MB |
+| audit-3 | 198 s | 6.437 MB | 4.110 MB |
+| audit-4 | 523 s | 5.696 MB | 4.741 MB |
+| isolati | 197 s | 971 MB | 5.339 MB |
+| k9 | 138 s | 8.733 MB | 3.980 MB |
+| k10 | 115 s | 8.594 MB | 3.838 MB |
 
 Per rifarlo, da Git Bash, dopo un giro verde della CI normale sullo stesso codice:
 
@@ -266,10 +278,10 @@ Finché il ramo non è unito serve anche `CI_BASE=claude/copertura-test` davanti
 
 ## Comandi eseguiti (con risultato)
 
-- Giro intero 51475819015: verde. Giro di prova su `suite-2`, [51474383484](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51474383484): verde, 8.398 prove, le stesse della CI normale.
-- `node --test scripts/copertura/confronto.test.mjs`: 6 su 6. `node --test scripts/ci-matrice/pubblicazione.test.mjs`: 3 su 3.
-- Unione rifatta con un secondo programma, scritto a parte, sugli 11 artefatti: 0 file diversi su 1.390, stessi totali.
-- Cinque guasti messi apposta sugli artefatti: parte mancante, copertura non scritta, copertura vuota, una prova in meno, una prova rossa. L'unione diventa rossa tutte e cinque le volte.
+- Giri interi 51475819015 e, dopo le correzioni della revisione, 51483670835: verdi. Giri di prova su una parte sola: [51474383484](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51474383484) (`suite-2`) e [51482808927](https://github.com/Sacrifar/pathfinder-2e-app-ita-ci/actions/runs/51482808927) (`isolati`, con i controlli nuovi): verdi.
+- `node --test scripts/copertura/confronto.test.mjs`: 12 su 12. `node --test scripts/ci-matrice/pubblicazione.test.mjs`: 3 su 3.
+- Unione del primo giro rifatta con un secondo programma, scritto a parte, sugli 11 artefatti: 0 file diversi su 1.390, stessi totali.
+- Nove guasti messi apposta sugli artefatti del primo giro. Cinque con l'unione di allora: parte mancante, copertura non scritta, copertura vuota, una prova in meno, una prova rossa. Quattro con l'unione corretta: contatori a zero in `suite-1`, 10 file su 1.278 in `suite-1`, rapporto corto già alla fonte, un file mancante dall'elenco completo. L'unione diventa rossa tutte e nove le volte, e resta verde sugli artefatti intatti.
 - `test:guardie`, `tsc -b`, `check:delegato`: **non lanciati**. Il brief ammette sul PC solo gli script della misura, e nessun file di `src/` è cambiato.
 
 ## Checklist
@@ -278,12 +290,12 @@ Non applicabile: riguarda le modifiche a `src/`, e qui non ce ne sono.
 
 ## Test visti rossi prima del fix
 
-Nessuna correzione. I controlli della misura sono stati visti rossi con i cinque guasti qui sopra.
+Quattro, in `scripts/copertura/confronto.test.mjs`, contro il controllo com'era prima della revisione: contatori tutti a zero, meno file o istruzioni di quante la parte ne dichiara, rapporto corto già alla fonte, parte che non dichiara i conteggi.
 
 ## Non verificato
 
 - Se il banco esegue davvero le righe che nelle 20 zone gli attribuisco: è letto nel codice, non misurato.
-- I due sospetti su `addTaunt`.
+- I due difetti di `addTaunt` con un test: sono confermati solo leggendo il codice.
 - Un giro con meno processi, per la memoria di `suite-4`.
 - Il giro lanciato dal ramo di integrazione: finora solo da `claude/copertura-test`.
 

@@ -2,16 +2,18 @@
 // Uso: node scripts/copertura/morto.mjs <copertura.json dell'artefatto esito-copertura> [--tutte]
 // Prudente: un nome usato in qualunque punto raggiunto tiene viva la dichiarazione, un namespace tiene vivo tutto il modulo e il codice
 // che gira al caricamento di un modulo conta come raggiunto. Non vede i nomi costruiti a stringa. Per i file lo stesso: import statici e dinamici.
+// L'asterisco segna le funzioni che una prova, un audit, il banco o uno script importa per nome: toglierle rompe quelli.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import ts from 'typescript';
+import { daContare } from './aree.mjs';
 
 const [fileCopertura, opzione] = process.argv.slice(2);
 const copertura = JSON.parse(readFileSync(fileCopertura, 'utf8')).file;
 const contati = Object.keys(copertura);
-const sorgenti = execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', 'src'], { maxBuffer: 1e9 }).toString().split('\n')
-    .filter(f => /\.(tsx?|mjs|jsx?)$/.test(f) && !/^src\/data\/(pf2e|module|scripts|util)\//.test(f));
+const sorgenti = execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', 'src', 'scripts'], { maxBuffer: 1e9 }).toString().split('\n')
+    .filter(f => /\.(tsx?|mts|[cm]?js|jsx)$/.test(f) && !/^src\/data\/(pf2e|module|scripts|util)\//.test(f));
 const noti = new Set(sorgenti);
 
 function risolvi(da, testo) {
@@ -46,7 +48,7 @@ const importatoDa = {};
 for (const f of sorgenti) {
     const sf = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : undefined);
     const vuoto = () => Object.create(null);
-    const m = moduli[f] = { dichiarazioni: vuoto(), importa: vuoto(), esporta: vuoto(), stelle: [], avvio: [], moduliImportati: [] };
+    const m = moduli[f] = { dichiarazioni: vuoto(), importa: vuoto(), esporta: vuoto(), stelle: [], avvio: [], moduliImportati: [], dinamici: [] };
     const riga = pos => sf.getLineAndCharacterOfPosition(pos).line + 1;
     const dichiara = (nome, n) => { m.dichiarazioni[nome] = { ...usi(f, n), da: riga(n.getStart()), a: riga(n.end) }; };
     (function visita(n) {
@@ -55,6 +57,7 @@ for (const f of sorgenti) {
                 : ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument) ? n.argument.literal.text : null;
         const r = testo && risolvi(f, testo);
         if (r) (importatoDa[r] ??= new Set()).add(f);
+        if (r && eImport(n)) m.dinamici.push(r);
         ts.forEachChild(n, visita);
     })(sf);
     for (const s of sf.statements) {
@@ -134,12 +137,47 @@ while (coda.length) {
     u.dinamici.forEach(d => { carica(d); esportazione(d, '*'); });
 }
 
+/** Dichiarazione a cui porta un'esportazione, seguendo le riesportazioni */
+function origine(f, nome, visti = new Set()) {
+    const m = moduli[f];
+    if (!m || visti.has(f + '#' + nome)) return null;
+    visti.add(f + '#' + nome);
+    if (m.esporta[nome]) {
+        const [dove, quale, qui] = m.esporta[nome];
+        if (!qui) return origine(dove, quale, visti);
+        return moduli[dove].dichiarazioni[quale] ? dove + '#' + quale : m.importa[quale] ? origine(...m.importa[quale], visti) : null;
+    }
+    for (const s of m.stelle) {
+        const o = origine(s, nome, visti);
+        if (o) return o;
+    }
+    return null;
+}
+const nomiEsportati = (f, visti = new Set()) => visti.has(f) || !moduli[f] ? []
+    : (visti.add(f), [...Object.keys(moduli[f].esporta), ...moduli[f].stelle.flatMap(s => nomiEsportati(s, visti))]);
+
+const diProva = f => !daContare(f);
+const usateDaProve = new Map();
+for (const f of sorgenti.filter(diProva)) {
+    const m = moduli[f], legami = Object.values(m.importa);
+    const segna = (da, nome) => {
+        const o = origine(da, nome);
+        if (o) usateDaProve.set(o, [...usateDaProve.get(o) ?? [], f]);
+    };
+    for (const [da, nome] of legami) if (nome !== '*') segna(da, nome);
+    // Modulo intero, con `* as` o import(): valgono i nomi scritti nel file.
+    const interi = new Set([...legami.filter(([, nome]) => nome === '*').map(([da]) => da), ...m.dinamici]);
+    if (!interi.size) continue;
+    const parole = new Set(readFileSync(f, 'utf8').match(/[\w$]+/g));
+    for (const da of interi) for (const nome of new Set(nomiEsportati(da))) if (parole.has(nome)) segna(da, nome);
+}
+
 const scoperte = f => copertura[f].totale.righe[1] - copertura[f].totale.righe[0];
-const diProva = f => /\.test\.|^src\/(audit|certificazione)\//.test(f);
 console.log('FILE MAI CARICATI DALL\'APP (righe del file, righe eseguibili scoperte, chi li importa)');
 for (const f of contati.filter(x => !caricati.has(x)).sort((a, b) => scoperte(b) - scoperte(a))) {
     const da = [...importatoDa[f] ?? []];
-    const app = da.filter(x => !diProva(x));
+    // Un file caricato può importarne uno non caricato solo per i tipi.
+    const app = da.filter(x => !diProva(x)).map(x => caricati.has(x) ? x + ' [solo tipi]' : x);
     console.log(`${readFileSync(f, 'utf8').split('\n').length}\t${scoperte(f)}\t${f}\t${app.join(', ') || 'nessun file dell\'app'}${da.length > app.length ? ` (+${da.length - app.length} di prova)` : ''}`);
 }
 const perFile = {};
@@ -150,11 +188,14 @@ for (const f of contati.filter(x => caricati.has(x))) {
         quante++;
         // Istanbul non dà il nome alle funzioni freccia e le fa cominciare dal corpo: vale la più esterna che finisce con la dichiarazione.
         const mai = copertura[f].funzioniScoperte.find(x => x.da >= d.da && x.a <= d.a && (x.nome === nome || x.a === d.a));
-        if (mai) (perFile[f] ??= []).push({ nome, righe: mai.righe });
+        if (mai) (perFile[f] ??= []).push({ nome, righe: mai.righe, prove: usateDaProve.get(f + '#' + nome) });
     }
 }
 const somma = l => l.reduce((s, x) => s + x.righe, 0);
 const elenco = Object.entries(perFile).sort((a, b) => somma(b[1]) - somma(a[1]));
 const funzioni = elenco.flatMap(([, l]) => l);
-console.log(`\nNEI FILE CARICATI: ${quante} dichiarazioni che nessun punto dell'app usa; di queste ${funzioni.length} funzioni mai eseguite nemmeno dalle prove, in ${elenco.length} file, ${somma(funzioni)} righe`);
-for (const [f, l] of opzione === '--tutte' ? elenco : elenco.slice(0, 30)) console.log(`${somma(l)}\t${f}\t${l.length}: ${l.map(x => x.nome).join(' ')}`);
+console.log(`\nNEI FILE CARICATI: ${quante} dichiarazioni che nessun punto dell'app usa; di queste ${funzioni.length} funzioni che nemmeno suite, isolati e audit eseguono, in ${elenco.length} file, ${somma(funzioni)} righe`);
+for (const [f, l] of opzione === '--tutte' ? elenco : elenco.slice(0, 30)) console.log(`${somma(l)}\t${f}\t${l.length}: ${l.map(x => x.nome + (x.prove ? '*' : '')).join(' ')}`);
+const segnate = elenco.flatMap(([f, l]) => l.filter(x => x.prove).map(x => ({ f, ...x })));
+console.log(`\n* ${segnate.length} di quelle funzioni, ${somma(segnate)} righe, le importa una prova, un audit, il banco o uno script: non toglierle senza guardare lì`);
+for (const x of segnate) console.log(`${x.nome}\t${x.f}\t${x.prove.join(', ')}`);
