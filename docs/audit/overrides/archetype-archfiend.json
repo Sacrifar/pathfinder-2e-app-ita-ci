@@ -1,0 +1,57 @@
+{
+ "Archfiend Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem/ChoiceSet/Resistance a livello 12 (mitico): nessun riferimento"
+ },
+ "Don Thy Fervor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lord of the Fiends": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Manipulate Realm": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem: nessun riferimento"
+ },
+ "Marshall Fiendish Forces": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Realm Strider": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Seat of Power": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem: nessun riferimento"
+ },
+ "Brandish Authority": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Imprison Foe": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Profane Bargain": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fiend Eternal": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits/Immunity/AdjustDegreeOfSuccess non lette"
+ }
+}

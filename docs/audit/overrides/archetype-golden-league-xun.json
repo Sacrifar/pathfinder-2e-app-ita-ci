@@ -1,0 +1,27 @@
+{
+ "Beneath Notice": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem x3: concessione non verificata"
+ },
+ "Golden League Xun Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "due abilita' esperte a scelta (featSkillGrants); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Menacing Prowess": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rope Mastery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Silent Sting": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

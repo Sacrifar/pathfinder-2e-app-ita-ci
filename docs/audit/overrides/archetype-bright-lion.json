@@ -1,0 +1,42 @@
+{
+ "Blessing of the Sun Gods": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza di lancio in subfeatures ma nessun incantesimo di dominio scelto/registrato"
+ },
+ "Bright Lion Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Inganno/abilita' a scelta (ChoiceSet+ActiveEffectLike) e FlatModifier Inganno con predicato; background accessibile solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Elude the Divine": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Inganno con predicato (opzionale); GrantItem"
+ },
+ "Greater Sun Blessing": {
+  "status": "D",
+  "priority": "L",
+  "note": "incantesimo di dominio avanzato non gestito"
+ },
+ "Lion's Fury": {
+  "status": "B",
+  "priority": "L",
+  "note": "CriticalSpecialization non letta"
+ },
+ "Lion's Might": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sun's Fury": {
+  "status": "A",
+  "priority": "M",
+  "note": "Sun's Fury in archetypeSpellFeats (focus)"
+ },
+ "Warding Light": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
