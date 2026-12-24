@@ -1,0 +1,37 @@
+{
+ "Expanded Repertoire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Runic Expertise": {
+  "status": "A",
+  "priority": "L",
+  "note": "CD runesmith esperta (subfeatures)"
+ },
+ "Greater Expanded Repertoire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Runesmith Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "CD runesmith e Artigianato (subfeatures/ActiveEffectLike); repertorio runico e Incidere Rune per l'archetipo non verificati"
+ },
+ "Basic Rune Magic": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento runesmith 1-2; filtro livello non verificato"
+ },
+ "Advanced Rune Magic": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento runesmith (meta' livello) non offerta"
+ },
+ "Tracing Studies": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Trace Rune) non letto"
+ }
+}

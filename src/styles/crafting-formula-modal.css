@@ -1,0 +1,107 @@
+.crafting-formula-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.crafting-formula-trigger {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.selection-modal.crafting-formula-modal {
+    max-width: 760px;
+    overflow: hidden;
+}
+
+.crafting-formula-modal > :is(.modal-header, .modal-footer) {
+    flex-shrink: 0;
+}
+
+.crafting-formula-modal .modal-content {
+    min-height: 0;
+}
+
+.crafting-formula-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.crafting-formula-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.crafting-formula-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.crafting-formula-filters label:last-child {
+    flex: 1;
+    min-width: 180px;
+}
+
+.crafting-formula-filters :is(input, select) {
+    padding: 8px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    font: inherit;
+}
+
+.crafting-formula-option,
+.crafting-formula-previous {
+    padding: 12px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.crafting-formula-option {
+    width: 100%;
+    font: inherit;
+    cursor: pointer;
+}
+
+.crafting-formula-option[aria-pressed="true"],
+.crafting-formula-option:hover,
+.crafting-formula-option:focus-visible {
+    border-color: var(--desktop-accent-red);
+    outline: 2px solid var(--desktop-accent-red);
+    outline-offset: -2px;
+}
+
+.crafting-formula-description {
+    display: block;
+    margin-top: 8px;
+    color: var(--desktop-text-secondary);
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.crafting-formula-previous {
+    margin-bottom: 12px;
+}
+
+/* Pannello Creazione: tab e pulsante "aggiungi formula" (prima con stile inline) */
+.crafting-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border-primary, #333); }
+.crafting-tab { padding: 10px 20px; min-height: 40px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary, #888); cursor: pointer; font-weight: normal; }
+.crafting-tab.active { color: var(--color-primary, #3b82f6); border-bottom-color: var(--color-primary, #3b82f6); font-weight: bold; }
+.crafting-add-btn { padding: 8px 16px; min-height: 40px; background: var(--desktop-accent-blue-strong); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
