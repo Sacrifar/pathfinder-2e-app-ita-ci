@@ -1,0 +1,67 @@
+/* Share-link import dialog: reuses .modal-overlay / .selection-modal; only size, stacking and the preview card are specific. */
+.modal-overlay.share-import-overlay {
+    z-index: 100001; /* above sheet modals and the PWA update notice */
+}
+
+.selection-modal.share-import-modal {
+    max-width: 30rem;
+}
+
+.share-import-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.share-import-text {
+    margin: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.share-import-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    background: var(--desktop-bg-tertiary);
+}
+
+.share-import-name {
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.share-import-details {
+    color: var(--desktop-text-secondary);
+    font-size: 0.9rem;
+}
+
+.share-import-warning {
+    color: var(--desktop-text);
+    padding: 8px 12px;
+    border-left: 3px solid #d9a441;
+    background: var(--desktop-bg-tertiary);
+}
+
+.share-import-error {
+    color: #e06c6c;
+}
+
+.share-import-footer {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 767.98px) {
+    .modal-overlay.share-import-overlay {
+        padding: 12px;
+    }
+
+    .share-import-footer .modal-btn {
+        flex: 1 1 100%;
+        min-height: 44px;
+    }
+}
