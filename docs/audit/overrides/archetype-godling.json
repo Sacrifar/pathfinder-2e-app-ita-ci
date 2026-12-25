@@ -1,0 +1,72 @@
+{
+ "Absolve Sins": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Assume Godhood": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Claim Cardinal Domains": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Divine Invulnerability": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Font of Life or Death": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gird Champion": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/DamageDice con flag non letti"
+ },
+ "Godling Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "livello 12 mitico: competenza di lancio in subfeatures senza voce; flag danno dominio non letti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Heroic Weakness": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Myth of Quick-Thinking": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Myth of Realm-Walking": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Pass Vengeful Judgment": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Receive Prayers": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione con predicato (opzionale)"
+ },
+ "Sanctified Relic": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stymie the Gods": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
