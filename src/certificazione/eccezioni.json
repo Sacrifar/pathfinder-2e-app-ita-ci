@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-takedown",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-takedown",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-parry",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-parry",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-twin-riposte",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/twin-riposte",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-second-sting",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/second-sting",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-improved-twin-riposte-fighter",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/improved-twin-riposte-fighter",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "k3-talento-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: la voce concessa da un talento la scrive solo applyGrantedFeats quando il talento si prende. Nessuna funzione ensure* la ridà: un salvataggio che l’ha persa non la riha riaprendo.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-talento-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-talento-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: il talento scelto dal retaggio lo scrive solo pickHeritageFeat. heritageChoice ne tiene il nome, ma nessuna funzione ensure* lo usa per ridare la voce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-retaggio-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-prescient",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo talento predictive-purchase-rogue voce.grantedBy,voce.slotType",
+      "motivo": "Predictive Purchase concede per due vie. Se la voce manca nel salvataggio, ensureRogueGrantedFeats la rigenera con fonte e posto diversi da quelli scritti da applyGrantedFeats alla presa. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "Prescient Planner e Prescient Consumable, tolti dal salvataggio, tornano da Predictive Purchase con un’altra etichetta"
+      }
+    }
+  ]
+}
