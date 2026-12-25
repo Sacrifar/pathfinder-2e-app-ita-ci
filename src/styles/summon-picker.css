@@ -1,0 +1,193 @@
+/* Summon picker: reuses .selection-modal / .browser-item / .browser-filters; only the two-column body and the summoned list are specific. */
+
+.selection-modal.summon-picker-modal {
+    width: min(1100px, 96vw);
+    max-width: 1100px;
+    height: min(760px, 90dvh);
+    overflow: hidden;
+}
+
+.summon-picker-modal > .modal-header,
+.summon-picker-modal > .modal-footer {
+    flex-shrink: 0;
+}
+
+/* Two classes: .browser-filters (desktop.css, column) is loaded after this file and would win at equal specificity */
+.summon-picker-modal > .summon-picker-filters {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+}
+
+.summon-picker-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-picker-search {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+.summon-picker-count,
+.summon-picker-note {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-picker-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(220px, 320px) 1fr;
+}
+
+.summon-picker-list {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 8px;
+    border-right: 1px solid var(--desktop-border);
+}
+
+/* «Evoca…» button in the spell row: it shares the narrow cast cell with «Lancia», so the two stack vertically
+   (only on rows that have it), the button is compact and uses a secondary outline style, distinct from the orange cast. */
+.spell-row .spell-row-cast:has(.spell-summon-btn) {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.spell-row .spell-cast-btn.spell-summon-btn {
+    min-width: 0;
+    max-width: 100%;
+    padding: 2px 1px;
+    font-size: 10px;
+    letter-spacing: -0.2px;
+    background: transparent;
+    border: 1px solid var(--desktop-border);
+    color: var(--desktop-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spell-row .spell-cast-btn.spell-summon-btn:hover:not(.disabled) {
+    background: var(--desktop-bg-tertiary);
+    color: inherit;
+    transform: none;
+}
+
+.summon-picker-preview {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 12px;
+}
+
+.summon-picker-item {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--desktop-border);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Creatura non evocabile oggi: stessa riga, in grigio e non selezionabile (motivo nel meta) */
+.summon-picker-locked {
+    width: 100%;
+    border-bottom: 1px solid var(--desktop-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.summon-picker-locked:hover {
+    background: transparent;
+}
+
+/* Riepilogo delle creature non evocabili oltre il tetto di righe grigie */
+.summon-picker-locked-more {
+    margin: 6px 4px;
+    color: var(--desktop-text-secondary);
+    font-size: 13px;
+}
+
+.summon-picker-item:focus-visible {
+    outline: 2px solid var(--desktop-accent-red);
+    outline-offset: -2px;
+}
+
+.summon-picker-empty {
+    margin: 12px 4px;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-picker-error {
+    margin-right: auto;
+    color: var(--desktop-accent-red);
+    font-size: 13px;
+}
+
+@media (max-width: 767.98px) {
+    /* The mobile card has room: «Lancia» and «Evoca…» side by side, normal-size touch targets */
+    html body .spell-row .spell-row-cast:has(.spell-summon-btn) {
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    html body .spell-row .spell-cast-btn.spell-summon-btn {
+        min-width: 72px;
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 13px;
+        letter-spacing: normal;
+    }
+
+    .selection-modal.summon-picker-modal {
+        width: 100%;
+        max-width: 100%;
+        height: 92dvh;
+        max-height: 92dvh;
+    }
+
+    /* mobile-character-sheet.css forces .browser-filters to nowrap with this selector: same prefix to win */
+    html body:has(.mobile-sheet-host) .modal-overlay .summon-picker-modal > .summon-picker-filters {
+        flex-wrap: wrap;
+    }
+
+    .summon-picker-field {
+        flex: 1 1 40%;
+    }
+
+    .summon-picker-search {
+        flex: 1 1 100%;
+        min-height: 44px;
+    }
+
+    .summon-picker-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(120px, 40%) 1fr;
+    }
+
+    .summon-picker-list {
+        border-right: 0;
+        border-bottom: 1px solid var(--desktop-border);
+    }
+
+    .summon-picker-item {
+        min-height: 44px;
+    }
+}
