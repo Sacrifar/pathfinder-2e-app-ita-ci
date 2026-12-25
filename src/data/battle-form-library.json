@@ -1,0 +1,224 @@
+[
+  {
+    "path": "campaign-effects/fists-of-the-ruby-phoenix/effect-boar-form.json"
+  },
+  {
+    "path": "campaign-effects/fists-of-the-ruby-phoenix/effect-tiger-form.json"
+  },
+  {
+    "path": "feat-effects/effect-a-little-bird-told-me.json"
+  },
+  {
+    "path": "feat-effects/effect-rampaging-form-frozen-winds-kitsune.json"
+  },
+  {
+    "path": "feat-effects/effect-rampaging-form.json"
+  },
+  {
+    "path": "feat-effects/effect-spirit-guide-form.json"
+  },
+  {
+    "path": "feat-effects/effect-worm-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-aberrant-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-aerial-form-bat.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-aerial-form-bird.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-aerial-form-pterosaur.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-aerial-form-wasp.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-angel-form-monadic-deva.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-angel-form-movanic-deva.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-angel-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-ape.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-bear.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-bull.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-canine.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-cat.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-crab.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-crocodile.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-deer.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-frog.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-orca.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-seal.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-shark.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-animal-form-snake.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-cosmic-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-daemon-form-ceustodaemon.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-daemon-form-piscodaemon.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-daemon-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-demon-form-babau.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-demon-form-hezrou.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-demon-form-nabasu.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-demon-form-vrock.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-demon-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-devil-form-barbazu.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-devil-form-erinys.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-devil-form-osyluth.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-devil-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-devouring-dark-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-ankylosaurus.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-brontosaurus.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-deinonychus.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-stegosaurus.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-triceratops.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dinosaur-form-tyrannosaurus.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-dragon-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-air.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-earth.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-fire.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-metal.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-water.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-element-embodied-wood.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-elemental-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-elephant-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-fey-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-ant.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-beetle.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-centipede.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-mantis.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-scorpion.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-insect-form-spider.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-monstrosity-form-kaiju.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-monstrosity-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-nature-incarnate.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-ooze-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-pest-form.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-plant-form-arboreal.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-plant-form-flytrap.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-plant-form-shambler.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-primal-herd.json"
+  },
+  {
+    "path": "spell-effects/spell-effect-sacred-form.json"
+  }
+]

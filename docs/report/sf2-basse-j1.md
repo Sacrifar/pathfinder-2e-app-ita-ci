@@ -1,0 +1,42 @@
+# SF2 basse J1: «oppure» nei toggle e cascata per ira/stati/condizioni
+
+## Esito
+Fatto (rilievi 1 e 2). Branch `lavoro/sf2-basse-j1` (da `lavoro/seguiti-finali-2`), un commit, nessun push. Il rilievo 3 (dadi) non è in questo lotto. Righe dell'analisi di `docs/report/sf2-basse-j.md` verificate: erano tutte ancora presenti.
+
+## File e comportamento
+- `src/utils/activeRules.ts`: due funzioni pure esportate, `computeRequiredToggleAtoms(rules, on, atom)` e `computeDependentToggleAtoms(rules, on, atom)`, usate dai resolver registrati (`requiredToggleAtoms` / `dependentToggleAtoms`, ora esportati).
+  - **Requisiti**: le regole toggleable con la stessa `option` sono alternative. Gruppo con una regola senza predicato, o con una regola i cui toggle sono già tutti accesi → nessun requisito; altrimenti solo gli atomi mancanti della regola con meno mancanti (a pari mancanti, la prima).
+  - **Cascata**: un toggle acceso si spegne quando cade `atom` solo se una sua regola lo cita in positivo E nessuna delle sue regole resta soddisfatta (nessun predicato, oppure tutti gli atomi toggle del predicato accesi; `atom` conta come spento anche se ancora tra i toggle).
+  - «Atomo toggle» = `option` di una regola toggleable, anche `option:valore` delle suboptions (serve per `spellshape:ostentatious-arrival`, che nasce da `option: spellshape` + suboption), oppure atomo che `classifyAtom` classifica come toggle. Conseguenza voluta: con le suboptions tra i toggle, accendere `arrival-damage` a origini spente ne accende UNA (regole alternative); prima non accendeva nulla.
+- `src/utils/situationalToggles.ts`: i rami ira (`self:effect:rage`), stati di classe (`CLASS_STATE_TOGGLES`) e `self:condition:*` sono stati estratti in `setLinkedToggle` (restituisce `null` se l'atomo non è di quel tipo) e il risultato passa dal blocco finale: se si accende, requisiti (`requiredToggleResolver`); se si spegne, cascata dei dipendenti. Gli altri toggle seguono il percorso di prima (Change Shape, Dire Growth).
+- Frase di descrizione che il fix implementa (Glutton for Flesh, invariata, e le due Arrival): le opzioni con più sorgenti (`arrival-damage` di Ostentatious Arrival e di Explosive Arrival) restano valide finché una delle due sorgenti lo è; `guards-fury-adjacent` (Guard's Fury) ha predicato `self:effect:rage` e non può restare acceso a ira finita.
+- Test (`src/utils/situationalToggles.groups.test.ts`, scritti prima del fix: 15 su 16 rossi, 1 già verde): regole sintetiche per requisiti (gruppo con regola senza predicato; regola singola; alternative con meno mancanti; una già soddisfatta; nessuna regola) e cascata (regola singola; alternative; atomo appena spento; regola senza predicato; più atomi); caso reale Ostentatious + Explosive Arrival (spegnere uno lascia `arrival-damage`, spegnere entrambi lo spegne, in entrambi gli ordini; accenderlo a origini spente ne accende una sola); ira con caso reale Guard's Fury; condizione e stato di classe (Panache) con resolver sintetici registrati e ripristinati in `afterEach`.
+
+## Comandi eseguiti
+- `npx vitest run src/utils/situationalToggles.groups.test.ts`: 16 verdi (prima del fix 15 rossi).
+- `npx vitest run` su tutti i 68 file di test che citano `setSituationToggle|requiredToggle|dependentToggle|activeToggles`: 68 file, 1071 test verdi (3 skipped preesistenti).
+- `npm run audit:effects`: 17 file, 96 test verdi.
+- `npx tsc -b`: 0 errori; `npx eslint` sui 3 file toccati: 0 problemi.
+- `npm run check:delegato -- --base lavoro/seguiti-finali-2 --allow "src/utils/activeRules*,src/utils/situationalToggles*,docs/report/sf2-basse-j1.md,docs/lezioni/*"`: vedi messaggio al coordinatore.
+
+## Correttivo (revisione pf2e-reviewer: 1 MEDIA + 1 BASSA), branch `lavoro/sf2-basse-j1c`
+**1. MEDIA, cascata solo dal pannello.** L'ira si chiude anche da `RageToggle.tsx`, `BarbarianModal.tsx`, `turnEffects.ts` (scadenza), `barbarianFeatEffects.ts` (Furious Finish), Panache da modale/scadenza, le condizioni dalla barra: nessuno passa da `setSituationToggle`, quindi il toggle dipendente (Guard's Fury `guards-fury-adjacent`) restava in `activeToggles` e tornava attivo alla rabbia successiva.
+- Rimedio (punto unico, nessuna logica duplicata nei chiamanti, che non sono stati toccati): riconciliazione **basata sullo stato** nel ricalcolo. `handleCharacterUpdate` (CharacterSheetPage) fa SEMPRE `recalculateCharacter`, quindi ogni percorso che chiude l'ira/lo stato/la condizione la attraversa, anche `useTurnEffects`. Precedente nello stesso file: `pruneHarvestBloodToggle`, `pruneBloodragerDrained`.
+- `src/utils/activeRules.ts`: `computeOrphanedToggleAtoms(rules, on, active)` (pura: tra i toggle memorizzati quelli il cui gruppo di regole non è più soddisfatto; ripetuta fino a stabilità per le catene) e `pruneOrphanedToggles(character, rules?)` (stesso oggetto se non cambia nulla). Le condizioni (`self:condition:*`) contano come accese finché sono in `character.conditions`. Riuso di `groupSatisfied`, estratta e condivisa con la cascata a evento (`computeDependentToggleAtoms`, comportamento invariato). Un toggle senza regole attive (talento tolto/livello basso) o con una regola senza predicato non viene toccato; `or`/`not` non nominano requisiti singoli e non lo fanno cadere.
+- `src/utils/characterRecalculator.ts` (file condiviso grande, una riga + import, come i prune esistenti): `pruneOrphanedToggles` all'inizio di `recalculateCharacterInner`, prima che qualunque regola legga i toggle. Fuori dall'elenco dei file del brief: il coordinatore ha chiesto di segnalare i punti condivisi, questo è l'unico (nessuna modifica ai chiamanti dell'ira).
+- Prove (`situationalToggles.orphans.test.ts`, scritte prima del fix, 14 rossi): pulsante e modale (`stopRaging` + ricalcolo), scadenza a fine turno (`tickTurnEffects` a 1 round), un round che non fa scadere (il toggle resta), Furious Finish, rientro in ira (non si ripristina), toggle estraneo `self:flying` che resta; condizione tolta dalla barra e Panache perso con regole sintetiche; funzione pura (alternative, catena, `or`, atomi non toggle).
+**2. BASSA, «arrival-damage» e alternative ambigue.** `computeRequiredToggleAtoms`: se più alternative sono ugualmente vicine (stesso numero di mancanti ma atomi diversi) **non si accende nulla d'ufficio**; con atomi mancanti identici non è ambiguo; una alternativa più vicina vince. Comportamento esatto per Ostentatious + Explosive Arrival: accendere `arrival-damage` a origini spente non accende nessuno spellshape (prima ne accendeva uno scelto dall'ordine dei talenti) e il ricalcolo toglie poi il toggle perché nessuna regola è soddisfatta (senza origine non ha effetto); con un'origine già accesa nulla cambia. Nell'interfaccia `arrival-damage` ha suboptions (scelta giornaliera), quindi il percorso non era raggiungibile. Test in `situationalToggles.groups.test.ts` (2 rossi prima del fix; il vecchio caso «pari mancanti: la prima regola» è sostituito).
+- Verifiche: `npx vitest run` sui 69 file che citano `setSituationToggle|requiredToggle|dependentToggle|activeToggles`: 1086 verdi (3 skipped preesistenti); `npm run audit:effects`: 17 file, 96 test verdi; `npx tsc -b` pulito; eslint sui 4 file toccati pulito.
+- Non verificato: browser (il percorso reale pulsante→recalc→scheda è coperto dal test, non dal browser).
+
+## Da ricontrollare nel browser
+- Barbaro con Guard's Fury: accendere ira e `guards-fury-adjacent`, terminare l'ira dal pulsante (scheda e modale del Barbaro), poi rientrare in ira: il toggle deve essere spento. Idem lasciando scadere i 10 round a fine turno in una sessione GM.
+- Pannello situazionale, con Ostentatious Arrival + Explosive Arrival: accendere entrambi gli spellshape e «arrival-damage», spegnerne uno (resta acceso), poi l'altro (si spegne). Con un Barbaro e Guard's Fury: accendere ira, «guards-fury-adjacent», poi terminare l'ira dal pulsante dell'ira (il toggle deve spegnersi).
+
+## Non verificato
+- Suite completa (coordinatore); nessun browser.
+- Le condizioni e Panache sono provati con resolver sintetici (non esiste un talento reale con toggle che citi una condizione in predicato).
+
+## Lezione nuova / Candidato hook / Candidato strumento
+- Lezione nuova: nessuna. Candidato hook: nessuno.
+- Candidato strumento: i toggle nati da `suboptions` (`option:valore`) non sono nell'insieme delle `option`: un controllo che elenchi gli atomi toggle effettivi per ogni talento (opzioni + suboptions) vedrebbe subito i predicati che citano atomi sconosciuti al pannello.
