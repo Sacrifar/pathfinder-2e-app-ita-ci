@@ -1,0 +1,37 @@
+{
+ "Advanced Devotion": {
+  "status": "P",
+  "priority": "M",
+  "note": "devotionSpellSources 'champion-advanced-devotion' (Lay on Hands/focus); la scelta del talento campione (meta' livello) non e' offerta"
+ },
+ "Basic Devotion": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento campione 1-2; filtro livello non verificato"
+ },
+ "Champion Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD di classe campione + armature leggere/medie (subfeatures), Religione (ActiveEffectLike), causa/divinita' (ChoiceSet), contatore flag; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Champion Resiliency": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp +3 per talento archetipo (flag championDedicationCount letto da recalculateHP)"
+ },
+ "Champion's Reaction": {
+  "status": "C",
+  "priority": "M",
+  "note": "reazione di causa gestita da ChampionModal/championReactionSystem solo per la classe Campione"
+ },
+ "Devout Blessing": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem benedizione dei devoti: concessione non verificata"
+ },
+ "Devout Magic": {
+  "status": "D",
+  "priority": "M",
+  "note": "incantesimo devozionale a scelta non registrato (solo contatore flag)"
+ }
+}

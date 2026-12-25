@@ -1,0 +1,475 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../hooks/useLanguage';
+import { Icon } from '../components/common/Icon';
+import { useDiceRoller } from '../hooks/useDiceRoller';
+import { loadCharacters } from '../utils/characterStorage';
+import { getSessionCharacterStats } from '../services/gmSessionCharacter';
+import {
+    activeSession,
+    createSession,
+    joinSession,
+    joinSessionAsGM,
+    leaveSession,
+    watchSession,
+    watchMembers,
+    watchRolls,
+    watchManualOrder,
+    saveManualOrder,
+    isRemovalFailure,
+} from '../services/gmSession';
+import type { Session, Member, SessionRoll } from '../services/gmSession';
+import {
+    applyManualOrder,
+    initiativeOrder,
+    moveInitiativeEntry,
+    visibleRolls
+} from '../services/gmSessionLogic';
+import { SharedInitiativeTable } from '../components/desktop/SharedInitiativeTable';
+import { sessionMinionsByUid } from '../utils/sessionMinionsRead';
+import { GMSessionManager } from '../components/desktop/GMSessionManager';
+import { DeleteSessionControl } from '../components/desktop/DeleteSessionControl';
+import { useDeletionStatus } from '../services/gmSessionDeletionStatus';
+import { useClipboardCopy } from '../hooks/useClipboardCopy';
+import { joinWithSessionMember, lastSessionCodeSlot } from '../utils/sessionMemberStorage';
+import '../styles/gm-session.css';
+import { SessionClosedNotice } from '../components/common/SessionClosedNotice';
+
+export function GMSessionPage() {
+    const location = useLocation();
+    const { user, login, loading: authLoading } = useAuth();
+    const { t } = useLanguage();
+    const { rollDice } = useDiceRoller();
+
+    const [activeTab, setActiveTab] = useState<'player' | 'gm'>(
+        location.pathname.startsWith('/gm') ? 'gm' : 'player'
+    );
+    const [storedActive, setActive] = useState(activeSession);
+    const active = storedActive?.uid === user?.uid ? storedActive : null;
+
+    const [session, setSession] = useState<Session | null>(null);
+    const [members, setMembers] = useState<Member[]>([]);
+    const [rolls, setRolls] = useState<SessionRoll[]>([]);
+    const [manualIds, setManualIds] = useState<string[]>([]);
+
+    const [code, setCode] = useState('');
+    const [gmCode, setGmCode] = useState('');
+    /** The complete code typed in the GM tab, and whether its session is being deleted right now */
+    const typedGmCode = /^[A-F0-9]{8}$/.test(gmCode) ? gmCode : undefined;
+    const deletingTyped = useDeletionStatus(typedGmCode)?.running === true;
+    const [characterId, setCharacterId] = useState('');
+    const [error, setError] = useState(false);
+    const [copyState, copyCode] = useClipboardCopy();
+
+    const characters = loadCharacters();
+
+    // Auto-select first character for player if available
+    useEffect(() => {
+        if (!characterId && characters.length > 0) {
+            setCharacterId(characters[0].id);
+        }
+    }, [characters, characterId]);
+
+    const run = (work: Promise<unknown>) => {
+        setError(false);
+        void work.catch(err => {
+            console.error('GM Session operation failed:', err);
+            setError(true);
+        });
+    };
+
+    useEffect(() => {
+        const update = () => setActive(activeSession());
+        window.addEventListener('pf2e-session', update);
+        update();
+        return () => window.removeEventListener('pf2e-session', update);
+    }, [user]);
+
+    useEffect(() => {
+        setError(false);
+        setSession(null);
+        setMembers([]);
+        setRolls([]);
+        setManualIds([]);
+        if (!active) return;
+        const fail = (err: unknown) => {
+            console.error('Session listener error:', err);
+            // A player removed by the GM loses read access too: not a connection problem
+            void isRemovalFailure(active.code, err).then(removed => { if (!removed) setError(true); });
+        };
+        // A listener that delivers data again clears a banner left by an earlier failure.
+        const live = <T,>(next: (value: T) => void) => (value: T) => { setError(false); next(value); };
+        const stops = [
+            watchSession(active.code, live(setSession), fail),
+            watchMembers(active.code, live(setMembers), fail),
+            watchRolls(active.code, false, live(setRolls), fail),
+            watchManualOrder(active.code, live(setManualIds), fail)
+        ];
+        return () => stops.forEach(stop => stop());
+    }, [active]);
+
+    const sorted = applyManualOrder(initiativeOrder(members, rolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt), manualIds);
+    const moveEntry = (id: string, delta: -1 | 1) => run(saveManualOrder(active!.code, moveInitiativeEntry(sorted.map(e => e.id), id, delta)));
+    const resetOrder = () => run(saveManualOrder(active!.code, []));
+
+
+    const buildMember = (): Member | null => {
+        if (!user || !characterId) return null;
+        const c = characters.find(c => c.id === characterId);
+        if (!c) return null;
+        return {
+            uid: user.uid,
+            rollerName: user.displayName || user.email || user.uid,
+            characterId: c.id,
+            ...getSessionCharacterStats(c),
+            connected: true
+        };
+    };
+
+    const handlePlayerJoin = () => {
+        const member = buildMember();
+        if (!member) return;
+        run(joinWithSessionMember(member, () => joinSession(code, member)));
+    };
+
+    /** The creator joins their own gmless session as a regular member. */
+    const handleCreateGmless = () => {
+        const member = buildMember();
+        if (!member) return;
+        run(joinWithSessionMember(member, () => createSession({ gmless: true }).then(created => joinSession(created, member))));
+    };
+
+    const handleCopyCode = () => {
+        if (active?.code) copyCode(active.code);
+    };
+
+    const recentCode = lastSessionCodeSlot().read();
+    const myMember = members.find(m => m.uid === user?.uid);
+    // FL-F2: «Apri scheda» only towards a character that is on this device (the same lookup as the sheet's 404). Members not arrived yet: no
+    // button and no notice; character deleted: a notice and the choice of another character (same session and code, like «Use this sheet»)
+    const linkedCharacterExists = !!myMember && characters.some(c => c.id === myMember.characterId);
+    const linkedCharacterMissing = !!myMember && !linkedCharacterExists;
+    const handleSwitchCharacter = () => {
+        const member = buildMember();
+        if (!member || !active) return;
+        run(joinWithSessionMember(member, () => joinSession(active.code, member)));
+    };
+
+    return (
+        <main className="gm-session">
+            <div className="gm-header-flex">
+                <h1>{t('gm.session')}</h1>
+                <Link to="/gm/monsters" className="btn btn-secondary">
+                    <Icon name="crown" /> {t('gm.title')}
+                </Link>
+            </div>
+
+            {!user && authLoading ? (
+                <div className="gm-session-card" role="status" aria-live="polite"><p className="gm-card-desc">{t('gm.authLoading')}</p></div>
+            ) : !user ? (
+                <div className="gm-session-card">
+                    <p className="gm-card-desc">{t('gm.playerJoinDesc')}</p>
+                    <button className="btn btn-primary gm-btn-large" onClick={() => run(login())}>
+                        {t('gm.sessionLogin')}
+                    </button>
+                </div>
+            ) : !active ? (
+                <>
+                    {/* Mode Navigation Tabs */}
+                    <div className="gm-tab-header">
+                        <button
+                            type="button"
+                            className={`gm-tab-btn ${activeTab === 'player' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('player')}
+                        >
+                            <Icon name="player" /> {t('gm.tabPlayer')}
+                        </button>
+                        <button
+                            type="button"
+                            className={`gm-tab-btn ${activeTab === 'gm' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('gm')}
+                        >
+                            <Icon name="crown" /> {t('gm.tabGM')}
+                        </button>
+                    </div>
+
+                    {/* Tab 1: Player Join Form */}
+                    {activeTab === 'player' && (
+                        <div className="gm-session-card">
+                            <h2><Icon name="player" /> {t('gm.tabPlayer')}</h2>
+                            <p className="gm-card-desc">{t('gm.playerJoinDesc')}</p>
+
+                            {characters.length === 0 ? (
+                                <div className="gm-no-characters-alert">
+                                    <p><Icon name="warning" /> {t('gm.noCharactersAlert')}</p>
+                                    <div className="gm-actions-row">
+                                        <Link to="/sheet" className="btn btn-primary">
+                                            <Icon name="plus" /> {t('gm.createCharacterFirst')}
+                                        </Link>
+                                        <Link to="/characters" className="btn btn-secondary">
+                                            <Icon name="group" /> {t('gm.myCharacters')}
+                                        </Link>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="gm-join-form">
+                                    <div className="gm-form-group">
+                                        <label className="gm-form-label">
+                                            {t('gm.sessionCode')}
+                                            <input
+                                                value={code}
+                                                maxLength={8}
+                                                placeholder={t('l10n.sessionCodeExample')}
+                                                className="gm-code-input"
+                                                onChange={e => setCode(e.target.value.toUpperCase())}
+                                            />
+                                        </label>
+                                    </div>
+
+                                    <div className="gm-form-group">
+                                        <label className="gm-form-label">
+                                            {t('gm.selectCharacterPrompt')}
+                                            <select
+                                                value={characterId}
+                                                onChange={e => setCharacterId(e.target.value)}
+                                                style={{ padding: '8px 12px', fontSize: '1rem', borderRadius: '6px' }}
+                                            >
+                                                {characters.map(c => (
+                                                    <option key={c.id} value={c.id}>
+                                                        {c.name?.trim() || t('character.unnamed')} ({t('gm.level')} {c.level})
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                    </div>
+
+                                    <div className="gm-actions-row">
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary gm-btn-large"
+                                            disabled={!characterId || !/^[A-F0-9]{8}$/.test(code)}
+                                            onClick={handlePlayerJoin}
+                                        >
+                                            <Icon name="rocket" /> {t('gm.sessionJoin')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary gm-btn-large"
+                                            disabled={!characterId}
+                                            onClick={handleCreateGmless}
+                                        >
+                                            <Icon name="sparkles" /> {t('gm.gmlessCreate')}
+                                        </button>
+                                        <p className="gm-card-desc" style={{ margin: 0 }}>{t('gm.gmlessDesc')}</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    style={{ color: '#9ca3af', cursor: 'pointer', fontSize: '0.9rem' }}
+                                    onClick={() => setActiveTab('gm')}
+                                >
+                                    <Icon name="crown" /> {t('gm.imGm')} <Icon name="arrow-right" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Tab 2: GM Controls */}
+                    {activeTab === 'gm' && (
+                        <div className="gm-session-card">
+                            <h2><Icon name="crown" /> {t('gm.tabGM')}</h2>
+                            <p className="gm-card-desc">{t('gm.gmDesc')}</p>
+
+                            <div style={{ marginBottom: '24px' }}>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary gm-btn-large"
+                                    onClick={() => run(createSession())}
+                                >
+                                    <Icon name="sparkles" /> {t('gm.sessionCreate')}
+                                </button>
+                            </div>
+
+                            <hr className="gm-section-divider" />
+
+                            <h3>{t('gm.reenterGM')}</h3>
+                            {recentCode && (
+                                <p className="gm-recent-session" style={{ margin: '12px 0' }}>
+                                    {t('gm.recentSession')}: <strong className="gm-code-badge">{recentCode}</strong>{' '}
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        style={{ padding: '4px 10px', fontSize: '0.85rem' }}
+                                        onClick={() => setGmCode(recentCode)}
+                                    >
+                                        {t('gm.useCode')}
+                                    </button>
+                                </p>
+                            )}
+
+                            <div className="gm-join-form" style={{ marginTop: '12px' }}>
+                                <label className="gm-form-label">
+                                    {t('gm.sessionCode')}
+                                    <input
+                                        value={gmCode}
+                                        maxLength={8}
+                                        placeholder={t('l10n.sessionCode8')}
+                                        className="gm-code-input"
+                                        disabled={deletingTyped}
+                                        onChange={e => setGmCode(e.target.value.toUpperCase())}
+                                    />
+                                </label>
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary gm-btn-large"
+                                    disabled={!typedGmCode || deletingTyped}
+                                    onClick={() => run(joinSessionAsGM(gmCode))}
+                                >
+                                    <Icon name="crown" /> {t('gm.sessionJoinGM')}
+                                </button>
+                                {/* A closed table the GM already left is deleted by its code, without reopening it */}
+                                <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={typedGmCode} onDeleted={done => setGmCode(current => (current === done ? '' : current))} />
+                            </div>
+
+                            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                                <button
+                                    type="button"
+                                    className="btn btn-ghost gm-player-link"
+                                    style={{ color: '#9ca3af', cursor: 'pointer', fontSize: '0.9rem' }}
+                                    onClick={() => setActiveTab('player')}
+                                >
+                                    <Icon name="player" /> {t('gm.imPlayer')} <Icon name="arrow-right" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </>
+            ) : !active.gm ? (
+                /* Player Connected View */
+                <>
+                    <div className="gm-player-connected-card">
+                        <div className="gm-player-connected-header">
+                            <div>
+                                <span style={{ color: '#10b981', fontWeight: 'bold', fontSize: '1.1rem' }}>
+                                    <Icon name="online" /> {t('gm.connectedAs')}: {user.displayName || user.email}
+                                </span>
+                                <div style={{ marginTop: '6px', fontSize: '1rem', color: '#e5e7eb' }}>
+                                    <Icon name="user" /> {myMember?.characterName || t('character.unnamed')}
+                                </div>
+                            </div>
+
+                            <div className="gm-code-actions">
+                                <span className="gm-code-badge">{active.code}</span>
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    style={{ padding: '6px 12px', fontSize: '0.85rem' }}
+                                    onClick={handleCopyCode}
+                                >
+                                    <Icon name="copy" /> <span aria-live="polite">{copyState === 'done' ? t('gm.sessionCodeCopied') : copyState === 'failed' ? t('gm.copyFailed') : t('gm.copyCode')}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {linkedCharacterMissing && (
+                            <div className="gm-character-missing" role="status">
+                                <p className="gm-card-desc"><Icon name="warning" /> {t('gm.sessionCharacterMissing')}</p>
+                                {characters.length > 0 && (
+                                    <div className="gm-actions-row">
+                                        <select
+                                            value={characterId}
+                                            aria-label={t('gm.selectCharacterPrompt')}
+                                            onChange={e => setCharacterId(e.target.value)}
+                                        >
+                                            {characters.map(c => (
+                                                <option key={c.id} value={c.id}>
+                                                    {c.name?.trim() || t('character.unnamed')} ({t('gm.level')} {c.level})
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <button type="button" className="btn btn-primary" disabled={!characterId} onClick={handleSwitchCharacter}>
+                                            {t('gm.sessionUseCharacter')}
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="gm-actions-row">
+                            {linkedCharacterExists && (
+                                <Link
+                                    to={`/sheet/${myMember?.characterId}`}
+                                    className="btn btn-primary gm-btn-sheet"
+                                >
+                                    <Icon name="scroll" /> {t('gm.sessionSheet')}
+                                </Link>
+                            )}
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => {
+                                    if (myMember) {
+                                        rollDice(
+                                            `1d20${myMember.perception >= 0 ? '+' : ''}${myMember.perception}`,
+                                            t('gm.sessionInitiative'),
+                                            { kind: 'initiative' }
+                                        );
+                                    }
+                                }}
+                            >
+                                <Icon name="dice-d20" /> {t('gm.sessionInitiative')}
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                title={t('gm.disconnectHint')}
+                                onClick={() => run(leaveSession())}
+                            >
+                                <Icon name="logout" /> {t('gm.disconnect')}
+                            </button>
+                        </div>
+                    </div>
+
+                    <SessionClosedNotice closed={session?.closed} />
+                    {session && (
+                        <>
+                            <h2>{t('gm.sessionInitiative')}</h2>
+                            <SharedInitiativeTable
+                                code={active.code}
+                                session={session}
+                                entries={sorted}
+                                rolls={visibleRolls(rolls, false, session.showRolls, session.hiddenPlayers, session.rollsClearedAt)}
+                                manualOrder={manualIds.length > 0}
+                                onMove={moveEntry}
+                                onResetOrder={resetOrder}
+                                run={run}
+                                minions={sessionMinionsByUid(members)}
+                            />
+                        </>
+                    )}
+                </>
+            ) : (
+                /* GM Connected View */
+                <>
+                    <div className="gm-gm-banner">
+                        <span className="gm-gm-banner-text">
+                            <Icon name="crown" /> {t('gm.title')}: {t('gm.panelBanner')}
+                        </span>
+                        <Link to="/gm/monsters" className="btn btn-primary" style={{ padding: '6px 14px', fontSize: '0.9rem' }}>
+                            <Icon name="monster" /> {t('gm.openFullGMPanel')} <Icon name="arrow-right" />
+                        </Link>
+                    </div>
+
+                    <GMSessionManager />
+                </>
+            )}
+
+            {error && <p role="alert" style={{ color: '#ef4444', marginTop: '16px' }}>{t('gm.sessionError')}</p>}
+        </main>
+    );
+}

@@ -1,0 +1,37 @@
+{
+ "A Little Bird Told Me...": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Catch and Kill": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Define “Report”": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hey! Over Here!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Muckraking": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Venture-Gossip Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessun codice"
+ },
+ "Verbose Distraction": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA con predicato (reazione, opzionale)"
+ }
+}
