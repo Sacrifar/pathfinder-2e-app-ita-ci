@@ -1,0 +1,30 @@
+## 2026-11-03 (residui QA i18n modali: scelte, Hex Witch, stringhe non-feat)
+
+- **Obiettivo**: IT senza stringhe inglesi in Alchemist/Druid/Oracle/Sorcerer/DragonDisciple (parti con scelte), Witch Hex, Alchemist/BeastLord/Druid non-feat. Brief: `.codex-prompt-residui.md` (temporaneo).
+- **Responsabile**: sessione delegata (coordinatore); implementazione delegata a Codex (gpt-6.1-sol high), unico scrittore; poi QA browser.
+- **File assegnati**: `src/components/desktop/*Modal.tsx`, i18n en/it, translations.ts, feats.it.json, `useLanguage.names.test.ts`.
+- **Baseline**: git status pulito, branch feat/readonly-details-assurance, HEAD 32fc42ad, suite 1841 verde.
+- **Stato**: delega Codex in corso. Nessun commit.
+- **Esito (2026-11-03)**: Codex ha localizzato scelte/Hex/non-feat (7 modali, en/it, metadati alchemist*). tsc pulito, lint 0 errori, suite 1866/1866, QA Playwright EN+IT: 0 errori console, badge/etichette OK. Commit eseguito (solo file di questa delega).
+- **Residui trovati dalla QA (nuova sessione)**: DragonDisciple "Damage.Undefined" + Soffio "—"; Alchemist Mutageni "--2" doppio segno; Witch tab Lezioni slug incantesimi grezzi (sleep, breathe-fire…) e refusi IT ("impane", "Vel dei Sogni", "Micolgica", "della Stormo", "Sulla Brace", "hex" vs "maleficio", "Del Maleficio"); Oracle "Superiore" vs "Maggiore", Rivelazioni "—" in Flames; Druid tab Compagno = Forma; minori IT ("Bonus intelligenza", "Melma Bottiglia", "Durata: 1x"). Non raggiunto: "Nessun Hex Focus conosciuto" (serve patrono).
+
+## Residui QA modali di classe (sessione delegata, 2026-11-03)
+- Obiettivo: 6 residui QA EN+IT. Responsabile: sessione delegata (lavoro diretto, nessuna delega). Stato: finito, NON committato.
+- File: dragonDisciple.ts + DragonDiscipleModal.tsx (niente "Damage.Undefined", fallback tipo da choiceMap.damageType, slug `breath-of-the-dragon` accettato), alchemistMutagens.ts (drawbackValue positivo: "-2"), alchemistBombs.ts ("Melma in Bottiglia"), AlchemistModal.tsx ("Durata ×N"), WitchModal.tsx (nomi incantesimi localizzati), witchLessons.ts (refusi IT, "maleficio"), witch-modal.css (badge senza capitalize), oracleMystery.ts (getMysteryById accetta `mystery_*`: sistemava Abilità/Rivelazioni vuote), feats.it.json ("Rivelazione Maggiore"), it.ts ("Bonus Intelligenza:"), test: residuiQa.test.ts, useLanguage.names.test.ts.
+- Baseline: tsc -b pulito, eslint file toccati 0 errori, suite 1870 verdi. File sporchi non miei: FreeDiceRoller.test.tsx, data/i18n/index.test.ts.
+- Non verificato: ri-QA Playwright; "Nessun Hex Focus conosciuto" non esiste nel repo; Druid tab Compagno è disabilitato senza compagno (non bug).
+
+## Dragon Disciple tipo drago + slug misteri Oracle (sessione delegata, 2026-11-03)
+- **Obiettivo**: tipo di drago "perso" nella fixture Dragon Disciple; slug `flames-erruption` e altri slug misteri Oracle non risolvibili. Responsabile: sessione delegata (lavoro diretto). Stato: finito, NON committato.
+- **Causa DD**: nessuna perdita in migrate/recalc (test). La fixture QA aveva due voci dedication (rawId `oo34CloLefFRi72w` senza scelte, poi quella con `dragonType:red`) e `getDragonDiscipleType` leggeva solo la prima. Ora cerca tra tutte le voci dedication (≤ livello) la prima con il tipo. Il salvataggio dal piano (choiceMap.dragonType + choices) è invariato.
+- **Causa Oracle**: i dati misteri erano in larga parte inventati (rivelazioni e incantesimi concessi) e `getSpellById` usa gli id Foundry, non gli slug. Rivelazioni e incantesimi concessi dei misteri Player Core 2 (Ancestors, Battle, Bones, Cosmos, Flames, Life, Lore, Tempest) riscritti dal manuale (`01_PF2R - Player Core 2.txt`); nuovo `findMysterySpell(slug)` (id Foundry o slug del nome) usato da `OracleModal`.
+- **Ashes/Blight/Time** (non in PC2): rivelazioni dedotte dai focus spell nel dataset (non verificate sul manuale), incantesimi concessi svuotati (erano inventati).
+- File: `src/utils/dragonDisciple.ts`, `src/utils/oracleMystery.ts`, `src/components/desktop/OracleModal.tsx`; test nuovi `dragonDisciple.test.ts`, `oracleMystery.test.ts` (tutti gli slug risolvono).
+- Verifiche: tsc -b pulito; lint 0 errori; suite 151 file / 1397 test verdi; Playwright IT+EN: Oracle Flames (Aura Incendiaria/Fiamme Vorticose/Fucilata…, Incendiary Aura/Whirling Flames/Flaming Fusillade) OK.
+- Non verificato: modale DragonDiscipleModal aperta in browser (coperto da test sul getter; in browser è apparso il dialog di scelta con "Rosso"); gating incantesimi concessi `level >= rank` (rank N dovrebbe sbloccarsi a 2N-1), non toccato; rivelazioni Ashes/Blight/Time.
+
+## Residui dopo e772667d: gating Oracle, DragonDiscipleModal, rivelazioni (sessione delegata, 2026-11-03)
+- **Obiettivo / responsabile**: sessione delegata (lavoro diretto, nessuna delega). Stato: finito, NON committato.
+- **Fatto**: (1) `getMysterySpellsForLevel` (`src/utils/oracleMystery.ts`): rank N sbloccato a livello 2N-1 (prima `level >= N`), test in `oracleMystery.test.ts`. (2) Rivelazioni dal manuale (Lost Omens Divine Mysteries / Dark Archive): Ashes iniziale `ashen-wind`, avanzata `incendiary-ashes`, maggiore `ash-form` (erano scambiate); Time iniziale `temporal-distortion`, avanzata `time-skip`, maggiore `manifold-lives` (scambiate); Blight già corretto. Test aggiunto. (3) `DragonDiscipleModal` reale (bottone ClassModalHost → "Discepolo del Drago") verificata in Playwright IT+EN: tipo Rosso/Red, resistenza Fuoco 10, soffio Fuoco, nessun "—"/"Damage.Undefined", 0 errori console. Nessuna correzione al codice necessaria.
+- **Non verificato / note**: la fixture QA ha due voci dedication, quindi `PlanChoiceSummary` mostra anche "Tipo di drago: Non scelto" (artefatto della fixture duplicata, non di un personaggio reale). Verificato su richiesta: badge "Non scelto" assente con una sola dedication (artefatto della fixture duplicata). Importati gli incantesimi concessi di Ashes/Blight (Divine Mysteries) e Time (Dark Archive); `spellSlug` ora toglie gli accenti (Déjà Vu → deja-vu); test aggiunto. Script QA: scratchpad `qa2/s.mjs`.
+

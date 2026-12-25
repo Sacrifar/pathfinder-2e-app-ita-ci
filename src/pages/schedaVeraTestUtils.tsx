@@ -1,0 +1,206 @@
+/**
+ * La scheda vera (`CharacterSheetPage`) montata come in `App.tsx`, con la coda della sessione accanto, per le prove che premono i pulsanti
+ * e leggono quello che vede il giocatore. Il salvataggio passa da localStorage: `riapri()` lo rilegge da zero, come una ricarica della pagina.
+ * La rete la mette il file di test (`services/firestoreFintoTestUtils.ts`).
+ */
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { vi } from 'vitest';
+import * as auth from '../contexts/AuthContext';
+import { SessionQueueGate } from '../components/desktop/SessionQueueGate';
+import { settleSheetPanels, unmountSheet } from '../components/desktop/sheetPanelTestUtils';
+import { getClassIdByName } from '../data/classMetadata';
+import { DiceRollerProvider } from '../hooks/useDiceRoller';
+import { LanguageProvider } from '../hooks/useLanguage';
+import { rete } from '../services/firestoreFintoTestUtils';
+import { createEmptyCharacter, type Character, type EquippedItem } from '../types/character';
+import { _resetCharacterStorageForTests, flushCharacterStorage, getCharacter, upsertCharacter } from '../utils/characterStorage';
+import { prepareCharacterUpdate } from '../utils/characterUpdate';
+import { safeSetItem } from '../utils/safeStorage';
+import { activeSessionSlot, refreshSessionSlotsFromStorage, sessionMemberSlot } from '../utils/sessionMemberStorage';
+import CharacterSheetPage from './CharacterSheetPage';
+
+export const CODICE = 'TAVOLO01';
+export const IO = 'giocatore-io';
+
+let contenitore: HTMLDivElement;
+let radice: Root | null = null;
+let aperto = '';
+
+/** Un guerriero con Forza +4 (competenza da esperto nelle armi da guerra al 1° livello, da maestro nel gruppo scelto al 5°). */
+export function guerriero(extra: Partial<Character> = {}): Character {
+    return prepareCharacterUpdate({
+        ...createEmptyCharacter(), id: 'pg-prova', name: 'Valeros', classId: getClassIdByName('Fighter')!, classKeyAbility: 'str',
+        abilityBaseScores: { str: 18, dex: 12, con: 12, int: 10, wis: 10, cha: 10 },
+        currency: { pp: 0, gp: 0, sp: 0, cp: 0 }, equipment: [] as EquippedItem[],
+        ...extra,
+    } as Character);
+}
+
+/** `COIN_GIFT_TIMEOUT_MS` di gmSession.ts: le attese di 20 secondi non partono, le fa scadere `assesta()`. */
+const VENTI_SECONDI = 20000;
+const attese = new Map<unknown, () => void>();
+function fermaLeAttese() {
+    const parti = globalThis.setTimeout;
+    const annulla = globalThis.clearTimeout;
+    attese.clear();
+    vi.stubGlobal('setTimeout', (fn: () => void, ms?: number, ...resto: unknown[]) => {
+        if (ms !== VENTI_SECONDI) return parti(fn, ms, ...resto);
+        const id = parti(() => undefined, 0);
+        attese.set(id, fn);
+        return id;
+    });
+    vi.stubGlobal('clearTimeout', (id: ReturnType<typeof setTimeout>) => { attese.delete(id); annulla(id); });
+}
+
+/** Da chiamare in `beforeEach`. */
+export function preparaPagina() {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    fermaLeAttese();
+    localStorage.clear();
+    sessionStorage.clear();
+    safeSetItem('pf2e-language', 'it');
+    refreshSessionSlotsFromStorage(null);
+    _resetCharacterStorageForTests();
+    rete.azzera();
+    Element.prototype.scrollIntoView = () => undefined;
+    vi.spyOn(auth, 'useAuth').mockImplementation(() => ({ user: rete.auth.currentUser, loading: false }) as ReturnType<typeof auth.useAuth>);
+    contenitore = document.createElement('div');
+    document.body.appendChild(contenitore);
+}
+
+/** Da chiamare in `afterEach`. */
+export async function chiudiPagina() {
+    if (radice) await unmountSheet(radice);
+    radice = null;
+    contenitore.remove();
+    document.body.innerHTML = '';
+    _resetCharacterStorageForTests();
+    localStorage.clear();
+    sessionStorage.clear();
+    refreshSessionSlotsFromStorage(null);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+}
+
+/** Questo browser e' entrato al tavolo `CODICE` con il personaggio `pg`. */
+export function entraInSessione(pg: Character) {
+    const membro = { uid: IO, rollerName: pg.name, characterId: pg.id, characterName: pg.name, connected: true };
+    rete.entra(IO);
+    rete.scrivi(`gmSessions/${CODICE}`, { gmUid: 'gm', showRolls: true, hiddenPlayers: [], currentTurn: '', round: 0, monsters: [] });
+    rete.scrivi(`gmSessions/${CODICE}/members/${IO}`, membro);
+    activeSessionSlot().write(JSON.stringify({ code: CODICE, uid: IO, gm: false }));
+    sessionMemberSlot().write(JSON.stringify(membro));
+}
+
+/** Un altro giocatore seduto allo stesso tavolo. */
+export function siede(uid: string, nome: string) {
+    rete.scrivi(`gmSessions/${CODICE}/members/${uid}`, { uid, rollerName: nome, characterId: `pg-${uid}`, characterName: nome, connected: true });
+}
+
+async function monta() {
+    radice = createRoot(contenitore);
+    await act(async () => {
+        radice!.render(
+            <MemoryRouter initialEntries={[`/sheet/${aperto}`]}><LanguageProvider><DiceRollerProvider>
+                <SessionQueueGate />
+                <Routes><Route path="/sheet/:id" element={<CharacterSheetPage />} /></Routes>
+            </DiceRollerProvider></LanguageProvider></MemoryRouter>,
+        );
+    });
+    await assesta();
+}
+
+/** Salva `pg` e apre la sua scheda. */
+export async function apriScheda(pg: Character) {
+    upsertCharacter(pg, { immediate: true });
+    aperto = pg.id;
+    await monta();
+}
+
+/** Ricarica la pagina: la scheda riparte da quello che c'e' in localStorage, e chi aspettava una risposta del server non la riceve piu'. */
+export async function riapri() {
+    flushCharacterStorage();
+    await unmountSheet(radice!);
+    attese.clear();
+    rete.ricarica();
+    _resetCharacterStorageForTests();
+    refreshSessionSlotsFromStorage(null);
+    await monta();
+}
+
+/** Passa alla scheda di un altro personaggio senza ricaricare: le risposte del server in arrivo si ricevono ancora. */
+export async function apriAltra(id: string) {
+    aperto = id;
+    await unmountSheet(radice!);
+    await monta();
+}
+
+/** Lascia finire pannelli pigri, promesse e avvisi della rete (ogni avviso arriva con un giro di timer, e puo' farne partire un altro). */
+async function posa() {
+    await settleSheetPanels();
+    await act(async () => { for (let i = 0; i < 4; i++) await new Promise(risolvi => setTimeout(risolvi, 0)); });
+}
+/** Come `posa`; se una risposta si e' persa passano anche i 20 secondi dopo i quali l'app smette di aspettarla. */
+export async function assesta() {
+    await posa();
+    if (!rete.rispostaPersa || attese.size === 0) return;
+    rete.rispostaPersa = false;
+    const scadute = [...attese.values()];
+    attese.clear();
+    await act(async () => { scadute.forEach(fn => fn()); });
+    await posa();
+}
+
+/** Il personaggio salvato in questo browser. */
+export const salvato = (id = aperto) => getCharacter(id)!;
+
+export const testoPagina = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+export const tutti = <T extends HTMLElement>(selettore: string, dentro: ParentNode = document.body) => [...dentro.querySelectorAll<T>(selettore)];
+export function uno<T extends HTMLElement>(selettore: string, dentro: ParentNode = document.body): T {
+    const trovato = dentro.querySelector<T>(selettore);
+    if (!trovato) throw new Error(`Non c'e' ${selettore}`);
+    return trovato;
+}
+
+/** Il primo elemento che contiene questo testo; se manca la prova si ferma. */
+export function conTesto<T extends HTMLElement>(selettore: string, testo: string, dentro: ParentNode = document.body): T {
+    const trovato = tutti<T>(selettore, dentro).find(n => n.textContent!.includes(testo));
+    if (!trovato) throw new Error(`Nessun ${selettore} con «${testo}»`);
+    return trovato;
+}
+
+/** Preme un pulsante come il giocatore: se e' spento la prova si ferma. */
+export async function premi(bersaglio: string | HTMLElement, dentro: ParentNode = document.body) {
+    const elemento = typeof bersaglio === 'string' ? uno(bersaglio, dentro) : bersaglio;
+    if ((elemento as HTMLButtonElement).disabled) throw new Error(`Pulsante spento: ${elemento.textContent || elemento.getAttribute('aria-label')}`);
+    await act(async () => { elemento.click(); });
+    await assesta();
+}
+
+/** Il pulsante con questo testo (o questa etichetta). */
+export function pulsante(testo: string | RegExp, dentro: ParentNode = document.body): HTMLButtonElement {
+    const va = (s: string | null) => s !== null && (typeof testo === 'string' ? s.replace(/\s+/g, ' ').trim() === testo : testo.test(s));
+    const trovato = tutti<HTMLButtonElement>('button', dentro).find(b => va(b.textContent) || va(b.getAttribute('aria-label')));
+    if (!trovato) throw new Error(`Nessun pulsante «${testo}»`);
+    return trovato;
+}
+
+/** Scrive in un campo o sceglie una voce: passa dal setter nativo, cosi' React se ne accorge. */
+export async function scrivi(campo: HTMLInputElement | HTMLSelectElement, valore: string) {
+    if (campo instanceof HTMLSelectElement && ![...campo.options].some(o => o.value === valore)) throw new Error(`Voce assente: ${valore}`);
+    const prototipo = campo instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(prototipo, 'value')!.set!.call(campo, valore);
+        campo.dispatchEvent(new Event(campo instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+    });
+}
+
+export const scheda = (tab: string) => premi(`[data-testid="tab-${tab}"]`);
+
+/** Le monete scritte nella scheda Equipaggiamento, in rame. */
+export function monete(): number {
+    const [pp, gp, sp, cp] = ['pp', 'gp', 'sp', 'cp'].map(tipo => Number(uno(`.currency-type.${tipo}`).parentElement!.querySelector('.currency-amount')!.textContent));
+    return pp * 1000 + gp * 100 + sp * 10 + cp;
+}
