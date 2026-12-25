@@ -1,0 +1,8 @@
+{
+  "_nota": "Testi di capacità delle creature (non ufficiali), sotto-lotto 4b (docs/report/lotti-testi-creature.md). Chiave = «en». Compila SOLO «it» e, per le capacità senza nome italiano, «names» (nome inglese -> italiano); non cambiare «en», «name», «creatures». Regole: docs/report/lotti-testi-creature.md e docs/GLOSSARIO-IT.md. Rigenera con scripts/extract-creature-lot.mjs.",
+  "lotto": 4,
+  "names": {"Miasma": "Miasma"},
+  "entries": [
+    {"name":"Miasma","creatures":["Siabrae","Irshandi"],"en":"(Aura, Disease, Primal) 20 foot, DC equal to the siabrae's spell DC - 4. A creature that enters the aura or begins its turn there becomes Sickened 2 on a failure (or sickened 4 on a critical failure). An animal, fey, or plant that rolls a failure gets a critical failure instead. Regardless of the result of the saving throw, the creature is temporarily immune to the siabrae's miasma for 1 minute.","it":"(Aura, Malattia, Primevo) 6 m, CD pari alla CD degli incantesimi della siabrae - 4. Una creatura che entra nell'aura o inizia il proprio turno al suo interno diventa Nauseata 2 con un fallimento (o Nauseata 4 con un fallimento critico). Un animale, un fatato o una pianta che ottiene un fallimento ottiene invece un fallimento critico. Indipendentemente dal risultato del tiro salvezza, la creatura è temporaneamente immune al miasma della siabrae per 1 minuto."}
+  ]
+}
