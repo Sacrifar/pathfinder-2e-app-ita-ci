@@ -1,0 +1,52 @@
+{
+ "Arcana of Iron": {
+  "status": "P",
+  "priority": "L",
+  "note": "armi avanzate addestrate (subfeatures); DamageAlteration non letta"
+ },
+ "Battlefield Arcana": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Intimidating Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Mage's Field Dressing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Secrets of Steel": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale); CriticalSpecialization non letta"
+ },
+ "Shield Spell Reinforcement": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shielding Formation": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Siege Ritualist": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Warfare Lore con predicato (opzionale)"
+ },
+ "Spellshield": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "War Mage Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Warfare Lore (featSkillGrants); GrantItem e scelta bersagli solo testo"
+ }
+}

@@ -1,0 +1,43 @@
+import type { Character } from '../types/character';
+import { CHARACTERS_STORAGE_KEY, getCharacter, loadCharacters, upsertCharacter } from '../utils/characterStorage';
+import { generateInstanceId } from '../utils/equipmentInstance';
+import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
+import { applyGiftToCharacter, sessionGiftKind, type SessionGift } from '../utils/sessionGift';
+
+export const SESSION_GIFT_APPLIED = 'pf2e-session-gift-applied';
+
+/** Incoming gifts and outgoing sales both update the sheet even if their original panel has gone away. */
+export function saveSessionCharacter(updated: Character, receiptId?: string): Character {
+    const saved = upsertCharacter(updated, { immediate: true });
+    if (receiptId !== undefined) {
+        // characterStorage retains its cache on quota errors; do not acknowledge an unwritten receipt.
+        const stored = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
+        if (!stored.some(c => c.id === saved.id && c.receivedSessionGiftIds?.includes(receiptId))) {
+            throw new Error('Gift could not be persisted');
+        }
+    }
+    window.dispatchEvent(new CustomEvent<Character>(SESSION_GIFT_APPLIED, { detail: saved }));
+    return saved;
+}
+
+/** Synchronous persistence must succeed before the caller acknowledges the gift. */
+export function receiveSessionGift(characterId: string, gift: SessionGift): Character | null {
+    // A shape or an effect id this client does not know is acknowledged (the caller deletes it) without touching any sheet
+    if (sessionGiftKind(gift) === 'ignored') {
+        console.warn('Session gift ignored (unknown shape or effect id)', gift.id);
+        return null;
+    }
+    const storedBefore = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
+    const alreadyPersisted = storedBefore.some(c => c.receivedSessionGiftIds?.includes(gift.id));
+    // Also cover a member switching characters while a previous acknowledgement retries.
+    const previous = loadCharacters().find(c => c.receivedSessionGiftIds?.includes(gift.id));
+    const current = previous || getCharacter(characterId);
+    if (!current) throw new Error('Gift recipient character unavailable');
+    // The sheet may never have been opened since an older version saved it: it is opened (not the bare recalculation), then receives the gift. The second
+    // opening does the same for an item that comes from an older sheet
+    const updated = previous ? current : prepareStoredCharacter(applyGiftToCharacter(
+        prepareStoredCharacter(current), gift, generateInstanceId(), new Date().toISOString(),
+    ));
+    const saved = saveSessionCharacter(updated, gift.id);
+    return alreadyPersisted ? null : saved;
+}
