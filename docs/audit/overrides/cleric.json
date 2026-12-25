@@ -1,0 +1,572 @@
+{
+ "Anathema (Cleric)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (anathema della divinita'), nessun effetto"
+ },
+ "Battle Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "doctrine_battle_creed in classSpecializations (Credo della Battaglia, Battle Harbinger), progressioni in classProgressions (classSpecializationOverrides), clericBattleCreed.ts, test clericBattleCreed.test.ts: tabella slot Battle Harbinger (max 2+2, nessun 10o rango, niente Miraculous Spell), battle font Bane/Bless a rango massimo (4/5/6, classSpellExtras), Deadly Simplicity e Reactive Strike (9) concessi da ensureWarpriestFeats, niente Domain Initiate gratuito; Battle Harbinger Dedication a liv 2 resta scelta del giocatore; battle aura con CD di classe: promemoria in ClericModal"
+ },
+ "Cleric Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "spellSlotProgression: divina, preparata, Saggezza, slot 2->3 per rango, 10o rango a liv 19; proficienza incantesimi da classProgressions (Cloistered 7/15/19; Warpriest vedi Doctrine); 5 cantrip"
+ },
+ "Cloistered Cleric": {
+  "status": "P",
+  "priority": "M",
+  "note": "Domain Initiate gratuito, Tempra esperta liv 3, incantesimi esperto 7 / maestro 15 / leggendario 19, armi semplici+disarmato esperti liv 11; rango arma preferita (addestrata; esperta liv 11 Cloistered / liv 7 Warpriest; maestra liv 19 Warpriest) in clericFavoredWeaponRank, test; manca la specializzazione critica dell'arma preferita; la CD incantesimi al posto della CD di classe e' un promemoria in ClericModal (panoramica)"
+ },
+ "Deity": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce base della classe: vedi \"Deity (Cleric)\""
+ },
+ "Deity (Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "deityId scelto: font, domini, incantesimi della divinita'; abilita' divina addestrata (applyClericDivineSkill in recalcAbilitiesSkills, test); sanctification holy/unholy scelta in BiographyPanel quando la divinita' la permette (championSanctification, usata anche dal Chierico per i tratti dei Strike); rango arma preferita in clericFavoredWeaponRank"
+ },
+ "Divine Font": {
+  "status": "P",
+  "priority": "M",
+  "note": "slot extra heal/harm a rango massimo 4 / 5 (liv 5) / 6 (liv 15) come restrictedSlots (classSpellExtras, test); scelta heal/harm se la divinita' ammette entrambi; Versatile Font gestito. rango del font limitato a 9 (corretto il bug a liv 19-20 con slot di 10o rango); battle font assente"
+ },
+ "Doctrine": {
+  "status": "P",
+  "priority": "H",
+  "note": "scelta Cloistered/Warpriest in classSpecializationId, progressioni da classProgressions/classSpecializationOverrides (test); Warpriest incantesimi esperti 11 / maestri 19 (corretto, verificato su Player Core); Shield Block e Deadly Simplicity del Warpriest concessi via ensureWarpriestFeats"
+ },
+ "First Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "First Doctrine (Cloistered Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "talento Domain Initiate concesso e rimosso col cambio dottrina (ensureCloisteredDomainInitiate, test); il dominio va scelto dal giocatore"
+ },
+ "First Doctrine (Warpriest)": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie addestrate, Tempra esperta liv 1, esperto leggere/medie a 13 con Divine Defense (classSpecializationOverrides); Shield Block e (se arma preferita semplice/disarmata) Deadly Simplicity concessi da ensureWarpriestFeats, rimossi cambiando dottrina (test)"
+ },
+ "Initial Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie addestrate, armi marziali, Tempra esperta, Divine Defense a 13 -> esperto leggere/medie (override doctrine_battle_creed); Deadly Simplicity concesso (ensureWarpriestFeats)"
+ },
+ "Warpriest": {
+  "status": "P",
+  "priority": "H",
+  "note": "proficienze di armi, armature, Tempra e incantesimi (esperto 11, maestro 19) verificate da override e test; Shield Block e Deadly Simplicity concessi (ensureWarpriestFeats)"
+ },
+ "Second Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "Second Doctrine (Cloistered Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperta liv 3 (classProgressions fortitude [3,2])"
+ },
+ "Second Doctrine (Warpriest)": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi marziali addestrate liv 3 (classSpecializationOverrides martial [3,1])"
+ },
+ "Lesser Creed": {
+  "status": "P",
+  "priority": "M",
+  "note": "armi esperte e CD di classe esperta a 5 e rango arma preferita (clericFavoredWeaponRank) calcolati; specializzazione critica dell'arma preferita non modellata (dipende dal bersaglio/colpo critico: si applica al tavolo)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperta liv 5 (classProgressions perception [5,2])"
+ },
+ "Third Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "Third Doctrine (Cloistered Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi (attacco/CD) esperti liv 7 (classProgressions spellcasting [7,2])"
+ },
+ "Third Doctrine (Warpriest)": {
+  "status": "P",
+  "priority": "M",
+  "note": "armi semplici/marziali/disarmato esperte liv 7 da override; rango arma preferita (addestrata; esperta liv 11 Cloistered / liv 7 Warpriest; maestra liv 19 Warpriest) in clericFavoredWeaponRank, test; manca la specializzazione critica; la CD incantesimi al posto della CD di classe e' un promemoria in ClericModal (panoramica)"
+ },
+ "Moderate Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "Reactive Strike concesso come talento di classe a liv 9 (ensureWarpriestFeats), rimosso cambiando credo; test"
+ },
+ "Resolute Faith": {
+  "status": "P",
+  "priority": "M",
+  "note": "Volonta' maestra liv 9 da classProgressions; successo->critico solo come nota/tooltip in saveDegreeUpgrades (rango >= maestro), adjustSaveDegree non e' usata nei tiri; promemoria 'successo->critico' mostrato sul tiro salvezza (tooltip saveDegreeUpgrades), applicazione manuale al tavolo (scheda cartacea avanzata)"
+ },
+ "Fourth Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "Fourth Doctrine (Cloistered Cleric)": {
+  "status": "P",
+  "priority": "M",
+  "note": "armi semplici e disarmato esperti liv 11; rango arma preferita (addestrata; esperta liv 11 Cloistered / liv 7 Warpriest; maestra liv 19 Warpriest) in clericFavoredWeaponRank, test; manca la specializzazione critica; la CD incantesimi al posto della CD di classe e' un promemoria in ClericModal (panoramica)"
+ },
+ "Fourth Doctrine (Warpriest)": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi (attacco/CD) esperti liv 11 (classSpecializationOverrides spellcasting [11,2])"
+ },
+ "Greater Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi (attacco/CD) esperti a 11 (override doctrine_battle_creed)"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperti liv 11 (classProgressions reflex [11,2])"
+ },
+ "Divine Defense": {
+  "status": "A",
+  "priority": "-",
+  "note": "difesa senza armatura esperta liv 13 (classProgressions unarmored [13,2]); Warpriest esperto anche leggere/medie"
+ },
+ "Major Creed": {
+  "status": "P",
+  "priority": "M",
+  "note": "Tempra maestra a 13 e arma preferita maestra calcolate; successo->critico sulla Tempra solo come promemoria (saveDegreeUpgrades), applicazione manuale al tavolo"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts (Chierico liv 13: +2/+3/+4 per rango), usata in damageBreakdown"
+ },
+ "Fifth Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "Fifth Doctrine (Cloistered Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi maestri liv 15 (classProgressions spellcasting [15,3])"
+ },
+ "Fifth Doctrine (Warpriest)": {
+  "status": "P",
+  "priority": "M",
+  "note": "Tempra maestra liv 15 da override; successo->critico solo nota tooltip (saveDegreeUpgrades); progressione incantesimi Warpriest corretta (maestro solo a 19); promemoria 'successo->critico' mostrato sul tiro salvezza (tooltip saveDegreeUpgrades), applicazione manuale al tavolo (scheda cartacea avanzata)"
+ },
+ "True Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra e CD di classe maestra a 15 (override doctrine_battle_creed)"
+ },
+ "Final Creed": {
+  "status": "A",
+  "priority": "-",
+  "note": "leggere/medie/senza armatura maestre e CD di classe leggendaria a 19 (override doctrine_battle_creed)"
+ },
+ "Final Doctrine": {
+  "status": "B",
+  "priority": "L",
+  "note": "wrapper senza effetto proprio: concede la dottrina specifica (vedi voce \"(Cloistered Cleric)\"/\"(Warpriest)\")"
+ },
+ "Final Doctrine (Cloistered Cleric)": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi leggendari liv 19 (classProgressions spellcasting [19,4])"
+ },
+ "Final Doctrine (Warpriest)": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi maestri a 19 (corretto); arma preferita maestra a 19 (clericFavoredWeaponRank)"
+ },
+ "Miraculous Spell": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot unico di 10o rango a liv 19 (tabella slot); slot del Divine Font limitato a rango 9; la restrizione 'non usabile con abilita' che danno slot' resta regola di tavolo; test"
+ },
+ "Deadly Simplicity": {
+  "status": "A",
+  "priority": "-",
+  "note": "clericWeapon.ts (applyDeadlySimplicityDamage, collegato a WeaponsPanel per armi e Pugno): dado di danno dell'arma preferita (semplice, o a mani nude d4) sale di un passo, pugno <d6 -> d6; vale anche per il Vindicator; clericSimpleFeats.ts (codice morto con regole inventate) rimosso; test clericWeapon.test.ts"
+ },
+ "Divine Castigation": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta al lancio di Cura/Danno (tratto holy/unholy aggiunto, danno spirito contro il tratto opposto): dipende dal bersaglio e dall'incantesimo lanciato, nessun modello di bersagli sul tavolo; resta testo e annotazione dell'incantesimo"
+ },
+ "Domain Initiate": {
+  "status": "A",
+  "priority": "-",
+  "note": "dominio scelto tra quelli della divinita' -> incantesimo iniziale tra i focus spell (test); pool di punti focus = un punto per incantesimo focus (iniziali e avanzati), massimo 3 (focusCalculator, test clericDomains.test.ts); i talenti oltre il livello corrente sono ignorati"
+ },
+ "False Faith": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (simbolo religioso di altra divinita')"
+ },
+ "Harming Hands": {
+  "status": "A",
+  "priority": "-",
+  "note": "SpellsPanel: Harm negli slot preparati mostra e tira d10 al posto di d8 (applyFontHandsDice in clericDivineFont); test clericPhase2.test.ts"
+ },
+ "Healing Hands": {
+  "status": "A",
+  "priority": "-",
+  "note": "SpellsPanel: Heal negli slot preparati mostra e tira d10 al posto di d8 (applyFontHandsDice in clericDivineFont, getFontSpellDiceSize); test clericPhase2.test.ts"
+ },
+ "Premonition of Avoidance": {
+  "status": "A",
+  "priority": "-",
+  "note": "RollOption toggleable + FlatModifier +2 circostanza ai TS: pipeline generica, modificatore opzionale sul tiro (condizione origin:type:hazard da confermare)"
+ },
+ "Syncretism": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta della seconda divinita' + beneficio (clericSyncretism.ts, featChoiceParsing/featChoiceOptions): Cloistered -> dominio della seconda divinita' (getSelectedDomains, incantesimo iniziale e punto focus); altre dottrine -> arma preferita aggiuntiva (clericFavoredWeaponRank, quindi Deadly Simplicity e rango); test clericPhase2.test.ts"
+ },
+ "Communal Healing": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry su heal; nessun effetto calcolato"
+ },
+ "Emblazon Armament": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (+1 status danno / durezza su oggetto, tracciamento manuale)"
+ },
+ "Panic the Dead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry su heal contro non morti"
+ },
+ "Rapid Response": {
+  "status": "A",
+  "priority": "-",
+  "note": "RollOption toggleable + FlatModifier speed +10 circostanza: pipeline generica (recalcMovementSenses, selettore speed -> terra) mentre il toggle e' attivo"
+ },
+ "Sap Life": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry su harm"
+ },
+ "Versatile Font": {
+  "status": "A",
+  "priority": "-",
+  "note": "getCharacterFontSpells: slot del font accettano heal e harm; riconosciuto solo per slug 'versatile-font' (dipende da migrateFeatIds)"
+ },
+ "Warpriest's Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura pesante addestrata e pari al rango della media (ActiveEffectLike, test featSkillEffects); l'armatura indossata di 2+ Ingombro conta 1 piu' leggera, minimo 1 (inventory.bulk.wornArmorReduction in featSupplementRules, getWornArmorBulkReduction/encumbrance, test)"
+ },
+ "Channel Smite": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Command Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Directed Channel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Divine Infusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "spellshape su Cura/Danno: +1d6/2d6/3d6 sui colpi in mischia dell'alleato bersaglio fino alla fine del suo turno; riguarda un altro personaggio e il bersaglio dell'incantesimo, nessun modello: promemoria al tavolo"
+ },
+ "Expanded Domain Initiate": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta del dominio tra i domini alternativi della divinita' (featChoiceParsing/featChoiceOptions: deityAlternateDomains) -> incantesimo iniziale tra i focus spell; test clericDomains.test.ts"
+ },
+ "Raise Symbol": {
+  "status": "P",
+  "priority": "M",
+  "note": "toggle self:effect:raise-symbol: +2 circostanza ai tiri salvezza (featSupplementRules, test); successo->critico contro effetti vitalita'/vuoto resta promemoria al tavolo (dipende dall'effetto subito)"
+ },
+ "Restorative Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Sacred Ground": {
+  "status": "B",
+  "priority": "L",
+  "note": "attivita' di 1 minuto: cura altre creature pari al tuo livello nell'area; non e' un valore del personaggio, resta testo"
+ },
+ "Cast Down": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): spellshape sul bersaglio (a terra, -10 piedi su fallimento critico); nessuna statistica del personaggio"
+ },
+ "Divine Rebuttal": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Divine Weapon": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:divine-weapon: +1d4 spirito sull'arma; secondo toggle self:effect:divine-weapon-opposed per il 2d4 contro il tratto opposto (featSupplementRules, test); il tratto holy/unholy dell'arma e' al tavolo"
+ },
+ "Magic Hands": {
+  "status": "A",
+  "priority": "-",
+  "note": "treatWounds.ts (hasMagicHands, getTreatWoundsRoll): Trattare Ferite con d10 e bonus di status pari al livello sui successi, usato da RestModal; test treatWounds.test.ts"
+ },
+ "Selective Energy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Advanced Domain": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta tra i domini posseduti con incantesimo avanzato (ownedClericDomains), uno per copia del talento; BUG corretto: l'incantesimo avanzato non arriva piu' dal solo livello 8 (getDomainSpells/getAdvancedDomainPicks); test"
+ },
+ "Cremate Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry su heal"
+ },
+ "Emblazon Energy": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:emblazon-energy-<acid|cold|electricity|fire|sonic> (+1d4 del tipo scelto sull'arma) e self:effect:emblazon-energy-domain (1d6 e resistenza dello scudo); toggle emblazon-energy-shield-<tipo> per la resistenza pari a meta' livello (featSupplementRules, test clericSupplement.test.ts); l'arma o lo scudo marchiato resta una scelta al tavolo"
+ },
+ "Martyr": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): spellshape su un alleato (perdi 1d8 PF per rango, l'alleato li recupera); i PF persi si sottraggono a mano"
+ },
+ "Restorative Channel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Sanctify Armament": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:sanctify-armament: +2d6 spirito contro il tratto opposto per 1 round (featSupplementRules, test)"
+ },
+ "Surging Focus": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (+1 punto focus una volta al giorno): nessun effetto sul pool"
+ },
+ "Void Siphon": {
+  "status": "B",
+  "priority": "L",
+  "note": "Drained 1 sul bersaglio che fallisce criticamente il TS contro Harm: effetto sul bersaglio, nessun modello; resta testo"
+ },
+ "Zealous Rush": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Castigating Weapon": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry"
+ },
+ "Heroic Recovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): spellshape su un bersaglio vivente: bonus di status al bersaglio"
+ },
+ "Improved Command Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Replenishment of War": {
+  "status": "B",
+  "priority": "L",
+  "note": "PF temporanei pari a mezzo livello (livello sul critico) quando colpisci con l'arma preferita: dipende dall'esito del colpo; i PF temporanei si inseriscono a mano nella scheda"
+ },
+ "Shared Avoidance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Shield of Faith": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:shield-of-faith: +1 status alla CA dopo spesa di punto focus (featSupplementRules, test)"
+ },
+ "Through Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Defensive Recovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): spellshape: +2 status a CA e TS del bersaglio"
+ },
+ "Domain Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "Rifocalizza riempie tutto il pool (pulsante Rifocalizza del FocusTracker recupera il massimo); rimossa la regola inventata getDomainSpellActionCost, ClericModal mostra l'effetto corretto"
+ },
+ "Emblazon Antimagic": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Fortunate Relief": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (tira due volte la prova di neutralizzazione)"
+ },
+ "Sapping Symbol": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Shared Replenishment": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry"
+ },
+ "Channeling Block": {
+  "status": "B",
+  "priority": "L",
+  "note": "tiro 1d8 per rango dell'incantesimo speso per ogni parata con lo scudo: e' un tiro di dado a ogni Parata, non un valore fisso; nessun modello della parata sul tavolo, resta testo"
+ },
+ "Deity's Protection": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:deitys-protection: resistenza a tutto pari al rango dell'incantesimo di dominio lanciato (meta' livello arrotondata per eccesso, rango dei focus spell) (featSupplementRules, test)"
+ },
+ "Ebb and Flow": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Fast Channel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il codice pre-Remaster di Channel Energy (clericChannelEnergy.ts, tab Canale di ClericModal) e' stato rimosso"
+ },
+ "Lasting Armament": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Premonition of Clarity": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione, nuovo tiro +2)"
+ },
+ "Swift Banishment": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Eternal Bane": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): aura continua rango = meta' livello arrotondata per eccesso, raggio 15 piedi: effetto sulle creature vicine"
+ },
+ "Eternal Blessing": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): aura continua rango = meta' livello arrotondata per eccesso, raggio 15 piedi: effetto sulle creature vicine"
+ },
+ "Rebounding Smite": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Remediate": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): una volta all'ora, contrasta un effetto divino nell'area dell'incantesimo"
+ },
+ "Resurrectionist": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): guarigione rapida 5 per 1 minuto all'alleato riportato dalla morte"
+ },
+ "Divine Apex": {
+  "status": "B",
+  "priority": "L",
+  "note": "il +1 (o +4) all'attributo di un oggetto magico dell'alleato per un giorno e' un oggetto altrui: nessun modello, annotazione al tavolo"
+ },
+ "Improved Swift Banishment": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Inviolable": {
+  "status": "B",
+  "priority": "L",
+  "note": "danno 3d6 spirito inflitto a chi ti colpisce: e' un danno sull'attaccante, non una statistica o un tiro del personaggio; testo/promemoria al tavolo"
+ },
+ "Miraculous Possibility": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot jolly: SpellsPanel permette di tenere uno slot di rango >= 3 come potenziale divino (una sola designazione), poi di lanciare un incantesimo conosciuto di rango <= slot-2 che agisce a quel rango e consuma lo slot (setMiraculousSlot/castMiraculousSlot in preparedSlots.ts, PreparedSlot.miraculous); Ripristina e riposo svuotano lo slot ma tengono la designazione; test preparedSlots.test.ts"
+ },
+ "Shared Clarity": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo nota Foundry"
+ },
+ "Avatar's Audience": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo narrativo/rituale"
+ },
+ "Avatar's Protection": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Dance of Intercession": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria in ClericModal (panoramica, clericReminders.ts, test clericPhase2.test.ts): 3 volte al giorno, grado di successo peggiorato alla seconda e terza volta; contatore e tiro restano al tavolo"
+ },
+ "Denier of Destruction": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Emblazon Divinity": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Maker of Miracles": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot di 10o rango via classSpellExtras (slug e _id QDjpZKOrWIV1G8XJ), solo se esiste gia' il primo (Miraculous Spell); test"
+ },
+ "Spellshape Channel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ }
+}

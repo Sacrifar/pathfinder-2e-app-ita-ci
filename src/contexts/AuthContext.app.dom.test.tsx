@@ -1,0 +1,228 @@
+// @vitest-environment happy-dom
+/**
+ * Accesso, uscita e sincronizzazione nell'app intera: si premono i pulsanti veri e si guarda che cosa vede chi gioca, che cosa resta in questo
+ * browser e che cosa arriva nel cloud di quale account. Di finto c'e' solo la rete (`services/firestoreFintoTestUtils.ts`).
+ */
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apriApp, assesta, chiudiPagina, preparaPagina, premi, pulsante, testoPagina, tutti } from '../pages/schedaVeraTestUtils';
+import { writeAuthHint } from '../services/authHint';
+import { rete } from '../services/firestoreFintoTestUtils';
+import { loadCharacters, upsertCharacter } from '../utils/characterStorage';
+import {
+    accedi, altraSchedaAccede, altraSchedaEsce, avvisoUscita, chiediUscita, collegato, confermaUscita, DOPO, inElenco, libreriaNelBrowser,
+    libreriaNelCloud, metteNelCloud, nelBrowser, nelCloud, pg, puntiNelCloud, reteCade, reteTorna, riempieLibrerie,
+} from './accessoVeroTestUtils';
+
+// L'ascolto di `storage` si registra una volta sola, sulla pagina del primo file che carica il modulo: qui serve una copia legata a questa
+vi.hoisted(() => {
+    const { moduleCache } = (globalThis as unknown as { __vitest_worker__: { moduleCache: Map<string, unknown> & { invalidateDepTree(ids: string[]): void } } }).__vitest_worker__;
+    moduleCache.invalidateDepTree([...moduleCache.keys()].filter(id => id.replace(/\\/g, '/').endsWith('/src/utils/characterStorage.ts')));
+});
+vi.mock('firebase/firestore', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../services/firebase', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirebase);
+vi.mock('../utils/pwaUpdates', () => ({ pwaUpdates: { getSnapshot: () => false, subscribe: () => () => undefined, start: () => undefined, reload: () => Promise.resolve() } }));
+
+const salva = (...personaggi: ReturnType<typeof pg>[]) => { for (const c of personaggi) upsertCharacter(c, { immediate: true }); };
+const terzoPunto = () => premi(pulsante('Punto eroe 3 di 3'));
+/** Il menu della scheda, dove sta «Esci». */
+const apreMenu = () => premi('.topbar-menu-btn');
+
+beforeEach(() => {
+    preparaPagina();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(chiudiPagina);
+
+describe('accesso', () => {
+    it('i personaggi fatti senza account salgono nel mio cloud e quelli che avevo gia\' scendono nell\'elenco', async () => {
+        writeAuthHint(false);
+        salva(pg('locale', 'Valeros'));
+        metteNelCloud('anna', pg('vecchio', 'Merisiel'));
+        metteNelCloud('bruno', pg('altrui', 'Seoni'));
+        await apriApp('/characters');
+        expect(inElenco()).toEqual(['Valeros']);
+        await accedi('anna');
+        expect(inElenco()).toEqual(['Valeros', 'Merisiel']);
+        expect(nelCloud('anna').sort()).toEqual(['Merisiel', 'Valeros']);
+        expect(nelCloud('bruno')).toEqual(['Seoni']);
+        expect(testoPagina()).toContain('anna');
+    });
+
+    it('chiudere la finestra di Google non cambia nulla e si puo\' riprovare', async () => {
+        writeAuthHint(false);
+        salva(pg('locale', 'Valeros'));
+        await apriApp('/characters');
+        await premi(pulsante('Accedi con Google'));
+        expect([inElenco(), nelBrowser()]).toEqual([['Valeros'], ['Valeros']]);
+        await accedi('anna');
+        expect(nelCloud('anna')).toEqual(['Valeros']);
+    });
+
+    it('se accede un\'altra scheda, anche questa si collega e mostra i personaggi', async () => {
+        writeAuthHint(false);
+        metteNelCloud('anna', pg('vecchio', 'Merisiel'));
+        await apriApp('/characters');
+        expect(testoPagina()).toContain('Nessun personaggio');
+        await altraSchedaAccede('anna');
+        expect(inElenco()).toEqual(['Merisiel']);
+        expect(pulsante('Esci').disabled).toBe(false);
+    });
+
+    it('di una copia nel cloud e una qui resta la piu\' recente, da entrambe le parti', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros nuovo', { updatedAt: DOPO }), pg('b', 'Kyra vecchia'));
+        metteNelCloud('anna', pg('a', 'Valeros vecchio'));
+        metteNelCloud('anna', pg('b', 'Kyra nuova', { updatedAt: DOPO }));
+        await apriApp('/characters');
+        expect(inElenco()).toEqual(['Valeros nuovo', 'Kyra nuova']);
+        expect(nelCloud('anna')).toEqual(['Valeros nuovo', 'Kyra nuova']);
+    });
+});
+
+describe('uscita', () => {
+    it('l\'ultima modifica arriva nel cloud prima che il browser si svuoti, con le raccolte del GM', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros', { heroPoints: 1 }));
+        await apriApp('/sheet/a');
+        await terzoPunto();
+        riempieLibrerie();
+        await apreMenu();
+        await chiediUscita();
+        expect([nelBrowser(), puntiNelCloud('anna'), libreriaNelCloud('anna')]).toEqual([['Valeros'], [1], [0, 0, 0]]);
+        await confermaUscita();
+        expect([puntiNelCloud('anna'), libreriaNelCloud('anna')]).toEqual([[3], [1, 1, 1]]);
+        expect([nelBrowser(), libreriaNelBrowser(), rete.auth.currentUser]).toEqual([[], [null, null, null], null]);
+    });
+
+    it('chi entra dopo trova solo le cose sue, e ad Anna non manca nulla', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros'));
+        riempieLibrerie();
+        metteNelCloud('bruno', pg('b', 'Seoni'));
+        await apriApp('/characters');
+        await chiediUscita();
+        await confermaUscita();
+        expect(testoPagina()).toContain('Nessun personaggio');
+        await accedi('bruno');
+        expect([inElenco(), nelCloud('anna'), nelCloud('bruno')]).toEqual([['Seoni'], ['Valeros'], ['Seoni']]);
+        await chiediUscita();
+        await confermaUscita();
+        expect([libreriaNelCloud('bruno'), libreriaNelCloud('anna')]).toEqual([[0, 0, 0], [1, 1, 1]]);
+        await accedi('anna');
+        expect(inElenco()).toEqual(['Valeros']);
+    });
+
+    it('«Annulla» lascia tutto com\'era', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros'));
+        await apriApp('/characters');
+        await chiediUscita();
+        await premi(pulsante('Annulla'));
+        expect(tutti('[role=dialog]')).toEqual([]);
+        expect([inElenco(), rete.auth.currentUser?.uid]).toEqual([['Valeros'], 'anna']);
+    });
+
+    it('senza rete non si esce: l\'avviso lo dice, il personaggio resta; quando la rete torna si esce', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros', { heroPoints: 1 }));
+        await apriApp('/sheet/a');
+        await reteCade();
+        await terzoPunto();
+        await apreMenu();
+        await chiediUscita();
+        await confermaUscita();
+        expect(avvisoUscita()).toBe('Salvataggio nel cloud non riuscito: logout annullato, i dati locali sono intatti. Riprova.');
+        expect([loadCharacters()[0].heroPoints, rete.auth.currentUser?.uid]).toEqual([3, 'anna']);
+        await reteTorna();
+        await confermaUscita();
+        expect([puntiNelCloud('anna'), nelBrowser(), rete.auth.currentUser]).toEqual([[3], [], null]);
+    });
+
+    it('se il cloud rifiuta una raccolta del GM non si esce e non si cancella nulla', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros'));
+        await apriApp('/characters');
+        riempieLibrerie();
+        rete.rifiuta('set', 'mostro-1');
+        // I nuovi tentativi partono dopo 2, 8 e 30 secondi
+        const parti = globalThis.setTimeout;
+        vi.stubGlobal('setTimeout', (fn: () => void, ms?: number, ...resto: unknown[]) => parti(fn, [2000, 8000, 30000].includes(ms ?? 0) ? 0 : ms, ...resto));
+        await chiediUscita();
+        await confermaUscita();
+        expect(avvisoUscita()).toContain('i dati locali sono intatti');
+        expect([nelBrowser(), libreriaNelBrowser().map(v => /di Anna/.test(v ?? '')), rete.auth.currentUser?.uid]).toEqual([['Valeros'], [true, true, true], 'anna']);
+    });
+});
+
+describe('un\'altra scheda esce', () => {
+    it('anche questa si svuota, e nel cloud di Anna non si cancella nulla', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros'));
+        riempieLibrerie();
+        await apriApp('/characters');
+        await altraSchedaEsce();
+        expect(testoPagina()).toContain('Nessun personaggio');
+        expect([nelBrowser(), libreriaNelBrowser(), nelCloud('anna')]).toEqual([[], [null, null, null], ['Valeros']]);
+        await accedi('bruno');
+        expect([inElenco(), nelCloud('bruno'), nelCloud('anna')]).toEqual([[], [], ['Valeros']]);
+    });
+});
+
+describe('la pagina torna in primo piano o la rete torna', () => {
+    /** Passano `ms` per l'orologio dell'app (il limite di 30 secondi fra due sincronizzazioni). */
+    const passano = (ms: number) => { const adesso = Date.now(); vi.spyOn(Date, 'now').mockReturnValue(adesso + ms); };
+    const tornaInPrimoPiano = async () => {
+        await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+        await assesta();
+    };
+
+    it('la modifica fatta su un altro dispositivo compare nella scheda aperta, e la prossima modifica parte da quella', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros', { heroPoints: 1 }));
+        await apriApp('/sheet/a');
+        metteNelCloud('anna', { ...loadCharacters()[0], name: 'Valeros il Rosso', updatedAt: DOPO });
+        passano(31000);
+        await tornaInPrimoPiano();
+        expect(testoPagina()).toContain('Valeros il Rosso');
+        await terzoPunto();
+        expect([loadCharacters()[0].name, loadCharacters()[0].heroPoints]).toEqual(['Valeros il Rosso', 3]);
+    });
+
+    it('una modifica fatta qui non la cancella una copia piu\' vecchia del cloud', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros', { heroPoints: 1 }));
+        await apriApp('/sheet/a');
+        await terzoPunto();
+        expect(puntiNelCloud('anna')).toEqual([1]);
+        passano(31000);
+        await tornaInPrimoPiano();
+        expect([loadCharacters()[0].heroPoints, puntiNelCloud('anna')]).toEqual([3, [3]]);
+    });
+
+    it('la modifica fatta senza rete sale quando la rete torna', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros', { heroPoints: 1 }));
+        await apriApp('/sheet/a');
+        await reteCade();
+        await terzoPunto();
+        await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+        expect(puntiNelCloud('anna')).toEqual([1]);
+        await reteTorna();
+        expect(puntiNelCloud('anna')).toEqual([3]);
+    });
+
+    it('il personaggio cancellato senza rete sparisce dal cloud quando la rete torna, e non ricompare', async () => {
+        collegato('anna');
+        salva(pg('a', 'Valeros'), pg('b', 'Kyra'));
+        await apriApp('/characters');
+        await reteCade();
+        await act(async () => { tutti('.card')[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+        await premi(pulsante('Elimina'));
+        await premi(pulsante('Elimina', tutti('.modal-content')[0]));
+        expect([inElenco(), nelCloud('anna')]).toEqual([['Kyra'], ['Valeros', 'Kyra']]);
+        await reteTorna();
+        expect([inElenco(), nelBrowser(), nelCloud('anna')]).toEqual([['Kyra'], ['Kyra'], ['Kyra']]);
+    });
+});

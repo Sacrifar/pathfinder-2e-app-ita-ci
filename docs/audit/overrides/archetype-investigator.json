@@ -1,0 +1,32 @@
+{
+ "Advanced Deduction": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento investigatore (meta' livello) non offerta"
+ },
+ "Basic Deduction": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento investigatore 1-2; filtro livello non verificato"
+ },
+ "Investigator Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "CD di classe investigatore Int (subfeatures), Societa' (ActiveEffectLike), GrantItem On the Case: concessione di feature di classe non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Investigator's Stratagem": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Keen Recollection": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Master Spotter (Investigator)": {
+  "status": "A",
+  "priority": "M",
+  "note": "Percezione maestra (subfeatures)"
+ }
+}
