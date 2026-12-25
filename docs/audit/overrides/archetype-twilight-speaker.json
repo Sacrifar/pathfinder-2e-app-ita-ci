@@ -1,0 +1,37 @@
+{
+ "Betraying Shank": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Disarming Smile": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Empathic Envoy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Emphatic Emissary": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier iniziativa con predicato (reazione, opzionale)"
+ },
+ "Ilverani Purist": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ },
+ "Twilight Speaker Dedication": {
+  "status": "A",
+  "priority": "L",
+  "note": "Societa' esperta 7 maestra 15 leggendaria con ActiveEffectLike; Fare una buona impressione con Societa' solo testo"
+ },
+ "World-Wise Vigilance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
