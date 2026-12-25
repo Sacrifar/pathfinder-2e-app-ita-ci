@@ -1,0 +1,625 @@
+/* ===================================
+   LAYOUT SYSTEM
+   Responsive layouts for Desktop & Mobile
+   =================================== */
+
+/* === Base Layout === */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Fullscreen layout for home page - no sidebar */
+.app-fullscreen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.main-content-fullscreen {
+    flex: 1;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+/* Must beat the desktop `.main-content` rules below (margin-left / max-width) */
+.main-content.main-content-fullscreen {
+    margin-left: 0;
+    max-width: none;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* === Desktop Layout (>= 768px) === */
+@media (min-width: 768px) {
+    .app-container {
+        flex-direction: row;
+    }
+
+    .main-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--sidebar-width);
+        background: var(--bg-secondary);
+        border-right: 1px solid var(--border-primary);
+        display: flex;
+        flex-direction: column;
+        z-index: var(--z-sticky);
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        flex: 1;
+        min-width: 0; /* a wide child (the /browse category tabs) must scroll inside, not stretch the page past the viewport */
+        padding: var(--space-6);
+        max-width: calc(var(--content-max-width) + var(--space-12));
+    }
+
+    .main-content.main-content-fullscreen {
+        margin-left: 0;
+        max-width: none;
+        padding: 0;
+    }
+
+    /* Pannello GM: l'area di lavoro usa tutta la larghezza (a 1920 restavano ~192 px vuoti a destra) */
+    .main-content.main-content--wide {
+        max-width: none;
+    }
+
+    /* Barra laterale richiudibile: il rail di sole icone è alto 56 px; la variabile segue il contenuto */
+    .app-container.sidebar-collapsed {
+        --sidebar-width: 56px;
+    }
+
+    .main-sidebar .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+    }
+
+    .sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-lg);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .sidebar-toggle:focus-visible,
+    .sidebar-rail-btn:focus-visible {
+        outline: 2px solid var(--accent-text);
+        outline-offset: 2px;
+    }
+
+    .main-sidebar--collapsed {
+        overflow: visible;
+    }
+
+    .main-sidebar--collapsed .sidebar-header {
+        justify-content: center;
+        padding: var(--space-3) 0;
+    }
+
+    .main-sidebar--collapsed .sidebar-nav {
+        padding: var(--space-2) var(--space-2);
+    }
+
+    .main-sidebar--collapsed .nav-item {
+        justify-content: center;
+        padding: var(--space-3) 0;
+    }
+
+    .sidebar-footer--rail {
+        position: relative;
+        margin-top: auto;
+        padding: var(--space-2);
+        border-top: 1px solid var(--border-primary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .sidebar-rail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: var(--radius-lg);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .sidebar-rail-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .sidebar-account-menu {
+        position: absolute;
+        left: calc(100% + var(--space-2));
+        bottom: var(--space-2);
+        min-width: 160px;
+        padding: var(--space-2);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-primary);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        z-index: var(--z-popover);
+    }
+
+    .sidebar-account-name {
+        padding: var(--space-1) var(--space-2);
+        font-size: 13px;
+        color: var(--text-secondary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 220px;
+    }
+
+    .sidebar-account-menu .sidebar-account-logout {
+        justify-content: flex-start;
+        width: 100%;
+    }
+
+    .mobile-nav {
+        display: none;
+    }
+
+    .mobile-header {
+        display: none;
+    }
+}
+
+/* === Mobile Layout (< 768px) === */
+@media (max-width: 767.98px) {
+    .main-sidebar {
+        display: none;
+    }
+
+    .mobile-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--header-height);
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 var(--space-4);
+        z-index: var(--z-fixed);
+        backdrop-filter: blur(10px);
+    }
+
+    .main-content {
+        padding-top: calc(var(--header-height) + var(--space-4));
+        padding-bottom: calc(var(--mobile-nav-height) + var(--space-4));
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+    }
+
+    .mobile-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: var(--mobile-nav-height);
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 var(--space-2);
+        padding-bottom: env(safe-area-inset-bottom, 0);
+        z-index: var(--z-fixed);
+        backdrop-filter: blur(10px);
+    }
+}
+
+/* Telefoni stretti (360 px): 6 voci devono dare a ogni etichetta ~60 px, quindi niente
+   margine laterale della barra (le singole voci hanno già il loro spazio) */
+@media (max-width: 380px) {
+    .mobile-nav {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* === Grid Layouts === */
+.grid {
+    display: grid;
+    gap: var(--space-4);
+}
+
+/* Auto-fit responsive grid */
+.grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min-width), 1fr));
+}
+
+/* Two column on desktop, single on mobile */
+.grid-2 {
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+    .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Three column on large screens */
+.grid-3 {
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* === Flex Utilities === */
+.flex {
+    display: flex;
+}
+
+.flex-col {
+    flex-direction: column;
+}
+
+.flex-wrap {
+    flex-wrap: wrap;
+}
+
+.items-center {
+    align-items: center;
+}
+
+.items-start {
+    align-items: flex-start;
+}
+
+.items-end {
+    align-items: flex-end;
+}
+
+.justify-center {
+    justify-content: center;
+}
+
+.justify-between {
+    justify-content: space-between;
+}
+
+.justify-end {
+    justify-content: flex-end;
+}
+
+.gap-1 {
+    gap: var(--space-1);
+}
+
+.gap-2 {
+    gap: var(--space-2);
+}
+
+.gap-3 {
+    gap: var(--space-3);
+}
+
+.gap-4 {
+    gap: var(--space-4);
+}
+
+.gap-6 {
+    gap: var(--space-6);
+}
+
+.gap-8 {
+    gap: var(--space-8);
+}
+
+/* === Container === */
+.container {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+}
+
+@media (min-width: 768px) {
+    .container {
+        padding: 0 var(--space-6);
+    }
+}
+
+/* === Page Sections === */
+.page-header {
+    margin-bottom: var(--space-6);
+}
+
+.page-title {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-2);
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-text) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+/* === Responsive Visibility === */
+.desktop-only {
+    display: none;
+}
+
+.mobile-only {
+    display: block;
+}
+
+@media (min-width: 768px) {
+    .desktop-only {
+        display: block;
+    }
+
+    .mobile-only {
+        display: none;
+    }
+}
+
+/* === Spacing Utilities === */
+.mt-2 {
+    margin-top: var(--space-2);
+}
+
+.mt-4 {
+    margin-top: var(--space-4);
+}
+
+.mt-6 {
+    margin-top: var(--space-6);
+}
+
+.mt-8 {
+    margin-top: var(--space-8);
+}
+
+.mb-2 {
+    margin-bottom: var(--space-2);
+}
+
+.mb-4 {
+    margin-bottom: var(--space-4);
+}
+
+.mb-6 {
+    margin-bottom: var(--space-6);
+}
+
+.mb-8 {
+    margin-bottom: var(--space-8);
+}
+
+.p-2 {
+    padding: var(--space-2);
+}
+
+.p-4 {
+    padding: var(--space-4);
+}
+
+.p-6 {
+    padding: var(--space-6);
+}
+
+.px-4 {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+}
+
+.py-4 {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+}
+
+/* === Text Utilities === */
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-sm {
+    font-size: var(--font-size-sm);
+}
+
+.text-lg {
+    font-size: var(--font-size-lg);
+}
+
+.text-xl {
+    font-size: var(--font-size-xl);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-secondary {
+    color: var(--text-secondary);
+}
+
+.text-accent {
+    color: var(--accent-text);
+}
+
+.font-medium {
+    font-weight: var(--font-weight-medium);
+}
+
+.font-semibold {
+    font-weight: var(--font-weight-semibold);
+}
+
+.font-bold {
+    font-weight: var(--font-weight-bold);
+}
+
+/* === Truncate === */
+.truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* === /characters: the fullscreen shell has no padding, so the page carries its own gutter (all widths) === */
+.character-list-page {
+    padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-6) var(--space-6);
+    box-sizing: border-box;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.character-list-page .tag {
+    white-space: nowrap; /* "LV 10" badge must not wrap onto two lines */
+    flex-shrink: 0;
+}
+
+/* === /characters on a phone ===
+   The page renders in the fullscreen shell (padding 0): give it a side gutter and a header that wraps cleanly */
+@media (max-width: 767.98px) {
+    .character-list-page {
+        padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) var(--space-6);
+        box-sizing: border-box;
+    }
+
+    .character-list-page .page-header > .flex {
+        flex-wrap: wrap;
+        gap: var(--space-3);
+    }
+
+    .character-list-page .page-header > .flex + .flex {
+        margin-top: var(--space-3);
+    }
+
+    .character-list-page .page-title {
+        font-size: var(--font-size-2xl);
+        margin-bottom: var(--space-1);
+    }
+
+    .character-list-page .page-subtitle {
+        font-size: var(--font-size-base);
+    }
+}
+
+/* Iniziale dell'avatar (foto assente o bloccata): bianco su blu scuro, ≈ 6,5:1 (il vecchio #4285F4 dava 3,56:1) */
+.sidebar-avatar-initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #1a57c8;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Testo solo per lettori di schermo (stato "controllo accesso" nel rail) */
+.sidebar-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* === Tap targets and icon size in the shell chrome === */
+/* The language button's globe had no size of its own and grew to the width of the sidebar */
+.sidebar-footer .btn > svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.sidebar-footer .btn > svg[width='16'] {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 767.98px) {
+    /* header: logo link, sign-in and language buttons reach 40px+ */
+    .mobile-header .sidebar-logo {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .mobile-header .btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

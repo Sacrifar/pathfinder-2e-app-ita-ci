@@ -1,0 +1,614 @@
+// @vitest-environment happy-dom
+/**
+ * L'iniziativa vista dalla scheda, nell'app intera: il riquadro dei turni (chi conduce e chi gioca) e il tiro del giocatore con i dadi dell'app,
+ * con il dado fisico o sostituito da un talento. Il numero si controlla dove lo legge ognuno: sulla scheda e nella tabella di tutti.
+ *
+ * Attesi a mano. Valeros e' un guerriero di 1° livello: Percezione da esperto (4 + 1) e Saggezza +0, quindi +5; ogni d20 fa 11.
+ */
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { rete } from '../services/firestoreFintoTestUtils';
+import { getInitiativeSubstitution } from '../utils/initiativeSubstitution';
+import { clearArmedModifiers } from '../utils/optionalRollStore';
+import type { Character } from '../types/character';
+import { assesta, chiudiPagina, conTesto, preparaPagina, premi, pulsante, salvato, scrivi, testoPagina, tutti, uno } from './schedaVeraTestUtils';
+import { apreIlGiocatore, apreIlGm, iniziativaAMano, ORCO, preparaTavolo, riga, siede, TAVOLO, tiraIniziativa } from './tavoloVeroTestUtils';
+
+vi.hoisted(() => {
+    const { moduleCache } = (globalThis as unknown as { __vitest_worker__: { moduleCache: Map<string, unknown> & { invalidateDepTree(ids: string[]): void } } }).__vitest_worker__;
+    moduleCache.invalidateDepTree([...moduleCache.keys()].filter(id => id.replace(/\\/g, '/').endsWith('/src/utils/characterStorage.ts')));
+});
+vi.mock('firebase/firestore', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../services/firebase', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirebase);
+vi.mock('../utils/pwaUpdates', () => ({ pwaUpdates: { getSnapshot: () => false, subscribe: () => () => undefined, start: () => undefined, reload: () => Promise.resolve() } }));
+// Senza scheda grafica i dadi 3D non partono e vale il tiro calcolato
+vi.mock('@3d-dice/dice-box', () => ({ default: class { init() { return Promise.reject(new Error('3D assente nei test')); } clear() {} roll() {} } }));
+
+const testo = (nodo: Element | null) => (nodo?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const apreRiquadro = () => premi('.sheet-initiative-toggle-btn');
+/** I turni come si leggono nel riquadro aperto: «>» davanti a chi tocca. */
+const turni = () => tutti('.sheet-initiative ol > li').map(li => {
+    const nome = uno('.sheet-initiative-name', li);
+    return `${li.getAttribute('aria-current') === 'step' ? '> ' : ''}${testo(nome.querySelector('strong'))} ${/:\s*(-?\d+)/.exec(testo(nome))?.[1]}`;
+});
+const round = () => testo(uno('.sheet-initiative-round-pill'));
+const rigaDi = (nome: string) => conTesto('.sheet-initiative ol > li', nome);
+const tavolo = () => { const { currentTurn, round: r } = rete.leggi(TAVOLO)!; return [currentTurn, r]; };
+
+const mostro = { id: 'm1', name: 'Orco', total: 17, isMonster: true, dex: 1, order: 1, monsterId: ORCO.id };
+const inizio = { currentTurn: 'kyra', round: 1, manualPlayerInitiatives: { io: 12, kyra: 20 }, monsters: [mostro] };
+
+beforeEach(() => {
+    preparaPagina();
+    clearArmedModifiers();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+});
+afterEach(async () => { clearArmedModifiers(); await chiudiPagina(); });
+
+describe('il riquadro dei turni', () => {
+    beforeEach(() => {
+        preparaTavolo(inizio);
+        siede('io', 'Valeros');
+        siede('kyra', 'Kyra');
+    });
+
+    it('«Passa al successivo» scende di una riga per volta, e solo dopo l\'ultima comincia il round nuovo', async () => {
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        expect([round(), turni()]).toEqual(['Round 1', ['> Kyra 20', 'Orco 17', 'Valeros 12']]);
+        await premi(uno('.sheet-initiative-next-btn'));
+        expect([round(), turni()]).toEqual(['Round 1', ['Kyra 20', '> Orco 17', 'Valeros 12']]);
+        await premi(uno('.sheet-initiative-pass-turn-btn'));
+        expect([round(), turni()]).toEqual(['Round 1', ['Kyra 20', 'Orco 17', '> Valeros 12']]);
+        await premi(uno('.sheet-initiative-next-btn'));
+        expect([round(), turni()]).toEqual(['Round 2', ['> Kyra 20', 'Orco 17', 'Valeros 12']]);
+        expect(tavolo()).toEqual(['kyra', 2]);
+    });
+
+    it('una riga spostata a mano cambia chi tocca dopo, per tutti, finche\' non si ripristina l\'ordine', async () => {
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        await premi(uno('[aria-label="Sposta su nell\'iniziativa"]', rigaDi('Valeros')));
+        expect(turni()).toEqual(['> Kyra 20', 'Valeros 12', 'Orco 17']);
+        await premi(uno('.sheet-initiative-next-btn'));
+        expect(tavolo()).toEqual(['io', 1]);
+        await apreIlGiocatore('kyra', 'Kyra', '/sheet/pg-kyra');
+        await apreRiquadro();
+        expect(turni()).toEqual(['Kyra 20', '> Valeros 12', 'Orco 17']);
+        await premi(pulsante('Ripristina ordine automatico'));
+        expect(turni()).toEqual(['Kyra 20', 'Orco 17', '> Valeros 12']);
+    });
+
+    it('i pulsanti del round e «Dai il turno» cambiano solo quello che dicono; sotto il primo round non si scende', async () => {
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        expect(uno<HTMLButtonElement>('[title="Round precedente"]').disabled).toBe(true);
+        await premi(uno('[title="Prossimo round"]'));
+        await premi(uno('[title="Prossimo round"]'));
+        expect(tavolo()).toEqual(['kyra', 3]);
+        await premi(uno('[aria-label="Dai il turno a questo combattente"]', rigaDi('Valeros')));
+        expect(tavolo()).toEqual(['io', 3]);
+        await premi(uno('[title="Round precedente"]'));
+        expect([round(), turni()]).toEqual(['Round 2', ['Kyra 20', 'Orco 17', '> Valeros 12']]);
+    });
+
+    it('la ricarica di un mostro scala quando tocca a lui, una volta per round', async () => {
+        const attesa = () => (rete.leggi(`${TAVOLO}/gmState/monsterStats`) as { stats: Record<string, { cooldowns: Record<string, { left: number }> }> }).stats.m1.cooldowns.Soffio.left;
+        rete.scrivi(`${TAVOLO}/gmState/monsterStats`, { stats: { m1: { cooldowns: { Soffio: { left: 3, tickedRound: 1, used: 1 } } } } });
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        const passa = () => premi(uno('.sheet-initiative-next-btn'));
+        // Usato in questo round: il primo turno che conta e' quello del prossimo
+        await passa();
+        expect([tavolo(), attesa()]).toEqual([['m1', 1], 3]);
+        await passa();
+        await passa();
+        expect([tavolo(), attesa()]).toEqual([['kyra', 2], 3]);
+        await passa();
+        expect([tavolo(), attesa()]).toEqual([['m1', 2], 2]);
+        // Il GM torna su Kyra e di nuovo sull'orco nello stesso round
+        await premi(uno('[aria-label="Dai il turno a questo combattente"]', rigaDi('Kyra')));
+        await passa();
+        expect([tavolo(), attesa()]).toEqual([['m1', 2], 2]);
+    });
+
+    it('«Svuota iniziativa» chiede conferma; poi lo scontro riparte dal primo round senza mostri', async () => {
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        await premi(uno('.sheet-initiative-next-btn'));
+        await premi(uno('[aria-label="Svuota iniziativa"]'));
+        await premi(uno('.sheet-initiative [aria-label="Annulla"]'));
+        expect(turni()).toEqual(['Kyra 20', '> Orco 17', 'Valeros 12']);
+        await premi(uno('[aria-label="Svuota iniziativa"]'));
+        await premi(uno('[aria-label="Conferma svuotamento"]'));
+        expect([round(), turni().sort()]).toEqual(['Round 1', ['Kyra 0', 'Valeros 0']]);
+    });
+
+    it('il giocatore segue turno e round senza ricaricare, e non ha i comandi di chi conduce', async () => {
+        await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io');
+        // Chiuso, il riquadro dice round, a chi tocca, il suo totale e quanti sono
+        expect(testo(uno('.sheet-initiative-toggle-btn'))).toBe('Round 1 · Kyra · 123');
+        await apreRiquadro();
+        expect(turni()).toEqual(['> Kyra 20', 'Orco 17', 'Valeros 12']);
+        await act(async () => { rete.scrivi(TAVOLO, { ...rete.leggi(TAVOLO), currentTurn: 'io', round: 2 }); });
+        await assesta();
+        expect([round(), turni()]).toEqual(['Round 2', ['Kyra 20', 'Orco 17', '> Valeros 12']]);
+        expect(tutti('.sheet-initiative-next-btn, .sheet-initiative-pass-turn-btn, .sheet-initiative-turn-btn, .sheet-initiative [aria-label="Svuota iniziativa"]')).toEqual([]);
+        expect(tutti('.sheet-initiative [title="Prossimo round"]')).toEqual([]);
+    });
+});
+
+/** Quello che gli altri leggono dell'iniziativa di Valeros: [totale, modificatore, facce del d20]. */
+const spediti = () => rete.raccolta(`${TAVOLO}/rolls`).map(({ dati }) => [dati.total, dati.modifier, (dati.rolls as { results: number[] }[]).flatMap(r => r.results)]);
+const comando = () => uno('.initiative-display');
+const mostrato = () => testo(uno('.initiative-value'));
+const matita = () => uno<HTMLButtonElement>('.initiative-manual-icon-btn');
+const tira = () => tiraIniziativa(comando);
+const campi = () => tutti<HTMLInputElement>('.selection-modal input[type="number"]');
+const talento = (featId: string, level = 1) => ({ featId, level, source: 'class' as const });
+const siedeValeros = async (extra: Partial<Character> = {}) => {
+    preparaTavolo({ monsters: [mostro] });
+    siede('io', 'Valeros');
+    await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io', extra);
+};
+
+describe('il tiro del giocatore', () => {
+    it('dalla scheda: 11 + 5 = 16, lo stesso numero sulla scheda e nella tabella di tutti', async () => {
+        await siedeValeros();
+        expect(mostrato()).toBe('+5');
+        await tira();
+        expect(spediti()).toEqual([[16, 5, [11]]]);
+        await apreRiquadro();
+        expect(turni()).toEqual(['Orco 17', 'Valeros 16']);
+        // Un secondo tiro corregge il primo: vale l'ultimo
+        vi.mocked(Math.random).mockReturnValue(0.99);
+        await tira();
+        expect(turni()).toEqual(['Valeros 25', 'Orco 17']);
+    });
+
+    it('con il dado fisico: 14 diventa 19, parte una volta sola e nessun dado viene tirato', async () => {
+        await siedeValeros();
+        await premi(matita());
+        await scrivi(campi()[0], '14');
+        expect(campi()[1].value).toBe('19');
+        await premi(pulsante('Invia iniziativa'));
+        expect(spediti()).toEqual([[19, 5, [14]]]);
+        expect(tutti('.selection-modal')).toEqual([]);
+        await apreRiquadro();
+        expect(turni()).toEqual(['Valeros 19', 'Orco 17']);
+    });
+
+    it('con il dado fisico si puo\' scrivere il totale; un d20 impossibile non parte', async () => {
+        await siedeValeros();
+        await premi(matita());
+        for (const totale of ['5', '26', '']) {
+            await scrivi(campi()[1], totale);
+            expect(pulsante('Invia iniziativa').disabled).toBe(true);
+            await act(async () => { campi()[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+        }
+        await assesta();
+        expect(spediti()).toEqual([]);
+        await scrivi(campi()[1], '25');
+        expect(campi()[0].value).toBe('20');
+        await premi(pulsante('Invia iniziativa'));
+        expect(spediti()).toEqual([[25, 5, [20]]]);
+    });
+
+    // Iniziativa Incredibile: +2 di circostanza ai tiri di iniziativa. Spaventato 1: -1 di stato a tutte le prove. 5 + 2 - 1 = +6
+    it.each([
+        ['dado dell\'app', async () => { await tira(); }, [17, 6, [11]]],
+        ['dado fisico', async () => { await premi(matita()); await scrivi(campi()[0], '11'); await premi(pulsante('Invia iniziativa')); }, [17, 6, [11]]],
+    ])('i modificatori contano una volta sola: %s', async (_nome, gesto, atteso) => {
+        await siedeValeros({ feats: [talento('incredible-initiative')], conditions: [{ id: 'frightened', value: 1 }] });
+        expect(mostrato()).toBe('+6');
+        await gesto();
+        expect(spediti()).toEqual([atteso]);
+        expect(mostrato()).toBe('+6');
+    });
+});
+
+/** La scelta del talento nel pannello degli effetti situazionali. */
+const sceglie = (valore: string) => {
+    const tendina = tutti<HTMLSelectElement>('.situational-panel select').find(s => [...s.options].some(o => o.value === 'stabilize'));
+    if (!tendina) throw new Error('La scelta del flusso temporale non c\'e\'');
+    return scrivi(tendina, valore);
+};
+
+/** Dedizione da Cronosaltatore: «you don't roll initiative, and instead your initiative is equal to 10 + the modifier» (19 o 1 destabilizzando). */
+describe('un talento al posto del dado', () => {
+    const cronosaltatore = { level: 2, feats: [talento('chronoskimmer-dedication', 2)] };
+    // Al 2° livello la Percezione e' +6
+    it.each([['stabilize', 16], ['destabilize-success', 25], ['destabilize-failure', 7]])('%s: %i, senza d20, una volta sola', async (scelta, totale) => {
+        await siedeValeros(cronosaltatore);
+        await sceglie(scelta);
+        expect(mostrato()).toBe(String(totale));
+        // Il risultato e' fisso: non c'e' un dado fisico da scrivere
+        expect(matita().disabled).toBe(true);
+        await premi(comando());
+        expect(spediti()).toEqual([[totale, 0, []]]);
+        // La scelta era di quel tiro: il prossimo torna al dado, anche per la scheda salvata
+        expect(mostrato()).toBe('+6');
+        expect(getInitiativeSubstitution(salvato('pg-io'))).toBeUndefined();
+        await tira();
+        expect(spediti()[1]).toEqual([17, 6, [11]]);
+    });
+
+    it('il modificatore si aggiunge al risultato fisso una volta sola', async () => {
+        await siedeValeros({ level: 2, feats: [...cronosaltatore.feats, talento('incredible-initiative')], conditions: [{ id: 'frightened', value: 1 }] });
+        await sceglie('stabilize');
+        // 10 + 6 + 2 - 1
+        expect(mostrato()).toBe('17');
+        await premi(comando());
+        expect(spediti()).toEqual([[17, 0, []]]);
+    });
+
+    it('a pari merito con un avversario chi ha la dedizione va per primo', async () => {
+        await siedeValeros(cronosaltatore);
+        await tira();
+        await apreRiquadro();
+        // 11 + 6 = 17, come l'orco
+        expect(turni()).toEqual(['Valeros 17', 'Orco 17']);
+        expect(testoPagina()).toContain('Vince i pareggi');
+    });
+
+    // Pianificatore di Battaglie: «you can use the Warfare Lore result you previously rolled for your initiative roll»
+    it('il piano di battaglia usa il risultato gia\' tirato, senza sommargli di nuovo niente', async () => {
+        // Sopravvissuto di Breachill: addestrato in Conoscenza della Guerra
+        await siedeValeros({ level: 2, backgroundId: 'OL58pki9nNu608hp', feats: [talento('qvLcZGsV0HP2O0CG', 2)], initiativeSkill: 'warfare-lore' });
+        const spunta = (inizio: string) => premi(tutti('label').find(l => testo(l).startsWith(inizio))!.querySelector('input')!);
+        await spunta('Usa il risultato preparato');
+        await scrivi(uno<HTMLInputElement>('input[type="number"][step="1"]'), '23');
+        // Vale solo se le informazioni sono ancora corrette: lo dice il giocatore
+        await premi(comando());
+        expect(spediti()).toEqual([]);
+        await spunta('Battle Planner: ho preparato un piano');
+        expect(mostrato()).toBe('23');
+        expect(matita().disabled).toBe(true);
+        await premi(comando());
+        expect(spediti()).toEqual([[23, 0, []]]);
+    });
+});
+
+describe('rimozione durante il turno', () => {
+    beforeEach(() => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1' });
+        siede('io', 'Valeros');
+        siede('kyra', 'Kyra');
+    });
+    const togliOrco = async () => {
+        await premi(uno('.gm-row-toggle', riga('Orco')));
+        await premi(pulsante('Rimuovi: Orco'));
+    };
+    const passa = () => premi('.gm-next-turn-btn');
+
+    it('dopo l’Orco tocca a Valeros anche passando dalla scheda', async () => {
+        await apreIlGm();
+        await togliOrco();
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        await premi('.sheet-initiative-next-btn');
+        expect([round(), turni()]).toEqual(['Round 1', ['Kyra 20', '> Valeros 12']]);
+        await premi('.sheet-initiative-next-btn');
+        expect(tavolo()).toEqual(['kyra', 2]);
+    });
+
+    it('ultimo in ordine manuale, senza GM, il prossimo apre il secondo round', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', gmUid: '', gmless: true });
+        await apreIlGiocatore('io', 'Valeros');
+        await premi(uno('[aria-label="Sposta su nell\'iniziativa"]', riga('Valeros')));
+        await togliOrco();
+        await passa();
+        expect(tavolo()).toEqual(['kyra', 2]);
+    });
+
+    it('tolto l’unico combattente non resta un turno fantasma', async () => {
+        rete.togli(`${TAVOLO}/members/io`);
+        rete.togli(`${TAVOLO}/members/kyra`);
+        await apreIlGm();
+        await togliOrco();
+        expect(tavolo()).toEqual(['', 1]);
+    });
+
+    it('togliere un altro combattente lascia il turno a Kyra', async () => {
+        preparaTavolo(inizio);
+        await apreIlGm();
+        await togliOrco();
+        expect(tavolo()).toEqual(['kyra', 1]);
+        await passa();
+        expect(tavolo()).toEqual(['io', 1]);
+    });
+
+    it('disconnettere Valeros lo lascia di turno, rimuoverlo passa al successivo al prossimo clic', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'io', manualPlayerInitiatives: { io: 18, kyra: 20 } });
+        await apreIlGiocatore('io', 'Valeros');
+        await premi(pulsante('Disconnetti'));
+        await apreIlGm();
+        expect(tavolo()).toEqual(['io', 1]);
+        await premi(pulsante('Rimuovi dalla sessione: Valeros'));
+        await premi(pulsante('Rimuovi', uno('.gm-member-remove-confirm')));
+        await passa();
+        expect(tavolo()).toEqual(['m1', 1]);
+    });
+});
+
+describe('passare il turno rimasto vuoto', () => {
+    const goblin = { ...mostro, id: 'm2', name: 'Goblin', monsterId: 'goblin', total: 15 };
+    beforeEach(() => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1' });
+        siede('io', 'Valeros');
+        siede('kyra', 'Kyra');
+    });
+    const togli = async (nome: string) => {
+        await premi(uno('.gm-row-toggle', riga(nome)));
+        await premi(pulsante(`Rimuovi: ${nome}`));
+    };
+    const passa = async (nome: string, numero: number) => {
+        await premi('.gm-next-turn-btn');
+        expect([testo(uno('.gm-round-number')), testo(uno('.gm-combatant-current .gm-combatant-name-line'))]).toEqual([String(numero), nome]);
+    };
+
+    it.each(['qui', 'altrove'])('Goblin rimosso %s e subito Orco prima che si aggiorni la tabella', async dove => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', monsters: [mostro, goblin] });
+        await apreIlGm();
+        for (const nome of ['Orco', 'Goblin']) await premi(uno('.gm-row-toggle', riga(nome)));
+        act(() => {
+            if (dove === 'qui') pulsante('Rimuovi: Goblin').click();
+            else rete.scrivi(TAVOLO, { ...rete.leggi(TAVOLO), monsters: [mostro] });
+            pulsante('Rimuovi: Orco').click();
+        });
+        await assesta();
+        expect(tutti('.gm-combatant-row')).toHaveLength(2);
+        await passa('Valeros', 1);
+    });
+
+    it('senza GM il rinforzo a 14 entra prima di Valeros', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', gmUid: '', gmless: true });
+        await apreIlGiocatore('io', 'Valeros');
+        await togli('Orco');
+        await scrivi(uno<HTMLInputElement>('input[placeholder^="Nome mostro"]'), 'Lupo');
+        await scrivi(uno<HTMLInputElement>('input[placeholder="Iniziativa"]'), '14');
+        await premi(conTesto<HTMLButtonElement>('button', 'Aggiungi mostro'));
+        await passa('Lupo', 1);
+    });
+
+    it('tolto l’ultimo, Valeros a 25 apre il round nuovo', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', monsters: [{ ...mostro, total: 5 }] });
+        await apreIlGm();
+        await togli('Orco');
+        await iniziativaAMano('Valeros', 25);
+        await passa('Valeros', 2);
+    });
+
+    it('tolto il primo, vale il nuovo ordine a mano', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', monsters: [{ ...mostro, total: 22 }] });
+        await apreIlGm();
+        await togli('Orco');
+        await premi(uno('[aria-label="Sposta su nell\'iniziativa"]', riga('Valeros')));
+        await passa('Valeros', 1);
+    });
+
+    it('una seconda rimozione lascia il posto a 17, Valeros salito a 25 apre il round nuovo', async () => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', monsters: [mostro, goblin] });
+        await apreIlGm();
+        await togli('Orco');
+        await iniziativaAMano('Valeros', 25);
+        await togli('Goblin');
+        await passa('Valeros', 2);
+    });
+
+    it('il giocatore non può anticipare a mano il proprio turno durante la pausa', async () => {
+        await apreIlGm();
+        await togli('Orco');
+        await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io', {
+            activeEffects: [{ id: 'ricevuto', effectId: 'Gqy7K6FnbLtwGpud', roundsRemaining: 3, ownTurnEnded: true }],
+        });
+        const durata = () => salvato('pg-io').activeEffects?.find(e => e.id === 'ricevuto')?.roundsRemaining;
+        expect(durata()).toBe(3);
+        expect(tutti('.turn-controls button')).toHaveLength(0);
+        await act(async () => { rete.scrivi(TAVOLO, { ...rete.leggi(TAVOLO), currentTurn: 'io' }); });
+        await assesta();
+        expect(durata()).toBe(2);
+    });
+});
+
+describe('il posto del turno tolto', () => {
+    const goblin = { ...mostro, id: 'm2', name: 'Goblin', monsterId: 'goblin', total: 15 };
+    beforeEach(() => {
+        preparaTavolo({ ...inizio, currentTurn: 'm1', monsters: [mostro, goblin] });
+        siede('io', 'Valeros');
+        siede('kyra', 'Kyra');
+    });
+    const togli = async (nome: string) => {
+        await premi(uno('.gm-row-toggle', riga(nome)));
+        await premi(pulsante(`Rimuovi: ${nome}`));
+    };
+    const sequenza = async (...attesi: string[]) => {
+        const visti = [];
+        for (const _ of attesi) {
+            await premi('.gm-next-turn-btn');
+            visti.push(testo(uno('.gm-combatant-current .gm-combatant-name-line')) + ' ' + testo(uno('.gm-round-number')));
+        }
+        expect(visti).toEqual(attesi);
+    };
+    it.each([25, 14, 17])('senza GM, rinforzo a %i dopo la rimozione', async totale => {
+        preparaTavolo({ ...rete.leggi(TAVOLO), gmUid: '', gmless: true });
+        await apreIlGiocatore('io', 'Valeros');
+        await togli('Orco');
+        await scrivi(uno<HTMLInputElement>('input[placeholder^="Nome mostro"]'), 'Rinforzo');
+        await scrivi(uno<HTMLInputElement>('input[placeholder="Iniziativa"]'), String(totale));
+        await premi(conTesto<HTMLButtonElement>('button', 'Aggiungi mostro'));
+        expect(tutti('.gm-combatant-row')).toHaveLength(4);
+        if (totale === 25) await sequenza('Goblin 1', 'Valeros 1', 'Rinforzo 2', 'Kyra 2');
+        else if (totale === 14) await sequenza('Goblin 1', 'Rinforzo 1', 'Valeros 1');
+        else await sequenza('Rinforzo 1', 'Goblin 1');
+    });
+    it('Valeros sale sopra il turno tolto', async () => {
+        await apreIlGm();
+        await togli('Orco');
+        await iniziativaAMano('Valeros', 25);
+        await sequenza('Goblin 1', 'Valeros 2', 'Kyra 2');
+    });
+    it('Kyra scende sotto Goblin e Valeros', async () => {
+        await apreIlGm();
+        await togli('Orco');
+        await iniziativaAMano('Kyra', 10);
+        await sequenza('Goblin 1', 'Valeros 1', 'Kyra 1');
+    });
+    it('Goblin tolto subito dopo Orco', async () => {
+        await apreIlGm();
+        await togli('Orco');
+        await togli('Goblin');
+        await sequenza('Valeros 1');
+    });
+    it('a parità col mostro il giocatore segue, il posto non espone i dati del GM', async () => {
+        await apreIlGm();
+        await togli('Orco');
+        expect(tavolo()[0]).toEqual({ id: 'm1', total: 17, isMonster: true, dex: 1, order: 1 });
+        await iniziativaAMano('Kyra', 17);
+        await sequenza('Kyra 1', 'Goblin 1');
+    });
+    it('la rimozione aspetta il turno in coda, che si vede subito', async () => {
+        preparaTavolo(inizio);
+        await apreIlGm();
+        rete.guasta('update', 'appeso');
+        await premi('.gm-next-turn-btn');
+        expect(testo(uno('.gm-combatant-current .gm-combatant-name-line'))).toBe('Orco');
+        expect(tavolo()).toEqual(['kyra', 1]);
+        await togli('Orco');
+        rete.sblocca();
+        await assesta();
+        expect(tutti('.gm-combatant-current')).toHaveLength(0);
+        expect(tavolo()[0]).not.toBe('m1');
+        await sequenza('Valeros 1');
+    });
+    it('disabilita il pulsante finché la rimozione non ha risposta', async () => {
+        await apreIlGm();
+        rete.guasta('transazione', 'appeso');
+        await togli('Orco');
+        try {
+            const bottone = uno<HTMLButtonElement>('.gm-remove-entry-btn', riga('Orco'));
+            expect([bottone.disabled, testo(bottone)]).toEqual([true, 'Rimozione in corso…']);
+        } finally { rete.sblocca(); await assesta(); }
+        expect(tutti('.gm-combatant-row')).toHaveLength(3);
+    });
+    it('senza rete dichiarata avvisa subito senza tentare la transazione', async () => {
+        await apreIlGm();
+        const offline = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+        try { await togli('Orco'); } finally { offline.mockRestore(); }
+        expect(testoPagina()).toContain('Operazione fallita');
+        expect(pulsante('Rimuovi: Orco').disabled).toBe(false);
+    });
+    it('pubblica la fascia dei PF vecchi quando si toglie un altro mostro', async () => {
+        preparaTavolo({ ...inizio, showMonsterHealth: true, monsters: [{ ...mostro, hp: { value: 30, max: 30 } }, { ...goblin, hp: { value: 3, max: 12 } }] });
+        await apreIlGm();
+        expect(rete.leggi(TAVOLO)?.monsters).toContainEqual({ ...goblin, hp: { value: 3, max: 12 } });
+        await togli('Orco');
+        await apreIlGiocatore('io', 'Valeros');
+        expect.soft(testo(riga('Goblin'))).toContain('Quasi a terra');
+        expect(rete.leggi(TAVOLO)?.monsters).toEqual([{ ...goblin, healthBand: 'critical' }]);
+    });
+    it('mantiene la fascia se l’Orco ha già ricevuto i PF dal bestiario', async () => {
+        preparaTavolo({ ...inizio, showMonsterHealth: true, monsters: [mostro, { ...goblin, hp: { value: 3, max: 12 } }] });
+        await apreIlGm();
+        await togli('Orco');
+        expect.soft(rete.leggi(TAVOLO)?.monsters).toEqual([{ ...goblin, healthBand: 'critical' }]);
+        await apreIlGiocatore('io', 'Valeros');
+        expect(testo(riga('Goblin'))).toContain('Quasi a terra');
+    });
+    it('senza rete il turno non ferma una correzione in tabella', async () => {
+        preparaTavolo(inizio);
+        await apreIlGm();
+        rete.stacca();
+        try {
+            await premi('.gm-next-turn-btn');
+            await iniziativaAMano('Orco', 16);
+            expect(testo(uno('.gm-combatant-current .gm-initiative-score-pill'))).toBe('16');
+            expect(tavolo()).toEqual(['kyra', 1]);
+        } finally { rete.riattacca(); await assesta(); }
+        expect(tavolo()).toEqual(['m1', 1]);
+    });
+
+});
+
+describe('fine turno dalla scheda del GM', () => {
+    const condizioni = [{ id: 'frightened', value: 2 }, { id: 'persistent-damage', formula: '1d6', damageType: 'fire' }];
+    it.each(['.sheet-initiative-next-btn', '.sheet-initiative-pass-turn-btn'])('Orco e poi Valeros, con %s', async pulsante => {
+        preparaTavolo({ currentTurn: 'm1', monsters: [{ ...mostro, conditions: condizioni }], playerConditions: { io: condizioni } });
+        siede('io', 'Valeros');
+        await apreIlGm('/sheet/pg-gm');
+        await apreRiquadro();
+        for (const nome of ['Orco', 'Valeros']) {
+            await premi(pulsante);
+            expect.soft(testo(rigaDi(nome))).toMatch(/Spaventato\s*1/);
+            expect.soft(testo(document.querySelector('.gm-persistent-reminder'))).toContain(`Danni persistenti: ${nome}`);
+        }
+        expect(tavolo()).toEqual(['m1', 2]);
+    });
+
+    it('il posto vuoto di un vecchio Orco non contiene undefined o liste annidate', async () => {
+        preparaTavolo({ currentTurn: 'm1', monsters: [{ id: 'm1', name: 'Orco', isMonster: true, total: 17 }] });
+        siede('io', 'Valeros');
+        await apreIlGm();
+        await premi(uno('.gm-row-toggle', riga('Orco')));
+        await premi(pulsante('Rimuovi: Orco'));
+        const verifica = (v: unknown) => {
+            expect(v).not.toBeUndefined();
+            if (Array.isArray(v)) expect(v.some(Array.isArray)).toBe(false);
+            if (v && typeof v === 'object') Object.values(v).forEach(verifica);
+        };
+        for (const tentativo of rete.tentativi) tentativo.dati.forEach(verifica);
+        expect(rete.leggi(TAVOLO)?.currentTurn).toMatchObject({ id: 'm1', total: 17 });
+        await premi('.gm-next-turn-btn');
+        expect(tavolo()).toEqual(['io', 1]);
+    });
+});
+
+describe('frecce con un turno vuoto', () => {
+    beforeEach(async () => {
+        const goblin = { ...mostro, id: 'm2', name: 'Goblin', monsterId: 'goblin', total: 15 };
+        preparaTavolo({ ...inizio, monsters: [mostro, goblin] });
+        siede('io', 'Valeros');
+        siede('kyra', 'Kyra');
+        await apreIlGm('/gm/session');
+        await premi('.gm-next-turn-btn');
+        await premi(uno('.gm-row-toggle', riga('Orco')));
+        await premi(pulsante('Rimuovi: Orco'));
+    });
+
+    it.each(['pagina GM', 'scheda', 'telefono'])('scambio attraverso il posto (%s)', async vista => {
+        const su = '[aria-label="Sposta su nell\'iniziativa"]';
+        if (vista === 'pagina GM') {
+            await premi(uno('[aria-label="Sposta giù nell\'iniziativa"]', riga('Kyra')));
+        } else if (vista === 'scheda') {
+            await apreIlGm('/sheet/pg-gm');
+            await apreRiquadro();
+            await premi(uno(su, rigaDi('Goblin')));
+        } else {
+            vi.stubGlobal('matchMedia', (media: string) => ({
+                matches: media.includes('767.98px'), media, addEventListener() {}, removeEventListener() {},
+            }));
+            await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io');
+            await premi(pulsante('Altro', uno('.phone-dock')));
+            await premi(pulsante('Iniziativa'));
+            await premi(uno(su, conTesto('.mobile-initiative-row', 'Goblin')));
+        }
+        await apreIlGm();
+        const visti = [];
+        for (let i = 0; i < 3; i++) {
+            await premi('.gm-next-turn-btn');
+            visti.push([testo(uno('.gm-combatant-current .gm-combatant-name-line')), testo(uno('.gm-round-number'))]);
+        }
+        expect(visti).toEqual([['Valeros', '1'], ['Goblin', '2'], ['Kyra', '2']]);
+    });
+
+    it('sotto il posto si scambiano solo Goblin e Valeros', async () => {
+        await premi(uno('[aria-label="Sposta su nell\'iniziativa"]', riga('Valeros')));
+        await premi('.gm-next-turn-btn');
+        expect(tavolo()).toEqual(['io', 1]);
+        await premi('.gm-next-turn-btn');
+        expect(tavolo()).toEqual(['m2', 1]);
+    });
+});
