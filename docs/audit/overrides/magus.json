@@ -1,0 +1,462 @@
+{
+ "Magus Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "MAGUS_CASTER, recalcSpells; tabella slot allineata a Impossible Magic (tutti i ranghi, 1 poi 2 per rango, max 9o; prima era la tabella bounded pre-Remaster di Secrets of Magic), test magusSummoner"
+ },
+ "Spellstrike": {
+  "status": "P",
+  "priority": "M",
+  "note": "rivisto: SpellstrikeRow sceglie incantesimo (cantrip noti auto-heightened o slot preparati non spesi, attack/save, 1-2 azioni); i dadi sono un modificatore opzionale di danno (raddoppiato in critico se spell attack, non se TS) con CD. Il tiro danno che li usa spende la carica E espende lo slot preparato (spendSpellstrike, trucchetti esclusi; test); ricarica dalla casella o dal bottone del MagusModal (ora reale). Note UI su critico fallito (disturba) e MAP (conta come due attacchi). Starlit Span consente ranged. magusSpellstrike.ts (regole inventate) eliminato. Mancano: effetti non di danno, MAP applicata automaticamente dopo, ricarica automatica e MAP dopo lo Spellstrike: gestite al tavolo per scelta (nota in UI; restano i bottoni di ricarica per Recharging Flurry/Running Recharge/Spell Retaliation/Rapid Recharge); Volatile Spark a distanza ora consentito con armi da fuoco; rif: MagusModal, SpellstrikeRow"
+ },
+ "Arcane Cascade": {
+  "status": "P",
+  "priority": "L",
+  "note": "danno extra +1/+2/+3 (7, 15) FlatModifier con toggle self:effect:arcane-cascade; NUOVO: resistenza 1/2/3 ai danni da incantesimi (Resistance condizionale 'spell damage', solo nella posizione, test); tipo del danno a scelta (arcaneCascadeDamageType). NUOVO: Strike in mischia in stance ottengono i tratti arcane+magical (getMagusStudyStrikeTraits, test). Non calcolato il vincolo 'dopo aver lanciato un incantesimo'; rif: MagusModal, classFeatureChoices"
+ },
+ "Hybrid Study": {
+  "status": "P",
+  "priority": "L",
+  "note": "scelta via classSpecializationId; magusHybridStudy.ts riscritto con i 10 studi reali (prima 8 e inventati) e riassunti dal JSON. Per studio: Aloof Firmament Cascade 4/6/8 SI' (toggle), Cat Fall/reazioni NO; Inexorable Iron PF temp SI' (bottone); Laughing Shadow velocita' +5/+10 SI' (pipeline), Cascade 3/5/7 SI' (off-guard + mano libera); Resurgent Maelstrom NO; Sparkling Targe bonus scudo ai TS magici SI' (opzionale), Shield Block magico/Durezza NO; Starlit Span ranged SI', copertura NO; Twisting Tree NO; Twofold Tine 2/4/6 SI' (toggle globale, non per arma); Unfurling Brocade NO; Volatile Spark NO; rif: MagusModal, classSpecializations"
+ },
+ "Conflux Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "focusCalculator"
+ },
+ "Studious Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "spellbook; Arcane Cascade gratuita non automatica"
+ },
+ "Double Spellstrike": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem azione: implementato nel SpellstrikeRow (livello 19+): casella di armamento, secondo incantesimo, rango combinato <= 10 (altrimenti vale il primo), uso giornaliero con casella 'usato oggi' (reset manuale: nessun modello di riposo), entrambi gli slot spesi (test); rif: SpellstrikeRow, magusSpellstrikeStrike"
+ },
+ "Twofold Will": {
+  "status": "A",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Spell-Tempered Body": {
+  "status": "A",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Arcane Fists": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike+ItemAlteration+CriticalSpecialization: pugno d6 senza nonlethal e con tratto arcano (fistStrike.getFistWeapon, test); non calcolati: tratto arcano degli altri attacchi senz'armi, specializzazione critica brawling dal 5 con CD incantesimi; rif: fistStrike, magusSimpleFeats"
+ },
+ "Magus's Analysis": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Raise a Tome": {
+  "status": "A",
+  "priority": "L",
+  "note": "featSupplementRules: toggle self:effect:raise-a-tome -> +2 circostanza CA e +1 circostanza alle prove di Recall Knowledge (modificatore opzionale, test); Durezza 3/PF 12/BT 6 del tomo nell'etichetta del toggle; runa rinforzante e Shield Block sul tomo al tavolo"
+ },
+ "Convergent Tides": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Spirit Sheath": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Starlit Eyes": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Steady Spellcasting (Magus)": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Striker's Scroll": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Burning Cascade": {
+  "status": "D",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Student of the Staff": {
+  "status": "D",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Capture Magic": {
+  "status": "C",
+  "priority": "L",
+  "note": "selettore tipo danno in MagusModal"
+ },
+ "Standby Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Conflux Focus": {
+  "status": "D",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Conflux Wellspring": {
+  "status": "D",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Preternatural Parry": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Resounding Cascade": {
+  "status": "D",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Sustaining Steel": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Supreme Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "Rapido permanente: promemoria nella SpellstrikeRow e badge nel MagusModal; l'azione extra solo per Colpire/ricaricare Spellstrike non e' tracciata (nessun modello di azioni per turno); GrantItem Quickened non applicata; rif: SpellstrikeRow, MagusModal"
+ },
+ "Force Fang": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo conflux"
+ },
+ "Conjurer's Countermeasure": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo conflux"
+ },
+ "Runic Impression": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo conflux"
+ },
+ "Hasted Assault": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo conflux"
+ },
+ "Alertness": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce spuria: non e' in classes/magus.json (inclusa solo per il trait magus nel JSON class-features); il Magus ha Perception Expertise a 9, vedi quella voce"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): Riflessi esperto a 5, corretto"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): semplici/marziali/disarmato esperto a 5, corretto; CriticalSpecialization del JSON non verificata"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "damageBreakdown.getWeaponSpecializationDamage: +2/+3/+4 per rank, livello 7 (default martial, corretto per Magus); anche Arcane Cascade sale 1->2 a 7 (classAbilityProgressions)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: raddoppia a 15 (default, corretto); Arcane Cascade sale a 3 a 15"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "MAGUS_CASTER: attacco/CD incantesimi esperto a 9, corretto (ItemAlteration del JSON e' solo descrizione)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "MAGUS_CASTER: maestro a 17, corretto"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): Percezione esperta a 9, corretto"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): leggere/medie/senza armatura esperto a 11, corretto"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): armi maestro a 13, corretto"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "progressione da classProgressions (HQBA9Yx2s8ycvz3C): armature maestro a 17, corretto"
+ },
+ "Aloof Firmament": {
+  "status": "P",
+  "priority": "M",
+  "note": "Conflux e Studious Spells reali; Cascade 4/6/8 dopo salto/volo con spada e mano libera (toggle self:effect:aloof-firmament-leap + hands-free:1, test; 'una mano' non verificata); Cat Fall, Quick Jump e movimento senza reazioni sono movimento/terreno (tavolo, nessun modello di movimento); rif: classFeatureChoices, magusHybridStudy, magusSpellcasting"
+ },
+ "Inexorable Iron": {
+  "status": "A",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; PF temporanei = meta' livello (min 1, non cumulabili): automatici all'inizio del proprio turno nell'iniziativa della sessione remota se in stance E con arma da mischia a due mani (l'impugnatura 1H/2H ora e' salvata in equipment[].wielded.hands, isWieldingTwoHandedMelee, test) + bottone manuale nel MagusModal; rif: magusHybridStudy, turnEffects, useTurnEffects, WeaponsPanel, MagusModal"
+ },
+ "Laughing Shadow": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; velocita' +5 (armatura) / +10 (senza) in stance GIA' calcolata dalla pipeline (verificato con test, l'audit precedente era errato); Cascade 3/5/7 con bersaglio impreparato + mano libera (hands-free:1) come modificatore opzionale; rif: classFeatureChoices, magusSpellcasting"
+ },
+ "Resurgent Maelstrom": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; NUOVO: casella 'Arma improvvisata' nelle opzioni arma: dado minimo d6 (d4 se agile), tratti water + backstabber (1 mano) / forceful (2 mani), versatile in stance (test). La penalita' -2 oggetto delle improvvisate non e' applicata dalla scheda (quindi nessun malus da togliere); rune degli attacchi senz'armi non trasferite; raddoppio precisione backstabber/forceful gia' esistenti non calcolato"
+ },
+ "Sparkling Targe": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; bonus di circostanza dello scudo alzato ai TS contro magia come modificatore opzionale (condizione defend-against-magic, solo in stance, test); non calcolati: Shield Block su danno magico con Durezza + resistenza Cascade, talento generale Shield Block; il '+1 CA Cascade' inventato e' stato rimosso; rif: classFeatureChoices, magusSpellcasting"
+ },
+ "Starlit Span": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; Spellstrike a distanza consentito (entro il primo incremento NON controllato: gittata non tracciata); ignorare la copertura minore degli alleati e' posizione/bersaglio (tavolo)"
+ },
+ "Twisting Tree": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; NUOVO: bastone (Staff) a una mano agile + d6, a due mani parry/reach/trip (d8) dal toggle 1H/2H (magusStudyStrikes via getStrikeTraits, calculateWeaponDamage e damageBreakdown, test); cambio impugnatura libero 1/round al tavolo"
+ },
+ "Twofold Tine": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; Cascade 2/4/6 con toggle self:effect:twofold-tine-intensified (vale per l'arma che si tira, non per la seconda arma in particolare: manca il modello arma-per-mano); rif: classFeatureChoices, magusSpellcasting"
+ },
+ "Unfurling Brocade": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; NUOVO: Bladed Scarf d4 a una mano e tratto grapple in stance (test); tessuto intriso scelto come Bladed Scarf dall'inventario, rune dei Handwraps non trasferite; Disarm/Grapple/Trip migliorati al tavolo"
+ },
+ "Volatile Spark": {
+  "status": "P",
+  "priority": "L",
+  "note": "Conflux e Studious Spells reali; Spellstrike a distanza con armi da fuoco (gruppo firearm, test); concussive: nota 'resistenza piu' debole' sul modificatore di danno (bersaglio non tracciato); NUOVO: bottone Reloading Cascade (attiva la stance, la ricarica e' al tavolo)"
+ },
+ "Expansive Spellstrike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo badge in MagusModal; area burst/cone/line dello Spellstrike non modellata"
+ },
+ "Spell Parry": {
+  "status": "P",
+  "priority": "L",
+  "note": "toggle self:effect:spell-parry (featSupplementRules): +1 circostanza alla CA e ai TS contro incantesimi (opzionale, origin:action:cast-a-spell), test; requisito mano libera non controllato; rif: featSupplementRules, MagusModal"
+ },
+ "Devastating Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow col danno dell'emanazione 2/3/4/5 per livello (+bonus status di Cascade in stance), tipo dello Spellstrike selezionato (test); bersagli nell'area al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Distant Waterbird's Poise": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector, movimento e camminare sull'acqua non tracciati"
+ },
+ "Distracting Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow: bonus di status a Inganno pari al danno di Cascade in stance (test); la Finta e' al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Emergency Targe": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector, reazione Raise a Shield non tracciata"
+ },
+ "Exploding Bullet": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento nel codice; ricarica arcana fuoco/sonico non modellata"
+ },
+ "Heaven-Earth Encompassing Sleeves": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; vestito con Durezza/PF e tasche non modellato"
+ },
+ "Recharging Flurry": {
+  "status": "P",
+  "priority": "M",
+  "note": "regole Foundry (RollOption toggleable + MultipleAttackPenalty -3/-4) come modificatore opzionale via situationalEffects; NUOVO: bottone 'Ricarica con Recharging Flurry' nella SpellstrikeRow quando lo Spellstrike e' speso (getSpellstrikeRechargeSources, test); i due Strike restano al tavolo"
+ },
+ "Running Recharge": {
+  "status": "C",
+  "priority": "L",
+  "note": "bottone di ricarica nella SpellstrikeRow (getSpellstrikeRechargeSources, test); Stride/Step al tavolo"
+ },
+ "Shattering Spellstrike": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale di danno 2d6 forza (+rango se non trucchetto/focus), solo con Spellstrike carico e stance, spende lo Spellstrike (test); requisito arma improvvisata e Durezza > livello al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Knowledge is Power": {
+  "status": "A",
+  "priority": "-",
+  "note": "featSupplementRules: toggle self:effect:knowledge-is-power -> +1 circostanza ad attacco, CA, TS; \"solo il prossimo\" non e' consumato (il giocatore spegne il toggle)"
+ },
+ "Shielded Tome": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; fusione libro-scudo non modellata"
+ },
+ "Spell Crash": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; esplosione e consumo slot non modellati"
+ },
+ "Spell Retaliation": {
+  "status": "C",
+  "priority": "L",
+  "note": "bottone di ricarica nella SpellstrikeRow (getSpellstrikeRechargeSources, test); il trigger e' al tavolo"
+ },
+ "Surface Tension": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale +2 x dadi arma contundente, nota deadly d8 e distruzione (test); arma rotta e Durezza al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Crosscurrent Counter": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; Atletica per liberarsi non modellata"
+ },
+ "Fused Staff": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; fusione bastone-arma (rune condivise) non modellata"
+ },
+ "Spell Swipe": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; Spellstrike su due bersagli non modellato"
+ },
+ "Whirlpool's Pull": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector"
+ },
+ "Cascading Ray": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow: raggio rango d4 (d8 se da slot) (test); nuovo bersaglio e attacco al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Dazzling Block": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; area e salvezza non modellate"
+ },
+ "Dimensional Disappearance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; invisibilita' dopo dimensional assault non modellata"
+ },
+ "Killshot's Report": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Lunging Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow: portata +5 ft x rango (test); rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Maelstrom Flow": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; rune temporanee su arma improvvisata non modellate"
+ },
+ "Meteoric Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow: danno 2 x rango sulla linea per incantesimi non trucchetto/focus (test); linea e distanza al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Rapid Recharge": {
+  "status": "C",
+  "priority": "L",
+  "note": "bottone di ricarica nella SpellstrikeRow (1/giorno non tracciato)"
+ },
+ "Split Spellstrike": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento; due Strike su bersagli diversi non modellati"
+ },
+ "Unsheathing the Sword-Light": {
+  "status": "C",
+  "priority": "L",
+  "note": "riga nella SpellstrikeRow: danno 2 x rango in emanazione 10 ft (test); creature nell'area al tavolo; rif: magusFeatEffects, SpellstrikeRow"
+ },
+ "Vermillion Threads": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; ragnatela e danni non modellati"
+ },
+ "Magic Sense (Magus)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector e badge; effetto detect magic al Seek non modellato"
+ },
+ "Overwhelming Spellstrike": {
+  "status": "C",
+  "priority": "L",
+  "note": "se il Spellstrike carico ha danno acido/freddo/elettricita'/fuoco/sonico, la fonte del modificatore opzionale di danno riporta 'ignora resistenza = livello' (getOverwhelmingResistanceIgnored, test); le resistenze del bersaglio non sono tracciate (tavolo fisico), quindi resta un promemoria sul tiro; rif: magusSpellstrikeStrike"
+ },
+ "Sprinting Spellstrike": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Arcane Shroud": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; scelta di 3 incantesimi non modellata"
+ },
+ "Dispelling Spellstrike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo badge; contrasto con rango meta' livello non modellato"
+ },
+ "Stolen Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Versatile Spellstrike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo badge; slot speciale per Spellstrike non modellato"
+ },
+ "Whirlwind Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector; Strike su tutti i nemici in portata non modellati"
+ },
+ "Reloading Cascade": {
+  "status": "C",
+  "priority": "L",
+  "note": "bottone nella SpellstrikeRow (solo Volatile Spark): attiva Arcane Cascade; Interact di ricarica al tavolo"
+ }
+}

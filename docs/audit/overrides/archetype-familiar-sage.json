@@ -1,0 +1,57 @@
+{
+ "Familiar Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Familiar Sage Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "GrantItem concede Enhanced Familiar; conteggio abilita' del famiglio dai talenti non verificato; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Familiar's Resolve": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Fulu Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Golden Dragon's Bounty": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Lightning Rings' Intervention": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lightning Rings' Overcharge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Phoenix's Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Seal of the Golden Dragon": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tempest Cloud's Speed": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Vexing Tempest": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ }
+}
