@@ -1,0 +1,22 @@
+{
+ "Interfering Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Urgent Upwelling": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wellspring Control": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wellspring Mage Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessun codice"
+ }
+}
