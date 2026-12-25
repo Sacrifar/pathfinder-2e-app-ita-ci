@@ -1,0 +1,397 @@
+{
+ "Conscious Mind": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); i 3 cantrip psi e gli incantesimi concessi per rango (liste verificate contro il JSON delle 6 menti, test) entrano nel repertorio in processClassSpellExtras (rimossi al cambio mente / discesa di livello); amp in PsychicAmpPanel (psychicAmps.ts); GrantItem della mente non applicato come item"
+ },
+ "The Distant Grasp": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF, testo e numeri per rango (psychicAmpData, PsychicAmpPanel); bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi di gittata/Bulk dei cantrip standard e amp senza numero (movimento, condizioni) restano al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "The Infinite Eye": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF (Detect Magic: bonus di status ai TS applicabile con pulsante come modificatore opzionale, durata 3 round), testo e numeri per rango (psychicAmpData, PsychicAmpPanel); bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi di gittata/Bulk dei cantrip standard e amp senza numero restano al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "The Oscillating Wave": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF, testo e numeri per rango (psychicAmpData, PsychicAmpPanel); Conservation of Energy tracciata (psychicAmpTracking.energyPolarity: aggiungi/rimuovi energia alternati, pulsanti nel PsychicAmpPanel, reset al Refocus in RestModal, test psychicAmps); tratto/tipo di danno fuoco/freddo scelto dal giocatore e non riscritto sugli incantesimi; bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi di gittata dei cantrip standard e amp senza numero restano al tavolo; Conservation of Energy e tracciata [gestito al tavolo, decisione utente]"
+ },
+ "The Silent Whisper": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF, testo e numeri per rango (psychicAmpData, PsychicAmpPanel); bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi dei cantrip standard e amp senza numero restano al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "The Tangible Dream": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF, testo e numeri per rango (psychicAmpData, PsychicAmpPanel); bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi dei cantrip standard e amp senza numero restano al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "The Unbound Step": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (classSpecializationId); cantrip psi e incantesimi concessi nel repertorio (verificati col JSON, test psychicAmps); amp standard dei 3 cantrip con spesa PF, testo e numeri per rango (psychicAmpData, PsychicAmpPanel); bonus passivi dei cantrip standard (gittata, Bulk, +10 ft di Warp Step...) e amp senza numero (movimento, condizioni) solo testo; i cantrip deeper/deepest arrivano da talenti, non dalla mente; chiusa: bonus passivi (es. +10 ft di Warp Step) e amp senza numero restano al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "Subconscious Mind": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta salvata (psychicSubconsciousMind, ChoiceRow); attributo chiave da PSYCHIC_SUBCONSCIOUS_MINDS applicato a CD/tiro incantesimo in recalculate (applyPsychicMindKeyAbility, classProficiency; test characterChoices); GrantItem dell'azione della mente subconscia non applicato; chiusa: l'azione della mente subconscia e fornita da PsycheActionsPanel (nessun item GrantItem necessario) [gestito al tavolo, decisione utente]"
+ },
+ "Emotional Acceptance": {
+  "status": "A",
+  "priority": "M",
+  "note": "attributo chiave calcolato; Restore the Mind: testo e cura calcolata 2 + doppio livello come promemoria (l'effetto e' sull'alleato); azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test); chiusa: effetto di Restore the Mind sull'alleato (cura 2 + doppio livello calcolata e mostrata, azione in PsycheActionsPanel) [gestito al tavolo, decisione utente]"
+ },
+ "Gathered Lore": {
+  "status": "A",
+  "priority": "M",
+  "note": "attributo chiave calcolato; Recall the Teachings mostrato come promemoria (Aiuto agli alleati con Occultismo: nessun tracciamento alleati); azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test); chiusa: Recall the Teachings: Aiuto agli alleati al tavolo (azione in PsycheActionsPanel) [gestito al tavolo, decisione utente]"
+ },
+ "Precise Discipline": {
+  "status": "A",
+  "priority": "M",
+  "note": "attributo chiave calcolato; Calculate Threats: pulsante manuale che aggiunge buff +2 circostanza a CA e Riflessi (durata 1 round, terminabile); azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test)"
+ },
+ "Wandering Reverie": {
+  "status": "A",
+  "priority": "M",
+  "note": "attributo chiave calcolato; Fade Into Daydreams: pulsante manuale che applica/rimuove la condizione Nascosto (Concealed); azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test)"
+ },
+ "Psi Cantrips and Amps": {
+  "status": "A",
+  "priority": "H",
+  "note": "3 cantrip psi marcati (psychicAmps.getPsiCantripInfos) e nel repertorio; amp standard: spesa di 1 PF (applyAmp, test), un solo amp per volta, testi EN/IT e numeri per rango (psychicAmpData, es. Frostbite 3d4+2d4/rango); NON implementati: Refocus che rende 2 PF, bonus passivi dei cantrip standard (gittata, Bulk...), bersaglio/gittata come modello; cantrip psi da talenti (Parallel Breakthrough, Psychic Dedication) non nel repertorio; Refocus che rende 2 PF gia in getRefocusGain/RestModal; cantrip aggiuntivo da Parallel Breakthrough; bonus passivi dei cantrip standard al tavolo"
+ },
+ "Psychic Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimi occulti spontanei: tabella slot PSYCHIC_PROGRESSION (1 slot di 1o rango a liv 1, coerente col testo; righe non confrontate col manuale), attributo chiave dalla mente subconscia, competenza FULL_CASTER (esperto 7, maestro 15, leggendario 19)"
+ },
+ "Clarity of Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "ActiveEffectLike +1 focus.max: riserva Psichico 2 PF a liv 1, 3 dal liv 5 (focusCalculator classExtraFocusPoints, tetto 3; test focusCalculator)"
+ },
+ "Precognitive Reflexes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto a liv 5 in classProgressions (Inq4gH3P5PYjSQbD)"
+ },
+ "Fortitude Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperto a liv 9 in classProgressions"
+ },
+ "Extrasensory Perception": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperto a liv 11 in classProgressions"
+ },
+ "Psychic Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici e senz'armi esperto a liv 11 in classProgressions"
+ },
+ "Personal Barrier": {
+  "status": "A",
+  "priority": "-",
+  "note": "difesa senz'armatura esperto a liv 13 in classProgressions (unarmored prog(1,[13,2]))"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi esperto a liv 7 (FULL_CASTER in classProgressions)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi maestro a liv 15 (FULL_CASTER)"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi leggendario a liv 19 (FULL_CASTER)"
+ },
+ "Psychic Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2/+3/+4 danni armi e senz'armi dal liv 13 (weaponSpecialization.ts, CASTER_LEVELS, usato da damageBreakdown)"
+ },
+ "Walls of Will": {
+  "status": "A",
+  "priority": "M",
+  "note": "Volonta maestro a liv 11 + successo->critico sui TS Volonta (saveDegreeUpgrades, tooltip TS; test psychicActions)"
+ },
+ "Fortress of Will": {
+  "status": "A",
+  "priority": "M",
+  "note": "Volonta leggendario a liv 17: critico fallito->fallimento e meta danni sul fallimento (saveDegreeUpgrades; test psychicActions)"
+ },
+ "Infinite Mind": {
+  "status": "A",
+  "priority": "M",
+  "note": "1 slot di 10o rango dalla tabella (+1 con Mind Over Matter); i due incantesimi comuni di 10o rango si scelgono a mano nel repertorio; chiusa: i due incantesimi comuni di 10o rango si scelgono a mano nel repertorio; lo slot e dalla tabella [gestito al tavolo, decisione utente]"
+ },
+ "Unleash Psyche": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle self:effect:unleash-psyche (situationalToggles) e stato psychicUnleashPsyche: durata 2 round (4 con Twin Psyche), tick in turnEffects e blocco di 2 round dopo (test); pilota i predicati di Mental Buffer, Thoughtsense, Constant Levitation; bonus di status ai danni degli incantesimi = 2 x rango mostrato accanto al danno in SpellRow e nel PsychicModal solo mentre la Psiche e scatenata (getUnleashPsycheSpellDamageBonus, test; solo visualizzazione, non nei tiri). NON applicati: azioni psiche, requisiti (il toggle li aggira); bonus di status ai danni degli incantesimi (2 x rango) mostrato nel danno e aggiunto alla formula del tiro dal pannello incantesimi (SpellsPanel, solo prima formula di dadi); chiusa: requisiti delle azioni psiche e frequenza al tavolo; toggle, durata, blocco e bonus ai danni sono tracciati [gestito al tavolo, decisione utente]"
+ },
+ "Calculate Threats": {
+  "status": "A",
+  "priority": "M",
+  "note": "buff +2 circostanza CA/Riflessi applicato da pulsante manuale e terminabile; azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test)"
+ },
+ "Fade Into Daydreams": {
+  "status": "A",
+  "priority": "L",
+  "note": "condizione Concealed applicata/rimossa da pulsante manuale; azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test)"
+ },
+ "Recall the Teachings": {
+  "status": "A",
+  "priority": "L",
+  "note": "promemoria nel pannello azione della psiche (effetto su alleati, nessun tracciamento); azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test); chiusa: effetto sugli alleati (Aiuto con Occultismo) al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "Restore the Mind": {
+  "status": "A",
+  "priority": "L",
+  "note": "cura 2 + doppio livello calcolata e mostrata; applicazione all'alleato al tavolo; azione della psiche in PsycheActionsPanel (tab Psiche; solo con Psiche scatenata e mente subconscia corretta, psychicActions.ts, test); chiusa: applicazione della cura/bonus all'alleato al tavolo (cura calcolata e mostrata) [gestito al tavolo, decisione utente]"
+ },
+ "Ancestral Mind": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Counter Thought": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Astral Tether": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Psi Strikes": {
+  "status": "A",
+  "priority": "M",
+  "note": "pulsante di tiro 1d6 forza extra su un Colpo (PsychicBlastsPanel, psychicBlasts.ts, test); durata (fino a fine turno / al calo della Psiche) indicata nella riga; arma e requisito (ultima azione = lancio) al tavolo"
+ },
+ "Brain Drain": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Dark Persona's Presence": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Mental Static": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Dream Guise": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Emotional Surge": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Scour the Library": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Foreseen Failure": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Wandering Thoughts": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "All in Your Head": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato"
+ },
+ "Psychic Rapport": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo elenco in PsychicModal (detector in psychicSimpleFeats), nessun effetto calcolato; hasPsychicRapportActive e' un segnaposto (true se il talento c'e', senza tracciare il lancio mentale)"
+ },
+ "Mental Buffer": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance mentale = meta livello (min 1), livello con Psiche scatenata: regole Foundry lette da recalculateResistances con predicato sul toggle unleash-psyche"
+ },
+ "Psi Burst": {
+  "status": "A",
+  "priority": "M",
+  "note": "tiro di danno dal pannello PsychicBlastsPanel (ceil(liv/2)d4 contundente, una creatura entro 9 m, Riflessi base; psychicBlasts.ts, test); frequenza una volta per round e bersaglio al tavolo"
+ },
+ "Violent Unleash": {
+  "status": "A",
+  "priority": "M",
+  "note": "tiro di danno dal pannello PsychicBlastsPanel (ceil(liv/2)d6 forza, emanazione 6 m, Riflessi base; psychicBlasts.ts, test); bersagli, area e TS risolti al tavolo; chiusa: bersagli e area al tavolo (pulsante di tiro del danno) [gestito al tavolo, decisione utente]"
+ },
+ "Psi Catastrophe": {
+  "status": "A",
+  "priority": "M",
+  "note": "tiro di danno dal pannello PsychicBlastsPanel (1d6 contundente per livello, emanazione 6 m, Riflessi base; psychicBlasts.ts, test); bersagli, area e TS risolti al tavolo; chiusa: bersagli e area al tavolo (pulsante di tiro del danno) [gestito al tavolo, decisione utente]"
+ },
+ "Cranial Detonation": {
+  "status": "A",
+  "priority": "L",
+  "note": "tiro di danno dal pannello PsychicBlastsPanel (10d6 contundente, emanazione 4,5 m attorno a ogni nemico abbattuto, Riflessi base; psychicBlasts.ts, test); bersagli, area e TS risolti al tavolo; chiusa: bersagli e area al tavolo (pulsante di tiro del danno) [gestito al tavolo, decisione utente]"
+ },
+ "Mental Balm": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): bonus di status +2 ai TS Volonta vs emozioni applicabile con pulsante \"Applica a me\" come modificatore opzionale sul tiro (buff 1 minuto, terminabile; psychicAmps.getActiveAmpSelfBuffs, test); controsorte su spaventato/stordito solo testo; controsorte su spaventato/stordito risolto con il lancio al tavolo; bonus a te via buff opzionale"
+ },
+ "Warp Space": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): solo testo (gittata da una casella scelta: nessun modello di posizione); chiusa: scelta della casella di origine: posizione al tavolo (amp con spesa PF e tracciamento) [gestito al tavolo, decisione utente]"
+ },
+ "Homing Beacon": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): solo testo (nessun modello di bersaglio/invisibilita); chiusa: bersaglio e invisibilita al tavolo (amp con spesa PF) [gestito al tavolo, decisione utente]"
+ },
+ "Inertial Barrier": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): resistenza al fisico 2 + rango mostrata (numero per rango); non applicata come resistenza attiva; pulsante \"Applica a me\" aggiunge un buff di resistenza fisica 2 + rango fino all'inizio del turno (Buff selector resistance, derivato in recalculateResistances, test)"
+ },
+ "Remove Presence": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): solo testo (nessun modello di stato non individuato per creatura); chiusa: stato non individuato per creatura al tavolo (amp con spesa PF) [gestito al tavolo, decisione utente]"
+ },
+ "Whispering Steps": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): solo testo; requisito di 2+ azioni verificato sui dati dell'incantesimo; chiusa: effetto di movimento al tavolo (amp con spesa PF; requisito 2+ azioni verificato) [gestito al tavolo, decisione utente]"
+ },
+ "Shatter Space": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): danno da taglio 1d6 x rango mostrato; requisito di 2+ azioni verificato; aura non modellata; pulsante di tiro del danno nel pannello amp attivo; chiusa: aura e bersagli al tavolo (amp con spesa PF e pulsante di tiro del danno) [gestito al tavolo, decisione utente]"
+ },
+ "Target of Psychic Ire": {
+  "status": "A",
+  "priority": "M",
+  "note": "amp alternativo selezionabile nel PsychicAmpPanel (richiede il talento; spende 1 PF, sostituisce l'amp standard; test psychicAmps): danno contundente 1d4 x rango per turno mostrato; requisito di 2+ azioni verificato; effetto per 3 round non tracciato; pulsante di tiro del danno nel pannello amp attivo; chiusa: effetto per 3 round e bersaglio al tavolo (amp con spesa PF e pulsante di tiro del danno) [gestito al tavolo, decisione utente]"
+ },
+ "Deep Roots": {
+  "status": "A",
+  "priority": "L",
+  "note": "amp/effetto su incantesimi di controllo mentale non implementato (nessun lettore di imposes-controlled); chiusa: trigger su bersaglio con fallimento critico al tavolo (1d6 mentale per rango) [gestito al tavolo, decisione utente]"
+ },
+ "Strain Mind": {
+  "status": "A",
+  "priority": "M",
+  "note": "applyAmp(...,'strain-mind'): solo con 0 PF, costo 4 x rango PV (rango = meta livello arrotondato per eccesso), una volta all'ora (strainMindAt), amp standard; test psychicAmps"
+ },
+ "Parallel Breakthrough": {
+  "status": "A",
+  "priority": "M",
+  "note": "cantrip psi di un'altra mente conscia con amp e DamageDice: non implementato; scelta del trucchetto di un'altra mente nel PsychicAmpPanel (psychicParallelBreakthrough): entra in cantrip psi, amp e repertorio (test); beneficio speciale della mente solo testo"
+ },
+ "Thoughtform Summoning": {
+  "status": "A",
+  "priority": "L",
+  "note": "nessun codice sulle evocazioni (item:trait:summon); chiusa: costrutto psichico evocato (resistenza meta livello, debolezza 5) gestito al tavolo; nessun modello di creature evocate [gestito al tavolo, decisione utente]"
+ },
+ "Sixth Sense": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (prova segreta del GM)"
+ },
+ "Thoughtsense": {
+  "status": "A",
+  "priority": "L",
+  "note": "Sense thoughtsense 30 ft (imprecisa) letto da recalcMovementSenses solo con Psiche scatenata (condizionale); il senso vago permanente non e' modellato; chiusa: senso vago permanente a 9 m al tavolo; imprecisione con Psiche scatenata calcolata dalle regole [gestito al tavolo, decisione utente]"
+ },
+ "Impose Order (Psychic)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector, danno medio dei dadi non implementato"
+ },
+ "Signature Spell Expansion (Psychic)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector (getPsychicSignatureSpellExpansion mostrato in modal); nessun effetto sugli slot signature"
+ },
+ "Amp Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "Refocus dello Psichico in RestModal: 2 PF (1 se spesi altrove, casella manuale), tutti con Amp Focus (getRefocusGain in psychicAmps.ts, test)"
+ },
+ "No!!!": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector, nessun effetto"
+ },
+ "Conscious Spell Specialization": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot aggiuntivi di rango 1-4 (5 dal liv 18) come slot ristretti ai soli incantesimi concessi dalla mente conscia (getConsciousSpecializationSlots, SpellsPanel; test psychicAmps)"
+ },
+ "Constant Levitation": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier +10 status a fly-speed con Psiche scatenata letto da recalcMovementSenses; velocita di volo da Fly costante (maggiore tra Velocita e 6 m) concessa dal liv 16 in recalcMovementSenses (test psychicAmps)"
+ },
+ "Twin Psyche": {
+  "status": "A",
+  "priority": "-",
+  "note": "raddoppia la durata di Unleash Psyche a 4 round (getUnleashPsycheDurationRounds, test psychicRemaster)"
+ },
+ "Autonomic Psychic Action": {
+  "status": "A",
+  "priority": "L",
+  "note": "GrantItem Quickened non applicato, azione extra solo per azioni psiche non modellata; chiusa: azione extra solo per azioni psiche al tavolo (nessun modello di Quickened condizionato) [gestito al tavolo, decisione utente]"
+ },
+ "Become Thought": {
+  "status": "A",
+  "priority": "-",
+  "note": "resistenza 10 fisico e debolezza 5 mentale applicate da recalculateResistances (regole Foundry); resto narrativo"
+ },
+ "Mind Over Matter": {
+  "status": "A",
+  "priority": "M",
+  "note": "secondo slot di 10o rango aggiunto agli slot (classSpellExtras, test psychicAmps)"
+ },
+ "Unlimited Potential": {
+  "status": "A",
+  "priority": "L",
+  "note": "nessun codice; chiusa: incantesimo non consumato, una volta al minuto, al tavolo [gestito al tavolo, decisione utente]"
+ },
+ "Spell Repertoire": {
+  "status": "A",
+  "priority": "L",
+  "note": "il repertorio e popolato con cantrip psi e incantesimi concessi dalla mente conscia (processClassSpellExtras, test psychicAmps)"
+ },
+ "Signature Spells": {
+  "status": "C",
+  "priority": "L",
+  "note": "senza regole; scelta degli incantesimi signature gestita solo in modali di altre classi (WizardModal, sorcererSimpleFeats), nessun supporto specifico per lo Psichico"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "feature condivisa: per lo Psichico il testo e' coperto da Psychic Weapon Expertise (armi semplici e senz'armi esperto a liv 11 in classProgressions); le chiavi CriticalSpecialization/predicati valgono per altre classi"
+ }
+}
