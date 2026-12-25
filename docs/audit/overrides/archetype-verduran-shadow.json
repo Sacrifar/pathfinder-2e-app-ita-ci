@@ -1,0 +1,32 @@
+{
+ "Canopy Predator": {
+  "status": "D",
+  "priority": "L",
+  "note": "BaseSpeed scalare con predicato e AdjustDegreeOfSuccess non letti"
+ },
+ "Death from Above": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale); ItemAlteration non letta"
+ },
+ "Sense the Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Underbrush Trailblazer": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Terrain Stalker) non letto"
+ },
+ "Verduran Ambush": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Verduran Shadow Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Sopravvivenza esperta (ActiveEffectLike); sostituzione per i prerequisiti solo testo"
+ }
+}
