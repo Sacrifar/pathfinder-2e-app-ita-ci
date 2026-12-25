@@ -1,0 +1,223 @@
+/* Pets tab: card of a summoned creature (type 'summon'). Scoped on .summon-card; tokens from desktop.css */
+/* Hint next to a disabled Add/Apply button of the familiar form (PetsPanel; this file is loaded with the Pets tab) */
+.pets-form-hint {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--desktop-accent-red);
+}
+
+.summoned-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.summoned-cards-title {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Bonds of Death (Rianimatore): tasto «sostieni entrambi» sopra le schede delle creature evocate */
+.reanimator-bonds {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.reanimator-bonds-hint {
+    color: var(--desktop-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.summon-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.summon-card-ended {
+    border-color: var(--desktop-accent-red);
+}
+
+.summon-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.summon-card-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.summon-card-dismiss {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.summon-card-name {
+    margin: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.summon-card-sub {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-card-alert {
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--desktop-accent-red);
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.summon-card-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 16px;
+}
+
+.summon-card-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.summon-card-label {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-card-hp,
+.summon-card-amount {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.summon-card-input {
+    width: 64px;
+    padding: 4px 6px;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+}
+
+.summon-card-max {
+    font-variant-numeric: tabular-nums;
+    color: var(--desktop-text-secondary);
+}
+
+.summon-card-turn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+
+.summon-card-stat {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.summon-card-rules {
+    margin: 0;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Manual modifiers (Staff of Summoning, Primal Summons, Thoughtform...): one switch per effect, effect written under it */
+.summon-card-modifiers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--desktop-border);
+}
+
+.summon-card-modifiers-title {
+    margin: 0;
+    font-size: 13px;
+}
+
+.summon-card-modifier {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.summon-card-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.summon-card-select {
+    padding: 4px 6px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+}
+
+.summon-card-statblock > summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+@media (max-width: 767.98px) {
+    /* Touch targets of normal size; the fields wrap instead of overflowing the narrow card.
+       Only the card's own buttons (header, damage/heal row, turn row): the stat block inside keeps its own button rules and wraps */
+    html body .summon-card .summon-card-header .btn,
+    html body .summon-card .summon-card-controls .btn,
+    html body .summon-card .summon-card-turn .btn,
+    html body .summon-card .summon-card-input,
+    html body .reanimator-bonds .btn {
+        min-height: 44px;
+    }
+
+    /* The sheet sets overflow-wrap: anywhere: keep «Congeda» in one piece instead of breaking it letter by letter */
+    html body .summon-card .summon-card-header .btn,
+    html body .summon-card .summon-card-controls .btn,
+    html body .summon-card .summon-card-turn .btn {
+        overflow-wrap: normal;
+        white-space: nowrap;
+    }
+
+    html body .summon-card .summon-card-input {
+        width: 72px;
+    }
+
+    html body .summon-card .summon-card-toggle,
+    html body .summon-card .summon-card-select {
+        min-height: 44px;
+    }
+
+    html body .summon-card .summon-card-field-amount {
+        flex: 1 1 100%;
+    }
+}
