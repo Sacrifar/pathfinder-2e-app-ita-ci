@@ -1,0 +1,54 @@
+/**
+ * Ancestry feats whose ancestry no longer matches the character's ancestry/heritage.
+ * They are kept in character.feats but flagged invalid and ignored by recalculation (and by the situational panel, B499).
+ * Leaf module: characterRecalculator.ts re-exports it, situationalEffects.ts imports it without closing a cycle.
+ */
+import type { Character } from '../types';
+import { ancestries } from '../data';
+import { getHeritageById, getFeatById } from '../data/pf2e-loader';
+import { isAncestryFeatInvalid } from './ancestryBackgroundEffects';
+import { getAdoptedAncestrySlugs } from './originGrants';
+import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, withoutDedication } from './featSlotUsage';
+
+/**
+ * The saved entries the calculation sets aside: feats of a previous ancestry, archetype / second class entries while their variant
+ * is off (and the muse grants of another pick), extra copies of a non-repeatable feat. They stay in character.feats (builder
+ * invariant) and give nothing. ONE rule for `recalculateCharacter` and for every view that computes ranks or scores on its own
+ * (withValidFeats). Entries above the level are not here: every step skips them by itself.
+ */
+export function getSetAsideFeats(character: Character): NonNullable<Character['feats']> {
+    // feats-grezzo: decide quali voci salvate restano fuori dal calcolo, deve vederle tutte
+    const feats = character.feats ?? [];
+    const ignored = new Set([
+        // feats-grezzo: cerca proprio le voci inattive, per escluderle
+        ...getInvalidAncestryFeats(character), ...feats.filter(f => isInactiveArchetypeFeat(character, f)), ...invalidMuseGrants(feats),
+    ]);
+    // The extra copies of a non-repeatable feat that an origin grants too: both stay listed, the effect applies once
+    const inPlay = feats.filter(f => !ignored.has(f) && (f.level ?? 1) <= (character.level || 1));
+    for (const entry of withoutDedication(inPlay, character)) ignored.add(entry);
+    return [...ignored, ...getRedundantFeats(inPlay.filter(f => !ignored.has(f)))];
+}
+
+/** The build a view calculates on: the saved sheet without the set-aside entries; the same object when there are none */
+export function withValidFeats(character: Character): Character {
+    const aside = getSetAsideFeats(character);
+    // feats-grezzo: toglie solo le voci messe da parte, il livello lo filtra il ricalcolo
+    return aside.length ? { ...character, feats: character.feats.filter(f => !aside.includes(f)) } : character;
+}
+
+export function getInvalidAncestryFeats(character: Character): NonNullable<Character['feats']> {
+    if (!character.feats || character.feats.length === 0 || !character.ancestryId) return [];
+    const ancestry = ancestries.find(a => a.id === character.ancestryId);
+    if (!ancestry) return [];
+    const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
+    const ancestryNames = ancestries.map(a => a.name.toLowerCase());
+    // Adopted Ancestry: feats of the adopted ancestry stay valid
+    const adopted = getAdoptedAncestrySlugs(character);
+    // feats-grezzo: decide quali talenti di antenato sono invalidi, deve vederli tutti
+    return character.feats.filter(cf => {
+        if (cf.source !== 'ancestry') return false;
+        const feat = getFeatById(cf.featId);
+        if (!feat) return false;
+        return isAncestryFeatInvalid(feat.category, feat.traits, ancestry.name, [...(heritage ? [heritage.name, ...heritage.traits] : []), ...adopted], ancestryNames);
+    });
+}
