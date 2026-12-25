@@ -1,0 +1,595 @@
+import {
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged,
+    type User,
+} from 'firebase/auth';
+import { absorbBundledCustomDefinitions, withUsedCustomDefinitions } from '../utils/customPack';
+import {
+    collection,
+    doc,
+    setDoc,
+    getDocs,
+    getDocsFromServer,
+    waitForPendingWrites,
+    serverTimestamp,
+} from 'firebase/firestore';
+import { auth, db, googleProvider } from './firebase';
+export { switchArchive } from './accountArchive';
+import { clearLocalGMItemLibrary, flushGMItemLibraryCloud } from './gmItemLibraryCloud';
+import { clearLocalGMMonsters, flushGMMonstersCloud } from './gmMonstersCloud';
+import { clearLocalGMEncounters, flushGMEncountersCloud } from './gmEncounterLibrary';
+import {
+    LogoutCloudSaveError,
+    isLogoutCloudSaveError,
+    UnsavedLocalChangesError,
+    isUnsavedLocalChangesError,
+} from './logoutCloudSaveError';
+import type { Character } from '../types';
+import { archiveAccepts, archiveGuard, archiveIsCurrent } from '../utils/archiveSession';
+import {
+    loadCharacters,
+    getCharacter,
+    addPendingSave,
+    upsertCharacter,
+    sameCharacterContent,
+    removeLocalCharacter,
+    getPendingDeletes,
+    getPendingDeleteTime,
+    addPendingDelete,
+    removePendingDelete,
+    getPendingSaves,
+    removePendingSave,
+    flushCharacterStorage,
+    waitForCloudOpsWithTimeout,
+    getInflightSaveIds,
+    trackInflightSave,
+    getParkedDeletes,
+    commitParkedDelete,
+    dropParkedDelete,
+    clearLocalCharacters,
+    hasStorageSaveError,
+} from '../utils/characterStorage';
+
+/** Clean an object so it has no `undefined` values before saving to Firestore */
+function sanitizeForFirestore<T>(data: T): T {
+    return JSON.parse(JSON.stringify(data)) as T;
+}
+
+export async function loginWithGoogle(): Promise<User> {
+    const cred = await signInWithPopup(auth, googleProvider);
+    return cred.user;
+}
+
+export async function logoutFirebase(): Promise<void> {
+    await signOut(auth);
+}
+
+export { LogoutCloudSaveError, isLogoutCloudSaveError, UnsavedLocalChangesError, isUnsavedLocalChangesError };
+
+export interface LogoutOptions {
+    /** The user chose to leave although the local save is failing (after the export offer): the unsaved changes are lost. */
+    discardUnsaved?: boolean;
+    /** Explicit choices offered only after a rejected character save. */
+    retryPending?: boolean;
+    discardRejected?: boolean;
+}
+
+/**
+ * Logout: push pending saves to the account that is still signed in, wait for in-flight writes,
+ * sign out, then wipe the local archive so the next account does not inherit it.
+ * If the final GM library / bestiary upload fails, it rejects with `LogoutCloudSaveError` BEFORE signing out,
+ * so the account stays signed in and no local data is touched (the caller shows a message and the user can retry).
+ * If the characters' local save is failing even after the flush (storage full/unavailable), the archive holds changes that exist nowhere
+ * else: it rejects with `UnsavedLocalChangesError` before anything happens, unless `discardUnsaved` says the user accepted the loss.
+ * The caller must reset the cloud synchronizer afterwards.
+ */
+export async function logoutAndClearLocal(options: LogoutOptions = {}): Promise<void> {
+    const leavingUid = auth.currentUser?.uid;
+    const epoch = accountEpoch;
+    const checkAccount = () => {
+        if (epoch !== accountEpoch || !archiveIsCurrent() || auth.currentUser?.uid !== leavingUid) throw new CloudSyncCancelledError();
+    };
+    // A sync still running would go on reading and writing queues/cloud for this account while the logout wipes the archive: let it
+    // finish first (bounded; if it is stuck, the epoch bump before signOut makes it stop at its next step)
+    await waitForRunningSync(SYNC_WAIT_ON_LOGOUT_MS);
+    checkAccount();
+    flushCharacterStorage();
+    if (hasStorageSaveError() && !options.discardUnsaved) throw new UnsavedLocalChangesError();
+    if (options.retryPending && getPendingSaves().length) {
+        // Reconcile first: another device may have edited or deleted the character.
+        try {
+            await withTimeout(syncCharactersThrottled(auth.currentUser, { force: true })!, PENDING_WRITES_TIMEOUT_MS);
+        } catch (error) {
+            checkAccount();
+            assertNoUnsettledCloudSave(options);
+            throw new LogoutCloudSaveError(error);
+        }
+    }
+    // Bounded: offline a write never settles, and the logout must not hang on it. A deletion still pending is no problem (it is in the
+    // queue and is set aside below). A character SAVE still pending is: it has not been confirmed and the archive is about
+    // to be wiped, so the logout is cancelled (account and local data untouched, like a failed GM upload) and the user can retry.
+    // The sync's own uploads count too (they are registered like the autosaves').
+    await waitForCloudOpsWithTimeout(PENDING_WRITES_TIMEOUT_MS);
+    checkAccount();
+    assertNoUnsettledCloudSave(options);
+    try {
+        await flushGMItemLibraryCloud();
+        checkAccount();
+        await flushGMMonstersCloud();
+        checkAccount();
+        await flushGMEncountersCloud();
+    } catch (error) {
+        throw new LogoutCloudSaveError(error);
+    }
+    // A save started while the GM data was uploading is checked again, then no sync of this account may act any more
+    checkAccount();
+    flushCharacterStorage();
+    if (hasStorageSaveError() && !options.discardUnsaved) throw new UnsavedLocalChangesError();
+    assertNoUnsettledCloudSave(options);
+    cancelRunningCloudSync();
+    const departing = accountEpoch;
+    await logoutFirebase();
+    // AuthProvider normally handles this synchronously in its observer. Never
+    // clear the working copy a second time after another account has arrived.
+    if (accountEpoch !== departing || !archiveIsCurrent()) return;
+    clearLocalCharacters({ ownerUid: leavingUid });
+    clearLocalGMItemLibrary();
+    clearLocalGMMonsters();
+    clearLocalGMEncounters();
+}
+
+function assertNoUnsettledCloudSave(options: LogoutOptions): void {
+    const unsavedToCloud = getInflightSaveIds();
+    if (unsavedToCloud.length > 0) {
+        throw new LogoutCloudSaveError(new Error(`Cloud save still pending for: ${unsavedToCloud.join(', ')}`));
+    }
+    const rejected = new Set(getPendingSaves());
+    if (!options.discardRejected && rejected.size) {
+        const names = [...rejected].map(id => getCharacter(id)?.name ?? '');
+        const divergent = [...rejected].some(id => divergentCopies.has(id) && divergentCopies.get(id) === getCharacter(id));
+        throw new LogoutCloudSaveError(new Error('Unconfirmed character changes'), names, divergent);
+    }
+}
+
+/** How long the logout waits for a sync already running (a sync has its own bounded steps, plus the server reads). */
+const SYNC_WAIT_ON_LOGOUT_MS = 15000;
+
+async function waitForRunningSync(ms: number): Promise<void> {
+    const running = inflightSync;
+    if (!running) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, ms); });
+    try {
+        await Promise.race([running.then(() => undefined, () => undefined), timeout]);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+/** Thrown by a sync that found, after waiting for the cloud, that its account is no longer the signed-in one (logout / account change). */
+export class CloudSyncCancelledError extends Error {
+    constructor() {
+        super('Cloud sync cancelled: the account is no longer signed in');
+        this.name = 'CloudSyncCancelledError';
+    }
+}
+
+export function isCloudSyncCancelledError(error: unknown): error is CloudSyncCancelledError {
+    return error instanceof CloudSyncCancelledError;
+}
+
+/** Bumped when an account leaves: a sync that started earlier compares it after every wait and stops (see `syncCharactersWithCloud`). */
+let accountEpoch = 0;
+// Identity also invalidates the warning as soon as the player edits the local copy.
+const divergentCopies = new Map<string, Character>();
+
+/** The signed-in account is leaving (or has left): every sync started before this call stops at its next step, touching nothing more. */
+export function cancelRunningCloudSync(): void {
+    divergentCopies.clear();
+    accountEpoch++;
+    inflightSync = null;
+    lastSyncStartedAt = 0;
+    inflightTombstones.clear();
+}
+
+export function subscribeToAuth(callback: (user: User | null) => void): () => void {
+    return onAuthStateChanged(auth, callback);
+}
+
+export function getCurrentFirebaseUser(): User | null {
+    return auth.currentUser;
+}
+
+/**
+ * Save a single character to Cloud Firestore
+ * Stored at: users/{userId}/characters/{characterId}
+ */
+export async function saveCharacterToCloud(character: Character, user?: User | null): Promise<void> {
+    const current = archiveGuard();
+    const epoch = accountEpoch;
+    const activeUser = user || auth.currentUser;
+    if (!activeUser) {
+        throw new Error('User not authenticated');
+    }
+
+    if (!archiveAccepts(activeUser.uid)) throw new CloudSyncCancelledError();
+    const sanitized = sanitizeForFirestore({
+        ...withUsedCustomDefinitions(character),
+        _cloudUpdatedAt: new Date().toISOString(),
+    });
+
+    const charDocRef = doc(db, 'users', activeUser.uid, 'characters', character.id);
+    // Full replacement (no merge): a merge keeps map keys the sheet has since removed (e.g. a skill increase
+    // or a boost level), which another device would then download as if still chosen. Replacing also
+    // drops a tombstone (deleted/deletedAt), so saving over one restores the character.
+    await setDoc(charDocRef, {
+        ...sanitized,
+        updatedAtServer: serverTimestamp(),
+    });
+    if (current() && epoch === accountEpoch && getCharacter(character.id)?.updatedAt === character.updatedAt) removePendingSave(character.id);
+}
+
+export interface CloudCharacters {
+    /** Live characters */
+    alive: Character[];
+    /** Tombstones: character id -> deletion time (ms since epoch) */
+    deletedIds: Map<string, number>;
+}
+
+/**
+ * Load all characters for the authenticated user from Cloud Firestore.
+ * Tombstone documents ({ deleted: true }) are separated from live characters.
+ */
+export async function loadCharactersFromCloud(
+    user?: User | null,
+    options: { fromServer?: boolean } = {},
+): Promise<CloudCharacters> {
+    const activeUser = user || auth.currentUser;
+    if (!activeUser) {
+        return { alive: [], deletedIds: new Map() };
+    }
+
+    const charsCollRef = collection(db, 'users', activeUser.uid, 'characters');
+    const current = archiveGuard();
+    const epoch = accountEpoch;
+    // fromServer: bypass the persistent cache, so an unreachable backend throws instead of returning stale data
+    const snapshot = options.fromServer ? await getDocsFromServer(charsCollRef) : await getDocs(charsCollRef);
+    if (!current() || epoch !== accountEpoch) throw new CloudSyncCancelledError();
+
+    const alive: Character[] = [];
+    const deletedIds = new Map<string, number>();
+    snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data.deleted === true) {
+            const deletedMs = new Date(data.deletedAt || data.updatedAt || 0).getTime();
+            deletedIds.set(data.id || docSnap.id, Number.isNaN(deletedMs) ? 0 : deletedMs);
+            return;
+        }
+        // Remove internal Firestore server fields if any before returning Character
+        const { updatedAtServer: _, _cloudUpdatedAt: __, deleted: ___, deletedAt: ____, ...charData } = data;
+        alive.push(absorbBundledCustomDefinitions(charData) as Character);
+    });
+
+    return { alive, deletedIds };
+}
+
+/**
+ * Delete a character from Cloud Firestore by overwriting its document with a tombstone,
+ * so other devices learn about the deletion instead of re-uploading the character.
+ * The id is queued in PENDING_DELETES_KEY BEFORE the write and removed only once the write is confirmed.
+ * Offline, setDoc neither resolves nor rejects until the network is back, and without a persistent cache
+ * (IndexedDB blocked, private browsing) a reload loses the in-memory write: the queue is then the only record
+ * of the deletion, and the next sync rewrites the tombstone instead of downloading the character again.
+ * The queue also keeps the time of the deletion: a retry passes it as `deletedAt`, so the tombstone is dated when the user
+ * deleted the character, not when the retry ran (a later edit elsewhere must still win over it, a stale one must not).
+ * A write already in flight for the same id is not queued again: callers share its promise.
+ */
+export function deleteCharacterFromCloud(characterId: string, user?: User | null, deletedAt?: string): Promise<void> {
+    const activeUser = user || auth.currentUser;
+    if (!activeUser) return Promise.resolve();
+
+    if (!archiveAccepts(activeUser.uid)) return Promise.reject(new CloudSyncCancelledError());
+    const flightKey = `${activeUser.uid}/${characterId}`;
+    const inflight = inflightTombstones.get(flightKey);
+    if (inflight) return inflight;
+
+    const now = deletedAt ?? new Date().toISOString();
+    const current = archiveGuard();
+    const epoch = accountEpoch;
+    const charDocRef = doc(db, 'users', activeUser.uid, 'characters', characterId);
+    addPendingDelete(characterId, now);
+    // The browser says it is offline: no setDoc. With the persistent cache the SDK would keep that write in its own queue (IndexedDB, per
+    // account) and send it on the next connection of that account, whatever happened in between: after a logout it would skip the cloud
+    // check of the parked deletions and could overwrite a copy another device edited later. The queue above (with the deletion time) is the
+    // only record; the sync retries it when the network is back ('online' event), and after a logout the parked entry is checked first.
+    // (`onLine === true` can still be wrong - captive portal, dead link - and then the write is queued by the SDK as before.)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
+    const write: Promise<void> = (async () => {
+        await setDoc(charDocRef, { id: characterId, deleted: true, deletedAt: now, updatedAt: now });
+        if (!current() || epoch !== accountEpoch) return;
+        removePendingDelete(characterId);
+        removePendingSave(characterId);
+    })();
+    // Free the id once the write settles (resolved or rejected); the derived promise carries the same outcome to every caller.
+    const tracked: Promise<void> = write.finally(() => {
+        if (inflightTombstones.get(flightKey) === tracked) inflightTombstones.delete(flightKey);
+    });
+    inflightTombstones.set(flightKey, tracked);
+    return tracked;
+}
+
+/** Tombstone writes not settled yet (offline a setDoc stays pending): `${uid}/${characterId}` -> the write, so a sync does not queue another. */
+const inflightTombstones = new Map<string, Promise<void>>();
+
+/** Resolves with the promise's outcome, or rejects after `ms` (the write itself stays queued in the SDK). */
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Timed out waiting for the cloud deletion (offline?)')), ms);
+    });
+    try {
+        return await Promise.race([promise, timeout]);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+const PENDING_WRITES_TIMEOUT_MS = 10000;
+
+/** Test helper: reset module state (in-flight tombstone writes). */
+export function _resetFirebaseSyncForTests(): void {
+    divergentCopies.clear();
+    inflightTombstones.clear();
+    inflightSync = null;
+}
+
+async function waitForPendingWritesWithTimeout(ms: number): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Timed out waiting for pending writes (offline?)')), ms);
+    });
+    try {
+        await Promise.race([waitForPendingWrites(db), timeout]);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+/**
+ * Two-way synchronization between Local Storage and Cloud Firestore:
+ * - Cloud characters newer than local (or missing locally) are imported to local storage.
+ * - Local characters newer than cloud (or missing in cloud) are uploaded to Firestore.
+ * - Cloud tombstones remove the local copy, unless it was modified after the deletion (then it is restored).
+ * Returns the final merged list of characters.
+ */
+export async function syncCharactersWithCloud(user?: User | null): Promise<{
+    merged: Character[];
+    uploaded: number;
+    downloaded: number;
+    removed: number;
+    /** Ids whose local and cloud copies have the same updatedAt but different content (neither is overwritten) */
+    conflicts: string[];
+}> {
+    const activeUser = user || auth.currentUser;
+    if (!activeUser) {
+        throw new Error('User not authenticated');
+    }
+
+    // 0. Retry cloud deletions that failed earlier (offline, etc.)
+    //    Retries run in parallel and the whole step is bounded: offline a write never settles, and it must not hang the sync
+    //    (nor take 10 s per queued id). Each retry keeps the original deletion time; a write still in flight is reused, not queued again.
+    //    Deletions this account made offline before it signed out come back first (they were set aside at logout).
+    //    Those may be old (days or months): before writing their tombstone the cloud is looked at, and a copy that another device edited
+    //    AFTER the deletion is kept (the tombstone is dropped), as the sync does for a local copy edited after a cloud tombstone.
+    //    An entry stays parked (NOT in the retry queue) until that check succeeded: if the cloud cannot be read, the ordinary retry below
+    //    would write the tombstone unchecked on the next sync and could overwrite a newer copy from another device.
+    //    An entry without a deletion time (an older queue of plain ids) cannot be compared: a live cloud copy is kept, no tombstone.
+    //    Every wait below can outlive the account (logout, account change): after each one `ensureActive` stops the sync before it moves
+    //    an entry between the queues or writes anything, so nothing of this account leaks into the next one's queue or cloud paths.
+    const startEpoch = accountEpoch;
+    const ensureActive = (): void => {
+        const signedIn = auth.currentUser;
+        if (startEpoch !== accountEpoch || !archiveAccepts(activeUser.uid)
+            || (signedIn && signedIn.uid !== activeUser.uid)) throw new CloudSyncCancelledError();
+    };
+    ensureActive();
+    const parkedDeletes = getParkedDeletes(activeUser.uid);
+    const heldBack = new Set<string>();
+    if (parkedDeletes.length > 0) {
+        let cloud: CloudCharacters | null = null;
+        try {
+            cloud = await loadCharactersFromCloud(activeUser, { fromServer: true });
+        } catch (err) {
+            // Cloud unreachable: nothing is written for these ids now (they stay parked, and the live copy is not downloaded meanwhile)
+            console.error('Could not check the cloud before retrying the deletions set aside at logout:', err);
+            parkedDeletes.forEach(({ id }) => heldBack.add(id));
+        }
+        ensureActive();
+        if (cloud) {
+            for (const { id, at } of parkedDeletes) {
+                const deletedMs = Date.parse(at ?? '');
+                const liveCopy = cloud.alive.find((c) => c.id === id);
+                const keepLiveCopy = liveCopy !== undefined && (Number.isNaN(deletedMs) || Date.parse(liveCopy.updatedAt ?? '') > deletedMs);
+                // A tombstone already in the cloud needs no second write either
+                if (keepLiveCopy || cloud.deletedIds.has(id)) dropParkedDelete(activeUser.uid, id);
+                else commitParkedDelete(activeUser.uid, id);
+            }
+        }
+    }
+    const retryIds = getPendingDeletes().filter((id) => !heldBack.has(id));
+    if (retryIds.length > 0) {
+        const retries = retryIds.map((id) => deleteCharacterFromCloud(id, activeUser, getPendingDeleteTime(id)));
+        try {
+            const outcomes = await withTimeout(Promise.allSettled(retries), PENDING_WRITES_TIMEOUT_MS);
+            outcomes.forEach((outcome, index) => {
+                if (outcome.status === 'rejected') console.error(`Retry of cloud deletion for character ${retryIds[index]} failed:`, outcome.reason);
+            });
+        } catch (err) {
+            console.error('Retry of cloud deletions did not finish in time:', err);
+        }
+        ensureActive();
+    }
+    // Ids whose tombstone is still not confirmed: the cloud may still hold the live document, which must not be downloaded back
+    const stillDeleting = new Set([...getPendingDeletes(), ...heldBack]);
+
+    // Cache reads include pending local writes: make sure they reached the server first (bounded, so offline cannot hang)
+    await waitForPendingWritesWithTimeout(PENDING_WRITES_TIMEOUT_MS);
+    ensureActive();
+
+    const { alive: cloudAll, deletedIds } = await loadCharactersFromCloud(activeUser, { fromServer: true });
+    ensureActive();
+    const localList = loadCharacters();
+    const cloudList = cloudAll.filter(c => !stillDeleting.has(c.id));
+    // The sync's uploads are registered as in-flight saves, like the autosaves': the logout waits for them or refuses to wipe the archive
+    const uploadChar = (char: Character): Promise<void> => {
+        addPendingSave(char.id);
+        return trackInflightSave(char.id, saveCharacterToCloud(char, activeUser));
+    };
+
+    const localMap = new Map(localList.map(c => [c.id, c]));
+    const cloudMap = new Map(cloudList.map(c => [c.id, c]));
+
+    let uploaded = 0;
+    let downloaded = 0;
+    let removed = 0;
+    const conflicts: string[] = [];
+
+    // 1. Process all local characters
+    for (const [id, localChar] of localMap.entries()) {
+        ensureActive();
+        if (getCharacter(id) !== localChar) continue;
+        divergentCopies.delete(id);
+        const cloudChar = cloudMap.get(id);
+        const deletedAt = deletedIds.get(id);
+        if (deletedAt !== undefined) {
+            const localTime = new Date(localChar.updatedAt || 0).getTime();
+            if (localTime > deletedAt) {
+                // Modified after the deletion -> restore, overwriting the tombstone
+                await uploadChar(localChar);
+                uploaded++;
+            } else {
+                // Deleted elsewhere -> drop the local copy without touching the cloud
+                removeLocalCharacter(id);
+                removed++;
+            }
+        } else if (!cloudChar) {
+            // Missing in cloud -> upload
+            await uploadChar(localChar);
+            uploaded++;
+        } else {
+            const localTime = new Date(localChar.updatedAt || 0).getTime();
+            const cloudTime = new Date(cloudChar.updatedAt || 0).getTime();
+
+            if (localTime > cloudTime) {
+                // Local is newer -> upload to cloud
+                await uploadChar(localChar);
+                uploaded++;
+            } else if (cloudTime > localTime) {
+                // Cloud is newer -> update local (keeping the cloud timestamp, nothing to upload back)
+                upsertCharacter(cloudChar, { immediate: true, fromCloud: true });
+                removePendingSave(id);
+                downloaded++;
+            } else if (!sameCharacterContent(localChar, cloudChar)) {
+                // Same timestamp, different content: copies that diverged before edits were timestamped.
+                // Neither can be proven older, so neither overwrites the other until one is edited.
+                conflicts.push(id);
+                divergentCopies.set(id, localChar);
+                addPendingSave(id);
+            } else {
+                // The first run after migration queued every character. The server
+                // has just confirmed this exact copy, so there is nothing to retry.
+                removePendingSave(id);
+            }
+        }
+    }
+
+    // 2. Process cloud characters that are missing locally
+    ensureActive();
+    for (const [id, cloudChar] of cloudMap.entries()) {
+        if (!localMap.has(id) && !getCharacter(id) && !getPendingDeletes().includes(id)) {
+            upsertCharacter(cloudChar, { immediate: true, fromCloud: true });
+            downloaded++;
+        }
+    }
+
+    // 3. Retry cloud saves that failed earlier and were not already uploaded by the merge above
+    //    (tombstoned ids were handled in step 1, so a deletion elsewhere is never overwritten here)
+    for (const id of getPendingSaves()) {
+        ensureActive();
+        if (conflicts.includes(id)) continue;
+        const localChar = loadCharacters().find(c => c.id === id);
+        if (!localChar || deletedIds.has(id)) {
+            removePendingSave(id);
+            continue;
+        }
+        try {
+            await uploadChar(localChar);
+            uploaded++;
+        } catch (err) {
+            console.error(`Retry of cloud save for character ${id} failed:`, err);
+        }
+    }
+
+    ensureActive();
+    const finalMerged = loadCharacters();
+    if (conflicts.length > 0) console.warn('Cloud sync: local and cloud copies diverge with the same timestamp', conflicts);
+    return { merged: finalMerged, uploaded, downloaded, removed, conflicts };
+}
+
+/** Minimum delay between background (foreground/online triggered) syncs */
+export const BACKGROUND_SYNC_MIN_INTERVAL_MS = 30000;
+
+type SyncResult = Awaited<ReturnType<typeof syncCharactersWithCloud>>;
+let inflightSync: Promise<SyncResult> | null = null;
+let syncUid: string | undefined;
+let lastSyncStartedAt = 0;
+
+/**
+ * Sync guarded against concurrency (a running sync is reused) and, unless `force` is set,
+ * throttled to one run per BACKGROUND_SYNC_MIN_INTERVAL_MS. Returns null when skipped by the throttle.
+ */
+export function syncCharactersThrottled(
+    user?: User | null,
+    options: { force?: boolean } = {},
+): Promise<SyncResult> | null {
+    const uid = (user || auth.currentUser)?.uid;
+    if (uid && (!archiveAccepts(uid) || (auth.currentUser && uid !== auth.currentUser.uid))) {
+        return Promise.reject(new CloudSyncCancelledError());
+    }
+    if (uid !== syncUid) {
+        if (syncUid) cancelRunningCloudSync();
+        syncUid = uid;
+    }
+    if (inflightSync) return inflightSync;
+    const now = Date.now();
+    if (!options.force && now - lastSyncStartedAt < BACKGROUND_SYNC_MIN_INTERVAL_MS) return null;
+    const previousStart = lastSyncStartedAt;
+    lastSyncStartedAt = now;
+    const run = syncCharactersWithCloud(user).catch((err) => {
+        // A failed sync must not block the next foreground/online retry
+        if (inflightSync === run) lastSyncStartedAt = previousStart;
+        throw err;
+    }).finally(() => {
+        if (inflightSync === run) inflightSync = null;
+    });
+    inflightSync = run;
+    return run;
+}
+
+/**
+ * Sync fired when the network comes back ('online' event). With anything waiting in the local queues (deletions not written yet, saves
+ * not confirmed) it bypasses the 30 s limit: offline a deletion is only in the local queue (no setDoc) and a sync that failed offline
+ * leaves the limit at the last successful one, so a throttled run could return null and the tombstone would not reach the cloud for the whole
+ * session. With empty queues the normal limit applies (a flapping connection does not cause a burst of syncs).
+ */
+export function syncCharactersOnReconnect(user?: User | null): Promise<SyncResult> | null {
+    const queued = getPendingDeletes().length > 0 || getPendingSaves().length > 0;
+    return syncCharactersThrottled(user, { force: queued });
+}
+
+/** Test helper: reset throttle state. */
+export function _resetSyncThrottleForTests(): void {
+    inflightSync = null;
+    lastSyncStartedAt = 0;
+}
