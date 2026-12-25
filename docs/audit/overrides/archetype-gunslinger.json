@@ -1,0 +1,37 @@
+{
+ "Advanced Firearm Familiarity": {
+  "status": "P",
+  "priority": "L",
+  "note": "MartialProficiency non letta dal motore generico; riferimento in gunslingerArchetype"
+ },
+ "Advanced Shooting": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta di un talento pistolero (meta' livello) in GunslingerArchetypeModal"
+ },
+ "Basic Shooting": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta di un talento pistolero 1-2 (gunslingerArchetype/GunslingerArchetypeModal)"
+ },
+ "Eagle Eye": {
+  "status": "A",
+  "priority": "M",
+  "note": "Percezione maestra (subfeatures)"
+ },
+ "Gunslinger Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "archetipo implementato (gunslingerArchetype.ts + GunslingerArchetypeModal: via, CD di classe pistolero Dex, competenze); MartialProficiency di armi da fuoco non letta dal motore generico; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Practiced Reloads": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem + gunslingerArchetype; dettaglio non verificato"
+ },
+ "Slinger's Readiness": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem + gunslingerArchetype; dettaglio non verificato"
+ }
+}
