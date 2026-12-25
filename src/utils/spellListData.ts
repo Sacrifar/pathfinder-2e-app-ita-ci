@@ -1,0 +1,339 @@
+/**
+ * Elenchi e limiti della scheda incantesimi come funzioni pure (L2b): SpellsPanel e la stampa (`printSpells.ts`) usano
+ * le stesse funzioni, così i valori non possono divergere. Estratte da SpellsPanel senza cambiarne il comportamento.
+ */
+
+import type { ArchetypeSpellcastingEntry, Character, InnateSpell } from '../types/character';
+import type { LoadedSpell } from '../data/pf2e-loader';
+import { getCantripsKnown } from '../data/spellSlotProgression';
+import { getClassNameById } from '../data/classSpecializations';
+import { getBardMuseSpell } from '../data/classGrantedSpells';
+import { getFacelessTricksterSpells } from './facelessTrickster';
+import { archetypeRepertoire, borrowedPolymathSpell } from './esotericPolymath';
+import { getBaseRepertoireLimits, getSorcererGiftSpells } from './sorcererBloodlineSpells';
+import { getCrossbloodGiftPicks } from './sorcererCrossblood';
+import { getSorcererRepertoireBonus, getGiftCantripLimitBonus } from './sorcererEvolutions';
+import { getDedicationSpellcasting } from './dedicationSpellcasting';
+import { hasCantripExpansion } from './sorcererSimpleFeats';
+import { getSpellBlendingExtraCantrips } from './wizardThesisTools';
+import { getClassExtraCantrips, schoolGrantsCurriculum } from './classSpellExtras';
+import { getEffectiveInnateSpellMaxUses } from './captivatorFeats';
+import { innateRowKey } from './innateRows';
+import { getItemGrantedSpellEntries, type ItemGrantedSpellEntry } from './itemGrantedSpellList';
+import { withInnateFeatAlteration } from './elementalWrath';
+import { getSacredPicks } from './sacredSpells';
+import { getDeepLoreExtraSpellsPerRank, getRepertoireBaseIds, hasDeepLore, reservedDeepLoreSlot } from './deepLore';
+
+// ── Indice slug → incantesimo ────────────────────────────────────────────────
+
+// definiti in spellSlug.ts (senza dipendenze dagli altri moduli degli incantesimi: li usa anche wizardSpellbook senza creare cicli)
+import { buildSpellSlugIndex, resolveSpellSlug, getSpellByStoredId, type SpellSlugIndex } from './spellSlug';
+export { buildSpellSlugIndex, resolveSpellSlug };
+export type { SpellSlugIndex };
+
+export type SpellResolver = (slug: string) => LoadedSpell | undefined;
+
+// ── Incantesimi noti e limiti ────────────────────────────────────────────────
+
+/** Ids noti dell'incantatore (con Musa, Faceless Trickster ed Esoteric Polymath) che esistono davvero nel database incantesimi. */
+export function getValidKnownSpellIds(character: Character, allSpells: readonly LoadedSpell[]): string[] {
+    const knownList = getRepertoireBaseIds(character);
+    const validIds = new Set(allSpells.map(s => s.id.toLowerCase()));
+    return knownList.filter(spellId => {
+        const normalizedId = spellId.toLowerCase().replace(/\s+/g, '-');
+        return validIds.has(normalizedId) || allSpells.some(s => s.id.toLowerCase() === normalizedId);
+    });
+}
+
+/** Limite di incantesimi noti per rango (repertorio degli spontanei). */
+export function getSpellsKnownLimits(character: Character, allSpells: readonly LoadedSpell[]): { [rank: number]: number } {
+    const spellcasting = character.spellcasting;
+    if (!spellcasting) return {};
+    const addLoan = (limits: Record<number, number>) => {
+        const id = borrowedPolymathSpell(character);
+        const rank = id && allSpells.find(sp => sp.id.toLowerCase() === id.toLowerCase())?.rank;
+        if (rank && rank > 0) limits[rank] = (limits[rank] || 0) + 1;
+    };
+    if (spellcasting.spellcastingType === 'spontaneous' && spellcasting.archetypeCasting) {
+        // Archetype repertoire: one spell per archetype slot rank
+        const archLimits: { [rank: number]: number } = {};
+        for (const [r, sl] of Object.entries(spellcasting.spellSlots || {})) archLimits[Number(r)] = Math.max(1, sl.max); // Breadth adds repertoire spells too
+        addLoan(archLimits);
+        return archLimits;
+    }
+    if (spellcasting.spellcastingType === 'spontaneous') {
+        const limits = getBaseRepertoireLimits(character); // uno per slot; Stregone/Oracolo: il rango senza Dono si completa con una scelta libera (B379)
+
+        const extra = getDeepLoreExtraSpellsPerRank(character);
+        if (extra) {
+            for (const rank of Object.keys(limits).map(Number)) {
+                if (rank > 0 && limits[rank] > 0) limits[rank] += extra;
+            }
+        }
+
+        // Bard Muse Spell Logic: with a Muse spell the Rank 1 limit grows by 1
+        const museSpell = getBardMuseSpell(character);
+        if (museSpell && character.classId && getClassNameById(character.classId) === 'Bard') {
+            limits[1] = (limits[1] || 0) + 1;
+        }
+
+        // Faceless Trickster: the two granted spells sit on top of the repertoire limit (unless the player already learned them)
+        for (const granted of getFacelessTricksterSpells(character)) {
+            if (granted.rank >= 1 && !(spellcasting.knownSpells || []).includes(granted.id)) limits[granted.rank] = (limits[granted.rank] || 0) + 1;
+        }
+
+        // Sacred Spells: i due scelti si sommano al repertorio (uno già imparato libera così la sua scelta normale)
+        for (const picked of getSacredPicks(character)) if (picked.rank >= 1) limits[picked.rank] = (limits[picked.rank] || 0) + 1;
+
+        // Esoteric Polymath: the borrowed daily-preparation spell sits on top of the repertoire limit
+        addLoan(limits);
+
+        // Il Dono è uno degli incantesimi «uno per slot» (B379): il limite di base lo lascia fuori e qui lo si somma per mostrare il totale
+        for (const g of getSorcererGiftSpells(character)) {
+            if (g.rank >= 1) limits[g.rank] = (limits[g.rank] || 0) + 1;
+        }
+
+        // Greater Crossblooded Evolution: i Doni scelti del lignaggio secondario si sommano al repertorio
+        for (const g of getCrossbloodGiftPicks(character)) if (g.rank >= 1) limits[g.rank] = (limits[g.rank] || 0) + 1;
+        // Greater Mental Evolution: +1 repertoire spell per castable rank
+        for (const [r, n] of Object.entries(getSorcererRepertoireBonus(character, spellcasting.spellSlots))) limits[Number(r)] = (limits[Number(r)] || 0) + n;
+
+        return limits;
+    }
+    return {};
+}
+
+/** Read-only view for rows, badges and counts. Older saves can have learned
+ * versions whose base comes back after the vacant place has been filled.
+ * After the bases at that rank, allocate places in saved heightenedSpells
+ * order, independent of which bases were rebuilt first. */
+export function repertoireView(character: Character, knownIds: readonly string[], limits: Record<number, number>): Character {
+    const sc = character.spellcasting;
+    if (!sc?.heightenedSpells?.length || sc.spellcastingType !== 'spontaneous' || sc.archetypeCasting || !hasDeepLore(character)) return character;
+    const known = knownIds.map(getSpellByStoredId).filter((s): s is LoadedSpell => !!s);
+    const places = new Map<number, number>();
+    for (const [key, limit] of Object.entries(limits)) {
+        const rank = Number(key);
+        places.set(rank, limit - reservedDeepLoreSlot(character, rank) - known.filter(s => s.rank === rank).length);
+    }
+    const bases = new Map(known.map(spell => [spell.id, spell.rank]));
+    const heightenedSpells = sc.heightenedSpells.filter(h => {
+        const baseRank = bases.get(h.spellId);
+        if (baseRank === undefined || baseRank >= h.heightenedLevel) return false;
+        const left = places.get(h.heightenedLevel) ?? 0;
+        if (left <= 0) return false;
+        places.set(h.heightenedLevel, left - 1);
+        return true;
+    });
+    return { ...character, spellcasting: { ...sc, heightenedSpells } };
+}
+
+const DIRGE_BOOK_LIMIT = 4;
+
+/** Cantrip Expansion affects daily preparation only on the main casting source.
+ * The Dedication teaches four cantrips independently of that daily limit. */
+export function dirgeCantrips(character: Character | undefined, entry?: ArchetypeSpellcastingEntry) {
+    const sc = entry ?? character?.spellcasting;
+    if (!sc || (entry ? entry.archetypeSlug !== 'necromancer' : character?.spellcasting?.archetypeCasting !== 'Necromancer Archetype')) return undefined;
+    const cantrips = sc.knownSpells.map(getSpellByStoredId).filter((s): s is LoadedSpell => s?.rank === 0);
+    const known = [...new Map(cantrips.map(s => [s.id, s])).values()];
+    const limit = 2 + (!entry && character && hasCantripExpansion(character) ? 2 : 0);
+    const slots = Array.from({ length: limit }, (_, index) =>
+        known.find(s => s.id === sc.preparedSlots?.[0]?.[index]?.spellId));
+    return { known, limit, bookLimit: DIRGE_BOOK_LIMIT, slots, prepared: slots.filter((s): s is LoadedSpell => !!s) };
+}
+
+export function updateArchetypeEntryOf(character: Character, slug: string, fn: (e: ArchetypeSpellcastingEntry) => ArchetypeSpellcastingEntry): Character {
+    const sc = character.spellcasting!;
+    if (sc.apparitionEntry?.archetypeSlug === slug) return { ...character, spellcasting: { ...sc, apparitionEntry: fn(sc.apparitionEntry) } };
+    if (sc.archetypeEntry?.archetypeSlug === slug) return { ...character, spellcasting: { ...sc, archetypeEntry: fn(sc.archetypeEntry) } };
+    return { ...character, spellcasting: { ...sc, archetypeEntries: (sc.archetypeEntries ?? []).map(e => e.archetypeSlug === slug ? fn(e) : e) } };
+}
+
+export function setDirgeCantrip(character: Character, index: number, id: string | null, entry?: ArchetypeSpellcastingEntry): Character {
+    const dirge = dirgeCantrips(character, entry);
+    const sc = character.spellcasting;
+    if (!sc || !dirge || !Number.isInteger(index) || index < 0 || index >= dirge.limit) return character;
+    if (id && (!dirge.known.some(s => s.id === id) || dirge.prepared.some(s => s.id === id))) return character;
+    const source = entry ?? sc;
+    const slots = [...(source.preparedSlots?.[0] ?? [])];
+    while (slots.length <= index) slots.push({ spellId: null });
+    slots[index] = { spellId: id };
+    const preparedSlots = { ...source.preparedSlots, 0: slots };
+    if (entry) return updateArchetypeEntryOf(character, entry.archetypeSlug, e => ({ ...e, preparedSlots }));
+    return { ...character, spellcasting: { ...sc, preparedSlots } };
+}
+
+/** Limite di trucchetti noti. */
+export function getCantripsKnownLimit(character: Character): number {
+    if (character.spellcasting?.archetypeCasting === 'Necromancer Archetype') return DIRGE_BOOK_LIMIT;
+    if (character.spellcasting?.archetypeCasting) {
+        return (getDedicationSpellcasting(character)?.cantrips ?? 2)
+            + (hasCantripExpansion(character) ? 2 : 0); // Cantrip Expansion: +2 cantrips also for archetype casting
+    }
+    return getCantripsKnown(character.classId, character.level || 1)
+        + getGiftCantripLimitBonus(character, getSorcererGiftSpells(character).filter(g => g.rank === 0).length)
+        + getClassExtraCantrips(getClassNameById(character.classId) ?? undefined, schoolGrantsCurriculum(character))
+        + (hasCantripExpansion(character) ? 2 : 0) // Cantrip Expansion: +2 cantrips (prepared or repertoire)
+        + getSacredPicks(character).filter(s => s.rank === 0).length // Sacred Spells: un trucchetto scelto si somma
+        + getSpellBlendingExtraCantrips(character); // Wizard Spell Blending: slot scambiato per 2 trucchetti
+}
+
+/** Gli incantesimi noti raggruppati per rango (0-10). */
+export function groupSpellsByRank(validKnownIds: readonly string[], resolve: SpellResolver): { [rank: number]: LoadedSpell[] } {
+    const grouped: { [level: number]: LoadedSpell[] } = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [] };
+    validKnownIds.forEach(spellId => {
+        const spell = resolve(spellId);
+        if (spell) {
+            const level = spell.rank;
+            if (!grouped[level]) grouped[level] = [];
+            grouped[level].push(spell);
+        }
+    });
+    return grouped;
+}
+
+// ── Focus, rituali, innati, oggetti ──────────────────────────────────────────
+
+function resolveUnique(ids: readonly string[], resolve: SpellResolver): LoadedSpell[] {
+    const seen = new Set<string>();
+    return ids
+        .map(spellId => resolve(spellId))
+        .filter((spell): spell is LoadedSpell => {
+            if (!spell || seen.has(spell.id)) return false;
+            seen.add(spell.id);
+            return true;
+        });
+}
+
+export function getFocusSpellList(character: Character, resolve: SpellResolver): LoadedSpell[] {
+    return resolveUnique(character.spellcasting?.focusSpells || [], resolve);
+}
+
+/**
+ * Trucchetto fra gli incantesimi di focalizzazione: solo il tratto 'cantrip'. 'composition' da solo non basta: Contro Esibizione e
+ * le altre composizioni senza quel tratto costano 1 Punto.
+ */
+export const isFocusCantrip = (spell: LoadedSpell): boolean => spell.traits.includes('cantrip');
+
+export function splitFocusSpells(focusSpells: readonly LoadedSpell[]): { cantrips: LoadedSpell[]; spells: LoadedSpell[] } {
+    return { cantrips: focusSpells.filter(isFocusCantrip), spells: focusSpells.filter(s => !isFocusCantrip(s)) };
+}
+
+export function getRitualList(character: Character, resolve: SpellResolver): LoadedSpell[] {
+    return resolveUnique(character.spellcasting?.rituals || [], resolve);
+}
+
+export type InnateSpellRow = InnateSpell & { spell: LoadedSpell };
+
+export function getInnateSpellList(character: Character, resolve: SpellResolver): InnateSpellRow[] {
+    // Rows a feat changed (Dokkaebi Fire's mental Ignition, Elemental Wrath's Acid Splash): a different spell from the original, so they never merge with, hide or replace
+    // the row of the same spell from another source (Mariner's Fire, Feybound...)
+    const altered = new WeakSet<object>();
+    // Two sources of one spell keep two rows (each with its own uses): only the same row twice, or two identical at-will rows, show once
+    const seen = new Set<string>();
+    return (character.spellcasting?.innateSpells || [])
+        .map(innate => {
+            const original = resolve(innate.spellId);
+            const retyped = original ? withInnateFeatAlteration(character, original, innate.source) : original;
+            // Traits the source takes away from its own casting (Makari Lizardfolk: manipulate): a copy, the data spell stays whole
+            const spell = retyped && innate.removedTraits?.length ? { ...retyped, traits: retyped.traits.filter(t => !innate.removedTraits!.includes(t)) } : retyped;
+            const row = { ...innate, maxUses: getEffectiveInnateSpellMaxUses(character, innate), spell };
+            if (original && spell !== original) altered.add(row);
+            return row;
+        })
+        .filter((item): item is InnateSpell & { spell: LoadedSpell } => item.spell !== undefined)
+        .filter(item => {
+            if (item.itemGrantKey) return true;
+            const atWill = !altered.has(item) && !item.usesGroup && !item.castCost && !item.conditionKey && getInnateUsesDisplay(item).isUnlimited;
+            const key = atWill
+                ? `atwill|${item.spell.id}|${item.heightenedRank ?? ''}|${item.tradition ?? ''}|${item.keyAbility ?? 'cha'}|${item.removedTraits?.join() ?? ''}`
+                : innateRowKey(item);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        })
+        .sort((a, b) => {
+            if (a.spell.rank !== b.spell.rank) return a.spell.rank - b.spell.rank;
+            return a.spell.name.localeCompare(b.spell.name);
+        });
+}
+
+/** Usi di una riga innata come li mostra il pannello: illimitato (∞) o `usi/massimo`. */
+export function getInnateUsesDisplay(row: Pick<InnateSpellRow, 'uses' | 'maxUses' | 'itemGrantKey' | 'spell'>): { isUnlimited: boolean; displayUses: number; displayMax: number } {
+    // Illimitato solo se: usi >= 999, oppure trucchetto (rango 0) non di oggetto personalizzato (maxUses spesso -1/0 nei dati);
+    // per gli incantesimi di rango un maxUses -1 non vale «illimitato».
+    const isUnlimited = row.maxUses >= 999 || (!row.itemGrantKey && row.spell.rank === 0);
+    return {
+        isUnlimited,
+        displayUses: row.uses < 0 && !isUnlimited ? 0 : row.uses,
+        displayMax: row.maxUses < 0 && !isUnlimited ? 0 : row.maxUses,
+    };
+}
+
+/** Usi di un incantesimo da oggetto come li mostra il pannello: senza massimo (o >= 999) è illimitato (∞), altrimenti `left/maxCasts`. */
+export function getItemUsesDisplay(row: { castsLeft?: number; maxCasts?: number }): { isUnlimited: boolean; left: number } {
+    return {
+        isUnlimited: (row.maxCasts ?? 999) >= 999,
+        left: row.castsLeft ?? 999,
+    };
+}
+
+export type ItemSpellRow = ItemGrantedSpellEntry & { spell: LoadedSpell };
+
+/** Incantesimi concessi da oggetti investiti (tab Innati, anche per chi non incanta). */
+export function getItemSpellList(character: Character, resolve: SpellResolver, innateRows: readonly InnateSpellRow[]): ItemSpellRow[] {
+    return getItemGrantedSpellEntries(character)
+        .filter(e => !e.itemGrantKey) // Custom item grants already have castable innate rows.
+        .map(e => {
+            const spell = resolve(e.spellId);
+            // A borrowed spell with nothing to roll: the row, on screen and on paper, shows no damage
+            return { ...e, spell: spell && e.noRolls ? { ...spell, damage: undefined, heightening: undefined } : spell };
+        })
+        // A wand always has its own row (lotto H8): casting from the wand is another way to cast the spell, with its own daily use
+        // A consumable too: using it takes one off the stack, which the innate row of the same spell does not
+        .filter(e => e.spell !== undefined && (!!e.wand || !!e.scroll || !!e.consumed || !innateRows.some(i => !i.itemGrantKey && i.spell.id === e.spell!.id))) as ItemSpellRow[];
+}
+
+// ── Voci di dedica / apparizione ─────────────────────────────────────────────
+
+/** Voci di incantesimi da dediche (prima, ulteriori) e da apparizione, nell'ordine del pannello. */
+export function getArchetypeEntries(spellcasting: Character['spellcasting']): ArchetypeSpellcastingEntry[] {
+    return [spellcasting?.archetypeEntry, ...(spellcasting?.archetypeEntries ?? []), spellcasting?.apparitionEntry]
+        .filter((e): e is ArchetypeSpellcastingEntry => !!e);
+}
+
+export interface ArchetypeEntryView {
+    preparation?: ReturnType<typeof archetypeRepertoire>['prep'];
+    dirge?: ReturnType<typeof dirgeCantrips>;
+    ranks: number[];
+    cantrips: LoadedSpell[];
+    /** Incantesimi con rango >= 1 mostrati sotto un rango: tutti quelli con rango <= r se la voce è `signature`, altrimenti quelli piazzati a r. */
+    spellsAtRank: (rank: number) => LoadedSpell[];
+}
+
+export function getArchetypeEntryView(
+    entry: ArchetypeSpellcastingEntry, getSpellById: (id: string) => LoadedSpell | undefined,
+    /** Distintivo del singolo incantesimo (Rianimatore): compare anche nei ranghi sopra il suo */
+    isSignature: (spellId: string) => boolean = () => false,
+    character?: Character,
+): ArchetypeEntryView {
+    const dirge = dirgeCantrips(character, entry);
+    const ranks = Object.keys(entry.spellSlots).map(Number).sort((a, b) => a - b);
+    const { ids, prep } = archetypeRepertoire(character, entry);
+    const spells = ids
+        .map(id => getSpellById(id))
+        .filter((sp): sp is LoadedSpell => !!sp);
+    const placedRank = (sp: LoadedSpell) => Math.max(sp.rank, entry.spellRanks?.[sp.id] ?? sp.rank);
+    return {
+        ranks,
+        preparation: prep,
+        dirge,
+        cantrips: dirge?.prepared ?? spells.filter(sp => sp.rank === 0),
+        spellsAtRank: (rank: number) => spells.filter(sp => {
+            if (sp.rank === 0) return false;
+            if (prep?.id === sp.id) return prep.signature ? sp.rank <= rank : sp.rank === rank;
+            return entry.signature || isSignature(sp.id) ? sp.rank <= rank : placedRank(sp) === rank;
+        }),
+    };
+}
