@@ -1,0 +1,252 @@
+/* F6 L16-9. Pannello GM su telefono (< 768 px): una sola vista a schermo alla volta, scelta dalla barra in basso
+   Iniziativa / Mostro / Cerca / Sessione (GMMobileBar). Solo /gm/monsters: la `mobile-nav` globale non c'e' e l'intestazione
+   e' ridotta a una riga da 44 px (☰ navigazione, account, lingua). Caricato da ResponsiveLayout (l'intestazione esiste prima
+   del download della pagina GM). Le viste non montano blocchi: i blocchi restano montati e qui si mostra quello della vista
+   (`data-gm-view` su `.gm-page`, presente solo da telefono nel tab Combattimento). */
+
+:root {
+    --gm-mobile-header-height: 44px;
+    --gm-mobile-bar-height: 60px;
+}
+
+/* Involucro della ricerca rapida: serve solo a nasconderla nella vista Mostro; fuori dalle viste da telefono non ha un riquadro suo */
+.gm-mobile-lookup { display: contents; }
+
+@media (max-width: 767.98px) {
+    /* --- Chrome: intestazione da 44 px, niente nav globale in basso --- */
+    .app-container--gm-mobile .mobile-header {
+        height: var(--gm-mobile-header-height);
+        padding: 0 var(--space-2);
+    }
+    .app-container--gm-mobile .main-content {
+        padding-top: calc(var(--gm-mobile-header-height) + var(--space-2));
+        padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    }
+    /* Con la barra delle viste il contenuto finisce sopra di lei (stessa idea del padding per la `mobile-nav`) */
+    .app-container--gm-mobile .main-content:has(.gm-mobile-bar) {
+        padding-bottom: calc(var(--gm-mobile-bar-height) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+    }
+
+    .gm-mobile-menu-wrap {
+        position: relative; /* ancora del menu: l'intestazione ha backdrop-filter, quindi un fixed si misurerebbe su di lei */
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+    .gm-mobile-header-title {
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .gm-mobile-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 220px;
+        display: flex;
+        flex-direction: column;
+        padding: var(--space-1);
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-primary);
+        border-radius: var(--radius-md, 8px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .gm-mobile-menu-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-height: 44px;
+        padding: 0 var(--space-3);
+        color: var(--text-primary);
+        text-decoration: none;
+        border-radius: var(--radius-sm, 6px);
+    }
+    .gm-mobile-menu-item.active { color: #d49a37; background: rgba(212, 154, 55, 0.12); }
+
+    /* --- Barra delle viste: sopra la safe area, aree di tocco da 60 px --- */
+    .gm-mobile-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: var(--z-fixed);
+        display: flex;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border-primary);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .gm-mobile-bar-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: var(--gm-mobile-bar-height);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 2px;
+        background: transparent;
+        border: 0;
+        border-top: 2px solid transparent;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+    .gm-mobile-bar-btn > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gm-mobile-bar-btn.active {
+        color: #d49a37;
+        border-top-color: #d49a37;
+        background: rgba(212, 154, 55, 0.1);
+    }
+
+    /* --- Viste --- */
+    /* Testata del pannello (titolo, modi, controlli di sessione): solo nella vista Sessione */
+    .gm-page[data-gm-view]:not([data-gm-view='session']) .gm-header { display: none; }
+    /* Il titolo «Pannello GM» sta gia' nell'intestazione da 44 px */
+    .gm-page[data-gm-view] .gm-header-title { display: none; }
+
+    /* Colonne: la sessione serve a Iniziativa e Sessione, lo statblock a Mostro e Cerca */
+    .gm-page[data-gm-view='initiative'] .gm-combat-statblock-column,
+    .gm-page[data-gm-view='session'] .gm-combat-statblock-column,
+    .gm-page[data-gm-view='monster'] .gm-combat-session-column,
+    .gm-page[data-gm-view='search'] .gm-combat-session-column { display: none; }
+
+    .gm-page[data-gm-view='monster'] .gm-mobile-lookup,
+    .gm-page[data-gm-view='search'] .gm-mobile-monster { display: none; }
+    /* Con l'intestazione fissa da 44 px un `sticky top: 16px` finirebbe sotto di lei: nella vista Mostro lo statblock scorre con la pagina */
+    .gm-page[data-gm-view] .gm-sticky-statblock { position: static; }
+    /* Stessa ragione per la barra del turno (Round, «+ Creatura», «⋯», turno): si ferma sotto l'intestazione, non dietro (L16-6b) */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-tracker-bar { top: var(--gm-mobile-header-height); }
+    /* L16-10: «+ Creatura» e «⋯» sono fogli dal basso: fissi sopra la barra delle viste (non ci finiscono mai sotto), larghi quanto lo schermo,
+       con l'ombra a tutto schermo come velo; si scorrono dentro e non superano lo spazio tra intestazione e barra. Il clic sul velo chiude
+       (ascoltatore gia' nel popover). Il foglio sta nel contesto della barra del turno (z 10): intestazione e barra delle viste restano sopra. */
+    .app-container--gm-mobile .gm-add-creature-panel,
+    .app-container--gm-mobile .gm-tools-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: calc(var(--gm-mobile-bar-height) + 1px + env(safe-area-inset-bottom, 0px)); /* +1 px: bordo superiore della barra */
+        width: auto;
+        max-height: min(80dvh, calc(100dvh - var(--gm-mobile-header-height) - var(--gm-mobile-bar-height) - 1px - env(safe-area-inset-bottom, 0px) - 12px));
+        padding: 22px var(--space-3) var(--space-3);
+        border-radius: 14px 14px 0 0;
+        border-bottom: 0;
+        overscroll-behavior: contain;
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55);
+    }
+    .app-container--gm-mobile .gm-add-creature-panel::before,
+    .app-container--gm-mobile .gm-tools-panel::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 40px;
+        height: 4px;
+        margin-left: -20px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+    .app-container--gm-mobile .gm-add-creature-panel[hidden],
+    .app-container--gm-mobile .gm-tools-panel[hidden] { display: none; }
+
+    /* L16-10: tracker a tutta larghezza (meno cornici attorno: la riga ha bisogno dei ~340 px dello schermo) */
+    .app-container--gm-mobile .main-content:has(.gm-page--combat[data-gm-view='initiative']) { padding-left: var(--space-2); padding-right: var(--space-2); }
+    .gm-page--combat[data-gm-view='initiative'] { padding-left: 0; padding-right: 0; }
+    .gm-page[data-gm-view='initiative'] .gm-tracker-card { padding: 6px; border-radius: 10px; }
+
+    /* Barra del turno: «Passa al successivo» a tutta larghezza (con il «precedente» a sinistra), aree di tocco da 44 px */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-round-btn,
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-round-btn-reset { width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-turn-controls { flex: 1 1 100%; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-next-turn-btn { flex: 1 1 0; width: 100%; }
+
+    /* Riga compatta del combattente (L16-10): riga 1 = ordine, nome, iniziativa, turno, chevron; riga 2 = PF, CA, condizioni.
+       Si tocca il chevron (o la riga: il pulsante si estende su tutta la riga) per espandere commento/PF temporanei/salute/rinomina/rimuovi.
+       `.gm-combatant-actions` non ha riquadro: i suoi pulsanti sono elementi della riga e si dispongono con `order`. */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-list { gap: 2px; margin: 2px 0; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-row { position: relative; padding: 1px 6px; gap: 0; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line { gap: 0 6px; min-height: 40px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-actions { display: contents; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-main { order: 1; flex: 1 1 0; gap: 6px; min-width: 0; }
+    /* QA-fix 375 px: nome, icona del tipo e distintivo di salute («Illeso», «Grave») non stanno in una riga sola (il nome restava a 15-22 px).
+       Il blocco puo' andare a capo: il nome prende almeno ~90 px (base 90 px, cresce) e l'icona/distintivo scendono sotto di lui quando manca spazio. */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-id { flex: 1 1 0; flex-wrap: wrap; gap: 2px 4px; }
+    /* Il nome va a capo su due righe (la riga da 40 px le contiene): «Bloody Skeleton Guard» si legge intero. Il taglio a due righe e il
+       numero di copia fuori dal taglio stanno in gm-session.css (.gm-combatant-name-base / -copy). */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-main .gm-combatant-name { flex: 1 1 90px; min-width: 0; font-size: 0.9375rem; line-height: 1.15; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-kind { flex: 0 0 auto; padding: 0 3px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-select-row { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-initiative-score-pill,
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-score-edit { order: 2; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-move-btns { order: 3; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-move-btns button { min-width: 44px; min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-pass-btn,
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-set-turn-btn { order: 4; flex: 0 0 auto; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-set-turn-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-row-toggle { order: 5; flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+    /* Interruttore PNG e casella PNG dell'aggiunta rapida: bersaglio di 44 px al tocco (QA lingua-layout, voci gm-npc-toggle e gm-add-creature-quick-npc) */
+    .app-container--gm-mobile .gm-npc-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+    .app-container--gm-mobile .gm-add-creature .gm-add-creature-quick-npc { min-height: 44px; }
+    /* Il chevron copre tutta la riga: il tocco sulla riga espande; i pulsanti veri stanno sopra (z-index) e restano a se' */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line .gm-row-toggle { position: static; }
+    /* `index.css` da' a ogni button un'onda (`button::after`, 0 px, senza eventi) e un `transform` al passaggio: qui il velo li sostituisce */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-row-toggle:hover,
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-row-toggle:active { transform: none; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-row-toggle::after { content: ''; position: absolute; inset: 0; z-index: 0; width: auto; height: auto; transform: none; background: none; transition: none; pointer-events: auto; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line button:not(.gm-row-toggle),
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line label,
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line input { position: relative; z-index: 1; }
+    /* Da una riga all'altra: dopo la riga 1 si va a capo solo se la riga ha PF o condizioni */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-line:has(.gm-stats-inline, .gm-conditions-row, .gm-recharge-chips)::after { content: ''; order: 6; flex: 1 1 100%; height: 0; }
+    /* QA-fix 375 px: i chip di ricarica non hanno `order` (0) e finivano PRIMA del nome, sulla riga 1, sopra checkbox, iniziativa e «passa».
+       Stanno nella riga 2 con le condizioni (dopo l'interruzione a order 6) */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-recharge-chips { order: 8; flex: 1 1 100%; max-width: 100%; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-recharge-chip { max-width: 100%; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-stats-inline { order: 7; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 4px 8px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-conditions-row { order: 8; flex: 0 1 auto; margin: 0; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-cell { flex: 1 1 0; min-width: 0; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-bar { position: relative; min-width: 0; width: 100%; min-height: 44px; }
+    /* QA #304: a text input does not shrink below its intrinsic width (~170 px) without this, and could leave the HP box */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-popover input { min-width: 0; max-width: 100%; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-ac-field { flex: 0 0 auto; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-ac-field input { min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-conditions-row .gm-condition-add { position: relative; min-width: 44px; min-height: 44px; justify-content: center; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-condition-add-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    /* Frecce di ordine: nelle righe con chevron (creature) stanno sotto il chevron, in fondo alla riga espansa; nei PG restano accanto al turno */
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-row:not(.gm-combatant-expanded) .gm-combatant-line:has(.gm-row-toggle) .gm-move-btns { display: none; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-combatant-expanded .gm-combatant-line:has(.gm-row-toggle) .gm-move-btns { order: 9; flex: 1 1 100%; justify-content: flex-end; margin-top: 2px; }
+
+    /* Iniziativa: il tracker e l'elenco del bestiario; niente tab, striscia di giocatori/note/difficolta' ne' librerie.
+       Il pannello «sessione» si forza visibile anche se il GM aveva lasciato aperta la tab Libreria o Incontri
+       (una regola d'autore batte il `hidden` del browser, senza forzature). */
+    .gm-page[data-gm-view='initiative'] .gm-tab-header,
+    .gm-page[data-gm-view='initiative'] .gm-strip,
+    .gm-page[data-gm-view='initiative'] #gm-tabpanel-library,
+    .gm-page[data-gm-view='initiative'] #gm-tabpanel-encounters { display: none; }
+    .gm-page[data-gm-view='initiative'] #gm-tabpanel-session { display: block; }
+
+    /* Sessione: tab, giocatori/note/difficolta' e librerie; il tracker sta nell'altra vista */
+    .gm-page[data-gm-view='session'] .gm-tracker-card,
+    .gm-page[data-gm-view='session'] .gm-combat-manager > .gm-session-card:not(.gm-tracker-card) { display: none; }
+}
+
+/* L16-10: a 360 px Round (− + ↺) e «+ Creatura» / «⋯» non stanno insieme: si toglie l'icona delle spade e si stringe la fascia del round */
+@media (max-width: 380px) {
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-round-title .pf2e-icon { display: none; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-round-banner { padding: 1px 4px; gap: 4px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-round-controls { gap: 2px; }
+}
+
+/* L16-10: telefono in orizzontale (< 768 px di larghezza, ~360 di altezza): la barra del turno sta su una riga sola (round, turno, «+ Creatura», «⋯»)
+   e i fogli lasciano piu' spazio al contenuto */
+@media (max-width: 767.98px) and (max-height: 500px) {
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-tracker-bar > .gm-turn-controls { order: 1; flex: 1 1 240px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-tracker-bar > .gm-tracker-bar-actions { order: 2; }
+    .app-container--gm-mobile .gm-add-creature-panel,
+    .app-container--gm-mobile .gm-tools-panel { padding-top: 18px; max-height: calc(100dvh - var(--gm-mobile-header-height) - var(--gm-mobile-bar-height) - 1px - env(safe-area-inset-bottom, 0px) - 8px); }
+}
