@@ -1,0 +1,27 @@
+{
+ "Destructive Block": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bastion Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "GrantItem Reactive Shield risolto come talento (archetypeDedication); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Nimble Shield Hand": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Disarming Block": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Drive Back": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
