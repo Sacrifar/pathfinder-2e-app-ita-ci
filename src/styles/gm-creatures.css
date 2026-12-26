@@ -1,0 +1,276 @@
+/* Archivio creature GM (F6 L7). Caricato da GMCreatureBrowser, che la pagina /gm/monsters importa a richiesta.
+   Riusa .gm-panel (gm-monsters.css) per etichette e campi; qui solo layout e lista. */
+.gm-creatures {
+    --gm-creature-row: 40px; /* deve coincidere con ROW_HEIGHT in GMCreatureBrowser.tsx */
+    display: grid;
+    gap: var(--space-4, 16px);
+}
+.gm-creatures-controls { display: grid; gap: 8px; }
+.gm-creatures-controls label { margin-bottom: 0; }
+.gm-creatures-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0 12px;
+}
+.gm-creatures-hint { margin: 0; font-size: 0.85rem; color: var(--text-secondary, #9ca3af); }
+.gm-creatures-note { margin: 0; font-size: 0.9rem; color: var(--color-warning, #fcd34d); }
+.gm-creatures-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.gm-creatures-count { font-weight: 600; }
+.gm-creatures-message { margin: 0; }
+
+.gm-creatures-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-4, 16px);
+    align-items: start;
+}
+.gm-creatures-detail { scroll-margin-top: 12px; } /* scrollIntoView dopo il clic su una creatura (dettaglio sotto la lista su mobile) */
+.gm-creatures-listbox { padding: 0; overflow: hidden; }
+.gm-creatures-listbox > .gm-creatures-message { padding: 16px; }
+.gm-creatures-scroll {
+    height: min(70vh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.gm-creatures-rows { list-style: none; margin: 0; padding-left: 0; padding-right: 0; }
+.gm-creature-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 14rem);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: var(--gm-creature-row);
+    padding: 0 12px;
+    background: transparent;
+    color: var(--text-primary);
+    border: 0;
+    border-bottom: 1px solid var(--border-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.gm-creature-row:hover { background: rgba(255, 255, 255, 0.05); }
+.gm-creature-row.selected { background: rgba(212, 154, 55, 0.18); }
+.gm-creature-level { font-weight: 700; white-space: nowrap; justify-self: start; padding: 2px 6px; border: 1px solid transparent; border-radius: 4px; }
+/* Livello rispetto al gruppo (F6 L10): il colore accompagna sempre il numero; «troppo forte» ha anche il bordo tratteggiato */
+.gm-creature-level[data-band="too-weak"] { color: #cbd5e1; background: rgba(156, 163, 175, 0.12); border-color: rgba(156, 163, 175, 0.35); }
+.gm-creature-level[data-band="below"] { color: #6ee7b7; background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.4); }
+.gm-creature-level[data-band="even"] { color: #fcd34d; background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); }
+.gm-creature-level[data-band="above"] { color: #fdba74; background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.45); }
+.gm-creature-level[data-band="too-strong"] { color: #fca5a5; background: rgba(239, 68, 68, 0.16); border: 1px dashed rgba(239, 68, 68, 0.7); }
+.gm-creatures-party { display: grid; gap: 6px; }
+.gm-creatures-party input { width: 6rem; }
+.gm-creatures-party input[aria-invalid="true"] { border: 2px solid #f87171; }
+.gm-creatures-invalid { margin: 0; font-size: 0.85rem; color: #fca5a5; }
+.gm-creatures-legend { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
+.gm-creatures-legend .gm-creature-level { padding: 2px 8px; font-size: 0.8125rem; font-weight: 600; white-space: normal; }
+.gm-creature-name, .gm-creature-source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-creature-source { font-size: 0.85rem; color: var(--text-secondary, #9ca3af); }
+
+/* Dettaglio: barra azioni + statblock di sola lettura (GMMonsterStatBlock). Lo statblock ha gia' il suo pannello. */
+.gm-creatures-detail { display: grid; gap: 12px; min-width: 0; }
+.gm-creatures-detail-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gm-creatures-detail-bar .gm-creatures-hint { flex: 1 1 14rem; }
+.gm-creatures-detail .gm-stat-block { position: static; margin: 0; }
+.gm-creatures-copied { margin: 0; font-weight: 600; color: var(--color-success, #34d399); }
+
+/* Aggiunte allo statblock (GMMonsterStatBlock): fonte, note accanto a CA/PF/TS, velocita' a capo invece di troncata */
+.gm-stat-source { margin: 8px 0 0; font-size: 0.8125rem; color: var(--text-secondary, #9ca3af); }
+.gm-stat-note { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 400; line-height: 1.25; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
+.gm-stat-save-note { margin: -8px 0 14px; font-size: 0.8125rem; }
+/* Élite / Debole (fase 6 L9): barra di pulsanti e anteprima dei valori prima di salvare */
+/* Colonna con minmax(0, 1fr): senza, la traccia "auto" prende la larghezza della tabella e la pagina esce dallo schermo a 375 px (QF1) */
+.gm-adjust { margin-bottom: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gm-adjust-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gm-adjust-title { font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary, #9ca3af); text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-adjust-refused { margin: 0; font-size: 0.8125rem; color: var(--text-secondary, #9ca3af); }
+.gm-adjust-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; min-width: 0; }
+.gm-adjust-preview h4 { margin: 0; font-size: 0.9rem; color: #f6c968; overflow-wrap: anywhere; }
+.gm-adjust-changes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.8125rem; }
+.gm-adjust-changes th { text-align: left; font-weight: 600; color: var(--text-secondary, #9ca3af); padding: 3px 10px 3px 0; vertical-align: top; width: 38%; overflow-wrap: anywhere; }
+.gm-adjust-changes td { padding: 3px 0; overflow-wrap: anywhere; }
+.gm-adjust-from { color: var(--text-secondary, #9ca3af); }
+.gm-adjust-to { color: #f3f4f6; }
+/* Un valore lungo che va a capo resta un blocco unico: «2d8+7 contundente più Sgambettare» non si spezza dietro la freccia,
+   dove sembrava finire a «2d8+7» (QA n242 FL8) */
+.gm-adjust-from, .gm-adjust-to { display: inline-block; max-width: 100%; vertical-align: top; }
+.gm-adjust-notes { margin: 0; padding-left: 18px; font-size: 0.8125rem; color: var(--text-secondary, #9ca3af); display: grid; gap: 2px; }
+.gm-adjust-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Il pulsante «Salva … nel mio bestiario» ha un testo lungo: a capo dentro il pulsante, mai oltre il bordo */
+.gm-adjust-actions .btn { max-width: 100%; white-space: normal; text-align: left; }
+/* Intestazione dello statblock e pulsante «Tiro Segreto GM» (prima in stile in linea): il pulsante non si spezza a meta' parola, a capo va l'intero pulsante */
+/* F6 L16-8: ordine dello statblock. Striscia (nome, livello, CA, PF, TS; fissa in cima alla colonna che scorre su desktop), poi Attacchi e Azioni,
+   poi sensi e difese, poi tre fisarmoniche (Strumenti, Abilita' e linguaggi, Descrizione) chiuse di default. */
+.gm-stat-block .gm-stat-strip {
+    display: grid;
+    gap: 8px;
+    margin: -16px -16px 12px; /* annulla il padding del pannello: la striscia arriva ai bordi */
+    padding: 10px 16px 8px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px 8px 0 0;
+    z-index: 3;
+}
+.gm-stat-strip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.gm-stat-block .gm-stat-title { margin: 0; font-size: 1.25rem; color: #f3f4f6; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.gm-stat-strip-head .gm-roll-mode { margin-left: auto; }
+.gm-stat-strip-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.gm-stat-strip .gm-stat-tile, .gm-stat-strip .gm-save-button { padding: 3px 4px; justify-content: center; min-width: 0; }
+.gm-stat-strip .gm-stat-tile .val { font-size: 1.05rem; line-height: 1.2; }
+/* «VOLONTÀ» in una casella da 64 px (anteprima dell'editor) andava a capo dentro la parola */
+.gm-stat-strip .gm-save-label { white-space: nowrap; font-size: 0.68rem; }
+.gm-save-button { display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; color: inherit; text-align: center; cursor: pointer; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; transition: background 0.15s, border-color 0.15s; }
+.gm-save-button:hover { background: rgba(255, 255, 255, 0.08); }
+.gm-save-button.is-rolled { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.4); }
+.gm-save-bonus { font-size: 1.05rem; line-height: 1.2; font-weight: 700; color: #f3f4f6; }
+.gm-stat-meta { margin-bottom: 10px; }
+.gm-stat-traits { display: flex; flex-wrap: wrap; gap: 6px; }
+.gm-stat-block .gm-stat-meta p.gm-stat-source { margin: 6px 0 0; }
+.gm-stat-defenses { margin: 4px 0 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.gm-stat-perception { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.gm-stat-defense-notes { display: grid; gap: 2px; margin-bottom: 8px; }
+.gm-stat-section { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.gm-stat-block h4.gm-stat-section-title { margin: 0; padding: 0; border: 0; font-size: 0.9rem; }
+.gm-stat-block h4.gm-stat-section-title span { display: inline-flex; font-size: inherit; }
+.gm-stat-section-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 0; font: inherit; font-size: 0.9rem; font-weight: 700; color: #f6c968; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; background: transparent; border: 0; cursor: pointer; }
+.gm-stat-section-toggle:hover, .gm-stat-section-toggle:focus-visible { color: #fcd34d; }
+.gm-stat-section-body { padding: 4px 0 6px; }
+.gm-stat-section-body[hidden] { display: none; }
+@media (max-width: 640px) {
+    /* CA e PF su una riga, i tre tiri salvezza sotto: cinque colonne a 375 px non bastano per «Riflessi» a 12 px */
+    .gm-stat-strip-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .gm-stat-strip-stats > :nth-child(-n+2) { grid-column: span 3; }
+    .gm-stat-strip-stats > :nth-child(n+3) { grid-column: span 2; }
+}
+@media (min-width: 1100px) {
+    /* Nella colonna dello statblock che scorre da sola la striscia resta in cima (altrove, pagina che scorre, resta in flusso) */
+    .gm-page--combat .gm-combat-statblock-column .gm-stat-block .gm-stat-strip { position: sticky; top: 0; }
+}
+.btn.gm-roll-mode { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.8125rem; border-radius: 16px; white-space: nowrap; text-align: left; }
+.gm-crit-note { flex: 1 1 100%; font-size: 0.8125rem; line-height: 1.3; color: var(--text-secondary, #9ca3af); }
+.gm-stat-tile .val.gm-stat-speeds { font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* Incantesimi strutturati (L8b): una voce per tradizione/tipo, un blocco per rango; il nome e' un pulsante solo se l'incantesimo e' nei nostri dati */
+.gm-spellcasting { margin-bottom: 14px; }
+.gm-spellcasting-heading { margin: 0 0 6px; font-size: 0.9rem; color: #a78bfa; text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-spellcasting-entry { margin: 0 0 10px; }
+.gm-spellcasting-title { margin: 0 0 4px; font-size: 0.85rem; font-weight: 700; color: #d1d5db; overflow-wrap: anywhere; }
+.gm-spellcasting-stats { font-weight: 400; color: #a78bfa; }
+.gm-spell-groups { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.gm-spell-group { font-size: 0.82rem; line-height: 1.45; color: #d1d5db; overflow-wrap: anywhere; }
+.gm-spell-group-label { margin-right: 6px; font-weight: 700; color: #f6c968; }
+.gm-spell-link { display: inline; padding: 0; border: 0; background: none; font: inherit; color: #93c5fd; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+.gm-spell-link:hover, .gm-spell-link:focus-visible { color: #bfdbfe; text-decoration-style: solid; }
+.gm-spell-suffix { color: var(--text-secondary, #9ca3af); }
+.gm-spell-detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.gm-spell-detail-meta { margin: 0 0 4px; font-size: 0.85rem; }
+/* Tiri avanzati (L12): multi-attacco, critico, prova semplice, dadi nel testo */
+.gm-attack-roll { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.8125rem; color: #d1d5db; }
+.gm-attack-roll-label { font-weight: 600; }
+.gm-attack-roll-step { display: inline-flex; align-items: center; gap: 2px; }
+.gm-action-text { margin: 4px 0 0 0; font-size: 0.8125rem; color: #9ca3af; line-height: 1.4; }
+.gm-attack-roll .btn, .btn.gm-crit-button, .btn.gm-damage-button { font-size: 0.8125rem; padding: 2px 8px; }
+.gm-crit-button-inline { margin-left: 4px; }
+.gm-attack-roll-total, .gm-crit-total { font-weight: 700; }
+.gm-attack-roll-total { color: #60a5fa; }
+.gm-attack-roll-total.is-crit { color: #34d399; }
+.gm-attack-roll-total.is-fumble { color: #f87171; }
+.gm-crit-total { font-size: 0.8125rem; color: #fb923c; }
+/* L5: condizioni del combattente sui tiri dello statblock (interruttore) e scelta della riga in tabella */
+.gm-statblock-combatant { display: flex; flex: 1 1 100%; align-items: center; gap: 8px; font-weight: 600; min-width: 0; max-width: 100%; }
+/* La select non deve superare la larghezza della riga (a 375 px il testo lungo dell'opzione la spingeva oltre lo schermo) */
+.gm-statblock-combatant > span { flex: 0 0 auto; }
+.gm-statblock-combatant > select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.gm-condition-apply { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 12px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); font-size: 0.8125rem; color: #d1d5db; }
+.gm-condition-apply label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+.gm-condition-apply-list { color: #f6c968; font-weight: 600; }
+.gm-condition-apply-hint { flex-basis: 100%; color: #9ca3af; }
+/* fine blocco L5 */
+/* F6 L16-2: ex stili in linea di GMMonsterStatBlock sotto 13 px. Le etichette secondarie (abilita', tiri salvezza, nota) restano a 12 px, il resto sale a 13 px */
+.gm-level-pill { background: linear-gradient(135deg, rgba(212, 154, 55, 0.25), rgba(212, 154, 55, 0.1)); color: #f6c968; border: 1px solid rgba(212, 154, 55, 0.4); padding: 2px 8px; border-radius: 12px; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.gm-panel label.gm-init-label { font-size: 0.8125rem; color: #9ca3af; font-weight: 600; }
+.gm-stat-block .btn.gm-init-btn { font-size: 0.8125rem; padding: 3px 8px; border-radius: 6px; }
+.gm-init-in-table { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 0.8125rem; color: #10b981; font-weight: 700; }
+.gm-stat-block .btn.gm-perception-btn { padding: 2px 8px; font-size: 0.8125rem; border-radius: 4px; font-weight: 600; }
+.gm-skills-hint { font-size: 0.8125rem; }
+/* QA n241 FL9: i tasti delle abilità vanno a capo (a 375 px «Conoscenza (Ruby Phoenix Tournament) +38» allargava la pagina a 434 px) */
+.gm-skill-roll { min-width: 0; max-width: 100%; }
+.gm-stat-block .btn.gm-skill-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.gm-ability-label { font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+.gm-save-label { font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; font-weight: 600; }
+.gm-save-total { font-size: 0.8125rem; font-weight: 700; color: #60a5fa; }
+.gm-save-total.is-crit { color: #34d399; }
+.gm-save-total.is-fumble { color: #f87171; }
+.gm-attack-traits { font-size: 0.8125rem; color: #9ca3af; font-weight: 400; }
+.gm-attack-damage { font-size: 0.8125rem; color: #fca5a5; font-weight: 600; }
+.gm-damage-total { font-size: 0.8125rem; color: #f87171; font-weight: 700; }
+.gm-action-cost { font-size: 0.8125rem; color: #9ca3af; font-weight: 400; }
+/* Glossario delle abilità dei mostri (L17-3): chip con spiegazione breve, chiusa di default */
+.gm-glossary { min-width: 0; }
+.gm-glossary-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.gm-glossary-strike { margin-top: 6px; }
+.gm-action-name, .gm-glossary-action .gm-glossary-row { font-size: 0.82rem; font-weight: 700; color: #f3f4f6; }
+.gm-glossary-chip { display: inline-flex; align-items: center; max-width: 100%; padding: 1px 8px; border: 1px solid rgba(147, 197, 253, 0.35); border-radius: 999px; background: rgba(147, 197, 253, 0.1); font: inherit; font-size: 0.8125rem; font-weight: 600; color: #93c5fd; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.gm-glossary-chip:hover, .gm-glossary-chip:focus-visible, .gm-glossary-chip[aria-expanded="true"] { background: rgba(147, 197, 253, 0.22); color: #bfdbfe; }
+.gm-glossary-note { margin-top: 4px; padding: 6px 8px; border-left: 2px solid rgba(147, 197, 253, 0.5); border-radius: 4px; background: rgba(147, 197, 253, 0.06); font-size: 0.8125rem; font-weight: 400; color: #d1d5db; line-height: 1.4; overflow-wrap: anywhere; }
+.gm-glossary-note p { margin: 0; }
+.gm-glossary-note p + p { margin-top: 4px; }
+.gm-glossary-meta { color: #f6c968; font-weight: 600; }
+/* Prova di Atletica della manovra (L17-8): pulsante, CD del bersaglio ed esito a parole nel riquadro del chip */
+.gm-maneuver { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 6px; }
+.gm-maneuver-dc { display: inline-flex; align-items: center; gap: 4px; }
+.gm-maneuver-dc input { width: 3.5rem; }
+.gm-maneuver-dc input[aria-invalid="true"] { border-color: #f87171; }
+.gm-maneuver-invalid { flex-basis: 100%; color: #f87171; }
+.gm-maneuver-result { flex-basis: 100%; min-width: 0; font-weight: 700; color: #f3f4f6; overflow-wrap: anywhere; }
+.gm-maneuver-result.is-success { color: #34d399; }
+.gm-maneuver-result.is-failure { color: #f87171; }
+/* «Applica a…» (L17-9): scorciatoia sotto l'esito, elenco dei bersagli del tracker */
+.gm-apply { flex-basis: 100%; min-width: 0; }
+.gm-apply-button { max-width: 100%; white-space: normal; text-align: left; }
+.gm-apply-button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.gm-apply-empty { display: block; margin-top: 4px; font-size: 0.8125rem; color: #9ca3af; overflow-wrap: anywhere; }
+.gm-apply-menu { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; background: rgba(0, 0, 0, 0.2); max-height: 14rem; overflow-y: auto; }
+.gm-apply-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.gm-apply-group-title { flex-basis: 100%; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #9ca3af; }
+.gm-apply-target { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; max-width: 100%; min-width: 0; padding: 2px 10px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; background: rgba(255, 255, 255, 0.05); font: inherit; font-size: 0.8125rem; font-weight: 600; color: #f3f4f6; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.gm-apply-target:hover, .gm-apply-target:focus-visible { background: rgba(255, 255, 255, 0.12); }
+.gm-apply-target.is-done { border-color: rgba(52, 211, 153, 0.5); }
+.gm-apply-target.is-error { border-color: #f87171; }
+.gm-apply-state { font-size: 0.75rem; font-weight: 600; color: #34d399; }
+.gm-apply-target.is-error .gm-apply-state { color: #f87171; }
+/* Touch: il chip diventa un bersaglio di almeno 40 px */
+@media (max-width: 767.98px), (pointer: coarse) {
+    .gm-glossary-chip { min-height: 40px; padding: 0 12px; }
+    .gm-maneuver-roll, .gm-maneuver-dc input, .gm-apply-button, .gm-apply-target { min-height: 40px; }
+    /* QA ondata 3 giro 2 (FL-A5): i nomi degli incantesimi restano nel testo, ma l'area di tocco si allarga a 44 px con un padding
+       verticale che un elemento inline non aggiunge alla riga (il margine negativo lo compensa per i vicini). */
+    .gm-spell-link { padding: 13px 0; margin: -13px 0; }
+}
+.gm-stat-block p.gm-stat-description { margin: 0; font-size: 0.8125rem; color: #9ca3af; font-style: italic; line-height: 1.4; }
+.gm-flat-check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 14px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); font-size: 0.8125rem; color: #d1d5db; }
+.gm-flat-check-title { font-weight: 700; }
+.gm-flat-check-free { display: inline-flex; align-items: center; gap: 4px; }
+.gm-flat-check-free input { width: 3.5rem; }
+.gm-flat-check-result { font-weight: 700; }
+.gm-flat-check-result.is-success { color: #34d399; }
+.gm-flat-check-result.is-failure { color: #f87171; }
+.gm-flat-check-hint { flex-basis: 100%; font-size: 0.75rem; color: var(--text-secondary, #9ca3af); }
+.gm-condition-apply-hint { font-size: 0.75rem; }
+.gm-dice-link { display: inline; padding: 0 2px; border: 0; border-radius: 3px; background: rgba(147, 197, 253, 0.12); font: inherit; font-weight: 600; color: #93c5fd; cursor: pointer; }
+.gm-dice-link:hover, .gm-dice-link:focus-visible { background: rgba(147, 197, 253, 0.25); color: #bfdbfe; }
+.gm-dice-link-total { font-weight: 700; color: #f6c968; }
+/* Touch: i dadi nel testo erano alti 18 px; sul telefono diventano un bersaglio di almeno 40 px (su desktop il testo resta com'e') */
+@media (max-width: 767.98px), (pointer: coarse) {
+    .gm-dice-link { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; margin: 2px 0; vertical-align: middle; }
+}
+@media (max-width: 767.98px) {
+    .gm-creatures-body { grid-template-columns: minmax(0, 1fr); }
+    .gm-creatures-scroll { height: min(60vh, 480px); }
+    .gm-creature-row { grid-template-columns: 3.5rem minmax(0, 1fr); }
+    .gm-creature-source { display: none; }
+    /* L01: righe, fisarmoniche e pulsanti dello statblock a 44 px (la riga: stesso valore di ROW_HEIGHT_PHONE in GMCreatureBrowser.tsx) */
+    .gm-creatures { --gm-creature-row: 44px; }
+    .gm-stat-section-toggle { min-height: 44px; }
+    .gm-stat-block .btn { min-height: 44px; min-width: 44px; }
+}

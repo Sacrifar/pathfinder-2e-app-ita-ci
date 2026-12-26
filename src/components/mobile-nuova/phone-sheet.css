@@ -1,0 +1,345 @@
+@media (max-width: 767.98px) {
+    /* The dock occupies its own row. Notices use the same height plus the device inset. */
+    body:has(.phone-dock) { --phone-dock-height: 64px; }
+    body:has(.phone-dock):not(:has(.modal-overlay, .hp-modal-overlay, .main-menu-sidebar, .spell-browser-overlay, .share-qr-overlay)) {
+        --bottom-bar-h: var(--phone-dock-height);
+    }
+    body:has(.phone-dock) .action-notice:not(:empty) {
+        bottom: calc(var(--bottom-bar-h) + 10px + env(safe-area-inset-bottom, 0px));
+    }
+    body:has(.phone-dock):has(.modal-overlay, .hp-modal-overlay) .action-notice:not(:empty) { bottom: auto; }
+
+    .phone-ui-choice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 8px 12px;
+        padding: 8px;
+        border: 1px solid var(--desktop-border-light);
+        border-radius: var(--radius-md);
+    }
+    .phone-ui-choice legend { padding: 0 6px; font-size: 14px; }
+    .phone-ui-choice button {
+        flex: 1 1 94px;
+        font-size: 14px;
+        border-radius: var(--radius-sm);
+        background: var(--desktop-bg-tertiary);
+        color: var(--desktop-text);
+        border: 1px solid var(--desktop-border);
+    }
+    .phone-ui-choice button[aria-pressed="true"], .phone-dock button[aria-current] {
+        background: var(--desktop-accent-gold);
+        color: var(--desktop-bg);
+        font-weight: 700;
+    }
+
+    .phone-sheet {
+        --phone-left: max(10px, env(safe-area-inset-left, 0px));
+        --phone-right: max(10px, env(safe-area-inset-right, 0px));
+        font-variant-numeric: tabular-nums;
+    }
+    .phone-sheet .phone-header {
+        flex: none;
+        padding: env(safe-area-inset-top, 0px) var(--phone-right) 8px var(--phone-left);
+        background: linear-gradient(120deg, var(--desktop-bg-secondary), var(--desktop-bg));
+        border-bottom: 1px solid var(--desktop-border-light);
+        box-shadow: var(--shadow-md);
+    }
+    /* Animate the two optional rows independently, keeping the vitals in flow. */
+    .phone-fold {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        transition: grid-template-rows 180ms ease, opacity 180ms ease;
+    }
+    .phone-fold > * { min-height: 0; }
+    .phone-fold:not(:has(.free-dice-roller__panel)) { overflow: clip; overflow-clip-margin: 4px; }
+    .phone-header.is-compact .phone-fold {
+        grid-template-rows: minmax(0, 0fr);
+        /* Keep the controls in the tab order. Focus opens both rows immediately. */
+        opacity: 0;
+        pointer-events: none;
+    }
+    .phone-header:has(.phone-fold :focus-visible) .phone-fold { transition: none; }
+    @media (prefers-reduced-motion: reduce) {
+        .phone-fold { transition: none; }
+    }
+    .phone-identity, .phone-level {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .phone-identity h1 {
+        flex: 1;
+        margin: 4px 0;
+        font: 700 16px/1.2 var(--font-family-display);
+        color: var(--desktop-text);
+        overflow-wrap: anywhere;
+        max-height: 4.8em;
+        overflow-y: auto;
+    }
+    .phone-identity small { white-space: nowrap; font: 600 12px var(--font-family-body); }
+    .phone-identity > button, .phone-identity .free-dice-roller__toggle {
+        flex: none;
+        border: 0;
+        background: transparent;
+        color: var(--desktop-accent-gold);
+    }
+    .phone-vitals, .phone-checks, .phone-links, .phone-tools {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .phone-vitals { grid-template-columns: 2fr 0.8fr 1fr; }
+    .phone-vitals > div, .phone-checks button, .phone-vitals > button {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2px;
+        border-radius: var(--radius-md);
+        background: var(--desktop-bg-tertiary);
+        padding: 5px 2px;
+        font-size: 12px;
+        line-height: 1.2;
+        min-height: 50px;
+    }
+    .phone-vitals strong { font-size: 18px; }
+    .phone-vitals .phone-ac { border: 0; background: #193958; color: #e0efff; }
+    .phone-vitals .phone-hp {
+        position: relative;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px;
+        background: #552431;
+        border: 1px solid #aa5362;
+        color: #fff3ef;
+        overflow: hidden;
+        padding-bottom: 9px;
+        font-size: 14px;
+    }
+    .phone-hp strong { font-size: 21px; }
+    .phone-hp progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        appearance: none;
+        border: 0;
+        width: 100%;
+        height: 5px;
+        background: #2e171e;
+    }
+    .phone-hp progress::-webkit-progress-bar { background: #2e171e; }
+    .phone-hp progress::-webkit-progress-value { background: #ff8994; }
+    .phone-hp progress::-moz-progress-bar { background: #ff8994; }
+    .phone-checks { grid-template-columns: repeat(3, 1fr) 1.22fr; padding-top: 6px; }
+    .phone-sheet .phone-checks button {
+        font-size: 12px;
+        background: var(--desktop-bg-secondary);
+        border: 1px solid var(--desktop-border-light);
+        color: var(--desktop-text);
+    }
+    .phone-checks strong {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 18px;
+        color: var(--desktop-accent-gold);
+    }
+    .phone-sheet > .mobile-sheet-content {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        padding: 10px var(--phone-right) 24px var(--phone-left);
+        touch-action: auto;
+    }
+    /* A short list can fit entirely once the header folds. Keep a little scroll
+       range so only scrolling back up returns to zero and unfolds it. */
+    .phone-header.is-compact + .mobile-sheet-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        width: 1px;
+        height: calc(100% + 16px);
+        pointer-events: none;
+    }
+    .phone-sheet .phone-dock {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        flex: none;
+        gap: 4px;
+        background: var(--desktop-bg-secondary);
+        padding: 5px var(--phone-right) calc(5px + env(safe-area-inset-bottom, 0px)) var(--phone-left);
+        box-shadow: 0 -3px 14px #0004;
+    }
+    .phone-dock button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: calc(var(--phone-dock-height) - 10px);
+        font-size: 12px;
+        line-height: 1.15;
+        padding: 2px;
+        border: 0;
+        color: var(--desktop-text-secondary);
+    }
+    .phone-links button, .phone-tools button, .phone-sheet .phone-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 52px;
+        padding: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .phone-links button { flex-direction: column; min-height: 76px; }
+    .phone-links svg, .phone-sheet .phone-back { color: var(--desktop-accent-gold); }
+    .phone-sheet .phone-back { width: 100%; margin-bottom: 8px; justify-content: flex-start; }
+    .phone-tools { margin-block: 10px; }
+    .phone-sheet .phone-strike-tabs { margin-top: 0; }
+    .phone-sheet .phone-strike-tabs button { min-height: 44px; }
+    .phone-sheet .phone-strike-tabs button[aria-selected="true"] {
+        background: var(--desktop-accent-gold);
+        color: var(--desktop-bg);
+    }
+    .phone-sheet .phone-blast-element {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .phone-sheet .phone-blast-element select { flex: 1; min-height: 44px; }
+    .phone-sheet .phone-blasts .blast-dice-btn {
+        min-height: 44px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--desktop-accent-gold);
+    }
+    .phone-sheet .active-effects-list { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+    .phone-sheet .phone-roll-source {
+        margin: 10px 0 0;
+        min-width: 0;
+        padding: 0 8px;
+        border: 1px solid var(--desktop-border-light);
+        border-radius: var(--radius-md);
+    }
+    .phone-sheet .phone-roll-source legend {
+        max-width: 100%;
+        padding: 0 4px;
+        font-weight: 600;
+        color: var(--desktop-accent-gold);
+    }
+    .phone-sheet :is(.phone-roll-source, .mobile-profile-stats dd, .mobile-inventory-order .mobile-stat-row, .mobile-buff, .active-effect-card) {
+        overflow-wrap: anywhere;
+    }
+    .phone-sheet .mobile-tab-gear .gear-panel { gap: 8px; padding-top: 0; }
+    .phone-sheet .mobile-tab-gear .gear-panel > :is(.panel-header, .bulk-tracker, .inventory-section) { margin-bottom: 0; }
+    .phone-sheet .mobile-tab-gear .section-empty { padding-block: 2px; }
+    .phone-sheet .phone-gear-tools {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
+    }
+    .phone-sheet .phone-gear-tools > button[aria-expanded] {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        border: 1px solid var(--desktop-border-light);
+        border-radius: var(--radius-md);
+        background: var(--desktop-bg-secondary);
+        color: var(--desktop-accent-gold);
+        text-align: left;
+        line-height: 17px;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    .phone-sheet .phone-gear-counts {
+        display: block;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--desktop-text);
+    }
+    .phone-sheet .phone-gear-tools > div { grid-column: 1 / -1; }
+    .phone-sheet .phone-gear-tools > [aria-expanded="true"] svg { transform: rotate(90deg); }
+    .phone-sheet .phone-gear-tools .currency-section { margin-top: 8px; }
+    .phone-sheet .mobile-inventory-order { margin: 0; }
+    .phone-sheet .mobile-inventory-order .mobile-stat-row { padding-inline: 8px; }
+    .phone-sheet .mobile-sheet-content :is(.actions-panel, .weapons-panel) > .panel-header .header-btn {
+        min-height: 44px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+    .phone-sheet .panel-header .header-btn:is([aria-expanded="true"], [aria-pressed="true"]) {
+        border-color: var(--desktop-accent-gold);
+        color: var(--desktop-accent-gold);
+    }
+    .phone-sheet .mobile-sheet-content .actions-search .search-input { min-height: 44px; font-size: 16px; }
+    .phone-sheet .mobile-sheet-content .actions-filters .filter-btn { min-height: 44px; min-width: 44px; }
+    .phone-sheet .mobile-tab-more .mobile-pending-choices { margin-top: 0; }
+    .phone-sheet .phone-links > button:first-child { grid-column: 1 / -1; flex-direction: row; min-height: 48px; }
+    .phone-level { margin: 14px 0; justify-content: space-between; }
+    .phone-level button { width: 25%; }
+    .phone-sheet :is(.phone-vitals, .phone-checks, .phone-tools, .phone-links, .phone-dock) button:active {
+        background: var(--desktop-accent-gold);
+        color: var(--desktop-bg);
+    }
+
+    /* Let the shared panels flow in the centre row, including long Italian names. */
+    .phone-sheet .mobile-sheet-content :is(.weapons-list, .weapons-panel, .actions-panel, .skills-list) {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+    .phone-sheet .mobile-sheet-content :is(.weapon-name, .action-name, .skill-name, .feat-name, .spell-row-name) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        overflow: visible;
+    }
+    .phone-sheet .weapon-card {
+        border-radius: var(--radius-md);
+        border-left: 3px solid var(--desktop-accent-gold);
+    }
+    .phone-sheet .weapons-panel { display: flex; flex-direction: column; }
+    .phone-sheet .weapons-panel > .weapon-proficiencies-header { order: 1; }
+    .phone-sheet .mobile-sheet-content :is(.action-card-compact, .weapon-card label, .active-effect-card label) {
+        min-height: 44px;
+    }
+    .phone-sheet .action-source-tag { max-width: 45%; white-space: normal; }
+    .phone-sheet .active-effect-card .duration-control { flex-wrap: wrap; }
+    .phone-sheet .weapon-card .weapon-name { font: 700 17px var(--font-family-display); }
+    .phone-sheet .weapon-card .attack-btn.main-attack {
+        min-width: 64px;
+        background: var(--desktop-accent-gold);
+        color: var(--desktop-bg);
+    }
+    .phone-sheet .weapon-title-section > button:enabled { opacity: 1; }
+    .phone-sheet .skill-name .mobile-assurance { display: block; }
+    .phone-sheet .mobile-tab-skills .perception-display { display: none; }
+    .phone-sheet .mobile-sheet-content .spell-subtabs { flex-wrap: wrap; }
+    .phone-sheet .mobile-sheet-content .spell-subtabs .subtab-btn {
+        flex: 1 1 auto;
+        max-width: 100%;
+        white-space: normal;
+        padding: 6px 8px;
+    }
+    .phone-sheet .mobile-sheet-content :is(.spell-level-header, .slot-icons, .turn-controls) { flex-wrap: wrap; }
+    .phone-sheet .mobile-sheet-content .slot-icon[role="button"] { min-width: 44px; min-height: 44px; }
+    .phone-sheet .mobile-sheet-content :is(.turn-controls button, .gear-actions select, .item-carry-position select) {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    /* Keep room to scroll if the virtual keyboard or landscape leaves very little height. */
+    @media (max-height: 460px) {
+        .phone-sheet .phone-header { max-height: 40dvh; overflow-y: auto; }
+    }
+}

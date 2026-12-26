@@ -1,0 +1,612 @@
+/**
+ * Guardian Class Modal Styles
+ * Shield and gold themed styling for the Guardian class management modal
+ */
+
+/* ============================================
+   MODAL CONTAINER
+   ============================================ */
+
+.guardian-modal-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================ */
+
+.guardian-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #8B7355;
+    padding-bottom: 8px;
+}
+
+.guardian-tab {
+    flex: 1;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+    border: 2px solid #8B7355;
+    border-radius: 8px 8px 0 0;
+    color: #D4AF37;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.guardian-tab:hover {
+    background: linear-gradient(135deg, #4d4d4d 0%, #3d3d3d 100%);
+    border-color: #D4AF37;
+    transform: translateY(-2px);
+}
+
+.guardian-tab.active {
+    background: linear-gradient(135deg, #856d50 0%, #6B5335 100%);
+    border-color: #D4AF37;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+
+.guardian-tab .badge {
+    background: #D4AF37;
+    color: #3d3d3d;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================ */
+
+:where(.guardian-modal-content) .class-info {
+    background: linear-gradient(135deg, rgba(139, 115, 85, 0.1) 0%, rgba(107, 83, 53, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+:where(.guardian-modal-content) .class-description {
+    color: #ccc;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+/* Feature Grid */
+:where(.guardian-modal-content) .key-features {
+    margin-bottom: 24px;
+}
+
+:where(.guardian-modal-content) .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+:where(.guardian-modal-content) .feature-card {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(139, 115, 85, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .feature-card:hover {
+    border-color: #D4AF37;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(212, 175, 55, 0.2);
+}
+
+:where(.guardian-modal-content) .feature-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+:where(.guardian-modal-content) .feature-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #D4AF37;
+    margin-bottom: 4px;
+}
+
+:where(.guardian-modal-content) .feature-description {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* Stats Summary */
+:where(.guardian-modal-content) .stats-summary {
+    background: rgba(139, 115, 85, 0.1);
+    border: 2px solid #8B7355;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+:where(.guardian-modal-content) .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+:where(.guardian-modal-content) .stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: rgba(212, 175, 55, 0.05);
+    border-radius: 8px;
+}
+
+:where(.guardian-modal-content) .stat-label {
+    font-size: 14px;
+    color: #ccc;
+}
+
+:where(.guardian-modal-content) .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #D4AF37;
+}
+
+/* ============================================
+   TAUNT TAB
+   ============================================ */
+
+.taunt-section,
+.add-taunt-section,
+.bodyguard-section {
+    margin-bottom: 24px;
+}
+
+:where(.guardian-modal-content) .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.taunt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.taunt-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(139, 115, 85, 0.15) 0%, rgba(107, 83, 53, 0.15) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.taunt-item:hover {
+    border-color: #D4AF37;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+}
+
+.taunt-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.taunt-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.taunt-penalty {
+    background: #D4AF37;
+    color: #3d3d3d;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Add Taunt Input */
+.taunt-input-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.taunt-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: rgba(61, 61, 61, 0.5);
+    border: 2px solid #8B7355;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.taunt-input:focus {
+    outline: none;
+    border-color: #D4AF37;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+}
+
+.taunt-input::placeholder {
+    color: #888;
+}
+
+/* Bodyguard Section */
+.bodyguard-info,
+.bodyguard-empty {
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(139, 115, 85, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.bodyguard-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 12px;
+}
+
+.bodyguard-empty p {
+    color: #ccc;
+    margin-bottom: 12px;
+}
+
+/* ============================================
+   AEGIS TAB
+   ============================================ */
+
+.aegis-section {
+    margin-bottom: 24px;
+}
+
+/* Armor Resistance Card */
+.armor-resistance-card {
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(139, 115, 85, 0.15) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 12px;
+    text-align: center;
+}
+
+:where(.guardian-modal-content) .resistance-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 12px;
+}
+
+.resistance-description {
+    color: #ccc;
+    line-height: 1.5;
+}
+
+/* Stance Cards */
+.stance-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+:where(.guardian-modal-content) .stance-card {
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(139, 115, 85, 0.1) 0%, rgba(107, 83, 53, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .stance-card.active {
+    border-color: #D4AF37;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+}
+
+:where(.guardian-modal-content) .stance-card:hover {
+    border-color: #D4AF37;
+    transform: translateY(-2px);
+}
+
+:where(.guardian-modal-content) .stance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+:where(.guardian-modal-content) .stance-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #D4AF37;
+}
+
+:where(.guardian-modal-content) .stance-description {
+    color: #ccc;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.stance-traits {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+:where(.guardian-modal-content) .trait-badge {
+    font-size: 11px;
+    padding: 2px 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--desktop-text-secondary);
+    margin-right: 8px;
+}
+
+/* Shield Salvation Card */
+.shield-salvation-card {
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(139, 115, 85, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 12px;
+}
+
+.salvation-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.status-available {
+    color: #4CAF50;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.status-used {
+    color: #FF9800;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.salvation-description {
+    color: #ccc;
+    line-height: 1.5;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================ */
+
+:where(.guardian-modal-content) .feats-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+:where(.guardian-modal-content) .feat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(139, 115, 85, 0.1) 0%, rgba(107, 83, 53, 0.1) 100%);
+    border: 2px solid #8B7355;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .feat-item:hover {
+    border-color: #D4AF37;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+}
+
+:where(.guardian-modal-content) .feat-level {
+    background: #D4AF37;
+    color: #3d3d3d;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+:where(.guardian-modal-content) .feat-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+:where(.guardian-modal-content) .btn-primary {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%);
+    border: none;
+    border-radius: 8px;
+    color: #3d3d3d;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #E5C158 0%, #C9A52F 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+
+:where(.guardian-modal-content) .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+:where(.guardian-modal-content) .btn-secondary {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #856d50 0%, #6B5335 100%);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .btn-secondary:hover {
+    background: linear-gradient(135deg, #77603f 0%, #5b4528 100%);
+    transform: translateY(-2px);
+}
+
+:where(.guardian-modal-content) .btn-danger {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+:where(.guardian-modal-content) .btn-danger:hover {
+    background: linear-gradient(135deg, #E53935 0%, #C62828 100%);
+    transform: translateY(-2px);
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* ============================================
+   SECTION TITLES
+   ============================================ */
+
+:where(.guardian-modal-content) .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 16px;
+}
+
+/* ============================================
+   NO DATA
+   ============================================ */
+
+:where(.guardian-modal-content) .no-data {
+    padding: 40px;
+    background: rgba(139, 115, 85, 0.05);
+    border: 2px dashed #8B7355;
+    border-radius: 12px;
+    text-align: center;
+}
+
+:where(.guardian-modal-content) .no-data p {
+    color: #888;
+    font-size: 14px;
+}
+
+/* ============================================
+   BADGES
+   ============================================ */
+
+:where(.guardian-modal-content) .badge {
+    padding: 4px 12px;
+    background: #D4AF37;
+    color: #3d3d3d;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 767.98px) {
+    .taunt-input-group {
+        align-items: stretch;
+    }
+
+    .taunt-input-group > button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .guardian-tabs {
+        flex-wrap: wrap;
+    }
+
+    .guardian-tab {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 120px;
+    }
+
+    :where(.guardian-modal-content) .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    :where(.guardian-modal-content) .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    :where(.guardian-modal-content) .feats-list {
+        grid-template-columns: 1fr;
+    }
+
+    .taunt-input-group {
+        flex-direction: column;
+    }
+
+    .taunt-input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .guardian-tab {
+        font-size: 12px;
+        padding: 10px 8px;
+    }
+
+    :where(.guardian-modal-content) .section-title {
+        font-size: 16px;
+    }
+
+    :where(.guardian-modal-content) .feature-card {
+        padding: 12px;
+    }
+
+    :where(.guardian-modal-content) .stance-card {
+        padding: 16px;
+    }
+}
+:where(.guardian-modal-content) .resistance-value.inactive {
+    font-size: 16px;
+    margin-bottom: 0;
+}
