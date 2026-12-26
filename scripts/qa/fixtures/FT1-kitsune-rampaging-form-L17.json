@@ -1,0 +1,311 @@
+{
+  "id": "qa000905-0000-4000-8000-000000000905",
+  "name": "Kitsune Forma Furiosa QA L17",
+  "ancestryId": "4BL5wf1VF9feC2rY",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "8zn3cD6GSmoo1LW4",
+  "level": 17,
+  "abilityScores": {
+    "str": 21,
+    "dex": 18,
+    "con": 18,
+    "int": 12,
+    "wis": 18,
+    "cha": 12
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 246,
+    "max": 246,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "master",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "master",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "master"
+    },
+    {
+      "category": "martial",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "master"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "master"
+    },
+    {
+      "category": "medium",
+      "proficiency": "master"
+    },
+    {
+      "category": "heavy",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "master"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "rampaging-form",
+      "level": 17,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class-feature-feat:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "heritageId": "NWbdAN5gDse0ad7C",
+  "classDCProficiency": "expert",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [
+    "low-light-vision"
+  ],
+  "senseDetails": [
+    {
+      "type": "low-light-vision",
+      "source": "Kitsune"
+    }
+  ],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "focusSpells": [],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

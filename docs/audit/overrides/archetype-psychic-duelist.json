@@ -1,0 +1,22 @@
+{
+ "Duel Spell Advantage": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Instigate Psychic Duel": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Psychic Duelist Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier iniziativa/danno incantesimi con predicato (opzionale); duelli psichici testo"
+ },
+ "Supreme Psychic Center": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
