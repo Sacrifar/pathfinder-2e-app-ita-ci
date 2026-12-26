@@ -68,16 +68,17 @@ async function dentroLoZaino() {
     if (intestazione.getAttribute('aria-expanded') !== 'true') await premi(intestazione);
     return elenco(uno('.container-contents'));
 }
-const oggettoInRiga = (nome: string) => {
-    const trovata = tutti('.gear-item').find(r => pulito(uno('.gear-name', r)) === nome);
-    if (!trovata) throw new Error(`Non e' nell'inventario: ${nome}`);
+/** `copia`: quale riga, dall'alto, se l'oggetto ne ha piu' di una. */
+const oggettoInRiga = (nome: string, copia = 0) => {
+    const trovata = tutti('.gear-item').filter(r => pulito(uno('.gear-name', r)) === nome)[copia];
+    if (!trovata) throw new Error(`Non e' nell'inventario: ${nome}, riga ${copia}`);
     return trovata;
 };
-const piu = (nome: string) => premi('.quantity-btn.plus', oggettoInRiga(nome));
-const meno = (nome: string) => premi('.quantity-btn.minus', oggettoInRiga(nome));
+const piu = (nome: string, copia = 0) => premi('.quantity-btn.plus', oggettoInRiga(nome, copia));
+const meno = (nome: string, copia = 0) => premi('.quantity-btn.minus', oggettoInRiga(nome, copia));
 /** Apre il dettaglio e cambia la posizione. */
-async function sposta(nome: string, dove: string) {
-    await premi(oggettoInRiga(nome));
+async function sposta(nome: string, dove: string, copia = 0) {
+    await premi(oggettoInRiga(nome, copia));
     await scrivi(uno<HTMLSelectElement>('.item-carry-position select'), [...uno<HTMLSelectElement>('.item-carry-position select').options].find(o => o.textContent === dove)?.value ?? dove);
     if (document.querySelector('.detail-modal')) await premi('.detail-modal .modal-close');
 }
@@ -117,11 +118,42 @@ describe('Quantità', () => {
         expect({ pronti: pronti(), volume: volume(), monete: monete() }).toEqual(resta);
     });
 
+    it('con due righe dello stesso oggetto «+» e «−» cambiano solo quella premuta', async () => {
+        await apri(oggetto('Rope', { instanceId: 'a', quantity: 3 }), oggetto('Rope', { instanceId: 'b', quantity: 2 }));
+        await piu(nomi.corda, 1);
+        expect(pronti()).toEqual([`${nomi.corda} x3`, `${nomi.corda} x3`]);
+        await piu(nomi.corda, 0);
+        await meno(nomi.corda, 1);
+        await meno(nomi.corda, 1);
+        expect(pronti()).toEqual([`${nomi.corda} x4`, `${nomi.corda} x1`]);
+        // L'ultimo pezzo toglie la sua riga, non l'altra
+        await meno(nomi.corda, 1);
+        expect([pronti(), volume()]).toEqual([[`${nomi.corda} x4`], '4 L / 14']);
+        await ricarica();
+        expect([pronti(), volume()]).toEqual([[`${nomi.corda} x4`], '4 L / 14']);
+    });
+
+    const vedeIngombro = () => ({
+        volume: volume(), avviso: tutti('.bulk-warning, .bulk-danger').map(pulito).join(), ca: pulito(uno('.survival-ac .ac-value')),
+        velocita: pulito(uno('.physical-value', conTesto('.physical-stat', 'Velocità'))),
+    });
+
+    it('gli L che non arrivano a 1 non contano: a 9 e 9 L non si è ingombrati, a 14 e 9 L non si è sovraccarichi', async () => {
+        await apri(oggetto('Climbing Kit', { quantity: 9 }), oggetto('Rope', { quantity: 9 }));
+        expect(vedeIngombro()).toEqual({ volume: '9; 9 L / 14', avviso: '', ca: '14', velocita: '7,5 m' });
+        await piu(nomi.corda);
+        expect(vedeIngombro()).toEqual({ volume: '10 / 14', avviso: 'Ingombrato', ca: '13', velocita: '4,5 m' });
+        for (let i = 0; i < 4; i++) await piu(nomi.scalata);
+        expect(vedeIngombro()).toMatchObject({ volume: '14 / 14', avviso: 'Ingombrato' });
+        await meno(nomi.corda);
+        await piu(nomi.scalata);
+        expect(vedeIngombro()).toMatchObject({ volume: '14; 9 L / 14', avviso: 'Ingombrato' });
+        await piu(nomi.corda);
+        expect(vedeIngombro()).toMatchObject({ volume: '15 / 14', avviso: 'Sovraccarico' });
+    });
+
     it('oltre 9 si è ingombrati: CA e Velocità scendono e tornano; oltre 14 si è sovraccarichi', async () => {
-        const vede = () => ({
-            volume: volume(), avviso: tutti('.bulk-warning, .bulk-danger').map(pulito).join(), ca: pulito(uno('.survival-ac .ac-value')),
-            velocita: pulito(uno('.physical-value', conTesto('.physical-stat', 'Velocità'))),
-        });
+        const vede = vedeIngombro;
         await apri(oggetto('Ladder (10-foot)', { quantity: 3 }));
         const leggero = { volume: '9 / 14', avviso: '', ca: '14', velocita: '7,5 m' };
         expect(vede()).toEqual(leggero);
@@ -159,6 +191,49 @@ describe('Contenitore', () => {
         await ricarica();
         expect([volume(), riposti(), pronti(), await dentroLoZaino()]).toEqual(fuori);
         expect(monete()).toBe(1500);
+    });
+
+    it.each(['Pronto', 'Indossato'])('una pila di tre entra intera ed esce intera scegliendo «%s» nel dettaglio', async dove => {
+        await apri(indossato(), oggetto('Climbing Kit', { quantity: 3 }));
+        const pila = `${nomi.scalata} x3`;
+        const vede = async () => ({ volume: volume(), riposti: riposti(), pronti: pronti(), indossati: indossati(), dentro: await dentroLoZaino() });
+        await sposta(nomi.scalata, `Riponi: ${nomi.zaino}`);
+        expect(await vede()).toEqual({ volume: '1 / 14', riposti: ['3/4'], pronti: [], indossati: [nomi.zaino], dentro: [pila] });
+        await sposta(nomi.scalata, dove);
+        const fuori = {
+            volume: '3 / 14', riposti: ['0/4'], dentro: [],
+            ...(dove === 'Pronto' ? { pronti: [pila], indossati: [nomi.zaino] } : { pronti: [], indossati: [nomi.zaino, pila] }),
+        };
+        expect(await vede()).toEqual(fuori);
+        await ricarica();
+        expect(await vede()).toEqual(fuori);
+    });
+
+    it('con due righe dello stesso oggetto entra ed esce solo quella scelta', async () => {
+        await apri(indossato(), oggetto('Rope', { instanceId: 'a' }), oggetto('Rope', { instanceId: 'b', quantity: 5 }));
+        await sposta(nomi.corda, `Riponi: ${nomi.zaino}`, 1);
+        const vede = async () => [pronti(), await dentroLoZaino(), volume()];
+        const riposta = [[`${nomi.corda} x1`], [`${nomi.corda} x5`], 'L / 14'];
+        expect(await vede()).toEqual(riposta);
+        await ricarica();
+        expect(await vede()).toEqual(riposta);
+        await sposta(nomi.corda, 'Pronto', 1);
+        expect(await vede()).toEqual([[`${nomi.corda} x1`, `${nomi.corda} x5`], [], '6 L / 14']);
+    });
+
+    it('vuoto, si elimina solo dopo la conferma', async () => {
+        await apri(indossato(), oggetto('Climbing Kit'));
+        const vede = () => [riposti(), indossati(), pronti(), volume()];
+        const chiede = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        await premi(pulsante('Elimina contenitore'));
+        expect(chiede).toHaveBeenCalledTimes(1);
+        expect(vede(), 'annullato').toEqual([['0/4'], [nomi.zaino], [`${nomi.scalata} x1`], '1 / 14']);
+        chiede.mockReturnValue(true);
+        await premi(pulsante('Elimina contenitore'));
+        const senza = [[], [], [`${nomi.scalata} x1`], '1 / 14'];
+        expect(vede()).toEqual(senza);
+        await ricarica();
+        expect(vede()).toEqual(senza);
     });
 
     it('la quantità cambia anche dentro, e oltre la capienza il conto è segnato', async () => {
@@ -211,11 +286,16 @@ describe('Addosso', () => {
         expect(monete()).toBe(1500);
     });
 
-    it('lo zaino indossato alleggerisce la roba che ha già dentro', async () => {
+    it('lo zaino indossato alleggerisce la roba che ha già dentro; in Pronto no', async () => {
         await apri(oggetto('Backpack'), oggetto('Ladder (10-foot)', { containerId: 'Backpack' }));
+        // Del volume si leggono gli interi: gli L dipendono dal peso dello zaino stesso, che qui non si prova
+        const portato = () => [parseInt(volume(), 10), sconto(), riposti()];
+        expect(portato()).toEqual([3, '', ['3/4']]);
         await sposta(nomi.zaino, 'Indossato');
         expect([indossati(), volume(), riposti()]).toEqual([[nomi.zaino], '1 / 14', ['3/4']]);
         await ricarica();
         expect([indossati(), volume(), riposti()]).toEqual([[nomi.zaino], '1 / 14', ['3/4']]);
+        await sposta(nomi.zaino, 'Pronto');
+        expect(portato()).toEqual([3, '', ['3/4']]);
     });
 });

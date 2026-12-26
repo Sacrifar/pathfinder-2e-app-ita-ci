@@ -6,14 +6,16 @@ Prove scritte e verdi. Ramo `claude/test-zone-4b`, da `4d88f89c2`. Cambiati solo
 
 Trovati 4 difetti dell'app, tutti nell'uso normale: nessuno ha bisogno di un guasto di rete.
 
-Il lavoro della CI con l'emulatore è scritto ma **non è mai partito**: va provato lanciando la CI (sezione «Mazzo del tavolo in CI»).
+Il lavoro della CI con l'emulatore è verde nella CI di `398a9d7bc` (run 51946494742): 23 prove in 2 minuti e 21 secondi. La cache dell'emulatore, aggiunta dopo, non è ancora stata eseguita.
+
+Le prove sono state rinforzate dopo una revisione indipendente: vedi «Rinforzo dopo la revisione».
 
 | Zona | File | Prove |
 |---|---|---|
-| Scelte principali della scheda | `src/pages/CharacterSheetPage.scelte.dom.test.tsx` | 23 |
-| Zaino | `src/pages/CharacterSheetPage.zaino.dom.test.tsx` | 9 |
+| Scelte principali della scheda | `src/pages/CharacterSheetPage.scelte.dom.test.tsx` | 26 |
+| Zaino | `src/pages/CharacterSheetPage.zaino.dom.test.tsx` | 15 |
 | Menu iniziale | `src/components/desktop/MainMenu.ingresso.dom.test.tsx` | 16 |
-| Mazzo del tavolo | `.github/workflows/ci.yml`, lavoro `emulatore` | le 22 dell'emulatore, già esistenti |
+| Mazzo del tavolo | `.github/workflows/ci.yml`, lavoro `emulatore` | le 23 dell'emulatore, già esistenti |
 
 ## File e comportamento
 
@@ -32,15 +34,16 @@ Altri lettori controllati: nessuno, il lavoro non cambia dati né codice dell'ap
 `ci.yml` ha un lavoro in più, `emulatore` («Regole e mazzo sull'emulatore Firestore»), e il controllo finale lo aspetta: se è rosso, la CI è rossa.
 
 - Comando: `firebase-tools@16.0.1 emulators:exec --only firestore --project demo-pf2e-mazzo "npx vitest run -c vitest.emulator.config.ts"`.
-- Esegue tutti i `*.emulator.test.ts`: `tableDeck` (12 prove) e `gmSessionDelete` (10), che prima non girava in CI nemmeno lui.
+- Esegue tutti i `*.emulator.test.ts`: `tableDeck` (12 prove) e `gmSessionDelete` (11), che prima non girava in CI nemmeno lui.
 - Usa le regole vere di `firestore.rules`. Il progetto `demo-…` esiste solo nell'emulatore: nessuna credenziale, nessun accesso al cloud.
-- Vuole Java 25, perché firebase-tools 16 rifiuta le versioni precedenti e il runner usa la 17 se non si dice altro. Lo installa `actions/setup-java@v6`. A ogni giro scarica l'emulatore, circa 140 MB.
+- Vuole Java 25, perché firebase-tools 16 rifiuta le versioni precedenti e il runner usa la 17 se non si dice altro. Lo installa `actions/setup-java@v6`.
+- L'emulatore scaricato (circa 140 MB) resta nella cache di GitHub, con la versione di firebase-tools nella chiave. La cache vale per lo stesso ramo; per gli altri rami solo se l'ha salvata un giro di `ci/lavoro`, che è il ramo predefinito del repo della CI. Finché quel giro non c'è, un ramo con un nome nuovo riscarica l'emulatore.
 - Non usa i dati di gioco generati: controllato sul grafo degli import dei due file.
 - Solo nella CI, non nella nightly.
 
-**Tempo aggiunto: stimato, non misurato.** Il lavoro gira in parallelo e dovrebbe durare 2-4 minuti. L'ultima CI verde è durata 10 minuti e mezzo, decisi da `suite-1` (quasi 10): il totale non dovrebbe cambiare. Aggiunge minuti di macchina, non attesa.
+**Tempo aggiunto:** 2 minuti e 21 secondi nella prima CI verde, in parallelo a lavori più lunghi. Aggiunge minuti di macchina, non attesa.
 
-Per provarlo, `CI_BASE` deve indicare questo ramo, perché i workflow si prendono da lì:
+Per provarlo prima dell'unione, `CI_BASE` deve indicare questo ramo, perché i workflow si prendono da lì:
 
 `CI_BASE=claude/test-zone-4b ATTENDI=1 bash scripts/ci-pubblica.sh claude/test-zone-4b zone-4b`
 
@@ -80,6 +83,30 @@ Dal più grave. Le prove rosse sono in `zzZone4b.dom.test.tsx`, fuori dal ramo. 
 - `check:delegato` con base `origin/lavoro/migliorie-6`: **rosso solo su `tsc -b`**, verdi gli altri undici controlli. Gli errori di tipo sono tutti in file non miei e nascono da `fast-check` che manca; nei tre file nuovi non ce ne sono. Il `tsc -b` intero va confermato in CI.
 - Emulatore, suite completa e suite isolata: non lanciati, vanno in CI.
 
+## Rinforzo dopo la revisione
+
+La revisione indipendente ha giudicato giusti gli attesi, ma 21 dei suoi guasti su gesti dichiarati coperti restavano invisibili (9 rilievi). Ora le prove li vedono tutti e 21. Le prove passano da 48 a 57 e restano verdi sull'app di oggi.
+
+| Rilievo | Cosa si prova ora | Guasti presi |
+|---|---|---|
+| 1. Stirpe cambiata | Da Umano con aumenti scelti a Nano (6 m) e poi Halfling (Piccolo): PF, Velocità, taglia e tutti i punteggi | 3 |
+| 2. Importazione | Classe, talento, PF, oggetti con quantità, volume e monete, riletti sul personaggio importato dopo la ricarica | 2 |
+| 3. Due righe dello stesso oggetto | «+», «−», ultimo pezzo, «Riponi» e «Pronto» toccano solo la riga scelta | 3 |
+| 4. Regole varianti insieme | Tre regole accese, una spenta: le altre restano. La Competenza Senza Livello tocca anche la CA | 2 |
+| 5. Background cambiato | Sapienza nuova al posto di quella di prima, aumenti di prima tolti da punteggi e PF | 2 |
+| 6. Uscire e riporre | Una pila di 3 entra ed esce intera con «Pronto» e con «Indossato»; contenitore vuoto eliminato solo dopo la conferma | 4 |
+| 7. Zaino non indossato | Nessuno sconto prima di indossarlo e dopo averlo tolto | 1 |
+| 8. Soglie del volume | 9 e 9 L non ingombra, 10 sì; 14 e 14 con 9 L non sovraccaricano, 15 sì | 2 |
+| 9. Ingresso al tavolo | Il tavolo riceve il personaggio giusto; dopo «Disconnetti» l'errore del primo codice non ricompare | 2 |
+
+- **Guasti rilanciati.** Dei 32 del revisore, 26 sono rossi: i 21 dei rilievi e i 5 che le prove vedevano già. Gli altri 6 sono quelli che la revisione non conta: 2 non cambiano niente, 4 toccano casi non dichiarati coperti (capienza dei contenitori diversi dallo zaino, abilità da Intelligenza del 10°, specializzazione della classe di prima e della seconda). I miei 54 sono ancora tutti rossi.
+- **Difetti noti.** Nessuna prova del ramo ne fissa il valore sbagliato. Lo zaino in Pronto con la roba dentro tocca Z3: qui si leggono solo gli interi del volume, l'atteso esatto (3 e L) è una prova rossa in più in `zzZone4b.dom.test.tsx`, che ora ne ha 6.
+- **Con le correzioni di Codex.** Le 57 prove e le 6 rosse sono tutte verdi con il codice di `claude/codex-z4b` (`42f41e22c`), sostituito solo in memoria.
+- **Ordine casuale** (seme 4207, un solo processo): 593 prove verdi su 593 in 34 file, con le altre prove della scheda, del menu e dell'equipaggiamento.
+- **Emulatore.** Cache aggiunta in `ci.yml`; prove sintetiche dei workflow 56 verdi su 56. Vedi «Mazzo del tavolo in CI» per quando serve davvero.
+- **`check:delegato`:** come prima, rosso solo su `tsc -b` per `fast-check` che manca in questo worktree (32 errori in 12 file non miei, nessuno nei tre file di prova); verdi gli altri undici controlli.
+- **Non rilanciati:** `test:guardie`, suite completa e isolata. Il giro cambia solo prove, `ci.yml` e questo report.
+
 ## Checklist
 
 1. Test rosso prima del fix: sì, con i guasti elencati sotto (qui non ci sono fix).
@@ -117,7 +144,7 @@ Niente.
 
 ## Non verificato
 
-- Il lavoro `emulatore`: scritto e controllato con le prove sintetiche dei workflow, mai eseguito. Non è verificato che le 22 prove passino sulla macchina della CI, né quanto dura.
+- La cache dell'emulatore: controllata solo la sintassi e le prove sintetiche dei workflow, mai eseguita.
 - La scheda mobile.
 - Il trascinamento degli oggetti nello zaino: si usano i pulsanti e la finestra del dettaglio.
 - Contenitori diversi dallo zaino e contenitori uno dentro l'altro.

@@ -14,8 +14,10 @@ vi.mock('../../utils/pwaUpdates', () => ({ pwaUpdates: { getSnapshot: () => fals
 vi.mock('@3d-dice/dice-box', () => ({ default: class { init() { return Promise.reject(new Error('3D assente nei test')); } clear() {} roll() {} } }));
 
 import { accedi, collegato, nelBrowser, reteCade, reteTorna } from '../../contexts/accessoVeroTestUtils';
+import { getGear } from '../../data/pf2e-loader';
+import { talento } from '../../pages/personaggioTestUtils';
 import {
-    altroBrowser, apriApp, assesta, chiudiPagina, guerriero, premi, preparaPagina, pulsante, riapri, scrivi, testoPagina, tutti, uno,
+    altroBrowser, apriAltra, apriApp, assesta, chiudiPagina, guerriero, monete, premi, preparaPagina, pulsante, riapri, scheda, scrivi, testoPagina, tutti, uno,
 } from '../../pages/schedaVeraTestUtils';
 import { apreIlGm, CODICE, preparaTavolo, siede, tabella, TAVOLO } from '../../pages/tavoloVeroTestUtils';
 import { rete } from '../../services/firestoreFintoTestUtils';
@@ -65,6 +67,7 @@ describe('Entrare al tavolo dal menu', () => {
         const dentro = { attiva: true, errore: false, sessione: { code: CODICE, uid: 'io', gm: false } };
         expect(almenu()).toEqual(dentro);
         expect(uno('.main-menu-sidebar').textContent).toContain(CODICE);
+        expect(rete.raccolta(`${TAVOLO}/members`).map(d => [d.dati.characterName, d.dati.characterId])).toEqual([['Kyra', 'pg-kyra'], ['Valeros', 'pg-io']]);
         await riapri();
         await menu();
         expect(almenu()).toEqual(dentro);
@@ -112,6 +115,9 @@ describe('Entrare al tavolo dal menu', () => {
         await scrivi(campo(), CODICE);
         await premi(collega());
         expect([almenu().attiva, almenu().errore, membri()]).toEqual([true, false, ['Valeros']]);
+        // Uscito, l'errore del primo tentativo non ricompare
+        await premi(pulsante('Disconnetti'));
+        expect(almenu()).toEqual({ attiva: false, errore: false, sessione: null });
     });
 
     it('senza accesso c\'è solo «Accedi con Google»: fatto l\'accesso, si entra', async () => {
@@ -175,8 +181,30 @@ describe('Importare un personaggio dal menu', () => {
     const avviso = () => tutti('.action-notice').map(n => n.textContent).join('');
     const MODI = [['da file', daFile], ['dal testo incollato', incolla]] as const;
 
+    /** Classe, talento, PF, oggetti, volume e monete come si leggono nella scheda aperta. */
+    async function legge() {
+        for (let giro = 0; giro < 200 && document.querySelector('[data-testid="plan-pending"]'); giro++) {
+            await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+        }
+        await scheda('gear');
+        const testi = (selettore: string) => tutti(selettore).map(n => n.textContent!.replace(/\s+/g, ' ').trim());
+        return {
+            classe: testi('[data-testid="plan-class"] .choice-value'), talento: testi('.choice-value').filter(t => t === 'Carica Improvvisa'),
+            pf: testi('.survival-hp .hp-max'), oggetti: testi('.gear-item .gear-name'), pezzi: testi('.gear-item .quantity-value'),
+            volume: testi('.bulk-value'), monete: monete(),
+        };
+    }
+
     it.each(MODI)('%s: il personaggio esportato altrove si apre qui con i suoi dati e resta', async (_modo, importa) => {
-        await apreScheda();
+        const { id, name, nameIt, bulk } = getGear().find(g => g.name === 'Rope')!;
+        upsertCharacter({
+            ...VALEROS(), feats: [talento('Sudden Charge', 1)], currency: { pp: 1, gp: 7, sp: 4, cp: 2 },
+            equipment: [{ id, name, bulk, quantity: 3, instanceId: 'corda', worn: false }],
+        }, { immediate: true });
+        await apriApp('/sheet/pg-io');
+        // 3° livello: 10 di classe e +1 di Cos a livello
+        const suoi = { classe: ['Guerriero'], talento: ['Carica Improvvisa'], pf: ['33'], oggetti: [nameIt], pezzi: ['3'], volume: ['3 L / 14'], monete: 1742 };
+        expect(await legge()).toEqual(suoi);
         await menu();
         const testo = await esporta();
         await altroBrowser();
@@ -189,6 +217,8 @@ describe('Importare un personaggio dal menu', () => {
         await riapri();
         expect(nelBrowser()).toEqual(['Merisiel', 'Valeros']);
         expect(loadCharacters()[1].notes).toBe('Teme i ragni');
+        await apriAltra(`/sheet/${loadCharacters()[1].id}`);
+        expect([nomeInAlto(), await legge()]).toEqual(['Valeros', suoi]);
     });
 
     it.each(MODI)('%s, con lo stesso personaggio già presente: ne nasce un altro e quello di prima non cambia', async (_modo, importa) => {

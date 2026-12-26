@@ -78,6 +78,9 @@ async function cercaTalento(nome: string) {
     await premi(voce);
 }
 
+const ca = () => pulito(uno('.survival-ac .ac-value'));
+/** Forza, Destrezza, Costituzione, Intelligenza, Saggezza, Carisma. */
+const punteggi = () => tutti('.ability-scores-bar .ability-value').map(pulito).join(' ');
 const pf = () =>Number(pulito(uno('.survival-hp .hp-max')));
 /** Tempra, Riflessi, Volonta'. */
 const tiri = () => tutti('.survival-saves .save-value').map(pulito).slice(0, 3).join(' ');
@@ -114,6 +117,26 @@ describe('Stirpe', () => {
         expect(await vede()).toEqual(dopo);
     });
 
+    it('cambiata, Velocità, taglia e attributi sono quelli della nuova, senza gli aumenti scelti con quella di prima', async () => {
+        const vedeTutto = async () => ({ stirpe: await piano('ancestry'), pf: pf(), fisico: fisico(), punteggi: punteggi() });
+        const con = umano();
+        await apriScheda({ ...con, abilityBoosts: { ...con.abilityBoosts, ancestry: ['str', 'con'] } });
+        // Forza 18 di base, 19 con la classe e 20 con l'aumento libero dell'umano
+        expect(await vedeTutto()).toEqual({ stirpe: 'Umano', pf: 20, fisico: 'Medio · 7,5 m', punteggi: '20 12 14 10 10 10' });
+        await sceglie('ancestry', `ancestry-${stirpe('Dwarf')}`);
+        // Nano: +Cos, +Sag, -Car, 10 PF, 6 m
+        const nano = { stirpe: 'Nano', pf: 22, fisico: 'Medio · 6 m', punteggi: '19 12 14 10 12 8' };
+        expect(await vedeTutto()).toEqual(nano);
+        await riapri();
+        expect(await vedeTutto()).toEqual(nano);
+        await sceglie('ancestry', `ancestry-${stirpe('Halfling')}`);
+        // Halfling: +Des, +Sag, -For (18 - 2, poi +2 della classe), 6 PF, Piccolo
+        const halfling = { stirpe: 'Halfling', pf: 17, fisico: 'Piccolo · 7,5 m', punteggi: '18 14 12 10 12 10' };
+        expect(await vedeTutto()).toEqual(halfling);
+        await riapri();
+        expect(await vedeTutto()).toEqual(halfling);
+    });
+
     it('chiusa con «Annulla» non cambia niente', async () => {
         await apriScheda(umano());
         const prima = await vede();
@@ -147,6 +170,19 @@ describe('Background', () => {
         expect(await vede()).toEqual(combattente);
         await riapri();
         expect(await vede()).toEqual(combattente);
+    });
+
+    it('cambiato, porta la sua Sapienza e toglie gli aumenti scelti con quello di prima', async () => {
+        const sapienze = () => tutti('.skill-item').map(n => `${pulito(uno('.skill-name', n))} ${pulito(uno('.skill-modifier', n))}`).filter(t => t.startsWith('Sapienza'));
+        const vedeNumeri = () => ({ sapienze: sapienze(), punteggi: punteggi(), pf: pf() });
+        const con = umano({ backgroundId: background('Warrior') });
+        await apriScheda({ ...con, abilityBoosts: { ...con.abilityBoosts, background: ['str', 'con'] } });
+        expect(vedeNumeri()).toEqual({ sapienze: ['Sapienza (Guerra) +3'], punteggi: '20 12 14 10 10 10', pf: 20 });
+        await sceglie('background', `background-${background('Acolyte')}`);
+        const accolito = { sapienze: ['Sapienza (Scrittura) +3'], punteggi: '19 12 12 10 10 10', pf: 19 };
+        expect(vedeNumeri()).toEqual(accolito);
+        await riapri();
+        expect(vedeNumeri()).toEqual(accolito);
     });
 
     it('riconfermato lo stesso, gli aumenti già scelti restano', async () => {
@@ -323,18 +359,32 @@ describe('Regole varianti', () => {
 
     it('Competenza Senza Livello toglie il livello dai bonus, e spenta lo rimette', async () => {
         await apriScheda(umano({ level: 5 }));
-        // Tempra e Riflessi da esperto (+4), Volonta' da esperto dal 3° (Bravery)
-        expect(tiri()).toBe('+10 +10 +9');
+        // Tempra e Riflessi da esperto (+4), Volonta' da esperto dal 3° (Bravery); CA 10 + Des 1 + addestrato 2 + livello 5
+        expect([tiri(), ca()]).toEqual(['+10 +10 +9', '18']);
         await regola('Competenza Senza Livello');
-        expect(tiri()).toBe('+5 +5 +4');
+        expect([tiri(), ca()]).toEqual(['+5 +5 +4', '13']);
         await riapri();
-        expect(tiri()).toBe('+5 +5 +4');
+        expect([tiri(), ca()]).toEqual(['+5 +5 +4', '13']);
         await regola('Competenza Senza Livello');
-        expect(tiri()).toBe('+10 +10 +9');
+        expect([tiri(), ca()]).toEqual(['+10 +10 +9', '18']);
+    });
+
+    it('più regole insieme: accenderne o spegnerne una lascia le altre come sono', async () => {
+        const vede = async () => ({ archetipo: (await righe('archetypeFeat')).length, ca: ca(), tiri: tiri() });
+        await apriScheda(umano({ level: 5 }));
+        await regola('Archetipo Gratuito');
+        await regola('Progressione Automatica dei Bonus');
+        expect(await vede()).toEqual({ archetipo: 10, ca: '19', tiri: '+10 +10 +9' });
+        await regola('Competenza Senza Livello');
+        const tutte = { archetipo: 10, ca: '14', tiri: '+5 +5 +4' };
+        expect(await vede()).toEqual(tutte);
+        await riapri();
+        expect(await vede()).toEqual(tutte);
+        await regola('Progressione Automatica dei Bonus');
+        expect(await vede()).toEqual({ archetipo: 10, ca: '13', tiri: '+5 +5 +4' });
     });
 
     it('Progressione Automatica dei Bonus: al 5° +1 alla CA senza oggetti', async () => {
-        const ca = () => pulito(uno('.survival-ac .ac-value'));
         await apriScheda(umano({ level: 5 }));
         // 10 + Des 1 + addestrato 2 + livello 5
         expect(ca()).toBe('18');

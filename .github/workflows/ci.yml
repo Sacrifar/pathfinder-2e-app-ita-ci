@@ -132,6 +132,8 @@ jobs:
     name: Regole e mazzo sull'emulatore Firestore
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FIREBASE_TOOLS: 16.0.1
     steps:
       - name: Rifiuta i rilanci dello stesso run
         if: github.run_attempt != '1'
@@ -148,9 +150,15 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: npm ci
+      # La chiave porta la versione di firebase-tools, che fissa quella dell'emulatore: cambiandola, il pacchetto si riscarica.
+      # GitHub la rende visibile allo stesso ramo e, a tutti gli altri, solo se l'ha salvata un giro del ramo predefinito (ci/lavoro).
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ env.FIREBASE_TOOLS }}
       - name: Prove sull'emulatore
         run: >-
-          npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-pf2e-mazzo
+          npx --yes "firebase-tools@$FIREBASE_TOOLS" emulators:exec --only firestore --project demo-pf2e-mazzo
           "npx vitest run -c vitest.emulator.config.ts"
 
   finale:
