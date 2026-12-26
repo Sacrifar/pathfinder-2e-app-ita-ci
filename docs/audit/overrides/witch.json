@@ -1,0 +1,472 @@
+{
+ "Baba Yaga": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Choir Politic": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Cobyslarni": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Devourer of Decay": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Faith's Flamekeeper": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Mosquito Witch": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Paradox of Opposites": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Silence in Snow": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Spinner of Threads": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Starless Shadow": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "The Inscribed One": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "The Resentment": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "The Unseen Broker": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Whisper of Wings": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; il cantrip hex finisce tra i cantrip noti, non tra i focus spell"
+ },
+ "Ripple in the Deep": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; incantesimo del familiare a scelta (Dizzying Colors o Grease): witchSpells ignora gli array, non viene concesso"
+ },
+ "Wilding Steward": {
+  "status": "P",
+  "priority": "M",
+  "note": "patrono scelto via classSpecializationId (WITCH_PATRONS, tabella verificata contro Foundry): tradizione, abilita' addestrata (specializationSkills), cantrip hex e incantesimo del familiare entrano in classSpellExtras/witchSpells; manca l'abilita' del familiare del patrono (Familiar of ...): solo testo in WitchModal; incantesimo del familiare a scelta (Summon Animal o Plant or Fungus): witchSpells ignora gli array, non viene concesso"
+ },
+ "Seneschal": {
+  "status": "P",
+  "priority": "M",
+  "note": "tradizione/abilita'/cantrip Manifest Will presenti in WITCH_PATRONS, ma familiarSpell 'any-1st' non risolvibile (nessun incantesimo concesso); dedizione Seneschal Witch obbligatoria al 2o livello non gestita; manca l'abilita' del familiare"
+ },
+ "Patron": {
+  "status": "P",
+  "priority": "M",
+  "note": "scelta del patrono in classSpecializations (witch_patrons) propagata a tradizione, abilita', prima lezione, cantrip hex, incantesimo del familiare; GrantItem dell'abilita' unica del familiare non letto (vedi singoli patroni); la migrazione svuota i vecchi lesson_*"
+ },
+ "Patron Theme": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo narrativo (nessuna regola)"
+ },
+ "Familiar (Witch)": {
+  "status": "P",
+  "priority": "M",
+  "note": "il familiare si crea a mano in PetsPanel (createFamiliar, generico); non calcolati: abilita' extra del Witch (una unica del patrono sempre selezionata + una giornaliera, un'altra a 6/12/18), 10 cantrip + 5 incantesimi iniziali nel libro del familiare (SpellsPanel lo mostra come 'Familiare', aggiunta manuale senza limiti); GrantItem/ActiveEffectLike familiarAbilities non letti"
+ },
+ "Hex Spells": {
+  "status": "P",
+  "priority": "M",
+  "note": "scelta Patron's Puppet/Phase Familiar (featurePlanChoices -> witchHexSpell) aggiunta ai focus spell in classSpellExtras; riserva focus iniziale 1 (focusCalculator, classe Witch); NON tracciati: un solo hex per turno, Refocus di 10 minuti col familiare"
+ },
+ "Hexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "etichetta di UI senza JSON Foundry (WitchModal); nessun effetto"
+ },
+ "Witch Lessons": {
+  "status": "A",
+  "priority": "M",
+  "note": "lezioni scelte con i talenti Basic/Greater/Major Lesson (ChoiceSet item:tag:witch-lesson in featChoiceParsing); witchSpells.getCharacterWitchLessons le rilegge a ogni ricalcolo e aggiunge hex (focus) e incantesimo del familiare (livello <= livello PG, invariante builder rispettata)"
+ },
+ "Witch Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot preparati da WIZARD_PROGRESSION (= BARD_PROGRESSION: 2 slot al liv. 1, 3 per rango, 1 slot di 10o a 19), tradizione dal patrono (classSpellExtras), preparazione a libro (preparedSlots BOOK_CLASSES), rango incantesimi in recalcDefenses; il libro del familiare non limita il numero di incantesimi"
+ },
+ "Lesson of Calamity": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Dreams": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Life": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Protection": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Vengeance": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Decay": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Favors": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Memory": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Mischief": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Shadow": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Snow": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of the Flock": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of the Shark": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Vows": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Bargains": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Death": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Renewal": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of the Frozen Queen": {
+  "status": "A",
+  "priority": "-",
+  "note": "hex (focus spell) e incantesimo del familiare presi dal testo Foundry (witchSpells.getWitchLessons) e concessi alla lezione scelta tramite lezione-talento, livello <= livello PG"
+ },
+ "Lesson of Elements": {
+  "status": "P",
+  "priority": "L",
+  "note": "hex Elemental Betrayal concesso; l'incantesimo del familiare e' a scelta tra 4 (Breathe Fire, Air Bubble, Hydraulic Push, Pummeling Rubble) e witchSpells concede solo lezioni con esattamente 2 UUID: il familiare non riceve nulla"
+ },
+ "Magical Fortitude": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperta al 5 (classProgressions witch: fortitude [5,2]), ricalcolata da zero"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango CD/attacco incantesimi esperto al 7 (FULL_CASTER, recalculateSpellcastingProficiency)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango CD/attacco incantesimi maestro al 15 (FULL_CASTER, recalculateSpellcastingProficiency)"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango CD/attacco incantesimi leggendario al 19 (FULL_CASTER, recalculateSpellcastingProficiency)"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperti al 9 (classProgressions witch: reflex [9,2])"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperta all'11 (classProgressions witch: perception [11,2])"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "L",
+  "note": "armi semplici e senz'armi esperte all'11 (classProgressions); la specializzazione critica della regola Foundry non e' stata verificata per la Strega"
+ },
+ "Defensive Robes": {
+  "status": "A",
+  "priority": "-",
+  "note": "difesa senza armatura esperta al 13 (classProgressions witch: unarmored [13,2])"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2/+3/+4 danni con armi/senz'armi esperti+ dal 13 (weaponSpecialization.ts CASTER_LEVELS spec 13, usato in damageBreakdown)"
+ },
+ "Will of the Pupil": {
+  "status": "P",
+  "priority": "M",
+  "note": "Volonta' maestra al 17 (classProgressions will [17,3]); NON applicato il successo che diventa critico nei TS Volonta' (AdjustDegreeOfSuccess non e' letto da nessun codice)"
+ },
+ "Patron's Gift": {
+  "status": "A",
+  "priority": "L",
+  "note": "1 slot di 10o rango al 19 grazie a BARD_PROGRESSION (commento 'Magnum Opus': coincidenza funzionale); la restrizione sugli slot di 10o rango non e' applicata"
+ },
+ "Cackle": {
+  "status": "A",
+  "priority": "-",
+  "note": "il talento concede il focus spell Cackle (witchSpells.getWitchSpells, livello <= livello PG, riserva focus invariata); rimossi i segnaposto in witchHexes.ts"
+ },
+ "Cauldron": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessun lettore della CraftingAbility/voce 'cauldron' (craftingSlots non la gestisce, CraftingPanel solo erborista/snare): niente formule di pozioni/oli, niente oggetto temporaneo; solo testo in WitchModal; il tipo witchCauldron in character.ts non e' usato"
+ },
+ "Witch's Armaments": {
+  "status": "A",
+  "priority": "-",
+  "note": "ChoiceSet witchs-armaments + Strike rule: unghie 1d6 / fauci 1d8 / capelli 1d4 con tratti, via activeRules + getRuleGrantedStrikes (predicato su roll option risolto); ripetibile; il campo character.witchArmaments non e' usato; nome dello Strike capelli corretto in Hair; detector con apostrofo (isFeat) ora riconoscono slug e rawId"
+ },
+ "Wortwitch": {
+  "status": "B",
+  "priority": "M",
+  "note": "solo detector hasWortwitch: familiare leshy e ignorare le penalita' da fogliame non calcolati (ActiveEffectLike familiarAbilities non letto)"
+ },
+ "Basic Lesson": {
+  "status": "A",
+  "priority": "-",
+  "note": "ChoiceSet delle lezioni (featChoiceParsing, filtro per livello della lezione) -> hex e incantesimo del familiare concessi da classSpellExtras; vedi singole lezioni (Elements: familiare a scelta non concesso); Major Lesson ripetibile"
+ },
+ "Greater Lesson": {
+  "status": "A",
+  "priority": "-",
+  "note": "ChoiceSet delle lezioni (featChoiceParsing, filtro per livello della lezione) -> hex e incantesimo del familiare concessi da classSpellExtras; vedi singole lezioni (Elements: familiare a scelta non concesso); Major Lesson ripetibile"
+ },
+ "Major Lesson": {
+  "status": "A",
+  "priority": "-",
+  "note": "ChoiceSet delle lezioni (featChoiceParsing, filtro per livello della lezione) -> hex e incantesimo del familiare concessi da classSpellExtras; vedi singole lezioni (Elements: familiare a scelta non concesso); Major Lesson ripetibile"
+ },
+ "Familiar's Language": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector/testo (ItemAlteration non letto): linguaggio col famiglio, nessun numero"
+ },
+ "Scatter Swarm": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione del familiare solo testo (nessun lettore, nessuna azione nel pannello)"
+ },
+ "Improved Familiar (Witch)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; il detector hasImprovedFamiliar usa lo slug 'improved-familiar' (probabilmente diverso da 'improved-familiar-witch'); nessun conteggio abilita' del familiare"
+ },
+ "Portents of the Haruspex": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione con d12 sul tipo di danno e debolezza = livello: solo testo"
+ },
+ "Rites of Convocation": {
+  "status": "B",
+  "priority": "L",
+  "note": "rito di 10 min che sostituisce un incantesimo preparato con un summon: nessuna logica"
+ },
+ "Sympathetic Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike con -1/-2 ai TS del bersaglio contro i tuoi hex: debuff sul nemico non tracciato; solo detector (RollOption/Note Foundry non letti)"
+ },
+ "Syu Tak-nwa's Skillful Tresses": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo narrativo (Interact con i capelli)"
+ },
+ "Ceremonial Knife": {
+  "status": "B",
+  "priority": "L",
+  "note": "pugnale-bacchetta giornaliero: nessuna logica, solo testo"
+ },
+ "Syu Tak-nwa's Deadly Hair": {
+  "status": "A",
+  "priority": "-",
+  "note": "i capelli (Living Hair) passano a 1d6 contundente con tratto grapple (applyDeadlyHair in grantedUnarmedStrikes)"
+ },
+ "Wild Witch's Armaments": {
+  "status": "P",
+  "priority": "M",
+  "note": "aculei (quills) 1d4 perforanti, 15 ft, dart, solo con Living Hair (grantedUnarmedStrikes); unghie: modificatore opzionale sul danno (mezzo livello, slashing) che il giocatore conferma al secondo colpo consecutivo (situationalEffects, getWildNailsDamage); NON applicato: Sickened delle fauci su critico (solo ricordare il TS contro la CD piu alta tra classe e incantesimi)"
+ },
+ "Witch's Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "consapevolezza e incantesimi a contatto a 9 m sul prescelto: solo testo (ItemAlteration non letto)"
+ },
+ "Murksight": {
+  "status": "B",
+  "priority": "L",
+  "note": "ignorare penalita' di nebbia/precipitazioni non calcolato: solo testo"
+ },
+ "Spirit Familiar (Witch)": {
+  "status": "B",
+  "priority": "L",
+  "note": "concede l'attivita' Shed Spirit al familiare: nessuna azione/tiro implementato (vedi Shed Spirit), solo badge in WitchModal"
+ },
+ "Stitched Familiar": {
+  "status": "B",
+  "priority": "L",
+  "note": "concede l'attivita' Stitching Strike al familiare: nessuna azione implementata, solo badge in WitchModal"
+ },
+ "Syu Tak-nwa's Hexed Locks": {
+  "status": "B",
+  "priority": "L",
+  "note": "capelli con portata e consegna hex via Strike: solo testo"
+ },
+ "Witch's Bottle": {
+  "status": "B",
+  "priority": "L",
+  "note": "pozione-hex (10 min, 1 PF): solo testo"
+ },
+ "Double, Double": {
+  "status": "B",
+  "priority": "M",
+  "note": "ActiveEffectLike su crafting.entries.cauldron.batchSize non letto da nessuno (Cauldron non e' implementato): nessun effetto"
+ },
+ "Witch's Communion": {
+  "status": "B",
+  "priority": "L",
+  "note": "numero di cariche = mod. Intelligenza: Witch's Charge non implementato, solo testo"
+ },
+ "Coven Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: bonus di status ai danni dell'incantesimo alleato = rango; nessuna reazione ne' calcolo"
+ },
+ "Familiar's Eyes": {
+  "status": "B",
+  "priority": "L",
+  "note": "proiezione dei sensi: solo testo (ItemAlteration non letto)"
+ },
+ "Hex Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "il Refocus (RestModal, getFocusAfterRefocus) riempie tutta la riserva focus con Hex Focus attivo (livello <= livello PG), altrimenti +1; rimosso il segnaposto refocusWitchFocusPoints"
+ },
+ "Witch's Broom": {
+  "status": "B",
+  "priority": "L",
+  "note": "volo 6 m con oggetto unto: solo testo"
+ },
+ "Patron's Presence": {
+  "status": "B",
+  "priority": "L",
+  "note": "attivita' del familiare (emanazione 4,5 m, Volonta' contro la CD incantesimi, Stupefied 2/3) 1/ora: nessuna azione ne' tiro implementati; vale sia per il talento sia per l'azione"
+ },
+ "Rites of Transfiguration": {
+  "status": "B",
+  "priority": "L",
+  "note": "rito di 10 min per sostituire un incantesimo preparato con Cursed Metamorphosis: nessuna logica"
+ },
+ "Siphon Power": {
+  "status": "B",
+  "priority": "L",
+  "note": "lancio gratuito 1/giorno di un incantesimo del familiare: nessuna logica (ItemAlteration non letto), solo detector"
+ },
+ "Patron's Claim": {
+  "status": "B",
+  "priority": "L",
+  "note": "attivita' del familiare 10d10 spirito, TS base contro la CD incantesimi, Drained e recupero di 1 PF, 1/ora: nessuna azione ne' tiro; vale sia per il talento sia per l'azione"
+ },
+ "Split Hex": {
+  "status": "B",
+  "priority": "M",
+  "note": "secondo bersaglio con rango -2 per un hex nocivo: solo sezione di testo in WitchModal (nessun toggle ne' calcolo)"
+ },
+ "Demon's Hair": {
+  "status": "B",
+  "priority": "L",
+  "note": "capelli con portata, velocizzato permanente, Strike con l'hex: solo testo, nessun effetto"
+ },
+ "Hex Master": {
+  "status": "B",
+  "priority": "M",
+  "note": "nessun limite 'un hex per turno' e' tracciato in ogni caso; Cackle che sostiene tutti gli hex: solo testo"
+ },
+ "Patron's Truth": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot di 10o rango a 20 aggiunto in classSpellExtras (come Mortem Ultimatum del Necromante), solo con il talento e livello 20"
+ },
+ "Witch's Hut": {
+  "status": "B",
+  "priority": "L",
+  "note": "costrutto animato: solo testo"
+ },
+ "Shed Spirit": {
+  "status": "B",
+  "priority": "L",
+  "note": "attivita' del familiare (1/10 min, danno spirito a d6 crescenti, cura meta' del danno): nessuna azione ne' tiro implementati"
+ },
+ "Stitching Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "attivita' del familiare: nessuna azione ne' tiro implementati"
+ }
+}
