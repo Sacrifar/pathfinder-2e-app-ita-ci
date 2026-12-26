@@ -1,0 +1,52 @@
+{
+ "Able Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Advanced Seeker of Truths": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eldritch Researcher Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "abilita' via ChoiceSet+ActiveEffectLike e FlatModifier; 'eldritch-researcher' NON e' in DEDICATION_SPELLCASTING: nessuna voce di lancio; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Entities From Afar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incredible Recollection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Know It All (Eldritch Researcher)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lorefinder": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Seeker of Truths": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Strange Script": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier prove con predicato (opzionale)"
+ },
+ "Words of Unraveling": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
