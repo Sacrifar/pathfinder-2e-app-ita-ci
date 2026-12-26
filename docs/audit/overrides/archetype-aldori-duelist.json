@@ -1,0 +1,72 @@
+{
+ "Saving Slash": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "One-On-One": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Aldori's Retort": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Duelist's Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tempo Duelist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Devastating Duelist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Aldori Duelist Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Acrobatica/Atletica (ChoiceSet+ActiveEffectLike, featSkillEffects) e GrantItem; MartialProficiency (spada da duello Aldori) non letta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Dueling Acumen": {
+  "status": "P",
+  "priority": "L",
+  "note": "riferimento a initiativeSkill: tiro iniziativa con Dueling Lore; resto testo"
+ },
+ "Aldori Swordlord": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Swordlord Exile": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno spada Aldori con predicato: opzionale; resto testo"
+ },
+ "Aldori Parry": {
+  "status": "D",
+  "priority": "M",
+  "note": "AdjustModifier/ItemAlteration (tratto parry) non letti"
+ },
+ "Duelist's Edge": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier iniziativa +2 con predicato (opzionale); trigger/estrazione testo"
+ },
+ "Aldori Riposte": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unnerving Prowess": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
