@@ -1,0 +1,32 @@
+{
+ "Banshee Cry Display": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem azione: solo testo"
+ },
+ "Coughing Dragon Display": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem azione: solo testo"
+ },
+ "Expert Fireworks Crafter": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActiveEffectLike resources.versatileVials non letta"
+ },
+ "Firework Technician Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza curata (featSkillGrants); SpecialResource/CraftingAbility/GrantItem azioni non letti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Goblin Jubilee Display": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem azione: solo testo"
+ },
+ "Jumping Jenny Display": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem azione: solo testo"
+ }
+}
