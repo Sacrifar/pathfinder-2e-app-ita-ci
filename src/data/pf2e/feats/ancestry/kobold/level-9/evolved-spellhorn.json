@@ -1,0 +1,66 @@
+{
+    "_id": "ELbjdZtAGppc1b30",
+    "folder": "HuUvevadVxKumpH6",
+    "img": "icons/sundries/books/book-red-exclamation.webp",
+    "name": "Evolved Spellhorn",
+    "system": {
+        "actionType": {
+            "value": "passive"
+        },
+        "actions": {
+            "value": null
+        },
+        "category": "ancestry",
+        "description": {
+            "value": "<p>Your inborn arcane power grows. Choose one common 1st-rank arcane spell and one common 2nd-rank arcane spell. You can cast each of these spells once per day as arcane innate spells.</p>"
+        },
+        "level": {
+            "value": 9
+        },
+        "prerequisites": {
+            "value": []
+        },
+        "publication": {
+            "license": "ORC",
+            "remaster": true,
+            "title": "Pathfinder Player Core 2"
+        },
+        "rules": [
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:1",
+                        "item:tradition:arcane",
+                        "item:rarity:common"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "rank1",
+                "key": "ChoiceSet",
+                "prompt": "Choose common 1st-rank arcane innate spell"
+            },
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:2",
+                        "item:tradition:arcane",
+                        "item:rarity:common"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "rank2",
+                "key": "ChoiceSet",
+                "prompt": "Choose common 2nd-rank arcane innate spell"
+            }
+        ],
+        "traits": {
+            "rarity": "common",
+            "value": [
+                "kobold"
+            ]
+        }
+    },
+    "type": "feat"
+}
