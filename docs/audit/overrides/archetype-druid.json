@@ -1,0 +1,42 @@
+{
+ "Expert Druid Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Druid Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Druid Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Natura (ActiveEffectLike), lingua Wildsong (subfeatures), competenza di lancio e voce primale (dedicationSpellcasting), scelta ordine (archetypeChoiceOptions); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Druid Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Basic Wilding": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento druido 1-2; filtro livello non verificato"
+ },
+ "Order Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo d'ordine focus (archetypeSpellFeats choice 'order', DruidModal)"
+ },
+ "Advanced Wilding": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento druido (meta' livello) non offerta"
+ },
+ "Primal Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot aggiuntivi (ARCHETYPE_BREADTH_FEATS druid)"
+ }
+}
