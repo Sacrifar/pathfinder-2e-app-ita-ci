@@ -1,0 +1,446 @@
+/**
+ * Psychic Archetype Modal Styles
+ * Psychic-themed with purple and cyan colors (mental/psychic theme)
+ */
+
+.psychic-archetype-modal-content {
+    padding: 20px;
+    max-width: 800px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================*/
+
+.psychic-archetype-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.psychic-archetype-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: 2px solid #2c3e50;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.psychic-archetype-tab:hover {
+    background: #3d566e;
+    border-color: #9b59b6;
+}
+
+.psychic-archetype-tab.active {
+    background: #8e44ad;
+    border-color: #8e44ad;
+    border-bottom-color: #8e44ad;
+    margin-bottom: -10px;
+}
+
+.psychic-archetype-tab .badge {
+    text-transform: none;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 0.85em;
+    font-weight: normal;
+    color: #fff;
+}
+
+.psychic-archetype-tab .badge.active {
+    background: #1e7e46;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================*/
+
+.archetype-info {
+    margin-bottom: 20px;
+}
+
+:where(.psychic-archetype-modal-content) .section-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--desktop-text);
+    margin-bottom: 10px;
+}
+
+:where(.psychic-archetype-modal-content) .subsection-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--desktop-text);
+    margin: 15px 0 10px 0;
+}
+
+.archetype-description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.mind-display {
+    background: rgba(155, 89, 182, 0.1);
+    border: 1px solid #9b59b6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.mind-description {
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.mind-source {
+    color: #95a5a6;
+    font-size: 0.9em;
+}
+
+.cantrip-display {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.cantrip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Il foglio è caricato con la scheda: i colori stanno nel contenitore per non vestire le altre finestre. */
+.cantrip-item {
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 0.9em;
+}
+
+.psychic-archetype-modal-content .cantrip-item {
+    background: rgba(52, 152, 219, 0.2);
+    border-color: #3498db;
+    color: #85c1e9;
+}
+
+.focus-pool-display {
+    background: rgba(142, 68, 173, 0.1);
+    border: 1px solid #8e44ad;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.focus-pool-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--desktop-accent-purple-light);
+    min-width: 80px;
+    text-align: center;
+}
+
+.feats-display {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.feats-display h3 {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.feats-display ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.feat-item {
+    margin-bottom: 8px;
+}
+
+.no-dedication {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   MIND SELECTION TAB
+   ============================================*/
+
+.mind-selection {
+    padding: 10px 0;
+}
+
+.current-mind {
+    margin-bottom: 20px;
+}
+
+.mind-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.mind-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.mind-card:hover {
+    border-color: #9b59b6;
+}
+
+.mind-card.selected {
+    background: rgba(155, 89, 182, 0.2);
+    border-color: #9b59b6;
+}
+
+.mind-card .mind-name {
+    font-weight: bold;
+    color: var(--desktop-accent-purple-light);
+    margin-bottom: 8px;
+}
+
+.mind-card .mind-desc {
+    color: #bdc3c7;
+    font-size: 0.9em;
+    margin-bottom: 8px;
+}
+
+.mind-card .mind-cantrips {
+    font-size: 0.75em;
+    color: #95a5a6;
+}
+
+/* ============================================
+   SPELLS TAB
+   ============================================*/
+
+.spells-tab {
+    padding: 10px 0;
+}
+
+.spellcasting-info {
+    background: rgba(155, 89, 182, 0.1);
+    border: 1px solid #9b59b6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.rank-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.rank-label {
+    font-weight: 500;
+}
+
+.rank-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--desktop-accent-purple-light);
+}
+
+.slots-display {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.slot-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.slot-label {
+    font-weight: 500;
+}
+
+.slot-value {
+    color: var(--desktop-accent-purple-light);
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.granted-spells {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.spells-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.spell-item {
+    background: rgba(52, 152, 219, 0.2);
+    border: 1px solid #3498db;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 0.9em;
+    color: #85c1e9;
+    text-align: center;
+}
+
+.available-cantrips {
+    background: rgba(46, 204, 113, 0.1);
+    border: 1px solid #2ecc71;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.cantrips-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cantrip-chip {
+    background: rgba(46, 204, 113, 0.2);
+    border: 1px solid #2ecc71;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.9em;
+    color: #58d68d;
+    position: relative;
+    padding-right: 24px;
+}
+
+.cantrip-chip .selected-badge {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #58d68d;
+    font-weight: bold;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================*/
+
+.feats-tab {
+    padding: 10px 0;
+}
+
+.feat-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+.feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.feat-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: border-color 0.2s ease;
+}
+
+.feat-card:hover {
+    border-color: #9b59b6;
+}
+
+.feat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.feat-name {
+    font-weight: bold;
+}
+
+.feat-level {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.psychic-archetype-modal-content .feat-level {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+}
+
+.feat-description {
+    color: #bdc3c7;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.no-feats {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================*/
+
+@media (max-width: 600px) {
+    .psychic-archetype-tabs {
+        flex-wrap: wrap;
+    }
+
+    .psychic-archetype-tab {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 120px;
+    }
+
+    .mind-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .spells-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .focus-pool-display {
+        flex-direction: column;
+    }
+}
