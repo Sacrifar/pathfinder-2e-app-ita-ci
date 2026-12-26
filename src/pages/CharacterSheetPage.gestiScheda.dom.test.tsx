@@ -1,0 +1,332 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('firebase/firestore', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../services/firebase', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirebase);
+
+import { emptyCustomPack, exportCustomPackJson, importCustomPackJson, resetCustomPackCache, setCustomPack } from '../utils/customPack';
+import { getCraftingFormulaItems } from '../utils/alchemicalCraftingFormulas';
+import { SHEET_MOBILE_MEDIA_QUERY } from '../hooks/useMediaQuery';
+import { apriScheda, chiudiPagina, conTesto, guerriero, monete, premi, preparaPagina, pulsante, riapri, salvato, scheda, scrivi, tutti, uno } from './schedaVeraTestUtils';
+
+beforeEach(() => {
+    preparaPagina();
+    resetCustomPackCache();
+    vi.stubGlobal('alert', vi.fn());
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+});
+afterEach(chiudiPagina);
+afterEach(resetCustomPackCache);
+
+const ca = () => Number(uno('.survival-ac .ac-value').textContent);
+
+describe('Libreria dei bonus', () => {
+    async function modello(destinazione: string, condizione = '', durataSalvata = '3') {
+        const apri = () => premi(pulsante(/^(\+Bonus|Aggiungi bonus personalizzato)$/));
+        await apri();
+        await premi(pulsante('Bonus personalizzato'));
+        const [nome, valore, durata, fonte, quando] = tutti<HTMLInputElement>('.custom-buff-form input');
+        const [tipo, bersaglio] = tutti<HTMLSelectElement>('.custom-buff-form select');
+        await scrivi(nome, 'Riparo');
+        await scrivi(valore, '2');
+        await scrivi(tipo, 'circumstance');
+        await scrivi(bersaglio, destinazione);
+        await scrivi(durata, durataSalvata);
+        await scrivi(fonte, 'Scudo di prova');
+        if (condizione) await scrivi(quando, condizione);
+        if (destinazione === 'resistance') await scrivi(tutti<HTMLSelectElement>('.custom-buff-form select')[1], 'cold');
+        await premi(pulsante('Salva come modello'));
+        const json = exportCustomPackJson();
+        await premi('.buff-browser-modal .modal-close');
+        setCustomPack(emptyCustomPack());
+        expect(importCustomPackJson(json)).toMatchObject({ ok: true, added: 1 });
+        await apri();
+        await premi(pulsante(/Libreria \(1\)/));
+        await premi(pulsante('Applica', uno('.custom-buff-library')));
+    }
+
+    it('Salva come modello, esporta, importa e applica con durata, fonte e CA', async () => {
+        await apriScheda(guerriero());
+        const base = ca();
+        await modello('ac');
+        expect(ca()).toBe(base + 2);
+        expect(uno('.effect-duration').textContent).toBe('3r');
+        expect(uno('.effect-source').textContent).toContain('Scudo di prova');
+        await premi(tutti('.duration-control button')[0]);
+        await riapri();
+        expect(uno('.effect-duration').textContent).toBe('2r');
+        expect(salvato().buffs.find(b => b.name === 'Riparo')).toMatchObject({ type: 'circumstance', selector: 'ac', bonus: 2 });
+        await premi('.remove-effect-btn');
+        expect(ca()).toBe(base);
+    });
+
+    it('sul telefono la pausa congela il modello e la rimozione non lo rigenera', async () => {
+        localStorage.setItem('pf2e-mobile-ui', 'attuale');
+        const match = window.matchMedia.bind(window);
+        vi.spyOn(window, 'matchMedia').mockImplementation(q => match(q === SHEET_MOBILE_MEDIA_QUERY ? 'screen' : q));
+        await apriScheda(guerriero());
+        await premi(conTesto('[role=tab]', 'Difesa'));
+        await modello('ac');
+        const durata = () => uno<HTMLInputElement>('.mobile-buff input[type=number]');
+        expect(durata().value).toBe('3');
+        await premi('.mobile-buff input[type=checkbox]');
+        await scrivi(durata(), '2');
+        await premi(pulsante('Fine turno'));
+        await premi(pulsante('Inizio turno'));
+        expect(durata().value).toBe('2');
+        await premi('.mobile-buff input[type=checkbox]');
+        expect(durata().value).toBe('2');
+        await premi('.mobile-buff > button');
+        expect(tutti('.mobile-buff')).toHaveLength(0);
+        expect(salvato().customBuffs).toEqual([]);
+    });
+
+    it('il riposo termina solo i modelli con durata', async () => {
+        await apriScheda(guerriero());
+        const base = ca();
+        await modello('ac');
+        setCustomPack(emptyCustomPack());
+        await modello('ac', '', '');
+        expect(tutti('.effect-duration')).toHaveLength(1);
+        expect(ca()).toBe(base + 2);
+        await premi(pulsante('Riposo'));
+        await premi(pulsante('Riposo lungo'));
+        await premi(pulsante(/Esegui Riposo Lungo/));
+        expect(ca()).toBe(base + 2);
+        expect(tutti('.effect-duration')).toHaveLength(0);
+        expect(salvato().customBuffs).toHaveLength(1);
+    });
+
+    it('conserva la condizione del bonus senza applicarlo sempre', async () => {
+        await apriScheda(guerriero());
+        const base = ca();
+        await modello('ac', 'Contro frecce');
+        expect(ca()).toBe(base);
+        expect(salvato().buffs.find(b => b.name === 'Riparo')).toMatchObject({ condition: 'Contro frecce', duration: 3 });
+    });
+
+    it('conserva tipo, valore e durata della resistenza', async () => {
+        await apriScheda(guerriero());
+        await modello('resistance');
+        await scheda('defense');
+        expect(uno('.resistance-item').textContent).toMatch(/Freddo\s*2/i);
+        await premi(pulsante('+Bonus'));
+        await premi(pulsante(/Libreria \(1\)/));
+        expect(uno('.cbl-applied').textContent).toContain('3');
+        await premi('.buff-browser-modal .modal-close');
+        await premi(pulsante('Inizio turno'));
+        for (const durata of [3, 2, 1]) {
+            expect(salvato().customBuffs?.[0].duration).toBe(durata);
+            expect(uno('.resistance-item').textContent).toMatch(/Freddo\s*2/i);
+            await premi(pulsante('Fine turno'));
+            await premi(pulsante('Inizio turno'));
+        }
+        expect(salvato().customBuffs).toEqual([]);
+        expect(tutti('.resistance-item')).toHaveLength(0);
+    });
+});
+
+it('Difesa rifiuta valori non interi, nulli e negativi e accetta 1 o più', async () => {
+    await apriScheda(guerriero());
+    await scheda('defense');
+    for (const valido of [1, 21]) {
+        await premi(uno('button', conTesto('.defense-section', 'Resistenze e immunità')));
+        await scrivi(uno('#resistance-type'), valido === 1 ? 'Fire' : 'Cold');
+        const aggiungi = pulsante('Aggiungi resistenza');
+        for (const invalido of ['0', '-2', '1.5', '', 'abc', '2abc']) {
+            await scrivi(uno('#resistance-value'), invalido);
+            expect(aggiungi.disabled, invalido).toBe(true);
+            expect(pulsante('Aggiungi immunità').disabled).toBe(false);
+        }
+        await scrivi(uno('#resistance-value'), String(valido));
+        await premi(aggiungi);
+    }
+    await riapri();
+    await scheda('defense');
+    expect(tutti('.resistance-value').map(r => r.textContent)).toEqual(['1', '21']);
+});
+
+describe('Progetti di creazione', () => {
+    const torcia = () => getCraftingFormulaItems().find(item => item.name === 'Torch')!;
+    const artigiano = (pp = 1) => guerriero({
+        manualSkillTraining: ['Crafting'], formulas: [torcia().id], currency: { pp, gp: 0, sp: 0, cp: 0 },
+    });
+    const progetti = async () => { await scheda('crafting'); await premi('#crafting-projects-tab'); };
+    const pannello = () => uno('.crafting-panel');
+    const avvia = () => premi(pulsante('Inizia creazione'));
+    const saldo = async () => { await scheda('gear'); return monete(); };
+    async function nuovo(costo: string) {
+        await progetti();
+        await premi(pulsante(/Nuovo progetto/));
+        await scrivi(uno('select', pannello()), torcia().id);
+        await scrivi(uno('input[type=number]', pannello()), costo);
+    }
+
+    it('mostra i materiali, cambia il platino, lavora, paga il resto e ritira una volta', async () => {
+        await apriScheda(artigiano());
+        await nuovo('4.01');
+        expect(pannello().textContent).toContain('Materiali iniziali: 2 mo, 1 mr');
+        await avvia();
+        expect(pannello().textContent).toContain('20,1 / 40,1 ma');
+        expect(await saldo()).toBe(799);
+        await riapri();
+        await progetti();
+        await premi(pulsante(/Aggiungi giorno di lavoro/));
+        expect(pannello().textContent).toContain('22,1 / 40,1 ma');
+        await premi(pulsante(/Paga 1 mo, 8 ma/));
+        expect(await saldo()).toBe(619);
+        expect(tutti('.gear-name')).toHaveLength(0);
+        await riapri();
+        await progetti();
+        await premi(pulsante('Raccogli oggetto'));
+        expect(pannello().textContent).toContain('Nessun progetto');
+        expect(await saldo()).toBe(619);
+        expect(tutti('.gear-name').map(el => el.textContent?.trim())).toEqual(['Torcia']);
+    });
+
+    it('in inglese indica le monete di materiali, saldo e rimborso', async () => {
+        localStorage.setItem('pf2e-language', 'en');
+        await apriScheda(artigiano());
+        await progetti();
+        await premi(pulsante(/New Project/));
+        await scrivi(uno('select', pannello()), torcia().id);
+        await scrivi(uno('input[type=number]', pannello()), '1.50');
+        expect(pannello().textContent).toContain('Starting materials: 7 sp, 5 cp');
+        await premi(pulsante('Start Crafting'));
+        expect(pannello().textContent).toContain('Pay 7 sp, 5 cp and finish');
+        await premi(pulsante('Cancel project and recover 7 sp, 5 cp'));
+        expect(await saldo()).toBe(1000);
+    });
+
+    it('senza fondi non parte e non consuma il progetto se manca il saldo', async () => {
+        await apriScheda(artigiano());
+        await nuovo('21');
+        await avvia();
+        expect(alert).toHaveBeenCalledWith('Fondi insufficienti');
+        expect(salvato().crafting?.projects ?? []).toHaveLength(0);
+        await scrivi(uno('input[type=number]', pannello()), '12');
+        await avvia();
+        await premi(pulsante(/Paga 6 mo/));
+        expect(alert).toHaveBeenCalledTimes(2);
+        expect(pannello().textContent).toContain('60 / 120 ma');
+        expect(await saldo()).toBe(400);
+    });
+
+    it('annulla dopo livello su e giù e ricarica, rimborsa una volta e solo prima del lavoro', async () => {
+        await apriScheda(artigiano());
+        await nuovo('3.50');
+        await avvia();
+        await premi(tutti('.topbar-right .level-btn')[1]);
+        await premi(tutti('.topbar-right .level-btn')[0]);
+        expect(await saldo()).toBe(825);
+        await riapri();
+        await progetti();
+        await premi(pulsante(/Annulla progetto/));
+        expect(await saldo()).toBe(1000);
+        await nuovo('3.50');
+        await avvia();
+        await premi(pulsante(/Aggiungi giorno di lavoro/));
+        await premi(pulsante(/Annulla progetto/));
+        expect(pannello().textContent).toContain('Nessun progetto');
+        expect(await saldo()).toBe(825);
+    });
+
+    it('finisce col solo lavoro e raccoglie senza pagare altro', async () => {
+        await apriScheda(artigiano());
+        await nuovo('0.4');
+        await avvia();
+        await premi(pulsante(/Aggiungi giorno di lavoro/));
+        await premi(pulsante('Raccogli oggetto'));
+        expect(await saldo()).toBe(980);
+        expect(uno('.gear-name').textContent).toContain('Torcia');
+    });
+
+    it('non arrotonda prezzi sotto il rame e rimborsa anche un saldo pagato senza lavorare', async () => {
+        await apriScheda(artigiano());
+        await nuovo('0.001');
+        expect(pulsante('Inizia creazione').disabled).toBe(true);
+        await scrivi(uno('input[type=number]', pannello()), '0.03');
+        await avvia();
+        await premi(pulsante(/Paga 1 mr/));
+        expect(await saldo()).toBe(997);
+        await progetti();
+        await premi(pulsante(/Annulla progetto e recupera 3 mr/));
+        expect(await saldo()).toBe(1000);
+        expect(tutti('.gear-name')).toHaveLength(0);
+    });
+
+    it('un progetto precedente senza materiali versati continua gratis', async () => {
+        const vecchio = { id: 'storico', name: 'Torch', targetValue: 4, progress: 2, daysSpent: 1, isFinished: false };
+        await apriScheda({ ...artigiano(0), crafting: { projects: [vecchio], dailyItems: [] } });
+        await progetti();
+        expect(pannello().textContent).not.toMatch(/Paga|rimborso/);
+        await premi(pulsante(/Aggiungi giorno di lavoro/));
+        await premi(pulsante('Raccogli oggetto'));
+        expect(await saldo()).toBe(0);
+        expect(uno('.gear-name').textContent).toContain('Torcia');
+    });
+});
+
+describe('Aggiungi condizione', () => {
+    const aggiungi = () => uno<HTMLButtonElement>('.condition-browser-modal .add-btn');
+    async function scegli(nome: string, valore?: number) {
+        await premi(pulsante('+Condiz.'));
+        await premi(conTesto('.condition-browser-modal [role=option]', nome));
+        if (valore) await scrivi(uno('.condition-browser-modal input[type=number]'), String(valore));
+    }
+
+    it('Spaventato 1 poi 3 cambia la CA una volta sola, 1 e 3 non la rialzano', async () => {
+        await apriScheda(guerriero());
+        const base = ca();
+        await scegli('Spaventato', 1);
+        await premi(aggiungi());
+        expect(ca()).toBe(base - 1);
+        await scegli('Spaventato', 3);
+        await premi(aggiungi());
+        expect(ca()).toBe(base - 3);
+        await riapri();
+        expect(ca()).toBe(base - 3);
+        expect(salvato().conditions).toHaveLength(1);
+        await scegli('Spaventato', 1);
+        expect(aggiungi().disabled).toBe(true);
+        expect(aggiungi().textContent).toContain('Già nel personaggio');
+        await scrivi(uno('.condition-browser-modal input[type=number]'), '3');
+        expect(aggiungi().disabled).toBe(true);
+        await scrivi(uno('.condition-browser-modal input[type=number]'), '4');
+        await premi(aggiungi());
+        expect(ca()).toBe(base - 4);
+        await premi(pulsante('Fine turno'));
+        expect(ca()).toBe(base - 3);
+    });
+
+    it('riconosce anche lo slug e non duplica una condizione senza valore', async () => {
+        await apriScheda(guerriero({ conditions: [{ id: 'fatigued' }, { id: 'frightened', value: 1 }] }));
+        await scegli('Affaticato');
+        expect(aggiungi().disabled).toBe(true);
+        await premi(conTesto('.condition-browser-modal [role=option]', 'Spaventato'));
+        await scrivi(uno('.condition-browser-modal input[type=number]'), '2');
+        await premi(aggiungi());
+        expect(salvato().conditions).toEqual([{ id: 'fatigued' }, { id: 'frightened', value: 2 }]);
+    });
+
+    it('Ferito si conta solo quando si ottiene Morente, con i rispettivi massimi', async () => {
+        await apriScheda(guerriero());
+        await scegli('Ferito', 1);
+        await premi(aggiungi());
+        await scegli('Morente', 1);
+        await premi(aggiungi());
+        expect(salvato().conditions.map(c => c.value)).toEqual([1, 2]);
+        await scegli('Morente', 3);
+        await premi(aggiungi());
+        expect(salvato().conditions.map(c => c.value)).toEqual([1, 3]);
+        for (const nome of ['Morente', 'Ferito']) {
+            await scegli(nome, 9);
+            await premi(aggiungi());
+        }
+        expect(salvato().conditions.map(c => c.value)).toEqual([3, 4]);
+        await scegli('Ferito', 9);
+        expect(aggiungi().disabled).toBe(true);
+    });
+});
