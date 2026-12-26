@@ -1,0 +1,27 @@
+{
+ "Axe Climber": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Axe Thrower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Log Roll": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Turpin Rowe Lumberjack Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Milling/Forest Lore (featSkillGrants); resto testo"
+ },
+ "Widen the Gap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
