@@ -126,15 +126,18 @@ async function open(character: Character) {
 
 /**
  * Fa l'azione sulla pagina e, sulla stessa scheda di partenza, con le funzioni. `expected` torna null quando non cambia nulla.
- * La scheda mostrata e quella salvata devono coincidere con il risultato delle funzioni.
+ * Dopo una modifica, pagina e salvataggio devono coincidere con il risultato delle funzioni.
+ * Senza modifica resta intatta anche la copia su disco, che può precedere la migrazione in memoria.
  */
 async function same(action: () => void, expected: (before: Character) => Character | null) {
     const before = structuredClone(page());
+    const savedBefore = structuredClone(getCharacter(before.id)!);
     await act(async () => { action(); });
     const result = expected(structuredClone(before));
     const want = result ? prepareCharacterUpdate(result) : before;
     expect(stored(page())).toEqual(stored(want));
-    expect(stored(getCharacter(before.id)!)).toEqual(stored(want));
+    if (result) expect(stored(getCharacter(before.id)!)).toEqual(stored(want));
+    else expect(getCharacter(before.id)).toEqual(savedBefore);
     return { before, changed: JSON.stringify(stored(page())) !== JSON.stringify(stored(before)) };
 }
 

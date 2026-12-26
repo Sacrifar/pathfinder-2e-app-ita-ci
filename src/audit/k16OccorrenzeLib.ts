@@ -31,8 +31,8 @@ export type AuditedRule = Record<string, unknown> & { key?: unknown };
 const RULE_CARRIERS = new Set(['rules', 'rule', 'sourceRules', 'adjustRules', 'itemRules', 'ownRules', 'weaponRules', 'rawRules']);
 
 /**
- * Campi che cambiano da soli tra due scatti dello stesso personaggio (il libro del Mago riceve `dateAdded` quando il ricalcolo crea le voci): senza
- * toglierli ogni regola sembrerebbe avere un effetto. Lo prova k16OccorrenzeStabile.audit.test.ts
+ * Le date non misurano l'effetto di una regola. Gli incantesimi imparati dal Mago possono conservare `dateAdded`,
+ * mentre il ricalcolo ricrea il curriculum senza data. Vedi k16OccorrenzeStabile.audit.test.ts.
  */
 const TIME_FIELDS = new Set(['dateAdded', 'startedAt', 'createdAt', 'updatedAt', 'lastUpdateDate', 'lastModified', 'sourceDate', 'summonedAt', 'timestamp']);
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;

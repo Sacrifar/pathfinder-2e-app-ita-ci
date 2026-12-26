@@ -6,10 +6,10 @@
 import type { LoadedAncestry } from './pf2e-loader';
 import type { CustomAncestry } from '../types/customAncestry';
 import { getCustomAncestries } from '../utils/customPack';
+import { getLanguageInfo } from './languages';
+import { customLanguageName, customTrait } from '../utils/customTerms';
 
 export const CUSTOM_ANCESTRY_SOURCE = 'Custom Pack';
-
-const languageSlug = (name: string) => name.trim().toLowerCase().replace(/\s+/g, '-');
 
 export function customAncestryToLoaded(def: CustomAncestry): LoadedAncestry {
     return {
@@ -21,9 +21,9 @@ export function customAncestryToLoaded(def: CustomAncestry): LoadedAncestry {
         // Fixed boosts first, then the free ones (same encoding as the Foundry ancestries)
         boosts: [...def.boosts, ...Array.from({ length: def.freeBoosts }, () => 'free')],
         flaws: [...def.flaws],
-        languages: def.languages.map(languageSlug),
+        languages: def.languages.map(name => getLanguageInfo(customLanguageName(name))?.slug ?? name),
         bonusLanguages: 0,
-        traits: def.traits.map(t => t.trim().toLowerCase()).filter(Boolean),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         vision: 'normal',
         description: def.description,

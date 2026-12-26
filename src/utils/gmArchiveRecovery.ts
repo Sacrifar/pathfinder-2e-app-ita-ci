@@ -1,12 +1,15 @@
 import { archiveGuard, archiveOwner, invalidateGMReceipt } from './archiveSession';
 import { savePairNoRetry, setItemNoRetry } from './safeStorage';
 
-// Keep the original string outside the JSON archive (no escaping or parsing).
+// Collisions share the owner, archive and millisecond. Treat exhaustion like
+// a failed storage read so every caller aborts before replacing the original.
 export function damagedKey(uid: string | null, key: string): string {
     const prefix = 'pf2e-damaged:' + JSON.stringify(uid) + ':' + key + ':' + Date.now();
-    let dest = prefix;
-    for (let n = 1; localStorage.getItem(dest) !== null; n++) dest = prefix + ':' + n;
-    return dest;
+    for (let n = 0; n < 32; n++) {
+        const dest = n === 0 ? prefix : prefix + ':' + n;
+        if (localStorage.getItem(dest) === null) return dest;
+    }
+    throw new Error('No free archive backup key');
 }
 
 export interface GMRecovery {

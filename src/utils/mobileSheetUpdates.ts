@@ -3,7 +3,7 @@ import { resetSpellSlotUsage } from './spellcastingInitializer';
 import { recalculateCharacter } from './characterRecalculator';
 import { getFeatById } from '../data/pf2e-loader';
 import { parseFeatChoices } from './featChoices';
-import { isInactiveSecondClassGrant } from './featSlotUsage';
+import { isSuspendedFeatGrant } from './featSlotUsage';
 import { appliedCustomBuffIdOfBuff, removeAppliedCustomBuff, setAppliedBuffDuration } from './customBuffLibrary';
 
 export type CustomBuffChange = 'toggle' | 'remove' | 'duration';
@@ -45,7 +45,7 @@ export function setFeatSkillChoice(character: Character, featId: string, level: 
     const feat = getFeatById(featId);
     const index = feat ? parseFeatChoices(feat).findIndex(choice => choice.flag === flag) : -1;
     if (!feat || index < 0) return character;
-    const target = character.feats.findIndex(entry => entry.featId === featId && entry.level === level && !isInactiveSecondClassGrant(character, entry));
+    const target = character.feats.findIndex(entry => entry.featId === featId && entry.level === level && !isSuspendedFeatGrant(character, entry));
     if (target < 0) return character;
     const entry = character.feats[target];
     const choiceMap = Object.fromEntries(Object.entries(entry.choiceMap || {}).filter(([key]) => key !== flag && !key.endsWith(`_${flag}_${index}`)));

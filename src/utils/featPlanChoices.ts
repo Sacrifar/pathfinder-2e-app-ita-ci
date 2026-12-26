@@ -1,7 +1,7 @@
 import { formatMessage } from './formatMessage';
 import type { Character } from '../types';
 import { getWitchLesson } from './witchLessons';
-import { compareFeatSlots, getActiveFeats, getFeatsInPlay, getRedundantFeats, isInactiveSecondClassGrant, matchesMuse } from './featSlotUsage';
+import { compareFeatSlots, getActiveFeats, getFeatsInPlay, getRedundantFeats, isSuspendedFeatGrant, matchesMuse } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
 import { canImportPsychicChoices } from './featChoiceMigration';
 import { getBackgroundById, getFeatById, getHeritages, getSpellById, getSpells, getWeapons } from '../data/pf2e-loader';
@@ -91,7 +91,7 @@ export const FEAT_CHOICE_CLEANUPS: readonly {
 /** Replace one entry in place: repeated feats (even at the same level) never edit their neighbour. */
 export function setFeatPlanChoice(character: Character, entryIndex: number, flag: string, value: string, choiceIndex?: number): Character {
     const entry = character.feats[entryIndex];
-    if (entry && isInactiveSecondClassGrant(character, entry)) return character;
+    if (entry && isSuspendedFeatGrant(character, entry)) return character;
     const feat = entry && getFeatById(entry.featId);
     if (!feat) return character;
     const parsed = parseFeatChoices(feat);
@@ -229,7 +229,7 @@ function societyChoices(character: Character, index: number) {
     const saved = societyName(entry.choiceMap?.secretSociety);
     // feats-grezzo: anche una copia pianificata a un livello futuro riserva la sua società.
     const others = new Set(character.feats.flatMap((f, i) => {
-        if (isInactiveSecondClassGrant(character, f)) return [];
+        if (isSuspendedFeatGrant(character, f)) return [];
         const value = societyName(f.choiceMap?.secretSociety);
         return value && i !== index && getFeatById(f.featId)?.id === 'secret-speech' ? [value.toLowerCase()] : [];
     }));
@@ -375,7 +375,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
     const optional = new Set<string>();
     plan.feats.forEach((entry, entryIndex) => {
         if (onlyEntryIndex !== undefined && entryIndex !== onlyEntryIndex) return;
-        if (isInactiveSecondClassGrant(plan, entry)) return;
+        if (isSuspendedFeatGrant(plan, entry)) return;
         if (redundant.has(entry)) optional.add(`feat-${entryIndex}`);
         // Options are local to the branch, but callbacks and row IDs always
         // refer to the unfiltered saved plan.
@@ -848,7 +848,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
             // The free-text box takes the existing Lores as suggestions, minus the ones the character already has and the ones other
             // copies of this feat name; any other name can still be typed
             const otherLores = !loreText ? [] : character.feats.filter((f, i) => i !== position
-                && !isInactiveSecondClassGrant(character, f) && getFeatById(f.featId)?.id === feat.id)
+                && !isSuspendedFeatGrant(character, f) && getFeatById(f.featId)?.id === feat.id)
                 .map(f => getFeatChoiceValue(f, feat, choice.flag, index)).filter((v): v is string => !!v?.trim()).map(v => normalizeLoreName(v).toLowerCase());
             const loreOptions = loreText ? getLoreSuggestions(character, labels.language, raw).filter(o => !otherLores.includes(o.value.toLowerCase()) && !heldElsewhere(o.value) && !isFixedRank(o.value)) : [];
             // A grant's closed menu with nothing left to pick (both already expert) is no box; a saved value keeps it in the list

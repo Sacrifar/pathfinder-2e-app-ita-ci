@@ -932,42 +932,6 @@
     "extraTypedDamage": [],
     "labelTypedDamage": []
    }
-  },
-  "1:ShBashCoreRu1e0": {
-   "card": "1d4+1 bludgeoning",
-   "breakdown": {
-    "base": [
-     {
-      "label": "Base Weapon",
-      "labelIt": "Danno Base",
-      "value": "1d4",
-      "type": "base",
-      "damageType": "bludgeoning"
-     }
-    ],
-    "runes": [],
-    "modifier": [
-     {
-      "label": "Strength",
-      "labelIt": "Forza",
-      "value": "+1",
-      "type": "ability",
-      "damageType": "bludgeoning"
-     }
-    ],
-    "buffs": [],
-    "conditional": [],
-    "total": "1d4 + 1"
-   },
-   "view": {
-    "damage": "1d4 + 1",
-    "diceGroupTypes": [
-     null
-    ],
-    "extraTypedDice": [],
-    "extraTypedDamage": [],
-    "labelTypedDamage": []
-   }
   }
  },
  "fixture:CT1-mago-consumabili-talismani-L16.json": {

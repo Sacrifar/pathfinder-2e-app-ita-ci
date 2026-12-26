@@ -13,6 +13,9 @@ import { effectNameIt } from '../../data/effectLibrary';
 import { getGearById } from '../../data/pf2e-loader';
 import { cpToCoins } from '../../utils/coinPurse';
 import { getCharacter } from '../../utils/characterStorage';
+import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
+import { isCustomLibraryKey, refreshCustomLibraries } from '../../utils/customPack';
+import { subscribeCustomArchives } from '../../utils/customArchive';
 import { archiveGuard } from '../../utils/archiveSession';
 import { getInventoryItemName } from '../../utils/inventoryData';
 import { stackQuantity } from '../../utils/containerCopies';
@@ -87,18 +90,20 @@ export function SessionQueue() {
             try {
                 const member = JSON.parse(sessionMemberSlot().read() || 'null') as Member | null;
                 if (!member || member.uid !== active.uid) return;
+                refreshCustomLibraries();
                 const character = getCharacter(member.characterId);
-                if (character) publishSessionCharacter(getSessionCharacterStats(character));
+                if (character) publishSessionCharacter(getSessionCharacterStats(prepareStoredCharacter(character)));
             } catch (e) { console.error('Session character unavailable', e); setError(true); }
         };
         const schedule = () => { clearTimeout(timer); timer = setTimeout(publish, 200); };
         // Local sheet changes, cloud sync, and other tabs all refresh the selected member.
-        const storage = (e: StorageEvent) => { if (e.key === null || e.key === 'pf2e-characters') schedule(); };
+        const storage = (e: StorageEvent) => { if (isCustomLibraryKey(e.key) || e.key === 'pf2e-characters') schedule(); };
         publish();
+        const unsubscribe = subscribeCustomArchives(schedule);
         window.addEventListener('pf2e-characters-changed', schedule);
         window.addEventListener('pf2e-characters-synced', schedule);
         window.addEventListener('storage', storage);
-        return () => { clearTimeout(timer); window.removeEventListener('pf2e-characters-changed', schedule); window.removeEventListener('pf2e-characters-synced', schedule); window.removeEventListener('storage', storage); };
+        return () => { unsubscribe(); clearTimeout(timer); window.removeEventListener('pf2e-characters-changed', schedule); window.removeEventListener('pf2e-characters-synced', schedule); window.removeEventListener('storage', storage); };
     }, [active, user?.uid, dataReady]);
     useEffect(() => {
         setGiftNotices([]);

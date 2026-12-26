@@ -12,6 +12,7 @@ import { applyDedicationToFiveTempHp, getDedicationToFiveTempHp } from '../../ut
 import { hasRitualsTab } from '../../utils/sheetTabs';
 import { hasItemSpellContent } from '../../utils/spellsTabVisibility';
 import { localizeTrait } from '../../utils/traitLabel';
+import { customTraitLabel } from '../../utils/customTerms';
 import { archetypeCastingLabel } from '../../utils/archetypeSpellFlags';
 import { localizeArchetypeName } from '../../utils/archetypeDedication';
 import { localizeSpellRange, localizeSpellSave, localizeSpellDamage, applySpellcastingModifier, localizeRankBadge, localizeSpellDuration } from '../../utils/spellText';
@@ -1187,7 +1188,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                                     return viewingSpell.traits.length + added.length > 0 && (
                                         <div className="spell-detail-traits">
                                             {viewingSpell.traits.map(trait => (
-                                                <span key={trait} className="trait-tag">{localizeTrait(trait, language, t)}</span>
+                                                <span key={trait} className="trait-tag">{customTraitLabel(trait, language, t, viewingSpell.id)}</span>
                                             ))}
                                             {added.map(trait => (
                                                 <span key={`+${trait}`} className="trait-tag" data-testid="spellshape-added-trait" title={shapeName}>+{localizeTrait(trait, language, t)}</span>

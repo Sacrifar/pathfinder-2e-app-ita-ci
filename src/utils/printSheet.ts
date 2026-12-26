@@ -261,11 +261,11 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
             return showValue ? `${name} ${c.value}` : name;
         });
 
-    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[]; conditional?: boolean }) => {
+    const resistLine = (r: { type: string; value: number; exceptions?: string[]; doubleVs?: string[]; conditional?: boolean; condition?: string }) => {
         const exc = r.exceptions?.length ? ` (${r.exceptions.join(', ')})` : '';
         const double = doubleVsText(r, t, language);
         // Only in a situation (rage, stance, a sealed armor): on paper it must not read as always there
-        const situational = r.conditional ? ` (${t('defense.situational')})` : '';
+        const situational = r.conditional ? ` (${r.condition || t('defense.situational')})` : '';
         return `${localizeDefenseType(r.type, t, language)} ${r.value}${exc}${double ? ` ${double}` : ''}${situational}`;
     };
 
@@ -349,7 +349,7 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
         defenses: {
             resistances: (character.resistances ?? []).map(resistLine),
             weaknesses: (character.weaknesses ?? []).map(resistLine),
-            immunities: (character.immunities ?? []).map(i => localizeDefenseType(i.type, t, language)),
+            immunities: (character.immunities ?? []).map(i => localizeDefenseType(i.type, t, language) + (i.condition ? ` (${i.condition})` : '')),
             fastHealing: (character.fastHealing ?? []).map(f => String(f.value)),
             regeneration: (character.regeneration ?? []).map(r => [String(r.value), regenerationDeactivatedText(r.deactivatedBy, t, language)].filter(Boolean).join(' ')),
             conditions: conditionLines,

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { CustomDraftInput } from './CustomDraftInput';
 import { useLanguage } from '../../hooks/useLanguage';
-import { distanceNumber, inputToFeet, normalizeDistanceOnBlur } from '../../utils/formatDistance';
+import { distanceNumber, inputToFeet } from '../../utils/formatDistance';
 
 interface Props {
     /** Valore SALVATO, sempre in piedi (undefined = campo vuoto) */
@@ -26,51 +27,16 @@ export const DistanceInput: React.FC<Props> = ({ feet, onFeetChange, ariaLabel, 
     const { language } = useLanguage();
     const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
 
-    if (language !== 'it') {
-        return (
-            <input
-                type={onWord ? 'text' : 'number'} aria-label={ariaLabel} min={min} max={max}
-                value={feet === undefined ? (wordValue ?? '') : String(feet)}
-                onChange={e => {
-                    if (onWord && onWord(e.target.value)) return;
-                    const n = inputToFeet(e.target.value, 'en');
-                    onFeetChange(n === undefined ? undefined : clamp(n));
-                }}
-            />
-        );
-    }
-    return <ItDistanceInput feet={feet} onFeetChange={onFeetChange} ariaLabel={ariaLabel} clamp={clamp} min={min} max={max} onWord={onWord} wordValue={wordValue} />;
-};
-
-const ItDistanceInput: React.FC<{
-    feet: number | undefined; onFeetChange: (f: number | undefined) => void; ariaLabel: string;
-    clamp: (n: number) => number; min?: number; max?: number; onWord?: (w: string) => boolean; wordValue?: string;
-}> = ({ feet, onFeetChange, ariaLabel, clamp, min, max, onWord, wordValue }) => {
-    const shown = feet === undefined ? (wordValue ?? '') : distanceNumber(feet, 'it');
-    const [draft, setDraft] = useState(shown);
-    // Il testo digitato (es. «1,») resta finché il valore salvato corrisponde; si riallinea se cambia da fuori.
-    useEffect(() => {
-        const fromDraft = inputToFeet(draft, 'it');
-        // testo non numerico («», «-», «land»): resta se il valore salvato è vuoto/0/la parola; altrimenti viene da fuori
-        const inSync = fromDraft !== undefined ? fromDraft === feet : (feet === undefined || feet === 0 || draft === wordValue);
-        if (!inSync) setDraft(shown);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [feet, wordValue]);
-    return (
-        <input
-            type="text" inputMode="decimal" aria-label={ariaLabel} value={draft}
-            onChange={e => {
-                const raw = e.target.value;
-                setDraft(raw);
-                if (onWord && onWord(raw)) return;
-                const n = inputToFeet(raw, 'it');
-                onFeetChange(n === undefined ? undefined : clamp(n));
-            }}
-            onBlur={() => {
-                const r = normalizeDistanceOnBlur(draft, feet, { min, max, isWord: s => wordValue !== undefined && wordValue !== '' && s === wordValue });
-                if (r.draft !== draft) setDraft(r.draft);
-                if (r.feet !== feet) onFeetChange(r.feet);
-            }}
-        />
-    );
+    const signed = (min ?? 0) < 0;
+    const numeric = language === 'en' && !onWord && !signed;
+    return <CustomDraftInput key={language} aria-label={ariaLabel}
+        type={numeric ? 'number' : 'text'} inputMode={onWord || signed ? 'text' : 'decimal'}
+        min={numeric ? min : undefined} max={numeric ? max : undefined}
+        value={feet === undefined ? (wordValue ?? '') : distanceNumber(feet, language)}
+        onChange={event => {
+            const raw = event.target.value;
+            if (onWord?.(raw)) return;
+            const n = inputToFeet(raw.replace(',', '.'), language);
+            onFeetChange(n === undefined ? undefined : clamp(n));
+        }} />;
 };

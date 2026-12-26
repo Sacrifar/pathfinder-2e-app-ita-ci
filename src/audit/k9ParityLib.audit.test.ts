@@ -106,18 +106,17 @@ describe('audit K9: strumenti', () => {
         }
     });
 
-    // dal coordinatore: il ricalcolo scrive nel libro degli incantesimi `dateAdded: new Date()`. K9 non confronta due stati della scheda (legge due
-    // uscite dallo stesso oggetto), e comunque le uscite che legge non dipendono dall'ora del ricalcolo
-    it('lo stesso ricalcolo fatto in due momenti diversi da\' le stesse uscite lette da K9 (schede dei Maghi)', () => {
+    // Il curriculum viene ricostruito senza data. Confrontiamo il libro grezzo e le uscite di K9.
+    it('lo stesso ricalcolo fatto in due momenti diversi dà lo stesso libro e le stesse uscite lette da K9 (schede dei Maghi)', () => {
         const wizard = classes.find(c => c.name === 'Wizard')!.id;
         const wizards = loadFixtureSubjects().subjects.filter(s => s.classId === wizard);
         expect(wizards.length).toBeGreaterThan(5);
-        // la data la scrive il ricalcolo quando il Mago ha una scuola arcana (aggiunge il curriculum al libro): nessuna fixture ne ha una, si sceglie qui
+        // Le fixture non hanno una scuola. Ripartiamo senza libro in entrambi i ricalcoli.
         const schools = getSpecializationsForClass(wizard).flatMap(type => type.options);
         const withSchool = (c: Character, school: string): Character => ({ ...c, classSpecializationId: school, wizardSpellbook: undefined });
-        const school = schools.find(o => recalculateCharacter(withSchool(wizards[0].build(), o.id)).wizardSpellbook?.spells.some(e => e.dateAdded))?.id;
-        expect(school, 'nessuna scuola che riempia il libro con una data: la prova non proverebbe niente').toBeDefined();
-        let changedState = 0;
+        const hasCurriculum = (c: Character) => c.wizardSpellbook?.spells.some(e => e.source === 'curriculum');
+        const school = schools.find(o => hasCurriculum(recalculateCharacter(withSchool(wizards[0].build(), o.id))))?.id;
+        expect(school, 'nessuna scuola aggiunge il curriculum al libro').toBeDefined();
         const read = (c: Character) => JSON.stringify({
             page1: buildPrintPage1(c, 'it'), page4: buildPrintPage4(c, 'it'), strikes: getStrikeRows(c, { language: 'it' }), block: generateStatBlock(c),
         });
@@ -129,14 +128,13 @@ describe('audit K9: strumenti', () => {
                 const first = recalculateCharacter(withSchool(w.character, school!));
                 vi.setSystemTime(new Date('2030-06-15T12:00:00Z'));
                 const second = recalculateCharacter(withSchool(w.character, school!));
-                if (JSON.stringify(first.wizardSpellbook) !== JSON.stringify(second.wizardSpellbook)) changedState++;
+                expect(hasCurriculum(first), w.name).toBe(true);
+                expect(second.wizardSpellbook, w.name).toStrictEqual(first.wizardSpellbook);
                 expect(read(second), w.name).toBe(read(first));
             }
         } finally {
             vi.useRealTimers();
         }
-        // la prova ha senso solo se lo stato cambia davvero da un'ora all'altra
-        expect(changedState, 'nessuna scheda con un libro che cambia: la prova non proverebbe niente').toBe(built.length);
     }, 60_000);
 
     it('ogni riga nota ha un id unico', () => {

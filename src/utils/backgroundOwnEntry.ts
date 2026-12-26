@@ -25,5 +25,6 @@ export function isOwnEntryOf(background: Background | undefined, entry: Characte
 
 /** True for the copy the background `backgroundId` itself gave */
 export function isBackgroundOwnEntry(backgroundId: string | undefined, entry: CharacterFeat): boolean {
+    if (entry.customBackgroundGrant) return entry.customBackgroundGrant.id === backgroundId;
     return isOwnEntryOf(findBackground(backgroundId), entry);
 }

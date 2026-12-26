@@ -57,6 +57,11 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); resetCustomPackCache(); });
 
 describe('custom materials: store and selectors', () => {
+    it('riequipaggiare lo scudo senza la definizione del materiale conserva i PF salvati', () => {
+        setCustomPack(emptyCustomPack());
+        const pg = { ...createEmptyCharacter(), equipment: [shieldEntry({ currentHP: 55 })] };
+        expect(equipShieldFromInventory(pg, steelShield).shieldState?.currentHp).toBe(55);
+    });
     it('sanitizes, keeps grades and requires at least one', () => {
         expect(sanitizeCustomMaterial({ id: 'custom:x', name: 'X', grades: {} })).toBeNull();
         expect(sanitizeCustomMaterial({ id: 'x', name: 'X', grades: { standard: { priceGp: 1 } } })).toBeNull();
@@ -190,7 +195,7 @@ describe('custom materials on the sheet', () => {
         const plain = recalculateCharacter({ ...base, equipment: [{ id: leather.id, instanceId: 'a0', name: leather.name, bulk: 1 } as EquippedItem], equippedArmor: leather.id });
         const worn = recalculateCharacter({ ...base, equipment: [armor(), weapon(true)], equippedArmor: leather.id });
         const stowed = recalculateCharacter({ ...base, equipment: [armor(), weapon(false)] });
-        // always-on resistance applies, the conditional one is flagged (never a plain resistance)
+        // always-on resistance applies, the conditional one is flagged
         const fire = worn.resistances?.filter(r => r.type === 'Fire') ?? [];
         expect(fire.map(r => r.value)).toEqual([5]);
         expect(fire[0].conditional).toBeUndefined();

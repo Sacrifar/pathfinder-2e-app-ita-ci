@@ -6,7 +6,7 @@
 import type { Character } from '../types/character';
 import { getSpellById } from '../data/pf2e-loader';
 import { getDyingMax, restoreHitPoints } from './conditionModifiers';
-import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getEffectiveFeats, isSuspendedFeatGrant } from './featSlotUsage';
 import { classFeatSlotOf } from './classFeatureOf';
 import { withFocusPoints } from './focusRecovery';
 import { grantTimedTempHp, ONE_MINUTE_ROUNDS } from './tempHpFromEffect';
@@ -107,7 +107,7 @@ export function getWidespreadFeatSlots(character: Character): Array<{ index: num
     const out: Array<{ index: number; level: number; fascination?: GrimFascination }> = [];
     // feats-grezzo: l'indice e' quello della lista completa (setWidespreadFascination riscrive per indice)
     (character.feats || []).forEach((f, index) => {
-        if (!isWidespreadFeat(f.featId) || isInactiveSecondClassGrant(character, f)) return;
+        if (!isWidespreadFeat(f.featId) || isSuspendedFeatGrant(character, f)) return;
         const raw = [...(f.choices || []), ...Object.values(f.choiceMap || {})].map(c => String(c).toLowerCase().trim());
         const hit = GRIM_FASCINATIONS.find(g => raw.some(c => g.key === c || g.id.toLowerCase() === c || g.name.toLowerCase() === c));
         out.push({ index, level: f.level ?? 1, fascination: hit?.key });
@@ -123,7 +123,7 @@ export function setWidespreadFascination(character: Character, featIndex: number
     // feats-grezzo: featIndex e' un indice della lista completa e la voce modificata va riscritta nella stessa lista
     const feats = character.feats || [];
     const feat = feats[featIndex];
-    if (!feat || !isWidespreadFeat(feat.featId) || isInactiveSecondClassGrant(character, feat)) return character;
+    if (!feat || !isWidespreadFeat(feat.featId) || isSuspendedFeatGrant(character, feat)) return character;
     const taken = getWidespreadFeatSlots(character).filter(s => s.index !== featIndex).map(s => s.fascination);
     if (key === getGrimFascination(character) || taken.includes(key)) return character;
     const nextFeats = feats.map((f, i) => i === featIndex ? { ...f, choices: [key], choiceMap: { fascination: key } } : f);

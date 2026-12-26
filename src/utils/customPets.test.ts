@@ -184,6 +184,7 @@ describe('custom pets: eidolon', () => {
         expect(b?.attributes.dex).toBe(4);
         expect(a?.speed.fly).toBe(30);
         expect(a?.size).toBe('small');
+        expect(calculateEidolonStats({ ...str, data: { ...str.data, size: 'medium' } }, sheetMaster)?.size).toBe('medium');
         expect(a?.attacks[0].name).toBe('Slam');
         // Abilities follow the level: initial only at level 1, all three from 17
         expect(a?.abilities.map(x => x.name)).toEqual(['Fog Form']);

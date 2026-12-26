@@ -557,7 +557,8 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
     // bludgeoning / slashing attacks (weaponRange.ts) and the fire rules (no fire damage or fire actions: text of the effect) are not rules of the sheet
     if (isAquaticCombatOn(character)) {
         const aquatic: RuleSource = { kind: 'effect', id: 'aquatic-combat', name: 'Aquatic Combat', slug: 'aquatic-combat' };
-        const conditionalSwim = (character.conditionalSpeeds ?? []).some(s => s.type === 'swim');
+        // A custom free-text condition is only a reminder, never evidence that the character can swim.
+        const conditionalSwim = (character.conditionalSpeeds ?? []).some(s => s.type === 'swim' && !s.condition);
         if (!((character.speed?.swim ?? 0) > 0) && !conditionalSwim) push([{ key: 'FlatModifier', selector: 'ac', type: 'circumstance', value: -2, label: 'Off-Guard' }], aquatic);
     }
 

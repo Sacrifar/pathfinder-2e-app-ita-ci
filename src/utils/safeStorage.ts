@@ -6,12 +6,21 @@
  */
 export interface CustomSaveError {
     reason: 'quota' | 'unavailable';
+    conflict?: boolean;
     keys: string[];
     /** Counts the failure episodes: +1 every time the error appears after having been clear (a reduced notice belongs to one episode). */
     episode: number;
 }
 
+interface WriteGuard {
+    check: (value: string) => false | 'conflict' | (() => void);
+    /** Re-run the archive's merge against the latest disk contents. */
+    retry: () => void;
+}
+
 interface FailedKey {
+    guard?: WriteGuard;
+    conflict?: boolean;
     reason: CustomSaveError['reason'];
     canRetry?: () => boolean;
     /** Gives the CURRENT value to write (the in-memory library), never a snapshot taken when the write failed. */
@@ -34,6 +43,7 @@ function publish(): void {
         const entries = Array.from(failed.entries());
         if (!published) episodeCount += 1;
         next = {
+            conflict: entries.some(([, f]) => f.conflict),
             reason: entries.some(([, f]) => f.reason === 'quota') ? 'quota' : 'unavailable',
             keys: entries.map(([k]) => k),
             episode: episodeCount,
@@ -48,9 +58,16 @@ function publish(): void {
  * storage). On failure it logs, remembers the key in the custom-save-error store and returns false. `current` (optional)
  * gives the value to write again on an explicit retry; without it the last value passed here is used.
  */
-export function safeSetItem(key: string, value: string, current?: () => string, canRetry?: () => boolean): boolean {
+export function safeSetItem(key: string, value: string, current?: () => string, canRetry?: () => boolean, guard?: WriteGuard): boolean {
+    let conflict = false;
     try {
+        const commit = guard?.check(value);
+        if (commit === false || commit === 'conflict') {
+            conflict = commit === 'conflict';
+            throw new Error('Storage write blocked');
+        }
         localStorage.setItem(key, value);
+        commit?.();
         if (failed.delete(key)) publish();
         return true;
     } catch (error) {
@@ -59,7 +76,7 @@ export function safeSetItem(key: string, value: string, current?: () => string, 
         } catch {
             // nothing else to do
         }
-        failed.set(key, { reason: isQuota(error) ? 'quota' : 'unavailable', current: current ?? (() => value), canRetry });
+        failed.set(key, { reason: isQuota(error) ? 'quota' : 'unavailable', conflict, current: current ?? (() => value), canRetry, guard });
         publish();
         return false;
     }
@@ -149,10 +166,11 @@ export function subscribeCustomSaveError(listener: () => void): () => void {
  * language reload (flushAllSaves, before reloading), never on page hide / tab switch.
  */
 export function retryCustomSaves(): void {
-    for (const [key, { current, canRetry }] of Array.from(failed.entries())) {
+    for (const [key, { current, canRetry, guard }] of Array.from(failed.entries())) {
         let value: string;
         try {
             if (canRetry && !canRetry()) continue;
+            if (guard) { guard.retry(); continue; }
             value = current();
         } catch {
             continue;

@@ -6,6 +6,7 @@
 
 import { Character } from '../types/character';
 import { getFeatLevels } from '../data/classProgressions';
+import { CUSTOM_ID_PREFIX } from '../types/customPack';
 
 export interface FeatSlot {
     type: 'ancestry' | 'class' | 'secondClass' | 'general' | 'skill' | 'archetype'; // 'archetype' for Free Archetype, 'secondClass' for Dual Class
@@ -121,6 +122,11 @@ export function getAllFeatSlotsUpToLevel(
     // Class/skill feat levels come from the class progression (Rogue: skill feat at every level)
     const classLevels = classId ? getFeatLevels(classId, 'classFeats') : [];
     const skillLevels = classId ? getFeatLevels(classId, 'skillFeats') : [];
+    // Only the primary pack class overrides the standard schedule. Empty lists,
+    // like skill feats, fall back to the table (also used for a missing class).
+    const custom = classId?.startsWith(CUSTOM_ID_PREFIX) ? classId : undefined;
+    const generalLevels = custom ? getFeatLevels(custom, 'generalFeats') : [];
+    const ancestryLevels = custom ? getFeatLevels(custom, 'ancestryFeats') : [];
     // Dual Class (Gamemastery Guide p. 193): the class feats of the second class too, at its own class feat levels. General and skill
     // feats come only once per level, but «a dual-class rogue/ranger still gets the extra skill feat [...] at levels where the other
     // class doesn't provide them»: the skill feat levels are the union of the two classes', one slot per level
@@ -130,10 +136,10 @@ export function getAllFeatSlotsUpToLevel(
 
     for (let l = 1; l <= level; l++) {
         const features = LEVEL_FEATURES[l];
-        if (features?.ancestryFeat) slots.push({ type: 'ancestry', level: l });
+        if (ancestryLevels.length ? ancestryLevels.includes(l) : features?.ancestryFeat) slots.push({ type: 'ancestry', level: l });
         if (classLevels.length > 0 ? classLevels.includes(l) : features?.classFeat) slots.push({ type: 'class', level: l });
         if (secondClassLevels.includes(l)) slots.push({ type: 'secondClass', level: l });
-        if (features?.generalFeat) slots.push({ type: 'general', level: l });
+        if (generalLevels.length ? generalLevels.includes(l) : features?.generalFeat) slots.push({ type: 'general', level: l });
         if ((skillLevels.length > 0 ? skillLevels.includes(l) : features?.skillFeat) || secondSkillLevels.includes(l)) slots.push({ type: 'skill', level: l });
 
         // Free Archetype: Extra class feat at even levels (must be used for archetypes)

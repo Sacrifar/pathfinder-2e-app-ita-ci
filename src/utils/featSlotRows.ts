@@ -51,7 +51,7 @@ const slotRank = (type: string) => SLOT_ORDER.includes(type) ? SLOT_ORDER.indexO
  */
 export function isFeatWithoutSlot(character: Pick<Character, 'backgroundId'>, f: CharacterFeat, slotRows: FeatSlotRow[]): boolean {
     return !f.grantedBy && f.source !== 'heritage' && f.slotType !== 'impulse'
-        && !isBackgroundOwnEntry(character.backgroundId, f)
+        && (f.customBackgroundGrant?.inactive || !isBackgroundOwnEntry(character.backgroundId, f))
         && !slotRows.some(row => row.feat === f);
 }
 

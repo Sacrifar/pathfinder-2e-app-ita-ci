@@ -5,6 +5,7 @@ import React, { useState, useMemo, useContext } from 'react';
 import { SheetDetailContext } from '../common/SheetDetailContext';
 import { localizePrerequisiteLine } from '../../utils/spellText';
 import { localizeTrait } from '../../utils/traitLabel';
+import { customTraitLabel } from '../../utils/customTerms';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { DetailModal } from './DetailModal';
@@ -13,12 +14,12 @@ import { featDamageNotes } from '../../utils/featInlineDamage';
 import { getInvalidAncestryFeats } from '../../utils/characterRecalculator';
 import { Character, CharacterFeat } from '../../types';
 import { getFeats, LoadedFeat, getFeatById } from '../../data/pf2e-loader';
-import { getCustomPackRevision } from '../../utils/customPack';
+import { getCustomPackRevision, isCustomId } from '../../utils/customPack';
 import { getUnmetDedicationFeats } from '../../utils/unmetFeatPrereqs';
 import { getContentNameIt } from '../../data/translations';
 import { FeatActionIcon } from '../../utils/actionIcons';
 import { getFeatChoiceDisplayLabels, hasShownFeatChoices } from '../../utils/featChoiceDisplay';
-import { inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
+import { getOwnedFeatEntries, inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
 import { getFeatPlanChoicesCached, isSameFeatEntry } from '../../utils/featPlanCache';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
@@ -202,8 +203,8 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [openSheetDetail, detailKey, detailFeat, character, language, choiceLabels, planCharacter, unmetFeats]);
 
-    const featGroups = groupFeats();
-    const totalFeats = featGroups.reduce((sum, group) => sum + group.feats.length, 0);
+    const featGroups = groupFeats().map(group => ({ ...group, count: getOwnedFeatEntries(character, group.feats).length }));
+    const totalFeats = featGroups.reduce((sum, group) => sum + group.count, 0);
 
     const getSourceColor = (source: CharacterFeat['source']): string => {
         switch (source) {
@@ -266,7 +267,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                 </div>
             </div>
 
-            {totalFeats === 0 ? (
+            {featGroups.length === 0 ? (
                 <div className="empty-state">
                     <div className="empty-state-icon"><Icon name="feats" /></div>
                     <p>{t('builder.noFeats') || 'No feats selected yet.'}</p>
@@ -288,14 +289,14 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                                 style={{ borderLeftColor: getSourceColor(group.source) }}
                             >
                                 <span className="group-name">{group.label}</span>
-                                <span className="group-count">{group.feats.length}</span>
+                                <span className="group-count">{group.count}</span>
                             </div>
                             <div className="feat-list">
                                 {group.feats
                                     .sort((a, b) => a.level - b.level)
                                     .map((feat, featIdx) => {
                                         const featData = getFeatById(feat.featId);
-                                        const featName = featData ? ln(featData) : feat.featId;
+                                        const featName = featData ? ln(featData) : isCustomId(feat.featId) ? `${t('customPackUi.missing')} · ${feat.featId}` : feat.featId;
                                         // Archetype-slot feats picked by hand are ignored when Free Archetype is off (granted ones stay active)
                                         const inactive = isInactiveArchetypeFeat(character, feat);
                                         const unmet = unmetFeats.find(u => u.feat === feat);
@@ -482,7 +483,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                                         <div className="feat-traits-section">
                                             <div className="traits-list">
                                                 {selectedFeat.traits.map(trait => (
-                                                    <span key={trait} className="trait-tag">{localizeTrait(trait, language, t)}</span>
+                                                    <span key={trait} className="trait-tag">{customTraitLabel(trait, language, t, selectedFeat.id)}</span>
                                                 ))}
                                             </div>
                                         </div>

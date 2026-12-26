@@ -375,8 +375,9 @@ export function isInvalidCloudDocument(error: unknown): boolean {
     return (error as { code?: string } | null)?.code === 'invalid-argument';
 }
 
-// Opening a sheet silently persists migrations and derived stats without changing
-// updatedAt. Compare both snapshots with this version of the sheet, only on a tie.
+// Opening a sheet or changing a custom library can save a local normalization at
+// the same updatedAt. Adopting another tab's or the cloud's copy is read-only.
+// Incomplete libraries keep the original snapshot. Compare both prepared views on a tie.
 async function loadSheetComparison() {
     try {
         await loadGameData();

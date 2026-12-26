@@ -7,7 +7,7 @@
 
 import type { Character, Proficiency, SkillProficiency } from '../types';
 import { evaluateFormula } from './formulaEvaluator';
-import { canonicalLanguageName, languageSlug } from '../data/languages';
+import { getLanguageInfo, languageSlug } from '../data/languages';
 import { readLanguageSlots } from './chosenLanguages';
 import { fixedGrantedLore } from './grantedLore';
 import { getEffectiveFeats } from './featSlotUsage';
@@ -144,11 +144,6 @@ export function resolveHeritageWeaponRanks(
 // Languages
 // ---------------------------------------------------------------------------
 
-/** Stored form of a language: its English display name ("ancient-osiriani" -> "Ancient Osiriani"). */
-function capitalizeLanguage(l: string): string {
-    return canonicalLanguageName(l);
-}
-
 /** Dedupe case-insensitively (and across slug/name spellings), keep first-seen order, normalise to display names. */
 export function dedupeLanguages(list: string[]): string[] {
     const seen = new Set<string>();
@@ -158,7 +153,7 @@ export function dedupeLanguages(list: string[]): string[] {
         const key = languageSlug(l);
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push(capitalizeLanguage(l));
+        out.push(getLanguageInfo(l)?.name ?? l.trim());
     }
     return out;
 }

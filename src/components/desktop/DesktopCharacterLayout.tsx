@@ -1,3 +1,4 @@
+import { isCustomId } from '../../utils/customPack';
 import { Icon } from '../common/Icon';
 import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { PlanChoiceModal } from './PlanChoiceModal';
@@ -202,11 +203,12 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
         return f?.name;
     };
 
-    const ancestryName = selectedAncestry ? getName(selectedAncestry) : '';
-    const className = selectedClass ? getName(selectedClass) : '';
+    const missingName = (id?: string) => isCustomId(id) ? `${t('customPackUi.missing')} · ${id}` : '';
+    const ancestryName = selectedAncestry ? getName(selectedAncestry) : missingName(character.ancestryId);
+    const className = selectedClass ? getName(selectedClass) : missingName(character.classId);
     const secondaryClassName = selectedSecondaryClass ? getName(selectedSecondaryClass) : null;
-    const backgroundName = selectedBackground ? getName(selectedBackground) : '';
-    const heritageName = selectedHeritage ? getName(selectedHeritage) : '';
+    const backgroundName = selectedBackground ? getName(selectedBackground) : missingName(character.backgroundId);
+    const heritageName = selectedHeritage ? getName(selectedHeritage) : missingName(character.heritageId);
 
     // Combine class names for Dual Class
     const displayClassName = character.variantRules?.dualClass && secondaryClassName
@@ -819,7 +821,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
             {/* Custom Pack: homebrew feats/heritages/specials/backgrounds; effects change derived stats */}
             {showCustomPack && (
                 <Suspense fallback={<LoadingFallback />}>
-                    <CustomPackModal
+                    <CustomPackModal character={character} onCharacterUpdate={onCharacterUpdate}
                         onClose={() => setShowCustomPack(false)}
                         onChanged={() => onCharacterUpdate(recalculateCharacter({ ...character }))}
                     />

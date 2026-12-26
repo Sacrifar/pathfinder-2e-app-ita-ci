@@ -6,7 +6,7 @@ import {
     classSlotVersion, isSlotFeatSelectable, type FeatCategory,
 } from '../../utils/featOffers';
 import { localizePrerequisiteLine, localizePrerequisiteList, localizeUnmetPrerequisites } from '../../utils/spellText';
-import { localizeTrait } from '../../utils/traitLabel';
+import { customTraitLabel } from '../../utils/customTerms';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { useBackToClose } from '../../hooks/useBackToClose';
@@ -799,7 +799,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                             {selectedFeat.traits.length > 0 && (
                                 <div className="detail-traits">
                                     {selectedFeat.traits.map(trait => (
-                                        <span key={trait} className="trait-tag">{localizeTrait(trait, language, t)}</span>
+                                        <span key={trait} className="trait-tag">{customTraitLabel(trait, language, t, selectedFeat.id)}</span>
                                     ))}
                                 </div>
                             )}

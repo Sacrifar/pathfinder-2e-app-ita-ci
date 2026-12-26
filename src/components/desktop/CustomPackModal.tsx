@@ -1,7 +1,13 @@
+import type { Character } from '../../types/character';
+import { MissingCustomChoices } from './MissingCustomChoices';
+import { CustomNumberInput } from './CustomDraftInput';
 import { formatMessage } from '../../utils/formatMessage';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useRef, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useLanguage } from '../../hooks/useLanguage';
+import { customSkillProblem, customTrait } from '../../utils/customTerms';
+import { CustomTermWarning } from './CustomTermWarning';
 import { Icon } from '../common/Icon';
 import { getAncestries } from '../../data/pf2e-loader';
 import {
@@ -11,11 +17,13 @@ import {
 } from '../../types/customPack';
 import type { AbilityName, Proficiency } from '../../types/character';
 import {
-    exportCustomPackJson, getCustomPack, importCustomPackJson, makeCustomId, removeCustomDefinition, setCustomPack,
+    customPackArchive, exportCustomPackJson, getCustomPack, importCustomPackJson, makeCustomId, removeCustomDefinition, setCustomPack,
     emptyCustomPack, sanitizeCustomBackground, sanitizeCustomFeat, sanitizeCustomHeritage, sanitizeCustomSpecial,
     upsertCustomDefinition, type CustomKind,
 } from '../../utils/customPack';
 import { abilityShortLabel, specialTypeLabel } from '../../utils/customPackLabels';
+import { customGearArchive, CUSTOM_GEAR_KINDS, emptyCustomGear, getCustomGear, setCustomGear } from '../../utils/customGear';
+import { customPetsArchive, CUSTOM_PET_KINDS, emptyCustomPets, getCustomPets, setCustomPets } from '../../utils/customPets';
 import { CustomGearSection } from './CustomGearSection';
 import { CustomPetEditor } from './CustomPetEditor';
 import { CustomMaterialEditor } from './CustomMaterialEditor';
@@ -89,7 +97,7 @@ function draftFromDef(kind: CustomKind, def: AnyDef): Draft {
 function buildDef(kind: CustomKind, d: Draft, id: string): AnyDef | null {
     const base = {
         id, name: d.name.trim(), nameIt: d.nameIt.trim() || undefined, description: d.description,
-        descriptionIt: d.descriptionIt.trim() ? d.descriptionIt : undefined, traits: csv(d.traits), effects: d.effects,
+        descriptionIt: d.descriptionIt.trim() ? d.descriptionIt : undefined, traits: csv(d.traits).map(customTrait), effects: d.effects,
     };
     if (kind === 'feats') {
         return sanitizeCustomFeat({
@@ -138,8 +146,8 @@ const RequirementsEditor: React.FC<{ value: CustomRequirement[]; onChange: (v: C
                             <select aria-label={t('customPackUi.ability')} value={r.ability} onChange={e => patch(i, { ...r, ability: e.target.value as AbilityName })}>
                                 {CUSTOM_ABILITIES.map(s => <option key={s} value={s}>{abilityShortLabel(t, s)}</option>)}
                             </select>
-                            <input type="number" aria-label={t('customPackUi.reqScore')} value={r.score} min={1} max={30}
-                                onChange={e => patch(i, { ...r, score: Number(e.target.value) })} />
+                            <CustomNumberInput aria-label={t('customPackUi.reqScore')} value={r.score} min={1} max={30}
+                                onValue={n => patch(i, { ...r, score: n ?? 0 })} />
                         </>
                     )}
                     {r.type === 'special' && (
@@ -178,13 +186,14 @@ const DefinitionEditor: React.FC<{
     onSave: (def: AnyDef) => void;
     onCancel: () => void;
 }> = ({ kind, initial, onSave, onCancel }) => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [d, setD] = useState<Draft>(initial);
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(prev => ({ ...prev, [key]: value }));
     const effectProblem = validateCustomEffects(d.effects);
     const nameProblem = d.name.trim() ? null : 'customPackUi.nameRequired';
-    const problem = nameProblem ?? effectProblem;
-    const ancestries = useMemo(() => (kind === 'heritages' ? getAncestries().map(a => a.name) : []), [kind]);
+    const conflict = useDraftConflict(initial.id, getCustomPack()[kind]);
+    const problem = conflict ?? nameProblem ?? customSkillProblem(csv(d.skills)) ?? effectProblem;
+    const ancestries = kind === 'heritages' ? getAncestries().map(a => a.name) : [];
     const preview = useMemo(() => buildDef(kind, d, d.id ?? 'custom:preview'), [kind, d]);
 
     const save = () => {
@@ -221,13 +230,13 @@ const DefinitionEditor: React.FC<{
                 )}
                 {showLevel && (
                     <label className="cpm-field"><span>{t('customPackUi.level')}</span>
-                        <input type="number" min={1} max={20} value={d.level} aria-label={t('customPackUi.level')} onChange={e => set('level', Number(e.target.value))} />
+                        <CustomNumberInput min={1} max={20} value={d.level} aria-label={t('customPackUi.level')} onValue={n => set('level', n ?? 0)} />
                     </label>
                 )}
                 {kind === 'feats' && (
                     <>
                         <label className="cpm-field"><span>{t('customPack.timesTakable')} (0 = {t('customPack.unlimited')})</span>
-                            <input type="number" min={0} value={d.timesTakable} aria-label={t('customPack.timesTakable')} onChange={e => set('timesTakable', Number(e.target.value))} />
+                            <CustomNumberInput min={0} value={d.timesTakable} aria-label={t('customPack.timesTakable')} onValue={n => set('timesTakable', n ?? 0)} />
                         </label>
                         <label className="cpm-field"><span>{t('customPackUi.category')}</span>
                             <select value={d.category} aria-label={t('customPackUi.category')} onChange={e => set('category', e.target.value as Draft['category'])}>
@@ -289,6 +298,7 @@ const DefinitionEditor: React.FC<{
                 )}
                 <label className="cpm-field cpm-wide"><span>{t('customPackUi.traits')}</span>
                     <input type="text" value={d.traits} aria-label={t('customPackUi.traits')} onChange={e => set('traits', e.target.value)} />
+                    <CustomTermWarning featTraits={csv(d.traits)} />
                 </label>
             </div>
             <label className="cpm-field"><span>{t('customPackUi.description')}</span>
@@ -304,7 +314,7 @@ const DefinitionEditor: React.FC<{
                     <h4>{t('customPackUi.preview')}</h4>
                     <strong>{preview.name}</strong>
                     {preview.effects.length === 0 && <p className="cpm-empty">{t('customPackUi.noEffects')}</p>}
-                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                 </div>
             )}
             {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
@@ -321,12 +331,14 @@ const DefinitionEditor: React.FC<{
 // ---------------------------------------------------------------------------
 
 interface CustomPackModalProps {
+    character?: Character;
+    onCharacterUpdate?: (next: Character) => void;
     onClose: () => void;
     /** Called after every change to the pack (recalculate open characters, refresh pickers) */
     onChanged?: () => void;
 }
 
-export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onChanged }) => {
+export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onChanged, character, onCharacterUpdate }) => {
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
     const [tab, setTab] = useState<CustomKind>('feats');
@@ -336,13 +348,20 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
     const [editing, setEditing] = useState<{ kind: CustomKind; draft: Draft } | null>(null);
     /** A tab editor (spell, companion, material, ancestry, class) has its form open: like the feat editor, it gets the whole dialog */
     const [subEditing, setSubEditing] = useState(false);
-    const [version, setVersion] = useState(0);
+    useCustomArchives();
     const [message, setMessage] = useState('');
     const fileRef = useRef<HTMLInputElement>(null);
 
-    const pack = useMemo(() => getCustomPack(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+    const pack = getCustomPack();
+    const gear = getCustomGear();
+    const pets = getCustomPets();
+    const archives = [
+        [customPackArchive, 'storageError.cat.customPack'],
+        [customGearArchive, 'storageError.cat.customGear'],
+        [customPetsArchive, 'storageError.cat.customPets'],
+    ] as const;
     const list = pack[tab] as AnyDef[];
-    const changed = () => { setVersion(v => v + 1); onChanged?.(); };
+    const changed = () => onChanged?.();
     const display = (def: AnyDef) => (language === 'it' && def.nameIt ? def.nameIt : def.name);
 
     const copy = (def: AnyDef) => {
@@ -352,7 +371,7 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
         changed();
     };
     const remove = (def: AnyDef) => {
-        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: display(def) }))) return;
         removeCustomDefinition(tab, def.id);
         changed();
     };
@@ -372,7 +391,21 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
         if (result.ok) changed();
     };
     const removePack = () => {
-        if (!window.confirm(t('customPackUi.removePackConfirm'))) return;
+        const counts = [
+            ...CUSTOM_GEAR_KINDS.map(k => [t(`customItemUi.tab.${k}`), gear[k].length]),
+            ...([...TABS, 'spells', 'ancestries', 'classes'] as const).map(k =>
+                [t(`customPackUi.tab.${k}`), pack[k]?.length ?? 0]),
+            [t('customMaterialUi.tab'), pack.materials?.length ?? 0],
+            [t('customPackUi.buffModels'), pack.buffs?.length ?? 0],
+            ...CUSTOM_PET_KINDS.map(k => [t(`customPetUi.kind.${k}`), pets[k].length]),
+        ].filter(([, count]) => count).map(([label, count]) => `${label} (${count})`);
+        if (!window.confirm([t('customPackUi.removePackConfirm'), ...counts].join('\n'))) return;
+        if (archives.some(([archive]) => !archive.unchanged())) {
+            setMessage(t('customPackUi.conflict'));
+            return;
+        }
+        setCustomGear(emptyCustomGear());
+        setCustomPets(emptyCustomPets());
         setCustomPack(emptyCustomPack());
         setMessage('');
         changed();
@@ -386,6 +419,10 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
                     <button className="modal-close" onClick={onClose} aria-label={t('ui.close') || 'Close'}><Icon name="close" /></button>
                 </div>
                 <div className="modal-content">
+                    {archives.map(([archive, label]) => {
+                        const warning = archive.warning();
+                        return warning && <p key={label} role="alert" className="cpm-error">{t(label)} — {t(warning)}</p>;
+                    })}
                     {editing ? (
                         <DefinitionEditor
                             kind={editing.kind}
@@ -395,6 +432,8 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
                         />
                     ) : (
                         <>
+                            {!subEditing && character && onCharacterUpdate &&
+                                <MissingCustomChoices character={character} onChange={onCharacterUpdate} />}
                             {!subEditing && <CustomGearSection onChanged={changed} />}
                             <div className="cpm-tabs" role="tablist" hidden={subEditing}>
                                 {TABS.map(k => (

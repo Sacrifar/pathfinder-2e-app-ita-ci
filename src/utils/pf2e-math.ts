@@ -9,7 +9,7 @@ import { isEverstandBraced } from './fighterStanceSystem';
 import { getPassiveMapStep } from './strikeMap';
 import { isRangedWeapon } from './weaponIsRanged';
 import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
-import { splitExtraDamage } from './weaponCustomOptions';
+import { splitExtraDamage, weaponFilterTraits } from './weaponCustomOptions';
 import type { WeaponCustomization } from '../types';
 import { minimumFlatDamage } from './diceFormula';
 import { isBombWeapon, withoutBombRunes } from './baseRunes';
@@ -291,7 +291,7 @@ export function abilityImprovement(current: { total: number }, alternative: { to
 
 // Proficiency, manual adjustments and the improvised penalty are common to both choices.
 export function attackContribution(character: Character, weapon: AbilityWeapon, ability: AbilityKey, penalties: ConditionPenalties, potency?: number) {
-    const { bonus, existing } = rollModifiers('attack', buffsWithWeaponEffects(character, weapon), weapon.traits,
+    const { bonus, existing } = rollModifiers('attack', buffsWithWeaponEffects(character, weapon), weaponFilterTraits(weapon),
         strikeAttackSelectors(weapon, ability), getAttackPenaltyParts(penalties, ability), strikeItemBonus(character, weapon, potency));
     const modifier = getAbilityModifier(character.abilityScores[ability] ?? 10);
     return { modifier, total: modifier + bonus, existing };
@@ -337,7 +337,7 @@ export function usesThiefDexDamage(
 
 export function damageModifiers(character: Character, weapon: AbilityWeapon, kind: WeaponAbilityDamageKind, penalties: ConditionPenalties) {
     const buffs = withStrikeDamageBuffs(buffsWithWeaponEffects(character, weapon), !isRangedWeapon(weapon), kind);
-    return rollModifiers('damage', buffs, weapon.traits, ['damage'], getWeaponDamagePenaltyParts(penalties, kind));
+    return rollModifiers('damage', buffs, weaponFilterTraits(weapon), ['damage'], getWeaponDamagePenaltyParts(penalties, kind));
 }
 
 /** Damage follows the ability added to damage, independently of the attack roll (Player Core pp. 442–443). */

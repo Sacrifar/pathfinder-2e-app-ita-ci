@@ -1,8 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { useLanguage } from '../../hooks/useLanguage';
-import { getSpellById, getSpells } from '../../data/pf2e-loader';
+import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
+import { getContentNameIt, getSpellById, getSpells } from '../../data';
+import { useSpellSearchTranslations } from '../../hooks/useSpellSearchTranslations';
+import { CustomTermWarning } from './CustomTermWarning';
+import { customTraitLabel } from '../../utils/customTerms';
+import { inactiveCustomCondition, showsCustomCondition, supportsCustomCondition } from '../../utils/customEffectCondition';
+import { distanceUnit, formatDistance, parseMetersInput } from '../../utils/formatDistance';
 import { abilityShortLabel } from '../../utils/customPackLabels';
 import { SPELL_TRADITION_OPTIONS, isSpellProficiencyCategory, spellTraditionOf, withSpellTradition } from '../../utils/customEffectTradition';
+import { CustomDraftInput, CustomNumberInput } from './CustomDraftInput';
 import { DistanceInput } from './DistanceInput';
 import type { AbilityName, CreatureSize, Proficiency } from '../../types/character';
 import { DAMAGE_TYPE_SLUGS } from '../../data/damageTypes';
@@ -45,13 +51,11 @@ interface FieldsProps {
 
 /**
  * One entry per CustomEffect kind. Adding a new kind = add its union member in types/customPack.ts and ONE entry here
- * (label key, whether it may carry a `condition`, factory, fields, validation).
+ * (label key, factory, fields, validation).
  */
 export interface EffectKindDef {
     kind: CustomEffectKind;
     labelKey: string;
-    /** Supports the optional `condition` text (turns the effect into an optional roll modifier) */
-    conditional: boolean;
     create: () => CustomEffect;
     Fields: React.FC<FieldsProps>;
     /** i18n key of the problem, or null when the effect is valid */
@@ -91,11 +95,11 @@ const ValueField: React.FC<{ label: string; value: number | string; onChange: (v
     ({ label, value, onChange, formula = true }) => (
         <label className="cpm-field">
             <span>{label}</span>
-            <input
+            <CustomDraftInput
                 type="text" value={String(value)} aria-label={label} aria-invalid={!valueOk(value)}
-                onChange={e => {
-                    const raw = e.target.value;
-                    const n = Number(raw);
+                onChange={event => {
+                    const raw = event.target.value;
+                    const n = Number(raw.replace(',', '.'));
                     onChange(raw.trim() !== '' && Number.isFinite(n) ? n : formula ? raw : 0);
                 }}
             />
@@ -106,50 +110,53 @@ const NumberField: React.FC<{ label: string; value: number | undefined; min?: nu
     ({ label, value, min, max, onChange }) => (
         <label className="cpm-field">
             <span>{label}</span>
-            <input
-                type="number" value={value ?? ''} min={min} max={max} aria-label={label}
-                onChange={e => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-            />
+            <CustomNumberInput value={Number.isFinite(value) ? value! : ''} min={min} max={max} aria-label={label} onValue={onChange} />
         </label>
     );
 
 /** Distanza: salvata in piedi; in italiano si digita e si legge in metri (vedi DistanceInput) */
 const DistanceField: React.FC<{
-    label: string; feet: number | undefined; min?: number; wordValue?: string;
+    label: string; feet: number | undefined; min?: number; wordValue?: string; showUnit?: boolean;
     onFeetChange: (v: number | undefined) => void; onWord?: (w: string) => boolean;
-}> = ({ label, feet, min, wordValue, onFeetChange, onWord }) => (
-    <label className="cpm-field">
-        <span>{label}</span>
-        <DistanceInput feet={feet} min={min} ariaLabel={label} wordValue={wordValue} onWord={onWord} onFeetChange={onFeetChange} />
-    </label>
-);
+}> = ({ label, feet, min, wordValue, onFeetChange, onWord, showUnit }) => {
+    const { language } = useLanguage();
+    return (
+        <label className="cpm-field">
+            <span>{label}{showUnit && ` (${distanceUnit(language)})`}</span>
+            <DistanceInput feet={feet} min={min} ariaLabel={label} wordValue={wordValue} onWord={onWord} onFeetChange={onFeetChange} />
+        </label>
+    );
+};
 
 const TextField: React.FC<{ label: string; value: string; onChange: (v: string) => void }> = ({ label, value, onChange }) => (
     <label className="cpm-field">
         <span>{label}</span>
-        <input type="text" value={value} aria-label={label} onChange={e => onChange(e.target.value)} />
+        <CustomDraftInput type="text" value={value} aria-label={label} onChange={event => onChange(event.target.value)} />
     </label>
 );
 
 /** Spell search: pick one spell by name; stores `LoadedSpell.id`. */
 export const SpellPicker: React.FC<{ label: string; spellId: string; onChange: (id: string) => void; t: Tr }> = ({ label, spellId, onChange, t }) => {
     const [query, setQuery] = useState('');
+    const display = useLocalizedName();
+    const translationsReady = useSpellSearchTranslations();
     const current = spellId ? getSpellById(spellId) : undefined;
     const results = useMemo(() => {
         const q = query.trim().toLocaleLowerCase();
         if (!q) return [];
-        return getSpells().filter(sp => [sp.name, sp.nameIt ?? ''].join(' ').toLocaleLowerCase().includes(q)).slice(0, 20);
-    }, [query]);
+        return getSpells().filter(sp => [sp.name, sp.nameIt, translationsReady ? getContentNameIt('spell', sp.name) : '']
+            .join(' ').toLocaleLowerCase().includes(q)).slice(0, 20);
+    }, [query, translationsReady]);
     return (
         <div className="cpm-field cpm-spell-picker">
-            <span>{label}: <strong>{current ? current.name : spellId || '—'}</strong></span>
+            <span>{label}: <strong>{current ? display(current) : spellId ? t('customPackUi.missing') : '—'}</strong></span>
             <input type="search" value={query} placeholder={t('customPackUi.spellSearch')} aria-label={t('customPackUi.spellSearch')}
                 onChange={e => setQuery(e.target.value)} />
             {results.length > 0 && (
                 <ul className="cpm-spell-results">
                     {results.map(sp => (
                         <li key={sp.id}>
-                            <button type="button" onClick={() => { onChange(sp.id); setQuery(''); }}>{sp.name} ({sp.rank})</button>
+                            <button type="button" onClick={() => { onChange(sp.id); setQuery(''); }}>{display(sp)} ({sp.rank})</button>
                         </li>
                     ))}
                 </ul>
@@ -166,7 +173,7 @@ const asBonus = (e: CustomEffect) => e as CustomBonusEffect;
 
 export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
     {
-        kind: 'bonus', labelKey: 'customEffect.bonus', conditional: true,
+        kind: 'bonus', labelKey: 'customEffect.bonus',
         create: () => ({ kind: 'bonus', target: 'ac', bonusType: 'status', value: 1 }),
         validate: e => (valueOk(asBonus(e).value) ? null : REQUIRED),
         Fields: ({ effect, onChange, t }) => {
@@ -179,7 +186,17 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
                     <Select label={t('customPackUi.bonusType')} value={e.bonusType} options={BONUS_TYPES}
                         format={x => t(`customPackUi.bt.${x}`)}
                         onChange={v => onChange({ ...e, bonusType: v as CustomBonusType })} />
-                    <ValueField label={t('customEffect.value')} value={e.value} onChange={v => onChange({ ...e, value: v })} />
+                    {e.target === 'speed' ? (
+                        <DistanceField label={t('customEffect.value')} showUnit
+                            feet={typeof e.value === 'number' ? e.value : undefined}
+                            wordValue={typeof e.value === 'string' ? e.value : undefined}
+                            onWord={raw => {
+                                if (parseMetersInput(raw) !== undefined) return false;
+                                onChange({ ...e, value: raw });
+                                return true;
+                            }}
+                            onFeetChange={feet => onChange({ ...e, value: feet ?? '' })} />
+                    ) : <ValueField label={t('customEffect.value')} value={e.value} onChange={v => onChange({ ...e, value: v })} />}
                     {e.target === 'skill' && (
                         <Select label={t('customPackUi.skill')} value={e.skill ?? 'all'} options={['all', ...CUSTOM_SKILLS]}
                             format={x => optLabel(t, x)} onChange={v => onChange({ ...e, skill: v })} />
@@ -207,7 +224,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     },
     {
-        kind: 'temp-hp', labelKey: 'customEffect.temp-hp', conditional: false,
+        kind: 'temp-hp', labelKey: 'customEffect.temp-hp',
         create: () => ({ kind: 'temp-hp', value: 5 }),
         validate: e => (valueOk((e as { value: unknown }).value) ? null : REQUIRED),
         Fields: ({ effect, onChange, t }) => (
@@ -216,7 +233,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         ),
     },
     {
-        kind: 'set-proficiency', labelKey: 'customEffect.set-proficiency', conditional: false,
+        kind: 'set-proficiency', labelKey: 'customEffect.set-proficiency',
         create: () => ({ kind: 'set-proficiency', category: 'skill', name: 'acrobatics', rank: 'trained' }),
         validate: e => {
             const x = e as { category: Extract<CustomEffect, { kind: 'set-proficiency' }>['category']; name?: string };
@@ -251,7 +268,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     },
     ...(['resistance', 'weakness'] as const).map((kind): EffectKindDef => ({
-        kind, labelKey: `customEffect.${kind}`, conditional: true,
+        kind, labelKey: `customEffect.${kind}`,
         create: () => ({ kind, damageType: 'fire', value: 5 }),
         validate: e => (valueOk((e as { value: unknown }).value) ? null : REQUIRED),
         Fields: ({ effect, onChange, t }) => {
@@ -265,7 +282,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     })),
     {
-        kind: 'size', labelKey: 'customEffect.size', conditional: false,
+        kind: 'size', labelKey: 'customEffect.size',
         create: () => ({ kind: 'size', size: 'large' as CreatureSize }),
         validate: () => null,
         Fields: ({ effect, onChange, t }) => (
@@ -274,40 +291,40 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         ),
     },
     {
-        kind: 'ability-modifier', labelKey: 'customEffect.ability-modifier', conditional: false,
+        kind: 'ability-modifier', labelKey: 'customEffect.ability-modifier',
         create: () => ({ kind: 'ability-modifier', ability: 'str', value: 1 }),
-        validate: () => null,
+        validate: e => valueOk((e as { value: number }).value) ? null : REQUIRED,
         Fields: ({ effect, onChange, t }) => {
             const e = effect as Extract<CustomEffect, { kind: 'ability-modifier' }>;
             return (
                 <>
                     <Select label={t('customPackUi.ability')} value={e.ability} options={CUSTOM_ABILITIES} format={a => abilityShortLabel(t, a)}
                         onChange={v => onChange({ ...e, ability: v as AbilityName })} />
-                    <NumberField label={t('customPackUi.valueNumber')} value={e.value} onChange={v => onChange({ ...e, value: v ?? 0 })} />
+                    <NumberField label={t('customPackUi.valueNumber')} value={e.value} onChange={v => onChange({ ...e, value: v ?? NaN })} />
                 </>
             );
         },
     },
     {
-        kind: 'max-dex-cap', labelKey: 'customEffect.max-dex-cap', conditional: false,
+        kind: 'max-dex-cap', labelKey: 'customEffect.max-dex-cap',
         create: () => ({ kind: 'max-dex-cap', value: 1 }),
-        validate: () => null,
+        validate: e => valueOk((e as { value: number }).value) ? null : REQUIRED,
         Fields: ({ effect, onChange, t }) => (
             <NumberField label={t('customPackUi.valueNumber')} value={(effect as { value: number }).value}
-                onChange={v => onChange({ ...effect, value: v ?? 0 } as CustomEffect)} />
+                onChange={v => onChange({ ...effect, value: v ?? NaN } as CustomEffect)} />
         ),
     },
     {
-        kind: 'focus-point', labelKey: 'customEffect.focus-point', conditional: false,
+        kind: 'focus-point', labelKey: 'customEffect.focus-point',
         create: () => ({ kind: 'focus-point', value: 1 }),
-        validate: () => null,
+        validate: e => valueOk((e as { value: number }).value) ? null : REQUIRED,
         Fields: ({ effect, onChange, t }) => (
             <NumberField label={t('customPackUi.valueNumber')} value={(effect as { value: number }).value} min={1} max={3}
-                onChange={v => onChange({ ...effect, value: v ?? 1 } as CustomEffect)} />
+                onChange={v => onChange({ ...effect, value: v ?? NaN } as CustomEffect)} />
         ),
     },
     {
-        kind: 'focus-spell', labelKey: 'customEffect.focus-spell', conditional: false,
+        kind: 'focus-spell', labelKey: 'customEffect.focus-spell',
         create: () => ({ kind: 'focus-spell', spellId: '' }),
         validate: e => ((e as { spellId: string }).spellId ? null : 'customPackUi.spellRequired'),
         Fields: ({ effect, onChange, t }) => (
@@ -316,16 +333,16 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         ),
     },
     {
-        kind: 'innate-spell', labelKey: 'customEffect.innate-spell', conditional: false,
+        kind: 'innate-spell', labelKey: 'customEffect.innate-spell',
         create: () => ({ kind: 'innate-spell', spellId: '', tradition: 'arcane', uses: 1 }),
-        validate: e => ((e as { spellId: string }).spellId ? null : 'customPackUi.spellRequired'),
+        validate: e => e.kind !== 'innate-spell' || !e.spellId ? 'customPackUi.spellRequired' : valueOk(e.uses ?? 1) ? null : REQUIRED,
         Fields: ({ effect, onChange, t }) => {
             const e = effect as Extract<CustomEffect, { kind: 'innate-spell' }>;
             return (
                 <>
                     <SpellPicker label={t('customPackUi.spell')} spellId={e.spellId} t={t} onChange={id => onChange({ ...e, spellId: id })} />
                     <Select label={t('customPackUi.tradition')} value={e.tradition} options={TRADITIONS} onChange={v => onChange({ ...e, tradition: v as typeof e.tradition })} />
-                    <NumberField label={t('customPackUi.uses')} value={e.uses ?? 1} min={1} onChange={v => onChange({ ...e, uses: v ?? 1 })} />
+                    <NumberField label={t('customPackUi.uses')} value={e.uses ?? 1} min={1} onChange={v => onChange({ ...e, uses: v ?? NaN })} />
                     <NumberField label={t('customPackUi.heightenedRank')} value={e.heightenedRank} min={1} max={10}
                         onChange={v => {
                             const { heightenedRank: _h, ...rest } = e;
@@ -338,9 +355,9 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     },
     {
-        kind: 'sense', labelKey: 'customEffect.sense', conditional: true,
+        kind: 'sense', labelKey: 'customEffect.sense',
         create: () => ({ kind: 'sense', sense: 'darkvision', acuity: 'precise' }),
-        validate: e => ((e as { sense: string }).sense.trim() ? null : 'customPackUi.fieldRequired'),
+        validate: e => e.kind !== 'sense' || !e.sense.trim() ? 'customPackUi.fieldRequired' : null,
         Fields: ({ effect, onChange, t }) => {
             const e = effect as Extract<CustomEffect, { kind: 'sense' }>;
             return (
@@ -357,16 +374,16 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     },
     {
-        kind: 'language', labelKey: 'customEffect.language', conditional: false,
+        kind: 'language', labelKey: 'customEffect.language',
         create: () => ({ kind: 'language', language: '' }),
-        validate: e => ((e as { language: string }).language.trim() ? null : 'customPackUi.fieldRequired'),
+        validate: e => e.kind !== 'language' || !e.language.trim() ? 'customPackUi.fieldRequired' : null,
         Fields: ({ effect, onChange, t }) => (
             <TextField label={t('customPackUi.language')} value={(effect as { language: string }).language}
                 onChange={v => onChange({ ...effect, language: v } as CustomEffect)} />
         ),
     },
     {
-        kind: 'trained-skill', labelKey: 'customEffect.trained-skill', conditional: false,
+        kind: 'trained-skill', labelKey: 'customEffect.trained-skill',
         create: () => ({ kind: 'trained-skill', skill: 'acrobatics' }),
         validate: () => null,
         Fields: ({ effect, onChange, t }) => (
@@ -375,7 +392,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         ),
     },
     {
-        kind: 'immunity', labelKey: 'customEffect.immunity', conditional: true,
+        kind: 'immunity', labelKey: 'customEffect.immunity',
         create: () => ({ kind: 'immunity', immunityType: 'poison' }),
         validate: e => ((e as { immunityType: string }).immunityType.trim() ? null : 'customPackUi.fieldRequired'),
         Fields: ({ effect, onChange, t }) => (
@@ -384,7 +401,7 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         ),
     },
     {
-        kind: 'speed', labelKey: 'customEffect.speed', conditional: true,
+        kind: 'speed', labelKey: 'customEffect.speed',
         create: () => ({ kind: 'speed', move: 'fly', value: 'land' }),
         validate: e => { const v = (e as { value: number | 'land' }).value; return v === 'land' || (typeof v === 'number' && v > 0) ? null : REQUIRED; },
         Fields: ({ effect, onChange, t }) => {
@@ -403,18 +420,18 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
         },
     },
     {
-        kind: 'extra-damage', labelKey: 'customEffect.extra-damage', conditional: true,
+        kind: 'extra-damage', labelKey: 'customEffect.extra-damage',
         create: () => ({ kind: 'extra-damage', diceNumber: 1, die: 6, damageType: 'fire' }),
         validate: e => ((e as { diceNumber: number }).diceNumber >= 1 ? null : REQUIRED),
         Fields: ({ effect, onChange, t }) => {
             const e = effect as Extract<CustomEffect, { kind: 'extra-damage' }>;
             return (
                 <>
-                    <NumberField label={t('customEffect.diceNumber')} value={e.diceNumber} min={1} max={20} onChange={v => onChange({ ...e, diceNumber: v ?? 1 })} />
+                    <NumberField label={t('customEffect.diceNumber')} value={e.diceNumber} min={1} max={20} onChange={v => onChange({ ...e, diceNumber: v ?? NaN })} />
                     <Select label={t('customEffect.die')} value={String(e.die)} options={['4', '6', '8', '10', '12']} format={d => `d${d}`} onChange={v => onChange({ ...e, die: Number(v) as typeof e.die })} />
                     <Select label={t('customPackUi.damageType')} value={e.damageType} options={withSaved(EXTRA_EFFECT_DAMAGE_TYPES, e.damageType)} onChange={v => onChange({ ...e, damageType: v })} />
                     <TextField label={t('customEffect.weaponTraits')} value={(e.weaponTraits ?? []).join(', ')}
-                        onChange={v => { const list = v.split(',').map(x => x.trim().toLowerCase()).filter(Boolean); const { weaponTraits: _w, ...rest } = e; onChange(list.length ? { ...rest, weaponTraits: list } : rest); }} />
+                        onChange={v => { const list = v.split(',').map(x => x.trim()).filter(Boolean); const { weaponTraits: _w, ...rest } = e; onChange(list.length ? { ...rest, weaponTraits: list } : rest); }} />
                 </>
             );
         },
@@ -422,6 +439,15 @@ export const EFFECT_KIND_REGISTRY: EffectKindDef[] = [
 ];
 
 export const getEffectKindDef = (kind: CustomEffectKind): EffectKindDef | undefined => EFFECT_KIND_REGISTRY.find(d => d.kind === kind);
+
+function EffectTermWarning({ effect: e }: { effect: CustomEffect }) {
+    if (e.kind === 'sense') return <CustomTermWarning senses={[e.sense]} />;
+    if (e.kind === 'language') return <CustomTermWarning languages={[e.language]} />;
+    if (e.kind === 'extra-damage' || (e.kind === 'bonus' && (e.target === 'damage' || e.target === 'attack'))) {
+        return <CustomTermWarning traits={e.weaponTraits} />;
+    }
+    return null;
+}
 
 /** First validation problem (i18n key) across a list of effects, or null */
 export function validateCustomEffects(effects: CustomEffect[]): string | null {
@@ -433,14 +459,23 @@ export function validateCustomEffects(effects: CustomEffect[]): string | null {
 }
 
 /** Short human description of an effect, for the preview */
-export function describeCustomEffect(e: CustomEffect, t: Tr): string {
+export function describeCustomEffect(e: CustomEffect, t: Tr, language = 'en'): string {
     const label = t(getEffectKindDef(e.kind)?.labelKey ?? `customEffect.${e.kind}`);
     const x = e as unknown as Record<string, unknown>;
     const parts: string[] = [];
-    if (e.kind === 'bonus') parts.push(t(`customEffect.target.${e.target}`), optLabel(t, String(x.skill ?? x.ability ?? x.save ?? '')), String(e.value), t(`customPackUi.bt.${e.bonusType}`));
+    if (e.kind === 'bonus') parts.push(t(`customEffect.target.${e.target}`), optLabel(t, String(x.skill ?? x.ability ?? x.save ?? '')),
+        e.target === 'speed' && typeof e.value === 'number' ? formatDistance(e.value, language) : String(e.value), t(`customPackUi.bt.${e.bonusType}`));
+    else if (e.kind === 'speed' && typeof e.value === 'number') parts.push(formatDistance(e.value, language));
+    else if (e.kind === 'innate-spell' || e.kind === 'focus-spell') {
+        const spell = getSpellById(e.spellId);
+        parts.push(spell ? (language === 'it' && spell.nameIt ? spell.nameIt : spell.name) : e.spellId ? t('customPackUi.missing') : '—');
+    }
     else if ('value' in x) parts.push(String(x.value));
-    for (const key of ['damageType', 'name', 'rank', 'size', 'ability', 'skill', 'sense', 'language', 'spellId']) {
+    for (const key of ['damageType', 'name', 'rank', 'size', 'ability', 'skill', 'sense', 'language']) {
         if (e.kind !== 'bonus' && typeof x[key] === 'string') parts.push(optLabel(t, String(x[key])));
+    }
+    if ('weaponTraits' in e && e.weaponTraits?.length) {
+        parts.push(`(${e.weaponTraits.map(name => customTraitLabel(name, language, t)).join(', ')})`);
     }
     if (typeof x.condition === 'string' && x.condition) parts.push(`(${x.condition})`);
     if (e.minLevel) parts.push(`${t('customEffect.minLevel')} ${e.minLevel}`);
@@ -471,6 +506,7 @@ export const CustomEffectEditor: React.FC<CustomEffectEditorProps> = ({ effects,
                 const def = getEffectKindDef(effect.kind);
                 if (!def) return null;
                 const problem = def.validate(effect);
+                const inactive = inactiveCustomCondition(effect);
                 const cond = (effect as { condition?: string }).condition;
                 return (
                     <div key={index} className="cpm-effect" data-kind={effect.kind}>
@@ -488,7 +524,7 @@ export const CustomEffectEditor: React.FC<CustomEffectEditorProps> = ({ effects,
                                     const { minLevel: _m, ...rest } = effect;
                                     replaceAt(index, (v && v > 1 ? { ...rest, minLevel: v } : rest) as CustomEffect);
                                 }} />
-                            {def.conditional && (
+                            {supportsCustomCondition(effect) && (
                                 <TextField label={t('customEffect.condition')} value={cond ?? ''}
                                     onChange={v => {
                                         const { condition: _c, ...rest } = effect as CustomEffect & { condition?: string };
@@ -496,7 +532,17 @@ export const CustomEffectEditor: React.FC<CustomEffectEditorProps> = ({ effects,
                                     }} />
                             )}
                         </div>
-                        {cond && <span className="form-hint">{t('customEffect.conditionalNote')}</span>}
+                        {inactive ? (
+                            <div className="cpm-error" role="alert">
+                                {t('customEffect.inactiveCondition')} «{inactive}»{' '}
+                                <button type="button" onClick={() => {
+                                    if (!('condition' in effect)) return;
+                                    const { condition: _c, ...rest } = effect;
+                                    replaceAt(index, rest);
+                                }}>{t('customEffect.removeCondition')}</button>
+                            </div>
+                        ) : cond && <span className="form-hint">{t(showsCustomCondition(effect) ? 'customEffect.situationalNote' : 'customEffect.conditionalNote')}</span>}
+                        <EffectTermWarning effect={effect} />
                         {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                     </div>
                 );

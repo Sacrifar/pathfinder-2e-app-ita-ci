@@ -6,6 +6,7 @@
 import type { AbilityName, Proficiency } from '../types/character';
 import type { CustomEffect } from '../types/customPack';
 import { CUSTOM_ID_PREFIX } from '../types/customPack';
+import { customTrait } from './customTerms';
 import type { CustomClass, CustomClassDCStep, CustomClassFeature, CustomClassSpecialGrant, CustomClassSpellcasting } from '../types/customClass';
 /** Effect sanitizer is injected by customPack.ts (keeps this module free of a circular import) */
 type EffectSanitizer = (raw: unknown) => CustomEffect | null;
@@ -108,7 +109,7 @@ export function sanitizeCustomClass(raw: unknown, sanitizeCustomEffect: EffectSa
         hp: intIn(r.hp, 1, 30, 8),
         skillPoints: intIn(r.skillPoints, 0, 20, 3),
         keyAbilities: keys.length ? keys : ['str'],
-        additionalFeatTraits: strList(r.additionalFeatTraits).map(t => t.toLowerCase()),
+        additionalFeatTraits: strList(r.additionalFeatTraits).map(customTrait),
         perception: rank(r.perception, 'trained'), fortitude: rank(r.fortitude, 'trained'), reflex: rank(r.reflex, 'trained'), will: rank(r.will, 'trained'),
         attacks: { simple: rank(att.simple, 'trained'), martial: rank(att.martial, 'untrained'), advanced: rank(att.advanced, 'untrained'), unarmed: rank(att.unarmed, 'trained') },
         defenses: { unarmored: rank(def.unarmored, 'trained'), light: rank(def.light, 'untrained'), medium: rank(def.medium, 'untrained'), heavy: rank(def.heavy, 'untrained') },

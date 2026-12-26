@@ -15,7 +15,7 @@ import { getSpellById, type LoadedSpell } from '../data/pf2e-loader';
 import { getSpellByStoredId } from './spellSlug';
 import { getAllCurriculumSpells, getCharacterArcaneSchoolId } from './wizardArcaneSchool';
 import { characterHasEffectiveFeatId, featIdMatches } from './featIdMatch';
-import { isInactiveSecondClassGrant } from './featSlotUsage';
+import { isSuspendedFeatGrant } from './featSlotUsage';
 
 /**
  * The character has the feat (by slug) among its EFFECTIVE feats (active, at or below the character's level). A saved `featId` is the slug or
@@ -145,8 +145,9 @@ export function initializeSpellbookWithCurriculum(character: Character): Charact
             newEntries.push({
                 spellId,
                 rank: 1, // Default rank, will be updated as character levels
+                // Automatic entries have no learning date. A clock here makes two
+                // preparations of the same legacy sheet disagree during cloud sync.
                 source: 'curriculum',
-                dateAdded: new Date().toISOString(),
             });
         }
     }
@@ -284,7 +285,7 @@ export const SPELL_MASTERY_SLOT_SOURCE = 'spell-mastery' as const;
 /** Index of the Spell Mastery entry in the raw `feats` list (slug or _id), -1 if the character has none. */
 function spellMasteryFeatIndex(character: Character): number {
     // feats-grezzo: scrivo le scelte sulla voce salvata del talento, anche se inattiva o sopra il livello (le scelte non si perdono col livello)
-    return (character.feats ?? []).findIndex(f => !isInactiveSecondClassGrant(character, f) && featIdMatches(f.featId, SPELL_MASTERY_SLUG));
+    return (character.feats ?? []).findIndex(f => !isSuspendedFeatGrant(character, f) && featIdMatches(f.featId, SPELL_MASTERY_SLUG));
 }
 
 /** Spell of a stored id: the Foundry `_id` or the name slug (`knownSpells` and picks can hold either form), resolved as the Spells panel does. */

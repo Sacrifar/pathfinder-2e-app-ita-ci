@@ -72,7 +72,7 @@ import { isInactiveGrantedItem, isShelvedSeed } from '../../utils/grantedItemsAc
 import { GrantedItemBadge } from './GrantedItemBadge';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
 import { CustomGearModal } from './CustomGearModal';
-import { getCustomGearRevision } from '../../utils/customGear';
+import { getCustomGearRevision, missingCustomGear } from '../../utils/customGear';
 import { InvestToggle } from './InvestToggle';
 import { ammoOptionLabel, compatibleAmmoOptions, setLoadedAmmo } from '../../utils/loadedAmmo';
 import { JOTUN_STANCE_TOGGLE, hasJotunBattleStance, isJotunBattleStanceOn, jotunStanceName } from '../../utils/strikeReach';
@@ -596,6 +596,17 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                 </div>
             )}
 
+            {character.equipment?.filter(e => e.wielded && missingCustomGear(e.id, 'weapons')).map(item => (
+                <div className="weapon-card" key={itemKey(item)}>
+                    <span>{t('customPackUi.missing')} · {item.name || item.id}</span>
+                    <button className="stow-weapon-btn" onClick={() => handleStowWeapon(itemKey(item))} aria-label={t('actions.stow')}>
+                        <Icon name="chest" />
+                    </button>
+                    <button className="remove-weapon-btn" onClick={() => handleRemoveWeapon(itemKey(item))} aria-label={t('actions.remove')}>
+                        <Icon name="trash" />
+                    </button>
+                </div>
+            ))}
             {equippedWeapons.length === 0 ? (
                 <div className="empty-state">
                     <div className="empty-state-icon" aria-hidden="true"><Icon name="swords" /></div>

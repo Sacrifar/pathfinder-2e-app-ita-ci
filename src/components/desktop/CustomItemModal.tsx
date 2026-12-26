@@ -1,10 +1,11 @@
+import { CustomDraftInput, CustomNumberInput } from './CustomDraftInput';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { Icon } from '../common/Icon';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { formatAmount, getCurrencyUnits } from '../../utils/currency';
 import { getContentNameIt, getSpells } from '../../data';
-import { areContentTranslationsLoaded, loadContentTranslations } from '../../data/i18n';
+import { useSpellSearchTranslations } from '../../hooks/useSpellSearchTranslations';
 import {
     CUSTOM_BONUS_SELECTORS, CUSTOM_BONUS_TYPES, CUSTOM_MOVE_TYPES, CUSTOM_SENSE_ACUITIES, CUSTOM_SENSES,
     CUSTOM_ACTIVATION_ACTIONS, CUSTOM_ACTIVATION_PERIODS, CUSTOM_MODIFIER_KINDS, CUSTOM_ITEM_LIMITS,
@@ -13,16 +14,17 @@ import {
 } from '../../types/character';
 import {
     CUSTOM_ITEM_CATEGORIES, CUSTOM_ITEM_RARITIES, CustomActivationFormValues, CustomItemFormValues, customItemTotalGp, emptyCustomActivation,
-    emptyCustomItemForm, emptyCustomModifier, parseBulkInput, buildScrollFormValues, loreBonusSelector, loreNameFromSelector, hasEmptyLoreBonus,
+    emptyCustomItemForm, emptyCustomModifier, parseTraitsInput, parseBulkInput, buildScrollFormValues, loreBonusSelector, loreNameFromSelector, hasEmptyLoreBonus,
 } from '../../utils/customItems';
 import { getKnownLoreNames, getLoreLabel } from '../../utils/knownLore';
 
 /** Value of the target select that stands for "a specific Lore skill" (the name is typed in a text field next to it). */
 const LORE_TARGET = '__lore__';
-import { CustomEffectEditor } from './CustomEffectEditor';
+import { CustomEffectEditor, validateCustomEffects } from './CustomEffectEditor';
 import { DistanceInput } from './DistanceInput';
+import { CustomTermWarning } from './CustomTermWarning';
+import { customDamageId } from '../../utils/customTerms';
 import { DAMAGE_TYPE_SLUGS } from '../../data/damageTypes';
-import { reportChunkFailure } from '../../utils/chunkRecoveryRuntime';
 import '../../styles/custom-item-modal.css';
 
 const SKILL_SELECTORS = [
@@ -52,13 +54,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
     const allSpells = getSpells();
-    const [translationsReady, setTranslationsReady] = useState(areContentTranslationsLoaded);
-    useEffect(() => {
-        let active = true;
-        // The picker searches Italian names even when the app and its cached catalog are in English.
-        void loadContentTranslations().then(() => { if (active) setTranslationsReady(true); }).catch((err) => { reportChunkFailure(err ?? new Error('Italian translations failed to load')); });
-        return () => { active = false; };
-    }, []);
+    const translationsReady = useSpellSearchTranslations();
     const [spellSearch, setSpellSearch] = useState('');
     const spellResults = useMemo(() => {
         const query = spellSearch.trim().toLocaleLowerCase();
@@ -99,7 +95,18 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
         return spell && (g.rank === undefined || (Number.isInteger(g.rank) && g.rank >= spell.rank && g.rank <= 10));
     });
     const loreOptions = useMemo(() => [...new Set(getKnownLoreNames().map(n => getLoreLabel(n, language)))].sort((a, b) => a.localeCompare(b)), [language]);
-    const canSave = values.name.trim().length > 0 && bulkValid && spellsValid && !hasEmptyLoreBonus(values.modifiers);
+    const missingActivation = values.activations.some(a => !a.name.trim() && (a.actions !== '1' || a.traits.trim()
+        || a.trigger.trim() || a.requirements.trim() || a.freqMax || a.description.trim()));
+    const modifierProblems = values.modifiers.map(m => {
+        if (m.kind === 'sense') return null;
+        const value = m.value ?? 0;
+        if (m.kind === 'speed') return Number.isInteger(value) && value > 0 && value <= CUSTOM_ITEM_LIMITS.range
+            ? null : 'customItem.invalidSpeed';
+        if (!Number.isInteger(value) || !value || Math.abs(value) > CUSTOM_ITEM_LIMITS.value || (m.kind !== 'bonus' && value < 0))
+            return m.kind === 'bonus' ? 'customItem.invalidBonus' : 'customItem.invalidDefense';
+        return m.kind !== 'bonus' && !customDamageId(m.damageType ?? '') ? 'customItem.invalidDamageType' : null;
+    });
+    const canSave = !missingActivation && !modifierProblems.some(Boolean) && values.name.trim().length > 0 && bulkValid && spellsValid && !hasEmptyLoreBonus(values.modifiers) && !validateCustomEffects(values.effects);
 
     return (
         <div className="modal-overlay" onClick={() => { if (!busy) onClose(); }}>
@@ -124,7 +131,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                 </div>
                                 <div className="form-group">
                                     <label htmlFor="custom-scroll-rank">{t('customItemUi.scroll.rank')}</label>
-                                    <input id="custom-scroll-rank" type="number" min={0} max={10} value={scrollRank} placeholder="=" onChange={e => setScrollRank(e.target.value === '' ? '' : Number(e.target.value))} />
+                                    <CustomNumberInput id="custom-scroll-rank" min={0} max={10} value={scrollRank} placeholder="=" onValue={n => setScrollRank(n ?? '')} />
                                 </div>
                             </div>
                             {scrollResults.length > 0 && (
@@ -142,13 +149,13 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                     <div className="custom-item-row">
                         <div className="form-group">
                             <label htmlFor="custom-item-level">{t('equipment.level')}</label>
-                            <input id="custom-item-level" type="number" min={0} max={25} value={values.level}
-                                onChange={e => set('level', Number(e.target.value))} />
+                            <CustomNumberInput id="custom-item-level" min={0} max={25} value={values.level}
+                                onValue={n => set('level', n ?? 0)} />
                         </div>
                         <div className="form-group">
                             <label htmlFor="custom-item-price">{t('browse.price')} ({getCurrencyUnits(t).gp})</label>
-                            <input id="custom-item-price" type="number" min={0} step="any" value={values.priceGp}
-                                onChange={e => set('priceGp', Number(e.target.value))} />
+                            <CustomNumberInput id="custom-item-price" min={0} step="any" value={values.priceGp}
+                                onValue={n => set('priceGp', n ?? 0)} />
                         </div>
                         <div className="form-group">
                             <label htmlFor="custom-item-bulk">{t('browse.bulk')}</label>
@@ -157,8 +164,8 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                         </div>
                         <div className="form-group">
                             <label htmlFor="custom-item-qty">{t('ui.quantity')}</label>
-                            <input id="custom-item-qty" type="number" min={1} value={values.quantity}
-                                onChange={e => set('quantity', Number(e.target.value))} />
+                            <CustomNumberInput id="custom-item-qty" min={1} value={values.quantity}
+                                onValue={n => set('quantity', n ?? 0)} />
                         </div>
                     </div>
                     <span className="form-hint">{bulkValid ? t('customItem.bulkHint') : t('customItem.bulkInvalid')}</span>
@@ -195,14 +202,15 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                     {values.isContainer && (
                         <div className="form-group">
                             <label htmlFor="custom-item-capacity">{t('customItem.capacity')}</label>
-                            <input id="custom-item-capacity" type="number" min={0} value={values.capacity}
-                                onChange={e => set('capacity', Number(e.target.value))} />
+                            <CustomNumberInput id="custom-item-capacity" min={0} value={values.capacity}
+                                onValue={n => set('capacity', n ?? 0)} />
                         </div>
                     )}
                     <div className="form-group">
                         <label htmlFor="custom-item-traits">{t('ui.traits')}</label>
                         <input id="custom-item-traits" type="text" value={values.traits} onChange={e => set('traits', e.target.value)} />
                         <span className="form-hint">{t('customItem.traitsHint')}</span>
+                        <CustomTermWarning traits={parseTraitsInput(values.traits)} />
                     </div>
                     <div className="form-group">
                         <label htmlFor="custom-item-usage">{t('customItem.usage')}</label>
@@ -232,7 +240,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                     <div className="custom-item-row">
                                         <div className="form-group">
                                             <label htmlFor={`custom-spell-rank-${i}`}>{t('spell.rank')}</label>
-                                            <input id={`custom-spell-rank-${i}`} type="number" min={spell?.rank ?? 0} max={10}
+                                            <CustomDraftInput type="number" id={`custom-spell-rank-${i}`} min={spell?.rank ?? 0} max={10}
                                                 value={grant.rank ?? spell?.rank ?? 0}
                                                 onChange={e => setSpell(i, { rank: e.target.value === '' ? undefined : Number(e.target.value) })} />
                                         </div>
@@ -291,6 +299,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                         <span className="form-hint">{t('customItem.modifiersHint')}</span>
                         {values.modifiers.map((m, i) => (
                             <div key={m.id} className="custom-item-entry" data-testid="custom-modifier">
+                                {modifierProblems[i] && <span role="alert" className="form-hint">{t(modifierProblems[i])}</span>}
                                 <div className="custom-item-row">
                                     <div className="form-group">
                                         <label>{t('customItem.modifierKind')}</label>
@@ -376,8 +385,8 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                             {m.kind === 'speed' ? (
                                                 <DistanceInput ariaLabel={t('customItem.speedFeet')} feet={m.value ?? 0} onFeetChange={f => setModifier(i, { value: f ?? 0 })} />
                                             ) : (
-                                                <input aria-label={t('customItem.value')} type="number" value={m.value ?? 0}
-                                                    onChange={e => setModifier(i, { value: Number(e.target.value) })} />
+                                                <CustomNumberInput aria-label={t('customItem.value')} value={m.value ?? 0}
+                                                    onValue={n => setModifier(i, { value: n ?? 0 })} />
                                             )}
                                         </div>
                                     )}
@@ -398,6 +407,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
 
                     <fieldset className="custom-item-section">
                         <legend>{t('customItem.activations')}</legend>
+                        {missingActivation && <p role="alert">{t('customPackUi.activationNameRequired')}</p>}
                         {values.activations.map((a, i) => (
                             <div key={a.id} className="custom-item-entry" data-testid="custom-activation">
                                 <div className="custom-item-row">
@@ -413,8 +423,8 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                     </div>
                                     <div className="form-group">
                                         <label>{t('customItem.frequencyUses')}</label>
-                                        <input aria-label={t('customItem.frequencyUses')} type="number" min={0} max={CUSTOM_ITEM_LIMITS.uses} value={a.freqMax}
-                                            onChange={e => setActivation(i, { freqMax: Number(e.target.value) })} />
+                                        <CustomNumberInput aria-label={t('customItem.frequencyUses')} min={0} max={CUSTOM_ITEM_LIMITS.uses} value={a.freqMax}
+                                            onValue={n => setActivation(i, { freqMax: n ?? 0 })} />
                                     </div>
                                     {a.freqMax >= 1 && (
                                         <div className="form-group">
@@ -428,6 +438,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                 <div className="form-group">
                                     <label>{t('ui.traits')}</label>
                                     <input aria-label={t('ui.traits')} type="text" value={a.traits} onChange={e => setActivation(i, { traits: e.target.value })} />
+                                    <CustomTermWarning traits={parseTraitsInput(a.traits)} />
                                 </div>
                                 <div className="form-group">
                                     <label>{t('customItem.trigger')}</label>
@@ -477,7 +488,10 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                 <div className="modal-footer">
                     {typeof error === 'string' ? error && <p role="alert">{error}</p> : error}
                     <button className="btn-secondary" disabled={busy} onClick={onClose}>{t('actions.cancel')}</button>
-                    <button className="btn-primary" disabled={!canSave || busy} onClick={() => onSave(values, pay, saveToLibrary)}>
+                    <button className="btn-primary" disabled={!canSave || busy} onClick={() => onSave({
+                        ...values, modifiers: values.modifiers.map(m => m.kind === 'resistance' || m.kind === 'weakness'
+                            ? { ...m, damageType: customDamageId(m.damageType ?? '') } : m),
+                    }, pay, saveToLibrary)}>
                         {saveLabel ?? (editing ? t('actions.save') : t('customItem.add'))}
                     </button>
                 </div>

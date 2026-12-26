@@ -5,7 +5,7 @@ import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { Character, EquippedItem, MaterialGrade, ReinforcingRune, ShieldCustomization, SpecialMaterial } from '../../types';
 import { getWeaponShieldMaterialOptions } from '../../utils/armorMaterialOptions';
 import { getMaterialUpgradeCost, isMaterialPriceMissing } from '../../utils/materialCost';
-import { applyShieldMaterialStats, effectiveMaterialGrade, reconcileShieldCurrentHp } from '../../utils/customMaterials';
+import { applyShieldMaterialStats, effectiveMaterialGrade, missingShieldMaterial, reconcileShieldCurrentHp } from '../../utils/customMaterials';
 import { isCustomId } from '../../utils/customPack';
 import { CustomMaterialGradePicker } from './CustomMaterialGradePicker';
 import { officialMaterialPrice } from '../../data/materialPrices';
@@ -156,8 +156,11 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
     // A shield at full HP stays full at the new maximum (material / rune / override change); a damaged one keeps its damage
     // The field left empty is not a number: the HP stay the ones the window was opened with
     const hpEmptied = Number.isNaN(currentHP);
+    const unknownMax = missingShieldMaterial({ material });
+    const originalHP = hpEmptied ? liveHp ?? savedShield?.currentHP ?? undefined : currentHP;
     const effectiveCurrentHP = hpTouched && !hpEmptied ? currentHP
-        : reconcileShieldCurrentHp(hpEmptied ? liveHp ?? savedShield?.currentHP ?? undefined : currentHP, savedMaxHP, shieldStats.maxHP);
+        : unknownMax ? originalHP ?? savedMaxHP
+        : reconcileShieldCurrentHp(originalHP, savedMaxHP, shieldStats.maxHP);
 
     const handleSaveGive = () => {
         const updatedItem: EquippedItem = {
@@ -236,7 +239,7 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
                                 <div className="shield-stats-grid">
                                     <div className="shield-stat">
                                         <span className="stat-label">{t('shield.currentHP') || 'Current HP'}:</span>
-                                        <span className="stat-value">{effectiveCurrentHP} / {shieldStats.maxHP}</span>
+                                        <span className="stat-value">{effectiveCurrentHP} / {unknownMax ? '?' : shieldStats.maxHP}</span>
                                     </div>
                                     <div className="shield-stat">
                                         <span className="stat-label">{t('ui.hardness')}:</span>
@@ -323,6 +326,8 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
                                         className="option-select"
                                     >
                                         <option value="none">{t('weapons.none') || 'None'}</option>
+                                        {isCustomId(material) && !availableMaterials.some(mat => mat.id === material) &&
+                                            <option value={material}>{t('customPackUi.missing')} · {material}</option>}
                                         {availableMaterials.map(mat => (
                                             <option key={mat.id} value={mat.id}>
                                                 {language === 'it' && mat.nameIt ? mat.nameIt : mat.name} {mat.price > 0 || isCustomId(mat.id) ? `(${t('weaponOptions.levelAbbr')} ${optionInfo(mat).level}, ${formatAmount(optionInfo(mat).price, language)} ${gp})` : `(${t('weaponOptions.priceNotListed')})`}
@@ -361,7 +366,7 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
                                         type="number"
                                         value={hpEmptied ? '' : effectiveCurrentHP}
                                         onChange={(e) => { setHpTouched(true); setCurrentHP(parseInt(e.target.value)); }}
-                                        max={shieldStats.maxHP}
+                                        max={unknownMax ? undefined : shieldStats.maxHP}
                                         min={0}
                                         className="option-input"
                                     />

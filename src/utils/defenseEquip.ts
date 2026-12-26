@@ -1,9 +1,11 @@
+import { isCustomId } from './customPack';
+import { missingCustomGear } from './customGear';
 import type { Character, EquippedItem, ShieldCustomization, ArmorCustomization } from '../types';
-import { reconcileShieldCurrentHp } from './customMaterials';
+import { missingShieldMaterial, reconcileShieldCurrentHp } from './customMaterials';
 import { itemKey, matchesItemKey, generateInstanceId } from './equipmentInstance';
 import { getArmor, getShields } from '../data/pf2e-loader';
 import { getArmorBaseRunes, getShieldBaseRunes, withBaseRunes } from './baseRunes';
-import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
+import { getEquippedArmorEntry, getEquippedShieldEntry, getSlottedArmorEntry } from './equippedDefense';
 import { getShieldMaxHp } from './shieldStats';
 
 /**
@@ -41,7 +43,7 @@ export function preferEquipmentCopy(equipment: EquippedItem[] | undefined, id: s
 export function keepEquippedDefenseItem(character: Character, slot: 'armor' | 'shield'): Character {
     const id = slot === 'armor' ? character.equippedArmor : character.equippedShield;
     if (!id) return character;
-    let entry = slot === 'armor' ? getEquippedArmorEntry(character) : getEquippedShieldEntry(character);
+    let entry = slot === 'armor' ? getSlottedArmorEntry(character) : getEquippedShieldEntry(character);
     let equipment = character.equipment || [];
     if (!entry) {
         const data: { id: string; name: string; bulk: number; temporary?: boolean } | undefined = (slot === 'armor' ? getArmor() : getShields()).find(d => d.id === id);
@@ -74,7 +76,7 @@ export function releaseDefenseForStow(character: Character, entry: EquippedItem)
     if (getEquippedShieldEntry(character) === entry) {
         return { ...keepEquippedDefenseItem(character, 'shield'), equippedShield: undefined, equippedShieldInstanceId: undefined, shieldState: undefined };
     }
-    if (getEquippedArmorEntry(character) === entry) {
+    if (getSlottedArmorEntry(character) === entry) {
         return {
             ...character, equippedArmor: undefined, equippedArmorInstanceId: undefined,
             armorClass: { ...character.armorClass, acBonus: 0, itemBonus: 0, dexCap: 99 },
@@ -149,7 +151,8 @@ export function equipShieldFromInventory(
     }
     const maxHp = getShieldMaxHp(character, shield, entry);
     const saved = (entry?.customization as ShieldCustomization | undefined)?.currentHP;
-    const currentHp = typeof saved === 'number' && Number.isFinite(saved) ? Math.max(0, Math.min(saved, maxHp)) : maxHp;
+    const limit = missingShieldMaterial(entry?.customization) ? Infinity : maxHp;
+    const currentHp = typeof saved === 'number' && Number.isFinite(saved) ? Math.max(0, Math.min(saved, limit)) : maxHp;
     return {
         ...character,
         equippedShield: shield.id,
@@ -182,8 +185,11 @@ export function replaceRemovedDefenseCopies(character: Character, remaining: Cha
 
 /** Take an entry out of the inventory («-» on the last one). */
 export function withoutEquipmentEntry(character: Character, key: string): Character {
+    const entry = character.equipment?.find(e => matchesItemKey(e, key));
+    // A missing definition cannot supply a replacement or a standalone Defense slot.
+    const owner = entry && missingCustomGear(entry.id) ? releaseDefenseForStow(character, entry) : character;
     return replaceRemovedDefenseCopies(character, {
-        ...character, equipment: (character.equipment || []).filter(e => !matchesItemKey(e, key)),
+        ...owner, equipment: (owner.equipment || []).filter(e => !matchesItemKey(e, key)),
     });
 }
 
@@ -228,7 +234,7 @@ export function syncShieldHpAfterBaseRunes(before: Character, after: Character):
         const old = beforeList[index];
         if (!old || old.instanceId !== entry.instanceId || old.baseRunesApplied || !entry.baseRunesApplied) return;
         const raw = shields.find(s => s.id === entry.id);
-        if (!raw?.baseRunes) return;
+        if (!raw?.baseRunes || missingShieldMaterial(entry.customization)) return;
         const oldMax = getShieldMaxHp(before, raw, { ...old, baseRunesApplied: true }); // as it was: without the built-in rune
         const newMax = getShieldMaxHp(after, raw, entry);
         if (newMax <= oldMax) return;
@@ -253,4 +259,38 @@ export function syncShieldHpAfterBaseRunes(before: Character, after: Character):
 /** Rename one inventory entry (the worn copy found by id) without touching other copies of the same game item. */
 export function renameEquipmentEntry(equipment: EquippedItem[], entry: EquippedItem, name: string): EquippedItem[] {
     return equipment.map(item => (item === entry ? { ...item, name } : item));
+}
+
+/** Keep the slot and inventory key so importing the definition can restore it. */
+export function syncCustomDefenses(character: Character): Character {
+    let next = character;
+    if (isCustomId(character.equippedArmor)) {
+        const armor = getArmor().find(a => a.id === character.equippedArmor);
+        const options = getEquippedArmorEntry(character)?.customization as ArmorCustomization | undefined;
+        next = { ...next, armorClass: {
+            ...next.armorClass, acBonus: armor?.acBonus ?? 0, itemBonus: 0,
+            dexCap: armor ? options?.dexCapOverride ?? armor.dexCap : 99,
+        } };
+    }
+
+    // Only cap current HP. Raising the definition's limit is not a repair.
+    const state = character.shieldState;
+    const maximum = (id: string | undefined, item: EquippedItem | undefined) => {
+        const material = (item?.customization as ShieldCustomization | undefined)?.material;
+        if (isCustomId(material) ? missingShieldMaterial(item?.customization) : !isCustomId(id)) return undefined;
+        const shield = getShields().find(s => s.id === id);
+        return shield && getShieldMaxHp(character, shield, item);
+    };
+    if (state) {
+        const max = maximum(character.equippedShield, getEquippedShieldEntry(character));
+        if (max !== undefined && state.currentHp > max) next = { ...next, shieldState: { ...state, currentHp: max } };
+    }
+    for (const item of character.equipment ?? []) {
+        const options = item.customization as ShieldCustomization | undefined;
+        if (typeof options?.currentHP !== 'number') continue;
+        const max = maximum(item.id, item);
+        if (max !== undefined && options.currentHP > max) next = { ...next, equipment: next.equipment.map(e =>
+            e === item ? { ...e, customization: { ...options, currentHP: max } } : e) };
+    }
+    return next;
 }

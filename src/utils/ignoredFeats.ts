@@ -4,9 +4,11 @@
  * Leaf module: characterRecalculator.ts re-exports it, situationalEffects.ts imports it without closing a cycle.
  */
 import type { Character } from '../types';
-import { ancestries } from '../data';
-import { getHeritageById, getFeatById } from '../data/pf2e-loader';
+import { ancestries, getHeritageById, heritages, type TranslatedHeritage } from '../data';
+import { getFeatById } from '../data/pf2e-loader';
 import { isAncestryFeatInvalid } from './ancestryBackgroundEffects';
+import { originTrait, originTraits } from './customTerms';
+import { isCustomId } from './customPack';
 import { getAdoptedAncestrySlugs } from './originGrants';
 import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, withoutDedication } from './featSlotUsage';
 
@@ -36,19 +38,43 @@ export function withValidFeats(character: Character): Character {
     return aside.length ? { ...character, feats: character.feats.filter(f => !aside.includes(f)) } : character;
 }
 
+/** Only explicit "counts as" traits of a pack heritage can offer new official feats. */
+export function heritageFeatTraits(heritage?: TranslatedHeritage) {
+    if (!heritage) return { custom: [], official: [] };
+    const declared = heritage.traits.map(originTrait);
+    if (!isCustomId(heritage.id)) {
+        const traits = [originTrait(heritage.name), ...declared];
+        return { custom: traits, official: traits };
+    }
+    const official = declared.filter(t => [...ancestries, ...heritages].some(origin =>
+        !isCustomId(origin.id) && originTraits(origin).includes(t)));
+    return { custom: [...originTraits(heritage), ...declared], official };
+}
+
 export function getInvalidAncestryFeats(character: Character): NonNullable<Character['feats']> {
     if (!character.feats || character.feats.length === 0 || !character.ancestryId) return [];
     const ancestry = ancestries.find(a => a.id === character.ancestryId);
     if (!ancestry) return [];
     const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
+    const pack = heritage && isCustomId(heritage.id) ? heritage : undefined;
     const ancestryNames = ancestries.map(a => a.name.toLowerCase());
     // Adopted Ancestry: feats of the adopted ancestry stay valid
     const adopted = getAdoptedAncestrySlugs(character);
+    // Saved picks predate the stricter offer filter: keep both origin names and every declared heritage trait.
+    const other = [...(heritage ? [heritage.name, ...heritage.traits] : []), ...adopted];
     // feats-grezzo: decide quali talenti di antenato sono invalidi, deve vederli tutti
     return character.feats.filter(cf => {
         if (cf.source !== 'ancestry') return false;
         const feat = getFeatById(cf.featId);
         if (!feat) return false;
-        return isAncestryFeatInvalid(feat.category, feat.traits, ancestry.name, [...(heritage ? [heritage.name, ...heritage.traits] : []), ...adopted], ancestryNames);
+        if (isCustomId(feat.id)) {
+            return isAncestryFeatInvalid(feat.category, feat.traits.map(originTrait), originTrait(ancestry.name),
+                [...originTraits(ancestry), ...other.map(originTrait), ...(pack?.nameIt ? [originTrait(pack.nameIt)] : [])], ancestries.flatMap(originTraits));
+        }
+        if (pack && feat.category === 'ancestry') {
+            const allowed = [...originTraits(ancestry), ...other.map(originTrait)];
+            return !feat.traits.some(t => allowed.includes(originTrait(t)));
+        }
+        return isAncestryFeatInvalid(feat.category, feat.traits, ancestry.name, other, ancestryNames);
     });
 }

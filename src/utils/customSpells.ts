@@ -7,6 +7,7 @@ import {
     CUSTOM_ID_PREFIX_SPELL, CUSTOM_SPELL_ACTIONS, CUSTOM_SPELL_LISTS,
     type CustomSpell, type CustomSpellAction, type CustomSpellDamage, type CustomSpellList,
 } from '../types/customSpells';
+import { customTrait } from './customTerms';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0).map(x => x.trim()) : []);
@@ -43,7 +44,7 @@ export function sanitizeCustomSpell(raw: unknown): CustomSpell | null {
         action: (CUSTOM_SPELL_ACTIONS as readonly string[]).includes(String(r.action)) ? (r.action as CustomSpellAction) : '2',
         level,
         lists: [...new Set(lists)],
-        traits: strList(r.traits).map(t => t.toLowerCase()),
+        traits: strList(r.traits).map(customTrait),
         range: str(r.range), target: str(r.target), area: str(r.area), duration: str(r.duration), save: str(r.save).toLowerCase(),
         description: typeof r.description === 'string' ? r.description : '',
         ...(typeof r.descriptionIt === 'string' && r.descriptionIt.trim() ? { descriptionIt: r.descriptionIt } : {}),

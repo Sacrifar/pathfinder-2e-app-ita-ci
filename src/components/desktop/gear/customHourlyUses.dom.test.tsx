@@ -79,6 +79,20 @@ afterEach(async () => {
 });
 
 describe('«Disponibile di nuovo» sulle attivazioni orarie', () => {
+    it('mostra il tratto proprio di un’attivazione senza interpretarne il suffisso', async () => {
+        await open(createCustomEquippedItem({ ...emptyCustomItemForm(), name: 'Rod', activations: [
+            { ...emptyCustomActivation(), name: 'Bagliore', traits: 'agile-5, Fuoco' },
+        ] }));
+        expect(Array.from(row('Bagliore').querySelectorAll('.trait-badge'), e => e.textContent)).toEqual(['agile-5', 'Fuoco']);
+    });
+
+    it('mostra il tratto proprio del materiale nella scheda dell’oggetto', async () => {
+        setCustomPack({ ...emptyCustomPack(), materials: [{ ...ALLOY, traits: ['luce-di-Luna'] }] });
+        const shield = getShields().find(s => s.name === 'Steel Shield')!;
+        await open({ id: shield.id, name: shield.name, bulk: 1, customization: { material: ALLOY.id } as EquippedItem['customization'] }, true);
+        expect(container.textContent).toContain('luce-di-Luna');
+    });
+
     it('oggetto creato dal giocatore', async () => {
         const activation = (id: string, name: string, freqPer: 'hour' | 'day') => ({ ...emptyCustomActivation(), id, name, freqMax: 1, freqPer });
         await check(createCustomEquippedItem({ ...emptyCustomItemForm(), name: 'Rod', activations: [activation('a', 'Ogni ora', 'hour'), activation('b', 'Ogni giorno', 'day')] }), false);

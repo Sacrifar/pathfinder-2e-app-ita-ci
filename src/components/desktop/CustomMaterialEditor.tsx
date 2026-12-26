@@ -1,5 +1,7 @@
+import { CustomNumberInput } from './CustomDraftInput';
 import { formatMessage } from '../../utils/formatMessage';
-import React, { useMemo, useState } from 'react';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
+import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
 import type { CustomActivationActions, CustomItemActivation, MaterialGrade } from '../../types/character';
@@ -9,6 +11,8 @@ import {
 import {
     getCustomMaterials, makeCustomMaterialId, removeCustomMaterial, sanitizeCustomMaterial, upsertCustomMaterial,
 } from '../../utils/customMaterials';
+import { CustomTermWarning } from './CustomTermWarning';
+import { customTrait } from '../../utils/customTerms';
 import { CustomEffectEditor, validateCustomEffects } from './CustomEffectEditor';
 import '../../styles/custom-material-editor.css';
 
@@ -27,7 +31,7 @@ const CsvInput: React.FC<{ value: string[]; onChange: (v: string[]) => void; lab
 
 const Num: React.FC<{ label: string; value: number | undefined; onChange: (v: number) => void; min?: number; step?: number }> = ({ label, value, onChange, min = 0, step = 1 }) => (
     <label className="cpm-field"><span>{label}</span>
-        <input type="number" aria-label={label} min={min} step={step} value={value ?? 0} onChange={e => onChange(Number(e.target.value))} />
+        <CustomNumberInput aria-label={label} min={min} step={step} value={value ?? 0} onValue={n => onChange(n ?? 0)} />
     </label>
 );
 
@@ -94,13 +98,18 @@ const MaterialForm: React.FC<{ initial: CustomMaterial; onSave: (d: CustomMateri
         if (p === null) delete grades[g]; else grades[g] = { ...(grades[g] ?? emptyGrade()), ...p };
         return { ...prev, grades };
     });
-    const problem = !d.name.trim() ? 'customPackUi.nameRequired'
+    const blocks = Object.values(d.grades).flatMap(g => CUSTOM_MATERIAL_KINDS.map(k => g[k]));
+    const missingActivation = blocks.some(block => block?.activations.some(a => !a.name.trim() &&
+        (a.actions !== '1' || a.traits?.length || a.trigger?.trim() || a.description.trim() || a.frequency)));
+    const conflict = useDraftConflict(initial.id, getCustomMaterials());
+    const problem = conflict ?? (!d.name.trim() ? 'customPackUi.nameRequired'
         : Object.keys(d.grades).length === 0 ? 'customMaterialUi.errNoGrade'
-        : Object.values(d.grades).flatMap(g => CUSTOM_MATERIAL_KINDS.map(k => g[k] ? validateCustomEffects(g[k]!.effects) : null)).find(Boolean) ?? null;
+        : missingActivation ? 'customPackUi.activationNameRequired'
+        : blocks.map(block => block && validateCustomEffects(block.effects)).find(Boolean) ?? null);
 
     const save = () => {
         if (problem) return;
-        const def = sanitizeCustomMaterial({ ...d, id: d.id || makeCustomMaterialId(d.name), name: d.name.trim() });
+        const def = sanitizeCustomMaterial({ ...d, traits: d.traits.map(customTrait), id: d.id || makeCustomMaterialId(d.name), name: d.name.trim() });
         if (def) onSave(def);
     };
 
@@ -121,6 +130,7 @@ const MaterialForm: React.FC<{ initial: CustomMaterial; onSave: (d: CustomMateri
                 </label>
                 <label className="cpm-field cpm-wide"><span>{t('customPackUi.traits')}</span>
                     <CsvInput label={t('customPackUi.traits')} value={d.traits} onChange={v => set({ traits: v })} />
+                    <CustomTermWarning traits={d.traits} />
                 </label>
                 <label className="cpm-field cpm-wide"><span>{t('customMaterialUi.bypasses')}</span>
                     <CsvInput label={t('customMaterialUi.bypasses')} value={d.bypasses ?? []} onChange={v => set({ bypasses: v })} />
@@ -187,9 +197,9 @@ export const CustomMaterialEditor: React.FC<{ onChanged?: () => void; onEditingC
     const { t, language } = useLanguage();
     const [editing, setEditing] = useState<CustomMaterial | null>(null);
     useReportEditing(!!editing, onEditingChange);
-    const [version, setVersion] = useState(0);
-    const list = useMemo(() => getCustomMaterials(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
-    const changed = () => { setVersion(v => v + 1); onChanged?.(); };
+    useCustomArchives();
+    const list = getCustomMaterials();
+    const changed = () => onChanged?.();
     const display = (m: CustomMaterial) => (language === 'it' && m.nameIt ? m.nameIt : m.name);
 
     if (editing) {
@@ -202,7 +212,7 @@ export const CustomMaterialEditor: React.FC<{ onChanged?: () => void; onEditingC
         changed();
     };
     const remove = (m: CustomMaterial) => {
-        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: m.name }))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: display(m) }))) return;
         removeCustomMaterial(m.id);
         changed();
     };

@@ -44,7 +44,8 @@ import { getWeaponOwnAttackModifiers, getWeaponOwnRuleModifiers } from './weapon
 import { getLoadedAmmoAttackModifiers, getLoadedAmmoDamageModifiers } from './loadedAmmo';
 import { getWeaponEffectModifiers } from './weaponChoiceEffects';
 import { getWeaponProficiencyIndexForWeapon } from './weaponFamiliarity';
-import { proficiencyOverrideIndex } from './weaponCustomOptions';
+import { proficiencyOverrideIndex, weaponFilterTraits } from './weaponCustomOptions';
+import { weaponTraitsMatch } from './conditionModifiers';
 import { getEffectiveToggles } from './situationalToggles';
 import { getItemSelections, camelFlag } from './itemRuleChoices';
 import { activeEquipment } from './grantedItemsActive';
@@ -193,7 +194,8 @@ function weaponModes(character: Character, weapon: LoadedWeapon): Record<string,
  * A modifier valid only on the weapons of one group (`group-<group>-damage`, Counterclockwork Focus): it can be armed
  * only from the weapon card, where its id carries the weapon scope. The general situational panel must not offer a tick for it.
  */
-export function isWeaponOnlyModifier(m: Pick<OptionalRollModifier, 'selectors' | 'degreeRule' | 'rollTwice'>): boolean {
+export function isWeaponOnlyModifier(m: Pick<OptionalRollModifier, 'selectors' | 'degreeRule' | 'rollTwice' | 'weaponTraits'>): boolean {
+    if (m.weaponTraits?.length) return true;
     if (m.selectors.length > 0 && m.selectors.every(s => /^group-.+-damage$/.test(s) || /^slug-.+-damage$/.test(s))) return true;
     // A degree tick on a Strike attack (Final Shot: success -> critical on a firearm) belongs to the weapon card: the outcome is read on that
     // weapon's attack roll, and armed from the general panel it would pass to every weapon. The same for a fortune / misfortune tick on the attack
@@ -282,6 +284,7 @@ export function getWeaponOptionalModifiers(
         // The plain damage roll also matches melee-damage selectors: a ranged Strike must not be offered the melee-only ones
         ...filterOptionalModifiers(listOptionalRollModifiers(character, { forStrike: true }), [ranged ? 'ranged-attack' : 'attack', ...(ranged ? [] : ['melee-attack']), 'damage', ...(ranged ? ['ranged-damage'] : ['melee-damage']), ...(baseWeapon.category === 'unarmed' ? ['unarmed-damage', 'unarmed-attack'] : []), ...(baseWeapon.group ? [`group-${String(baseWeapon.group).toLowerCase()}-damage`] : []), `slug-${baseWeapon.ruleSlug ?? foundrySlug(baseWeapon.name)}-damage`, ...(baseWeapon.baseItem ? [`slug-${baseWeapon.baseItem}-damage`] : [])])
             .filter(m => !ranged || !m.selectors.every(s => s === 'melee-damage'))
+            .filter(m => !m.weaponTraits || weaponTraitsMatch(m.weaponTraits, weaponFilterTraits(weapon)))
             // Rules bound to a kind of weapon (item:group:*, item:trait:*, item:category:*...) only reach the weapons that can satisfy them
             .flatMap(m => filterConditionsForWeapon(m, predicateWeapon) ?? [])
             .flatMap(withCriticalDie),

@@ -13,6 +13,7 @@ import { getBulkLimitAddends, getHeavyArmorBulkReduction, getWornArmorBulkReduct
 import { isInContainer } from './equipmentInstance';
 import { getToggledBulk } from './itemToggleStats';
 import { activeEquipment } from './grantedItemsActive';
+import { missingCustomGear } from './customGear';
 import { getAbilityModifier } from './abilityModifier';
 
 function gearUnitBulk(item: EquippedItem, gear: LoadedGear | undefined): number {
@@ -169,7 +170,14 @@ export function getInventoryBulk(character: Character) {
         isEncumbered: totalBulkValue(currentBulk) > encumberedBulk,
         isOverloaded: totalBulkValue(currentBulk) > maxBulk,
     };
-    return { status, bulkOf, used: loads.used };
+    // A suspended definition grants no effects, but the physical copy still occupies
+    // its saved space in the container. Keep it out of the character's derived stats.
+    const stowed = equipment.length === character.equipment?.length ? undefined
+        : character.equipment?.filter(item => item.containerId && !item.grantedInactive && missingCustomGear(item.id));
+    const used = stowed?.length
+        ? containerLoads([...equipment, ...stowed], [...weights, ...stowed.map(getEquipmentItemBulk)]).used
+        : loads.used;
+    return { status, bulkOf, used };
 }
 
 export function getBulkStatus(character: Character): BulkStatus {

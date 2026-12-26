@@ -1,5 +1,6 @@
+import { missingCustomGear } from './customGear';
 import type { Character, EquippedItem, ShieldCustomization } from '../types';
-import { applyShieldItemMaterialStats, getCustomMaterialDurability } from './customMaterials';
+import { applyShieldItemMaterialStats, getCustomMaterialDurability, missingShieldMaterial } from './customMaterials';
 import { getShieldStatsWithReinforcing, SHIELD_FUNDAMENTAL_RUNES } from '../data/shieldRunes';
 import { getBlessedShieldStats } from './championBlessingChoice';
 import { getShieldBaseRunes, withBaseRunes } from './baseRunes';
@@ -122,7 +123,7 @@ export function restoreCorrectedShields(character: Character): Character {
     const hpNow = <T extends number | undefined>(id: string, entry: EquippedItem | undefined, hp: T): T | number => {
         const shield = getShields().find(s => s.id === id);
         const before = shieldStatsBeforeFix(id);
-        if (!shield || !before || typeof hp !== 'number') return hp;
+        if (!shield || !before || typeof hp !== 'number' || missingShieldMaterial(entry?.customization)) return hp;
         // The rune is the one the old sheet counted (`getEffectiveReinforcingRune`): the entry's own once the built-in one was merged into it (the player
         // may have lowered or removed it since), else the better of the two
         const own = (entry?.runes as { reinforcingRune?: number } | undefined)?.reinforcingRune ?? 0;
@@ -217,6 +218,7 @@ function hasElegantBucklerOn(character: Character): boolean {
  * Elegante e il punto in meno dello scudo implemento rotto.
  */
 export function getRaisedShieldAcBonus(character: Character, shield: ReturnType<typeof getShields>[number] | null | undefined): number {
+    if (!shield && missingCustomGear(character.equippedShield, 'shields')) return 0;
     let bonus = getShieldAcBonus(character, shield);
     // Great Shield Mastery (Guardian): continuous Take Cover while the shield is raised; tower-type shields
     // state their Take Cover bonus in the text ("AC increases to +4 if you are using the Take Cover action")

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Character, EquippedItem } from '../../../types';
 import { useLanguage } from '../../../hooks/useLanguage';
-import { localizeTrait } from '../../../utils/traitLabel';
+import { customTraitLabel } from '../../../utils/customTerms';
 import { itemKey, matchesItemKey } from '../../../utils/equipmentInstance';
 import {
     customMaterialName, getCustomMaterialEntryBlock, getCustomMaterialOfEntry, getCustomMaterialsInUse, materialActivationUsesLeft, materialActivationUsesSpent,
@@ -37,6 +37,9 @@ export const CustomMaterialBlock: React.FC<CustomMaterialBlockProps> = ({ charac
     return (
         <div className="custom-item-activations custom-material-block">
             <strong>{t('customMaterialUi.sheetTitle')}: {customMaterialName(def, language)} ({t(`customMaterialUi.grade.${grade}`)})</strong>
+            {def.traits.length > 0 && (
+                <div className="item-traits">{def.traits.map(trait => <span key={trait} className="trait-badge">{customTraitLabel(trait, language, t)}</span>)}</div>
+            )}
             {text && <p className="item-description">{text}</p>}
             {!inUse && (block.effects.length > 0 || block.activations.length > 0) && <span className="custom-item-hint">{t('customMaterialUi.sheetNotInUse')}</span>}
             {block.activations.map(a => {
@@ -66,7 +69,7 @@ export const CustomMaterialBlock: React.FC<CustomMaterialBlockProps> = ({ charac
                             </span>
                         </div>
                         {a.traits.length > 0 && (
-                            <div className="item-traits">{a.traits.map(trait => <span key={trait} className="trait-badge">{localizeTrait(trait, language, t)}</span>)}</div>
+                            <div className="item-traits">{a.traits.map(trait => <span key={trait} className="trait-badge">{customTraitLabel(trait, language, t)}</span>)}</div>
                         )}
                         {a.trigger && <div><strong>{t('customItem.trigger')}</strong> {a.trigger}</div>}
                         {a.requirements && <div><strong>{t('customItem.requirements')}</strong> {a.requirements}</div>}

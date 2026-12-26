@@ -8,6 +8,7 @@
  */
 import type { Character, CharacterFeat } from '../types/character';
 import { getFeatById, type LoadedFeat } from '../data/pf2e-loader';
+import { isCustomId } from './customPack';
 import { isRepeatableFeat } from './featAvailability';
 import { entryHasChoices, playerCopiesAtLevelOne } from './originGrants';
 import { isHeritagePickFeat } from './heritageFeatChoices';
@@ -24,11 +25,18 @@ const ORIGIN_RULE_PREFIXES = [HERITAGE_GRANT_PREFIX, BACKGROUND_GRANT_PREFIX, BA
 /** Adds the copies the current background is missing. Pure: returns the same object when nothing changes. */
 export function ensureBackgroundItemFeats(character: Character): Character {
     const background = findBackground(character.backgroundId);
-    if (!background) return character;
-    // feats-grezzo: garantisce le voci del background sulla lista completa, a qualsiasi livello (riscrive la lista)
-    const feats = [...(character.feats || [])];
-    const before = feats.length;
     let changed = false;
+    // feats-grezzo: conserva la scelta del talento anche quando il pacchetto non è installato.
+    const feats = (character.feats || []).map(entry => {
+        const grant = entry.customBackgroundGrant;
+        const active = isCustomId(character.backgroundId) && isOwnEntryOf(background, entry);
+        if (!grant && !active) return entry;
+        if (grant && !!grant.inactive === !active) return entry;
+        changed = true;
+        return { ...entry, customBackgroundGrant: active ? { id: character.backgroundId! } : { id: grant!.id, inactive: true } };
+    });
+    if (!background) return changed ? { ...character, feats } : character;
+    const before = feats.length;
     for (const featId of backgroundItemFeatIds(background)) {
         const id = canonicalFeatId(featId);
         const copies = feats.filter(f => canonicalFeatId(f.featId) === id);
@@ -60,7 +68,7 @@ export function ensureBackgroundItemFeats(character: Character): Character {
         // Additional Lore granted by the background (Returned): default to the background's lore
         const lore = id === 'additional-lore' ? background.loreOptions?.[0] : undefined;
         // slotType = source, as migrateCharacter writes on load: migration and recalculation give the same entry (B723)
-        feats.push({ featId, level: 1, source: 'bonus', slotType: 'bonus' as unknown as CharacterFeat['slotType'], ...(lore ? { choices: [lore] } : {}) });
+        feats.push({ featId, level: 1, source: 'bonus', ...(isCustomId(background.id) ? { customBackgroundGrant: { id: background.id } } : {}), slotType: 'bonus' as unknown as CharacterFeat['slotType'], ...(lore ? { choices: [lore] } : {}) });
     }
     return feats.length === before && !changed ? character : { ...character, feats };
 }

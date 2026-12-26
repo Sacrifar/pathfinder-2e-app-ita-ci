@@ -20,10 +20,12 @@ import { innateFeatSlot } from './innateRows';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
 import type { OptionalRollModifier } from './situationalEffects';
 import { weaponTraitsMatch } from './conditionModifiers';
+import { customSenseId, customTrait } from './customTerms';
 import { getCustomAncestryById, getCustomClassById, getCustomBackgroundById, getCustomFeatById, getCustomHeritageById, getCustomSpecialById, isCustomId } from './customPack';
 import { evaluateRuleNumber, isItemActive } from './ruleValues'; // leaf module: keeps customEffects out of the activeRules import cycle (BF9)
 import { customItemRuleTraits } from './customItems';
 import { getCustomGearById } from './customGear';
+import { inactiveCustomCondition } from './customEffectCondition';
 import { getCustomMaterialEntryBlock, getCustomMaterialsInUse } from './customMaterials';
 
 export const CUSTOM_BUFF_SOURCE_PREFIX = 'customPack:';
@@ -61,7 +63,7 @@ function collectSources(character: Character, mode: 'active' | 'innate' | 'plan'
     const out: CustomEffectSource[] = [];
     const level = character.level || 1;
     const push = (id: string, name: string, nameIt: string | undefined, kind: CustomEffectSource['kind'], effects: CustomEffect[], copy?: string) => {
-        const active = mode === 'active' ? effects.filter(e => (e.minLevel ?? 1) <= level) : effects;
+        const active = mode === 'active' ? effects.filter(e => (e.minLevel ?? 1) <= level && !inactiveCustomCondition(e)) : effects;
         if (active.length) out.push({ id, name, nameIt, kind, effects: active, copy });
     };
     for (const cf of getEffectiveFeats(character)) {
@@ -308,11 +310,17 @@ export function isCustomBuffPaused(character: Character, model: NonNullable<Char
     if (!character.pausedBuffs?.length) return false;
     let hasCard = false;
     for (const [i, e] of (model.effects ?? []).entries()) {
-        if (e.kind !== 'bonus' || (e.minLevel ?? 1) > (character.level || 1) || !bonusSelector(e) || !resolveValue(e.value, character)) continue;
+        if (e.kind !== 'bonus' || inactiveCustomCondition(e) || (e.minLevel ?? 1) > (character.level || 1) || !bonusSelector(e) || !resolveValue(e.value, character)) continue;
         if (!isPausedRow(character, model.id, i)) return false;
         hasCard = true;
     }
     return hasCard;
+}
+
+/** A class feature has no id of its own. Use its slot for ticks only, leaving innate spells and other saved keys alone. */
+function tickSourceId(src: CustomEffectSource): string {
+    return src.kind === 'class' && src.copy?.startsWith('feature:')
+        ? src.id.slice(0, -src.name.length) + src.copy : src.id;
 }
 
 /** Typed bonuses of custom effects as Buffs (`source` = customPack:<name>), replacing the ones of the previous pass. */
@@ -331,12 +339,12 @@ export function applyCustomBuffs(character: Character): Character {
         const value = resolveValue(e.value, character);
         if (!value) return;
         // A weapon trait filter is a real filter (Buff.weaponTraits: the weapon of the Strike decides), not a note
-        const traits = (e.target === 'attack' || e.target === 'damage') && e.weaponTraits?.length ? e.weaponTraits : undefined;
+        const traits = e.target === 'attack' || e.target === 'damage' ? weaponFilter(e.weaponTraits) : undefined;
         const condition = e.condition;
         const type: BonusType = e.bonusType === 'untyped' ? 'penalty' : e.bonusType; // 'penalty' is the stacking (untyped) kind
         const applied = src.kind === 'buff' ? character.customBuffs?.find(b => src.id === `buff:${b.id}`) : undefined;
         // Keep the original position even when a lower level hides a preceding effect.
-        const id = `${CUSTOM_BUFF_SOURCE_PREFIX}${src.id}:${applied ? applied.effects.indexOf(e) : i}`;
+        const id = `${CUSTOM_BUFF_SOURCE_PREFIX}${condition ? tickSourceId(src) : src.id}:${applied ? applied.effects.indexOf(e) : i}`;
         buffs.push({
             id,
             name: src.name,
@@ -348,7 +356,7 @@ export function applyCustomBuffs(character: Character): Character {
                 duration: applied.duration, initialDuration: applied.initialDuration,
                 ownTurnEnded: applied.ownTurnEnded, seenTurn: applied.seenTurn,
             }),
-            ...(condition ? { condition } : {}),
+            ...(condition ? { condition, nameIt: src.nameIt || src.name } : {}),
             ...(traits ? { weaponTraits: traits } : {}),
         } as Buff);
     });
@@ -363,6 +371,7 @@ export function applyCustomBuffs(character: Character): Character {
 export function applyCustomDefenseAndSenses(character: Character): Character {
     let updated = character;
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+    const situational = (condition?: string) => condition ? { conditional: true, condition } : {};
 
     const addDefense = (kind: 'resistance' | 'weakness') => {
         const list: Resistance[] = [];
@@ -371,8 +380,8 @@ export function applyCustomDefenseAndSenses(character: Character): Character {
             if (value <= 0) return;
             list.push({
                 id: `derived:custom:${src.id}:${kind}:${i}`, type: cap(e.damageType), value, origin: 'derived',
+                ...situational(e.condition),
                 source: { kind: src.kind === 'buff' ? 'effect' : src.kind === 'class' ? 'feat' : src.kind, name: src.name, ...(src.nameIt ? { nameIt: src.nameIt } : {}) },
-                ...(e.condition ? { conditional: true } : {}),
             });
         });
         if (!list.length) return;
@@ -386,19 +395,20 @@ export function applyCustomDefenseAndSenses(character: Character): Character {
     forEachEffect(character, 'immunity', (e, src, i) => {
         immunities.push({
             id: `derived:custom:${src.id}:immunity:${i}`, type: cap(e.immunityType), origin: 'derived',
+            ...situational(e.condition),
             source: { kind: src.kind === 'buff' ? 'effect' : src.kind === 'class' ? 'feat' : src.kind, name: src.name, ...(src.nameIt ? { nameIt: src.nameIt } : {}) },
-            ...(e.condition ? { conditional: true } : {}),
         });
     });
     if (immunities.length) updated = { ...updated, immunities: [...(updated.immunities ?? []), ...immunities] };
 
     const senses: SenseDetail[] = [];
     forEachEffect(character, 'sense', (e, src) => {
-        senses.push({ type: e.sense.toLowerCase().replace(/\s+/g, '-'), acuity: e.acuity, range: e.range, source: src.name, ...(e.condition ? { conditional: true } : {}) });
+        senses.push({ type: customSenseId(e.sense) ?? e.sense, acuity: e.acuity, range: e.range, source: src.name,
+            ...(e.condition && { sourceIt: src.nameIt || src.name }), ...situational(e.condition) });
     });
     if (senses.length) {
         const details = [...(updated.senseDetails ?? [])];
-        for (const s of senses) if (!details.some(d => d.type === s.type && !d.conditional === !s.conditional)) details.push(s);
+        for (const s of senses) if (!details.some(d => d.type === s.type && !d.conditional === !s.conditional && d.condition === s.condition)) details.push(s);
         updated = { ...updated, senseDetails: details, senses: Array.from(new Set([...(updated.senses ?? []), ...details.filter(d => !d.conditional).map(d => d.type)])) };
     }
 
@@ -445,7 +455,7 @@ export function getCustomPackInnateSpells(character: Character, legacyKeys?: Map
         for (const [i, e] of src.effects.entries()) {
             if ((e.minLevel ?? 1) > (character.level || 1)) continue;
             const oldIndex = visible++;
-            if (e.kind !== 'innate-spell') continue;
+            if (e.kind !== 'innate-spell' || (!plan && inactiveCustomCondition(e))) continue;
             const prefix = CUSTOM_INNATE_KEY_PREFIX + src.id + ':';
             const key = `${prefix}${i}@${src.kind}:${src.copy ?? ''}`;
             if (legacyKeys && !legacyKeys.has(key)) legacyKeys.set(key, prefix + oldIndex);
@@ -489,7 +499,7 @@ export function applyCustomSpellEffects(character: Character, previous: Characte
 
 type OtherMove = 'swim' | 'fly' | 'climb' | 'burrow';
 
-/** Always-on Speed bonuses (land), typed for stacking ('untyped' adds up); conditional ones are optional modifiers instead. */
+/** Always-on Speed bonuses (land), typed for stacking ('untyped' adds up). */
 export function getCustomSpeedModifiers(character: Character): Array<{ type: string; value: number }> {
     const out: Array<{ type: string; value: number }> = [];
     forEachEffect(character, 'bonus', e => {
@@ -500,42 +510,46 @@ export function getCustomSpeedModifiers(character: Character): Array<{ type: str
     return out;
 }
 
-/** Movement Speeds granted by effects (`value` 'land' = the land Speed). Conditional ones are situational, not on the sheet. */
-export function getCustomSpeedGrants(character: Character, land: number): { grants: Partial<Record<OtherMove, number>>; conditional: Array<{ type: OtherMove; value: number; source: string }> } {
-    const grants: Partial<Record<OtherMove, number>> = {};
-    const conditional: Array<{ type: OtherMove; value: number; source: string }> = [];
+/** Keep free-text grants separate from the candidates for each permanent Speed. */
+export function getCustomSpeedGrants(character: Character) {
+    const grants: Array<{ type: OtherMove; value: number | 'land'; source: string; sourceIt: string; condition?: string }> = [];
     forEachEffect(character, 'speed', (e, src) => {
-        const value = e.value === 'land' ? land : e.value;
-        if (e.condition) conditional.push({ type: e.move, value, source: src.name });
-        else grants[e.move] = Math.max(grants[e.move] ?? 0, value);
+        grants.push({ type: e.move, value: e.value, source: src.name, sourceIt: src.nameIt || src.name, condition: e.condition });
     });
-    return { grants, conditional };
+    return grants;
 }
 
 // ---------------------------------------------------------------------------
 // Extra weapon damage
 // ---------------------------------------------------------------------------
 
+/** Free text is a literal restriction, never a wildcard or a Foundry predicate. */
+function weaponFilter(names?: string[]): string[] | undefined {
+    return names?.length ? names.map(customTrait) : undefined;
+}
+
 /** Always-on extra damage dice for a Strike whose weapon has `weaponTraits` (entries with a trait filter need the weapon). */
 export function getCustomExtraDamageDice(character: Character, weaponTraits?: string[]): Array<{ name: string; dice: string; damageType: string }> {
     const out: Array<{ name: string; dice: string; damageType: string }> = [];
     forEachEffect(character, 'extra-damage', (e, src) => {
         if (e.condition) return;
-        if (e.weaponTraits?.length && (!weaponTraits || !weaponTraitsMatch(e.weaponTraits, weaponTraits))) return;
+        const traits = weaponFilter(e.weaponTraits);
+        if (!weaponTraitsMatch(traits, weaponTraits)) return;
         out.push({ name: src.name, dice: `${e.diceNumber}d${e.die}`, damageType: e.damageType });
     });
     return out;
 }
 
-/** Roll modifiers ticked per roll: conditional extra damage dice (the weapon trait filter becomes a weapon predicate). */
+/** The weapon card checks the same filter as for always-on dice. */
 export function getCustomOptionalModifiers(character: Character): OptionalRollModifier[] {
     const out: OptionalRollModifier[] = [];
     forEachEffect(character, 'extra-damage', (e, src, i) => {
         if (!e.condition) return;
+        const traits = weaponFilter(e.weaponTraits);
         out.push({
-            id: `customPack:${src.id}:${i}`, name: src.name, bonus: 0, dice: `${e.diceNumber}d${e.die}`, diceType: e.damageType,
-            bonusType: 'untyped', selectors: ['damage'], conditions: [e.condition], source: src.name,
-            ...(e.weaponTraits?.length ? { weaponPredicate: { or: e.weaponTraits.map(t => `item:trait:${t}`) } } : {}),
+            id: `customPack:${tickSourceId(src)}:${i}`, name: src.name, bonus: 0, dice: `${e.diceNumber}d${e.die}`, diceType: e.damageType,
+            bonusType: 'untyped', selectors: ['damage'], conditions: [e.condition], source: src.name, sourceIt: src.nameIt || src.name,
+            ...(traits ? { weaponTraits: traits } : {}),
         });
     });
     return out;

@@ -3,6 +3,8 @@
  * Moved out of characterRecalculator.ts (see the builder-mode notes there).
  */
 
+import { canSavePreparedCharacter, isCustomId } from './customPack';
+import { missingCustomGear } from './customGear';
 import { getCustomMaxHpBonus } from './customEffects';
 import { getRagingResistanceEntries } from './barbarianRagingResistance';
 import { getEquippedArmorEntry } from './equippedDefense';
@@ -154,7 +156,7 @@ export function recalculateHP(character: Character, settleTemporary: (updated: C
     const updated = { ...character };
     const classData = classes.find((c) => c.id === character.classId);
     const override = character.hitPoints?.maxOverride;
-    if (!classData && !(typeof override === 'number' && Number.isFinite(override))) return updated;
+    if (!classData && !isCustomId(character.classId) && !(typeof override === 'number' && Number.isFinite(override))) return updated;
 
     // Calculate CON modifier
     const conMod = getAbilityModifier(updated.abilityScores.con);
@@ -180,12 +182,21 @@ export function recalculateHP(character: Character, settleTemporary: (updated: C
     const drained = reduction / Math.max(1, character.level);
     const lostAt = (value: number) => hitPointsLostToDrained(value, character.level, hpRules);
     const prevHP = updated.hitPoints;
+    const calculatedMax = maxHP;
     if (typeof override === 'number' && Number.isFinite(override)) maxHP = Math.max(1, Math.trunc(override));
+    // Only the matching incomplete sheet uses this view. A restored definition
+    // (even one with a changed bonus) must start from the full pool instead.
+    const view = prevHP?.dormantView;
+    const pool = view && view.fullCurrent === prevHP.current && view.fullMax === prevHP.max
+        && view.max === Math.max(1, maxHP - lostAt(drained)) && !canSavePreparedCharacter(character) ? view : prevHP;
     updated.hitPoints = {
         ...prevHP,
-        ...settleHitPoints(prevHP, { baseMax: maxHP, level: character.level, drained, lostAt }),
+        ...settleHitPoints(pool, { baseMax: maxHP, level: character.level, drained, lostAt }),
         temporary: prevHP?.temporary || 0,
     };
+    if (view) delete updated.hitPoints.dormantView;
+    if (Number.isFinite(override)) updated.hitPoints.calculatedMax = calculatedMax;
+    else delete updated.hitPoints.calculatedMax;
 
     return settleTemporary(updated);
 }
@@ -773,6 +784,7 @@ export function initializeArmorProficiency(character: Character): Character {
     if (!classData) {
         // No class: no armor training at all (rebuilt from scratch, nothing stale survives)
         updated.armorProficiencies = [];
+        if (isCustomId(character.classId)) updated.armorClass = { ...character.armorClass, proficiency: 'untrained' };
         return updated;
     }
 
@@ -810,7 +822,7 @@ export function initializeArmorProficiency(character: Character): Character {
     }
 
     // Determine the appropriate armorClass.proficiency based on equipped armor
-    if (updated.equippedArmor) {
+    if (updated.equippedArmor && !missingCustomGear(updated.equippedArmor, 'armors')) {
         // Character has armor equipped - use the best applicable armor proficiency
         // For now, we'll use light armor proficiency for light armor
         const lightArmorProf = updated.armorProficiencies.find(p => p.category === 'light');
@@ -871,7 +883,7 @@ export function syncArmorClassProficiency(character: Character): Character {
 
     let category: 'light' | 'medium' | 'heavy' | 'unarmored' | undefined;
     let ofThisArmor: ReturnType<typeof getArmorRuleProficiency> = 'untrained';
-    if (character.equippedArmor) {
+    if (character.equippedArmor && !missingCustomGear(character.equippedArmor, 'armors')) {
         const armorData = applyWornArmorAlterations(character, getArmor().find((a) => a.id === character.equippedArmor));
         if (armorData) {
             category = armorData.category === 'heavy' ? 'heavy'

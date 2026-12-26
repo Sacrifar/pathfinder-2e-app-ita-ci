@@ -2,7 +2,7 @@ import { formatMessage } from '../../utils/formatMessage';
 import { Icon } from '../common/Icon';
 import { RichDescription } from '../common/RichDescription';
 import React, { useId, useState, useRef } from 'react';
-import { localizeTrait } from '../../utils/traitLabel';
+import { customTraitLabel } from '../../utils/customTerms';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { isTouchDevice } from '../../hooks/useTouchDevice';
 import { Character, EquippedItem } from '../../types';
@@ -259,10 +259,10 @@ const CharacterGear: React.FC<GearPanelProps> = ({
                 : formatMessage(t('gear.deleteContainerMany'), { n });
         if (!confirm(question)) return;
 
+        const remaining = withoutEquipmentEntry(character, containerId);
         onCharacterUpdate({
-            ...character,
-            equipment: equipment.filter(item => !matchesItemKey(item, containerId))
-                .map(item => containerItems.includes(item) ? { ...item, containerId: undefined } : item),
+            ...remaining,
+            equipment: remaining.equipment.map(item => containerItems.includes(item) ? { ...item, containerId: undefined } : item),
         });
     };
 
@@ -708,7 +708,7 @@ const CharacterGear: React.FC<GearPanelProps> = ({
                             {display.traits.length > 0 && (
                                 <div className="item-traits">
                                     {display.traits.map(trait => (
-                                        <span key={trait} className="trait-badge">{localizeTrait(trait, language, t)}</span>
+                                        <span key={trait} className="trait-badge">{customTraitLabel(trait, language, t)}</span>
                                     ))}
                                 </div>
                             )}
@@ -778,7 +778,7 @@ const CharacterGear: React.FC<GearPanelProps> = ({
                         {selectedItem.data.traits && selectedItem.data.traits.length > 0 && (
                             <div className="item-traits">
                                 {selectedItem.data.traits.map(trait => (
-                                    <span key={trait} className="trait-badge">{localizeTrait(trait, language, t)}</span>
+                                    <span key={trait} className="trait-badge">{customTraitLabel(trait, language, t, selectedItem.data.id)}</span>
                                 ))}
                             </div>
                         )}

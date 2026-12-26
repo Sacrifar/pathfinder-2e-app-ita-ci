@@ -1953,6 +1953,8 @@ export interface OptionalRollModifier {
     reminderTextIt?: string;
     /** Rule predicate with `item:*` atoms: a weapon card keeps the modifier only if the weapon can satisfy it (weaponPredicateFilter.ts) */
     weaponPredicate?: unknown;
+    /** Explicit pack filter, including free labels which cannot be expressed as Foundry predicates. */
+    weaponTraits?: string[];
     /** A roll that also asks for one of these selectors never takes the modifier (Deafened's auditory skill tick: not on an initiative rolled with a skill) */
     excludeSelectors?: string[];
     /** Ids of ticks that cannot be armed together with this one: arming it switches them off (Deafened on Perception: "hearing only" vs "sound plus other senses") */
@@ -2120,7 +2122,10 @@ export function getDeafenedRollModifiers(character: Character): OptionalRollModi
 export function listOptionalRollModifiers(storedCharacter: Character, opts: { forStrike?: boolean } = {}): OptionalRollModifier[] {
     // The conditional bonuses of the defensive DCs (Root Boots vs Shove...) are not shown to the player (the GM sees the DCs): a tick here would do nothing
     // The persistent dice of a Strike only exist for a Strike (forStrike: the «Persistent damage» buttons of its card): any other list never carries them (lotto F1)
-    return listAllOptionalRollModifiers(storedCharacter, opts).filter(m => !m.selectors.every(s => DEFENSE_DC_SELECTORS.includes(s)) && (opts.forStrike || !((m.persistent && m.persistentDice) || m.splash)));
+    // Pack effects restricted to weapon traits also need a Strike to check the weapon.
+    return listAllOptionalRollModifiers(storedCharacter, opts).filter(m =>
+        !m.selectors.every(s => DEFENSE_DC_SELECTORS.includes(s))
+        && (opts.forStrike || !(m.weaponTraits?.length || (m.persistent && m.persistentDice) || m.splash)));
 }
 
 /** Kinds of source whose Italian name is not found by the name alone: the modifier carries it, read from the table of its kind */
@@ -2200,7 +2205,14 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
         seen.add(id);
         // An Exemplar immanence buff carries a technical source (`exemplar-ikon-immanence`): the row names the ikon instead (QA g2 FL-2)
         const ikonBuff = buff.source === IKON_BUFF_SOURCE;
-        out.push({ id, name: buff.name, bonus: buff.bonus, bonusType: buff.type, selectors: [buff.selector], conditions: [buff.condition], source: ikonBuff ? buff.name : buff.source || buff.name, ...(ikonBuff ? { sourceIt: getBuffDisplayName(buff, 'it') } : {}), ...(buff.selector === 'attack' && !buff.weaponTraits?.length ? { everyAttackRoll: true } : {}), ...(buff.weaponTraits?.length ? { weaponPredicate: { or: buff.weaponTraits.map(t => `item:trait:${t}`) } } : {}) });
+        out.push({
+            id, name: buff.name, bonus: buff.bonus, bonusType: buff.type, selectors: [buff.selector], conditions: [buff.condition],
+            source: ikonBuff ? buff.name : buff.source || buff.name,
+            ...(ikonBuff ? { sourceIt: getBuffDisplayName(buff, 'it') } : {}),
+            ...(buff.nameIt ? { nameIt: buff.nameIt, sourceIt: buff.nameIt } : {}),
+            ...(buff.selector === 'attack' && !buff.weaponTraits?.length ? { everyAttackRoll: true } : {}),
+            ...(buff.weaponTraits?.length ? { weaponTraits: buff.weaponTraits } : {}),
+        });
     }
     out.push(...getCustomOptionalModifiers(character).filter(m => !seen.has(m.id)));
     out.push(...getDeafenedRollModifiers(character));

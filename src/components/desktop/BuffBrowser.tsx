@@ -172,7 +172,7 @@ export const BuffBrowser: React.FC<BuffBrowserProps> = ({
                                             <div className="cpm-preview cbl-preview">
                                                 {customBuffDescription(def, language) && <p>{customBuffDescription(def, language)}</p>}
                                                 {def.duration !== undefined && <p>{def.duration} {t('effects.roundsUnit')}</p>}
-                                                <ul>{def.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                                                <ul>{def.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                                             </div>
                                         )}
                                     </li>

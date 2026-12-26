@@ -69,6 +69,14 @@ const EXPECTED = {
 };
 
 describe('tratti dei compagni personalizzati', () => {
+    it('mantiene la grafia dei tratti propri sulla carta e sull’attacco', () => {
+        setCustomPets({ ...emptyCustomPets(), animalCompanions: [{ ...animal, traits: ['figlio di Luna'],
+            attacks: [{ ...attacks[0], traits: ['agile-5', 'filo-di-Luna'] }] }] });
+        const [card] = cardTexts({ ...createEmptyCharacter(), level: 4, pets: [createAnimalCompanion('Felce', animal.id, 4)] }, 'it');
+        expect.soft(card).toContain('figlio di Luna');
+        expect(card).toContain('agile-5, filo-di-Luna');
+    });
+
     for (const language of ['it', 'en'] as const) {
         it(`sulle quattro carte (${language})`, () => {
             const cards = cardTexts(sheet(), language);

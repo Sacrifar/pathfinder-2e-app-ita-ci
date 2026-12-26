@@ -2,7 +2,7 @@
 // (utils/printInventory.ts). Moved out of the panel without changing behaviour: the panel calls these functions, so the
 // sections, the item names and the wealth have ONE source. Pure: no React, no hooks.
 import type { Character, EquippedItem, ArmorCustomization } from '../types';
-import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
+import { getSlottedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
 import { getArmor, getShields, getGear, getWeapons, isInventoryContainer } from '../data/pf2e-loader';
 import { getEquippedArmorDisplayName } from './armorName';
 import { getEquippedShieldDisplayName } from './shieldName';
@@ -14,7 +14,7 @@ export type InventorySection = 'worn' | 'ready' | 'stowed';
 
 /** Defense is a display position, not a second, persistent way to wear the copy. */
 export function getDefenseEntries(character: Character): ReadonlySet<EquippedItem> {
-    return new Set([getEquippedArmorEntry(character), getEquippedShieldEntry(character)]
+    return new Set([getSlottedArmorEntry(character), getEquippedShieldEntry(character)]
         .filter((e): e is EquippedItem => !!e && !e.temporaryOf));
 }
 

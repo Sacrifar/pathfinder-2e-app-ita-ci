@@ -1,3 +1,6 @@
+import { missingCustomGear } from './customGear';
+import { customTraitId } from './customTerms';
+import { CUSTOM_ID_PREFIX } from '../types/customPack';
 // Strike data shared by the Weapons panel (src/components/desktop/WeaponsPanel.tsx) and the print sheet
 // (utils/printStrikes.ts). Moved out of the panel without changing behaviour: the panel calls these functions, so the
 // attack bonus, the damage text and the trait list have ONE formula. Pure: no React, no hooks.
@@ -142,8 +145,11 @@ function grantedStrikeRunes(character: Character, strike: LoadedWeapon): WeaponR
 export function getEquippedStrikeItems(character: Character, allWeapons: LoadedWeapon[], options: { includeInactive?: boolean } = {}) {
     // Wielded entries with their weapon definition and full data
     const mapWielded = (entries: EquippedItem[]) => wieldedWeapons(character, allWeapons, entries)
-        .map(({ item, def: weaponDef }) => {
-            if (!weaponDef || item.id === HANDWRAPS_ID) return null;
+        .map(({ item, def }) => {
+            if (!def || item.id === HANDWRAPS_ID) return null;
+            // Only explicit pack filters read free labels. Never put them into Foundry predicates.
+            const labels = def.id.startsWith(CUSTOM_ID_PREFIX) ? [...new Set(def.traits.filter(t => !customTraitId(t)))] : [];
+            const weaponDef = labels.length ? { ...def, traits: def.traits.filter(t => !labels.includes(t)), customTraitLabels: labels } : def;
 
             // The grip really held (weaponGrip.ts, shared with free hands, Twin Parry and the dice preview): a weapon that needs two hands by its own usage is in one
             // hand only while a jousting trait allows it (own, custom, or Jousting Mount on); with the trait gone the saved one-hand grip is IGNORED, never cleared
@@ -234,7 +240,7 @@ export function getEquippedStrikeItems(character: Character, allWeapons: LoadedW
     const mindWeaponItems = [mindWeapon, getMindProjectileWeapon(character)].filter((w): w is NonNullable<typeof w> => !!w).map(w => ({
         id: w.id, name: w.name, bulk: 0, weaponData: w, isTwoHanded: w.hands === 2, isFist: true, isShieldBash: false, isGranted: true, runes: getMindWeaponRunes(character), customization: undefined,
     }));
-    const shieldBashDef = character.equippedShield && !isHardlightBarrierShield(character.equippedShield) ? allWeapons.find(w => w.name === SHIELD_BASH_NAME) : undefined;
+    const shieldBashDef = character.equippedShield && !missingCustomGear(character.equippedShield, 'shields') && !isHardlightBarrierShield(character.equippedShield) ? allWeapons.find(w => w.name === SHIELD_BASH_NAME) : undefined;
     const shieldBashItems = shieldBashDef ? [{
         id: shieldBashDef.id,
         name: shieldBashDef.name,

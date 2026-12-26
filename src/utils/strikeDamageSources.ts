@@ -13,7 +13,7 @@ import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
 import { getGripStrikeWeapon } from './weaponCalculations';
 import { getClassFeatureStrikeDamage } from './classFeatureStrikes';
 import { getAppliedDamageDice } from './situationalEffects';
-import { partitionExtraFlat, splitExtraDamage } from './weaponCustomOptions';
+import { partitionExtraFlat, splitExtraDamage, weaponFilterTraits } from './weaponCustomOptions';
 
 export interface StrikeRuleDice {
     /** The weapon as the class features read it: grip die, dice count, striking dice and grade */
@@ -40,7 +40,7 @@ function getStrikeRuleDice(
     );
     if (!parts && hasNoDirectDamage(weapon.damage)) return { strikeWeapon, classStrike: { flat: [], dice: [], optional: [] }, applied: [] };
     const classStrike = getClassFeatureStrikeDamage(character, strikeWeapon);
-    const applied = getAppliedDamageDice(character, { ranged: isRangedWeapon(weapon), weaponDie: parts?.die ? `d${parts.die}` : undefined, weaponTraits: weapon.traits, weapon: { name: weapon.name, ruleSlug: weapon.ruleSlug, tags: weapon.tags, baseItem: weapon.baseItem } });
+    const applied = getAppliedDamageDice(character, { ranged: isRangedWeapon(weapon), weaponDie: parts?.die ? `d${parts.die}` : undefined, weaponTraits: weaponFilterTraits(weapon), weapon: { name: weapon.name, ruleSlug: weapon.ruleSlug, tags: weapon.tags, baseItem: weapon.baseItem } });
     return { strikeWeapon, classStrike, applied };
 }
 

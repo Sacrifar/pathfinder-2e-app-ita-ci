@@ -131,6 +131,41 @@ describe('contenitori in pila', () => {
         expect(rest.currency.gp * 100 + rest.currency.sp * 10 + rest.currency.cp).toBe(275);
     });
 
+    it('B1052 somma righe ripetute della stessa pila anche alla chiusura diretta', () => {
+        const rope = { ...gear('Rope'), quantity: 5 };
+        const owner = { ...pg(rope), pendingSale: {
+            saleId: 'divisa', code: 'TAVOLO01', fromUid: 'seller', fromName: 'Valeros', shares: [],
+            lines: [1, 2].map(quantity => ({ key: rope.instanceId!, label: rope.name, quantity })), totalCp: 15, sellerCp: 5,
+        } };
+        expect.soft(completePendingSale(owner).equipment[0].quantity).toBe(2);
+        const migrated = migrateCharacter(owner);
+        expect(migrated.pendingSale?.lines).toEqual([{ ...owner.pendingSale.lines[0], quantity: 3 }]);
+        expect(completePendingSale(migrated).equipment[0].quantity).toBe(2);
+    });
+
+    it('B1052 la prima e la seconda già scelte su una pila ancora intera non diventano la terza', () => {
+        const pack = { ...gear('Backpack'), instanceId: 'pila', quantity: 3 };
+        const owner = { ...pg(pack), pendingSale: {
+            saleId: 'divisa', code: 'TAVOLO01', fromUid: 'seller', fromName: 'Valeros', shares: [],
+            lines: ['pila', 'copy-2-pila'].map(key => ({ key, label: pack.name, quantity: 1 })), totalCp: 10, sellerCp: 5,
+        } };
+        const loaded = migrateCharacter(owner);
+        expect(loaded.pendingSale).toEqual(owner.pendingSale);
+        expect(migrateCharacter(loaded).pendingSale).toEqual(owner.pendingSale);
+        expect(completePendingSale(loaded).equipment.map(e => e.instanceId)).toEqual(['copy-3-pila']);
+    });
+
+    it('B1052 un doppione con suffisso di collisione appartiene solo alla pila da cui proviene', () => {
+        const pack = { ...gear('Backpack'), instanceId: 'pila', quantity: 3 };
+        const other = { ...pack, instanceId: 'copy-3-pila', quantity: 1 };
+        const owner = { ...pg(other, pack), pendingSale: {
+            saleId: 'divisa', code: 'TAVOLO01', fromUid: 'seller', fromName: 'Valeros', shares: [],
+            lines: [1, 1].map(quantity => ({ key: 'copy-3-pila-2', label: pack.name, quantity })), totalCp: 10, sellerCp: 5,
+        } };
+        const loaded = migrateCharacter(owner);
+        expect(completePendingSale(loaded).equipment.map(e => e.instanceId)).toEqual(['copy-3-pila', 'copy-2-pila']);
+    });
+
     it('riprende la vendita divisa salvata prima di separare le copie', () => {
         const pack = { ...gear('Backpack'), instanceId: undefined, quantity: 5 };
         const loaded = migrateCharacter({ ...pg(pack), currency: { gp: 0, cp: 0, sp: 0, pp: 0 }, pendingSale: {

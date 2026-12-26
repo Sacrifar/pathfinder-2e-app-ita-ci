@@ -43,18 +43,19 @@ export function compareFeatSlots(a: CharacterFeat, b: CharacterFeat): number {
 /**
  * Dual Class: an entry the second class granted (`second-class:` tag, secondaryClassGrantedFeats.ts) is kept while the variant is
  * off (builder invariant: a domain chosen on its Domain Initiate comes back with the variant) and gives nothing meanwhile.
+ * The same applies to a custom background grant while the source no longer grants that feat.
  */
-export function isInactiveSecondClassGrant(
+export function isSuspendedFeatGrant(
     character: Partial<Pick<Character, 'variantRules'>>,
-    feat: Pick<CharacterFeat, 'grantedBy'>,
+    feat: Pick<CharacterFeat, 'grantedBy' | 'customBackgroundGrant'>,
 ): boolean {
-    return isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass;
+    return !!feat.customBackgroundGrant?.inactive || (isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass);
 }
 
 /** Possession in the builder, including future picks and hand-picked Free Archetype slots.
  * A suspended grant reserves nothing. Always write back to the full plan, never to this list. */
 export function getOwnedFeatEntries(character: Pick<Character, 'feats' | 'variantRules'>, entries = character.feats): CharacterFeat[] {
-    return (entries ?? []).filter(f => !isInactiveSecondClassGrant(character, f));
+    return (entries ?? []).filter(f => !isSuspendedFeatGrant(character, f));
 }
 
 /**
@@ -80,16 +81,16 @@ export function isSecondClassOnlySkillFeat(
  * Wrestler from a Wrestler Dedication) follows its granter: inactive when every granter entry is itself inactive (a hand-picked
  * Dedication with Free Archetype off), active otherwise. ONE rule for the feats tab (rows and detail note) and the recalculation.
  * The other variant that sets entries aside follows the same rule: an entry the SECOND class granted (Dual Class,
- * `isInactiveSecondClassGrant`) is inactive while Dual Class is off, and so is a feat picked in a slot of the second class
+ * `isSuspendedFeatGrant`) is inactive while Dual Class is off, and so is a feat picked in a slot of the second class
  * (`slotType: 'secondClass'`, the slot does not exist), with the entries it granted following it as above.
  */
 export function isInactiveArchetypeFeat(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>> & { feats?: Character['feats'] },
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level' | 'choiceParentId'>>,
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level' | 'choiceParentId'>>,
     seen: ReadonlySet<string> = new Set(),
 ): boolean {
     if (feat.dedicationSlotConflict) return true;
-    if (isInactiveSecondClassGrant(character, feat)) return true;
+    if (isSuspendedFeatGrant(character, feat)) return true;
     const slotOff = (feat.slotType === 'archetype' && !character.variantRules?.freeArchetype)
         || (feat.slotType === 'secondClass' && !character.variantRules?.dualClass)
         || isSecondClassOnlySkillFeat(character, feat);
@@ -109,8 +110,9 @@ export function isInactiveArchetypeFeat(
 /** The reason an entry has no usable slot, shared by the feats tab, level plan and print. */
 export function inactiveFeatNoteKey(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>>,
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level'>>,
-): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' | 'feats.inactiveDedicationSlot' {
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level'>>,
+): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' | 'feats.inactiveDedicationSlot' | 'feats.inactiveBackground' {
+    if (feat.customBackgroundGrant?.inactive) return 'feats.inactiveBackground';
     if (feat.dedicationSlotConflict) return 'feats.inactiveDedicationSlot';
     return isSecondClassGrantTag(feat.grantedBy) || feat.slotType === 'secondClass' || isSecondClassOnlySkillFeat(character, feat)
         ? 'feats.inactiveDualClass' : 'feats.inactiveFreeArchetype';

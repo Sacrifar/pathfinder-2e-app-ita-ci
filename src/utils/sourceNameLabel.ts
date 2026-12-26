@@ -5,6 +5,11 @@ import { getActiveLanguage } from './defaultLanguage';
 import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
 import { allyRulesEffectNameIt } from '../data/allyBuffCatalog';
 
+export function situationalSource(entry: { source: string; sourceIt?: string; condition?: string }, language: string): string {
+    const name = language === 'it' && entry.sourceIt ? entry.sourceIt : localizeSourceName(entry.source, language);
+    return entry.condition ? `${name} · ${entry.condition}` : name;
+}
+
 /** Italian name of the rule source shown on an optional modifier (class feature, feat, action or item such as a weapon); English name otherwise. */
 export function localizeSourceName(name: string, language: string): string {
     // Custom-pack sources are stored as `customPack:<Name>` (key of the rebuilt buffs): show only the name

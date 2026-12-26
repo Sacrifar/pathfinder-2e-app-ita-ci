@@ -349,6 +349,8 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
                                         className="option-select"
                                     >
                                         <option value="none">{t('weapons.none') || 'None'}</option>
+                                        {isCustomId(material) && !availableMaterials.some(mat => mat.id === material) &&
+                                            <option value={material}>{t('customPackUi.missing')} · {material}</option>}
                                         {availableMaterials.map(mat => (
                                             <option key={mat.id} value={mat.id}>
                                                 {language === 'it' && mat.nameIt ? mat.nameIt : mat.name} {mat.price > 0 || isCustomId(mat.id) ? `(${t('armor.levelAbbr')} ${optionInfo(mat).level}, ${formatAmount(optionInfo(mat).price, language)} ${gp})` : `(${t('weaponOptions.priceNotListed')})`}

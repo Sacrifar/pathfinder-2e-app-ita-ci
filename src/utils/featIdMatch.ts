@@ -39,7 +39,7 @@ export function characterHasFeatId(
     wantedId: string,
 ): boolean {
     const feats = character.feats ?? [];
-    if (!feats.some(f => featIdMatches(f.featId, wantedId))) return false;
+    if (!feats.some(f => !f.customBackgroundGrant?.inactive && featIdMatches(f.featId, wantedId))) return false;
     if (!character.variantRules) return true;
     // the classes too: a skill feat of a level only the second class gives is inactive with Dual Class off (isSecondClassOnlySkillFeat)
     const withRules = { variantRules: character.variantRules, classId: character.classId, secondaryClassId: character.secondaryClassId, feats };

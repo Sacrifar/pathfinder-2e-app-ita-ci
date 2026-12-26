@@ -12,7 +12,7 @@
  *
  * Reads the weapon catalog (loader): call it inside functions, never at module level.
  */
-import type { Character, CharacterFeat, EquippedItem } from '../types/character';
+import { normalizeStoredFeatChoices, type Character, type CharacterFeat, type EquippedItem } from '../types/character';
 import { getFeatById, getWeapons, type LoadedWeapon } from '../data/pf2e-loader';
 
 /** Tengu Weapon Familiarity: the sword practised each day is a daily pick of the feat entry (`choiceMap[TENGU_SWORD_FLAG]` = instanceId); the flag its rules read as `{actor|flags.system.tenguFamiliarSword}` */
@@ -71,9 +71,11 @@ export function migrateDesignatedWeaponPicks(character: Character, featSlug: str
     const feats = character.feats.map((entry: CharacterFeat): CharacterFeat => {
         if (!entry.choiceMap && !entry.choices) return entry;
         if (getFeatById(entry.featId)?.id !== featSlug) return entry;
+        // The full inventory snapshot may still hold legacy choices indexed by numeric keys.
+        const choices = normalizeStoredFeatChoices(entry.choices);
         // Every stored copy of the pick (the choiceMap key has the flag in it, `choices` is the compact array): the legacy value is a slug of the weapon's name
         const legacy = new Set<string>();
-        for (const v of [...Object.values(entry.choiceMap ?? {}), ...(entry.choices ?? [])]) {
+        for (const v of [...Object.values(entry.choiceMap ?? {}), ...(choices ?? [])]) {
             if (v && !resolveDesignated(character, v) && owned.some(o => slugOf(o.name) === v || slugOf(o.entry.name) === v)) legacy.add(v);
         }
         if (legacy.size === 0) return entry;
@@ -86,7 +88,7 @@ export function migrateDesignatedWeaponPicks(character: Character, featSlug: str
         return {
             ...entry,
             ...(entry.choiceMap ? { choiceMap: Object.fromEntries(Object.entries(entry.choiceMap).map(([k, v]) => [k, swap(v)])) } : {}),
-            ...(entry.choices ? { choices: entry.choices.map(swap) } : {}),
+            ...(choices ? { choices: choices.map(swap) } : {}),
         };
     });
     return changed ? { ...character, feats } : character;

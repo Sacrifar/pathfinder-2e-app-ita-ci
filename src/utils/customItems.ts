@@ -11,6 +11,7 @@ import {
 import { getSpells } from '../data';
 import type { CustomEffect } from '../types/customPack';
 import { sanitizeCustomEffect } from './customPack';
+import { customTrait } from './customTerms';
 import { resetCustomMaterialUsesOnRest } from './customMaterials';
 import { frequencyToDailyUses } from '../data/innateSpellSources';
 import { usesOnSheet } from './innateRows';
@@ -101,7 +102,7 @@ export function parseBulkInput(text: string): number | undefined {
 }
 
 export function parseTraitsInput(text: string): string[] {
-    return [...new Set(text.split(',').map(trait => trait.trim().toLowerCase()).filter(Boolean))];
+    return [...new Set(text.split(',').map(customTrait).filter(Boolean))];
 }
 
 /** Keep the unit price for resale. Round only the purchase total to copper, as in deductCurrency. */
@@ -473,7 +474,7 @@ export function buildScrollFormValues(
 ): CustomItemFormValues {
     const effective = Math.max(spell.rank, Math.min(10, Math.trunc(rank)));
     const spellName = language === 'it' && spell.nameIt ? spell.nameIt : spell.name;
-    const traits = [...new Set(['consumable', 'magical', 'scroll', ...spell.traits.map(tr => tr.toLowerCase())])];
+    const traits = [...new Set(['consumable', 'magical', 'scroll', ...spell.traits.map(customTrait)])];
     const intro = language === 'it'
         ? `Una pergamena contiene un incantesimo di grado ${effective}: ${spellName}.`
         : `This scroll contains a rank ${effective} spell: ${spellName}.`;

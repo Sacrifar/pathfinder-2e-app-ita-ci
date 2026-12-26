@@ -9,6 +9,7 @@ import { altroBrowser, apriApp, assesta, chiudiPagina, preparaPagina, premi, pul
 import { AUTH_HINT_KEY, AUTH_UID_KEY, writeAuthHint } from '../services/authHint';
 import { CODICE, entraInSessione, IO, siede } from '../pages/schedaVeraTestUtils';
 import { ARCHIVE_OWNER_KEY } from '../utils/archiveSession';
+import { getWeapons } from '../data';
 import { recoverGMArchive } from '../utils/gmArchiveRecovery';
 import { monsterRecovery } from '../services/gmMonstersCloud';
 import { itemRecovery } from '../services/gmItemLibraryCloud';
@@ -1240,7 +1241,10 @@ describe('operazioni al tavolo già partite prima del cambio di account', () => 
     });
 
     it('la conferma tardiva della vendita di Anna non accredita Bruno a parità di id', async () => {
-        const a = pg('a', 'Valeros');
+        // Quattro spade da 1 mo vendute a metà prezzo, 1 mo a testa.
+        const { id, name, bulk } = getWeapons().find(w => w.name === 'Longsword')!;
+        const spade = { id, name, bulk, instanceId: 'spade-anna', quantity: 4 };
+        const a = pg('a', 'Valeros', { equipment: [spade] });
         entraInSessione(a);
         siede('altra', 'Kyra');
         writeAuthHint(true, IO);
@@ -1251,7 +1255,8 @@ describe('operazioni al tavolo già partite prima del cambio di account', () => 
         rete.guasta('transazione', 'appeso-altrove');
         const vendita = deliverSale('a', {
             saleId: 'vendita-1234', fromUid: IO, fromName: 'Valeros', code: CODICE,
-            totalCp: 200, sellerCp: 100, shares: [{ uid: 'altra', name: 'Kyra', copper: 100 }], lines: [],
+            totalCp: 200, sellerCp: 100, shares: [{ uid: 'altra', name: 'Kyra', copper: 100 }],
+            lines: [{ key: spade.instanceId, label: spade.name, quantity: spade.quantity }],
         });
         await assesta();
         expect(loadCharacters()[0].pendingSale?.saleId).toBe('vendita-1234');

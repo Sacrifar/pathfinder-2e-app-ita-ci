@@ -11,6 +11,7 @@ import type { Character } from '../types/character';
 import { getOracleCurseConditions } from './oracleCurseEffects';
 import { getRageInstinct, isRaging } from './barbarianRage';
 import { hasLargeWeaponClumsy, isLargeWeaponClumsy } from './weaponCustomOptions';
+import { customTraitId } from './customTerms';
 
 /**
  * Each field holds the WORST (most negative) penalty of that category.
@@ -620,12 +621,12 @@ export function calculateConditionPenalties(
  * Filter buffs by selector
  */
 /** Trait of a weapon without its parameter: `deadly-d8` -> `deadly`, `thrown-20` -> `thrown` */
-const stripTraitParam = (trait: string): string => trait.toLowerCase().replace(/-(?:d\d+|\d+)$/, '');
+const stripTraitParam = (trait: string) => customTraitId(trait)?.replace(/-(?:d\d+|\d+)$/, '') ?? trait.trim();
 
 /** A buff restricted to weapon traits applies to a Strike only when the weapon has at least one of them. */
 export function weaponTraitsMatch(wanted: string[] | undefined, weaponTraits: string[] | undefined): boolean {
     if (!wanted?.length) return true;
-    const have = (weaponTraits ?? []).map(stripTraitParam);
+    const have = (weaponTraits ?? []).map(stripTraitParam).filter(Boolean);
     return wanted.some(w => have.includes(stripTraitParam(w)));
 }
 

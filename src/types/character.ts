@@ -11,6 +11,7 @@ import type { ItemFrequency } from '../data/spellGrantingItems';
 import type { CustomEffect } from './customPack';
 import type { GMMonster } from '../data/gmMonsters';
 import { sanitizeCustomEffect } from '../utils/customPack';
+import { customTrait } from '../utils/customTerms';
 import { migrateConfirmedHeritageSpeed } from '../utils/heritageChoiceMigration';
 import { migrateConfirmedBackgroundRows, migrateSharedBackgroundChoice } from '../utils/backgroundChoiceMigration';
 import { backgroundBoostRule } from '../utils/backgroundBoostRule';
@@ -63,6 +64,7 @@ interface DerivedDefenseFields {
     source?: DefenseEntrySource;
     /** Depends on a state the sheet can't know (rage, stance, form, roll context): shown as situational */
     conditional?: boolean;
+    condition?: string;
 }
 
 export interface Resistance extends DerivedDefenseFields {
@@ -103,12 +105,14 @@ export interface ArmorClass {
     dexCap?: number;
 }
 
-export interface HitPoints {
-    current: number;
-    max: number;
+export interface HitPoints extends HitPointPool {
+    /** Stored only while custom definitions are missing. Has its own level history, never shared with the full pool. */
+    dormantView?: HitPointPool & { fullCurrent: number; fullMax: number };
     temporary: number;
     /** Manual base maximum; drained still reduces the effective maximum. */
     maxOverride?: number;
+    /** Calculated base behind a manual maximum, needed if a definition goes missing before reset. */
+    calculatedMax?: number;
     /** Derived: temporary HP currently granted by Custom Pack effects, the highest source */
     customTempHpGrant?: number;
     /**
@@ -116,6 +120,11 @@ export interface HitPoints {
      * recalculation, the HP that came from elsewhere, and what is left of the sources with spent HP (at the maximum they had then).
      */
     customTempHp?: { source?: string; shown: number; other?: number; spent?: { id: string; max: number; current: number }[] };
+}
+
+export interface HitPointPool {
+    current: number;
+    max: number;
     /** Drained value whose Hit Points were already lost: only a higher one takes more (drainedHitPoints.ts). */
     drainedValue?: number;
     /** Current HP before the maximum clamped them (level went down): restored on the way back up unless the HP were changed meanwhile */
@@ -148,7 +157,9 @@ export interface SenseDetail {
     acuity?: 'precise' | 'imprecise' | 'vague';
     range?: number;                // feet; undefined = unlimited
     source: string;                // ancestry / heritage / feat / background / item name
+    sourceIt?: string;
     conditional?: boolean;         // only in a situation the sheet can't know (rage, a form, a toggle)
+    condition?: string;
 }
 
 /** A speed granted only in a situation the sheet can't know (rage, a form, a toggle). */
@@ -156,6 +167,8 @@ export interface ConditionalSpeed {
     type: 'land' | 'swim' | 'climb' | 'fly' | 'burrow';
     value: number;
     source: string;
+    sourceIt?: string;
+    condition?: string; // Free text from a custom definition, never a fact about the character
 }
 
 export interface MagicalItemProperties {
@@ -617,6 +630,8 @@ export interface FocusPool {
 }
 
 export interface CharacterFeat {
+    /** Unlabelled bonus copies from older saves acquire this link when the custom background is available. */
+    customBackgroundGrant?: { id: string; inactive?: boolean };
     /** Initial level and slot of a repeatable innate source. Stays with the copy when it moves. */
     innateOrigin?: string;
     /** Tie-breaker for otherwise identical copies granting innate spells in the same slot. */
@@ -683,6 +698,7 @@ export type BonusSelector =
 export interface Buff {
     id: string;
     name: string;
+    nameIt?: string;
     bonus: number;  // Can be negative for penalties
     type: BonusType;
     selector: BonusSelector;
@@ -2396,7 +2412,7 @@ export const CUSTOM_SENSES = ['low-light-vision', 'darkvision', 'greater-darkvis
 export const CUSTOM_SENSE_ACUITIES: CustomSenseAcuity[] = ['precise', 'imprecise', 'vague'];
 export const CUSTOM_MOVE_TYPES: CustomMoveType[] = ['fly', 'swim', 'climb', 'burrow'];
 /** Hard limits applied when a custom item is validated. */
-export const CUSTOM_ITEM_LIMITS = { activations: 10, modifiers: 20, grantedSpells: 10, name: 80, text: 2000, short: 300, traits: 12, trait: 30, uses: 99, value: 99, range: 1000 } as const;
+export const CUSTOM_ITEM_LIMITS = { activations: 10, modifiers: 20, grantedSpells: 10, name: 80, text: 2000, short: 300, uses: 99, value: 99, range: 1000 } as const;
 export const CUSTOM_SPELL_FREQUENCIES: CustomItemGrantedSpell['frequency'][] = [
     'at-will', 'constant', 'once-per-day', 'twice-per-day', 'three-per-day', 'once-per-hour', 'once-per-week', 'twice-per-week',
 ];
@@ -2480,9 +2496,9 @@ function sanitizeCustomTraits(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
     const traits = value
         .filter((t): t is string => typeof t === 'string')
-        .map(t => t.trim().toLowerCase().slice(0, CUSTOM_ITEM_LIMITS.trait))
+        .map(customTrait)
         .filter(Boolean);
-    return [...new Set(traits)].slice(0, CUSTOM_ITEM_LIMITS.traits);
+    return [...new Set(traits)];
 }
 
 export function sanitizeCustomModifiers(value: unknown): CustomItemModifier[] {
@@ -2831,6 +2847,31 @@ function migrateLegacyMaterial<T>(customization: T): T {
     return { ...customization, material: LEGACY_SAVED_MATERIALS[material] };
 }
 
+/** Inventory and its references migrate together, even when custom definitions prevent saving a recalculation. */
+export function migrateStoredInventory(character: Character): void {
+    migrateInventory(character, isGameDataReady() ? { withCatalogStorage, isInventoryContainer } : undefined);
+    migrateBoundWeapons(character);
+
+    // Worn armor / carried shield: pin the exact inventory copy. Legacy sheets (no instance id) point at the first
+    // entry with that game id, i.e. the copy every reader already used; a stale id (entry deleted/changed) is dropped.
+    for (const [idKey, instanceKey] of [['equippedArmor', 'equippedArmorInstanceId'], ['equippedShield', 'equippedShieldInstanceId']] as const) {
+        const gameId = character[idKey];
+        const current = character[instanceKey];
+        const exact = gameId && current ? character.equipment.find(i => i.instanceId === current && i.id === gameId) : undefined;
+        if (exact) continue;
+        const first = gameId ? character.equipment.find(i => i.id === gameId) : undefined;
+        if (first?.instanceId) character[instanceKey] = first.instanceId;
+        else delete character[instanceKey];
+    }
+
+    // Older sheets could show the same copy both in use and inside a container.
+    for (const item of character.equipment) {
+        if (!item.containerId) continue;
+        const inDefense = item.instanceId && (item.instanceId === character.equippedArmorInstanceId || item.instanceId === character.equippedShieldInstanceId);
+        if (inDefense || item.worn || item.invested || item.wielded) delete item.containerId;
+    }
+}
+
 export function migrateCharacter(data: object | null | undefined): Character {
     // Start from a complete empty character so fields missing in old/foreign data
     // (conditions, buffs, skills, ...) get safe defaults instead of crashing the UI.
@@ -2870,6 +2911,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
     // A null/invalid override is absence, not an override of the calculated max.
     const maxOverride = storedNumber(character.hitPoints.maxOverride, NaN);
     character.hitPoints.maxOverride = Number.isFinite(maxOverride) && maxOverride > 0 ? maxOverride : undefined;
+    if (!character.hitPoints.maxOverride || !Number.isFinite(character.hitPoints.calculatedMax)) delete character.hitPoints.calculatedMax;
     const dormantHp = storedNumber(character.hitPoints.dormantCurrent, NaN);
     if (Number.isFinite(dormantHp) && dormantHp >= 0) character.hitPoints.dormantCurrent = dormantHp;
     else delete character.hitPoints.dormantCurrent;
@@ -2881,6 +2923,16 @@ export function migrateCharacter(data: object | null | undefined): Character {
     const lowerHp = character.hitPoints.dormantLower;
     if (!Array.isArray(lowerHp) || !lowerHp.every(e => Number.isFinite(e?.upTo) && Number.isFinite(e.hp))) delete character.hitPoints.dormantLower;
     if (character.hitPoints.dormantFull !== true) delete character.hitPoints.dormantFull;
+    const view = character.hitPoints.dormantView;
+    if (view && Number.isFinite(view.fullCurrent) && Number.isFinite(view.fullMax)
+        && Number.isFinite(view.current) && Number.isFinite(view.max) && view.current >= 0 && view.current <= view.max
+        && view.max > 0 && [view.drainedValue, view.dormantCurrent, view.dormantShown, view.dormantDrained]
+            .every(v => v === undefined || (Number.isFinite(v) && v >= 0))
+        && (view.dormantLower === undefined || (Array.isArray(view.dormantLower)
+            && view.dormantLower.every(e => Number.isFinite(e?.upTo) && Number.isFinite(e.hp) && e.hp >= 0)))
+        && (view.dormantFull === undefined || view.dormantFull === true)) {
+        character.hitPoints.dormantView = view;
+    } else delete character.hitPoints.dormantView;
     // A stored Drained without its paid value comes from a sheet saved before the app took the HP: opening it takes none
     const storedDrained = character.conditions.find(c => c.id === 'drained' || c.id === DRAINED_CONDITION_ID);
     const drained = storedNumber(character.hitPoints.drainedValue ?? storedDrained?.value ?? (storedDrained && 1), 0);
@@ -3272,28 +3324,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
         character.heritageChoice = undefined;
     }
 
-    migrateInventory(character, isGameDataReady() ? { withCatalogStorage, isInventoryContainer } : undefined);
-
-    migrateBoundWeapons(character);
-
-    // Worn armor / carried shield: pin the exact inventory copy. Legacy sheets (no instance id) point at the first
-    // entry with that game id, i.e. the copy every reader already used; a stale id (entry deleted/changed) is dropped.
-    for (const [idKey, instanceKey] of [['equippedArmor', 'equippedArmorInstanceId'], ['equippedShield', 'equippedShieldInstanceId']] as const) {
-        const gameId = character[idKey];
-        const current = character[instanceKey];
-        const exact = gameId && current ? character.equipment.find(i => i.instanceId === current && i.id === gameId) : undefined;
-        if (exact) continue;
-        const first = gameId ? character.equipment.find(i => i.id === gameId) : undefined;
-        if (first?.instanceId) character[instanceKey] = first.instanceId;
-        else delete character[instanceKey];
-    }
-
-    // Older sheets could show the same copy both in use and inside a container.
-    for (const item of character.equipment) {
-        if (!item.containerId) continue;
-        const inDefense = item.instanceId && (item.instanceId === character.equippedArmorInstanceId || item.instanceId === character.equippedShieldInstanceId);
-        if (inDefense || item.worn || item.invested || item.wielded) delete item.containerId;
-    }
+    migrateStoredInventory(character);
 
     // Migrate deityId (added for Notes & Biology module)
     if (character.deityId === undefined) {

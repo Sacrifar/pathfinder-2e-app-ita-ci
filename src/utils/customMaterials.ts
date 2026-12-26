@@ -1,3 +1,4 @@
+import { missingCustomGear } from './customGear';
 /**
  * Custom materials: store (a list inside the Custom Pack), sanitizer, price / durability / name helpers and the
  * adapter that lets the official material lookups (data/weaponMaterials.ts) see them. Values only inside functions:
@@ -108,6 +109,12 @@ export function getCustomMaterialById(id: string | undefined | null): CustomMate
     return isCustomId(id) ? getCustomMaterials().find(m => m.id === id) : undefined;
 }
 
+/** The unmodified shield's maximum cannot be used to adjust saved HP in this case. */
+export function missingShieldMaterial(options?: EquippedItem['customization']): boolean {
+    const material = (options as { material?: string } | undefined)?.material;
+    return isCustomId(material) && !getCustomMaterialById(material);
+}
+
 // ---------------------------------------------------------------------------
 // Grades, price, durability, names
 // ---------------------------------------------------------------------------
@@ -176,6 +183,7 @@ export interface CustomMaterialInUse { def: CustomMaterial; grade: MaterialGrade
 export function getCustomMaterialsInUse(character: Pick<Character, 'equipment' | 'equippedArmor' | 'equippedShield'>): CustomMaterialInUse[] {
     const out: CustomMaterialInUse[] = [];
     for (const item of character.equipment ?? []) {
+        if (missingCustomGear(item.id)) continue;
         const id = materialOf(item);
         const def = id ? getCustomMaterialById(id) : undefined;
         if (!def) continue;

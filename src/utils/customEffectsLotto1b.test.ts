@@ -6,6 +6,8 @@ import { ancestries } from '../data';
 import { recalculateCharacter } from './characterRecalculator';
 import { getAppliedDamageDice, listOptionalRollModifiers } from './situationalEffects';
 import { getBuffBonus } from './conditionModifiers';
+import { getActiveRules } from './activeRules';
+import { AQUATIC_COMBAT_EFFECT_ID } from './rangeToggles';
 import { checkPrerequisites } from './prereqValidator';
 import { resetCustomPackCache, setCustomPack, emptyCustomPack } from './customPack';
 
@@ -62,6 +64,19 @@ describe('custom effects: Speed', () => {
         const c = calc(fighter());
         expect(c.speed.climb).toBeUndefined();
         expect(c.conditionalSpeeds?.some(s => s.type === 'climb' && s.value === 15)).toBe(true);
+    });
+    it('nuoto condizionato non elimina Impreparato, senso e debolezza conservano il testo', () => {
+        const condition = 'di notte';
+        pack([{ kind: 'speed', move: 'swim', value: 'land', condition },
+            { kind: 'sense', sense: 'darkvision', condition },
+            { kind: 'weakness', damageType: 'fire', value: 3, condition }]);
+        const c = calc({ ...fighter(), activeEffects: [{ id: 'aq', effectId: AQUATIC_COMBAT_EFFECT_ID }] as Character['activeEffects'] });
+        expect(c.speed.swim).toBeUndefined();
+        expect(c.senses).not.toContain('darkvision');
+        expect(c.conditionalSpeeds).toContainEqual(expect.objectContaining({ type: 'swim', condition }));
+        expect(c.senseDetails).toContainEqual(expect.objectContaining({ type: 'darkvision', conditional: true, condition }));
+        expect(c.weaknesses).toContainEqual(expect.objectContaining({ type: 'Fire', conditional: true, condition }));
+        expect(getActiveRules(c, ['FlatModifier']).some(r => r.source.id === 'aquatic-combat' && r.rule.selector === 'ac')).toBe(true);
     });
 });
 

@@ -17,6 +17,25 @@ export function generateInstanceId(): string {
     return `inst-${Date.now().toString(36)}-${counter.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Keep generated keys within the storage limit for affixedTo, including collision suffixes. */
+export function reserveKey(base: string, used: Set<string>): string {
+    let key = base.slice(0, 60);
+    for (let n = 2; used.has(key); n++) {
+        const suffix = '-' + n;
+        key = base.slice(0, 60 - suffix.length) + suffix;
+    }
+    used.add(key);
+    return key;
+}
+
+/** Reopening the same legacy snapshot in another tab must name the same copies alike, even before the first save.
+ * A new acquisition still gets a fresh id from generateInstanceId. */
+export function withLegacyInstanceIds<T extends InstanceKeyed>(items: T[], used = new Set(items.map(itemKey))): T[] {
+    if (!items.some(item => !item.instanceId)) return items;
+    return items.map((item, index) => item.instanceId ? item
+        : { ...item, instanceId: reserveKey(`legacy-${index}-${item.id}`, used) });
+}
+
 /** Unique key of an inventory entry (instanceId, or id for legacy items). */
 export function itemKey(item: InstanceKeyed): string {
     return item.instanceId || item.id;

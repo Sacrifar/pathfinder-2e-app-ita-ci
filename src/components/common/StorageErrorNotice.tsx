@@ -116,6 +116,7 @@ export function _resetCollapsedNoticeForTests(): void {
 }
 
 interface ViewProps {
+    conflict?: boolean;
     error: { reason: StorageSaveError['reason']; error?: unknown };
     /** 'custom': only a custom-data key (items, packs, companions) failed; the characters are saved. Own text, retry only. */
     variant?: 'characters' | 'custom';
@@ -133,7 +134,7 @@ interface ViewProps {
 }
 
 /** Persistent warning: stays until a local save succeeds again. It can be reduced, never dismissed. */
-export function StorageErrorNoticeView({ error, variant = 'characters', failedKeys, t, onExport, onRetry, reloadPending, collapsed, onCollapse, onExpand }: ViewProps) {
+export function StorageErrorNoticeView({ error, variant = 'characters', conflict, failedKeys, t, onExport, onRetry, reloadPending, collapsed, onCollapse, onExpand }: ViewProps) {
     const custom = variant === 'custom';
     const noticeRef = useRef<HTMLElement>(null);
     useReservedBottomSpace(noticeRef, collapsed);
@@ -154,7 +155,7 @@ export function StorageErrorNoticeView({ error, variant = 'characters', failedKe
                 <button type="button" className="storage-error-notice__collapse" aria-expanded="true" onClick={onCollapse}>{t('storageError.collapse')}</button>
             </div>
             <p>{custom ? describeFailedCustomKeys(failedKeys ?? [], t) : t(error.reason === 'quota' ? 'storageError.quota' : 'storageError.unavailable')}</p>
-            <p>{t(custom ? 'storageError.customHint' : 'storageError.hint')}</p>
+            <p>{t(custom ? (conflict ? 'customPackUi.conflict' : 'storageError.customHint') : 'storageError.hint')}</p>
             {reloadPending && <p>{t('storageError.reloadPending')}</p>}
             <div className="storage-error-notice__actions">
                 {!custom && <button type="button" onClick={onExport}>{t('storageError.export')}</button>}
@@ -179,6 +180,7 @@ export function StorageErrorNotice() {
             error={shown}
             variant={customOnly ? 'custom' : 'characters'}
             failedKeys={customError?.keys}
+            conflict={customError?.conflict}
             t={t}
             reloadPending={reloadPending}
             collapsed={customOnly ? isCustomNoticeCollapsed(collapsedState, shown) : isNoticeCollapsed(collapsedState, shown, getSuccessfulSaveCount())}

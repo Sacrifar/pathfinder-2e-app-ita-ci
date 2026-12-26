@@ -7,7 +7,7 @@ import type { Character, CharacterFeat } from '../types/character';
 import { getFeatById, type LoadedFeat } from '../data/pf2e-loader';
 import { getClassFeatureById } from '../data/classFeatures';
 import { isRepeatableFeat } from './featAvailability';
-import { isInactiveSecondClassGrant } from './featSlotUsage';
+import { isSuspendedFeatGrant } from './featSlotUsage';
 import { getFeatChoiceValue, LORE_SUBCATEGORY_PROMPT, type FeatChoice } from './featChoiceParsing';
 import { fixedGrantedLore } from './grantedLore';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
@@ -50,7 +50,7 @@ export function isChoiceAsked(character: Character, entryIndex: number, feat: Pi
     if (feat.id !== 'versatile-mutation') return true;
     // feats-grezzo: l'ordine di acquisizione conta tutte le copie, anche sopra il livello
     const occurrence = character.feats.slice(0, entryIndex + 1).filter(f =>
-        !isInactiveSecondClassGrant(character, f) && getFeatById(f.featId)?.id === feat.id).length;
+        !isSuspendedFeatGrant(character, f) && getFeatById(f.featId)?.id === feat.id).length;
     return occurrence === 1 ? index === 0 : index > 0;
 }
 
@@ -93,7 +93,7 @@ export function heldByOtherCopies(character: Character, entryIndex: number, feat
     const shared = SHARED_LISTS[feat.id];
     const flags = shared?.includes(choice.flag) ? shared : [choice.flag];
     // feats-grezzo: tutte le copie, anche sopra il livello: la scelta di una copia che torna attiva non va doppiata
-    const held = new Set((character.feats || []).flatMap((entry, i) => isInactiveSecondClassGrant(character, entry) || getFeatById(entry.featId)?.id !== feat.id ? [] : choices.flatMap((other, index) => {
+    const held = new Set((character.feats || []).flatMap((entry, i) => isSuspendedFeatGrant(character, entry) || getFeatById(entry.featId)?.id !== feat.id ? [] : choices.flatMap((other, index) => {
         if (!flags.includes(other.flag) || (i === entryIndex && index === choiceIndex) || !isChoiceAsked(character, i, feat, index)) return [];
         const value = heldValue(character, entry, feat, choices, index);
         return value.trim() ? [valueKey(choice, value)] : [];
@@ -109,7 +109,7 @@ export function heldByOtherCopies(character: Character, entryIndex: number, feat
 export function spellsPickedByOtherCopies(character: Character, entryIndex: number, feat: LoadedFeat, keys: string[]): string[] {
     if (!isRepeatableFeat(feat)) return [];
     // feats-grezzo: tutte le copie, come sopra
-    return (character.feats || []).flatMap((entry, i) => i === entryIndex || isInactiveSecondClassGrant(character, entry) || getFeatById(entry.featId)?.id !== feat.id ? []
+    return (character.feats || []).flatMap((entry, i) => i === entryIndex || isSuspendedFeatGrant(character, entry) || getFeatById(entry.featId)?.id !== feat.id ? []
         : keys.map(key => entry.choiceMap?.[key] || (keys.length === 1 ? entry.choices?.[0] : '') || '').filter(Boolean))
         .map(value => choiceSpell(value)?.id ?? value);
 }

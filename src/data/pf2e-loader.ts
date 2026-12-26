@@ -3,7 +3,7 @@
  * Loads and transforms data from src/data/pf2e FoundryVTT-style JSON files
  */
 
-import { getCustomClasses, getCustomPackRevision } from '../utils/customPack';
+import { additionalClassTraits, getCustomClasses, getCustomPackRevision } from '../utils/customPack';
 import { registerFeatSlugResolver, type FeatRef } from '../utils/featSlotUsage';
 import { getRequiredDedications, indexDedications, registerDedicationCatalog } from '../utils/dedicationRequirements';
 import { isRepeatableFeat } from '../utils/repeatableFeat';
@@ -2313,7 +2313,7 @@ const featRefs = new WeakMap<LoadedFeat, FeatRef>();
 registerDedicationCatalog(() => isGameDataReady() ? getFeats() : undefined, () => getCustomClasses().map(c => c.name), id => {
     const custom = getCustomClasses().find(c => c.id === id);
     const name = custom?.name ?? getClassById(id)?.name;
-    return name ? [name.toLowerCase(), ...(custom?.additionalFeatTraits ?? [])] : [];
+    return name ? [name.toLowerCase(), ...additionalClassTraits(custom)] : [];
 });
 registerFeatSlugResolver(id => {
     const feat = getFeatById(id);

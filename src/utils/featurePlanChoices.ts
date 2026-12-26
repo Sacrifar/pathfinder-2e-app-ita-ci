@@ -9,7 +9,7 @@ import { weaponOptions } from './featChoiceParsing';
 import { foundrySlug } from './foundrySlug';
 import { getClassNameById } from '../data/classMetadata';
 import { classFeatSlotOf, hasClassFeatureOf } from './classFeatureOf';
-import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getEffectiveFeats, isSuspendedFeatGrant } from './featSlotUsage';
 import { getOwnQiSpellFeats, hasStudentOfPerfection } from './archetypeSpellFeats';
 import { getSpecializationsForClass, getSpecializationById } from '../data/classSpecializations';
 import { getClassFeatureByName } from '../data/classFeatures';
@@ -348,7 +348,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         GRIM_FASCINATIONS.filter(o => o.key === slot.fascination || o.key !== getGrimFascination(character) && !getWidespreadFeatSlots(character).some(s => s.fascination === o.key))
             .map(o => ({ ...entityOption(o), value: o.key })), (c, value) => setWidespreadFascination(c, slot.index, value as typeof slot.fascination & string), slot.level));
     if (className === 'Exemplar') {
-        const extra = character.feats.find(f => !isInactiveSecondClassGrant(character, f) && getFeatById(f.featId)?.id === 'additional-ikon');
+        const extra = character.feats.find(f => !isSuspendedFeatGrant(character, f) && getFeatById(f.featId)?.id === 'additional-ikon');
         for (let i = 0; i < (extra ? 4 : 3); i++) {
             const selected = character.exemplarIkons?.selectedIkons || [];
             add(`exemplar-ikon-${i}`, i === 3 ? `feat-${character.feats.indexOf(extra!)}` : 'class', t('exemplar.ikons'), `${t('builder.choice')} ${i + 1}`, selected[i],
@@ -492,7 +492,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             (c, value) => ({ ...c, [field]: { ...c[field], [choice.flag]: value } }), 1, false, localizedText(origin)));
     }
     character.feats.forEach((entry, index) => {
-        if (isInactiveSecondClassGrant(character, entry)) return;
+        if (isSuspendedFeatGrant(character, entry)) return;
         const feat = getFeatById(entry.featId);
         if (!feat) return;
         if (feat.id === 'eternal-guide') add(`eternal-guide-${index}`, `feat-${index}`, getName(feat), t('builder.settlement'), character.animistApparitions?.eternalGuideSettlement,
@@ -620,7 +620,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     // copy would hide the prompt even when the effective copy needs it.
     let planned: Character['feats'] | undefined;
     const indexOf = (id: string) => {
-        const matches = (f: Character['feats'][number]) => !isInactiveSecondClassGrant(character, f)
+        const matches = (f: Character['feats'][number]) => !isSuspendedFeatGrant(character, f)
             && (f.featId === id || getFeatById(f.featId)?.rawId === id);
         const first = character.feats.findIndex(matches);
         if (first < 0 || !character.feats.some((f, i) => i > first && matches(f))) return first;

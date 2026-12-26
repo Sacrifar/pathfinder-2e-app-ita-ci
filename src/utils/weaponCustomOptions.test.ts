@@ -75,6 +75,12 @@ describe('applyWeaponCustomOptions', () => {
         expect(knownTraitSlug('(Enchanting Shot) ◇◇')).toBeUndefined();
         expect(knownTraitSlug('Two-Hand d8')).toBe('two-hand-d8');
     });
+    it('un parametro improprio resta visibile senza finire nei tratti attivi', () => {
+        const result = applyWeaponCustomOptions({ damage: '1d6', traits: [], customTraitLabels: ['filo di Luna'] },
+            { extraTraits: ['agile-5', 'filo di Luna', 'reach 10'] });
+        expect(result.customTraitLabels).toEqual(['filo di Luna', 'agile-5', 'reach 10']);
+        expect(result.traits).toEqual(['reach-10']);
+    });
     it('splitFreeTraitText: una voce per virgola, senza vuote', () => {
         expect(splitFreeTraitText(' (Enchanting Shot) ◇◇ , Magical,, ')).toEqual(['(Enchanting Shot) ◇◇', 'Magical']);
         expect(getCustomTraitLabels({ extraTraits: [' A ', 'A', '', 'B'] })).toEqual(['A', 'B']);

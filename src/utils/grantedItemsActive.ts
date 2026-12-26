@@ -1,12 +1,12 @@
 /**
- * Leaf module (types only, plus the leaf `wayfinderSlots` → `data/wayfinders` + `equipmentInstance`: safe to use from `activeRules`,
- * `encumbrance`, `equipmentRules`... without import cycles): which inventory entries take part in rules and numbers.
+ * Active inventory view: which inventory entries take part in rules and numbers.
  *
  * A granted item whose source is below the character level / temporarily invalid is kept in `character.equipment` with
  * all its state but flagged `grantedInactive` (see grantedItems.ts). Whoever reads `character.equipment` for rules,
  * Bulk, investiture count, spells or Strikes must go through these helpers (or filter `grantedInactive` itself).
  */
 
+import { missingCustomGear } from './customGear';
 import type { EquippedItem } from '../types';
 import { isWayfinderHost, resonatingWayfinders, stonesIn } from './wayfinderSlots';
 
@@ -30,7 +30,7 @@ export function shownEquipment(equipment: EquippedItem[] | undefined): EquippedI
 
 /** Inventory without the inactive granted entries: what recalculation and every rule / number reader works on. */
 export function activeEquipment(equipment: EquippedItem[] | undefined): EquippedItem[] {
-    return (equipment || []).filter(e => !e.grantedInactive);
+    return (equipment || []).filter(e => !e.grantedInactive && !missingCustomGear(e.id));
 }
 
 /**

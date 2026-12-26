@@ -5,7 +5,7 @@
  */
 
 import type { WeaponCustomization, WeaponExtraDamage, WeaponProficiencyOverride } from '../types';
-import { traitNameIt } from './traitLabel';
+import { customTraitId } from './customTerms';
 
 export const DAMAGE_DIE_STEPS = [4, 6, 8, 10, 12];
 export const MAX_INCREASE_DICE_STEPS = 3;
@@ -128,14 +128,13 @@ export function splitFreeTraitText(raw: string): string[] {
 
 /**
  * Free trait text -> known trait slug ("Deadly d10" -> "deadly-d10"), or undefined when it is not a trait the
- * game data knows: only those reach the calculations (agile, reach...), every other text is just displayed.
+ * game data knows: only those reach the calculations (agile, reach...). Free labels can match explicit pack filters.
  */
-export function knownTraitSlug(text: string): string | undefined {
-    const slug = text.trim().toLowerCase().replace(/\s+/g, '-');
-    if (!/^[a-z]+(-[a-z0-9]+)*$/.test(slug)) return undefined;
-    const parts = slug.split('-');
-    while (parts.length > 1 && /^(d\d+|[pbs]|\d+)$/.test(parts[parts.length - 1])) parts.pop();
-    return traitNameIt(parts.join('-')) ? slug : undefined;
+export const knownTraitSlug = customTraitId;
+
+/** Only explicit pack filters can use a free label. Never add it to the weapon's rules (e.g. agile-5). */
+export function weaponFilterTraits(weapon: { traits: string[]; customTraitLabels?: string[] }): string[] {
+    return weapon.customTraitLabels?.length ? [...weapon.traits, ...weapon.customTraitLabels] : weapon.traits;
 }
 
 /** Verbatim texts of the weapon's extra traits (what the card shows as its first chips). */
@@ -160,6 +159,7 @@ export function hasCustomWeaponOptions(customization?: WeaponCustomization): boo
 }
 
 interface WeaponShape {
+    customTraitLabels?: string[];
     damage: string;
     traits: string[];
 }
@@ -204,7 +204,7 @@ export function applyWeaponCustomOptions<T extends WeaponShape>(
         damage,
         traits,
         ...(profIndex !== undefined ? { proficiencyIndexOverride: profIndex } : {}),
-        ...(labels.length > 0 ? { customTraitLabels: labels, customTraitSlugs: slugs } : {}),
+        ...(labels.length > 0 ? { customTraitLabels: [...new Set([...(weapon.customTraitLabels ?? []), ...labels])], customTraitSlugs: slugs } : {}),
     };
 }
 

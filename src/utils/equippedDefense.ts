@@ -1,3 +1,4 @@
+import { missingCustomGear } from './customGear';
 import type { Character, EquippedItem } from '../types';
 
 /**
@@ -18,9 +19,14 @@ function resolveEntry(equipment: EquippedItem[] | undefined, id: string | undefi
     return equipment.find(e => e.id === id && !e.grantedInactive) ?? equipment.find(e => e.id === id);
 }
 
-/** Inventory entry of the worn armor (runes, customization), or undefined when nothing is worn / no entry exists. */
-export function getEquippedArmorEntry(character: Pick<Character, 'equippedArmor' | 'equippedArmorInstanceId' | 'equipment'>): EquippedItem | undefined {
+/** Physical copy in the slot, including armor whose definition is missing. For inventory operations only. */
+export function getSlottedArmorEntry(character: Pick<Character, 'equippedArmor' | 'equippedArmorInstanceId' | 'equipment'>): EquippedItem | undefined {
     return resolveEntry(character.equipment, character.equippedArmor, character.equippedArmorInstanceId);
+}
+
+/** Rules may only use runes and customization while the armor definition is available. */
+export function getEquippedArmorEntry(character: Pick<Character, 'equippedArmor' | 'equippedArmorInstanceId' | 'equipment'>): EquippedItem | undefined {
+    return missingCustomGear(character.equippedArmor, 'armors') ? undefined : getSlottedArmorEntry(character);
 }
 
 /** Inventory entry of the carried shield (runes, customization, saved HP), or undefined. */

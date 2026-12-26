@@ -7,8 +7,8 @@ import { ALL_MATERIALS } from '../data/weaponMaterials';
 import { getCustomMaterialById } from './customMaterials';
 import { getMaterialItemLevel, getMaterialItemPrice } from './materialCost';
 import { itemKey, matchesItemKey, isInContainer } from './equipmentInstance';
-import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
-import { containerCopies, stackQuantity as getStackQuantity } from './containerCopies';
+import { getSlottedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
+import { containerCopies, pendingSaleLines, stackQuantity as getStackQuantity } from './containerCopies';
 import { armorRunesBeyondBase, shieldRunesBeyondBase, weaponRunesBeyondBase, withoutBombRunes } from './baseRunes';
 import type { Currency } from './currency';
 import { addCoins, cpToCoins } from './coinPurse';
@@ -198,7 +198,7 @@ export { getStackQuantity };
 function matchesEquipped(character: Character, item: EquippedItem, slot: 'armor' | 'shield'): boolean {
     // Defense can fall back to a newly acquired copy after the previous instance was deleted.
     if (item.id !== (slot === 'armor' ? character.equippedArmor : character.equippedShield)) return false;
-    const equipped = slot === 'armor' ? getEquippedArmorEntry(character) : getEquippedShieldEntry(character);
+    const equipped = slot === 'armor' ? getSlottedArmorEntry(character) : getEquippedShieldEntry(character);
     return equipped === item || (!!item.instanceId && equipped?.instanceId === item.instanceId);
 }
 
@@ -249,7 +249,8 @@ export function completePendingSale(character: Character): Character {
     const sale = character.pendingSale;
     if (!sale) return character;
     const payout = Math.min(sale.totalCp, Math.max(0, Math.floor(sale.sellerCp)));
-    return settleSale({ ...character, pendingSale: undefined }, sale.lines, cpToCoins(payout));
+    const lines = pendingSaleLines(character.equipment ?? [], sale.lines);
+    return settleSale({ ...character, pendingSale: undefined }, lines, cpToCoins(payout));
 }
 
 function settleSale(character: Character, lines: SellRequest[], coins: Currency): Character {

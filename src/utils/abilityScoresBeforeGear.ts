@@ -1,3 +1,4 @@
+import { isCustomId } from './customPack';
 import type { AbilityName, Character } from '../types';
 import { ancestries, classes } from '../data';
 import { getAncestryFreePicks, getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from './ancestryBoosts';
@@ -42,7 +43,7 @@ export function abilityScoresBeforeGear(character: Character, rogueKey?: Ability
     }
 
     // The saved list may also hold the fixed boosts (already applied above from the ancestry data): count free picks only
-    if (character.abilityBoosts?.ancestry) {
+    if (character.abilityBoosts?.ancestry && (ancestry || !isCustomId(character.ancestryId))) {
         const freePicks = ancestry
             ? getAncestryFreePicks(character.abilityBoosts.ancestry, effectiveAncestry.boosts)
             : character.abilityBoosts.ancestry;

@@ -5,7 +5,7 @@ import { RitualFacts } from './RitualFacts';
 import { BrowserFiltersToggle } from '../BrowserFiltersToggle';
 import { renderSpellActionIcon } from '../spellActionIcon';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../../hooks/useLanguage';
-import { localizeTrait } from '../../../utils/traitLabel';
+import { customTraitLabel } from '../../../utils/customTerms';
 import { getDisplayedSpellDamage } from '../../../utils/spellDisplayDamage';
 import { getSpellPersistentRolls, persistentRollText } from '../../../utils/spellFailurePersistent';
 import { localizeSpellRange, localizeSpellArea, localizeSpellSave, applySpellcastingModifier, localizeRankBadge, localizeSpellDuration } from '../../../utils/spellText';
@@ -156,7 +156,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                                 {selectedSpell.traits.length > 0 && (
                                     <div className="spell-detail-traits">
                                         {selectedSpell.traits.map(trait => (
-                                            <span key={trait} className="trait-tag">{localizeTrait(trait, language, t)}</span>
+                                            <span key={trait} className="trait-tag">{customTraitLabel(trait, language, t, selectedSpell.id)}</span>
                                         ))}
                                     </div>
                                 )}

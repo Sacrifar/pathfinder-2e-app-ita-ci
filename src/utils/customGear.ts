@@ -9,8 +9,9 @@ import {
     type CustomArmor, type CustomGearDef, type CustomGearKind, type CustomGearLibrary, type CustomShield, type CustomWeapon,
 } from '../types/customGear';
 import { CUSTOM_ID_PREFIX, type CustomEffect } from '../types/customPack';
+import { customTrait } from './customTerms';
 import { sanitizeCustomEffect } from './customPack';
-import { safeSetItem } from './safeStorage';
+import { customArchive } from './customArchive';
 
 export const CUSTOM_GEAR_STORAGE_KEY = 'pf2e-custom-gear';
 export const CUSTOM_GEAR_KINDS: CustomGearKind[] = ['weapons', 'armors', 'shields'];
@@ -18,6 +19,8 @@ export const CUSTOM_GEAR_KINDS: CustomGearKind[] = ['weapons', 'armors', 'shield
 export function emptyCustomGear(): CustomGearLibrary {
     return { weapons: [], armors: [], shields: [] };
 }
+
+export const customGearArchive = customArchive(CUSTOM_GEAR_STORAGE_KEY, emptyCustomGear, sanitizeCustomGear, replaceCustomGear);
 
 let library: CustomGearLibrary | null = null;
 let revision = 0;
@@ -29,28 +32,21 @@ export function getCustomGearRevision(): number {
 }
 
 export function getCustomGear(): CustomGearLibrary {
-    if (library) return library;
-    let loaded = emptyCustomGear();
-    try {
-        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_GEAR_STORAGE_KEY) : null;
-        if (raw) loaded = sanitizeCustomGear(JSON.parse(raw)).library;
-    } catch {
-        loaded = emptyCustomGear();
-    }
-    library = loaded;
-    return library;
+    return library ??= customGearArchive.read();
 }
 
 export function setCustomGear(next: CustomGearLibrary): void {
-    library = sanitizeCustomGear(next).library;
+    customGearArchive.save(next, getCustomGear);
+}
+
+function replaceCustomGear(next: CustomGearLibrary): void {
+    library = next;
     revision++;
-    // storage full / blocked: the in-memory library still works for this session, and the persistent notice warns the user
-    // the explicit retry writes the library as it is THEN, not this snapshot
-    safeSetItem(CUSTOM_GEAR_STORAGE_KEY, JSON.stringify(library), () => JSON.stringify(getCustomGear()));
 }
 
 /** Forget the in-memory library so the next read reloads localStorage (tests, other-tab sync). */
 export function resetCustomGearCache(): void {
+    customGearArchive.reset();
     library = null;
     revision++;
 }
@@ -83,6 +79,11 @@ export function isCustomGearId(id: string | undefined | null): boolean {
     return !!id && CUSTOM_GEAR_KINDS.some(k => (getCustomGear()[k] as CustomGearDef[]).some(d => d.id === id));
 }
 
+/** Pack references use custom: (standalone custom items use custom-). */
+export function missingCustomGear(id: string | undefined, kind?: CustomGearKind): boolean {
+    return !!id?.startsWith(CUSTOM_ID_PREFIX) && (kind ? !getCustomGear()[kind].some(d => d.id === id) : !isCustomGearId(id));
+}
+
 /** The pack definition behind an owned item id (weapon, armor or shield), if any */
 export function getCustomGearById(id: string | undefined | null): { kind: CustomGearKind; def: CustomGearDef } | undefined {
     if (!id) return undefined;
@@ -99,7 +100,7 @@ export function getCustomGearById(id: string | undefined | null): { kind: Custom
 
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback);
 const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
-const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0).map(x => x.trim().toLowerCase()) : []);
+const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').map(customTrait).filter(Boolean) : []);
 
 function sanitizeBase(raw: Record<string, unknown>) {
     const id = str(raw.id);

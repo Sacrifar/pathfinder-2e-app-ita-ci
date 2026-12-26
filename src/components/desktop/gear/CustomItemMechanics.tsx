@@ -2,7 +2,7 @@ import React from 'react';
 import type { Character, CustomItemModifier, EquippedItem } from '../../../types';
 import { getSpells } from '../../../data';
 import { useLanguage, useLocalizedName } from '../../../hooks/useLanguage';
-import { localizeTrait } from '../../../utils/traitLabel';
+import { customTraitLabel } from '../../../utils/customTerms';
 import { formatDistance } from '../../../utils/formatDistance';
 import { itemKey, matchesItemKey } from '../../../utils/equipmentInstance';
 import {
@@ -124,7 +124,7 @@ export const CustomItemMechanics: React.FC<CustomItemMechanicsProps> = ({ charac
                                     </span>
                                 </div>
                                 {a.traits.length > 0 && (
-                                    <div className="item-traits">{a.traits.map(trait => <span key={trait} className="trait-badge">{localizeTrait(trait, language, t)}</span>)}</div>
+                                    <div className="item-traits">{a.traits.map(trait => <span key={trait} className="trait-badge">{customTraitLabel(trait, language, t)}</span>)}</div>
                                 )}
                                 {a.trigger && <div><strong>{t('customItem.trigger')}</strong> {a.trigger}</div>}
                                 {a.requirements && <div><strong>{t('customItem.requirements')}</strong> {a.requirements}</div>}

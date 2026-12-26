@@ -14,7 +14,7 @@ import {
 import { getDedicationRuleException } from '../data/dedicationRuleExceptions';
 import { getClassArchetypeDedications, isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { isAdditionalFeatOfArchetype } from '../data/archetypeAdditionalFeats';
-import { getActiveFeats, getFeatsInPlay, getOwnedFeatEntries, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getActiveFeats, getFeatsInPlay, getOwnedFeatEntries, isSuspendedFeatGrant } from './featSlotUsage';
 import { featAliases, grantedChoiceFlag, planGrantedFeatRemoval } from './grantOwnership';
 import { isBackgroundOwnEntry } from './backgroundOwnEntry';
 import { getFeatChoiceValue, parseGrantedItems } from './featChoiceParsing';
@@ -590,7 +590,7 @@ export function removeDedicationAndArchetypeFeats(
 export function removeSingleDedicationEntry(character: Character, featId: string, preferredIndex?: number): Character | null {
     const def = getFeatById(featId);
     const ids = [featId, def?.id, def?.rawId].filter((x): x is string => !!x);
-    const idxs = character.feats.flatMap((f, i) => ids.includes(f.featId) && !isInactiveSecondClassGrant(character, f) ? [i] : []);
+    const idxs = character.feats.flatMap((f, i) => ids.includes(f.featId) && !isSuspendedFeatGrant(character, f) ? [i] : []);
     if (idxs.length < 2) return null;
     let target = preferredIndex !== undefined && idxs.includes(preferredIndex) ? preferredIndex : undefined;
     if (target === undefined) {

@@ -10,9 +10,9 @@ import {
     type CustomRequirement, type CustomSpecial,
 } from '../types/customPack';
 import type { AbilityName, Character, Proficiency } from '../types';
-import { exportCustomGearSubset, getCustomGear, mergeCustomGear } from './customGear';
+import { CUSTOM_GEAR_STORAGE_KEY, customGearArchive, exportCustomGearSubset, getCustomGear, mergeCustomGear } from './customGear';
 import type { CustomGearLibrary } from '../types/customGear';
-import { exportCustomPetsSubset, getCustomPets, mergeCustomPets } from './customPets';
+import { CUSTOM_PETS_STORAGE_KEY, customPetsArchive, exportCustomPetsSubset, getCustomPets, mergeCustomPets } from './customPets';
 import { sanitizeCustomSpell } from './customSpells';
 import type { CustomSpell } from '../types/customSpells';
 import type { CustomAncestry } from '../types/customAncestry';
@@ -20,7 +20,8 @@ import type { CustomClass } from '../types/customClass';
 import { sanitizeCustomAncestry } from './customAncestry';
 import { sanitizeCustomClass } from './customClass';
 import { sanitizeCustomMaterial } from './customMaterials';
-import { safeSetItem } from './safeStorage';
+import { customArchive } from './customArchive';
+import { customLanguageName, customSenseId, customSkillId, customTrait, customTraitId, originTrait, originTraits } from './customTerms';
 import { decodeFirestoreDocument } from '../services/firestoreArrays';
 import { getActiveFeats } from './featSlotUsage';
 import { featNameKey, foundrySlug } from './foundrySlug';
@@ -46,6 +47,11 @@ export function emptyCustomPack(): CustomPack {
 // State
 // ---------------------------------------------------------------------------
 
+export const customPackArchive = customArchive(CUSTOM_PACK_STORAGE_KEY, emptyCustomPack, data => {
+    const { pack, rejected } = sanitizeCustomPack(data);
+    return { library: pack, rejected };
+}, replaceCustomPack);
+
 let pack: CustomPack | null = null;
 let revision = 0;
 
@@ -56,16 +62,7 @@ export function getCustomPackRevision(): number {
 }
 
 export function getCustomPack(): CustomPack {
-    if (pack) return pack;
-    let loaded: CustomPack = emptyCustomPack();
-    try {
-        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PACK_STORAGE_KEY) : null;
-        if (raw) loaded = sanitizeCustomPack(JSON.parse(raw)).pack;
-    } catch {
-        loaded = emptyCustomPack();
-    }
-    pack = loaded;
-    return pack;
+    return pack ??= customPackArchive.read();
 }
 
 const packListeners = new Set<() => void>();
@@ -80,16 +77,40 @@ function notifyPackChange(): void {
 
 /** Replace the whole library (persisted). */
 export function setCustomPack(next: CustomPack): void {
-    pack = sanitizeCustomPack(next).pack;
+    customPackArchive.save(next, getCustomPack);
+}
+
+function replaceCustomPack(next: CustomPack): void {
+    pack = next;
     revision++;
     notifyPackChange();
-    // storage full / blocked: the in-memory pack still works for this session, and the persistent notice warns the user
-    // the explicit retry writes the pack as it is THEN, not this snapshot
-    safeSetItem(CUSTOM_PACK_STORAGE_KEY, JSON.stringify(pack), () => JSON.stringify(getCustomPack()));
+}
+
+// Read the actual three keys together, even if the character event arrived first.
+export function refreshCustomLibraries(): boolean {
+    const gear = customGearArchive.refresh();
+    const pets = customPetsArchive.refresh();
+    const definitions = customPackArchive.refresh();
+    return gear || pets || definitions;
+}
+
+export function isCustomLibraryKey(key: string | null): boolean {
+    return key === null || key === CUSTOM_PACK_STORAGE_KEY || key === CUSTOM_GEAR_STORAGE_KEY || key === CUSTOM_PETS_STORAGE_KEY;
+}
+
+/** A partial or private view of the rules must never replace a complete saved calculation. */
+export function canSavePreparedCharacter(character: Character): boolean {
+    const referenced = new Set<string>();
+    collectCustomIdStrings(character, referenced);
+    if (!referenced.size) return true;
+    const known = knownCustomIds();
+    return customGearArchive.ready() && customPetsArchive.ready() && customPackArchive.ready()
+        && [...referenced].every(id => known.has(id));
 }
 
 /** Forget the in-memory pack so the next read reloads localStorage (tests, other-tab sync). */
 export function resetCustomPackCache(): void {
+    customPackArchive.reset();
     pack = null;
     revision++;
     notifyPackChange();
@@ -172,8 +193,23 @@ export function getCustomClasses(): CustomClass[] { return getCustomPack().class
 export function getCustomAncestryById(id: string | undefined | null): CustomAncestry | undefined {
     return id ? getCustomAncestries().find(a => a.id === id) : undefined;
 }
+/** Classes and ancestries can declare their own traits for their feats. */
+export function unknownPackTraits(names: string[], declared: string[] = []) {
+    const unknown = names.filter(name => !customTraitId(name));
+    if (!unknown.length) return [];
+    const origins = [...getCustomClasses(), ...getCustomAncestries()];
+    const known = new Set([...declared.map(originTrait), ...origins.flatMap(o => [...originTraits(o), ...o.traits.map(originTrait)])]);
+    return unknown.filter(name => !known.has(originTrait(name)));
+}
+
 export function getCustomClassById(id: string | undefined | null): CustomClass | undefined {
     return id ? getCustomClasses().find(c => c.id === id) : undefined;
+}
+/** Both the class picker and dedication tracking compare lowercase trait names. */
+export function additionalClassTraits(def?: CustomClass): string[] {
+    if (!def?.additionalFeatTraits.length) return [];
+    const unknown = new Set(unknownPackTraits(def.additionalFeatTraits));
+    return def.additionalFeatTraits.filter(name => !unknown.has(name)).map(name => customTrait(name).toLowerCase());
 }
 export function getCustomBackgroundById(id: string | undefined | null): CustomBackground | undefined {
     return id ? getCustomPack().backgrounds.find(b => b.id === id) : undefined;
@@ -235,44 +271,48 @@ export function sanitizeCustomEffect(raw: unknown): CustomEffect | null {
     const e = raw as Record<string, unknown>;
     const kind = e.kind;
     if (typeof kind !== 'string' || !EFFECT_KINDS.has(kind)) return null;
-    const base: { minLevel?: number } = typeof e.minLevel === 'number' && e.minLevel > 1 ? { minLevel: Math.trunc(e.minLevel) } : {};
-    const cond = typeof e.condition === 'string' && e.condition.trim() ? { condition: e.condition.trim() } : {};
+    // Never turn a conditional effect into a permanent grant when importing older definitions.
+    const base = {
+        ...(typeof e.minLevel === 'number' && e.minLevel > 1 ? { minLevel: Math.trunc(e.minLevel) } : {}),
+        ...(typeof e.condition === 'string' && e.condition.trim() ? { condition: e.condition.trim() } : {}),
+    };
     switch (kind) {
         case 'bonus': {
             if (!BONUS_TARGETS.has(String(e.target))) return null;
             const type = BONUS_TYPES.has(String(e.bonusType)) ? (e.bonusType as 'status') : 'untyped';
             return {
-                kind, target: e.target as 'ac', bonusType: type, value: value(e.value), ...base, ...cond,
-                ...(typeof e.skill === 'string' ? { skill: e.skill.toLowerCase() } : {}),
+                kind, target: e.target as 'ac', bonusType: type, value: value(e.value), ...base,
+                ...(typeof e.skill === 'string' ? { skill: customSkillId(e.skill) ?? e.skill.toLowerCase() } : {}),
                 ...(e.ability === 'all' || ABILITIES.includes(e.ability as AbilityName) ? { ability: e.ability as AbilityName } : {}),
                 ...(['fortitude', 'reflex', 'will', 'all'].includes(String(e.save)) ? { save: e.save as 'all' } : {}),
-                ...(strList(e.weaponTraits).length ? { weaponTraits: strList(e.weaponTraits).map(t => t.toLowerCase()) } : {}),
+                ...(strList(e.weaponTraits).length ? { weaponTraits: strList(e.weaponTraits).map(customTrait) } : {}),
             };
         }
         case 'temp-hp': return { kind, value: value(e.value), ...base };
         case 'set-proficiency': {
             if (!['skill', 'save', 'perception', 'weapon', 'armor', 'spell-attack', 'spell-dc'].includes(String(e.category)) || !PROFICIENCIES.includes(e.rank as Proficiency)) return null;
-            return { kind, category: e.category as 'skill', rank: e.rank as Proficiency, ...(typeof e.name === 'string' ? { name: e.name.toLowerCase() } : {}), ...base };
+            const name = typeof e.name === 'string' ? e.name.toLowerCase() : undefined;
+            return { kind, category: e.category as 'skill', rank: e.rank as Proficiency, ...(name ? { name: e.category === 'skill' ? customSkillId(name) ?? name : name } : {}), ...base };
         }
         case 'resistance':
         case 'weakness': {
             if (typeof e.damageType !== 'string' || !e.damageType) return null;
-            return { kind, damageType: e.damageType.toLowerCase(), value: value(e.value), ...base, ...cond };
+            return { kind, damageType: e.damageType.toLowerCase(), value: value(e.value), ...base };
         }
-        case 'immunity': return typeof e.immunityType === 'string' && e.immunityType ? { kind, immunityType: e.immunityType, ...base, ...cond } : null;
+        case 'immunity': return typeof e.immunityType === 'string' && e.immunityType ? { kind, immunityType: e.immunityType, ...base } : null;
         case 'speed': {
             if (!['swim', 'fly', 'climb', 'burrow'].includes(String(e.move))) return null;
             const v = e.value === 'land' ? 'land' : num(e.value, 0);
             if (v !== 'land' && v <= 0) return null;
-            return { kind, move: e.move as 'swim', value: v, ...base, ...cond };
+            return { kind, move: e.move as 'swim', value: v, ...base };
         }
         case 'extra-damage': {
             if (typeof e.damageType !== 'string' || !e.damageType || ![4, 6, 8, 10, 12].includes(num(e.die))) return null;
             const n = Math.trunc(num(e.diceNumber, 1));
             if (n < 1) return null;
             return {
-                kind, diceNumber: n, die: num(e.die) as 6, damageType: e.damageType.toLowerCase(), ...base, ...cond,
-                ...(strList(e.weaponTraits).length ? { weaponTraits: strList(e.weaponTraits).map(t => t.toLowerCase()) } : {}),
+                kind, diceNumber: n, die: num(e.die) as 6, damageType: e.damageType.toLowerCase(), ...base,
+                ...(strList(e.weaponTraits).length ? { weaponTraits: strList(e.weaponTraits).map(customTrait) } : {}),
             };
         }
         case 'size': return SIZES.has(String(e.size)) ? { kind, size: e.size as 'large', ...base } : null;
@@ -292,13 +332,13 @@ export function sanitizeCustomEffect(raw: unknown): CustomEffect | null {
         case 'sense': {
             if (typeof e.sense !== 'string' || !e.sense) return null;
             return {
-                kind, sense: e.sense, ...base, ...cond,
+                kind, sense: customSenseId(e.sense) ?? e.sense, ...base,
                 ...(['precise', 'imprecise', 'vague'].includes(String(e.acuity)) ? { acuity: e.acuity as 'precise' } : {}),
                 ...(typeof e.range === 'number' ? { range: e.range } : {}),
             };
         }
-        case 'language': return typeof e.language === 'string' && e.language ? { kind, language: e.language, ...base } : null;
-        case 'trained-skill': return typeof e.skill === 'string' && e.skill ? { kind, skill: e.skill.toLowerCase(), ...base } : null;
+        case 'language': return typeof e.language === 'string' && e.language ? { kind, language: customLanguageName(e.language), ...base } : null;
+        case 'trained-skill': return typeof e.skill === 'string' && e.skill ? { kind, skill: customSkillId(e.skill) ?? e.skill.toLowerCase(), ...base } : null;
     }
     return null;
 }
@@ -307,7 +347,7 @@ function sanitizeRequirement(raw: unknown): CustomRequirement | null {
     if (!raw || typeof raw !== 'object') return null;
     const r = raw as Record<string, unknown>;
     if (r.type === 'feat' && typeof r.featName === 'string' && r.featName) return { type: 'feat', featName: r.featName };
-    if (r.type === 'proficiency' && typeof r.skill === 'string' && PROFICIENCIES.includes(r.rank as Proficiency)) return { type: 'proficiency', skill: r.skill, rank: r.rank as Proficiency };
+    if (r.type === 'proficiency' && typeof r.skill === 'string' && PROFICIENCIES.includes(r.rank as Proficiency)) return { type: 'proficiency', skill: customSkillId(r.skill) ?? r.skill, rank: r.rank as Proficiency };
     if (r.type === 'ability' && ABILITIES.includes(r.ability as AbilityName)) return { type: 'ability', ability: r.ability as AbilityName, score: num(r.score, 10) };
     if (r.type === 'special' && typeof r.text === 'string' && r.text) return { type: 'special', text: r.text };
     return null;

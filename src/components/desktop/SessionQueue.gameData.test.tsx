@@ -69,6 +69,7 @@ vi.mock('../../services/gmSession', () => ({
     deleteSessionGift: async () => {},
 }));
 vi.mock('../../services/sessionGiftDelivery', () => ({ receiveSessionGift: () => undefined }));
+vi.mock('../../utils/prepareStoredCharacter', () => ({ prepareStoredCharacter: (c: unknown) => c }));
 vi.mock('../../utils/sessionGift', () => ({
     isCoinGift: () => false, isEffectGift: () => false, resolveEffectGift: () => undefined, validCoinGiftCopper: () => 0,
 }));

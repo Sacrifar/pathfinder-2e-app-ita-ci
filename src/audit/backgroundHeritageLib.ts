@@ -158,8 +158,8 @@ const ECHO_FIELDS = new Set([
 // («…:AdjustModifier:<slug>:2» carries the slug before the position)
 const RULE_POSITION = /(:[A-Z][A-Za-z]+(?::[a-z][a-z0-9-]*)?):\d+/g;
 /**
- * The clock: the Wizard's spellbook stamps every entry with `dateAdded`, so two runs of the same sheet differ and every rule would look
- * observable in the Wizard states. Moments are dropped wherever they are (ISO strings, `inst-…` ids made from the time).
+ * Ignore timestamps and time-based instance ids when comparing rule effects. Learned Wizard spells can retain
+ * their original `dateAdded`. Rebuilding the school curriculum adds no timestamp.
  */
 const MOMENT = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g;
 const TIMED_ID = /\binst-[0-9a-z]+-[0-9a-z]+-[0-9a-z]+/g;

@@ -87,7 +87,8 @@ import { syncTemporaryFeats } from './fighterCombatFlexibility';
 import { ensureThaumaturgeShieldBlock } from './thaumaturgeImplement';
 import { applyBaseRunesToEquipment } from './baseRunes';
 import { reconcileHardlightBarrier } from './hardlightBuckler';
-import { syncShieldHpAfterBaseRunes } from './defenseEquip';
+import { missingCustomGear } from './customGear';
+import { syncCustomDefenses, syncShieldHpAfterBaseRunes } from './defenseEquip';
 import { markCorrectedShields } from './shieldStats';
 import { syncBlessedShieldHp } from './blessedShieldHp';
 import { dropTakeCoverWhenLowered } from './itemToggleStats';
@@ -161,13 +162,13 @@ function recalculatePreparedPlan(plan: Character, skillBaselines?: SkillBaseline
     // Items granted by feats / heritage / background (Clan Pistol, Orc Warmask, Tough Skin): granted once, kept inactive below the level
     const character = shelveVerdantSeed(applyGrantedArmorAlterations(syncGrantedItems(plan, invalidFeats)), invalidFeats);
     // Inactive granted items keep their state but take no part in the recalculation: same view trick as the invalid feats
-    const inactiveItems = (character.equipment || []).filter(e => e.grantedInactive);
+    const inactiveItems = (character.equipment || []).filter(e => e.grantedInactive || missingCustomGear(e.id));
     // The inactive entries go back where they were (index in the original inventory), not at the tail
     const originalOrder = character.equipment || [];
     const restoreInactive = (c: Character): Character => {
         if (inactiveItems.length === 0) return c;
         const merged = [...(c.equipment || [])];
-        originalOrder.forEach((e, index) => { if (e.grantedInactive) merged.splice(Math.min(index, merged.length), 0, e); });
+        originalOrder.forEach((e, index) => { if (inactiveItems.includes(e)) merged.splice(Math.min(index, merged.length), 0, e); });
         return { ...c, equipment: merged };
     };
     const view: Character = inactiveItems.length > 0 ? { ...character, equipment: activeEquipment(character.equipment) } : character;
@@ -222,7 +223,7 @@ function recalculateCharacterInner(character: Character, skillBaselines?: SkillB
         updated = syncShieldHpAfterBaseRunes(beforeRunes, { ...updated, equipment: withRunes });
     }
     // Hardlight Buckler: the temporary shield ends with its bracelet (taken off, swapped for another shield...)
-    updated = reconcileHardlightBarrier(syncBlessedShieldHp(updated));
+    updated = syncCustomDefenses(reconcileHardlightBarrier(syncBlessedShieldHp(updated)));
 
     // Recalculate in dependency order
     updated = recalculateProficiencies(updated, skillBaselines);

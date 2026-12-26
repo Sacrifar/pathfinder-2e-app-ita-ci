@@ -6,7 +6,7 @@ import type { Character } from '../types';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { getClassById } from '../data/pf2e-loader';
 import { isCustomId } from './customPack';
-import { getOwnedFeatEntries, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getOwnedFeatEntries, isSuspendedFeatGrant } from './featSlotUsage';
 import { isRepeatableFeat } from './repeatableFeat';
 import { isMonkFormLock } from './dedicationRequirements';
 import {
@@ -23,7 +23,7 @@ export function isFeatTaken(character: Pick<Character, 'feats' | 'variantRules'>
     if (!character?.feats) return false;
     // feats-grezzo: «gia' preso» vale per il builder anche per un talento inattivo (Archetipo Gratuito spento): resta nello slot e non si riprende
     return character.feats.some(f => (f.featId === feat.id || (!!feat.rawId && f.featId === feat.rawId))
-        && !isInactiveSecondClassGrant(character, f));
+        && !isSuspendedFeatGrant(character, f));
 }
 
 /** Non-dedication archetype feats require the matching dedication. */

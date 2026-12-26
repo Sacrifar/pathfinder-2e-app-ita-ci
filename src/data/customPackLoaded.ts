@@ -15,8 +15,10 @@ import {
     CUSTOM_SPECIAL_SUBCLASS_TYPES,
     type CustomBackground, type CustomFeat, type CustomHeritage, type CustomSpecial,
 } from '../types/customPack';
-import { describeCustomRequirement, getCustomBackgrounds, getCustomFeats, getCustomHeritages, getCustomSpecials } from '../utils/customPack';
+import { describeCustomRequirement, getCustomAncestries, getCustomBackgrounds, getCustomClasses, getCustomFeats, getCustomHeritages, getCustomSpecials, isCustomId } from '../utils/customPack';
+import { ancestryTranslations, classTranslations } from './translations';
 import { foundrySlug } from '../utils/foundrySlug';
+import { customSkillIds, customTrait, originTrait, originTraits } from '../utils/customTerms';
 
 export const CUSTOM_SOURCE_NAME = 'Custom Pack';
 
@@ -26,10 +28,12 @@ export function deriveCustomFeatCategory(def: Pick<CustomFeat, 'traits' | 'categ
     if (def.category) return def.category;
     const traits = lower(def.traits);
     if (traits.includes('archetype')) return 'archetype';
-    if (getClasses().some(c => traits.includes(c.name.toLowerCase()))) return 'class';
-    // Ancestry traits are Foundry slugs («awakened-animal»); the pack author may write the name
-    const traitSlugs = traits.map(foundrySlug);
-    if (getAncestries().some(a => traitSlugs.includes(foundrySlug(a.name)))) return 'ancestry';
+    const keys = traits.map(originTrait);
+    const matches = (origin: { name: string; nameIt?: string }) => originTraits(origin).some(k => keys.includes(k));
+    if (getCustomClasses().some(matches)) return 'class';
+    if (getCustomAncestries().some(matches)) return 'ancestry';
+    if (getClasses().some(c => !isCustomId(c.id) && matches({ name: c.name, ...classTranslations[c.name] }))) return 'class';
+    if (getAncestries().some(a => !isCustomId(a.id) && matches({ name: a.name, ...ancestryTranslations[a.name] }))) return 'ancestry';
     if (traits.includes('skill')) return 'skill';
     return 'general';
 }
@@ -45,7 +49,7 @@ export function customFeatToLoaded(def: CustomFeat): LoadedFeat {
         level: def.level,
         actionType: def.actionType,
         actionCost: def.actionType === 'action' ? (def.actionCost ?? 1) : null,
-        traits: lower(def.traits),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         prerequisites: def.requirements.map(describeCustomRequirement),
         description: paragraph(def.description),
@@ -67,7 +71,7 @@ export function customSpecialToLoadedFeat(def: CustomSpecial): LoadedFeat {
         level: def.level,
         actionType: def.actionType ?? 'passive',
         actionCost: def.actionType === 'action' ? (def.actionCost ?? 1) : null,
-        traits: lower(def.traits),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         prerequisites: [],
         description: paragraph(def.description),
@@ -92,7 +96,7 @@ export function customHeritageToLoaded(def: CustomHeritage): LoadedHeritage {
         id: def.id,
         name: def.name,
         ancestrySlug: def.ancestry ? foundrySlug(def.ancestry) : null,
-        traits: lower(def.traits),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         description: paragraph(def.description),
         source: CUSTOM_SOURCE_NAME,
@@ -131,14 +135,14 @@ export function customBackgroundToLoaded(def: CustomBackground): LoadedBackgroun
         name: def.name,
         ...(def.nameIt ? { nameIt: def.nameIt } : {}),
         boosts: options.length === 0 ? ['free', 'free'] : [...options, 'free'],
-        trainedSkills: def.skills,
+        trainedSkills: customSkillIds(def.skills),
         trainedLore: def.lore ?? '',
         loreOptions: def.lore ? [def.lore] : [],
         skillChoices: [],
         skillFeatGrants: {},
         featId,
         featIds: featId ? [featId] : [],
-        traits: lower(def.traits),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         description: backgroundText(def.description, def.story, def.featExtra),
         ...(def.descriptionIt || def.story ? { descriptionIt: backgroundText(def.descriptionIt ?? def.description, def.story, def.featExtra) } : {}),

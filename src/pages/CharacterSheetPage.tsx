@@ -28,8 +28,11 @@ import {
 import { SheetInitiativePanel } from '../components/desktop/SheetInitiativePanel';
 import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
 import { pickerTitleLevel } from '../components/desktop/featBrowserLogic';
-import { getCharacter, sameCharacterContent, upsertCharacter } from '../utils/characterStorage';
-import { commitCharacterUpdate } from '../utils/characterUpdate';
+import { CHARACTERS_STORAGE_KEY, getCharacter, getLatestCharacter, sameCharacterContent } from '../utils/characterStorage';
+import { isCustomLibraryKey, refreshCustomLibraries } from '../utils/customPack';
+import { customArchiveRevision } from '../utils/customArchive';
+import { commitCharacterUpdate, openStoredSheet } from '../utils/characterUpdate';
+import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage } from '../utils/featActions';
 import { shouldAdoptStoredCopy } from '../utils/storedCopyAdoption';
 import { Character, createEmptyCharacter, CharacterFeat, SkillProficiency, AbilityName } from '../types';
@@ -38,7 +41,6 @@ import { classes } from '../data';
 import { applyAbilityBoosts, applyLevelUpBoosts, type BoostRuleOptions } from '../utils/boostActions';
 import { applyExtraSkillIncrease, applySkillIncrease, applySkillTraining } from '../utils/skillActions';
 import { recalculateCharacter } from '../utils/characterRecalculator';
-import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
 import { applyIntBonusSkills } from '../utils/intBonusSkills';
 import { clearFeatSlotType, findOpenSlotFeatIndex, isLockedFeatEntry, openedFeatTarget, FEAT_PICKER_SLOT } from '../utils/featSelection';
 import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection, applySecondaryClassSelection } from '../utils/characterSelections';
@@ -59,6 +61,7 @@ const CharacterSheetPage: React.FC = () => {
     const isMobile = useMediaQuery(SHEET_MOBILE_MEDIA_QUERY);
     const [character, setCharacter] = useState<Character | null>(null);
     const characterRef = useRef<Character | null>(null);
+    const libraryRevision = useRef(0);
     characterRef.current = character;
     const [notFound, setNotFound] = useState(false);
     const [selectionType, setSelectionType] = useState<SelectionType>(null);
@@ -91,10 +94,19 @@ const CharacterSheetPage: React.FC = () => {
         // adopt it, otherwise the next edit here would silently overwrite it with this older state.
         // Edits made here are stamped in storage and in state alike, so they never look "newer".
         let active = true;
-        const adoptNewerStoredCopy = () => {
+        const adoptNewerStoredCopy = (fromStorage: boolean) => {
             const sheetId = id ?? createdId.current;
-            if (!active || !sheetId || !currentArchive()) return;
-            const stored = getCharacter(sheetId);
+            if (!active || !currentArchive()) return;
+            refreshCustomLibraries();
+            // A different listener may have refreshed the libraries before this page.
+            // Consume each revision once, even when the character notice arrived first.
+            const changed = libraryRevision.current !== customArchiveRevision();
+            libraryRevision.current = customArchiveRevision();
+            if (!sheetId) {
+                if (changed) setCharacter(c => c && recalculateCharacter(c));
+                return;
+            }
+            const stored = getLatestCharacter(sheetId);
             const current = characterRef.current;
             if (current && current.id !== sheetId) return;
             if (!stored) {
@@ -103,14 +115,18 @@ const CharacterSheetPage: React.FC = () => {
                 return;
             }
             // A disk change can also win a tie against a pending edit.
-            if (current && !shouldAdoptStoredCopy(stored, current, sheetId, () => !sameCharacterContent(stored, current))) return;
-            const adopted = prepareStoredCharacter(stored);
-            upsertCharacter(adopted, { silent: true });
+            if (current && !shouldAdoptStoredCopy(stored, current, sheetId, () => changed || !sameCharacterContent(stored, current))) return;
             setNotFound(false);
-            setCharacter(adopted);
+            // Never echo a remote calculation: another version can produce different numbers at the same timestamp.
+            setCharacter(changed && fromStorage ? openStoredSheet(stored) : prepareStoredCharacter(stored));
         };
         // Deferred: the storage layer's own 'storage' listener must drop its cache first
-        const onOutsideChange = () => { setTimeout(adoptNewerStoredCopy, 0); };
+        const onOutsideChange = (event: Event) => {
+            const key = (event as StorageEvent).key;
+            const libraryEvent = event.type === 'storage' && isCustomLibraryKey(key);
+            if (event.type === 'storage' && key !== CHARACTERS_STORAGE_KEY && !libraryEvent) return;
+            setTimeout(() => adoptNewerStoredCopy(event.type === 'storage'), 0);
+        };
         window.addEventListener('pf2e-characters-synced', onOutsideChange);
         window.addEventListener('storage', onOutsideChange);
         return () => {
@@ -122,21 +138,14 @@ const CharacterSheetPage: React.FC = () => {
 
     useEffect(() => {
         createdId.current = undefined;
+        refreshCustomLibraries();
+        const found = id ? getLatestCharacter(id) : undefined;
+        libraryRevision.current = customArchiveRevision();
         if (id) {
-            // Load character from the storage cache
-            const found = getCharacter(id);
-            {
-                if (found) {
-                    const migrated = prepareStoredCharacter(found);
-
-                    // Single silent save of the migrated + recalculated character: it never changes updatedAt nor
-                    // goes to the cloud, and is skipped when nothing changed (opening a sheet is not an edit)
-                    upsertCharacter(migrated, { silent: true });
-
-                    setNotFound(false);
-                    setCharacter(migrated);
-                    return;
-                }
+            if (found) {
+                setNotFound(false);
+                setCharacter(openStoredSheet(found));
+                return;
             }
             // An explicit id that matches no stored character: show a not-found state instead of a blank sheet
             setNotFound(true);

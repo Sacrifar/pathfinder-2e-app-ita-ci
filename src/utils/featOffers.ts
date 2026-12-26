@@ -11,11 +11,12 @@ import { getActiveDedicationConstraint, isFeatOfArchetype } from './archetypeDed
 import { characterAtLevel } from './characterAtLevel';
 import { isMonkFormLock } from './dedicationRequirements';
 import { viewForClass } from './classFeatureOf';
-import { getCustomClassById, isCustomId } from './customPack';
+import { additionalClassTraits, getCustomClassById, isCustomId } from './customPack';
+import { originTrait, originTraits } from './customTerms';
 import { isArchetypeFeat, isFeatAvailableForCharacter, isRepeatableFeat } from './featAvailability';
 import { findOpenSlotFeatIndex } from './featSelection';
-import { foundrySlug } from './foundrySlug';
 import { isGeneralSlotFeat } from './generalSlotFeat';
+import { heritageFeatTraits } from './ignoredFeats';
 import { getKineticistElements, hasImpulseElements } from './kineticistElements';
 import { getCountedAncestrySlugs } from './originGrants';
 import { checkPrerequisites, type PrereqResult } from './prereqValidator';
@@ -98,11 +99,18 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
         ? findOpenSlotFeatIndex(character, 'archetype', level, 0) : undefined);
     const offerCharacter = occupant === undefined ? character
         : getPrerequisiteCharacter(character, level, allowedFeatIds, occupant);
-    const nativeTraits = cls ? [cls.name.toLowerCase(), ...(getCustomClassById(cls.id)?.additionalFeatTraits ?? [])] : [];
+    const additional = cls ? additionalClassTraits(getCustomClassById(cls.id)).map(originTrait) : [];
+    const own = cls ? originTraits(cls) : [];
+    const native = (f: LoadedFeat) => f.traits.some(t => {
+        if (additional.length && additional.includes(originTrait(t))) return true;
+        if (isCustomId(f.id)) return own.includes(originTrait(t));
+        // A translated pack name like Ombra must never unlock official Shadow feats.
+        return cls && !isCustomId(cls.id) && t.toLowerCase() === cls.name.toLowerCase();
+    });
     const candidates = category === 'class' && (cls || archetypeOnly) && !allowedFeatIds ? allFeats.map(f => {
         if (!archetypeOnly) f = classSlotVersion(f, character, classId);
         const offer = additionalOfferFor(offerCharacter, f, level);
-        if (!offer || (!archetypeOnly && f.category === 'class' && f.traits.some(t => nativeTraits.includes(t.toLowerCase()))
+        if (!offer || (!archetypeOnly && f.category === 'class' && native(f)
             && getEffectiveFeatLevel(character, f) <= offer.level)) return f;
         return { ...f, level: offer.level, category: 'class' as const,
             traits: f.traits.includes('archetype') ? f.traits : [...f.traits, 'archetype'] };
@@ -140,33 +148,23 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
             feats = [];
         } else {
             // Feat traits are Foundry slugs («awakened-animal»): the ancestry name and the traits are compared as slugs
-            const ancestrySlug = foundrySlug(ancestry.name || ancestryId);
-            const adoptedAncestries = (character ? getCountedAncestrySlugs(character) : []).map(foundrySlug);
+            const ancestryNames = originTraits(ancestry);
+            const adoptedAncestries = (character ? getCountedAncestrySlugs(character) : []).map(originTrait);
 
-            // Get heritage traits if a versatile heritage is selected
-            let heritageTraits: string[] = [];
-            if (heritageId) {
-                const heritage = getHeritageById(heritageId);
-                if (heritage) {
-                    // For versatile heritages, use the heritage name as a trait
-                    // For example: "Changeling" heritage gives access to feats with "Changeling" trait
-                    heritageTraits = [foundrySlug(heritage.name)];
-                    // Also add any other traits the heritage might have
-                    heritageTraits.push(...heritage.traits.map(foundrySlug));
-                }
-            }
+            const heritage = heritageFeatTraits(heritageId ? getHeritageById(heritageId) : undefined);
 
             // Filter by ancestry trait OR heritage traits
             // This shows feats with the selected ancestry trait OR the selected heritage's traits
             feats = feats.filter(f => {
-                const featTraits = f.traits.map(foundrySlug);
+                const featTraits = f.traits.map(originTrait);
 
                 // Check if feat has the selected ancestry as a trait
-                const hasAncestryTrait = featTraits.includes(ancestrySlug);
+                const hasAncestryTrait = (!isCustomId(ancestry.id) || isCustomId(f.id))
+                    && ancestryNames.some(name => featTraits.includes(name));
 
                 // Check if feat has any of the heritage traits
-                const hasHeritageTrait = heritageTraits.length > 0 &&
-                    heritageTraits.some(trait => featTraits.includes(trait));
+                const heritageTraits = isCustomId(f.id) ? heritage.custom : heritage.official;
+                const hasHeritageTrait = heritageTraits.some(trait => featTraits.includes(trait));
 
                 // Adopted Ancestry: the adopted ancestry's feats are available too
                 const hasAdoptedTrait = adoptedAncestries.some(trait => featTraits.includes(trait));
@@ -189,7 +187,7 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
                 // Check if feat has the selected class as a trait
                 // Multiclass: archetype feats (dedications and archetype feats) can also fill class feat slots
                 // Custom class "Additional Feat Traits": feats carrying one of them are class feats too
-                return f.traits.some(t => nativeTraits.includes(t.toLowerCase())) || isArchetypeFeat(f);
+                return native(f) || isArchetypeFeat(f);
             });
 
             // For Kineticist, additionally filter by impulse element (Dual Class: the gates of the Kineticist, whichever of the two)

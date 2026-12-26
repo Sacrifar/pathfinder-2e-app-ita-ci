@@ -7,7 +7,7 @@ import { formatBuffDetail } from '../../utils/customBuff';
 import { formatDistance } from '../../utils/formatDistance';
 import { formatSpeedLine, formatTypedSpeed, hinderingSpeedLabel } from '../../utils/speedLabel';
 import { getEquippedArmorPenalties } from '../../utils/inventorArmor';
-import { localizeSourceName } from '../../utils/sourceNameLabel';
+import { situationalSource } from '../../utils/sourceNameLabel';
 import { MobileDraftNumberField } from './MobileDraftNumberField';
 import { moveInventoryItem } from '../../utils/equipmentOrder';
 import { itemKey } from '../../utils/equipmentInstance';
@@ -111,14 +111,14 @@ export function MobileProfileStats({ character, onCharacterUpdate }: Props) {
     const dist = (feet: number) => formatDistance(feet, language);
     const tr = (key: string, fallback: string) => { const value = t(key); return value === key ? fallback : value; };
     const hindering = hinderingSpeedLabel(getEquippedArmorPenalties(character).hinderingPenalty, language);
-    const situationalSpeeds = (character.conditionalSpeeds || []).map(entry => `${formatTypedSpeed(entry.type, entry.value, t, language)} (${localizeSourceName(entry.source, language)})`);
+    const situationalSpeeds = (character.conditionalSpeeds || []).map(entry => `${formatTypedSpeed(entry.type, entry.value, t, language)} (${situationalSource(entry, language)})`);
     const senseText = (detail: { type: string; acuity?: string; range?: number }) => {
         const extra = [detail.acuity ? tr(`senses.acuity.${detail.acuity}`, detail.acuity) : '', detail.range ? dist(detail.range) : ''].filter(Boolean).join(' ');
         return `${tr(`senses.${detail.type}`, detail.type)}${extra ? ` (${extra})` : ''}`;
     };
     const senseDetails = character.senseDetails;
     const senseLines = senseDetails ? senseDetails.filter(detail => !detail.conditional).map(senseText) : (character.senses || []).map(sense => tr(`senses.${sense}`, sense));
-    const situationalSenses = (senseDetails || []).filter(detail => detail.conditional).map(detail => `${senseText(detail)} (${localizeSourceName(detail.source, language)})`);
+    const situationalSenses = (senseDetails || []).filter(detail => detail.conditional).map(detail => `${senseText(detail)} (${situationalSource(detail, language)})`);
     return <dl className="mobile-profile-stats">
         <dt>{t('builder.xp')}</dt><dd>{character.xp ?? 0}</dd>
         <dt>{t('stats.size')}</dt><dd>{ancestrySizeOptions.length > 1

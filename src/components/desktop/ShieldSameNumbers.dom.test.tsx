@@ -14,10 +14,12 @@ import { createEmptyCharacter } from '../../types';
 import type { Character, EquippedItem } from '../../types';
 import type { CustomMaterial } from '../../types/customMaterials';
 import { classes } from '../../data';
-import { getArmor, getShields } from '../../data/pf2e-loader';
+import { getArmor, getShields, getWeapons } from '../../data/pf2e-loader';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
-import { equipShieldFromInventory } from '../../utils/defenseEquip';
-import { emptyCustomPack, resetCustomPackCache, setCustomPack } from '../../utils/customPack';
+import { emptyCustomGear, resetCustomGearCache, sanitizeCustomArmor, sanitizeCustomShield, sanitizeCustomWeapon, setCustomGear, upsertCustomGear } from '../../utils/customGear';
+import { getEquippedStrikeItems } from '../../utils/strikeData';
+import { equipArmorFromInventory, equipShieldFromInventory } from '../../utils/defenseEquip';
+import { emptyCustomPack, exportCustomPackJson, importCustomPackJson, resetCustomPackCache, setCustomPack } from '../../utils/customPack';
 import { getShieldDisplayStats } from '../../utils/shieldStats';
 import { getEquippedShieldEntry } from '../../utils/equippedDefense';
 import { getAC } from '../../utils/sheetStats';
@@ -157,5 +159,88 @@ describe('Bonus dello scudo alzato: lo stesso numero della CA (K9-02)', () => {
         const covered: Character = { ...holding(c, 20, true), activeToggles: [TAKE_COVER_TOGGLE] };
         expect(shownBonus(covered).badge).toContain('+4');
         expect(shownBonus(holding(c, 20, true)).badge).toContain('+2');
+    });
+});
+
+describe('definizioni del pacchetto in Difesa', () => {
+    const plate = sanitizeCustomArmor({ id: 'custom:plate', name: 'Plate', acBonus: 4, dexCap: 1 })!;
+    const buckler = sanitizeCustomShield({ id: 'custom:shield', name: 'Shield', hp: 30, acBonus: 2 })!;
+    const library = { weapons: [], armors: [plate], shields: [buckler] };
+    beforeEach(() => setCustomGear(library));
+    afterEach(() => { localStorage.removeItem('pf2e-custom-gear'); resetCustomGearCache(); });
+    const withShield = () => equipShieldFromInventory(createEmptyCharacter(), getShields().find(s => s.id === buckler.id)!);
+    it('reimporta il Colpo e il materiale senza duplicare gli oggetti', () => {
+        const weapon = sanitizeCustomWeapon({ id: 'custom:blade', name: 'Blade' })!;
+        upsertCustomGear('weapons', weapon);
+        const c = bearer('Steel Shield', material('high'));
+        const item = { id: weapon.id, name: weapon.name, instanceId: 'w', bulk: 1, wielded: { hands: 1 } } as EquippedItem;
+        const before = recalculateCharacter({ ...c, equipment: [...c.equipment, item] });
+        const strikes = (pc: Character) => getEquippedStrikeItems(pc, getWeapons()).filter(i => i.id === weapon.id);
+        const json = exportCustomPackJson();
+        expect(strikes(before)).toHaveLength(1);
+        expect(stats(before).maxHp).toBe(90);
+        setCustomGear(emptyCustomGear());
+        setCustomPack(emptyCustomPack());
+        const missing = recalculateCharacter(before);
+        expect(strikes(missing)).toHaveLength(0);
+        expect(stats(missing).maxHp).toBe(stats(bearer('Steel Shield')).maxHp);
+        expect(importCustomPackJson(json).ok).toBe(true);
+        const restored = recalculateCharacter(missing);
+        expect(stats(restored).maxHp).toBe(90);
+        expect(strikes(restored)).toHaveLength(1);
+        expect(restored.equipment).toHaveLength(before.equipment.length);
+    });
+    it('materiale mancante non riduce i PF degli scudi ufficiali in mano e riposti', () => {
+        const c = holding(bearer('Steel Shield', material('high')), 90, false);
+        const copy = { ...c.equipment[0], instanceId: 'stowed',
+            customization: { ...c.equipment[0].customization, currentHP: 55 } };
+        const backup = exportCustomPackJson();
+        setCustomPack(emptyCustomPack());
+        const missing = recalculateCharacter({ ...c, equipment: [...c.equipment, copy] });
+        expect(importCustomPackJson(backup).ok).toBe(true);
+        const restored = recalculateCharacter(missing);
+        expect([restored.shieldState?.currentHp, stats(restored).maxHp, restored.equipment[1].customization])
+            .toEqual([90, 90, expect.objectContaining({ currentHP: 55 })]);
+    });
+    it('armatura mancante non dà CA, si può togliere e si ripristina', () => {
+        const c = recalculateCharacter(equipArmorFromInventory(createEmptyCharacter(), plate));
+        setCustomGear(emptyCustomGear());
+        const missing = recalculateCharacter(c);
+        expect.soft(acOf(missing)).toBe(acOf(c) - 4);
+        expect.soft(missing.armorClass.dexCap).toBe(99);
+        const update = vi.fn();
+        const { el, done } = render(missing, update);
+        try {
+            expect.soft(el.textContent).toContain('Missing definition');
+            act(() => el.querySelector<HTMLButtonElement>('.unequip-btn')?.click());
+            expect(update).toHaveBeenCalledWith(expect.objectContaining({ equippedArmor: undefined }));
+        } finally { done(); }
+        setCustomGear(library);
+        expect(acOf(recalculateCharacter(missing))).toBe(acOf(c));
+    });
+    it('scudo mancante non dà CA né Colpo e si può togliere', () => {
+        const c = holding(withShield(), 22, true);
+        setCustomGear(emptyCustomGear());
+        const missing = recalculateCharacter(c);
+        expect.soft(acOf(missing)).toBe(acOf(createEmptyCharacter()));
+        expect.soft(getEquippedStrikeItems(missing, getWeapons()).some(i => i.isShieldBash)).toBe(false);
+        const update = vi.fn();
+        const { el, done } = render(missing, update);
+        try {
+            expect.soft(el.textContent).toContain('Missing definition');
+            act(() => el.querySelector<HTMLButtonElement>('.unequip-btn')?.click());
+            expect(update).toHaveBeenCalledWith(expect.objectContaining({ equippedShield: undefined }));
+        } finally { done(); }
+        setCustomGear(library);
+        expect(recalculateCharacter(missing).shieldState?.currentHp).toBe(22);
+    });
+    it('30 → 10 → 30 limita i PF senza riparare lo scudo', () => {
+        const c = withShield();
+        upsertCustomGear('shields', { ...buckler, hp: 10 });
+        const reduced = recalculateCharacter(c);
+        const { el, done } = render(reduced);
+        try { expect.soft(el.textContent).toMatch(/10\s*\/\s*10/); } finally { done(); }
+        setCustomGear(library);
+        expect(recalculateCharacter(reduced).shieldState?.currentHp).toBe(10);
     });
 });

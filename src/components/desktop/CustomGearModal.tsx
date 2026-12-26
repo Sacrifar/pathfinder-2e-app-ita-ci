@@ -1,3 +1,5 @@
+import { CustomNumberInput } from './CustomDraftInput';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -12,10 +14,11 @@ import { formatBulk } from '../../utils/bulk';
 import { weaponGroupLabel } from '../../utils/characterChoices';
 import { parseBulkInput, parseTraitsInput } from '../../utils/customItems';
 import {
-    makeCustomGearId, sanitizeCustomArmor, sanitizeCustomShield, sanitizeCustomWeapon, upsertCustomGear,
+    getCustomGear, makeCustomGearId, sanitizeCustomArmor, sanitizeCustomShield, sanitizeCustomWeapon, upsertCustomGear,
 } from '../../utils/customGear';
 import { CustomEffectEditor, describeCustomEffect, validateCustomEffects } from './CustomEffectEditor';
 import { DistanceInput } from './DistanceInput';
+import { CustomTermWarning } from './CustomTermWarning';
 import { WEAPON_BASE_DAMAGE_SLUGS } from '../../data/damageTypes';
 import '../../styles/custom-pack-modal.css';
 
@@ -122,7 +125,10 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
     const [d, setD] = useState<Draft>(() => (initial ? draftFromDef(kind, initial) : emptyDraft(kind)));
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(prev => ({ ...prev, [key]: value }));
     const bulkOk = parseBulkInput(d.bulk) !== undefined;
-    const problem = !d.name.trim() ? 'customItemUi.nameRequired' : !bulkOk ? 'customItem.bulkInvalid' : validateCustomEffects(d.effects);
+    useCustomArchives();
+    const conflict = useDraftConflict(initial?.id, getCustomGear()[kind]);
+    const problem = conflict || (!d.name.trim() ? 'customItemUi.nameRequired' : !bulkOk ? 'customItem.bulkInvalid'
+        : validateCustomEffects(d.effects));
     const preview = useMemo(() => buildCustomGearDef(kind, d, d.id ?? 'custom:preview'), [kind, d]);
 
     const save = () => {
@@ -135,13 +141,13 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
 
     const num = (key: keyof Draft, label: string, props: { min?: number; max?: number } = {}) => (
         <label className="cpm-field"><span>{label}</span>
-            <input type="number" value={d[key] as number} aria-label={label} {...props} onChange={e => set(key, Number(e.target.value) as never)} />
+            <CustomNumberInput value={d[key] as number} aria-label={label} {...props} onValue={n => set(key, (n ?? 0) as never)} />
         </label>
     );
     // Distanza (salvata in piedi; in italiano si digita e si legge in metri)
     const dist = (key: keyof Draft, label: string, props: { min?: number; max?: number } = {}) => (
         <label className="cpm-field"><span>{label}</span>
-            <DistanceInput feet={d[key] as number} ariaLabel={label} {...props} onFeetChange={f => set(key, (f ?? 0) as never)} />
+            <DistanceInput feet={d[key] as number} ariaLabel={label} {...props} onFeetChange={f => set(key, (f ?? Math.max(0, props.min ?? 0)) as never)} />
         </label>
     );
 
@@ -163,7 +169,7 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
                             </label>
                             {num('level', t('customPackUi.level'), { min: 0, max: 30 })}
                             <label className="cpm-field"><span>{t('browse.price')} ({getCurrencyUnits(t).gp})</span>
-                                <input type="number" min={0} step="any" value={d.priceGp} aria-label={t('browse.price')} onChange={e => set('priceGp', Number(e.target.value))} />
+                                <CustomNumberInput min={0} step="any" value={d.priceGp} aria-label={t('browse.price')} onValue={n => set('priceGp', n ?? 0)} />
                             </label>
                             <label className="cpm-field"><span>{t('browse.bulk')}</span>
                                 <input type="text" value={d.bulk} aria-label={t('browse.bulk')} aria-invalid={!bulkOk} onChange={e => set('bulk', e.target.value)} />
@@ -222,7 +228,7 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
                                     </label>
                                     {num('acBonus', t('browse.acBonus'), { min: 0, max: 20 })}
                                     <label className="cpm-field"><span>{t('ui.dexCap')}</span>
-                                        <input type="number" value={d.dexCap} disabled={d.noDexCap} aria-label={t('ui.dexCap')} min={0} max={10} onChange={e => set('dexCap', Number(e.target.value))} />
+                                        <CustomNumberInput value={d.dexCap} disabled={d.noDexCap} aria-label={t('ui.dexCap')} min={0} max={10} onValue={n => set('dexCap', n ?? 0)} />
                                     </label>
                                     <label className="cpm-field cpm-inline"><input type="checkbox" checked={d.noDexCap} onChange={e => set('noDexCap', e.target.checked)} /> {t('customItemUi.noDexCap')}</label>
                                     {num('checkPenalty', t('ui.checkPenalty'), { min: -10, max: 0 })}
@@ -242,6 +248,7 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
 
                             <label className="cpm-field cpm-wide"><span>{t('customPackUi.traits')}</span>
                                 <input type="text" value={d.traits} aria-label={t('customPackUi.traits')} onChange={e => set('traits', e.target.value)} />
+                                <CustomTermWarning traits={parseTraitsInput(d.traits)} />
                             </label>
                         </div>
                         <label className="cpm-field"><span>{t('customPackUi.description')}</span>
@@ -258,7 +265,7 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
                         {preview && preview.effects.length > 0 && (
                             <div className="cpm-preview" aria-label={t('customPackUi.preview')}>
                                 <h4>{t('customPackUi.preview')}</h4>
-                                <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                                <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                             </div>
                         )}
                         {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}

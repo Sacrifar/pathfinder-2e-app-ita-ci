@@ -5,7 +5,7 @@ import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
 import { reconcileCraftingChoices } from './alchemicalCraftingFormulas';
 import { completeLegacyGrants, linkGrantsForRemoval, reconcileDedicationTracking } from './archetypeDedication';
 import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
-import { isInactiveSecondClassGrant, occupiesFeatSlot } from './featSlotUsage';
+import { isSuspendedFeatGrant, occupiesFeatSlot } from './featSlotUsage';
 import { featsForSlots } from './featSlotRows';
 import { isSpecializationGrantTag } from './grantTags';
 import { isGrantedFeatEntry } from './backgroundItemFeats';
@@ -57,7 +57,7 @@ export function addMissingRepeatableGrants(character: Character, includeEarlierG
                 // or a suspended grant was already on the sheet.
                 return !!target && others.some(o => canonId(o.featId) === target.id
                     && (isRepeatableFeat(target) || (includeEarlierGrants
-                        && (isInactiveSecondClassGrant(character, o) || (!o.grantedBy && o.level > parent.level)))));
+                        && (isSuspendedFeatGrant(character, o) || (!o.grantedBy && o.level > parent.level)))));
             });
         // A linked copy says whose it is: its level can be another take's (a grant starting at 11th, a rank reached later).
         // Without a link, a copy at the level of another take of this feat is that take's
@@ -168,7 +168,7 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
     // Check if we're updating an existing feat with the same featId (for pending choices scenario)
     // This happens when user makes additional choices for a feat they already own
     const existingSameFeatIndex = grantedBy ? -1 : character.feats.findIndex(f =>
-        !isInactiveSecondClassGrant(character, f) &&
+        !isSuspendedFeatGrant(character, f) &&
         findFeat(f.featId) === feat && f.level === targetLevel && f.source === source && f.slotType === slotType &&
         !f.grantedBy
     );

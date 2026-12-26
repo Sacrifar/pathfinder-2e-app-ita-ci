@@ -2,13 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter, type Character } from '../types/character';
 import type { CustomEffect, CustomFeat } from '../types/customPack';
 import { getClassIdByName } from '../data/classSpecializations';
-import { ancestries, getSpells } from '../data';
+import { ancestries, getSpells, getWeapons } from '../data';
+import { getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import { recalculateCharacter } from './characterRecalculator';
 import { getCharacterSize } from './recalcMovementSenses';
-import { getOptionalRollModifiers } from './situationalEffects';
+import { getAppliedDamageDice, getOptionalRollModifiers } from './situationalEffects';
 import { getCustomMaxDexCapBonus } from './customEffects';
-import { resetCustomPackCache, setCustomPack, emptyCustomPack } from './customPack';
+import { resetCustomPackCache, setCustomPack, emptyCustomPack, sanitizeCustomPack } from './customPack';
 import { chosenFeats } from './__fixtures__/chosenFeats';
+import { calculateSkills } from './sheetStats';
+import { calculateConditionPenalties } from './conditionModifiers';
+import { getArmorPenalties } from './armorPenalties';
+import { emptyCustomClass } from './customClass';
+import { getBuffDisplayName } from './buffDisplayName';
 
 const FEAT_LEVEL = 5;
 
@@ -57,6 +63,53 @@ function check<T>(effects: CustomEffect[], read: (c: Character) => T, expectWith
 }
 
 describe('custom effects: typed bonuses (buffs)', () => {
+    it('B1062 un privilegio rinominato conserva le spunte e senza traduzione non usa quella di un omonimo ufficiale', () => {
+        const def = emptyCustomClass('custom:stelle', 'Stelle');
+        const condition = 'Contro i draghi';
+        const effetti: CustomEffect[] = [
+            { kind: 'bonus', target: 'damage', bonusType: 'status', value: 2, condition },
+            { kind: 'extra-damage', diceNumber: 1, die: 6, damageType: 'fire', condition },
+        ];
+        const spunte = (name: string, nameIt?: string) => {
+            setCustomPack({ ...emptyCustomPack(), classes: [{ ...def, features: [{ level: 1, name, nameIt, description: '', effects: effetti }] }] });
+            const c = calc({ ...fighter(1, false), classId: def.id });
+            const mods = getOptionalRollModifiers(c, 'damage').filter(m => m.conditions.includes(condition));
+            expect.soft(mods.map(m => m.sourceIt)).toEqual([nameIt || name, nameIt || name]);
+            expect.soft(getBuffDisplayName(buffOf(c, 'damage')[0], 'it')).toBe(nameIt || name);
+            return mods.map(m => m.id);
+        };
+        expect(spunte('Star Oath', 'Giuramento Stellare')).toEqual(spunte('Double Slice'));
+    });
+
+    it('B1059 il filtro libero concede bonus, dadi e spunte solo con lo stesso testo sull’arma', () => {
+        const weaponTraits = ['agile-5', 'Lama Lunare'];
+        pack([
+            { kind: 'bonus', target: 'attack', bonusType: 'status', value: 2, weaponTraits },
+            { kind: 'bonus', target: 'damage', bonusType: 'status', value: 3, weaponTraits, condition: 'al buio' },
+            { kind: 'extra-damage', diceNumber: 1, die: 6, damageType: 'fire', weaponTraits },
+            { kind: 'extra-damage', diceNumber: 1, die: 8, damageType: 'fire', weaponTraits, condition: 'al buio' },
+        ]);
+        const c = calc(fighter());
+        expect.soft(buffOf(c, 'attack')).toMatchObject([{ bonus: 2, weaponTraits }]);
+        expect.soft(getOptionalRollModifiers(c, 'damage').filter(m => m.conditions.includes('al buio'))).toEqual([]);
+        const sword = getWeapons().find(w => w.name === 'Longsword')!;
+        for (const traits of [weaponTraits, ['Lama Lunare'], ['agile-5'], ['agile'], ['Lama'], []]) {
+            const matches = traits.some(t => weaponTraits.includes(t));
+            const ticks = getWeaponOptionalModifiers(c, { ...sword, traits }, undefined, undefined, 'arma');
+            expect.soft(ticks.filter(m => m.conditions.includes('al buio')), traits.join()).toHaveLength(matches ? 2 : 0);
+            expect.soft(getAppliedDamageDice(c, { weaponTraits: traits }).filter(d => d.name === 'Test Feat')).toHaveLength(matches ? 1 : 0);
+        }
+    });
+
+    it('B1059 filtro misto, agile-5 non equivale ad agile', () => {
+        const weaponTraits = ['agile', 'Lama Lunare'];
+        pack([{ kind: 'extra-damage', diceNumber: 1, die: 6, damageType: 'fire', weaponTraits }]);
+        const c = calc(fighter());
+        const dice = (trait: string) => getAppliedDamageDice(c, { weaponTraits: [trait] }).map(d => d.dice);
+        expect(dice('agile')).toContain('1d6');
+        expect.soft(dice('agile-5')).not.toContain('1d6');
+        expect.soft(dice('Lama Lunare')).toContain('1d6');
+    });
     const selectors: Array<[string, Partial<Extract<CustomEffect, { kind: 'bonus' }>>, string]> = [
         ['ac', { target: 'ac' }, 'ac'],
         ['perception', { target: 'perception' }, 'perception'],
@@ -81,6 +134,17 @@ describe('custom effects: typed bonuses (buffs)', () => {
         });
     }
 
+    it('ciascun bonus condizionato supportato arriva alla spunta della scheda', () => {
+        const condition = 'contro i draghi';
+        const supported = selectors.filter(([, e]) => !['ability', 'speed', 'spell-dc'].includes(e.target!));
+        pack(supported.map(([, e]) => ({ kind: 'bonus', target: e.target!, bonusType: 'status', value: 2, condition, ...e })));
+        const pg = calc(fighter());
+        for (const [, , selector] of supported) {
+            const options = getOptionalRollModifiers(pg, selector);
+            expect(options.some(m => m.conditions.includes(condition) && m.selectors.includes(selector) && m.bonus === 2), selector).toBe(true);
+        }
+    });
+
     it('untyped bonus stacks (stored as the stacking kind) and a formula "half-level" is evaluated', () => {
         pack([{ kind: 'bonus', target: 'ac', bonusType: 'untyped', value: 'half-level' }]);
         const c = calc(fighter(8));
@@ -104,8 +168,36 @@ describe('custom effects: typed bonuses (buffs)', () => {
 });
 
 describe('custom effects: derived stats', () => {
+    it('legge Acrobazia dal background e dalla classe salvati in italiano', () => {
+        const pg = fighter(1, false);
+        pg.abilityBoosts.free = ['str', 'con', 'wis', 'cha'];
+        const bonus = (c: Character) => calculateSkills(calc(c), calculateConditionPenalties([]), getArmorPenalties(0, null))
+            .find(s => s.id === 'acrobatics')!.modifier;
+        const skills = ['aCrObAzIa'];
+        setCustomPack({ ...emptyCustomPack(), backgrounds: [{ id: 'custom:bg', name: 'Salti', description: '', traits: [], effects: [], skills }],
+            classes: [{ ...emptyCustomClass('custom:classe', 'Salto'), trainedSkills: skills }] });
+        expect(bonus(pg)).toBe(1);
+        expect(bonus({ ...pg, backgroundId: 'custom:bg' })).toBe(4);
+        expect(bonus({ ...pg, classId: 'custom:classe' })).toBe(4);
+    });
+    it('contro i draghi non aumenta i PF massimi né genera spunte senza un tiro', () => {
+        const condition = 'contro i draghi';
+        pack((['max-hp', 'speed', 'ability', 'spell-dc'] as const).map(target =>
+            ({ kind: 'bonus', target, bonusType: 'untyped', value: 10, condition })), 1);
+        const c = calc(fighter(1, true, 1));
+        expect(c.hitPoints.max).toBe(19);
+        expect(c.hitPoints.max).toBe(calc(fighter(1, false)).hitPoints.max);
+        expect(c.buffs?.filter(b => b.condition === condition)).toEqual([]);
+    });
     it('max HP bonus', () => {
         check([{ kind: 'bonus', target: 'max-hp', bonusType: 'untyped', value: 10 }], c => c.hitPoints.max, (w, base) => expect(w - base).toBe(10));
+    });
+    it('una condizione importata anche su un effetto senza campo resta salvata e inattiva', () => {
+        const raw = { ...feat([], 1), effects: [{ kind: 'max-dex-cap', value: 2, condition: 'al buio' }] };
+        const { pack } = sanitizeCustomPack({ feats: [raw] });
+        setCustomPack(pack);
+        expect(getCustomMaxDexCapBonus(calc(fighter(1, true, 1)))).toBe(0);
+        expect(pack.feats[0].effects).toEqual(raw.effects);
     });
     it('max HP bonus scales with a level formula', () => {
         check([{ kind: 'bonus', target: 'max-hp', bonusType: 'untyped', value: '@actor.level' }], c => c.hitPoints.max, (w, base) => expect(w - base).toBe(8));
@@ -141,13 +233,14 @@ describe('custom effects: derived stats', () => {
         check([
             { kind: 'resistance', damageType: 'fire', value: 5 },
             { kind: 'resistance', damageType: 'cold', value: 'half-level', condition: 'while raging' },
+            { kind: 'resistance', damageType: 'acid', value: 'half-level' },
             { kind: 'weakness', damageType: 'void', value: 3 },
         ], c => [
             (c.resistances ?? []).filter(r => r.id.startsWith('derived:custom:')).map(r => [r.type, r.value, !!r.conditional]),
             (c.weaknesses ?? []).filter(r => r.id.startsWith('derived:custom:')).map(r => [r.type, r.value]),
         ], (w, base) => {
             expect(base).toEqual([[], []]);
-            expect(w).toEqual([[['Fire', 5, false], ['Cold', 4, true]], [['Void', 3]]]);
+            expect(w).toEqual([[['Fire', 5, false], ['Cold', 4, true], ['Acid', 4, false]], [['Void', 3]]]);
         });
     });
     it('size change', () => {

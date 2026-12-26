@@ -1,4 +1,6 @@
+import { CustomNumberInput } from './CustomDraftInput';
 import { formatMessage } from '../../utils/formatMessage';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { distanceNumber } from '../../utils/formatDistance';
@@ -10,6 +12,9 @@ import { emptyCustomAncestry, sanitizeCustomAncestry } from '../../utils/customA
 import { abilityShortLabel } from '../../utils/customPackLabels';
 import { CUSTOM_ABILITIES, CustomEffectEditor, describeCustomEffect, validateCustomEffects } from './CustomEffectEditor';
 import { DistanceInput } from './DistanceInput';
+import { resolveExternalLanguage } from '../../data/languages';
+import { customTrait } from '../../utils/customTerms';
+import { CustomTermWarning } from './CustomTermWarning';
 
 const SIZES: CustomAncestrySize[] = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 const csv = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
@@ -35,7 +40,8 @@ const draftOf = (a?: CustomAncestry): Draft => {
 
 const build = (d: Draft, id: string): CustomAncestry | null => sanitizeCustomAncestry({
     id, name: d.name, nameIt: d.nameIt.trim() || undefined, source: d.source, description: d.description,
-    descriptionIt: d.descriptionIt.trim() ? d.descriptionIt : undefined, traits: csv(d.traits), languages: csv(d.languages),
+    descriptionIt: d.descriptionIt.trim() ? d.descriptionIt : undefined, traits: csv(d.traits).map(customTrait),
+    languages: csv(d.languages).map(name => resolveExternalLanguage(name)?.name ?? name),
     hp: d.hp, speed: d.speed, size: d.size, boosts: d.boosts, flaws: d.flaw ? [d.flaw] : [], freeBoosts: d.freeBoosts,
     specialIds: d.specialIds, effects: d.effects,
 }, sanitizeCustomEffect);
@@ -44,8 +50,10 @@ const Editor: React.FC<{ initial: Draft; onSave: (a: CustomAncestry) => void; on
     const { t, language } = useLanguage();
     const [d, setD] = useState<Draft>(initial);
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(prev => ({ ...prev, [key]: value }));
-    const specials = useMemo(() => getCustomPack().specials.filter(s => s.specialType === 'Unassigned'), []);
-    const problem = d.name.trim() ? validateCustomEffects(d.effects) : 'customPackUi.nameRequired';
+    const specials = getCustomPack().specials.filter(s => s.specialType === 'Unassigned');
+    const conflict = useDraftConflict(initial.id, getCustomPack().ancestries);
+    const problem = conflict || (!d.name.trim() ? 'customPackUi.nameRequired'
+        : validateCustomEffects(d.effects));
     const preview = useMemo(() => build(d, d.id ?? 'custom:preview'), [d]);
     const save = () => {
         if (problem) return;
@@ -60,7 +68,7 @@ const Editor: React.FC<{ initial: Draft; onSave: (a: CustomAncestry) => void; on
                 <label className="cpm-field"><span>{t('customPackUi.nameIt')}</span>
                     <input type="text" value={d.nameIt} aria-label={t('customPackUi.nameIt')} onChange={e => set('nameIt', e.target.value)} /></label>
                 <label className="cpm-field"><span>{t('customOriginUi.hp')}</span>
-                    <input type="number" min={0} max={99} value={d.hp} aria-label={t('customOriginUi.hp')} onChange={e => set('hp', Number(e.target.value))} /></label>
+                    <CustomNumberInput min={0} max={99} value={d.hp} aria-label={t('customOriginUi.hp')} onValue={n => set('hp', n ?? 0)} /></label>
                 <label className="cpm-field"><span>{t('customOriginUi.speed')}</span>
                     <DistanceInput feet={d.speed} min={0} ariaLabel={t('customOriginUi.speed')} onFeetChange={f => set('speed', f ?? 0)} /></label>
                 <label className="cpm-field"><span>{t('customOriginUi.size')}</span>
@@ -112,9 +120,10 @@ const Editor: React.FC<{ initial: Draft; onSave: (a: CustomAncestry) => void; on
                     <h4>{t('customPackUi.preview')}</h4>
                     <strong>{preview.name}</strong>
                     <p>{t('customOriginUi.ancestryPreview').replace('{hp}', String(preview.hp)).replace('{speed}', distanceNumber(preview.speed, language)).replace('{size}', t(`customOriginUi.size.${preview.size}`))}</p>
-                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                 </div>
             )}
+            <CustomTermWarning traits={csv(d.traits)} languages={csv(d.languages)} />
             {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
@@ -128,9 +137,9 @@ export const CustomAncestryEditor: React.FC<{ onChanged: () => void; onEditingCh
     const { t, language } = useLanguage();
     const [editing, setEditing] = useState<Draft | null>(null);
     useReportEditing(!!editing, onEditingChange);
-    const [version, setVersion] = useState(0);
-    const list = useMemo(() => getCustomPack().ancestries ?? [], [version]); // eslint-disable-line react-hooks/exhaustive-deps
-    const done = () => { setVersion(v => v + 1); onChanged(); };
+    useCustomArchives();
+    const list = getCustomPack().ancestries ?? [];
+    const done = onChanged;
 
     if (editing) {
         return <Editor initial={editing} onCancel={() => setEditing(null)} onSave={a => { upsertCustomAncestry(a); setEditing(null); done(); }} />;
@@ -156,7 +165,7 @@ export const CustomAncestryEditor: React.FC<{ onChanged: () => void; onEditingCh
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => setEditing(draftOf(a))}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: a.name }))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: language === 'it' && a.nameIt ? a.nameIt : a.name }))) return;
                                 removeCustomAncestry(a.id);
                                 done();
                             }}>{t('customPackUi.delete')}</button>

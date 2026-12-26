@@ -8,7 +8,7 @@ import { FreeDiceRoller } from '../common/FreeDiceRoller';
 import { Icon } from '../common/Icon';
 import { formatDistance } from '../../utils/formatDistance';
 import { formatSpeedLine, formatTypedSpeed, hinderingSpeedLabel } from '../../utils/speedLabel';
-import { localizeSourceName } from '../../utils/sourceNameLabel';
+import { situationalSource } from '../../utils/sourceNameLabel';
 import { getAbilityModifier } from '../../utils/abilityModifier';
 
 interface TopBarProps {
@@ -76,7 +76,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     const sizeLabel = (s: string) => tr('pets.size.' + String(s).toLowerCase(), s);
     const speedText = formatSpeedLine(speed, otherSpeeds, t, language);
     const situationalSpeeds = (conditionalSpeeds || []).length > 0
-        ? `${t('stats.situational')}: ${conditionalSpeeds!.map(c => `${formatTypedSpeed(c.type, c.value, t, language)} (${localizeSourceName(c.source, language)})`).join(', ')}`
+        ? `${t('stats.situational')}: ${conditionalSpeeds!.map(c => `${formatTypedSpeed(c.type, c.value, t, language)} (${situationalSource(c, language)})`).join(', ')}`
         : '';
     const speedDetails = [hinderingSpeedLabel(hinderingPenalty, language), situationalSpeeds].filter(Boolean).join(' · ');
     const senseText = (d: SenseDetail) => {
@@ -87,8 +87,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         ? senseDetails.filter(d => !d.conditional)
         : (senses || []).map(type => ({ type, source: '' }));
     const conditionalSenses = (senseDetails || []).filter(d => d.conditional);
-    const situationalSenses = conditionalSenses.length > 0
-        ? `${t('stats.situational')}: ${conditionalSenses.map(d => `${senseText(d)} (${localizeSourceName(d.source, language)})`).join(', ')}`
+    const activeSenses = visibleSenses.map(senseText).join(', ');
+    const situationalSenses = (full: boolean) => conditionalSenses.length > 0
+        ? `${t('stats.situational')}: ${conditionalSenses.map(d => `${senseText(d)} (${!full && d.condition ? d.condition : situationalSource(d, language)})`).join(', ')}`
         : '';
     const [editingName, setEditingName] = useState(characterName);
 
@@ -203,9 +204,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                         </span>
                     </div>
                     {(visibleSenses.length > 0 || conditionalSenses.length > 0) && (
-                        <div className="physical-stat physical-stat-optional" title={situationalSenses || undefined}>
+                        <div className="physical-stat physical-stat-optional physical-stat-senses" title={[activeSenses, situationalSenses(true)].filter(Boolean).join(' · ')}>
                             <span className="physical-label">{t('stats.senses') || 'Senses'}</span>
-                            <span className="physical-value" style={{ fontSize: '0.8em' }}>{visibleSenses.map(senseText).join(', ') || '—'}</span>
+                            {activeSenses && <span className="physical-value">{activeSenses}</span>}
+                            {conditionalSenses.length > 0 && <small className="physical-value">{situationalSenses(false)}</small>}
                         </div>
                     )}
                     {languages && languages.length > 0 && (() => {

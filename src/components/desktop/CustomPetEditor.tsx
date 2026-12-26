@@ -1,5 +1,11 @@
+import { CustomNumberInput } from './CustomDraftInput';
+import { DistanceInput } from './DistanceInput';
+import { distanceUnit } from '../../utils/formatDistance';
+import { customSkillProblem } from '../../utils/customTerms';
+import { CustomTermWarning } from './CustomTermWarning';
 import { formatMessage } from '../../utils/formatMessage';
-import React, { useMemo, useState } from 'react';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
+import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
 import { getFamiliarAbilities } from '../../data/pets';
@@ -26,6 +32,10 @@ const csv = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
 const zeroAttrs = (): CustomPetAttributes => ({ str: 0, dex: 0, con: 0, int: -4, wis: 0, cha: 0 });
 const emptyAbility = (): CustomPetAbilityText => ({ name: '', description: '', actionType: 'passive' });
 const emptyAttack = (): CustomPetAttack => ({ name: '', die: 'd6', damageType: 'bludgeoning', traits: [] });
+const emptyType = (index: number): CustomEidolonType => ({
+    name: '', attributes: { str: index ? 2 : 4, dex: index ? 4 : 2, con: 0, int: 0, wis: 0, cha: 0 },
+    acBonus: index ? 1 : 2, dexCap: index ? 4 : 3,
+});
 
 function emptyDef(kind: CustomPetKind): CustomPetDef {
     const base = { id: '', name: '', description: '', traits: [] as string[] };
@@ -37,7 +47,7 @@ function emptyDef(kind: CustomPetKind): CustomPetDef {
         case 'eidolons':
             return {
                 ...base, tradition: '', speed: { land: 25 }, canBeSmall: false, skills: [], senses: '', attacks: [emptyAttack()],
-                types: [{ name: '', attributes: { str: 4, dex: 2, con: 0, int: 0, wis: 0, cha: 0 }, acBonus: 2, dexCap: 3 }],
+                types: [emptyType(0)],
             } as CustomEidolon;
         default:
             return {
@@ -68,7 +78,7 @@ const CsvInput: React.FC<{ value: string[]; onChange: (v: string[]) => void; lab
 
 const NumberField: React.FC<{ label: string; value: number; onChange: (v: number) => void; min?: number; max?: number }> = ({ label, value, onChange, min, max }) => (
     <label className="cpm-field"><span>{label}</span>
-        <input type="number" aria-label={label} value={value} min={min} max={max} onChange={e => onChange(Number(e.target.value))} />
+        <CustomNumberInput aria-label={label} value={value} min={min} max={max} onValue={n => onChange(n ?? 0)} />
     </label>
 );
 
@@ -78,8 +88,8 @@ export const AttributesEditor: React.FC<{ value: CustomPetAttributes; onChange: 
         <div className="cpe-attrs" role="group" aria-label={t('customPetUi.attributes')}>
             {CUSTOM_PET_ATTRIBUTES.map(a => (
                 <label key={a} className="cpm-field"><span>{t(`stats.${a}`)}</span>
-                    <input type="number" aria-label={`${t('customPetUi.attributes')} ${t(`stats.${a}`)}`} value={value[a]} min={-5} max={12}
-                        onChange={e => onChange({ ...value, [a]: Number(e.target.value) })} />
+                    <CustomNumberInput aria-label={`${t('customPetUi.attributes')} ${t(`stats.${a}`)}`} value={value[a]} min={-5} max={12}
+                        onValue={n => onChange({ ...value, [a]: n ?? 0 })} />
                 </label>
             ))}
         </div>
@@ -87,13 +97,13 @@ export const AttributesEditor: React.FC<{ value: CustomPetAttributes; onChange: 
 };
 
 const SpeedEditor: React.FC<{ value: Speed; onChange: (v: { land: number; swim?: number; climb?: number; fly?: number; burrow?: number }) => void }> = ({ value, onChange }) => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     return (
         <div className="cpe-attrs" role="group" aria-label={t('customPetUi.speeds')}>
             {SPEEDS.map(s => (
-                <label key={s} className="cpm-field"><span>{t(`customPetUi.speed.${s}`)}</span>
-                    <input type="number" aria-label={t(`customPetUi.speed.${s}`)} min={0} step={5} value={(value as unknown as Record<string, number | undefined>)[s] ?? 0}
-                        onChange={e => onChange({ ...value, [s]: Number(e.target.value) })} />
+                <label key={s} className="cpm-field"><span>{t(`customPetUi.speed.${s}`)} ({distanceUnit(language)})</span>
+                    <DistanceInput ariaLabel={t(`customPetUi.speed.${s}`)} min={0} feet={value[s] ?? 0}
+                        onFeetChange={n => onChange({ ...value, [s]: n ?? 0 })} />
                 </label>
             ))}
         </div>
@@ -127,6 +137,7 @@ const AttacksEditor: React.FC<{ value: CustomPetAttack[]; onChange: (v: CustomPe
                     </label>
                     <label className="cpm-field"><span>{t('customPackUi.traits')}</span>
                         <CsvInput label={`${t('customPetUi.attack')} ${i + 1} ${t('customPackUi.traits')}`} value={a.traits} onChange={v => patch(i, { traits: v })} />
+                        <CustomTermWarning traits={a.traits} />
                     </label>
                     <button type="button" className="cpm-link-btn" onClick={() => onChange(value.filter((_, j) => j !== i))}>{t('customPackUi.delete')}</button>
                 </div>
@@ -198,7 +209,21 @@ const PetDefinitionEditor: React.FC<{
     const set = (patch: Partial<CustomPetDef>) => setD(prev => ({ ...prev, ...patch }) as CustomPetDef);
     const nameProblem = d.name.trim() ? null : 'customPackUi.nameRequired';
     const typeProblem = kind === 'eidolons' && !(d as CustomEidolon).types.some(ty => ty.name.trim()) ? 'customPetUi.typeRequired' : null;
-    const problem = nameProblem ?? typeProblem;
+    const attackProblem = 'attacks' in d && d.attacks.some(a => !a.name.trim() &&
+        (a.nameIt?.trim() || a.traits.length || a.die !== emptyAttack().die || a.damageType !== emptyAttack().damageType));
+    const abilities = 'specials' in d ? [...d.specials, ...d.awarded] : 'types' in d ? [d.initial, d.symbiosis, d.transcendence]
+        : 'support' in d || 'advanced' in d ? [d.special, d.support, d.advanced] : [d.special];
+    const missingName = abilities.some(a => a && !a.name.trim() &&
+        (a.nameIt?.trim() || a.description.trim() || a.descriptionIt?.trim() || a.actionType !== 'passive'));
+    const incompleteType = 'types' in d && d.types.some((ty, i) => {
+        const defaults = emptyType(i);
+        return !ty.name.trim() && (ty.nameIt?.trim() || ty.acBonus !== defaults.acBonus || ty.dexCap !== defaults.dexCap
+            || CUSTOM_PET_ATTRIBUTES.some(key => ty.attributes[key] !== defaults.attributes[key]));
+    });
+    const conflict = useDraftConflict(initial.id, getCustomPets()[kind]);
+    const skillProblem = 'skills' in d ? customSkillProblem(d.skills) ?? (d.skills.length > 2 ? 'customPetUi.tooManySkills' : null) : null;
+    const problem = conflict ?? nameProblem ?? typeProblem ?? skillProblem ?? (attackProblem ? 'customPetUi.attackNameRequired'
+        : missingName || incompleteType ? 'customPetUi.partNameRequired' : null);
 
     const save = () => {
         if (problem) return;
@@ -224,6 +249,7 @@ const PetDefinitionEditor: React.FC<{
                 </label>
                 <label className="cpm-field cpm-wide"><span>{t('customPackUi.traits')}</span>
                     <CsvInput label={t('customPackUi.traits')} value={d.traits} onChange={v => set({ traits: v })} />
+                    <CustomTermWarning traits={d.traits} />
                 </label>
                 {kind === 'others' && <NumberField label={t('customPetUi.minLevel')} value={oth.minLevel} min={1} max={20} onChange={v => set({ minLevel: v } as Partial<CustomOtherCompanion>)} />}
                 {(kind === 'animalCompanions' || kind === 'others') && (
@@ -260,13 +286,14 @@ const PetDefinitionEditor: React.FC<{
                             {t('customPetUi.canBeSmall')}
                         </label>
                         <label className="cpm-field cpm-wide"><span>{t('customPetUi.eidolonSkills')}</span>
-                            <CsvInput label={t('customPetUi.eidolonSkills')} value={eid.skills} onChange={v => set({ skills: v.slice(0, 2) } as Partial<CustomEidolon>)} />
+                            <CsvInput label={t('customPetUi.eidolonSkills')} value={eid.skills} onChange={v => set({ skills: v } as Partial<CustomEidolon>)} />
                         </label>
                     </>
                 )}
                 {kind !== 'familiars' && (
                     <label className="cpm-field cpm-wide"><span>{t('customPetUi.senses')}</span>
                         <input type="text" aria-label={t('customPetUi.senses')} value={(d as CustomAnimalCompanion).senses} onChange={e => set({ senses: e.target.value } as Partial<CustomAnimalCompanion>)} />
+                        <CustomTermWarning senses={csv((d as CustomAnimalCompanion).senses)} />
                     </label>
                 )}
                 <label className="cpm-field cpm-wide"><span>{t('customPetUi.source')}</span>
@@ -357,7 +384,7 @@ const PetDefinitionEditor: React.FC<{
                     ))}
                     {eid.types.length < 2 && (
                         <button type="button" className="cpe-add"
-                            onClick={() => set({ types: [...eid.types, { name: '', attributes: { str: 2, dex: 4, con: 0, int: 0, wis: 0, cha: 0 }, acBonus: 1, dexCap: 4 }] } as Partial<CustomEidolon>)}>
+                            onClick={() => set({ types: [...eid.types, emptyType(1)] } as Partial<CustomEidolon>)}>
                             + {t('customPetUi.addEidolonType')}
                         </button>
                     )}
@@ -382,10 +409,10 @@ export const CustomPetEditor: React.FC<{ onChanged?: () => void; onEditingChange
     const [kind, setKind] = useState<CustomPetKind>('animalCompanions');
     const [editing, setEditing] = useState<CustomPetDef | null>(null);
     useReportEditing(!!editing, onEditingChange);
-    const [version, setVersion] = useState(0);
-    const library = useMemo(() => getCustomPets(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
+    useCustomArchives();
+    const library = getCustomPets();
     const list = library[kind] as CustomPetDef[];
-    const changed = () => { setVersion(v => v + 1); onChanged?.(); };
+    const changed = () => onChanged?.();
     const display = (def: CustomPetDef) => (language === 'it' && def.nameIt ? def.nameIt : def.name);
 
     if (editing) {
@@ -404,7 +431,7 @@ export const CustomPetEditor: React.FC<{ onChanged?: () => void; onEditingChange
         changed();
     };
     const remove = (def: CustomPetDef) => {
-        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: display(def) }))) return;
         removeCustomPet(kind, def.id);
         changed();
     };

@@ -617,6 +617,11 @@ function currentListForEdit(): Character[] {
     return loadCharacters();
 }
 
+/** Before opening or settling a sale, include edits still in memory and disk changes whose event is queued. */
+export function getLatestCharacter(id: string): Character | undefined {
+    return currentListForEdit().find(c => c.id === id);
+}
+
 /**
  * Replace the character with the same id, or append it. Also schedules automatic cloud save.
  * - Identical content (updatedAt aside): nothing is written, uploaded or notified; the stored copy is returned.

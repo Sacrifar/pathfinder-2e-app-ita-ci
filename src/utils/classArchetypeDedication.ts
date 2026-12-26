@@ -27,7 +27,7 @@ import { isAvenger, AVENGER_DEDICATION_GRANT } from './rogueAvenger';
 import { isVindicator } from './rangerHuntersEdge';
 import { getWarriorOfLegendType, WARRIOR_OF_LEGEND_DEDICATION_GRANT } from './fighterWarriorOfLegend';
 import { classViews } from './classFeatureOf';
-import { isInactiveSecondClassGrant } from './featSlotUsage';
+import { isSuspendedFeatGrant } from './featSlotUsage';
 
 export interface ClassArchetypeDedication {
     /** Class feature _id and name (e.g. "Avenger"). */
@@ -174,7 +174,7 @@ export function ensureClassArchetypeDedication(character: Character): Character 
             continue;
         }
         // The same Dedication already taken by hand (slug or Foundry id) is left as it is: no duplicate
-        if (next.some(f => f.level <= e.grantedAtLevel && same(f.featId) && !isInactiveSecondClassGrant(character, f))) continue;
+        if (next.some(f => f.level <= e.grantedAtLevel && same(f.featId) && !isSuspendedFeatGrant(character, f))) continue;
         const slotType = slotOf(e);
         const later = next.filter(f => !f.grantedBy && same(f.featId) && f.level > e.grantedAtLevel)
             .sort((a, b) => a.level - b.level)[0];
@@ -250,7 +250,7 @@ function addUnconditionalDedicationGrants(character: Character, feats: Character
         for (const grant of parseGrantedItems(dedication)) {
             if (grant.type !== 'feat' || grant.predicate !== undefined) continue;
             const granted = resolveGrantedFeat(grant.uuid);
-            if (!granted || next.some(f => f.level <= entry.level && !isInactiveSecondClassGrant(character, f)
+            if (!granted || next.some(f => f.level <= entry.level && !isSuspendedFeatGrant(character, f)
                 && (f.featId === granted.id || f.featId === granted.rawId))) continue;
             next = [...next, { featId: granted.id, level: entry.level, source: 'bonus' as const, grantedBy: dedication.id }];
         }
@@ -269,7 +269,7 @@ function dropOrphanDedicationGrants(character: Character, feats: CharacterFeat[]
     for (const e of getClassArchetypeDedications()) {
         const loaded = getFeatById(e.dedicationId);
         const ids = [e.dedicationId, loaded?.rawId].filter((x): x is string => !!x);
-        if (next.some(f => ids.includes(f.featId) && !isInactiveSecondClassGrant(character, f))) continue;
+        if (next.some(f => ids.includes(f.featId) && !isSuspendedFeatGrant(character, f))) continue;
         const orphans = next.filter(f => f.source === 'bonus' && !!f.grantedBy && ids.includes(f.grantedBy));
         if (orphans.length) next = planGrantedFeatRemoval({ ...character, feats: next }, orphans).feats;
     }

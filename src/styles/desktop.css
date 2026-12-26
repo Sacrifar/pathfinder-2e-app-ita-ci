@@ -242,6 +242,12 @@
 }
 .character-physical .physical-stat-languages .physical-label { text-align: center; }
 
+/* Up to three lines in the 48px bar. Leave room for the condition even when the name is long. */
+.character-physical .physical-stat-senses .physical-value { font-size: 11px; line-height: 13px; }
+@media (min-width: 1440px) {
+    .character-physical .physical-stat-senses:has(small) { min-width: 250px; }
+}
+
 @media (max-width: 1600px) {
     .topbar-center { gap: 12px; }
     .character-identity { max-width: 220px; }

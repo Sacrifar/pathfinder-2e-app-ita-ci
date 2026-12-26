@@ -2,13 +2,16 @@ import type { Character } from '../types/character';
 import { CHARACTERS_STORAGE_KEY, getCharacter, loadCharacters, upsertCharacter } from '../utils/characterStorage';
 import { generateInstanceId } from '../utils/equipmentInstance';
 import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
+import { editedSnapshot } from '../utils/characterUpdate';
+import { refreshCustomLibraries } from '../utils/customPack';
 import { applyGiftToCharacter, sessionGiftKind, type SessionGift } from '../utils/sessionGift';
 
 export const SESSION_GIFT_APPLIED = 'pf2e-session-gift-applied';
 
 /** Incoming gifts and outgoing sales both update the sheet even if their original panel has gone away. */
 export function saveSessionCharacter(updated: Character, receiptId?: string): Character {
-    const saved = upsertCharacter(updated, { immediate: true });
+    const snapshot = editedSnapshot(updated);
+    const saved = upsertCharacter(snapshot, { immediate: true });
     if (receiptId !== undefined) {
         // characterStorage retains its cache on quota errors; do not acknowledge an unwritten receipt.
         const stored = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
@@ -16,7 +19,8 @@ export function saveSessionCharacter(updated: Character, receiptId?: string): Ch
             throw new Error('Gift could not be persisted');
         }
     }
-    window.dispatchEvent(new CustomEvent<Character>(SESSION_GIFT_APPLIED, { detail: saved }));
+    const view = snapshot === updated ? saved : prepareStoredCharacter(saved);
+    window.dispatchEvent(new CustomEvent<Character>(SESSION_GIFT_APPLIED, { detail: view }));
     return saved;
 }
 
@@ -27,6 +31,7 @@ export function receiveSessionGift(characterId: string, gift: SessionGift): Char
         console.warn('Session gift ignored (unknown shape or effect id)', gift.id);
         return null;
     }
+    refreshCustomLibraries();
     const storedBefore = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY) || '[]') as Character[];
     const alreadyPersisted = storedBefore.some(c => c.receivedSessionGiftIds?.includes(gift.id));
     // Also cover a member switching characters while a previous acknowledgement retries.

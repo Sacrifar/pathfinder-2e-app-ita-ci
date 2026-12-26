@@ -1,4 +1,5 @@
 import { formatMessage } from '../../utils/formatMessage';
+import { useCustomArchives } from '../../hooks/useCustomArchives';
 import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { CustomGearDef, CustomGearKind } from '../../types/customGear';
@@ -16,11 +17,11 @@ const CREATE_KEY: Record<CustomGearKind, string> = {
 /** Library of homebrew weapons / armor / shields inside the Custom Pack modal (create, edit, copy, delete). */
 export const CustomGearSection: React.FC<{ onChanged?: () => void }> = ({ onChanged }) => {
     const { t, language } = useLanguage();
-    const [version, setVersion] = useState(0);
+    useCustomArchives();
     const [editing, setEditing] = useState<{ kind: CustomGearKind; def?: CustomGearDef } | null>(null);
     const library = getCustomGear();
-    void version;
-    const changed = () => { setVersion(v => v + 1); onChanged?.(); };
+
+    const changed = () => onChanged?.();
     const display = (def: CustomGearDef) => (language === 'it' && def.nameIt ? def.nameIt : def.name);
 
     const copy = (kind: CustomGearKind, def: CustomGearDef) => {
@@ -29,7 +30,7 @@ export const CustomGearSection: React.FC<{ onChanged?: () => void }> = ({ onChan
         changed();
     };
     const remove = (kind: CustomGearKind, def: CustomGearDef) => {
-        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: display(def) }))) return;
         removeCustomGear(kind, def.id);
         changed();
     };

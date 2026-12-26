@@ -1,4 +1,6 @@
+import { CustomNumberInput } from './CustomDraftInput';
 import { formatMessage } from '../../utils/formatMessage';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
@@ -6,7 +8,9 @@ import {
     CUSTOM_SPELL_ACTIONS, CUSTOM_SPELL_LISTS,
     type CustomSpell, type CustomSpellAction, type CustomSpellList,
 } from '../../types/customSpells';
+import { customTrait } from '../../utils/customTerms';
 import { getCustomSpells, makeCustomId, removeCustomSpell, upsertCustomSpell } from '../../utils/customPack';
+import { CustomTermWarning } from './CustomTermWarning';
 import { isValidSpellFormula, sanitizeCustomSpell } from '../../utils/customSpells';
 import { generateCustomSpellDescription } from '../../utils/customSpellDescription';
 import { localizeSpellArea, localizeSpellDuration, localizeSpellRange, spellAreaFromItalian, spellRangeFromItalian } from '../../utils/spellText';
@@ -51,7 +55,7 @@ function draftFromSpell(s: CustomSpell, language: string): Draft {
 /** Stored definition from a draft, validated by the pack's own sanitizer; null when invalid. Italian metres are stored as feet. */
 function buildCustomSpell(d: Draft, id: string, language: string): CustomSpell | null {
     return sanitizeCustomSpell({
-        id, name: d.name, nameIt: d.nameIt, action: d.action, level: d.level, lists: d.lists, traits: csv(d.traits),
+        id, name: d.name, nameIt: d.nameIt, action: d.action, level: d.level, lists: d.lists, traits: csv(d.traits).map(customTrait),
         range: language === 'it' ? spellRangeFromItalian(d.range) : d.range, target: d.target,
         area: language === 'it' ? spellAreaFromItalian(d.area) : d.area, duration: d.duration, save: d.save,
         description: d.description, descriptionIt: d.descriptionIt, source: d.source,
@@ -63,9 +67,10 @@ const SpellForm: React.FC<{ initial: Draft; onSave: (s: CustomSpell) => void; on
     const { t, language } = useLanguage();
     const [d, setD] = useState<Draft>(initial);
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(prev => ({ ...prev, [key]: value }));
-    const problem = !d.name.trim() ? 'customPackUi.nameRequired'
+    const conflict = useDraftConflict(initial.id, getCustomSpells());
+    const problem = conflict ?? (!d.name.trim() ? 'customPackUi.nameRequired'
         : d.hasDamage && !isValidSpellFormula(d.formula) ? 'customSpellUi.badFormula'
-        : d.hasDamage && d.heightenPerRank.trim() && !isValidSpellFormula(d.heightenPerRank) ? 'customSpellUi.badFormula' : null;
+        : d.hasDamage && d.heightenPerRank.trim() && !isValidSpellFormula(d.heightenPerRank) ? 'customSpellUi.badFormula' : null);
     const spell = useMemo(() => buildCustomSpell(d, d.id ?? 'custom:preview', language), [d, language]);
 
     const generate = () => {
@@ -134,7 +139,7 @@ const SpellForm: React.FC<{ initial: Draft; onSave: (s: CustomSpell) => void; on
                         <label className="cpm-field"><span>{t('customSpellUi.heightenPerRank')}</span>
                             <input type="text" value={d.heightenPerRank} placeholder="1d6" aria-label={t('customSpellUi.heightenPerRank')} onChange={e => set('heightenPerRank', e.target.value)} /></label>
                         <label className="cpm-field"><span>{t('customSpellUi.heightenInterval')}</span>
-                            <input type="number" min={1} max={10} value={d.heightenInterval} aria-label={t('customSpellUi.heightenInterval')} onChange={e => set('heightenInterval', Number(e.target.value))} /></label>
+                            <CustomNumberInput min={1} max={10} value={d.heightenInterval} aria-label={t('customSpellUi.heightenInterval')} onValue={n => set('heightenInterval', n ?? 0)} /></label>
                     </div>
                 )}
             </fieldset>
@@ -146,6 +151,7 @@ const SpellForm: React.FC<{ initial: Draft; onSave: (s: CustomSpell) => void; on
                 <textarea rows={5} value={d.description} aria-label={t('customPackUi.description')} onChange={e => set('description', e.target.value)} /></label>
             <label className="cpm-field"><span>{t('customPackUi.descriptionIt')}</span>
                 <textarea rows={4} value={d.descriptionIt} aria-label={t('customPackUi.descriptionIt')} onChange={e => set('descriptionIt', e.target.value)} /></label>
+            <CustomTermWarning traits={csv(d.traits)} />
             {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
@@ -162,9 +168,9 @@ export const CustomSpellEditor: React.FC<{ onChanged?: () => void; onEditingChan
     const { t, language } = useLanguage();
     const [editing, setEditing] = useState<Draft | null>(null);
     useReportEditing(!!editing, onEditingChange);
-    const [version, setVersion] = useState(0);
-    const list = useMemo(() => getCustomSpells(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
-    const changed = () => { setVersion(v => v + 1); onChanged?.(); };
+    useCustomArchives();
+    const list = getCustomSpells();
+    const changed = () => onChanged?.();
     const edit = (d: Draft | null) => setEditing(d);
 
     if (editing) {
@@ -192,7 +198,7 @@ export const CustomSpellEditor: React.FC<{ onChanged?: () => void; onEditingChan
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => edit(draftFromSpell(s, language))}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: s.name }))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: language === 'it' && s.nameIt ? s.nameIt : s.name }))) return;
                                 removeCustomSpell(s.id);
                                 changed();
                             }}>{t('customPackUi.delete')}</button>

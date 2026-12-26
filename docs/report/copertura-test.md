@@ -53,6 +53,8 @@ I file che nessuna prova importa **sono contati**, con tutte le loro righe a zer
 
 Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri sono righe eseguibili scoperte sul totale del file. Di ognuna ho letto il codice scoperto. «Altrove» dice se un percorso del QA o il banco ci passa: l'ho ricavato leggendo quei file, non misurandolo.
 
+**Quarto gruppo fatto il 26/12/2026:** le zone 5, 11 e 20, lo zaino della 14 e il menu iniziale. Le voci segnate «Fatta» rimandano al report con le prove. I numeri restano quelli della fotografia: la copertura non è stata rimisurata.
+
 ### Sessione, account e salvataggi
 
 1. **Scritture della sessione** — `services/gmSession.ts`, 62/578.
@@ -80,6 +82,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
    - *Danno*: due giocatori con la stessa carta, o una pesca registrata dopo l'avviso di errore.
    - *Test*: esiste già, `tableDeck.emulator.test.ts`, e **ora gira in CI**: lo lancia sull'emulatore di Firestore il lavoro `emulatore` di `ci.yml`. La misura qui sopra non lo conta.
    - *Altrove*: niente.
+   - **Fatta**: [test-zone-4b.md](test-zone-4b.md).
 6. **Raccolta incontri del GM e suo backup** — `GMEncounterLibrary.tsx`, 106/145, e `GMEncounterLibraryBackup.tsx`, 47/61.
    - *Scoperto*: creare, modificare, duplicare, rinominare, cancellare e avviare un incontro; esportare e importare la raccolta, anche sovrascrivendo.
    - *Danno*: un'importazione che cancella il bestiario del GM, un avvio che aggiunge creature due volte.
@@ -113,6 +116,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
     - *Danno*: scelta non salvata, oppure la copia vecchia che sovrascrive quella appena scaricata.
     - *Test*: DOM della pagina per ogni conferma; evento di sincronizzazione con una copia più nuova e una più vecchia.
     - *Altrove*: il percorso `livelli` crea un PG con questi gesti. L'adozione della copia no.
+    - **Fatta**: [test-zone-4b.md](test-zone-4b.md), prove in `CharacterSheetPage.scelte.dom.test.tsx`.
 12. **Comandi comuni della scheda** — `DesktopCharacterLayout.tsx`, 74/220, e `BuffBrowser.tsx`, 41/64.
     - *Scoperto*: nel primo togliere o cambiare condizioni, aggiungere e togliere effetti e la loro durata, PF temporanei degli alleati, tattiche preparate, comprare o aggiungere dal catalogo. Nel secondo, la finestra dei bonus: mettere un bonus pronto, scriverne uno a mano (valore, tipo, a che cosa si applica, resistenza, durata), salvarlo come modello, applicarlo dalla raccolta, toglierlo.
     - *Danno*: le funzioni sotto sono quasi tutte provate, il collegamento no: un effetto che non si toglie o un bonus applicato alla voce sbagliata falsa ogni numero.
@@ -128,6 +132,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
     - *Danno*: monete create o perse. Se l'invio fallisce a metà, oggetti spariti o ricavo doppio.
     - *Test*: vendita al fondo comune con invio che fallisce e poi riesce: stesso identificativo, oggetti tolti una volta sola.
     - *Altrove*: il percorso `inventario` prova Compra, Riponi e Scambia. La vendita no.
+    - **Fatta**: lo zaino in [test-zone-4b.md](test-zone-4b.md), prove in `CharacterSheetPage.zaino.dom.test.tsx`; la vendita era già in [test-zone-1.md](test-zone-1.md).
 15. **Difesa: scudo e resistenze** — `DefensePanel.tsx`, 54/253.
     - *Scoperto*: alzare lo scudo, ripararlo, togliere l'armatura; aggiungere e togliere resistenze e immunità a mano; scelta di resistenza del background; rifiuto per monete insufficienti.
     - *Danno*: CA o resistenze sbagliate.
@@ -158,6 +163,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
     - *Danno*: un campo che non si salva o cambia riaprendo: bonus sbagliati su tutti i PG che usano la voce.
     - *Test*: per ogni editor, compila tutti i campi, salva, riapri e confronta.
     - *Altrove*: le funzioni di pulizia dei dati sono provate. Esempi di QA creano pacchetti, a mano.
+    - **Fatta**: [test-zone-4a.md](test-zone-4a.md), 81 prove in sette file, con le voci usate sulla scheda.
 
 **Appena fuori dalle 20**, sempre codice in uso:
 
@@ -165,7 +171,7 @@ Ordinate per danno possibile e quantità scoperta, non per percentuale. I numeri
 - `main.tsx` e `bootstrap.tsx` 24/24, `chunkRecoveryRuntime.ts` 10/19: avvio e recupero dopo un aggiornamento.
 - `data/classFeatures.ts`, `extractSkillsFromClassFeature`, `parseSkillFromDescription` e `getClassFeatureSkills`: 46 righe, abilità date da ordine, mistero o linea di sangue scelti con una Dedizione.
 - `FeatBrowser.tsx` 43/243: filtri «solo disponibili» e per abilità.
-- `MainMenu.tsx` 90/139, due parti da distinguere dal resto: l'**ingresso in una sessione con il codice** (92-114: accesso, controllo del codice, errore mostrato), che nessun percorso del QA prova, e l'**importazione di un PG da JSON** (133-142 da file, 610 da testo incollato), che il percorso `json` prova da file. Il resto è aspetto e comandi semplici, danno basso.
+- `MainMenu.tsx` 90/139, due parti da distinguere dal resto: l'**ingresso in una sessione con il codice** (92-114: accesso, controllo del codice, errore mostrato), che nessun percorso del QA prova, e l'**importazione di un PG da JSON** (133-142 da file, 610 da testo incollato), che il percorso `json` prova da file. Il resto è aspetto e comandi semplici, danno basso. **Fatte** tutte e due: [test-zone-4b.md](test-zone-4b.md), prove in `MainMenu.ingresso.dom.test.tsx`.
 - `GMCheatSheet.tsx` 116/283, `GMQuickLookup.tsx` 48/82: tanto scoperto, danno basso.
 - `services/firebaseSync.ts` 12/200 e `cloudSyncEngine.ts` 6/79: il cuore della sincronizzazione è provato bene.
 

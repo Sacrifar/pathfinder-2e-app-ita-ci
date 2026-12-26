@@ -1,7 +1,7 @@
 import type { Character, EquippedItem, ShieldCustomization } from '../types';
 import { getShields } from '../data';
 import { grantedShieldRune } from './championBlessingChoice';
-import { reconcileShieldCurrentHp } from './customMaterials';
+import { missingShieldMaterial, reconcileShieldCurrentHp } from './customMaterials';
 import { getEquippedShieldEntry } from './equippedDefense';
 import { isHardlightBarrierShield } from './hardlightVersions';
 import { getShieldMaxHp } from './shieldStats';
@@ -28,7 +28,7 @@ export function syncBlessedShieldHp(character: Character, loading = false, recei
     if (!changed && state?.dormantShieldDamage === undefined) return character;
 
     const adjust = (id: string, entry: EquippedItem | undefined, hp: number, dormant?: number) => {
-        if (!Number.isFinite(hp) || (hp === 0 && dormant === undefined)) return;
+        if (!Number.isFinite(hp) || (hp === 0 && dormant === undefined) || missingShieldMaterial(entry?.customization)) return;
         const shield = getShields().find(s => s.id === id);
         if (!shield) return;
         const max = getShieldMaxHp(character, shield, entry, granted);

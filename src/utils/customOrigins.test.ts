@@ -14,10 +14,12 @@ import { getLevelOneBoostProgress } from './levelOneBoosts';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
 import {
     sanitizeCustomEffect, emptyCustomPack, exportCustomPackJson, importCustomPackJson, resetCustomPackCache, sanitizeCustomPack, setCustomPack,
-    upsertCustomAncestry, upsertCustomClass, upsertCustomDefinition, collectCustomDefinitionsUsed,
+    upsertCustomAncestry, upsertCustomClass, upsertCustomDefinition, collectCustomDefinitionsUsed, removeCustomDefinition, sanitizeCustomFeat,
 } from './customPack';
 import { emptyCustomAncestry, sanitizeCustomAncestry } from './customAncestry';
 import { emptyCustomClass, sanitizeCustomClass } from './customClass';
+import { getSlotFeats } from './featOffers';
+import { customFeatToLoaded } from '../data/customPackLoaded';
 
 const ANCESTRY_ID = 'custom:glimmerkin';
 const CLASS_ID = 'custom:ember-warden';
@@ -75,6 +77,14 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); resetCustomPackCache(); });
 
 describe('custom ancestry / background / class: pickers and live data', () => {
+    it('il filtro di classe ignora un tratto inventato, conserva quelli dichiarati e quelli noti', () => {
+        upsertCustomClass({ ...warden(), traits: ['Stella'], additionalFeatTraits: ['fire', 'Stella', 'agile-5'] });
+        const feats = ['fire', 'Stella', 'agile-5'].map((name, i) => customFeatToLoaded(sanitizeCustomFeat({
+            id: 'custom:prova-' + i, name, category: 'class', traits: [name],
+        })!));
+        expect(getSlotFeats(feats, { category: 'class', level: 1, classId: CLASS_ID }).map(f => f.name).sort()).toEqual(['Stella', 'fire']);
+    });
+
     for (const name of ['The Hunted', 'Zodiac Bound', 'Raised by Belief', 'Sign Bound', 'Harrow-Chosen', 'Harrow-Led']) {
         it(`Custom Pack: l’omonimo di ${name} conserva le proprie opzioni e la libera anche all’importazione`, () => {
             upsertCustomDefinition('backgrounds', { ...background(), name, boosts: ['str', 'cha'] });
@@ -218,3 +228,55 @@ describe('custom origins: sanitize, export / import', () => {
 });
 
 void upsertCustomClass;
+
+it('un talento mancante conserva le scelte e riprende il bonus solo dal suo livello', () => {
+    const feat = sanitizeCustomFeat({ id: 'custom:vigor', name: 'Vigor', effects: [
+        { kind: 'bonus', target: 'max-hp', bonusType: 'untyped', value: 7, minLevel: 3 },
+    ] })!;
+    upsertCustomDefinition('feats', feat);
+    const c = build(3);
+    c.feats = [{ featId: feat.id, level: 1, source: 'bonus', choices: ['a'] }];
+    const before = recalculateCharacter(c);
+    const json = exportCustomPackJson();
+    removeCustomDefinition('feats', feat.id);
+    const missing = recalculateCharacter(before);
+    expect(missing.hitPoints.max).toBe(before.hitPoints.max - 7);
+    expect(importCustomPackJson(json).ok).toBe(true);
+    const low = recalculateCharacter({ ...missing, level: 2 });
+    expect(low.hitPoints.max).toBe(recalculateCharacter(build(2)).hitPoints.max);
+    const restored = recalculateCharacter({ ...low, level: 3 });
+    expect(restored.hitPoints.max).toBe(before.hitPoints.max);
+    expect(restored.feats).toContainEqual(expect.objectContaining({ featId: feat.id, choices: ['a'] }));
+});
+
+it('rimuovere origini e classe sospende le concessioni senza perdere le scelte', () => {
+    const before = recalculateCharacter(build(3));
+    const backup = exportCustomPackJson();
+    setCustomPack(emptyCustomPack());
+    const missing = recalculateCharacter(before);
+    expect.soft(missing.abilityBoosts).toEqual(before.abilityBoosts);
+    expect.soft(missing.abilityScores).toMatchObject({ str: 10, dex: 12, con: 12, cha: 10, int: 12 });
+    expect.soft(missing.armorClass.proficiency).toBe('untrained');
+    expect.soft(missing.hitPoints.max).toBe(3);
+    expect.soft(missing.speed.land).not.toBe(30);
+    expect.soft(missing.skills.find(s => s.name === 'Occultism')?.proficiency).toBe('untrained');
+    expect.soft(missing.resistances?.some(r => r.value === 5)).toBeFalsy();
+    importCustomPackJson(backup);
+    const restored = recalculateCharacter(missing);
+    expect(restored.abilityScores).toEqual(before.abilityScores);
+    expect(restored.hitPoints.max).toBe(before.hitPoints.max);
+    expect(restored.armorClass.proficiency).toBe(before.armorClass.proficiency);
+    expect(restored.speed).toEqual(before.speed);
+});
+
+it('background mancante sospende il talento concesso e i suoi effetti', () => {
+    upsertCustomDefinition('backgrounds', { ...background(), featId: 'toughness' });
+    const before = recalculateCharacter(build(3));
+    const backup = exportCustomPackJson();
+    expect(before.feats?.some(f => f.featId === 'toughness')).toBe(true);
+    setCustomPack({ ...emptyCustomPack(), classes: [warden()], ancestries: [ancestry()] });
+    const missing = recalculateCharacter(before);
+    expect(missing.hitPoints.max).toBe(before.hitPoints.max - 3);
+    importCustomPackJson(backup);
+    expect(recalculateCharacter(missing).hitPoints.max).toBe(before.hitPoints.max);
+});

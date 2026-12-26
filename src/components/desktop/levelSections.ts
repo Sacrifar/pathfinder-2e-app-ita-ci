@@ -1,3 +1,4 @@
+import { isCustomId } from '../../utils/customPack';
 import { formatMessage } from '../../utils/formatMessage';
 import { showActionNotice } from '../../utils/actionNotice';
 import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
@@ -290,7 +291,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
     const getFeatName = (featId: string | undefined) => {
         if (!featId) return '';
         const feat = getFeatById(featId);
-        return feat ? getName(feat) : featId;
+        return feat ? getName(feat) : isCustomId(featId) ? `${t('customPackUi.missing')} · ${featId}` : featId;
     };
 
     // A saved skill name as the plan shows it: the app's skills, and the Lores (saved in English, or in Italian on old sheets)
@@ -386,7 +387,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 ...(() => {
                     if (!selectedBackground) return [];
                     return feats
-                        .filter(f => isBackgroundOwnEntry(selectedBackground.id, f))
+                        .filter(f => !f.customBackgroundGrant?.inactive && isBackgroundOwnEntry(selectedBackground.id, f))
                         .map(f => ({
                             id: `backgroundFeat-${f.featId}`,
                             featEntryIndex: feats.indexOf(f),

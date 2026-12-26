@@ -4,7 +4,7 @@
 .cpm-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; color: inherit; }
 .cpm-tabs button.active { border-bottom-color: var(--desktop-accent-gold); font-weight: 600; }
 .cpm-toolbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-.cpm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cpm-list, .custom-pack-modal .missing-custom-choices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cpm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--desktop-border-light); border-radius: 6px; }
 .cpm-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .cpm-row-actions .danger, .cpm-footer .danger { color: var(--color-error); }

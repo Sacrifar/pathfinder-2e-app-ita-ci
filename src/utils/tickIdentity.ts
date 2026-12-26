@@ -10,7 +10,11 @@ import type { OptionalRollModifier } from './situationalEffects';
 const withoutPosition = (id: string): string => id.replace(/:\d+(?=(?::[a-z-]+)?$)/, '');
 
 /** The same tick but for its numbers: same source, same rolls, same conditions, same kind of effect */
-const shape = (m: OptionalRollModifier): string => JSON.stringify([m.source, m.selectors, m.conditions, m.bonusType, m.rollTwice ?? null, m.degreeRule ?? null, m.dice ? 'dice' : '']);
+const shape = (m: OptionalRollModifier): string => {
+    // Custom ticks already carry the definition id, including on a weapon. The author can rename that definition.
+    const source = /^(?:weapon:.*\|)?(?:buff:)?customPack:/.test(m.id) ? withoutPosition(m.id) : m.source;
+    return JSON.stringify([source, m.selectors, m.conditions, m.bonusType, m.rollTwice ?? null, m.degreeRule ?? null, m.dice ? 'dice' : '']);
+};
 
 export function findTickAgain(tick: OptionalRollModifier, offered: OptionalRollModifier[]): OptionalRollModifier | undefined {
     const sameId = offered.find(m => m.id === tick.id && shape(m) === shape(tick));

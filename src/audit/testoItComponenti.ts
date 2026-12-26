@@ -540,6 +540,8 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/DistanceInput'), nome: 'DistanceInput', props: () => ({ feet: 30, onFeetChange: noop, ariaLabel: 'Portata' }) },
         { file: di('desktop/CustomPackModal'), nome: 'CustomPackModal', props: () => ({ onClose: noop, onChanged: noop }) },
         { file: di('desktop/CustomPackModal'), nome: 'CustomPackModal', variante: 'con un pacchetto', props: () => ({ onClose: noop }), prepara: conPacchetto },
+        { file: di('desktop/MissingCustomChoices'), nome: 'MissingCustomChoices',
+            props: (c, a) => ({ character: { ...c, backgroundId: 'custom:origine' }, onChange: a }) },
         { file: di('common/RollOutcome'), nome: 'RollOutcome', variante: 'prova contro CD', props: () => ({ roll: { ...tiro, degreeRoll: { rules: [], dcLabel: 'dc' } }, onOutcome: noop }) },
         { file: di('common/RollOutcome'), nome: 'RollOutcome', variante: 'tiro salvezza', props: () => ({ roll: { ...tiro, saveRoll: { save: 'will', rules: [] } }, onOutcome: noop }) },
         { file: di('common/PersistentStrikeButtons'), nome: 'PersistentStrikeButtons', props: () => ({
@@ -581,6 +583,10 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         // editor del pacchetto: da soli, perché dentro CustomPackModal stanno dietro una scheda e un pulsante
         ...(['CustomAncestryEditor', 'CustomClassEditor', 'CustomMaterialEditor', 'CustomPetEditor', 'CustomSpellEditor', 'CustomGearSection'] as const)
             .map((nome): Voce => ({ file: di(`desktop/${nome}`), nome, props: () => ({ onChanged: noop }) })),
+        { file: di('desktop/CustomTermWarning'), nome: 'CustomTermWarning', props: () => ({ traits: ['agile-5'] }),
+            dopo: () => {
+                if (!document.querySelector('[role="status"]')?.textContent?.includes('«agile-5»')) throw new Error('Manca il tratto sconosciuto nell’avviso');
+            } },
         { file: di('desktop/GMAddCreaturePopover'), nome: 'GMAddCreaturePopover', props: () => ({ monsters: [mostro], selectedMonsterId: mostro.id, onSelectMonster: noop, onAddCopies: si, onRollInitiative: noop, onAddQuick: si }) },
         { file: di('desktop/GMEffectApplyPopover'), nome: 'GMEffectApplyPopover', props: () => ({ rows: voci, players: [{ uid: 'u1', characterName: 'Amiri' }], onPlayerEffect: si, onMonsterNote: si, initialOpen: true }) },
         { file: di('desktop/GMEncounterDifficulty'), nome: 'GMEncounterDifficulty', props: () => ({ entries: voci, memberLevels: [5, 5, 5, 5], levelOf: () => 5, sessionCode: 'ABC234' }) },

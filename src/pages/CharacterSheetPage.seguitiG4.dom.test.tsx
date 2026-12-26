@@ -72,9 +72,12 @@ describe('Riposo lungo', () => {
         it(`toglie il bonus alla CA di ${atom}`, async () => {
             const base = personaggio(classe, { level: 16, feats: [talento(nome, 10)] });
             const ca = buildPrintPage1(base, 'it').ac.total;
-            await apriScheda({ ...base, activeToggles: ['self:effect:' + atom] });
+            // Come per una spunta in scheda, il bonus va calcolato prima di salvare il PG di partenza.
+            await apriScheda(prepareCharacterUpdate({ ...base, activeToggles: ['self:effect:' + atom] }));
+            expect(Number(uno('.survival-ac .ac-value').textContent)).toBe(ca + bonus);
             expect(buildPrintPage1(salvato(), 'it').ac.total).toBe(ca + bonus);
             await riposa();
+            expect(Number(uno('.survival-ac .ac-value').textContent)).toBe(ca);
             expect(buildPrintPage1(salvato(), 'it').ac.total).toBe(ca);
         });
     }
@@ -83,7 +86,7 @@ describe('Riposo lungo', () => {
             const base = personaggio(classe, { level: 12, feats: classe === 'Champion' ? [talento('Smite', 6)] : [] });
             const spada = getWeapons().find(w => w.name === 'Longsword')!;
             const danno = calculateWeaponDamage(base, spada);
-            await apriScheda({ ...base, activeToggles: ['self:effect:' + atom] });
+            await apriScheda(prepareCharacterUpdate({ ...base, activeToggles: ['self:effect:' + atom] }));
             expect(calculateWeaponDamage(salvato(), spada)).not.toEqual(danno);
             await riposa();
             expect(calculateWeaponDamage(salvato(), spada)).toEqual(danno);

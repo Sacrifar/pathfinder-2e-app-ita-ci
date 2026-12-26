@@ -16,7 +16,7 @@ import {
     EIDOLON_BOOSTS_PER_LEVEL,
     type PetCheck,
 } from '../../data/pets';
-import { localizeTrait } from '../../utils/traitLabel';
+import { customTraitLabel } from '../../utils/customTerms';
 import { localizeDefenseType } from '../../utils/defenseTypeLabel';
 import { getLoreNameIt } from '../../data/translations';
 import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
@@ -368,7 +368,9 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
     // `prey`: Hunt Prey and the hunter's edge of the Ranger's animal companion, against the prey only (PetPreyBenefits.tsx)
     // `attacker`: who signs the Strike rolls (utils/petAttackerName.ts: the given name, else the kind)
     // `petKey`: the pet's id, under which the ticks of its abilities on the roll are kept (utils/petStrikeTicks.ts)
-    const renderCombatDetails = (attacker: BilingualName | undefined, petKey: string, stats: PetCombatStats, showAC: boolean, prey?: PetPreyView, gained: MinionDefenses = noDefenses()) => {
+    const renderCombatDetails = (attacker: BilingualName | undefined, pet: Pet, stats: PetCombatStats, showAC: boolean, prey?: PetPreyView, gained: MinionDefenses = noDefenses()) => {
+        const petKey = pet.id;
+        const template = isAnimalCompanionPet(pet) ? pet.data.companionType : isEidolonPet(pet) ? pet.data.type : undefined;
         // What the effects give joins the companion's own: for the same type the highest
         const gainedText = (d: MinionDefense) => defenseText(d, t, language);
         const weaknesses = mergeDefenses((stats.weaknesses ?? []).map(w => ({ type: w.type, value: w.value, text: `${localizeDefenseType(w.type, t, language)} ${w.value}` })), gained.weaknesses, gainedText);
@@ -395,7 +397,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                     </div>
                     {stats.addedTraits && (
                         <div className="pet-stat-line pet-stat-wide">
-                            {t('ui.traits')}: {stats.addedTraits.map(trait => localizeTrait(trait, language, t)).join(', ')}
+                            {t('ui.traits')}: {stats.addedTraits.map(trait => customTraitLabel(trait, language, t, template)).join(', ')}
                         </div>
                     )}
                     {weaknesses.map(weakness => (
@@ -503,7 +505,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                                 <span key={rule.id} className="pet-attack-always-damage"><TypedExtras extras={[rule]} language={language} /></span>
                             ))}
                             {attack.traits && attack.traits.length > 0 && (
-                                <> • {attack.traits.map(trait => localizeTrait(trait, language, t, true)).join(', ')}</>
+                                <> • {attack.traits.map(trait => customTraitLabel(trait, language, t, template)).join(', ')}</>
                             )}
                         </div>
                         {petPreyAttackNote(prey, attack, t) && (
@@ -718,7 +720,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                             {(() => {
                                 // Traits typed for a Custom Pack familiar (the others have none to show)
                                 const traits = getCustomFamiliarTraits((pet.data as FamiliarData).customFamiliarId);
-                                return traits.length > 0 && <div>{t('ui.traits')}: {traits.map(trait => localizeTrait(trait, language, t)).join(', ')}</div>;
+                                return traits.length > 0 && <div>{t('ui.traits')}: {traits.map(trait => customTraitLabel(trait, language, t)).join(', ')}</div>;
                             })()}
                             <div><Icon name="target" /> {t('pets.perception') || 'Perception'}: {familiarStats.perception}</div>
                             <div><Icon name="shield" /> {t('pets.ac') || 'AC'}: {familiarStats.ac}</div>
@@ -760,7 +762,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                         character={character}
                         companionStats={companionStats}
                         preyView={preyView}
-                        renderCombatDetails={(stats, showAC, prey) => renderCombatDetails(attacker, pet.id, stats, showAC, prey, minionNumbers?.defenses)}
+                        renderCombatDetails={(stats, showAC, prey) => renderCombatDetails(attacker, pet, stats, showAC, prey, minionNumbers?.defenses)}
                         onHpChange={handlePetHPChange}
                         onChoice={handleCompanionChoice}
                         onSpecializationToggle={handleSpecializationToggle}
@@ -774,7 +776,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                         pet={pet}
                         character={character}
                         eidolonStats={eidolonStats}
-                        renderCombatDetails={(stats, showAC) => renderCombatDetails(attacker, pet.id, stats, showAC)}
+                        renderCombatDetails={(stats, showAC) => renderCombatDetails(attacker, pet, stats, showAC)}
                         onEidolonChange={handleEidolonChange}
                         onBoostToggle={handleEidolonBoostToggle}
                     />

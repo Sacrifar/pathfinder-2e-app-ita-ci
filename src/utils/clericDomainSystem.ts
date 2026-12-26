@@ -18,7 +18,7 @@ import { getDeityById } from '../data/deities';
 import { getWeapons } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
 import { isVindicator } from './rangerHuntersEdge';
-import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getEffectiveFeats, isSuspendedFeatGrant } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
 import { isBattleCreed } from './clericBattleCreed';
 import { getSyncretismDomains } from './clericSyncretism';
@@ -919,7 +919,7 @@ export function getDeityDomainIds(character: Character): string[] {
 export function getDomainInitiateSlots(character: Character): Array<{ index: number; domain?: string; granted: boolean }> {
     const out: Array<{ index: number; domain?: string; granted: boolean }> = [];
     (character.feats || []).forEach((f, index) => {
-        if (!isDomainInitiateId(f.featId) || isInactiveSecondClassGrant(character, f)) return;
+        if (!isDomainInitiateId(f.featId) || isSuspendedFeatGrant(character, f)) return;
         out.push({ index, domain: f.choices?.[0], granted: f.grantedBy === CLOISTERED_DOMAIN_GRANT });
     });
     return out;
@@ -929,11 +929,11 @@ export function getDomainInitiateSlots(character: Character): Array<{ index: num
 export function setDomainInitiateChoice(character: Character, featIndex: number, domainId: string): Character {
     const feats = character.feats || [];
     const feat = feats[featIndex];
-    if (!feat || !isDomainInitiateId(feat.featId) || isInactiveSecondClassGrant(character, feat) || !DOMAINS[domainId]) return character;
+    if (!feat || !isDomainInitiateId(feat.featId) || isSuspendedFeatGrant(character, feat) || !DOMAINS[domainId]) return character;
     // Uniqueness is checked on what is STORED (the complete list), not on the active feats: a copy in an archetype slot with Free
     // Archetype off still holds its domain, so switching the variant on later never leaves two copies on the same domain.
     const stored = feats
-        .filter((f, i) => i !== featIndex && !isInactiveSecondClassGrant(character, f) && (isDomainInitiateId(f.featId) || isExpandedDomainId(f.featId)))
+        .filter((f, i) => i !== featIndex && !isSuspendedFeatGrant(character, f) && (isDomainInitiateId(f.featId) || isExpandedDomainId(f.featId)))
         .map(f => f.choices?.[0]);
     const used = [...stored, ...getSyncretismDomains(character)];
     if (used.includes(domainId)) return character;

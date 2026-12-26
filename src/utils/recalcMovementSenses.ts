@@ -1,3 +1,4 @@
+import { isCustomId } from './customPack';
 /**
  * Recalculation steps: speed, senses, languages (and the derived character size).
  * Moved out of characterRecalculator.ts (see the builder-mode notes there).
@@ -96,7 +97,7 @@ export function recalculateSpeed(character: Character): Character {
     const updated = { ...character };
     const ancestry = ancestries.find(a => a.id === character.ancestryId);
 
-    if (!ancestry) return updated;
+    if (!ancestry && !isCustomId(character.ancestryId)) return updated;
 
     const facts = buildSheetFacts(character);
     const rules = getActiveRules(character, ['BaseSpeed', 'FlatModifier']);
@@ -149,7 +150,7 @@ export function recalculateSpeed(character: Character): Character {
 
     // Land: the highest of the ancestry Speed and BaseSpeed land rules (Awakened Animal 20, Fodder Skeleton 30). A rule with `force`
     // (the shapes of a werecreature, Animal Fleetness: highest of them) REPLACES it, even when lower; 0 = no land Speed in that shape
-    let landBase = ancestry.speed || 25;
+    let landBase = ancestry?.speed || 25;
     let forced: number | undefined;
     // A land Speed that reads ANOTHER Speed (the chairs: «20 feet or your swim Speed, whichever is lower») waits until those are computed
     const readsOtherSpeed: typeof baseRules = [];
@@ -245,16 +246,12 @@ export function recalculateSpeed(character: Character): Character {
             }
             offer(type, v, driven);
         }
-        // Custom Pack: movement Speeds granted by effects ('land' = the land Speed); conditional ones go to conditionalSpeeds
-        const customSpeed = getCustomSpeedGrants(character, landSpeed);
-        const customFixed = getCustomSpeedGrants(character, 0).grants; // land = 0: only the fixed values count
-        const customInf = getCustomSpeedGrants(character, Infinity).grants; // Infinity: only an entry with value 'land' stays infinite
-        for (const t of Object.keys(customSpeed.grants) as MoveType[]) {
-            const fixed = (customFixed as Partial<Record<MoveType, number>>)[t] ?? 0;
-            if (fixed > 0) offer(t, fixed, false);
-            if ((customInf as Partial<Record<MoveType, number>>)[t] === Infinity) offer(t, landSpeed, true);
+        // Custom Pack: 'land' grants follow the land Speed, fixed grants keep their value.
+        for (const grant of getCustomSpeedGrants(character)) {
+            const value = grant.value === 'land' ? landSpeed : grant.value;
+            if (grant.condition) pending.push({ ...grant, value });
+            else if (value > 0) offer(grant.type, value, grant.value === 'land');
         }
-        for (const c of customSpeed.conditional) pending.push({ type: c.type, value: c.value, source: c.source });
         // Psychic Constant Levitation (level 16): a constant Fly spell, fly Speed equal to the Speed or 20 ft, whichever is greater
         if (hasConstantLevitation(character) && (character.level || 1) >= 16) {
             offer('fly', 20, false);

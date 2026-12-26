@@ -14,7 +14,8 @@ import {
 } from '../types/customPets';
 import type { AnimalCompanionTemplate, PetAttackTemplate } from '../data/pets';
 import type { EidolonTemplate } from '../data/eidolonTemplates';
-import { safeSetItem } from './safeStorage';
+import { customArchive } from './customArchive';
+import { customSkillIds, customTrait } from './customTerms';
 import { DAMAGE_TYPES, WEAPON_BASE_DAMAGE_SLUGS } from '../data/damageTypes';
 import { FORMER_TRAIT_IT, TRAIT_IT, traitNameIt } from './traitLabel';
 
@@ -37,6 +38,8 @@ export function emptyCustomPets(): CustomPetLibrary {
 // State
 // ---------------------------------------------------------------------------
 
+export const customPetsArchive = customArchive(CUSTOM_PETS_STORAGE_KEY, emptyCustomPets, sanitizeCustomPets, replaceCustomPets);
+
 let library: CustomPetLibrary | null = null;
 let revision = 0;
 
@@ -47,28 +50,21 @@ export function getCustomPetsRevision(): number {
 }
 
 export function getCustomPets(): CustomPetLibrary {
-    if (library) return library;
-    let loaded = emptyCustomPets();
-    try {
-        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_PETS_STORAGE_KEY) : null;
-        if (raw) loaded = sanitizeCustomPets(JSON.parse(raw)).library;
-    } catch {
-        loaded = emptyCustomPets();
-    }
-    library = loaded;
-    return library;
+    return library ??= customPetsArchive.read();
 }
 
 export function setCustomPets(next: CustomPetLibrary): void {
-    library = sanitizeCustomPets(next).library;
+    customPetsArchive.save(next, getCustomPets);
+}
+
+function replaceCustomPets(next: CustomPetLibrary): void {
+    library = next;
     revision++;
-    // storage full / blocked: the in-memory library still works for this session, and the persistent notice warns the user
-    // the explicit retry writes the library as it is THEN, not this snapshot
-    safeSetItem(CUSTOM_PETS_STORAGE_KEY, JSON.stringify(library), () => JSON.stringify(getCustomPets()));
 }
 
 /** Forget the in-memory library so the next read reloads localStorage (tests, other-tab sync). */
 export function resetCustomPetsCache(): void {
+    customPetsArchive.reset();
     library = null;
     revision++;
 }
@@ -167,7 +163,7 @@ function sanitizeAttack(raw: unknown): CustomPetAttack | null {
         ...(str(r.nameIt).trim() ? { nameIt: str(r.nameIt).trim() } : {}),
         die: (CUSTOM_PET_DICE as readonly string[]).includes(String(r.die)) ? (r.die as CustomPetAttack['die']) : 'd6',
         damageType: normalizeCustomPetDamageType(str(r.damageType, 'bludgeoning')),
-        traits: strList(r.traits).map(t => t.toLowerCase()),
+        traits: strList(r.traits).map(customTrait),
     };
 }
 
@@ -467,6 +463,7 @@ export function customEidolonToTemplate(def: CustomEidolon): EidolonTemplate {
         name: def.name,
         nameIt: def.nameIt || def.name,
         size: def.canBeSmall ? 'small' : 'medium',
+        sizes: def.canBeSmall ? ['small', 'medium'] : undefined,
         speed: def.speed,
         attributes: first.attributes,
         acBonus: first.acBonus,
@@ -475,7 +472,7 @@ export function customEidolonToTemplate(def: CustomEidolon): EidolonTemplate {
         dexArray: (second ?? first).attributes,
         dexDefense: { acBonus: (second ?? first).acBonus, dexCap: (second ?? first).dexCap },
         tradition: def.tradition,
-        skills: def.skills,
+        skills: customSkillIds(def.skills).map(id => id.charAt(0).toUpperCase() + id.slice(1)),
         senses: csv(def.senses),
         attacks: attackTemplates(def.attacks),
         abilities,

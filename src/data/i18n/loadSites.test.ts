@@ -24,15 +24,15 @@ const rel = (p: string) => relative(SRC, p).split(sep).join('/');
 const files = walk(SRC).map((p) => ({ path: rel(p), text: readFileSync(p, 'utf8') }));
 
 describe('traduzioni di contenuto *.it: dove si caricano', () => {
-    it('solo loadGameData, il cambio lingua e il modale oggetto personalizzato (CustomItemModal) chiamano loadContentTranslations()', () => {
+    it('solo loadGameData, il cambio lingua e la ricerca incantesimi negli editor chiamano loadContentTranslations()', () => {
         const callers = files
             .filter((f) => f.path !== 'data/i18n/index.ts' && f.path !== 'testSetup.ts' && /\bloadContentTranslations\s*\(/.test(f.text))
             .map((f) => f.path)
             .sort();
         expect(callers).toEqual([
-            'components/desktop/CustomItemModal.tsx', // modale lazy aperto dalla scheda (dati gia' pronti), cerca anche i nomi italiani
             'data/gameDataLoader.ts', // dentro loadGameData(): traduzioni prima dei dati
             'hooks/useLanguage.tsx', // cambio lingua a runtime (azione dell'utente), poi ricarica
+            'hooks/useSpellSearchTranslations.ts', // ricerca bilingue in CustomItemModal e SpellPicker, dopo l'apertura dalla scheda
         ]);
     });
 

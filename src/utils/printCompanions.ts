@@ -38,6 +38,7 @@ import { petStrikeExtras } from './petStrikeOptions';
 import { petDamageText, petSeparateText, petTickText } from './petStrikeText';
 import { petAttackBonuses } from './petAttackBonuses';
 import { localizeTrait } from './traitLabel';
+import { customTraitLabel } from './customTerms';
 import { localizeDefenseType } from './defenseTypeLabel';
 import { localizeSpellDamage } from './spellText';
 import { convertFeetInItalianText, formatDistance } from './formatDistance';
@@ -182,7 +183,7 @@ function petEffects(ctx: Context, pet: Pet, stats: PetCombatStats): PrintCompani
 }
 
 /** The Strikes of a companion or eidolon, with what the card's roll adds or offers: rules that always add damage, ticks, Shred */
-function petStrikes(ctx: Context, stats: PetCombatStats): PrintCompanionStrike[] {
+function petStrikes(ctx: Context, stats: PetCombatStats, template: string): PrintCompanionStrike[] {
     const { language, t } = ctx;
     return stats.attacks.map(attack => {
         const extras = petStrikeExtras({ abilities: stats.abilities, notes: stats.notes, level: ctx.character.level, stage: stats.stage }, attack);
@@ -193,7 +194,7 @@ function petStrikes(ctx: Context, stats: PetCombatStats): PrintCompanionStrike[]
             name: pick(ctx, attack),
             attack: bonuses.map(signed).join('/'),
             damage: petDamageText(attack, extras.always, language),
-            traits: (attack.traits ?? []).map(trait => localizeTrait(trait, language, t, true)),
+            traits: (attack.traits ?? []).map(trait => customTraitLabel(trait, language, t, template)),
             notes: [...extras.ticks.map(tick => petTickText(tick, attack.damageType, language, t)), ...extras.separate.map(s => petSeparateText(s, language))],
         };
     });
@@ -243,14 +244,14 @@ function companionCard(ctx: Context, pet: Pet): PrintCompanion | null {
         stats: petStatRows(ctx, stats),
         lines: [
             ...countedLine(ctx, numbers),
-            ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => localizeTrait(trait, language, t)).join(', ')),
+            ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => customTraitLabel(trait, language, t, pet.data.companionType)).join(', ')),
             ...companionDefenseLines(ctx, stats, numbers),
             ...line('speed', t('pets.speed'), speedText(ctx, stats.speed)),
             ...attributesLine(ctx, stats.attributes),
             ...line('skills', t('pets.skills'), (stats.skills ?? [])
                 .map(skill => `${skillName(ctx, skill.id)} ${signed(skill.modifier)}${skill.condition ? ` ${t(skill.condition)}` : ''}`).join(', ')),
         ],
-        strikes: petStrikes(ctx, stats),
+        strikes: petStrikes(ctx, stats, pet.data.companionType),
         effects: petEffects(ctx, pet, stats),
         abilities: stats.abilities.map(ability => petAbility(ctx, ability)),
     };
@@ -272,7 +273,7 @@ function eidolonCard(ctx: Context, pet: Pet): PrintCompanion | null {
         stats: petStatRows(ctx, stats, false),
         lines: [
             ...line('sharedHp', '', t('pets.eidolon.sharesHP')),
-            ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => localizeTrait(trait, language, t)).join(', ')),
+            ...line('traits', t('ui.traits'), (stats.addedTraits ?? []).map(trait => customTraitLabel(trait, language, t, pet.data.type)).join(', ')),
             ...line('speed', t('pets.speed'), speedText(ctx, stats.speed)),
             ...line('reach', t('eidolon.reach'), stats.reach !== undefined ? formatDistance(stats.reach, language) : ''),
             ...line('senses', t('eidolon.senses'), (stats.senses ?? []).map(s => formatEidolonSense(s, t, language)).join(', ')),
@@ -283,7 +284,7 @@ function eidolonCard(ctx: Context, pet: Pet): PrintCompanion | null {
                 .map(skill => `${skillName(ctx, skill.id)} ${signed(skill.modifier)}`).join(', ')),
             ...(stats.notes ?? []).map((note, index) => ({ id: `note-${index}`, label: '', text: t(note) })),
         ],
-        strikes: petStrikes(ctx, stats),
+        strikes: petStrikes(ctx, stats, pet.data.type),
         effects: petEffects(ctx, pet, stats),
         abilities: stats.abilities.map(ability => petAbility(ctx, ability, getEidolonAbilityStats(ability.id, character.level || 1, spellDc, t('ui.dcShort')))),
     };
@@ -322,7 +323,7 @@ function familiarCard(ctx: Context, pet: Pet): PrintCompanion | null {
         }),
         lines: [
             ...countedLine(ctx, numbers),
-            ...line('traits', t('ui.traits'), getCustomFamiliarTraits(data.customFamiliarId).map(trait => localizeTrait(trait, language, t)).join(', ')),
+            ...line('traits', t('ui.traits'), getCustomFamiliarTraits(data.customFamiliarId).map(trait => customTraitLabel(trait, language, t)).join(', ')),
             ...line('speed', t('pets.speed'), speeds.join(', ')),
             // Low-light vision is always there (Player Core p. 259)
             ...line('senses', t('pets.familiar.senses'), [t('pets.familiar.sense.lowLight'), ...effects.senses.map(sense)].join(', ')),

@@ -1,13 +1,30 @@
 import type { Character, PendingSale } from '../types/character';
-import { CHARACTERS_STORAGE_KEY, getCharacter, hasStorageSaveError } from '../utils/characterStorage';
+import { CHARACTERS_STORAGE_KEY, getCharacter, getLatestCharacter, hasStorageSaveError } from '../utils/characterStorage';
+import { refreshCustomLibraries } from '../utils/customPack';
+import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
+import { itemKey } from '../utils/equipmentInstance';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
-import { completePendingSale } from '../utils/sellItems';
+import { completePendingSale, getStackQuantity } from '../utils/sellItems';
 import { COIN_GIFT_ID_PREFIX } from '../utils/sessionGift';
 import { activeSession, sendSessionCoinGifts, withCoinGiftTimeout } from './gmSession';
 import { saveSessionCharacter } from './sessionGiftDelivery';
 import { archiveGuard } from '../utils/archiveSession';
 
-export const saleCharacter = (id: string): Character | undefined => getCharacter(id);
+export function saleCharacter(id: string): Character | undefined {
+    refreshCustomLibraries();
+    const stored = getLatestCharacter(id);
+    return stored && prepareStoredCharacter(stored);
+}
+
+function canRemoveLines(current: Character, sale: PendingSale): boolean {
+    const seen = new Set<string>();
+    for (const { key, quantity } of sale.lines) {
+        const item = current.equipment.find(entry => itemKey(entry) === key);
+        if (!item || seen.has(key) || !Number.isSafeInteger(quantity) || quantity <= 0 || quantity > getStackQuantity(item)) return false;
+        seen.add(key);
+    }
+    return seen.size > 0;
+}
 
 // Per tab, independent of the lifetime of the panel. Several retries can overlap.
 const attempts = new Map<string, { count: number; slow: boolean }>();
@@ -82,9 +99,12 @@ function hasReceipt(character: Character, receipt: string): boolean {
 
 // A cloud download can replace pendingSale before the server answers. Only a receipt proves closure.
 function closeSale(characterId: string, sale: PendingSale, delivered: boolean): boolean {
-    const current = saleCharacter(characterId);
     const receipt = COIN_GIFT_ID_PREFIX + sale.saleId;
-    if (!current || hasReceipt(current, receipt)) return false;
+    // An already settled operation must not even replace the cache before the other tab's event.
+    const cached = getCharacter(characterId);
+    if (!cached || hasReceipt(cached, receipt)) return false;
+    const current = saleCharacter(characterId);
+    if (!current || current.receivedSessionGiftIds?.includes(receipt)) return false;
     const updated = delivered ? prepareCharacterUpdate(completePendingSale({ ...current, pendingSale: sale })) : current;
     saveSessionCharacter({
         ...updated,
@@ -124,6 +144,8 @@ async function startDelivery(characterId: string, sale: PendingSale) {
         || (current.pendingSale && current.pendingSale.saleId !== sale.saleId)
         || session?.code !== sale.code || session.uid !== sale.fromUid || session.gm) return 'pending';
 
+    // Validate before paying anyone. A retry already has a durable quote and may have paid the party.
+    if (!current.pendingSale && !canRemoveLines(current, sale)) return 'refused';
     // A retry can start in a reopened panel before the first promise settles.
     const pendingSale: PendingSale = current.pendingSale
         ? { ...current.pendingSale, retry: current.pendingSale.retry ?? 'attempted' } : sale;

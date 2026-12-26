@@ -17,6 +17,7 @@ async function scheda() {
         ...await import('../utils/archiveSession'), ...await import('../utils/safeStorage'),
         ...await import('../utils/gmMonsterStorage'), ...await import('../utils/gmEncounterLibrary'),
         ...await import('../utils/gmItemLibrary'),
+        ...await import('../utils/gmArchiveRecovery'), ...await import('../utils/customPack'),
     };
 }
 type Scheda = Awaited<ReturnType<typeof scheda>>;
@@ -68,6 +69,54 @@ const pg = (id: string) => ({ id, name: id, notes: 'à'.repeat(500), updatedAt: 
 const rotto = { monsters: [null, { name: 'testo da conservare' }], tombstones: { vecchio: 3 } };
 const copia = (extra = {}) => JSON.stringify({ characters: [pg('Valeros')], ...extra });
 const nomi = (t: Scheda) => t.loadCharacters().map(c => c.name);
+
+// B1049: dopo 100 letture la memoria finta cede, così anche il vecchio ciclo
+// sincrono termina e la prova segnala la sovrascrittura senza bloccare Vitest.
+function occupaCopie() {
+    let letture = 0;
+    const leggi = memoria.getItem.bind(memoria);
+    return vi.spyOn(memoria, 'getItem').mockImplementation(key =>
+        key.startsWith('pf2e-damaged:') && ++letture <= 100 ? 'occupato' : leggi(key));
+}
+
+it('B1049: senza nomi liberi il cambio di account lascia intatta la copia illeggibile', () => {
+    const key = a.parkedKey('anna');
+    memoria.setItem(key, '{rotto');
+    occupaCopie();
+    expect(a.switchArchive(null, 'anna')).toBe(false);
+    expect([...memoria.dati]).toEqual([[key, '{rotto']]);
+}, 1000);
+
+it('B1049: senza nomi liberi il recupero GM conserva elenco e cancellazioni', async () => {
+    memoria.setItem('elenco', '{rotto');
+    memoria.setItem('storia', '{"orco":1}');
+    const prima = new Map(memoria.dati);
+    occupaCopie();
+    expect(await a.recoverGMArchive({
+        key: 'elenco', tombstones: 'storia', readable: () => false, event: 'recupero', download: vi.fn(),
+    }, false)).toBe(false);
+    expect(memoria.dati).toEqual(prima);
+}, 1000);
+
+it('B1049: senza nomi liberi il pacchetto si salva solo quando Riprova può fare la copia', () => {
+    const key = a.CUSTOM_PACK_STORAGE_KEY;
+    memoria.setItem(key, '{rotto');
+    a.resetCustomPackCache();
+    const occupate = occupaCopie();
+    try {
+        a.setCustomPack(a.emptyCustomPack());
+        expect([...memoria.dati]).toEqual([[key, '{rotto']]);
+        const inAttesa = a.getPendingCustomValue(key);
+        expect(inAttesa).not.toBeNull();
+        occupate.mockRestore();
+        a.retryCustomSaves();
+        expect(a.getPendingCustomValue(key)).toBeNull();
+        expect(memoria.getItem(key)).toBe(inAttesa);
+        expect([...memoria.dati.values()]).toContain('{rotto');
+    } finally {
+        a.resetCustomPackCache();
+    }
+}, 1000);
 
 function dueSchede() {
     vi.useFakeTimers({ now: new Date('2026-12-26T10:00Z') });

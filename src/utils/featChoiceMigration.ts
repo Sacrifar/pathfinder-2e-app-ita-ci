@@ -6,7 +6,7 @@ import { getFeatById, getSpellById, getSpells, type LoadedFeat } from '../data/p
 import { getFeatChoiceValue, isAnswerKey, parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
 import { featIdMatches } from './featIdMatch';
 import { sameSpellChoice } from './featSpellChoices';
-import { getOwnedFeatEntries, isInactiveSecondClassGrant } from './featSlotUsage';
+import { getOwnedFeatEntries, isSuspendedFeatGrant } from './featSlotUsage';
 import { automaticSourceOf } from './redundantFeatCopies';
 import { applyGrantedFeats } from './grantOwnership';
 import { getClassNameById } from '../data/classMetadata';
@@ -49,6 +49,16 @@ function answersBox(entry: CharacterFeat, feat: LoadedFeat, flag: string, modalF
     return !!positional && !mapped.some(([key, value]) => value === positional && others.some(other => isAnswerKey(key, other)));
 }
 
+/** Pin just the choices tied to inventory copies, also on the full snapshot of a sheet missing definitions. */
+export function migrateInventoryChoices(character: Character): Character {
+    // Signature Weapon: the pick was the slug of the weapon's name, now the instanceId of one inventory object (designatedItems.ts)
+    character = migrateDesignatedWeaponPicks(character, 'signature-weapon');
+    // Aristocratic Arms: next to each pick, the weapon of its copy, so the selected type stays when the copy leaves the inventory (aristocraticArmsPicks.ts)
+    character = rememberAristocraticArmsWeapons(character);
+    // Armor innovation, Offensive Boost: the chosen weapon was saved by name, now by the instanceId of its entry (inventorWeapon.ts)
+    return migrateArmorBoostWeaponChoice(character);
+}
+
 /** Normalize the dialog's old positional/raw-id/bare-flag choices without discarding unknown data.
  * Runs on recalculation, including imported characters and choices above the current level.
  */
@@ -58,12 +68,7 @@ export function migrateFeatPlanChoices(character: Character): Character {
     // then the shape older sheets saved in the window or in the old menu becomes the panel tick
     character = migrateWerecreatureShape(character);
     character = migrateKineticistPlanChoices(character);
-    // Signature Weapon: the pick was the slug of the weapon's name, now the instanceId of one inventory object (designatedItems.ts)
-    character = migrateDesignatedWeaponPicks(character, 'signature-weapon');
-    // Aristocratic Arms: next to each pick, the weapon of its copy, so the selected type stays when the copy leaves the inventory (aristocraticArmsPicks.ts)
-    character = rememberAristocraticArmsWeapons(character);
-    // Armor innovation, Offensive Boost: the chosen weapon was saved by name, now by the instanceId of its entry (inventorWeapon.ts)
-    character = migrateArmorBoostWeaponChoice(character);
+    character = migrateInventoryChoices(character);
     const specs = (Array.isArray(character.classSpecializationId) ? character.classSpecializationId : [character.classSpecializationId]).filter((id): id is string => !!id).map(getSpecializationById);
     const className = getClassNameById(character.classId);
     if (className === 'Wizard' && Array.isArray(character.classSpecializationId) && !character.wizardArcaneSchool) {
@@ -113,7 +118,7 @@ export function migrateFeatPlanChoices(character: Character): Character {
         // Copies share the modal box by box: one answer keeps the modal out of that box on
         // every copy, otherwise all of them get the same value and can still complete each other.
         const modal = Object.entries(legacy).filter(([, value]) => value);
-        const copies = modal.length && !isInactiveSecondClassGrant(character, entry)
+        const copies = modal.length && !isSuspendedFeatGrant(character, entry)
             ? getOwnedFeatEntries(character).filter(f => getFeatById(f.featId) === feat) : [];
         const shared = copies.length > 1 && !copies.some(automaticSourceOf);
         for (const [flag, value] of modal) {
@@ -180,6 +185,6 @@ export function migrateFeatPlanChoices(character: Character): Character {
 export function canImportPsychicChoices(character: Character, entry: CharacterFeat): boolean {
     const { suspended, slug } = plannedEldritchDedication(character);
     if (!suspended || slug !== 'psychic-dedication') return true;
-    return isInactiveSecondClassGrant(character, entry)
-        && !character.feats.some(f => !isInactiveSecondClassGrant(character, f) && featIdMatches(f.featId, slug));
+    return isSuspendedFeatGrant(character, entry)
+        && !character.feats.some(f => !isSuspendedFeatGrant(character, f) && featIdMatches(f.featId, slug));
 }

@@ -1,10 +1,14 @@
+import { CustomNumberInput } from './CustomDraftInput';
 import { formatMessage } from '../../utils/formatMessage';
-import React, { useMemo, useState } from 'react';
+import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
+import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { customSkillProblem, customTrait } from '../../utils/customTerms';
 import { useReportEditing } from '../../hooks/useReportEditing';
 import type { AbilityName, Proficiency } from '../../types/character';
 import type { CustomClass, CustomClassFeature } from '../../types/customClass';
 import { getCustomPack, sanitizeCustomEffect, makeCustomId, removeCustomClass, upsertCustomClass } from '../../utils/customPack';
+import { CustomTermWarning } from './CustomTermWarning';
 import { emptyCustomClass, sanitizeCustomClass } from '../../utils/customClass';
 import { abilityShortLabel } from '../../utils/customPackLabels';
 import { CUSTOM_ABILITIES, CustomEffectEditor, describeCustomEffect, validateCustomEffects } from './CustomEffectEditor';
@@ -39,13 +43,17 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
     const [grantPick, setGrantPick] = useState('');
     const [grantLevel, setGrantLevel] = useState(1);
     const set = <K extends keyof CustomClass>(key: K, value: CustomClass[K]) => setD(prev => ({ ...prev, [key]: value }));
-    const specials = useMemo(() => getCustomPack().specials.filter(s => s.specialType === 'Unassigned'), []);
+    const specials = getCustomPack().specials.filter(s => s.specialType === 'Unassigned');
     const effectProblem = [d.effects, ...d.features.map(f => f.effects)].map(validateCustomEffects).find(Boolean) ?? null;
-    const problem = !d.name.trim() ? 'customPackUi.nameRequired' : effectProblem;
+    const missingName = d.features.some(f => !f.name.trim() && (f.nameIt?.trim() || f.description.trim()
+        || f.descriptionIt?.trim() || f.effects.length || f.level !== 1));
+    const conflict = useDraftConflict(initial.id, getCustomPack().classes);
+    const problem = conflict || (!d.name.trim() ? 'customPackUi.nameRequired' : missingName ? 'customPackUi.featureNameRequired'
+        : customSkillProblem(csv(skills)) ?? effectProblem);
 
     const assemble = (): CustomClass | null => sanitizeCustomClass({
         ...d, id: d.id || 'custom:preview', nameIt: d.nameIt?.trim() || undefined, descriptionIt: d.descriptionIt?.trim() ? d.descriptionIt : undefined,
-        traits: csv(traits), additionalFeatTraits: csv(extraTraits), trainedSkills: csv(skills),
+        traits: csv(traits).map(customTrait), additionalFeatTraits: csv(extraTraits).map(customTrait), trainedSkills: csv(skills),
         classFeatLevels: levelsCsv(lv.classFeat), skillFeatLevels: levelsCsv(lv.skillFeat), skillIncreaseLevels: levelsCsv(lv.skillInc),
         generalFeatLevels: levelsCsv(lv.generalFeat), ancestryFeatLevels: levelsCsv(lv.ancestryFeat),
     }, sanitizeCustomEffect);
@@ -74,9 +82,9 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                 <label className="cpm-field"><span>{t('customPackUi.nameIt')}</span>
                     <input type="text" value={d.nameIt ?? ''} aria-label={t('customPackUi.nameIt')} onChange={e => set('nameIt', e.target.value)} /></label>
                 <label className="cpm-field"><span>{t('customOriginUi.classHp')}</span>
-                    <input type="number" min={1} max={30} value={d.hp} aria-label={t('customOriginUi.classHp')} onChange={e => set('hp', Number(e.target.value))} /></label>
+                    <CustomNumberInput min={1} max={30} value={d.hp} aria-label={t('customOriginUi.classHp')} onValue={n => set('hp', n ?? 0)} /></label>
                 <label className="cpm-field"><span>{t('customOriginUi.skillPoints')}</span>
-                    <input type="number" min={0} max={20} value={d.skillPoints} aria-label={t('customOriginUi.skillPoints')} onChange={e => set('skillPoints', Number(e.target.value))} /></label>
+                    <CustomNumberInput min={0} max={20} value={d.skillPoints} aria-label={t('customOriginUi.skillPoints')} onValue={n => set('skillPoints', n ?? 0)} /></label>
                 <fieldset className="cpm-field cpm-boosts"><legend>{t('customOriginUi.keyAbility')}</legend>
                     {CUSTOM_ABILITIES.map(a => (
                         <label key={a} className="cpm-inline">
@@ -125,8 +133,8 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                     {(d.classDCSteps ?? []).map((st, i) => (
                         <div key={i} className="cpm-grid">
                             <label className="cpm-field"><span>{t('customOriginUi.level')}</span>
-                                <input type="number" min={1} max={20} value={st.level} aria-label={t('customOriginUi.level')}
-                                    onChange={e => set('classDCSteps', (d.classDCSteps ?? []).map((x, j) => (j === i ? { ...x, level: Number(e.target.value) } : x)))} /></label>
+                                <CustomNumberInput min={1} max={20} value={st.level} aria-label={t('customOriginUi.level')}
+                                    onValue={n => set('classDCSteps', (d.classDCSteps ?? []).map((x, j) => (j === i ? { ...x, level: n ?? 0 } : x)))} /></label>
                             <RankSelect t={t} label={t('customOriginUi.classDCRank')} value={st.rank}
                                 onChange={p => set('classDCSteps', (d.classDCSteps ?? []).map((x, j) => (j === i ? { ...x, rank: p } : x)))} />
                             <button type="button" className="cpm-link-btn" onClick={() => set('classDCSteps', (d.classDCSteps ?? []).filter((_, j) => j !== i))}>{t('customPackUi.delete')}</button>
@@ -157,9 +165,9 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                                     <tr key={lvl}>
                                         <th scope="row">{lvl + 1}</th>
                                         {Array.from({ length: 10 }, (_, r) => (
-                                            <td key={r}><input type="number" min={0} max={9} value={row[r] ?? 0}
+                                            <td key={r}><CustomNumberInput min={0} max={9} value={row[r] ?? 0}
                                                 aria-label={`${t('customOriginUi.level')} ${lvl + 1} / ${t('customOriginUi.rank')} ${r + 1}`}
-                                                onChange={e => setSlot(lvl, r, Number(e.target.value))} /></td>
+                                                onValue={n => setSlot(lvl, r, n ?? 0)} /></td>
                                         ))}
                                     </tr>
                                 ))}
@@ -182,7 +190,7 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                         <label className="cpm-field"><span>{t('customPackUi.nameIt')}</span>
                             <input type="text" value={f.nameIt ?? ''} aria-label={`${t('customPackUi.nameIt')} ${i + 1}`} onChange={e => patchFeature(i, { nameIt: e.target.value })} /></label>
                         <label className="cpm-field"><span>{t('customPackUi.level')}</span>
-                            <input type="number" min={1} max={20} value={f.level} aria-label={`${t('customPackUi.level')} ${i + 1}`} onChange={e => patchFeature(i, { level: Number(e.target.value) })} /></label>
+                            <CustomNumberInput min={1} max={20} value={f.level} aria-label={`${t('customPackUi.level')} ${i + 1}`} onValue={n => patchFeature(i, { level: n ?? 0 })} /></label>
                     </div>
                     <label className="cpm-field"><span>{t('customPackUi.description')}</span>
                         <textarea rows={2} value={f.description} aria-label={`${t('customPackUi.description')} ${i + 1}`} onChange={e => patchFeature(i, { description: e.target.value })} /></label>
@@ -200,7 +208,7 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                 const s = specials.find(x => x.id === g.specialId);
                 return (
                     <div key={i} className="cpm-req-row">
-                        <span className="cpm-req-type">{s ? (language === 'it' && s.nameIt ? s.nameIt : s.name) : g.specialId}</span>
+                        <span className="cpm-req-type">{s ? (language === 'it' && s.nameIt ? s.nameIt : s.name) : t('customPackUi.missing')}</span>
                         <span>{t('customPackUi.level')} {g.level}</span>
                         <button type="button" className="cpm-link-btn" onClick={() => set('specials', d.specials.filter((_, j) => j !== i))}>{t('customPackUi.delete')}</button>
                     </div>
@@ -211,7 +219,7 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                     <option value="">{t('customOriginUi.pickSpecial')}</option>
                     {specials.map(s => <option key={s.id} value={s.id}>{language === 'it' && s.nameIt ? s.nameIt : s.name}</option>)}
                 </select>
-                <input type="number" min={1} max={20} value={grantLevel} aria-label={t('customPackUi.level')} onChange={e => setGrantLevel(Number(e.target.value))} />
+                <CustomNumberInput min={1} max={20} value={grantLevel} aria-label={t('customPackUi.level')} onValue={n => setGrantLevel(n ?? 0)} />
                 <button type="button" disabled={!grantPick} onClick={() => { set('specials', [...d.specials, { specialId: grantPick, level: grantLevel }]); setGrantPick(''); }}>{t('customOriginUi.assign')}</button>
             </div>
 
@@ -225,9 +233,10 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                     <h4>{t('customPackUi.preview')}</h4>
                     <strong>{preview.name}</strong>
                     <p>{t('customOriginUi.classPreview').replace('{hp}', String(preview.hp)).replace('{key}', preview.keyAbilities.map(a => abilityShortLabel(t, a)).join('/')).replace('{skills}', String(preview.skillPoints))}</p>
-                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                    <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                 </div>
             )}
+            <CustomTermWarning traits={csv(traits)} featTraits={csv(extraTraits)} declared={csv(traits)} />
             {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
@@ -241,9 +250,9 @@ export const CustomClassEditor: React.FC<{ onChanged: () => void; onEditingChang
     const { t, language } = useLanguage();
     const [editing, setEditing] = useState<{ def: CustomClass; isNew: boolean } | null>(null);
     useReportEditing(!!editing, onEditingChange);
-    const [version, setVersion] = useState(0);
-    const list = useMemo(() => getCustomPack().classes ?? [], [version]); // eslint-disable-line react-hooks/exhaustive-deps
-    const done = () => { setVersion(v => v + 1); onChanged(); };
+    useCustomArchives();
+    const list = getCustomPack().classes ?? [];
+    const done = onChanged;
 
     if (editing) {
         return <Editor initial={editing.def} isNew={editing.isNew} onCancel={() => setEditing(null)} onSave={c => { upsertCustomClass(c); setEditing(null); done(); }} />;
@@ -269,7 +278,7 @@ export const CustomClassEditor: React.FC<{ onChanged: () => void; onEditingChang
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => setEditing({ def: c, isNew: false })}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: c.name }))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: language === 'it' && c.nameIt ? c.nameIt : c.name }))) return;
                                 removeCustomClass(c.id);
                                 done();
                             }}>{t('customPackUi.delete')}</button>

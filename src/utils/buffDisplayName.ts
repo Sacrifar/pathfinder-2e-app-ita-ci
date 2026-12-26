@@ -8,7 +8,8 @@ import { IKON_BUFF_SOURCE, WARPED_BY_RAGE_BUFF_NAME, WARPED_BY_RAGE_BUFF_NAME_IT
  * I buff dell'immanenza di un ikon dell'Esemplare (`source = exemplar-ikon-immanence`, id `<source>:<ikonId>:<chiave>`,
  * nome `<Ikon> (immanence)`) mostrano in italiano «<Ikon> (immanenza)».
  */
-export function getBuffDisplayName(buff: { name: string; source?: string; id?: string }, language: 'en' | 'it'): string {
+export function getBuffDisplayName(buff: { name: string; nameIt?: string; source?: string; id?: string }, language: 'en' | 'it'): string {
+    if (language === 'it' && buff.nameIt) return buff.nameIt;
     if (language === 'it' && buff.source === IKON_BUFF_SOURCE && buff.id) {
         const ikonId = buff.id.slice(IKON_BUFF_SOURCE.length + 1).split(':')[0];
         if (ikonId === 'warped-by-rage' && buff.name === WARPED_BY_RAGE_BUFF_NAME) return WARPED_BY_RAGE_BUFF_NAME_IT;

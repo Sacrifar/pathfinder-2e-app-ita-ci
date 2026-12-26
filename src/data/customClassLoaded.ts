@@ -9,6 +9,7 @@ import type { Proficiency } from '../types/character';
 import type { CustomClass } from '../types/customClass';
 import type { ClassProgression, ProficiencyLevel } from './classProgressions';
 import { getCustomClasses, getCustomSpecialById } from '../utils/customPack';
+import { customSkillIds, customTrait } from '../utils/customTerms';
 
 export const CUSTOM_CLASS_SOURCE = 'Custom Pack';
 
@@ -71,7 +72,7 @@ export function customClassToLoaded(def: CustomClass): LoadedClass {
             unarmored: rankToLevel(def.defenses.unarmored), light: rankToLevel(def.defenses.light),
             medium: rankToLevel(def.defenses.medium), heavy: rankToLevel(def.defenses.heavy),
         },
-        trainedSkills: def.trainedSkills.map(s => s.trim().toLowerCase()),
+        trainedSkills: customSkillIds(def.trainedSkills),
         additionalSkills: def.skillPoints,
         ancestryFeatLevels: [...def.ancestryFeatLevels],
         classFeatLevels: [...def.classFeatLevels],
@@ -79,7 +80,7 @@ export function customClassToLoaded(def: CustomClass): LoadedClass {
         skillFeatLevels: [...def.skillFeatLevels],
         skillIncreaseLevels: [...def.skillIncreaseLevels],
         hasSpellcasting: !!def.spellcasting,
-        traits: def.traits.map(t => t.trim().toLowerCase()).filter(Boolean),
+        traits: def.traits.map(customTrait).filter(Boolean),
         rarity: 'common',
         description: def.description,
         source: def.source || CUSTOM_CLASS_SOURCE,

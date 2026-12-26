@@ -19,7 +19,7 @@ interface CustomBuffModalProps {
 /** Create / edit one buff of the personal library: name, Italian name, description and the shared effect editor. */
 export const CustomBuffModal: React.FC<CustomBuffModalProps> = ({ initial, editing, onSave, onClose }) => {
     useBackToClose(true, onClose);
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [name, setName] = useState(initial?.name ?? '');
     const [nameIt, setNameIt] = useState(initial?.nameIt ?? '');
     const [description, setDescription] = useState(initial?.description ?? '');
@@ -61,7 +61,7 @@ export const CustomBuffModal: React.FC<CustomBuffModalProps> = ({ initial, editi
                         {effects.length > 0 && (
                             <div className="cpm-preview">
                                 <strong>{t('customBuffUi.preview')}</strong>
-                                <ul>{effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
+                                <ul>{effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                             </div>
                         )}
                         {!effects.length && <span className="form-hint">{t('customBuffUi.needEffect')}</span>}

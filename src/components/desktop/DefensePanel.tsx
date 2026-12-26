@@ -1,3 +1,5 @@
+import { missingCustomGear } from '../../utils/customGear';
+import { missingShieldMaterial } from '../../utils/customMaterials';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from '../../utils/equippedDefense';
 import { deactivateHardlightBarrier, getBarrierBraceletKey } from '../../utils/hardlightBuckler';
 import { cannotRaiseHeldShield, getShieldDisplayStats, lowestShieldHp } from '../../utils/shieldStats';
@@ -452,7 +454,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     // Repair shield (restore HP)
     const handleRepairShield = (amount: number) => {
         if (!character.shieldState || !equippedShield) return;
-        const newHp = Math.min(shieldStats?.maxHp ?? 0, shieldCurrentHp + amount);
+        const newHp = Math.min(shieldHpLimit, shieldCurrentHp + amount);
         onCharacterUpdate({
             ...character,
             shieldState: {
@@ -465,8 +467,10 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     // Get shield state values
     // A shield implement never goes below 1 HP (a sheet saved at 0 shows 1)
     const shieldLowestHp = lowestShieldHp(character);
-    const shieldCurrentHp = Math.max(shieldLowestHp, character.shieldState?.currentHp ?? shieldStats?.maxHp ?? 0);
     const shieldMaxHp = shieldStats?.maxHp ?? 0;
+    const unknownMax = missingShieldMaterial(shieldEquippedItem?.customization);
+    const shieldHpLimit = unknownMax ? Infinity : shieldMaxHp;
+    const shieldCurrentHp = Math.min(shieldHpLimit, Math.max(shieldLowestHp, character.shieldState?.currentHp ?? shieldMaxHp));
     const shieldHardness = shieldStats?.hardness ?? 0;
     const shieldBrokenThreshold = shieldStats?.brokenThreshold ?? 0;
     const isShieldBroken = shieldCurrentHp <= shieldBrokenThreshold && shieldMaxHp > 0;
@@ -490,7 +494,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     const fastHealing = character.fastHealing || [];
     const regeneration = character.regeneration || [];
     const hasDefenseEntries = (character.resistances?.length ?? 0) + (character.immunities?.length ?? 0) + weaknesses.length + fastHealing.length + regeneration.length > 0;
-    const renderEntryMeta = (entry: { origin?: string; source?: DefenseEntrySource; conditional?: boolean; exceptions?: string[]; value?: number; doubleVs?: string[] }) => (
+    const renderEntryMeta = (entry: { origin?: string; source?: DefenseEntrySource; conditional?: boolean; condition?: string; exceptions?: string[]; value?: number; doubleVs?: string[] }) => (
         <>
             {entry.exceptions && entry.exceptions.length > 0 && (
                 <span className="defense-entry-note">({t('defense.except')} {entry.exceptions.map(typeLabel).join(', ')})</span>
@@ -498,7 +502,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
             {entry.doubleVs && entry.value !== undefined && (
                 <span className="defense-entry-note">{doubleVsText({ value: entry.value, doubleVs: entry.doubleVs }, t, language)}</span>
             )}
-            {entry.conditional && <span className="defense-entry-note" title={t('defense.situationalHint')}>{t('defense.situational')}</span>}
+            {entry.conditional && <span className="defense-entry-note" title={t('defense.situationalHint')}>{t('defense.situational')}{entry.condition && ` · ${entry.condition}`}</span>}
             {entry.origin === 'derived' && entry.source && (
                 <span className="defense-entry-source" title={t('defense.derivedHint')}>{sourceLabel(entry.source)}</span>
             )}
@@ -682,6 +686,13 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                         <Icon name="close" />
                                     </button>
                                 </div>
+                            ) : missingCustomGear(character.equippedArmor, 'armors') ? (
+                                <div className="equipped-item">
+                                    <span className="item-name">{t('customPackUi.missing')} · {character.equipment?.find(e => e.id === character.equippedArmor)?.name || character.equippedArmor}</span>
+                                    <button className="unequip-btn" onClick={handleUnequipArmor} aria-label={t('actions.unequip')}>
+                                        <Icon name="close" />
+                                    </button>
+                                </div>
                             ) : (
                                 <button className="equip-btn" onClick={() => openBrowser('armor')}>
                                     {t('actions.equipArmor') || 'Equip Armor'}
@@ -748,13 +759,13 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                     {/* Shield HP Bar */}
                                     <div className="shield-hp-section">
                                         <div className="shield-hp-header">
-                                            <span><EquipmentIcon type="shieldHealth" /> {t('stats.hpShort')}: {shieldCurrentHp}/{shieldMaxHp}</span>
+                                            <span><EquipmentIcon type="shieldHealth" /> {t('stats.hpShort')}: {shieldCurrentHp}/{unknownMax ? '?' : shieldMaxHp}</span>
                                             <span className="broken-threshold">{t('ui.brokenThresholdShort')} {shieldBrokenThreshold}</span>
                                         </div>
                                         <div className="shield-hp-bar">
                                             <div
                                                 className={`shield-hp-fill ${isShieldBroken ? 'broken' : ''} ${isShieldDestroyed ? 'destroyed' : ''}`}
-                                                style={{ width: `${(shieldCurrentHp / shieldMaxHp) * 100}%` }}
+                                                style={{ width: `${(shieldCurrentHp / shieldHpLimit) * 100}%` }}
                                             />
                                         </div>
                                         <div className="shield-hp-controls">
@@ -777,7 +788,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                             <button
                                                 className="hp-btn repair"
                                                 onClick={() => handleRepairShield(5)}
-                                                disabled={shieldCurrentHp >= shieldMaxHp}
+                                                disabled={shieldCurrentHp >= shieldHpLimit}
                                                 title={t('ui.repair5')}
                                             >
                                                 +5
@@ -785,7 +796,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                             <button
                                                 className="hp-btn repair full"
                                                 onClick={() => handleRepairShield(shieldMaxHp)}
-                                                disabled={shieldCurrentHp >= shieldMaxHp}
+                                                disabled={unknownMax || shieldCurrentHp >= shieldMaxHp}
                                                 title={t('ui.fullRepair')}
                                             >
                                                 {t('defense.shieldRepairFull')}
@@ -807,6 +818,13 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                         ) : (
                                             <><Icon name="arrow-up" /> {t('defense.raiseShield')}</>
                                         )}
+                                    </button>
+                                </div>
+                            ) : missingCustomGear(character.equippedShield, 'shields') ? (
+                                <div className="equipped-item">
+                                    <span className="item-name">{t('customPackUi.missing')} · {character.equipment?.find(e => e.id === character.equippedShield)?.name || character.equippedShield}</span>
+                                    <button className="unequip-btn" onClick={handleUnequipShield} aria-label={t('actions.unequip')}>
+                                        <Icon name="close" />
                                     </button>
                                 </div>
                             ) : (

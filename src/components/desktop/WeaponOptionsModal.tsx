@@ -3,6 +3,7 @@ import { Icon } from '../common/Icon';
 import React, { useState, useMemo, useEffect } from 'react';
 import { selectableEquipmentEntries } from '../../utils/equipmentSelection';
 import { localizeTrait } from '../../utils/traitLabel';
+import { CustomTermWarning } from './CustomTermWarning';
 import { runeDamageTypeLabel, runeDiceBonusLabel, runeLevelLabel, runeRarityLabel } from '../../utils/runeLabels';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { Character, EquippedItem, MaterialGrade, StrikingRune, SpecialMaterial, AbilityOverride, WeaponRunes, WeaponCustomization, WeaponExtraDamage, WeaponProficiencyOverride } from '../../types';
@@ -441,6 +442,8 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                         className="option-select"
                                     >
                                         <option value="none">{t('weapons.none') || 'None'}</option>
+                                        {isCustomId(material) && !availableMaterials.some(mat => mat.id === material) &&
+                                            <option value={material}>{t('customPackUi.missing')} · {material}</option>}
                                         {availableMaterials.map(mat => (
                                             <option key={mat.id} value={mat.id}>
                                                 {language === 'it' && mat.nameIt ? mat.nameIt : mat.name} {mat.price > 0 || isCustomId(mat.id) ? `(${t('weaponOptions.levelAbbr')} ${optionInfo(mat).level}, ${formatAmount(optionInfo(mat).price, language)} ${gp})` : `(${t('weaponOptions.priceNotListed')})`}
@@ -682,6 +685,7 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                 {t('weaponOptions.add')}
                                             </button>
                                         </div>
+                                        <CustomTermWarning traits={[...extraTraits, ...splitFreeTraitText(traitInput)]} />
                                         {extraTraits.length > 0 && (
                                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                                                 {extraTraits.map(trait => (
