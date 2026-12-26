@@ -1,0 +1,65 @@
+{
+ "which": "r2d",
+ "steps": [
+  {
+   "k": "r2d-senza-avviso",
+   "v": {
+    "txt": "Nascondi piano",
+    "rect": {
+     "x": 4,
+     "y": 875,
+     "w": 122,
+     "h": 21
+    },
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  },
+  {
+   "k": "r2d-espanso",
+   "v": {
+    "txt": "Nascondi piano",
+    "rect": {
+     "x": 4,
+     "y": 875,
+     "w": 122,
+     "h": 21
+    },
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  },
+  {
+   "k": "r2d-ridotto",
+   "v": {
+    "txt": "Nascondi piano",
+    "rect": {
+     "x": 4,
+     "y": 875,
+     "w": 122,
+     "h": 21
+    },
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  },
+  {
+   "k": "r2d-dopo-click",
+   "v": {
+    "txt": "Mostra piano",
+    "rect": {
+     "x": 4,
+     "y": 874,
+     "w": 108,
+     "h": 21
+    },
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  }
+ ]
+}
