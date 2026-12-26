@@ -1,0 +1,42 @@
+{
+ "Advanced Blood Potency": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento stregone (meta' livello) non offerta"
+ },
+ "Basic Blood Potency": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento stregone 1-2; filtro livello non verificato"
+ },
+ "Basic Bloodline Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo di stirpe in devotionSpellSources/archetypeSpellFeats"
+ },
+ "Basic Sorcerer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Bloodline Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "ampiezza del repertorio (dedicationSpellcasting)"
+ },
+ "Expert Sorcerer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Sorcerer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Sorcerer Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "stirpe, abilita', repertorio e competenza (archetypeSpellFeats, bloodlineSkills, featChoiceParsing)"
+ }
+}

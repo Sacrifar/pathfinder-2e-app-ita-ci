@@ -1,0 +1,67 @@
+{
+ "Cracked Mountain": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Crushing Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gathering Moss": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gravel Guts": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Mountain Skin": {
+  "status": "A",
+  "priority": "M",
+  "note": "armature media/pesante addestrate (subfeatures, ActiveEffectLike defenses)"
+ },
+ "Rupture Stomp": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stalwart Chant": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration/Resistance con predicato non lette"
+ },
+ "Stalwart Defender Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Tenacious Stance) non letto"
+ },
+ "Stalwart Song": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (reazione, opzionale)"
+ },
+ "Stone Body": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tunnel Wall": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unshaken in Iron": {
+  "status": "D",
+  "priority": "L",
+  "note": "Resistance dipendenti da specializzazione armatura non lette"
+ },
+ "Upset Balance": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Atletica con predicato (reazione, opzionale)"
+ }
+}

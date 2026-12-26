@@ -1,0 +1,405 @@
+/**
+ * Gunslinger Archetype Modal Styles
+ * Based on gunslinger-modal.css with adjustments for archetype-specific UI
+ */
+
+.gunslinger-archetype-modal-content {
+    padding: 20px;
+    max-width: 800px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================*/
+
+.gunslinger-archetype-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.gunslinger-archetype-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: 2px solid #2c3e50;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.gunslinger-archetype-tab:hover {
+    background: #3d566e;
+    border-color: #e67e22;
+}
+
+.gunslinger-archetype-tab.active {
+    background: #b34700;
+    border-color: #b34700;
+    border-bottom-color: #b34700;
+    margin-bottom: -10px;
+}
+
+.gunslinger-archetype-tab .badge {
+    text-transform: none;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 0.85em;
+    font-weight: normal;
+    color: #fff;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================*/
+
+.archetype-info {
+    margin-bottom: 20px;
+}
+
+:where(.gunslinger-archetype-modal-content) .section-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--desktop-text);
+    margin-bottom: 10px;
+}
+
+:where(.gunslinger-archetype-modal-content) .subsection-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #e67e22;
+    margin: 15px 0 10px 0;
+}
+
+.archetype-description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.way-display {
+    background: rgba(211, 84, 0, 0.1);
+    border: 1px solid #d35400;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.way-description {
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.way-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.way-skill h5,
+.way-weapons h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+.way-skill-name {
+    color: #ff8c00;
+    font-style: italic;
+}
+
+.way-weapons ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.proficiency-display {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.proficiency-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.proficiency-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.prof-label {
+    font-weight: 500;
+}
+
+.prof-value {
+    font-style: italic;
+}
+
+/* nel contenitore: `.prof-value` lo disegna anche il catalogo delle classi */
+.gunslinger-archetype-modal-content .prof-value {
+    color: #ff8c00;
+}
+
+.deeds-display {
+    background: rgba(155, 89, 182, 0.1);
+    border: 1px solid #9b59b6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.deeds-display h3 {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.deeds-display ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.deed-item {
+    margin-bottom: 8px;
+}
+
+.deed-source {
+    color: #95a5a6;
+    font-size: 0.9em;
+}
+
+.no-dedication {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   WAY SELECTION TAB
+   ============================================*/
+
+.way-selection {
+    padding: 10px 0;
+}
+
+.current-way {
+    margin-bottom: 20px;
+}
+
+.way-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.way-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.way-card:hover {
+    border-color: #e67e22;
+}
+
+.way-card.selected {
+    background: rgba(211, 84, 0, 0.2);
+    border-color: #d35400;
+}
+
+.way-card .way-name {
+    font-weight: bold;
+    color: #ff8c00;
+    margin-bottom: 5px;
+}
+
+.way-card .way-skill {
+    color: #5dade2;
+    font-size: 0.9em;
+    margin-bottom: 8px;
+}
+
+.way-card .way-desc {
+    font-size: 0.85em;
+    color: #bdc3c7;
+    margin-bottom: 8px;
+}
+
+.way-card .way-deeds {
+    font-size: 0.75em;
+    color: #95a5a6;
+}
+
+/* ============================================
+   DEEDS TAB
+   ============================================*/
+
+.deeds-tab {
+    padding: 10px 0;
+}
+
+.deed-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+.deed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.deed-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: border-color 0.2s ease;
+}
+
+.deed-card:hover {
+    border-color: #e67e22;
+}
+
+.deed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.deed-name {
+    font-weight: bold;
+    color: #ff8c00;
+}
+
+.deed-level {
+    background: rgba(211, 84, 0, 0.2);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: #ff8c00;
+}
+
+.deed-source {
+    color: #95a5a6;
+    font-size: 0.9em;
+}
+
+.no-deeds {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================*/
+
+.feats-tab {
+    padding: 10px 0;
+}
+
+.feat-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+.feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.feat-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: border-color 0.2s ease;
+}
+
+.feat-card:hover {
+    border-color: #e67e22;
+}
+
+.feat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.feat-name {
+    font-weight: bold;
+}
+
+.feat-level {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.gunslinger-archetype-modal-content .feat-level {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+}
+
+.feat-description {
+    color: #bdc3c7;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.no-feats {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================*/
+
+@media (max-width: 600px) {
+    .gunslinger-archetype-tabs {
+        flex-wrap: wrap;
+    }
+
+    .gunslinger-archetype-tab {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 120px;
+    }
+
+    .way-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .way-details {
+        grid-template-columns: 1fr;
+    }
+}
