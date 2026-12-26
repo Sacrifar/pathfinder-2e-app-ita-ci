@@ -1,0 +1,93 @@
+.pwa-update-notice {
+    position: fixed;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    right: 1rem;
+    z-index: 100000;
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid var(--color-secondary-500);
+    border-radius: 0.5rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: 0 4px 24px #0006;
+    font-size: 0.875rem;
+}
+
+/* Both notices (update available, content that did not load) live in ONE fixed stack: with the same class and the same fixed position they would overlap after a deploy (lotto H9b).
+   Alone (no stack) `.pwa-update-notice` stays fixed as before. The stack lets clicks through where it is empty. */
+.pwa-notice-stack {
+    position: fixed;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    right: 1rem;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(26rem, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.pwa-notice-stack > .pwa-update-notice {
+    position: static;
+    width: auto;
+    pointer-events: auto;
+}
+
+/* The home scrolls past the notices instead of being covered by them (375 px: the last button): room for one notice, or for two.
+   These rem values are only the FALLBACK: at runtime `utils/noticeClearance.ts` (ResizeObserver) writes both variables on <html> = real height of the stack + its bottom offset + 1rem (lotto H9c;
+   at 375 px two notices are 317 px tall, 17rem was not enough). Inline on <html> wins over this :root rule. */
+:root {
+    --pwa-notice-clearance: calc(10rem + env(safe-area-inset-bottom, 0px));
+    --pwa-notice-clearance-two: calc(17rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Only below 1024 px: from there up the notice (26rem at the right edge, x 1008-1424 at 1440 px) does not reach the centred content nor the language button (around x 720), and the
+   centred home must not jump when a notice appears. Below ~1000 px they overlap. */
+@media (max-width: 1023.98px) {
+    body:has(.pwa-notice-stack > .pwa-update-notice) .home-page-minimal {
+        padding-bottom: var(--pwa-notice-clearance);
+    }
+
+    body:has(.pwa-notice-stack > .pwa-update-notice + .pwa-update-notice) .home-page-minimal {
+        padding-bottom: var(--pwa-notice-clearance-two);
+    }
+
+    /* The home's language button is fixed at the bottom centre (components.css) and would sit under the notices, out of reach of the padding above: while a notice is up it joins the page flow
+       (so the same padding clears it and it scrolls above the notices) */
+    body:has(.pwa-notice-stack > .pwa-update-notice) .language-toggle-container {
+        position: static;
+        transform: none;
+        margin-top: var(--space-6);
+    }
+}
+
+/* Local fallback of a part whose chunk did not load (ChunkBoundary): inline in the page, the global notice above says why */
+.chunk-fallback {
+    padding: 1rem;
+    text-align: center;
+}
+
+.chunk-fallback p {
+    margin: 0 0 0.5rem;
+}
+
+.pwa-update-notice p {
+    margin: 0.5rem 0 0.75rem;
+    line-height: 1.4;
+}
+
+.pwa-update-notice button {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-secondary-500);
+    border-radius: 0.25rem;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pwa-update-notice button:hover,
+.pwa-update-notice button:focus-visible {
+    outline: 2px solid var(--color-secondary-500);
+    outline-offset: 2px;
+}
