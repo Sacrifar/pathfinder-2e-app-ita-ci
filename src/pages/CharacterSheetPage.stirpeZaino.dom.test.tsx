@@ -1,0 +1,133 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('firebase/firestore', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../services/firebase', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirebase);
+
+import { ancestries, getGear, heritages } from '../data';
+import { buildGearEquipmentItem } from '../utils/sheetCharacterActions';
+import { importCharacterFromJSON } from '../utils/characterExport';
+import { SHEET_MOBILE_MEDIA_QUERY } from '../hooks/useMediaQuery';
+import { ELEMENTAL_SCHOOL_ID } from '../utils/wizardArcaneSchool';
+import { personaggio } from './personaggioTestUtils';
+import { apriScheda, chiudiPagina, conTesto, guerriero, premi, preparaPagina, pulsante, riapri, salvato, scheda, scrivi, tutti, uno } from './schedaVeraTestUtils';
+
+const oggetto = (name: string) => buildGearEquipmentItem(getGear().find(g => g.name === name)!);
+
+afterEach(chiudiPagina);
+
+for (const mobile of [false, true]) describe(mobile ? 'Telefono' : 'Computer', () => {
+    beforeEach(() => {
+        preparaPagina();
+        vi.spyOn(console, 'log').mockImplementation(() => undefined);
+        if (mobile) {
+            const match = window.matchMedia.bind(window);
+            vi.spyOn(window, 'matchMedia').mockImplementation(q => match(q === SHEET_MOBILE_MEDIA_QUERY ? 'screen' : q));
+        }
+    });
+
+    const riga = (id: string, testo: string) => mobile ? conTesto('button.mobile-build-choice', testo) : uno(`[data-testid="plan-${id}"]`);
+    async function apri(sezione: 'gear' | 'build') {
+        if (mobile) {
+            await premi(pulsante('Altro'));
+            await premi(pulsante(sezione === 'build' ? 'Creazione e livelli' : 'Equipaggiamento'));
+        } else if (sezione === 'gear') await scheda('gear');
+    }
+
+    it('riconfermare Umano conserva Umano Abile e la sua abilità anche alla riapertura', async () => {
+        const ancestryId = ancestries.find(a => a.name === 'Human')!.id;
+        const heritageId = heritages.find(h => h.name === 'Skilled Human')!.id;
+        await apriScheda(guerriero({ ancestryId, heritageId, heritageSkillChoice: 'stealth' }));
+        await apri('build');
+        const controlla = () => {
+            expect(riga('heritage', 'Lignaggio').textContent).toContain('Umano Abile');
+            expect(salvato()).toMatchObject({ heritageId, heritageSkillChoice: 'stealth' });
+        };
+        controlla();
+        await premi(riga('ancestry', 'Stirpe'));
+        await premi('.ancestry-browser .modal-btn-primary');
+        controlla();
+        await riapri();
+        controlla();
+        await premi(riga('ancestry', 'Stirpe'));
+        await premi(`[data-testid="ancestry-${ancestries.find(a => a.name === 'Elf')!.id}"]`);
+        await premi('.ancestry-browser .modal-btn-primary');
+        expect(salvato().heritageId).toBeFalsy();
+        expect(salvato().heritageSkillChoice).toBeUndefined();
+    });
+
+    it('riconfermare la Scuola Elementale conserva il Fuoco', async () => {
+        await apriScheda(personaggio('Wizard', { classSpecializationId: ELEMENTAL_SCHOOL_ID, wizardElement: 'fire' }));
+        await apri('build');
+        expect(riga('wizard-element', 'Fuoco').textContent).toContain('Fuoco');
+        await premi(riga('wizard-school', 'Scuola Elementale'));
+        await premi('.plan-choice-modal .modal-btn-primary');
+        expect(salvato().wizardElement).toBe('fire');
+        await riapri();
+        expect(riga('wizard-element', 'Fuoco').textContent).toContain('Fuoco');
+    });
+
+    it('compra il Sacco e lo ritrova fra i contenitori con capienza 8', async () => {
+        await apriScheda(guerriero({ currency: { gp: 1, sp: 0, cp: 0, pp: 0 } }));
+        await apri('gear');
+        await premi('.gear-panel .header-btn');
+        await scrivi(uno('.search-bar input'), 'Sacco');
+        await premi(tutti('.equipment-item-name').find(e => e.textContent === 'Sacco')!);
+        await premi('.buy-btn');
+        expect(tutti('.container-capacity').map(e => e.textContent)).toEqual(['0/8']);
+        await riapri();
+        if (!mobile) await scheda('gear');
+        expect(uno('.container-name').textContent).toBe('Sacco');
+    }, 20000);
+
+    it('riapre un Sacco vecchio con la Corda, anche importando il JSON', async () => {
+        const sacco = { ...oggetto('Sack'), isContainer: false, capacity: undefined };
+        const pg = guerriero({ equipment: [sacco, { ...oggetto('Rope'), containerId: sacco.instanceId }] });
+        const c = mobile ? await importCharacterFromJSON(new File([JSON.stringify(pg)], 'pg.json')) : pg;
+        await apriScheda(c);
+        await apri('gear');
+        expect(tutti('.container-capacity').map(e => e.textContent)).toEqual(['L/8']);
+        expect(salvato().equipment[1].containerId).toBe(sacco.instanceId);
+        expect(salvato().equipment[0]).toMatchObject({ isContainer: true, capacity: 8 });
+    });
+
+    it('lo Zaino passa da L a zero indossato e a L riposto nel Baule', async () => {
+        const baule = oggetto('Chest');
+        await apriScheda(guerriero({ equipment: [oggetto('Backpack'), baule] }));
+        await apri('gear');
+        const volume = () => uno('.gear-bulk', conTesto('.gear-item', 'Zaino')).textContent;
+        expect(volume()).toBe('L');
+        await premi(conTesto('.gear-item', 'Zaino'));
+        await scrivi(uno('.item-carry-position select'), 'worn');
+        expect(volume()).toBe('-');
+        await scrivi(uno('.item-carry-position select'), 'container:' + baule.instanceId);
+        expect(uno('.item-bulk').textContent).toContain('Volume: L');
+        expect(tutti('.container-capacity').map(e => e.textContent)).toContain('L/8');
+    });
+
+    for (const lingua of mobile ? ['it'] : ['it', 'en']) for (const n of [0, 1, 2]) it(`elimina il contenitore con ${n} oggetti solo dopo la conferma (${lingua})`, async () => {
+        localStorage.setItem('pf2e-language', lingua);
+        const zaino = oggetto('Backpack');
+        const figli = Array.from({ length: mobile && n ? 1 : n }, () => ({ ...oggetto('Torch'), quantity: mobile ? n : 1, containerId: zaino.instanceId }));
+        await apriScheda(guerriero({ equipment: [zaino, ...figli] }));
+        await apri('gear');
+        const conferma = vi.fn(() => false);
+        vi.stubGlobal('confirm', conferma);
+        await premi('.container-delete-btn');
+        expect(conferma).toHaveBeenCalledWith(lingua === 'en' ? [
+            'Delete this container?',
+            'Delete this container? The item inside will return to your inventory.',
+            'Delete this container? The 2 items inside will return to your inventory.',
+        ][n] : [
+            'Eliminare questo contenitore?',
+            'Eliminare questo contenitore? L’unico oggetto al suo interno tornerà nell’inventario.',
+            'Eliminare questo contenitore? I 2 oggetti al suo interno torneranno nell’inventario.',
+        ][n]);
+        expect(salvato().equipment).toHaveLength(figli.length + 1);
+        conferma.mockReturnValue(true);
+        await premi('.container-delete-btn');
+        expect(salvato().equipment.map(e => e.containerId)).toEqual(Array(figli.length).fill(undefined));
+        expect(salvato().equipment.map(e => e.quantity)).toEqual(figli.map(e => e.quantity));
+    });
+});

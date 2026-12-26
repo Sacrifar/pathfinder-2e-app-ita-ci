@@ -1,0 +1,32 @@
+{
+ "Advanced Breakthrough": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento inventore (meta' livello) non offerta"
+ },
+ "Basic Breakthrough": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento inventore 1-2; filtro livello non verificato"
+ },
+ "Basic Modification": {
+  "status": "P",
+  "priority": "M",
+  "note": "nessun riferimento diretto: modifica base non applicata alla scheda"
+ },
+ "Brilliant Crafter": {
+  "status": "A",
+  "priority": "M",
+  "note": "Artigianato esperto/maestro con formula (featSkillEffects) + CD di classe inventore con predicato"
+ },
+ "Explosion": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem concede l'azione/talento Explode; non risolto se azione"
+ },
+ "Inventor Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "CD di classe inventore Int (subfeatures), Artigianato (ActiveEffectLike); innovazione/ChoiceSet/GrantItem e flag explode: applicazione per l'archetipo non verificata (ItemAlteration non letta); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ }
+}
