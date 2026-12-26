@@ -1,0 +1,67 @@
+{
+ "Cutting Heaven, Crushing Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flowing Palm Deflection": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier CA non letto"
+ },
+ "Gods' Palm": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Intercepting Hand": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem/ItemAlteration non letti"
+ },
+ "Kaiju Defense Oath": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno/TS con predicato (opzionale)"
+ },
+ "Sacred Wilds Oath": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Diplomazia con predicato (opzionale)"
+ },
+ "Sheltering Pulse": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spirit of the Blade": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Spirit Warrior Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "Strike/ItemAlteration/GrantItem non letti (pugno d6 con tratto parata)"
+ },
+ "Sword-Light Wave": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Sword of Sealing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Transcendent Deflection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tricksterbane Oath": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione/prove con predicato (opzionale)"
+ }
+}
