@@ -1,0 +1,23 @@
+.cpe-block { border: 1px solid var(--desktop-border-light); border-radius: 6px; padding: 8px; margin: 8px 0; min-width: 0; }
+.cpe-block legend { padding: 0 6px; font-size: 0.85rem; font-weight: 600; }
+.cpe-attrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.cpe-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 4px 12px; }
+.cpe-add { margin: 4px 0; }
+.cpe-hint { font-size: 0.8rem; opacity: 0.75; margin: 4px 0 8px; }
+.cpe-kinds { flex-wrap: wrap; }
+.cpe-editor .cpm-field.cpm-inline { flex-direction: row; align-items: center; gap: 6px; }
+.cpe-editor .cpm-field.cpm-inline input { width: auto; }
+.custom-pack-modal .cpe-block button, .custom-pack-modal .cpe-add { min-height: 32px; }
+@media (max-width: 480px) {
+    .cpe-attrs { grid-template-columns: repeat(3, 1fr); }
+    .cpe-checks { grid-template-columns: 1fr; }
+}
+
+/* Buttons of the form (add / delete): real buttons with room between them, not bare text stuck together */
+.cpe-editor .cpe-block { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.cpe-editor .cpe-block > .cpm-grid, .cpe-editor .cpe-block > .cpe-attrs { align-self: stretch; width: 100%; }
+.cpe-editor .cpm-link-btn { padding: 4px 10px; border: 1px solid var(--desktop-border-light); border-radius: 4px; background: var(--bg-secondary, #2a2a2a); }
+.cpe-editor .cpe-add { margin: 4px 8px 4px 0; padding: 4px 10px; border: 1px solid var(--desktop-border-light); border-radius: 4px; background: var(--bg-secondary, #2a2a2a); color: inherit; cursor: pointer; }
+
+/* Save / Cancel stay in view while scrolling the long pet form (bottom offset cancels the .modal-content bottom padding, so fields never show through below the bar) */
+.cpe-editor .cpm-editor-actions { position: sticky; bottom: -0.75rem; z-index: 1; padding: 8px 0; background: var(--bg-elevated, var(--bg-secondary, #1a1a1a)); border-top: 1px solid var(--desktop-border-light); }

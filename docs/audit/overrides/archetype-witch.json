@@ -1,0 +1,37 @@
+{
+ "Advanced Witchcraft": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento strega (meta' livello) non offerta"
+ },
+ "Basic Witch Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Basic Witchcraft": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento strega 1-2; ActiveEffectLike familiarAbilities non verificata"
+ },
+ "Expert Witch Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Witch Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Patron's Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "ampiezza degli slot (dedicationSpellcasting, ARCHETYPE_BREADTH_FEATS)"
+ },
+ "Witch Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "patrono, famiglio e competenza di lancio (witchPatron, dedicationSpellcasting)"
+ }
+}

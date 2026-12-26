@@ -1,0 +1,13 @@
+import { launch, ready, openPack, tab, newBtn, save, fillIn, setSel, done, shot, dumpControls } from '../lib.mjs';
+const { ctx, page, logs } = await launch({ profile: 'p1' });
+await ready(page); await openPack(page);
+const m = () => page.locator('.custom-pack-modal');
+await tab(page, /Incantesimi/); await newBtn(page); await fillIn(page, 'Nome', 'Test Fuoco'); await fillIn(page, 'Nome italiano', 'Fuoco di Prova');
+await m().getByLabel('Arcana').check(); await fillIn(page, 'Raggio', '30 piedi'); await fillIn(page, 'Bersagli', '1 creatura');
+await m().getByLabel('Infligge danni').check(); await page.waitForTimeout(400);
+console.log((await dumpControls(page)).split('\n').filter(l=>/danni|Danno|Dado|Tipo|Aument|Potenz|dadi|Formula|Rango/i.test(l)).slice(0,20).join('\n'));
+await shot(page, 'b-spell');
+await fillIn(page, 'Dadi', '3d6'); await fillIn(page, 'Descrizione', 'Palla di fuoco di prova'); await save(page);
+console.log((await page.evaluate(() => document.querySelector('.custom-pack-modal').innerText)).split('\n').filter(l=>/\(\d+\)|Prova/.test(l)).join(' | '));
+await tab(page, /^(Pet|Compagni)/); console.log((await page.evaluate(() => document.querySelector('.custom-pack-modal').innerText)).split('\n').slice(15,30).join(' | '));
+await done(ctx, logs, 'crea-incantesimo-pack');
