@@ -1,0 +1,37 @@
+{
+ "Defender's Grit": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Diehard) non letto"
+ },
+ "Guarded Mind": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Guard's Fury": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem, AdjustModifier danno con predicato non letti"
+ },
+ "Protective Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tight Follower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ulfen Guard Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Warfare Lore (featSkillGrants); GrantItem (Designate Ally) non letto"
+ },
+ "Wounded Party": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
