@@ -1,0 +1,6 @@
+{
+ "_formato": "slugs: { \"<slug della voce>\": \"motivo/commit\" }. Voci con RollOption a piu' suboptions o ChoiceSet la cui scelta e' offerta dall'interfaccia: senza questa dichiarazione (o rulesSelections.<flag> nelle regole) l'audit le classifica P/M.",
+ "slugs": {
+  "weapon-infusion": "1e5238ab: tutte le varianti su Elemental Blast"
+ }
+}
