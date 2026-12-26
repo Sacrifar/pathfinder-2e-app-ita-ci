@@ -1,0 +1,477 @@
+{
+ "Commander's Banner": {
+  "status": "P",
+  "priority": "H",
+  "note": "calcolato: +1 status ai TS Volonta' contro paura come modificatore opzionale sul tiro (condizione item:trait:fear), solo con l'interruttore 'commanders-banner' acceso nel pannello situazionale (supplemento in classFeatureChoices, 'commanders-banner' in APPLIED_CLASS_FEATURES); stato piantato scrivibile da CommanderModal. Non modellati: aura/raggio sugli alleati, CD contro paura, Frightened 1 se distrutto"
+ },
+ "Drilled Reactions": {
+  "status": "P",
+  "priority": "M",
+  "note": "contatore manuale per round (commanderTactics.drilledReactionsGiven) con massimo 1/2/4 da Drilled/Practiced Reflexes in CommanderModal; la reazione dell'alleato e' al tavolo"
+ },
+ "Shield Block": {
+  "status": "A",
+  "priority": "M",
+  "note": "concesso come talento generale (grantedBy class:commander:shield-block, ensureCommanderShieldBlock in recalculateCharacterInner); fix isCommander (confronto ID in minuscolo non combaciava mai)"
+ },
+ "Tactics": {
+  "status": "P",
+  "priority": "H",
+  "note": "folio: 5 al liv 1, +2 ai liv 7/15/19 e +2 per Tactical Expansion (getTacticsFolioSize); preparate 3/4/5/6 +1 con Efficient Preparation (getMaxPreparedTactics, unica fonte per WeaponsPanel, DesktopCharacterLayout, CharacterSheetPage e CommanderModal); tier/categoria letti dai tag Foundry (commander-expert-tactic ecc., LoadedAction.tags); CommanderModal ora usa le tattiche reali e character.tactics (dati inventati rimossi). Squadmate: elenco nomi con massimo 2+Int nel tab stendardo. Non gestito: preparazione giornaliera/10 min, effetti delle tattiche (solo testo)"
+ },
+ "Warfare Expertise": {
+  "status": "A",
+  "priority": "H",
+  "note": "Warfare Lore creata come lore di classe (Battlecry!: addestrata al liv 1) e progressione esperta al 3, maestra al 7, leggendaria al 15 (resolveLoreSkills); initiativeSkill la offre per l'iniziativa. Recall Knowledge narrativo"
+ },
+ "Military Expertise": {
+  "status": "A",
+  "priority": "M",
+  "note": "armi/senz'armi esperte al liv 5; Specializzazione Critica automatica mostrata in WeaponsPanel per armi con competenza >= esperto (hasMilitaryExpertiseCritSpec)"
+ },
+ "Expert Tactician": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD di classe esperta al liv 7, +2 tattiche nel folio, preparate 4, Warfare Lore maestra: tutto calcolato"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno +2/+3/+4 per competenza esperto/maestro/leggendario dal liv 7 (utils/weaponSpecialization.ts, default 7/15, usato da damageBreakdown); regola Foundry non letta ma risultato equivalente"
+ },
+ "Fortitude Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperta al liv 9 (savingThrows.fortitude in classProgressions, coerente con la lista oggetti della classe Foundry)"
+ },
+ "Armor Expertise": {
+  "status": "P",
+  "priority": "L",
+  "note": "competenze armatura leggera/media/pesante/senza armatura esperte al liv 11 (classProgressions); effetti di specializzazione armatura (Resistance) non applicati"
+ },
+ "Commanding Will": {
+  "status": "A",
+  "priority": "M",
+  "note": "Volonta' maestra al liv 11; successo -> critico nei TS Volonta' gia' calcolato da saveDegreeUpgrades (rango maestro), ora con il nome della feature"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione maestra al liv 13 (perception in classProgressions, coerente con la lista oggetti della classe Foundry)"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/senz'armi maestre al liv 13 (classProgressions); alimenta anche Weapon Specialization +3"
+ },
+ "Battlefield Intuition": {
+  "status": "A",
+  "priority": "M",
+  "note": "Riflessi maestri al liv 15; successo -> critico nei TS Riflessi calcolato da saveDegreeUpgrades, ora con il nome della feature"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno raddoppiato (+4/+6/+8) dal liv 15 (utils/weaponSpecialization.ts, default 7/15, usato da damageBreakdown)"
+ },
+ "Master Tactician": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD di classe maestra al liv 15, +2 tattiche nel folio, preparate 5, Warfare Lore leggendaria: tutto calcolato"
+ },
+ "Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenze armatura maestre al liv 17 (classProgressions)"
+ },
+ "Legendary Tactician": {
+  "status": "A",
+  "priority": "M",
+  "note": "CD di classe leggendaria al liv 19, +2 tattiche nel folio, preparate 6: tutto calcolato"
+ },
+ "Armored Regiment Training": {
+  "status": "A",
+  "priority": "-",
+  "note": "Ingombro: armatura pesante -1 Bulk (featSupplementRules -> encumbrance.getHeavyArmorBulkReduction); riposare in armatura e velocita' di viaggio sono narrativi"
+ },
+ "Commander's Companion": {
+  "status": "P",
+  "priority": "M",
+  "note": "scheda Compagno in CommanderModal: il giocatore sceglie il tipo tra i compagni animali (scelta di piano companion-commander-type); stadio young/mature/nimble-savage da Battle-Tested (6) e Battle-Hardened (10) via animalCompanion (source 'commander', character.commanderCompanion). Non modellati: Peerless Mascot (specializzazione propria), stendardo sul compagno, squadmate e reazione extra"
+ },
+ "Deceptive Tactics": {
+  "status": "P",
+  "priority": "M",
+  "note": "promemoria con grado di Warfare Lore su Creare Diversivo/Fintare (SkillActionsModal); Lengthy Diversion concesso automaticamente (grantedBy); il tiro non e' sostituito automaticamente"
+ },
+ "Officer's Medical Training": {
+  "status": "P",
+  "priority": "M",
+  "note": "Medicina addestrata via ActiveEffectLike; Int al posto di Saggezza per Medicina (recalculateSkills); Battle Medicine concesso automaticamente (grantedBy). Non gestita la regola 'gia' addestrato: scegli un'altra skill'"
+ },
+ "Plant Banner": {
+  "status": "P",
+  "priority": "M",
+  "note": "CommanderModal (tab stendardo) mostra PF temporanei 4+4 ogni 4 livelli, Durezza extra livello+Int e nota emanazione->esplosione +10 ft (getPlantBannerTempHp/Hardness); l'applicazione agli alleati e' al tavolo (nessun tracciamento alleati)"
+ },
+ "Adaptive Stratagem": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; la preparazione libera delle tattiche nel foglio rende la sostituzione di fatto manuale"
+ },
+ "Defensive Swap": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione)"
+ },
+ "Guiding Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: +1/+2 circostanza al prossimo alleato non modellato (effetto su altri personaggi)"
+ },
+ "Rapid Assessment": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (innesco iniziativa); il detector getRapidAssessmentMaxChecks e' codice morto"
+ },
+ "Set-Up Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: Off-Guard ai prossimi attacchi alleati non modellato"
+ },
+ "Tactical Expansion": {
+  "status": "P",
+  "priority": "M",
+  "note": "+2 tattiche nel folio per ogni acquisto (getTacticsFolioSize); la scheda mostra la scelta tattiche al livello in cui si prende il talento. Il vincolo di tier/ChoiceSet per tattica e il GrantItem non sono modellati (si sceglie dal TacticBrowser). Rimosso il vecchio bonus errato alle preparate"
+ },
+ "Banner Twirl": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Occultamento da attacchi a distanza)"
+ },
+ "Banner's Inspiration": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: riduzione Spaventato/nuovo TS agli alleati non modellati"
+ },
+ "Observational Analysis": {
+  "status": "B",
+  "priority": "L",
+  "note": "AdjustModifier (+4 se il Colpo di Valutazione Combattiva e' un critico) su regola di talento non letta (AdjustModifier gestito solo per class feature in recalcModifiers); il +2 base viene da Combat Assessment"
+ },
+ "Shielded Recovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Treat Wounds/Battle Medicine con scudo; +1 CA e Riflessi all'alleato non modellati)"
+ },
+ "Unsteadying Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (penalita' -2 alle CD di manovra del bersaglio)"
+ },
+ "Battle-Tested Companion": {
+  "status": "A",
+  "priority": "-",
+  "note": "compagno maturo (companionStage, 'battle-tested-companion' -> step mature, usato da petStats); aura stendardo +10 ft non calcolata"
+ },
+ "Claim the Field": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Efficient Preparation": {
+  "status": "A",
+  "priority": "M",
+  "note": "limite preparate +1 applicato da getMaxPreparedTactics (letto da tutti i punti del foglio)"
+ },
+ "Defiant Banner": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: resistenza fisica pari a Int ad alleati nell'aura non calcolata (nemmeno su di se')"
+ },
+ "Officer's Education": {
+  "status": "P",
+  "priority": "M",
+  "note": "due Abilita' addestrate e una esperta via ChoiceSet skills + ActiveEffectLike generici (featChoiceParsing/featSkillEffects); lingua extra e talento generale gratuito non concessi; ripetibile due volte non verificato"
+ },
+ "Rallying Banner": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: cura 4d6 (+1d6 ogni 2 livelli) agli alleati non calcolata"
+ },
+ "Unrivaled Analysis": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (ItemAlteration solo descrizione); getRapidAssessmentMaxChecks e' codice morto"
+ },
+ "Battle-Hardened Companion": {
+  "status": "A",
+  "priority": "-",
+  "note": "compagno incredibile/agile-feroce (companionStage, step incredible; testato in petStats.test); azione senza Comanda Animale non tracciata"
+ },
+ "Drilled Reflexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; getDrilledReactionsMaxTargets e' codice morto"
+ },
+ "Standard-Bearer's Sacrifice": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione, CD di classe disponibile ma tiro non gestito)"
+ },
+ "Targeting Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: danno di precisione pari a Int agli alleati non modellato (ItemAlteration solo descrizione)"
+ },
+ "Fortunate Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: doppio tiro per l'alleato non modellato"
+ },
+ "Perfected Evaluations": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; getRapidAssessmentMaxChecks e' codice morto"
+ },
+ "Contact With the Enemy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Desperate Resuscitation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Medicina CD 40)"
+ },
+ "Quickening Banner": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: Rapido per alleati nell'aura non modellato"
+ },
+ "Confusing Commands": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (TS Volonta' contro CD di classe, nemici confusi non modellato)"
+ },
+ "Peerless Mascot Companion": {
+  "status": "A",
+  "priority": "-",
+  "note": "compagno specializzato con specializzazione 'peerless-mascot' (Int +2, Sag +1, Warfare Lore esperta, PF) in pets.ts/companionStage, testato in petStats.test; aura 30/60 ft come stendardo non calcolata"
+ },
+ "Demand Surrender": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (TS Volonta' contro CD di classe)"
+ },
+ "Mercenary Reversal": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (TS Volonta' contro CD di classe)"
+ },
+ "Practiced Reflexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; getDrilledReactionsMaxTargets e' codice morto"
+ },
+ "Glorious Banner": {
+  "status": "P",
+  "priority": "M",
+  "note": "con l'interruttore stendardo acceso: +1 status a CA/Tempra/Riflessi e +2 status ai TS Volonta' contro paura (modificatore opzionale), supplemento in featSupplementRules. Non modellati: raggio 60 ft/esplosione 80 ft, -2 Volonta' ai nemici"
+ },
+ "Pennant of Victory": {
+  "status": "P",
+  "priority": "M",
+  "note": "interruttore +4 status attacco/danni e +10 ft Velocita'; pulsante in CommanderModal per i 40 PF temporanei (non si sommano); frequenza 1/10 min e alleati al tavolo"
+ },
+ "Alley-Oop": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Bloody Guillotine": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Buckle-Cut Blitz": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Coordinating Maneuvers": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Corpse Crenellation": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Cry Havoc!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica nel folio, solo testo: danni 2d6 contundente+sonoro per squadmate (DamageAlteration/RollOption Foundry) e TS Tempra contro CD di classe non calcolati; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Defensive Retreat": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Demoralizing Charge": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Double Team": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "End It!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Executioner's Volley": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "For Talmandor! For Freedom!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Gather to Me!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Insta-Ballista": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Mirrored Wall": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Mountaineering Training": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica nel folio, solo testo: velocita' di scalata 20 ft e Warfare Lore al posto di Atletica non calcolati (Warfare Lore assente); tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Naval Training": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica nel folio, solo testo: velocita' di nuoto 20 ft e Warfare Lore al posto di Atletica non calcolati (Warfare Lore assente); tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Passage of Lines": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Pincer Attack": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Piranha Assault": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Pop, Drop, and Lock": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Protective Screen": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Ready, Aim, Fire!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Reload!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Roaring Charge": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Sanguine Revitalization": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Seek and Destroy": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Shadows in the Moonlight": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Shields Up!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Slip and Sizzle": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Strike Hard!": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Stupefying Raid": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Tactical Takedown": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Take the High Ground": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "The Bigger They Are": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Valkyrie's Charge": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Wait For It...": {
+  "status": "C",
+  "priority": "L",
+  "note": "tattica selezionabile/preparabile nel folio (TacticBrowser/WeaponsPanel, costo azione dal JSON Foundry), solo testo: nessun effetto calcolato; tier (basic/expert/master/legendary) letto dai tag Foundry"
+ },
+ "Shift Immanence": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione dell'Exemplar (traits divine, exemplar) finita nella cartella commander: non e' una tattica ne' una voce Commander; non e' selezionabile come tattica (manca il tratto tactic)"
+ }
+}
