@@ -1,0 +1,179 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { ancestries, classes, getFeats, getWeapons } from '../data';
+import { getGameData } from '../data/gameDataStore';
+import { createEmptyCharacter } from '../types/character';
+import { sanitizeCustomWeapon, upsertCustomGear } from '../utils/customGear';
+import { customFeatToLoaded } from '../data/customPackLoaded';
+import { emptyCustomAncestry } from '../utils/customAncestry';
+import { emptyCustomClass, sanitizeCustomClass } from '../utils/customClass';
+import { sanitizeCustomEffect, sanitizeCustomFeat, unknownPackTraits, upsertCustomAncestry, upsertCustomClass, upsertCustomDefinition } from '../utils/customPack';
+import { getSlotFeats } from '../utils/featOffers';
+import { getCharacterFeatSlots } from '../utils/levelingSchedule';
+import { getFeatsByLevel } from '../utils/printLevels';
+import { getEquippedStrikeItems, getStrikeLine } from '../utils/strikeData';
+import { apriScheda, chiudiPagina, conTesto, guerriero, premi, riapri, salvato, scheda, tutti, uno } from './schedaVeraTestUtils';
+import { preparaPacchetto, pulisciPacchetto, scegliNelPiano } from './pacchettoTestUtils';
+
+vi.mock('firebase/firestore', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../services/firebase', async () => (await import('../services/firestoreFintoTestUtils')).moduloFirebase);
+beforeEach(preparaPacchetto);
+afterEach(chiudiPagina);
+afterEach(pulisciPacchetto);
+
+const classe = 'custom:classe';
+const stirpe = 'custom:stirpe';
+const talento = (category: 'class' | 'ancestry', trait: string, i = 0) => sanitizeCustomFeat({
+    id: 'custom:prova-' + category + i, name: 'Prova ' + category + i, category, traits: [trait],
+    effects: [{ kind: 'bonus', target: 'max-hp', bonusType: 'untyped', value: 2 }],
+})!;
+
+it.each(['Ombra', 'Kholo', 'Tripkee', 'Athamaru'])('B1057/B1058 sceglie e riapre il talento di %s', async nome => {
+    upsertCustomClass(emptyCustomClass(classe, 'Ombra'));
+    upsertCustomAncestry(emptyCustomAncestry(stirpe, 'Ombra'));
+    const ancestryId = nome === 'Ombra' ? stirpe : ancestries.find(a => a.name === nome)!.id;
+    upsertCustomDefinition('feats', talento('class', 'Ombra'));
+    upsertCustomDefinition('feats', talento('ancestry', nome));
+    const pg = guerriero({ classId: classe, ancestryId });
+    await apriScheda(pg);
+    await scegliNelPiano('ancestryFeat1-0', 'Prova ancestry0');
+    await scegliNelPiano('classFeat1-1', 'Prova class0');
+    await riapri();
+    expect(Number(uno('.hp-max').textContent)).toBe(pg.hitPoints.max + 4);
+});
+
+it('B1057/B1058 nomi EN e IT, vecchi e attuali, di ogni classe e stirpe', () => {
+    for (const [category, origini] of [['class', classes], ['ancestry', ancestries]] as const) {
+        for (const origine of origini) {
+            const names = [origine.name, origine.nameIt || origine.name];
+            if (origine.name === 'Kholo') names.push('gnoll');
+            if (origine.name === 'Tripkee') names.push('grippli');
+            if (origine.name === 'Athamaru') names.push('locathah');
+            const feats = names.map((n, i) => customFeatToLoaded(talento(category, n, i)));
+            const offerti = getSlotFeats(feats, { category, level: 1, classId: origine.id, ancestryId: origine.id });
+            expect.soft(offerti.map(f => f.name), names.join('/')).toEqual(feats.map(f => f.name));
+        }
+    }
+});
+
+it('B1057 trenta nomi personali e nessun talento ufficiale preso per omonimia', () => {
+    const nomi = ['Ombra', 'Drago', 'Luce', 'Spirito', 'Gigante', 'Monaco', 'Demone', 'Bestia', 'Fata', 'Non Morto',
+        'Fuoco', 'Acqua', 'Terra', 'Aria', 'Custode Blu', 'Shadow', 'Dragon', 'Light', 'Spirit', 'Giant', 'Monk', 'Demon',
+        'Beast', 'Fey', 'Undead', 'Fire', 'Water', 'Earth', 'Air', 'Blue Warden'];
+    for (const nome of nomi) {
+        upsertCustomClass({ ...emptyCustomClass(classe, nome), nameIt: 'Classe di prova' });
+        upsertCustomAncestry({ ...emptyCustomAncestry(stirpe, nome), nameIt: 'Stirpe di prova' });
+        for (const category of ['class', 'ancestry'] as const) {
+            const propri = [nome, category === 'class' ? 'Classe di prova' : 'Stirpe di prova']
+                .map((n, i) => customFeatToLoaded(talento(category, n, i)));
+            const ufficiale = { ...propri[0], id: 'official', traits: [propri[0].traits[0]] };
+            const offerti = getSlotFeats([...propri, ufficiale], { category, level: 1, classId: classe, ancestryId: stirpe });
+            expect.soft(offerti.map(f => f.id), category + ' ' + nome).toEqual(propri.map(f => f.id));
+        }
+    }
+    const offerti = getSlotFeats(getFeats(), { category: 'class', level: 20, classId: classe });
+    expect(offerti.some(f => f.id === 'double-slice')).toBe(false);
+});
+
+it('B1057 i nomi italiani dichiarati identificano anche i talenti senza categoria salvata', () => {
+    upsertCustomClass({ ...emptyCustomClass(classe, 'Blue Warden'), nameIt: 'Custode Blu' });
+    upsertCustomAncestry({ ...emptyCustomAncestry(stirpe, 'Moon Child'), nameIt: 'Figlio della Luna' });
+    const nomi = ['Custode Blu', 'Figlio della Luna'];
+    expect.soft(unknownPackTraits(nomi)).toEqual([]);
+    expect(nomi.map(n => customFeatToLoaded({ ...talento('class', n), category: undefined }).category)).toEqual(['class', 'ancestry']);
+});
+
+it('B1059 nessun avviso per i tratti del catalogo, compresi quelli non tradotti', () => {
+    const tratti = new Set<string>();
+    for (const entries of Object.values(getGameData('test'))) {
+        for (const entry of Object.values(entries)) {
+            const values = (entry.default as { system?: { traits?: { value?: string[] } } })?.system?.traits?.value;
+            if (Array.isArray(values)) for (const value of values) tratti.add(value);
+        }
+    }
+    expect(tratti.size).toBeGreaterThanOrEqual(358);
+    expect(unknownPackTraits([...tratti])).toEqual([]);
+    expect(unknownPackTraits(['agile-5', 'Lama Lunare'])).toEqual(['agile-5', 'Lama Lunare']);
+});
+
+it.each(['vanara', 'geniekin', 'azarketi', 'conrasu', 'ghoran', 'vishkanya', 'Lama Lunare'])('B1059 Colpo con filtro %s', async tratto => {
+    const libero = tratto === 'Lama Lunare';
+    const nome = libero ? 'Longsword' : tratto === 'vanara' ? 'Gada' : undefined;
+    const arma = getWeapons().find(w => nome ? w.name === nome : w.traits.includes(tratto))!;
+    const feat = sanitizeCustomFeat({ id: 'custom:colpo', name: 'Colpo', effects: [
+        { kind: 'bonus', target: 'attack', bonusType: 'status', value: 2, weaponTraits: [tratto] },
+        { kind: 'extra-damage', diceNumber: 1, die: 6, damageType: 'fire', weaponTraits: [tratto] },
+    ] })!;
+    upsertCustomDefinition('feats', feat);
+    const pg = guerriero({ equipment: [{ id: arma.id, name: arma.name, bulk: 1, quantity: 1, wielded: { hands: 1 },
+        customization: libero ? { extraTraits: [tratto] } : undefined }] });
+    const item = getEquippedStrikeItems(pg, getWeapons()).find(i => i.id === arma.id)!;
+    const base = getStrikeLine(pg, item, { language: 'it', t: k => k });
+    await apriScheda(guerriero({ equipment: pg.equipment, feats: [{ featId: feat.id, level: 1, source: 'bonus' }] }));
+    await scheda('weapons');
+    const carta = conTesto('.weapon-card', base.displayName);
+    expect.soft(Number(uno('.attack-bonus-value', carta).textContent!.split('/')[0])).toBe(base.baseAttackBonus + 2);
+    const danni = uno('.damage-row', carta);
+    expect(danni.textContent).toContain('+1d6');
+    expect(tutti('.damage-type-icon', danni).at(-1)?.title).toMatch(/^fuoco$/i);
+});
+
+it('B1059 il tratto libero della definizione vale solo per quell’arma e non concede Agile', async () => {
+    const def = sanitizeCustomWeapon({ id: 'custom:lama', name: 'Lama Lunare', traits: ['agile-5'] })!;
+    upsertCustomGear('weapons', def);
+    const feat = sanitizeCustomFeat({ id: 'custom:colpo', name: 'Colpo', effects: [
+        { kind: 'bonus', target: 'damage', bonusType: 'untyped', value: 3, weaponTraits: ['agile-5'] },
+    ] })!;
+    upsertCustomDefinition('feats', feat);
+    await apriScheda(guerriero({ feats: [{ featId: feat.id, level: 1, source: 'bonus' }],
+        equipment: [{ id: def.id, name: def.name, quantity: 1, bulk: 1, wielded: { hands: 1 } }] }));
+    await scheda('weapons');
+    const carta = conTesto('.weapon-card', def.name);
+    expect(uno('.damage-row', carta).textContent).toContain('1d6+7');
+    expect(uno('.attack-bonus-value', carta).textContent).toContain('+9/+4/-1');
+    expect(tutti('.weapon-card').filter(c => c !== carta).some(c => c.textContent?.includes('1d4+7'))).toBe(false);
+});
+
+it('B1060 caselle, stampa e scelte rimaste senza posto', async () => {
+    upsertCustomClass({ ...emptyCustomClass(classe, 'Knight'), generalFeatLevels: [4, 8], ancestryFeatLevels: [4, 8] });
+    await apriScheda(guerriero({ classId: classe, level: 8, feats: [{ featId: 'fleet', source: 'general', level: 3 }] }));
+    const mancanti = () => tutti('[data-pending="true"]').filter(e => /^(ancestry|general)Feat\d/.test(e.dataset.choiceId ?? ''));
+    expect.soft(mancanti()).toHaveLength(4);
+    await premi('.level-controls .level-btn');
+    expect.soft(mancanti()).toHaveLength(2);
+    await premi('[data-testid="level-up"]');
+    await riapri();
+    expect.soft(mancanti()).toHaveLength(4);
+    expect.soft(uno('.level-pending-badge').textContent).toContain(String(tutti('[data-pending="true"]').length));
+    const stampa = getFeatsByLevel(salvato(), 'it');
+    for (const tipo of ['general', 'ancestry']) {
+        const righe = tutti(`[data-choice-id^="${tipo}Feat"]`).map(e => e.dataset.choiceId!).filter(id => /Feat\d/.test(id));
+        expect.soft(righe.map(id => Number(id.match(/\d+/)![0]))).toEqual([4, 8]);
+        expect.soft(stampa.filter(r => r.slots.some(s => s.type === tipo)).map(r => r.level)).toEqual([4, 8]);
+    }
+    expect(stampa[2].freeFeats).toContain(uno('[data-choice-id^="addedFeat-fleet-"] .choice-value').textContent!.trim());
+});
+
+it('B1060 progressione standard per ogni classe ufficiale e per elenchi vuoti o assenti', () => {
+    const verifica = (classId: string) => {
+        const slots = getCharacterFeatSlots({ ...createEmptyCharacter(), classId });
+        expect(slots.filter(s => s.type === 'general').map(s => s.level)).toEqual([3, 7, 11, 15, 19]);
+        expect(slots.filter(s => s.type === 'ancestry').map(s => s.level)).toEqual([1, 5, 9, 13, 17]);
+    };
+    for (const c of classes) verifica(c.id);
+    for (const levels of [[], undefined]) {
+        upsertCustomClass(sanitizeCustomClass({ id: classe, name: 'Knight', generalFeatLevels: levels, ancestryFeatLevels: levels }, sanitizeCustomEffect)!);
+        verifica(classe);
+    }
+});
+
+it('B1061 la barra distingue il senso condizionale anche con nome lungo', async () => {
+    const feat = sanitizeCustomFeat({ id: 'custom:buio', name: 'Buio', effects: [
+        { kind: 'sense', sense: 'scent', condition: 'solo di notte' },
+    ] })!;
+    upsertCustomDefinition('feats', feat);
+    await apriScheda(guerriero({ name: 'Cavaliere della Grande Torre di Mezzanotte', feats: [{ featId: feat.id, level: 1, source: 'bonus' }] }));
+    expect(salvato().senses ?? []).not.toContain('scent');
+    expect(conTesto('.physical-stat', 'Sensi').textContent).toMatch(/Situazionale: Fiuto.*solo di notte/);
+});

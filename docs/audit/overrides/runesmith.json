@@ -1,0 +1,362 @@
+{
+ "Runes": {
+  "status": "P",
+  "priority": "M",
+  "note": "RunesmithModal gestisce repertorio, rune incise, diacritici, blocco dei diacritici invocati, numeri dei talenti di invocazione; nuovo elenco manuale delle rune tracciate (runesmithData.traced, runesmithTrace.ts: Traccia dalle incise o dal tatuaggio, Invoca = rimuove e mostra l'effetto con dadi/CD calcolati per le 6 rune da danno di livello 1, Svanisce, Svanisce tutte a fine turno); non calcolati: i numeri di invocazione delle altre rune (solo riassunto testuale in data/runesmithRunes.ts), effetti passivi, rimozione automatica a fine turno (nessun tracciamento dei turni); nessun bersaglio tracciato"
+ },
+ "Runic Repertoire": {
+  "status": "A",
+  "priority": "-",
+  "note": "getRepertoireSize (runesmith-repertoire-size 4/6/8/10/12 e max incise 2..6, uguali alla tabella Foundry) applicato in addRepertoireRune/etchRune; bonus da talenti inclusi"
+ },
+ "Shield Block": {
+  "status": "A",
+  "priority": "-",
+  "note": "ensureRunesmithGrantedFeats (runesmithGrantedFeats.ts, chiamata in recalculateCharacter) aggiunge il talento generale Shield Block come voce 'bonus' (grantedBy class-feature:runesmith:shield-block); la riduzione danni della reazione e' al tavolo"
+ },
+ "Runic Crafter": {
+  "status": "A",
+  "priority": "L",
+  "note": "ensureRunesmithGrantedFeats concede Magical Crafting; runesmithFormulas.ts: formule fondamentali automatiche per livello (non mitiche) e slot di proprieta' floor(liv/2)-1 dal liv 4 con scelta arma/armatura salvata in runesmithData.formulaPicks (sezione Panoramica del modal; scelte sopra il livello conservate); il libro formule (character.formulas) non e' usato"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: semplici/marziali/senza armi esperto al 5 (come regola Foundry); critical specialization non spetta al Runesmith"
+ },
+ "Expert Runes": {
+  "status": "A",
+  "priority": "-",
+  "note": "classDC esperto al 7 in classProgressions, usato da getRuneDC/calculateClassDC (modal CD rune)"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto al 7 in classProgressions"
+ },
+ "Runic Optimization": {
+  "status": "A",
+  "priority": "-",
+  "note": "getClassFeatureStrikeDamage legge la regola FlatModifier (slug runic-optimization, APPLIED_CLASS_FEATURES) con strikingBonus dell'arma: +2/+3/+4 per striking/greater/major, 0 senza runa (come il testo; la formula Foundry darebbe +1); entra in calculateWeaponDamage, damageBreakdown e nel tiro; test runesmithCombat/classFeatureStrikes"
+ },
+ "Assured Runic Crafter": {
+  "status": "P",
+  "priority": "L",
+  "note": "nessun sistema di downtime/Creazione: l'AdjustDegreeOfSuccess (un grado meglio sulle prove di Creare rune permanenti) resta a carico del giocatore al tavolo; nessun modello di dati per il downtime"
+ },
+ "Forged Endurance": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestro all'11 (classProgressions); saveDegreeUpgrades.getSaveDegreeAdjustments rende successo -> critico per Tempra (rank >= maestro), ora con fonte Forged Endurance; test saveDegreeUpgrades"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura esperto al 13 in classProgressions; ItemAlteration solo descrizione"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperto al 13 in classProgressions"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "semplici/marziali/senza armi maestro al 13 in classProgressions"
+ },
+ "Greater Runic Optimization": {
+  "status": "A",
+  "priority": "-",
+  "note": "AdjustModifier multiply x2 sullo slug runic-optimization letto in classFeatureStrikes: +4/+6/+8; test classFeatureStrikes"
+ },
+ "Masterful Runes": {
+  "status": "A",
+  "priority": "-",
+  "note": "classDC maestro al 15 in classProgressions (getRuneDC)"
+ },
+ "Legendary Runes": {
+  "status": "A",
+  "priority": "-",
+  "note": "classDC leggendario al 19 in classProgressions"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura maestro al 19 in classProgressions"
+ },
+ "Backup Runic Enhancement": {
+  "status": "A",
+  "priority": "-",
+  "note": "innateSpellSourcesClass: Sigil a volonta' + Runic Body o Runic Weapon 1/giorno (scelta nel selettore del talento), tradizione a scelta (arcana/divina/occulta/primale), rango = meta' livello arrotondata per eccesso (nuovo heightenedRankByLevel nelle selezioni); il requisito di addestramento nell'abilita' della tradizione non e' verificato; test innateSpellSourcesRunesmith"
+ },
+ "Engraving Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Strike + Trace Rune): nessun codice, il Trace non e' modellato"
+ },
+ "Glyph Familiar": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithFamiliar.ts: limite di abilita' del famiglio a 1 al giorno (getFamiliarAbilityLimit, usato in PetsPanel), abilita' fisse Costrutto/Volatore (volo 25 piedi)/Robusto mostrate sul famiglio, PF massimi del famiglio +2 per livello (calculateFamiliarStats); la Velocita' di volo e' solo descrittiva; test runesmithFamiliar"
+ },
+ "Remote Detonation": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Strike a distanza + Invoke fino a 2 rune, -1 TS su critico): nessun codice"
+ },
+ "Rune Ward": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle rune-ward con +1 circostanza a CA e tiri salvezza (FlatModifier/RollOption); la condizione 'bersaglio di un incantesimo di tradizione addestrata' dipende dal bersaglio: gestita dal giocatore spuntando il toggle"
+ },
+ "Rune-Singer": {
+  "status": "C",
+  "priority": "M",
+  "note": "getTraceWithSongFrequency (1/10min) mostrato nel modal; Performance al posto di Crafting per prove di rune e Trace cantato non calcolati"
+ },
+ "Seek the Hidden Glyphs": {
+  "status": "P",
+  "priority": "L",
+  "note": "toggle seek-the-hidden-glyphs con +1 circostanza a Percezione (selettore perception mappato); resto (trappole magiche, Crafting al posto di Thievery) solo testo"
+ },
+ "Smithing Weapons": {
+  "status": "P",
+  "priority": "L",
+  "note": "toggle target-bears-rune + modificatore opzionale +1 al danno (selettore strike-damage ora letto in situationalEffects quando ha condizioni item:*), da spuntare per l'arma hammer/knife/pick; il tipo fuoco e' un campo damageType del modificatore opzionale, mostrato nelle spunte (+1 fire); incidere senza kit solo testo"
+ },
+ "Enhanced Glyph Familiar": {
+  "status": "A",
+  "priority": "-",
+  "note": "limite di abilita' al giorno risale a 2 (getFamiliarAbilityLimit); il Trace Rune adiacente al famiglio entro 30 piedi e' al tavolo"
+ },
+ "Fortifying Knock": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Raise a Shield + Trace Rune): nessun codice"
+ },
+ "Invisible Ink": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (nascondere runa, CD Crafting)"
+ },
+ "Pattern Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: Strike ignora circostanza della copertura + Trace; nessun codice"
+ },
+ "Runic Tattoo": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta runa tatuaggio in featurePlanChoices (non conta nel max incise); stato invocato/priva di potere fino alle preparazioni (runesmithData.tattooInvoked, setTattooInvoked, bottone nel RunesmithModal); il cambio con 1 giorno di downtime e' al tavolo; test runesmithRunes"
+ },
+ "Artist's Attendance": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (2 Stride + Trace): nessun codice"
+ },
+ "Ghostly Resonance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Ghost Touch su rune divine/occulte)"
+ },
+ "Song of Glorious Invocation": {
+  "status": "A",
+  "priority": "-",
+  "note": "featSupplementRules: toggle self:effect:song-of-glorious-invocation con +1 status a tiri salvezza e prove di abilita' contro la paura (modificatore opzionale sul tiro, item:trait:fear); l'Invoke su 3 portatori e' al tavolo; test runesmithCombat"
+ },
+ "Terrifying Invocation": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Demoralize + Invoke): nessun codice"
+ },
+ "Transpose Etching": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: nessun codice"
+ },
+ "Writing On the Wall": {
+  "status": "A",
+  "priority": "-",
+  "note": "innateSpellSourcesClass: Embed Message 1/giorno innato, rango meta' livello arrotondata per eccesso, tradizione scelta nel selettore (requisito: esperto nell'abilita' collegata, non verificato); il codice runico e' testo"
+ },
+ "Diacritic Fluency": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione libera 1/10min)"
+ },
+ "Engraving Maneuver": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Disarm/Shove/Trip + Trace): nessun codice"
+ },
+ "Runic Reprisal": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Fortifying Knock + Shield Block con Invoke)"
+ },
+ "Tracing Trance": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione libera: Quickened solo per Trace; nessun codice ne' toggle"
+ },
+ "Vital Compound Invocation": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: cura 5 + 2 x livello mostrata nel RunesmithModal (Panoramica); la scelta delle rune e' al tavolo; test runesmithInvocations"
+ },
+ "Words, Fly Free": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (cono 15 piedi, Trace dal tatuaggio): nessun codice"
+ },
+ "Drawn In Vital Ink": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Trace a 60 piedi sul sangue raccolto)"
+ },
+ "Edifying Trace": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Trace + Recall Knowledge, -1 status ai TS): nessun codice"
+ },
+ "Elemental Revision": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: cambia rune elementali, nessun codice"
+ },
+ "Swiping Trace": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 3: Strike su 2 nemici + Trace; nessun codice"
+ },
+ "Chain of Words": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: danni da forza max(5, livello/2)d6 con Riflessi base contro la CD di classe, mostrati nel RunesmithModal; la linea tra le rune e' al tavolo; test runesmithInvocations"
+ },
+ "Clashing Compound Invocation": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: Tempra contro la CD di classe e condizione nauseato 1/2 mostrati nel RunesmithModal; target e rune al tavolo"
+ },
+ "Overloaded Ammunition": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (munizioni esplosive, CD classe)"
+ },
+ "Prodigal Rune-Singer": {
+  "status": "C",
+  "priority": "M",
+  "note": "getTraceWithSongFrequency (1/round) mostrato nel modal; Trace cantato non calcolato"
+ },
+ "Runic Correspondence": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (messaggio 1/giorno)"
+ },
+ "Astral Compound Invocation": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: Volonta' contro la CD di classe e stupefatto 1-3 mostrati nel RunesmithModal"
+ },
+ "Distant Invocation": {
+  "status": "C",
+  "priority": "L",
+  "note": "getInvokeRange (+30 piedi) mostrato nel modal come portata di Invoke Rune; nessuna azione Invoke applica la portata"
+ },
+ "Expanded Glossary": {
+  "status": "P",
+  "priority": "L",
+  "note": "+2 rune nel repertorio (getFeatRepertoireBonus, applicato in addRepertoireRune); limite 'rune di livello 9 o inferiore' non imposto dal talento"
+ },
+ "Orbiting Runestone": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: pietra runica 10 PF e prova secca CD 11 mostrati nel RunesmithModal; la rune tracciata e' al tavolo"
+ },
+ "Dance of Bloody Ink": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 3: Invoke + Strike + Step + Strike + Trace; nessun codice"
+ },
+ "Define the Canvas": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 1/10min: nessun codice"
+ },
+ "Henge Gate": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 1/10min: nessun codice"
+ },
+ "Unerring Runic Attraction": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: Strike ignora copertura/occultamento; nessun codice"
+ },
+ "By Your Name": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 1/ora, prova Crafting, diacritico per nome: nessun codice"
+ },
+ "Maze of Runes": {
+  "status": "A",
+  "priority": "-",
+  "note": "innateSpellSourcesClass: Quandary 1/giorno innato, rango meta' livello arrotondata per eccesso, tradizione a scelta (requisito: leggendario nell'abilita' collegata, non verificato); Trace/Invoke durante Sustain al tavolo"
+ },
+ "Return Unto Runes": {
+  "status": "A",
+  "priority": "-",
+  "note": "supplemento featSupplementRules: toggle manuale self:effect:return-unto-runes con +4 circostanza alla CA (come scheda cartacea: il giocatore lo attiva quando la reazione scatta); il resto (runa sigillata) e' testo"
+ },
+ "Runesight": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (senso preciso 60 piedi verso portatori di rune): senso non aggiunto"
+ },
+ "Annihilating Compound Invocation": {
+  "status": "A",
+  "priority": "-",
+  "note": "runesmithInvocations.ts: 10d4 forza con Tempra base contro la CD di classe, mostrati nel RunesmithModal"
+ },
+ "Living Lexicon": {
+  "status": "P",
+  "priority": "L",
+  "note": "addRepertoireRune: una runa di qualsiasi livello (la prima sopra il livello del personaggio usa lo slot extra); scambio giornaliero di una runa dello stesso livello nel modal (swapLexiconRune, una volta al giorno, reset manuale alle preparazioni giornaliere)"
+ },
+ "Unbounded Invocations": {
+  "status": "C",
+  "priority": "L",
+  "note": "getInvokeRuneCount infinito mostrato nel modal; nessuna azione Invoke lo applica"
+ },
+ "Forge New Word": {
+  "status": "P",
+  "priority": "L",
+  "note": "+1 runa nel repertorio (getFeatRepertoireBonus); creazione della runa personalizzata dall'incantesimo non implementata (le rune sono solo dal catalogo)"
+ },
+ "Generational Rune-Singer": {
+  "status": "C",
+  "priority": "L",
+  "note": "getTraceWithSongFrequency 'a volonta'' mostrato nel modal; Trace a 60 piedi cantato non calcolato"
+ },
+ "Shades of Meaning": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (diacritico applicato gratis); nel modal i diacritici si applicano gia' senza slot, ma non e' legato al talento"
+ },
+ "Stone Forge of the First": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 1/giorno: nessun codice"
+ },
+ "Invoke Rune": {
+  "status": "B",
+  "priority": "M",
+  "note": "azione base: nessun codice di esecuzione; la portata (30 piedi +Distant) e il numero (2, illimitato con Unbounded) sono solo visualizzati nel modal; invocazione e rimozione runa tracciate non modellate"
+ },
+ "Trace Rune": {
+  "status": "B",
+  "priority": "M",
+  "note": "azione base: nessun codice di esecuzione (nessun tracciamento di rune applicate a bersagli ne' durata fino a fine turno)"
+ }
+}
