@@ -1,0 +1,26 @@
+{
+  "_info": "Elenco noto di `npm run qa:flussi` (cricchetto esatto). `voci`: attese non rispettate oggi, NON corrette (chiave flusso@larghezza|passo|attesa; n = casi che la violano; es = che cosa si è visto; nota facoltativa, resta con --aggiorna). Nei percorsi che provano più cose con AUDIT_FULL=1 n è {normale, completa} e ogni giro tocca solo il suo modo (un modo assente = atteso zero). Il giro è rosso se i casi sono diversi, anche in meno o a zero (difetto corretto: --abbassa, in tutti e due i modi). `attese`: quante attese valuta ogni percorso, uguali nei due modi: un numero diverso è rosso (un controllo non si perde in silenzio). `soloCompleti`: i percorso@larghezza che girano solo con AUDIT_FULL=1 (derivato dalle definizioni dei percorsi). I percorsi interrotti non entrano mai. Non scrivere voci a mano: --aggiorna sui percorsi interessati.",
+  "soloCompleti": ["inventario-stati@375"],
+  "attese": {
+    "colpo@1440": 29,
+    "colpo@375": 29,
+    "gm-scorrimento@375": 3,
+    "gm@1440": 38,
+    "inventario-stati@1440": 66,
+    "inventario-stati@375": 66,
+    "inventario@1440": 35,
+    "inventario@375": 35,
+    "json@1440": 22,
+    "json@375": 22,
+    "livelli@1440": 29,
+    "mutaforma-tipi@1440": 9,
+    "mutaforma@1440": 40,
+    "riposo@1440": 13,
+    "riposo@375": 13,
+    "rune@1440": 25,
+    "rune@375": 25
+  },
+  "voci": {
+
+  }
+}
