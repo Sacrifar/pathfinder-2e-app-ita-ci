@@ -1,0 +1,244 @@
+// @vitest-environment happy-dom
+/**
+ * Doni della sessione (copertura-test.md, §2 voce 4): il GM o un compagno manda oggetti, monete ed effetti con le funzioni vere di `gmSession.ts`,
+ * la coda vera li consegna alla scheda aperta e poi li toglie dal server. Un dono arriva una volta sola, anche se la conferma fallisce.
+ * Di finto c'e' solo Firestore.
+ */
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('firebase/firestore', async () => (await import('../../services/firestoreFintoTestUtils')).moduloFirestore);
+vi.mock('firebase/auth', async () => (await import('../../services/firestoreFintoTestUtils')).moduloAuth);
+vi.mock('../../services/firebase', async () => (await import('../../services/firestoreFintoTestUtils')).moduloFirebase);
+
+import { getGear, getWeapons } from '../../data/pf2e-loader';
+import { sendSessionCoinGifts, sendSessionEffectGift, sendSessionGift } from '../../services/gmSession';
+import { rete } from '../../services/firestoreFintoTestUtils';
+import {
+    CODICE, IO, apriAltra, apriScheda, assesta, chiudiPagina, conTesto, entraInSessione, guerriero, monete, premi, preparaPagina, riapri, scheda, siede, testoPagina, tutti, uno,
+} from '../../pages/schedaVeraTestUtils';
+import type { EquippedItem } from '../../types/character';
+import { CHARACTERS_STORAGE_KEY, upsertCharacter } from '../../utils/characterStorage';
+import { catalogEntryToEquipped, treasureCatalog } from '../../utils/treasureItems';
+
+const DONI = `gmSessions/${CODICE}/members/${IO}/gifts`;
+/** spell-effects/... «The target takes a -1 status penalty to Perception checks and attack rolls» */
+const BOMBA_DI_ZOLFO = 'fuQVJiPPUsvL6fi5';
+const spada = () => getWeapons().find(w => w.name === 'Longsword')!;
+const pugnale = () => getWeapons().find(w => w.name === 'Dagger')!;
+const voce = (arma: { id: string; name: string }, extra: Partial<EquippedItem> = {}) => ({ id: arma.id, name: arma.name, bulk: 0.1, quantity: 1, ...extra }) as EquippedItem;
+
+const inviaCome = async (uid: string, invio: () => Promise<void>) => {
+    // Le regole guardano chi scrive: un compagno e' seduto al tavolo, e chi manda resta collegato fino alla risposta
+    if (uid !== 'gm') siede(uid, 'Kyra');
+    rete.entra(uid);
+    try { await invio(); } finally { rete.entra(IO); }
+    await assesta();
+};
+const dalGm = (invio: () => Promise<void>) => inviaCome('gm', invio);
+const tornaLaRete = async () => { await act(async () => { window.dispatchEvent(new Event('online')); }); await assesta(); };
+
+/** Righe dello zaino con questo nome */
+const righe = (nome: string) => tutti('.gear-item .gear-name').filter(n => n.textContent!.includes(nome));
+/** L'avviso della coda dei doni */
+const avviso = () => tutti('[role="status"], [role="alert"]').filter(n => /ricevut|applicato dal GM|consegna/.test(n.textContent!)).map(n => n.textContent!).join('|');
+const conta = (testo: string, parte: string) => testo.split(parte).length - 1;
+
+beforeEach(() => { preparaPagina(); vi.spyOn(console, 'error').mockImplementation(() => undefined); });
+afterEach(chiudiPagina);
+
+const apri = async (extra: Parameters<typeof guerriero>[0] = {}) => {
+    const pg = guerriero({ currency: { pp: 0, gp: 5, sp: 0, cp: 0 }, ...extra });
+    entraInSessione(pg);
+    await apriScheda(pg);
+    await scheda('gear');
+};
+
+describe('doni della sessione: consegna e avviso', () => {
+    it('un lotto di Frecce dal Tesoro arriva una volta sola anche dopo la riapertura', async () => {
+        await apri();
+        const arrows = treasureCatalog().find(g => g.name === 'Arrows')!;
+        await dalGm(() => sendSessionGift(CODICE, IO, catalogEntryToEquipped(arrows, 1)));
+        expect(avviso()).toContain('Frecce ×10');
+        expect(rete.raccolta(DONI)).toEqual([]);
+        await riapri();
+        await scheda('gear');
+        expect(tutti('.quantity-value').map(e => e.textContent)).toEqual(['10']);
+        expect(uno('.bulk-value').textContent).toMatch(/^L /);
+    });
+
+    it('un solo dono per cinque Zaini distinti e uno per la pila da 51', async () => {
+        await apri();
+        const pack = getGear().find(g => g.name === 'Backpack')!;
+        for (const quantity of [5, 51]) {
+            await dalGm(() => sendSessionGift(CODICE, IO, voce(pack, { quantity, isContainer: true, capacity: 4 })));
+            expect(avviso()).toContain(`Zaino ×${quantity}`);
+            expect(rete.raccolta(DONI)).toEqual([]);
+        }
+        await riapri();
+        await scheda('gear');
+        expect(righe('Zaino')).toHaveLength(6);
+        expect(righe('Zaino').filter(row => row.textContent?.includes('×51'))).toHaveLength(1);
+        expect(monete()).toBe(500);
+    });
+
+    it('un oggetto del GM entra nello zaino, non impugnato, con la sua quantita\' e l\'avviso; il server resta vuoto', async () => {
+        await apri();
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale(), { quantity: 3, wielded: { hands: 1 }, instanceId: 'copia-del-gm' })));
+        expect(righe('Pugnale')).toHaveLength(1);
+        expect(uno('.quantity-value', righe('Pugnale')[0].closest('.gear-item')!).textContent).toBe('3');
+        expect(avviso()).toContain('Oggetto ricevuto: Pugnale (GM → Valeros)');
+        expect(rete.raccolta(DONI)).toEqual([]);
+        // Il GM lo teneva in mano: chi lo riceve no
+        await scheda('weapons');
+        expect(tutti('.weapon-name').some(n => n.textContent!.includes('Pugnale'))).toBe(false);
+        await riapri();
+        await scheda('gear');
+        expect(righe('Pugnale')).toHaveLength(1);
+    });
+
+    it('le monete di un compagno si sommano alle mie: 5 mo + 1234 mr = 1734 mr', async () => {
+        await apri();
+        await inviaCome('kyra', () => sendSessionCoinGifts(CODICE, 'vendita-1', 'Kyra', [{ uid: IO, copper: 1234 }]));
+        expect(monete()).toBe(1734);
+        // 1234 mr = 1 mp, 2 mo, 3 ma, 4 mr
+        expect(avviso()).toMatch(/Monete ricevute: 1 \S+, 2 \S+, 3 \S+, 4 \S+ \(Kyra → Valeros\)/);
+        expect(rete.raccolta(DONI)).toEqual([]);
+        await riapri();
+        await scheda('gear');
+        expect(monete()).toBe(1734);
+    });
+
+    it('un effetto del GM cambia il Colpo: Bomba di Zolfo, -1 di status ai tiri per colpire', async () => {
+        await apri({ equipment: [voce(spada(), { wielded: { hands: 1 }, instanceId: 'spada' })] });
+        await scheda('weapons');
+        const attacco = () => uno('.attack-bonus-value', conTesto('.weapon-card', "Spada d'Arme")).textContent!;
+        // Forza +4, esperto +4, livello 1
+        expect(attacco()).toMatch(/^\+9/);
+        await dalGm(() => sendSessionEffectGift(CODICE, IO, { effectId: BOMBA_DI_ZOLFO }));
+        expect(attacco()).toMatch(/^\+8/);
+        expect(avviso()).toMatch(/Effetto applicato dal GM: .+ \(GM → Valeros\)/);
+        expect(rete.raccolta(DONI)).toEqual([]);
+        await riapri();
+        expect(attacco()).toMatch(/^\+8/);
+    });
+
+    it('l\'avviso si chiude con la X e non torna', async () => {
+        await apri();
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale())));
+        await premi('button', conTesto('[role="status"]', 'Oggetto ricevuto'));
+        expect(avviso()).toBe('');
+        await tornaLaRete();
+        expect(avviso()).toBe('');
+        expect(righe('Pugnale')).toHaveLength(1);
+    });
+});
+
+describe('doni della sessione: e\' aperto un altro personaggio', () => {
+    it('oggetto e monete vanno al personaggio seduto al tavolo, quello aperto non cambia', async () => {
+        const valeros = guerriero({ currency: { pp: 0, gp: 5, sp: 0, cp: 0 } });
+        const ezren = guerriero({ id: 'altro', name: 'Ezren', currency: { pp: 0, gp: 7, sp: 0, cp: 0 } });
+        entraInSessione(valeros);
+        upsertCharacter(ezren, { immediate: true });
+        await apriScheda(valeros);
+        await apriAltra('altro');
+        await scheda('gear');
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale())));
+        await inviaCome('kyra', () => sendSessionCoinGifts(CODICE, 'vendita-5', 'Kyra', [{ uid: IO, copper: 250 }]));
+        expect(avviso()).toContain('Oggetto ricevuto: Pugnale (GM → Valeros)');
+        expect(avviso()).toMatch(/Monete ricevute: .+ \(Kyra → Valeros\)/);
+        expect([righe('Pugnale').length, monete()]).toEqual([0, 700]);
+        expect(rete.raccolta(DONI)).toEqual([]);
+
+        await apriAltra('pg-prova');
+        await scheda('gear');
+        expect([righe('Pugnale').length, monete()]).toEqual([1, 750]);
+        await riapri();
+        await scheda('gear');
+        expect([righe('Pugnale').length, monete()]).toEqual([1, 750]);
+    });
+});
+
+describe('doni della sessione: la conferma al server fallisce', () => {
+    it('due doni in coda e la prima conferma rifiutata: ognuno arriva una volta sola, l\'errore si vede e poi sparisce', async () => {
+        const pg = guerriero({ currency: { pp: 0, gp: 5, sp: 0, cp: 0 } });
+        entraInSessione(pg);
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale()), 'dono-1'));
+        await inviaCome('kyra', () => sendSessionCoinGifts(CODICE, 'vendita-2', 'Kyra', [{ uid: IO, copper: 250 }]));
+        rete.rifiuta('delete', 'dono-1');
+        await apriScheda(pg);
+        await scheda('gear');
+        expect(righe('Pugnale')).toHaveLength(1);
+        expect(monete()).toBe(750);
+        expect(uno('[role="alert"]').textContent).toContain('Impossibile completare la consegna');
+        // Quello rifiutato aspetta ancora sul server, l'altro no
+        expect(rete.raccolta(DONI).map(d => d.id)).toEqual(['dono-1']);
+
+        rete.accetta();
+        await tornaLaRete();
+        expect(rete.raccolta(DONI)).toEqual([]);
+        expect(righe('Pugnale')).toHaveLength(1);
+        expect(monete()).toBe(750);
+        expect(testoPagina()).not.toContain('Impossibile completare la consegna');
+        // Un avviso per dono: il secondo tentativo non ne aggiunge
+        expect(conta(avviso(), 'Oggetto ricevuto')).toBe(1);
+        expect(conta(avviso(), 'Monete ricevute')).toBe(1);
+    });
+
+    it.each([
+        ['oggetto', () => sendSessionGift(CODICE, IO, voce(pugnale()))],
+        ['monete', () => sendSessionCoinGifts(CODICE, 'vendita-3', 'Kyra', [{ uid: IO, copper: 250 }])],
+        ['effetto', () => sendSessionEffectGift(CODICE, IO, { effectId: BOMBA_DI_ZOLFO })],
+    ])('%s: conferma rifiutata prima e dopo una ricarica, il dono resta uno', async (tipo, invio) => {
+        await apri();
+        rete.rifiuta('delete');
+        // Oggetti ed effetti li manda solo il GM
+        await inviaCome(tipo === 'monete' ? 'kyra' : 'gm', invio);
+        const prima = rete.tentativiDi('delete').length;
+        expect(prima).toBeGreaterThan(0);
+        expect(uno('[role="alert"]').textContent).toContain('Impossibile completare la consegna');
+        await riapri();
+        await scheda('gear');
+        expect(rete.tentativiDi('delete').length).toBeGreaterThan(prima);
+        expect(rete.raccolta(DONI)).toHaveLength(1);
+        rete.accetta();
+        await tornaLaRete();
+        expect(rete.raccolta(DONI)).toEqual([]);
+        expect(righe('Pugnale')).toHaveLength(tipo === 'oggetto' ? 1 : 0);
+        expect(monete()).toBe(tipo === 'monete' ? 750 : 500);
+        const pg = JSON.parse(localStorage.getItem(CHARACTERS_STORAGE_KEY)!)[0];
+        expect((pg.activeEffects ?? []).filter((e: { effectId: string }) => e.effectId === BOMBA_DI_ZOLFO)).toHaveLength(tipo === 'effetto' ? 1 : 0);
+    });
+
+    it('il GM rimanda lo stesso dono (stesso id) dopo una risposta persa: non si riceve due volte', async () => {
+        await apri();
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale()), 'tesoro-1'));
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale()), 'tesoro-1'));
+        expect(righe('Pugnale')).toHaveLength(1);
+        expect(conta(avviso(), 'Oggetto ricevuto')).toBe(1);
+        expect(rete.raccolta(DONI)).toEqual([]);
+    });
+});
+
+describe('doni della sessione: la scheda non riesce a salvare', () => {
+    it('con l\'archivio pieno il dono resta sul server; liberato lo spazio arriva una volta sola, con l\'avviso', async () => {
+        await apri();
+        const vero = localStorage.setItem.bind(localStorage);
+        const pieno = vi.spyOn(localStorage, 'setItem').mockImplementation((chiave, valore) => {
+            if (chiave === CHARACTERS_STORAGE_KEY) throw new DOMException('pieno', 'QuotaExceededError');
+            vero(chiave, valore);
+        });
+        await inviaCome('kyra', () => sendSessionCoinGifts(CODICE, 'vendita-4', 'Kyra', [{ uid: IO, copper: 250 }]));
+        expect(rete.raccolta(DONI)).toHaveLength(1);
+        expect(rete.tentativiDi('delete')).toHaveLength(0);
+        expect(uno('[role="alert"]').textContent).toContain('Impossibile completare la consegna');
+        pieno.mockRestore();
+        await tornaLaRete();
+        expect(monete()).toBe(750);
+        expect(rete.raccolta(DONI)).toEqual([]);
+        expect(conta(avviso(), 'Monete ricevute')).toBe(1);
+        await riapri();
+        await scheda('gear');
+        expect(monete()).toBe(750);
+    });
+});
