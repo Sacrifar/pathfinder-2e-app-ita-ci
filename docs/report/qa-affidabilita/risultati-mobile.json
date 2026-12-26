@@ -1,0 +1,166 @@
+{
+ "M_prima": {
+  "vw": 375,
+  "vh": 812,
+  "btns": [
+   "Menu|",
+   "Tiro libero di dadi|free-dice-roller__toggle",
+   "CREAZIONE|",
+   "DIFESA|",
+   "ATTACCO|",
+   "EQUIPAGGIAMENTO|",
+   "ABILITÀ|",
+   "TALENTI|",
+   "AZIONI|",
+   "INIZIATIVA|",
+   "PROFILO|",
+   "−|",
+   "+|",
+   "Privilegi e scelte di cla|mobile-wide-button mobile",
+   "Forza\n+1\nDestrezza\n+0\nCos|mobile-abilities",
+   "STIRPE\nUmano|mobile-build-choice",
+   "RETAGGIO\nUmano Ambizioso|mobile-build-choice",
+   "BACKGROUND\nNon selezionat|mobile-build-choice",
+   "CLASSE\nGuerriero|mobile-build-choice",
+   "GUERRIERO — ABILITÀ DI CL|mobile-build-choice choic",
+   "INCREMENTI DI CARATTERIST|mobile-build-choice",
+   "TALENTO DI STIRPE\nNon sel|mobile-build-choice",
+   "TALENTO DI CLASSE\nNon sel|mobile-build-choice",
+   "GUERRIERO DELLA LEGGENDA |mobile-build-choice",
+   "TALENTO LIBERO\nPiè Veloce|mobile-build-choice",
+   "ADDESTRAMENTO ABILITÀ\n0 /|mobile-build-choice",
+   "LINGUE 1\nNon selezionato|mobile-build-choice",
+   "COLPO REATTIVO|mobile-build-choice",
+   "BLOCCO CON LO SCUDO|mobile-build-choice",
+   "TALENTO DI CLASSE\nNon sel|mobile-build-choice",
+   "TALENTO DI ABILITÀ\nNon se|mobile-build-choice",
+   "AUMENTO ABILITÀ\n0 / 1|mobile-build-choice",
+   "TALENTO GENERALE\nNon sele|mobile-build-choice",
+   "CORAGGIO|mobile-build-choice",
+   "TALENTO DI CLASSE\nNon sel|mobile-build-choice",
+   "TALENTO DI ABILITÀ\nNon se|mobile-build-choice",
+   "INCREMENTI DI LIVELLO\n0 /|mobile-build-choice",
+   "AUMENTO ABILITÀ\n0 / 1|mobile-build-choice",
+   "TALENTO DI STIRPE\nNon sel|mobile-build-choice",
+   "GRUPPO DI ARMI DI MAESTRI|mobile-build-choice"
+  ],
+  "scrollW": 375
+ },
+ "M_stub": "setItem lancia QuotaExceededError",
+ "M_level_btn_visibile": true,
+ "P2_misure": {
+  "present": true,
+  "rect": [
+   16,
+   16,
+   343,
+   308
+  ],
+  "viewport": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "bodyScrollW": 375,
+  "position": "fixed",
+  "z": "100001",
+  "onTop": true,
+  "elAtTop": "storage-error-notice",
+  "coveredControls": [
+   "Menu [8,13,44x44]",
+   "Tiro libero di dadi [305,13,44x44]",
+   "CREAZIONE [8,71,101x44]",
+   "DIFESA [113,71,71x44]",
+   "ATTACCO [187,71,86x44]",
+   "EQUIPAGGIAMENTO [278,71,154x44]",
+   "INPUT [71,177,279x44]",
+   "− [12,276,48x44]",
+   "Livello [68,276,239x44]",
+   "+ [315,275,48x44]"
+  ],
+  "buttons": [
+   {
+    "t": "Esporta i personaggi (JSON)",
+    "rect": [
+     34,
+     220,
+     223,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   },
+   {
+    "t": "Riprova a salvare",
+    "rect": [
+     34,
+     267,
+     147,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   }
+  ],
+  "headerRect": [
+   0,
+   0,
+   375,
+   67
+  ],
+  "text": "Le modifiche NON sono salvate | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i personaggi che non usi o libera spazio nel browser. | Esporta i personaggi (JSON) | Riprova a salvare"
+ },
+ "P2_pwa_simulato": {
+  "pwa": [
+   16,
+   623,
+   343,
+   173
+  ],
+  "storage": [
+   16,
+   16,
+   343,
+   308
+  ],
+  "overlap": false
+ },
+ "P2_sotto_riquadro": {
+  "notice": [
+   16,
+   16,
+   343,
+   308
+  ],
+  "out": [
+   "Avventuriero sconosciuto  [0,0,375x67]",
+   "Menu [8,13,44x44]",
+   "Avventuriero sconosciuto  [60,7,183x56]",
+   "Medio [251,25,46x19]",
+   "Tiro libero di dadi [305,13,44x44]",
+   "CREAZIONE [8,71,101x44]",
+   "DIFESA [113,71,71x44]",
+   "ATTACCO [187,71,86x44]",
+   "EQUIPAGGIAMENTO [278,71,154x44]",
+   " [71,177,279x44]",
+   "− [12,276,48x44]",
+   "Livello [68,276,239x44]",
+   "+ [315,276,48x44]"
+  ]
+ },
+ "P2_scrollX": 0,
+ "P2_overflow": {
+  "doc": 375,
+  "inner": 375,
+  "body": 375
+ },
+ "P2_notice_scroll": {
+  "sh": 304,
+  "ch": 304,
+  "ov": "auto"
+ },
+ "P2_notice_dopo_tap_riprova_con_stub_attivo": 1,
+ "P2_misure_finali": true,
+ "P2_notice_dopo_ripristino": 0,
+ "P2_lvl_storage": 7
+}
